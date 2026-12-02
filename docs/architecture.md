@@ -86,8 +86,9 @@ pass continues.
   `Safe`, fraction/angle/decimal modes, LaTeX on 5.12+);
 - `Engine.solveBlock`: linear extraction, Gaussian elimination, normal
   equations for weighted least squares, Newton/Gauss-Newton for nonlinear
-  systems, deterministic seeds, optional guess/bounds, and the
-  one-equation symbolic fallback that gives unit answers;
+  systems, deterministic seeds, optional guess/bounds, and the symbolic
+  fallback (`solve`, or `multisolve` for a square system) that gives unit
+  answers when the numeric path cannot;
 - `Engine.evaluateOde`: RK4 for one equation or a vector system;
 - `Engine.sample`: numeric plot samples, with only the plot variable `x`
   substituted.
@@ -232,8 +233,10 @@ otherwise **Copy all** writes the page.
 
 ## Known limits
 
-- Units in solve systems and ODEs are not supported; only the single-equation
-  symbolic solve fallback returns a unit.
+- Units in solve blocks come from the symbolic fallback: one equation or a
+  square system without guess, bounds or weights.  ODE integration refuses
+  units; a weighted or nonlinear numeric system that needs units returns an
+  error.
 - Nonlinear solving is local and deterministic.  `guess` chooses one seed;
   `bounds` filter, they do not constrain the Newton step.
 - Expressions are evaluated in document order after definitions; only

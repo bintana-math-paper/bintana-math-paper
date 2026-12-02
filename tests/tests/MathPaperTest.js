@@ -247,6 +247,16 @@ class MathPaperTest extends Test {
         this.Check(linearBounds.regions[0].error.indexOf("outside") >= 0,
                    linearBounds.regions[0].error);
 
+        const unitSystem = this.doc();
+        unitSystem.regions.push({
+            type: "solve",
+            equations: "x*3 m/s^2 = 6 N\ny = 2 m",
+            variables: "x, y"
+        });
+        this.engine.evaluateDocument(unitSystem);
+        this.Eq(unitSystem.regions[0].error, "");
+        this.Eq(unitSystem.regions[0].result, "x = 2 kg, y = 2 m");
+
         const leastSquares = this.doc();
         leastSquares.regions.push({
             type: "solve",

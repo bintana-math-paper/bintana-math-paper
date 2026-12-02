@@ -14,7 +14,8 @@ The vertical slice is usable end to end:
   dependency order;
 - a first 2D cursor editor on the same source used by the renderer;
 - numeric solve blocks with linear, nonlinear and weighted least-squares
-  paths, guess/bounds, scalar definitions and a single-equation units fallback;
+  paths, guess/bounds, scalar definitions and a symbolic units fallback for one
+  equation or a square system;
 - explicit ODEs and ODE systems with RK4 and drawn solution curves;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
 - a widget-free `lib/mathpaper` with a console test suite.
@@ -53,8 +54,10 @@ only beginning.
 - Square linear systems, Gaussian elimination.
 - Overdetermined linear systems, normal equations and weights.
 - Nonlinear systems, Newton/Gauss-Newton and multiple roots.
-- Guess and bounds; scalar definitions; symbolic one-equation units.
-- No units in systems, no constraints beyond bounds, no covariance.
+- Guess and bounds; scalar definitions; symbolic unit answers for one
+  equation or a square system without guess, bounds or weights.
+- No units in weighted/nonlinear systems or ODEs, no constraints beyond
+  bounds, no covariance.
 
 ### M4 — ODEs (done, intentionally narrow)
 
@@ -85,7 +88,8 @@ formula without switching to Text; the source round-trips through save/open.
 **Goal:** the calculator handles the quantities a calculation paper actually
 contains.
 
-- Units in solve systems: coefficient/unit consistency and a result with units.
+- Units in weighted and nonlinear solve systems: coefficient/unit consistency
+  and a result with units, without falling back to the symbolic solver.
 - Units in ODEs (at least consistent units on the state and derivative).
 - More solve diagnostics (residuals, covariance/standard errors).
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be

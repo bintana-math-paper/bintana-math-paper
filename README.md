@@ -114,8 +114,18 @@ variables: x
 
 answers `x = 2; x = -2`.  `guess: -3` chooses `x = -2`; `bounds: x: 0..5`
 keeps only `x = 2`.  Scalar definitions such as `a := 2` can appear in the
-coefficients.  Units are supported only for a single equation and variable
-through Qalculate's symbolic solver; units in larger systems are refused.
+coefficients.  A single equation, or a square system without guess, bounds or
+weights, falls back to Qalculate's symbolic solver when the numeric path cannot
+take units:
+
+```text
+x*3 m/s^2 = 6 N
+y = 2 m
+variables: x, y
+```
+
+answers `x = 2 kg, y = 2 m`.  Units in a larger or weighted system are refused,
+and ODE integration still refuses units.
 
 ### ODE regions
 
@@ -230,8 +240,10 @@ library; `QALCULATE_LIB` names a non-sibling build.
 
 ## Known limits
 
-- Units in solve systems and ODEs are not supported; only the single-equation
-  symbolic solve fallback returns a unit.
+- Units in solve blocks work through the symbolic fallback for one equation or
+  a square system without guess, bounds or weights; ODE integration does not
+  accept units.  A weighted or nonlinear numeric system returns an error
+  instead of a unit answer.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  There is no covariance or `Minerr` yet.
 - Only definitions have a dependency graph; expression results are still
