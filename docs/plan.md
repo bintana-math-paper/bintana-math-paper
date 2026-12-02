@@ -9,7 +9,7 @@ from it.
 
 The vertical slice is usable end to end:
 
-- a `.mpaper` document of math, text, data, plot, solve and ODE regions;
+- a `.mpaper` document of math, text, data, matrix, plot, solve and ODE regions;
 - Qalculate evaluation with units, a real variable table, and definitions in
   dependency order;
 - a first 2D cursor editor on the same source used by the renderer;
@@ -137,6 +137,8 @@ round-trip through LaTeX without changing its evaluation.
   done.
 - Data tables with statistics, column choice, scatter/fit and a histogram are
   done; richer statistics remain.
+- A matrix region with determinant, inverse and symmetric eigenvalues is done;
+  decompositions and non-symmetric eigenvalues remain.
 - Save/open recent files and a document template.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF

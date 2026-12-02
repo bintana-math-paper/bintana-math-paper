@@ -13,6 +13,7 @@
     "MathEdit.js",
     "Plot.js",
     "Pdf.js",
-    "Data.js"
+    "Data.js",
+    "LinearAlgebra.js"
   ]
 }

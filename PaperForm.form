@@ -7,7 +7,7 @@
     "Arrangement": "Vertical",
     "Spacing": 8,
     "Padding": 12,
-    "Width": 1360,
+    "Width": 1440,
     "Height": 760
   },
   "children": [
@@ -104,6 +104,15 @@
           "properties": {
             "Text": "Data",
             "Tooltip": "Add a data table region",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnMatrix",
+          "properties": {
+            "Text": "Matrix",
+            "Tooltip": "Add a matrix region",
             "Focusable": false
           }
         },

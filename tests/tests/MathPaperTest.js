@@ -663,6 +663,35 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    testMatrix() {
+        this.Eq(LinearAlgebra.summary("1, 2\n3, 4", "determinant"),
+                "det = -2");
+        this.Eq(LinearAlgebra.summary("1, 2\n3, 4", "inverse"),
+                "inverse = [[-2, 1], [1.5, -0.5]]");
+        this.Eq(LinearAlgebra.summary("2, 1\n1, 2", "eigenvalues"),
+                "eigenvalues = 1, 3");
+        const matrix = LinearAlgebra.parse("[1, 2; 3, 4]");
+        this.Eq(matrix.length, 2);
+        this.Eq(matrix[1][0], 3);
+        const singular = this.Throws(() =>
+            LinearAlgebra.summary("1, 2\n2, 4", "inverse"));
+        this.Check(String(singular).indexOf("singular") >= 0, String(singular));
+
+        const document = this.doc();
+        document.regions.push({ type: "matrix", source: "1, 2\n3, 4",
+                                operation: "inverse" });
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].type, "matrix");
+        this.Eq(parsed.regions[0].operation, "inverse");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-matrix-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the matrix PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the matrix PDF was written");
+        File.Delete(path);
+    }
+
     testOde() {
         const document = this.doc();
         document.regions.push({

@@ -64,6 +64,8 @@ class PaperForm extends Form {
                 view = new TextRegion();
             else if (data.type === "data")
                 view = new DataRegion();
+            else if (data.type === "matrix")
+                view = new MatrixRegion();
             else if (data.type === "plot")
                 view = new PlotRegion();
             else if (data.type === "solve")
@@ -114,7 +116,8 @@ class PaperForm extends Form {
         for (let i = 0; i < this.views.length; i++) {
             const view = this.views[i];
             if (view.data.type === "math" || view.data.type === "solve" ||
-                view.data.type === "ode" || view.data.type === "data")
+                view.data.type === "ode" || view.data.type === "data" ||
+                view.data.type === "matrix")
                 view.Present(view.data);
             else if (view.data.type === "plot")
                 view.Redraw();
@@ -157,6 +160,9 @@ class PaperForm extends Form {
         else if (type === "data")
             data = { type: "data", source: "x, y\n1, 2\n2, 4\n3, 5",
                      xcolumn: "", ycolumn: "", chart: "scatter" };
+        else if (type === "matrix")
+            data = { type: "matrix", source: "1, 2\n3, 4",
+                     operation: "determinant" };
         else if (type === "plot")
             data = { type: "plot", expression: "sin(x)", xmin: 0,
                      xmax: 6.283185307, labels: "" };
@@ -465,6 +471,7 @@ class PaperForm extends Form {
     BtnMath_Click() { this.addRegion("math"); }
     BtnText_Click() { this.addRegion("text"); }
     BtnData_Click() { this.addRegion("data"); }
+    BtnMatrix_Click() { this.addRegion("matrix"); }
     BtnPlot_Click() { this.addRegion("plot"); }
     BtnSolve_Click() { this.addRegion("solve"); }
     BtnOde_Click() { this.addRegion("ode"); }

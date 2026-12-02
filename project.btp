@@ -14,6 +14,7 @@
     "PlotRegion.js",
     "SolveRegion.js",
     "OdeRegion.js",
-    "DataRegion.js"
+    "DataRegion.js",
+    "MatrixRegion.js"
   ]
 }

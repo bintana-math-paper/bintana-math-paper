@@ -14,7 +14,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 ## What works
 
-- **Text, math, data, plot, solve and ODE regions** in one paper.
+- **Text, math, data, matrix, plot, solve and ODE regions** in one paper.
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
   evaluated lines ending in `=`.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
@@ -42,6 +42,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   standard deviation, median, min and max; the `x column`/`y column` fields
   choose a scatter with a least-squares line and r², or the `chart` selector
   draws a histogram of the x column.
+- **Matrix regions**: a dense matrix and determinant, inverse or symmetric
+  eigenvalues, with the result drawn in the region and the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
@@ -286,7 +288,7 @@ A `.mpaper` document is JSON:
 }
 ```
 
-Regions are `math`, `text`, `data`, `plot`, `solve` and `ode`.  Only source
+Regions are `math`, `text`, `data`, `matrix`, `plot`, `solve` and `ode`.  Only source
 fields are saved; results are recomputed on open.  The **Pick** checkbox is runtime
 selection only.  `Copy` stores a versioned region payload; `Copy picked` or
 `Copy all` stores a page payload.  PDF export uses the same 2D typesetter and
@@ -300,6 +302,7 @@ PaperForm            window, toolbar, regions and undo
 MathRegion           linear source, 2D canvas and result
 TextRegion           prose
 DataRegion           CSV table and its summary
+MatrixRegion         matrix and one linear-algebra operation
 PlotRegion           formula and range
 SolveRegion          equations, variables and answer
 OdeRegion            ODE, range and curves
@@ -307,6 +310,7 @@ lib/mathpaper/       the widget-free library
   Document.js          document shape, cloning and clipboard payloads
   Engine.js            Qalculate, dependency order, solve and ODE
   Data.js              CSV parsing, statistics and the linear fit
+  LinearAlgebra.js     determinant, inverse and symmetric eigenvalues
   MathAst.js           source tree and linear round trip
   MathLatex.js         display-LaTeX reader
   MathLayout.js        2D boxes, metrics and slots

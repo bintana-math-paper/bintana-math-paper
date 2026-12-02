@@ -10,6 +10,7 @@ is a view recomputed from it.
 PaperForm
   ├── TextRegion      plain prose
   ├── DataRegion      CSV table + summary
+  ├── MatrixRegion    matrix + one operation
   ├── MathRegion      linear source + 2D canvas + result
   ├── PlotRegion      expression + range + plot
   ├── SolveRegion     equations + variables + numeric answer
@@ -48,7 +49,8 @@ The region kinds are:
 |---|---|
 | `math` | `source` |
 | `text` | `source` |
-| `data` | `source` (CSV text) |
+| `data` | `source` (CSV text), `xcolumn`, `ycolumn`, `chart` |
+| `matrix` | `source`, `operation` |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
 | `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
@@ -124,6 +126,14 @@ by header name (empty means the first two); `Data.draw` is the shared scatter
 and fit line, and `Data.drawHistogram` bins the x column.  The region's `chart`
 field selects one for the region and the PDF.  `DataRegion` keeps the CSV text and
 recomputes both.
+
+### `LinearAlgebra.js`
+
+`LinearAlgebra.parse` reads rows separated by semicolons or newlines and cells
+by commas.  `determinant` and `inverse` use Gaussian elimination, `eigenvalues`
+reuses `Engine.symmetricEigenvalues` and requires a symmetric matrix.  The
+`MatrixRegion` keeps the text and the chosen operation; the PDF uses the same
+summary.
 
 ### `MathAst.js`
 
