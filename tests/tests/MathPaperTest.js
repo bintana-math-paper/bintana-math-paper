@@ -257,6 +257,16 @@ class MathPaperTest extends Test {
         this.Eq(leastSquares.regions[0].error, "");
         this.Eq(leastSquares.regions[0].result, "x = 2");
 
+        const weighted = this.doc();
+        weighted.regions.push({
+            type: "solve",
+            equations: "x = 1\nx = 3",
+            variables: "x",
+            weights: "1, 3"
+        });
+        this.engine.evaluateDocument(weighted);
+        this.Eq(weighted.regions[0].result, "x = 2.5");
+
         const nonlinear = this.doc();
         nonlinear.regions.push({
             type: "solve",

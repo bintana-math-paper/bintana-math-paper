@@ -150,7 +150,7 @@ class PaperForm extends Form {
             data = { type: "plot", expression: "sin(x)", xmin: 0, xmax: 6.283185307 };
         else if (type === "solve")
             data = { type: "solve", equations: "x + y = 3\nx - y = 1",
-                     variables: "x, y", guess: "", bounds: "" };
+                     variables: "x, y", guess: "", bounds: "", weights: "" };
         else
             return;
 

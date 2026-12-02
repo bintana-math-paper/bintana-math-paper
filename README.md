@@ -27,7 +27,8 @@ available for everything else.
   second solution to choose.  Scalar definitions such as `a := 2` can appear
   in the coefficients; units and non-numeric equations are refused, not
   guessed.  More equations than variables use the normal equations, so the
-  answer is the least-squares solution.
+  answer is the least-squares solution; optional **weights** (one per
+  equation) weight those normal equations.
 - **A 2D typesetter**: stacked fractions, raised powers, roots, functions and
   parentheses, plus integrals, sums, products, derivatives, limits and
   matrices.  Variables are set in italic math type, and the box tree carries
@@ -210,9 +211,9 @@ definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
 trip, the LaTeX reader, the layout slots and hit testing, the 2D edit
 operations, the notation sheet, region cloning and single/page clipboard
-payloads, numeric solve blocks with scalar definitions, least squares and
-their refusal of singular/non-numeric systems, plot samples, a drawn PNG and
-a real PDF (read back when this build has poppler).
+payloads, numeric solve blocks with scalar definitions, weighted least
+squares and their refusal of singular/non-numeric systems, plot samples, a
+drawn PNG and a real PDF (read back when this build has poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 

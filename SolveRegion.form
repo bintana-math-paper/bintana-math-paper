@@ -138,6 +138,37 @@
     },
     {
       "type": "Panel",
+      "name": "WeightsRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "WeightsLabel",
+          "properties": {
+            "Text": "weights",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Weights",
+          "properties": {
+            "Text": "",
+            "HExpand": true,
+            "Font": "Monospace 11",
+            "Placeholder": "optional; one per equation, e.g. 1, 3",
+            "AccessibleName": "Solve block weights"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
       "name": "VariablesRow",
       "properties": {
         "Arrangement": "Horizontal",
