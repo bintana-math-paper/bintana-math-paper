@@ -610,11 +610,23 @@ class MathPaperTest extends Test {
         this.Check(summary.indexOf("fit y = 0 + 2 x, r² = 1") > 0,
                    summary);
 
+        const selectedSource = "x, y, z\n1, 10, 2\n2, 20, 4\n3, 30, 6";
+        const selected = Data.pairs(selectedSource, "z", "y");
+        this.Eq(selected.values.length, 3);
+        this.Eq(selected.values[0].x, 2);
+        this.Eq(selected.values[0].y, 10);
+        const selectedSummary = Data.summary(selectedSource, "z", "y");
+        this.Check(selectedSummary.indexOf("fit y = 0 + 5 z, r² = 1") > 0,
+                   selectedSummary);
+
         const document = this.doc();
-        document.regions.push({ type: "data", source: source });
+        document.regions.push({ type: "data", source: selectedSource,
+                                xcolumn: "z", ycolumn: "y" });
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].type, "data");
-        this.Eq(parsed.regions[0].source, source);
+        this.Eq(parsed.regions[0].source, selectedSource);
+        this.Eq(parsed.regions[0].xcolumn, "z");
+        this.Eq(parsed.regions[0].ycolumn, "y");
 
         const chart = Path.Join(Application.CacheDirectory,
                                 "math-data-chart-test.png");

@@ -1,5 +1,5 @@
 /*
- * DataRegion -- a CSV table and its summary.
+ * DataRegion -- a CSV table, its summary and a scatter of two chosen columns.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -10,6 +10,8 @@ class DataRegion extends Component {
     Load(data) {
         this.data = null;
         Input.Text = data.source || "";
+        XColumn.Text = data.xcolumn || "";
+        YColumn.Text = data.ycolumn || "";
         this.data = data;
         this.update();
     }
@@ -18,18 +20,22 @@ class DataRegion extends Component {
         if (!this.data)
             return;
         this.data.source = Input.Text;
-        Summary.Text = Data.summary(Input.Text);
+        this.data.xcolumn = XColumn.Text;
+        this.data.ycolumn = YColumn.Text;
+        Summary.Text = Data.summary(Input.Text, XColumn.Text, YColumn.Text);
         Chart.Redraw();
     }
 
     Present(data) {
-        Summary.Text = Data.summary(data.source || "");
+        Summary.Text = Data.summary(data.source || "", data.xcolumn || "",
+                                    data.ycolumn || "");
         Chart.Redraw();
     }
 
     Chart_Draw(p, width, height) {
         if (this.data)
-            Data.draw(p, width, height, this.data.source || "");
+            Data.draw(p, width, height, this.data.source || "",
+                      this.data.xcolumn || "", this.data.ycolumn || "");
     }
 
     SetFocusHere() {
@@ -37,6 +43,22 @@ class DataRegion extends Component {
     }
 
     Input_Change() {
+        if (!this.data)
+            return;
+        this.update();
+        if (this.onChange)
+            this.onChange();
+    }
+
+    XColumn_Change() {
+        if (!this.data)
+            return;
+        this.update();
+        if (this.onChange)
+            this.onChange();
+    }
+
+    YColumn_Change() {
         if (!this.data)
             return;
         this.update();

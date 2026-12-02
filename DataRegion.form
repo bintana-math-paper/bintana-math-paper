@@ -85,6 +85,57 @@
       }
     },
     {
+      "type": "Panel",
+      "name": "ColumnsRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "XColumnLabel",
+          "properties": {
+            "Text": "x column",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "XColumn"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "XColumn",
+          "properties": {
+            "Text": "",
+            "Width": 100,
+            "Placeholder": "first numeric",
+            "AccessibleName": "Data x column"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "YColumnLabel",
+          "properties": {
+            "Text": "y column",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "YColumn"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "YColumn",
+          "properties": {
+            "Text": "",
+            "Width": 100,
+            "Placeholder": "second numeric",
+            "AccessibleName": "Data y column"
+          }
+        }
+      ]
+    },
+    {
       "type": "DrawingArea",
       "name": "Chart",
       "properties": {

@@ -155,7 +155,8 @@ class PaperForm extends Form {
         else if (type === "text")
             data = { type: "text", source: "Text" };
         else if (type === "data")
-            data = { type: "data", source: "x, y\n1, 2\n2, 4\n3, 5" };
+            data = { type: "data", source: "x, y\n1, 2\n2, 4\n3, 5",
+                     xcolumn: "", ycolumn: "" };
         else if (type === "plot")
             data = { type: "plot", expression: "sin(x)", xmin: 0,
                      xmax: 6.283185307, labels: "" };
