@@ -136,7 +136,8 @@ region-local 2D history.
 **Ctrl+drag** moves a selected term.  Dropping on another term swaps the two;
 dropping on an empty place moves it there and leaves the source empty.
 **Ctrl+Shift+drag** copies instead (the source stays), and the drop uses the
-nearest editable slot, so releasing between glyphs still lands.
+nearest editable slot, so releasing between glyphs still lands.  A translucent
+ghost follows the pointer, blue for a move and green for a copy.
 
 A matrix is a grid of slots: click a cell (empty or not), type, and `Tab` moves
 to the next cell.  When the cursor is in a matrix, the header adds **row+**,
@@ -147,8 +148,7 @@ changes, so `f(x)` can become `g(x)`; each parameter has its own slot too, so
 adds **arg+** and **arg−**, which append a fresh parameter (`x`, `y`, ...) or
 remove the current one; `f()` is valid.
 
-The first slice has no visual ghost of the dragged expression yet.  The linear
-source is always the document, so that arrives without a format break.
+The linear source is always the document, so every edit keeps the same format.
 
 ## Layout
 
@@ -190,10 +190,10 @@ sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A fuller 2D editor**: a visual drag ghost and finer cursor placement
-   inside a token.  The cursor, range selection, matrix cells, matrix
-   rows/columns, names, parameters, move/copy drag, local undo and sheet undo
-   are here; the linear source remains the document.
+1. **A fuller 2D editor**: finer cursor placement inside a token and
+   copy/paste with the keyboard.  The cursor, range selection, matrix cells,
+   matrix rows/columns, names, parameters, move/copy drag with a ghost, local
+   undo and sheet undo are here; the linear source remains the document.
 2. **A dependency graph** and evaluated results as values, instead of a linear
    pass over the paper.  Qalculate is the variable table now; a paper with
    out-of-order references would need the graph.

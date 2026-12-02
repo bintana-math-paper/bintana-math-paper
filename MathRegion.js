@@ -35,6 +35,7 @@ class MathRegion extends Component {
         this.copying = false;
         this.dragNode = null;
         this.dropSlot = null;
+        this.dragAt = null;
         this.editBefore = null;
 
         this.syncing = true;
@@ -144,6 +145,7 @@ class MathRegion extends Component {
         this.copying = false;
         this.dragNode = null;
         this.dropSlot = null;
+        this.dragAt = null;
         Input.Visible = true;
         MathCanvas.Visible = false;
         Preview.Visible = true;
@@ -556,6 +558,25 @@ class MathRegion extends Component {
                         Math.max(12, drop.h * at.scale));
             p.Stroke();
         }
+
+        if (this.moving && this.dragNode && this.dragAt) {
+            const ghost = MathLayout.layoutTree(this.dragNode,
+                                                MathLayout.painterMeasure(p));
+            if (ghost) {
+                const gx = this.dragAt.x + 12;
+                const gy = this.dragAt.y - ghost.h / 2;
+                const color = this.copying ? "46,194,126" : "53,132,228";
+                p.Color = "rgba(" + color + ",0.14)";
+                p.Rectangle(gx - 4, gy - 2, ghost.w + 14, ghost.h + 6);
+                p.Fill();
+                p.Color = "rgba(" + color + ",0.65)";
+                p.LineWidth = 1;
+                p.Rectangle(gx - 4, gy - 2, ghost.w + 14, ghost.h + 6);
+                p.Stroke();
+                MathLayout.drawBox(p, ghost, gx, gy,
+                                   ghost.w + 8, ghost.h + 4);
+            }
+        }
         p.Pop();
     }
 
@@ -601,6 +622,7 @@ class MathRegion extends Component {
                 this.copying = shift === true;
                 this.dragNode = source;
                 this.dropSlot = null;
+                this.dragAt = { x: x, y: y };
                 this.dragging = false;
             }
         } else {
@@ -611,11 +633,9 @@ class MathRegion extends Component {
 
     MathCanvas_MouseMove(x, y) {
         if (this.moving) {
-            const slot = this.slotAtPoint(x, y) || this.slotNearPoint(x, y);
-            if (slot !== this.dropSlot) {
-                this.dropSlot = slot;
-                MathCanvas.Redraw();
-            }
+            this.dragAt = { x: x, y: y };
+            this.dropSlot = this.slotAtPoint(x, y) || this.slotNearPoint(x, y);
+            MathCanvas.Redraw();
             return;
         }
         if (!this.dragging)
@@ -641,6 +661,7 @@ class MathRegion extends Component {
             this.copying = false;
             this.dragNode = null;
             this.dropSlot = null;
+            this.dragAt = null;
             if (source && slot) {
                 if (copying)
                     this.copyNode(source, slot);
