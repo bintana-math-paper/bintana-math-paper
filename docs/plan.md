@@ -62,8 +62,8 @@ only beginning.
   normal interval for linear and nonlinear least-squares fits; the nonlinear
   one is a local numerical Jacobian.
 - Newton/Gauss-Newton iteration count and final residual for nonlinear roots.
-- Units in overdetermined linear/nonlinear systems, declared or inferred;
-  weights and covariance carry units.
+- Units in square and overdetermined linear/nonlinear systems, declared or
+  inferred; weights and covariance carry units.
 - No constraints beyond bounds.
 
 ### M4 — ODEs (done, intentionally narrow)
@@ -102,8 +102,8 @@ formula without switching to Text; the source round-trips through save/open.
 **Goal:** the calculator handles the quantities a calculation paper actually
 contains.
 
-- Units in weighted and nonlinear solve systems are done for overdetermined
-  blocks; square systems still use the symbolic fallback.
+- Units in weighted and nonlinear solve systems are done for square and
+  overdetermined blocks.
 - Units in nonlinear/weighted solve systems.
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.

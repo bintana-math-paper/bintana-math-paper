@@ -319,10 +319,9 @@ library; `QALCULATE_LIB` names a non-sibling build.
 ## Known limits
 
 - Unit inference is a heuristic: every unknown unit must become the only
-  unknown in some equation, otherwise declare it with brackets.  The numeric
-  unit-aware path is for overdetermined systems; a square unit system with a
-  guess, bounds or weights still needs the symbolic path and can fail.  Every
-  weighted residual must share a unit, so weights may need units.
+  unknown in some equation, otherwise declare it with brackets.  A square unit
+  system with a guess, bounds or weights uses the same numeric unit-aware path;
+  every weighted residual must share a unit, so weights may need units.
 - ODE units are supported in x and the states, but an implicit right-hand side
   is read per x unit and the two sides must be dimensionally consistent.  Time
   states are normalized to seconds, so a state entered in hours reports

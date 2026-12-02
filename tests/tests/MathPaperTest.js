@@ -560,6 +560,19 @@ class MathPaperTest extends Test {
                    "standard errors: x = 1 kg, y = 1 m") === 0,
                    two.regions[0].diagnostics);
 
+        const square = this.doc();
+        square.regions.push({
+            type: "solve", equations: "x*3 m/s^2 = 6 N\ny = 2 m",
+            variables: "x [kg], y [m]", guess: "1, 1"
+        });
+        this.engine.evaluateDocument(square);
+        this.Eq(square.regions[0].error, "");
+        this.Eq(square.regions[0].result, "x = 2 kg, y = 2 m");
+        this.Check(square.regions[0].diagnostics.indexOf("iterations:") === 0,
+                   square.regions[0].diagnostics);
+        this.Check(square.regions[0].diagnostics.indexOf("covariance:") < 0,
+                   square.regions[0].diagnostics);
+
         const bad = this.doc();
         bad.regions.push({
             type: "solve", equations: "x*3 m/s^2 = 6 N\nx*3 m/s^2 = 9 N",

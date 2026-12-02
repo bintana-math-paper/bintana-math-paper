@@ -102,9 +102,9 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   elimination; overdetermined systems use normal equations (weighted when
   `weights` is present).  Nonlinear systems use Newton/Gauss-Newton with
   deterministic seeds, optional `guess`, optional `bounds`, and all distinct
-  roots.  An overdetermined unit block uses the unit-aware least-squares path;
-  a missing unit is declared as `x [kg]` or inferred when it is the sole
-  unknown unit in an equation, and weights may carry units.  A numeric result carries `max residual`, the largest absolute
+  roots.  A unit block uses the unit-aware least-squares path (square or
+  overdetermined); a missing unit is declared as `x [kg]` or inferred when it
+  is the sole unknown unit in an equation, and weights may carry units.  A numeric result carries `max residual`, the largest absolute
   equation residual over its roots; a linear or nonlinear least-squares fit
   with spare equations also carries standard errors, covariance and the
   weighted-normal condition number and a 95% normal interval from 1.96·SE
