@@ -120,8 +120,10 @@ library path.
 
 ### `Data.js`
 
-`Data.parse` reads a small CSV: the first row is a header unless every cell is
-numeric, comma or semicolon, and rows with the wrong cell count are ignored.
+`Data.parse` reads a small CSV with quoted cells (a comma, semicolon or
+newline inside quotes), a comma or semicolon separator, a first row that is a
+header unless every cell is numeric, and ignores rows with the wrong cell
+count.  `Data.csv` writes the table back with the same quoting.
 `Data.columns` extracts finite numeric values; `Data.summary` writes count,
 mean, sample standard deviation, median, min and max per column, and a linear
 fit with r² for the chosen x/y columns.  `Data.pairs` resolves those columns

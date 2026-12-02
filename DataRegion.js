@@ -179,7 +179,7 @@ class DataRegion extends Component {
                           Filters: [["CSV tables", "*.csv"]] },
                         (path) => {
             try {
-                File.Save(path, Input.Text);
+                File.Save(path, Data.csv(Input.Text));
             } catch (error) {
                 Message.Error("Could not write {0}: {1}", path, error.message);
             }

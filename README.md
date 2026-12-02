@@ -53,7 +53,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff equations,
   units in x and the states, events that stop or record, final values and
   solution curves in the PDF.
-- **Data regions**: a small CSV table with per-column count, mean, sample
+- **Data regions**: a small CSV table (quoted cells, commas or semicolons)
+  with per-column count, mean, sample
   standard deviation, median, min and max; **Import** and **Export** move the
   table to and from a `.csv` file; the `x column`/`y column` fields choose a
   scatter with a least-squares polynomial of degree 0–5, r², coefficient

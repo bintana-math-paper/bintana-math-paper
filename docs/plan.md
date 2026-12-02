@@ -148,7 +148,7 @@ cycle still reports per region.  (All three hold.)
 
 - Done: LaTeX export of a solved paper, using Qalculate 5.12's result LaTeX
   where available.
-- Done: CSV import/export for data regions.
+- Done: CSV import/export for data regions, with quoted cells.
 - Done: LaTeX import for the Qalculate display subset, through
   `MathLatex.source`; a pasted formula evaluates without changing its source,
   and `TeX→` rewrites it as linear math.

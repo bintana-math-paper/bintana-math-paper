@@ -611,6 +611,21 @@ class MathPaperTest extends Test {
         this.Check(summary.indexOf("fit y = 0 + 2 x, r² = 1") > 0,
                    summary);
 
+        const quoted = Data.parse('name, value\n"a,b", 1\n"say ""hi""", 2');
+        this.Eq(quoted.headers[0], "name");
+        this.Eq(quoted.rows[0][0], "a,b");
+        this.Eq(quoted.rows[1][0], 'say "hi"');
+        const multiline = Data.parse('text, n\n"one\ntwo", 3');
+        this.Eq(multiline.rows[0][0], "one\ntwo");
+        const semicolon = Data.parse('name; value\n"a,b"; 1');
+        this.Eq(semicolon.rows[0][0], "a,b");
+        const csv = Data.csv('name, value\n"a,b", 1\n"say ""hi""", 2');
+        const roundTrip = Data.parse(csv);
+        this.Eq(roundTrip.rows.length, 2);
+        this.Eq(roundTrip.rows[0][0], "a,b");
+        this.Eq(roundTrip.rows[1][0], 'say "hi"');
+        this.Check(csv.indexOf('"a,b"') > 0, csv);
+
         const selectedSource = "x, y, z\n1, 10, 2\n2, 20, 4\n3, 30, 6";
         const selected = Data.pairs(selectedSource, "z", "y");
         this.Eq(selected.values.length, 3);
