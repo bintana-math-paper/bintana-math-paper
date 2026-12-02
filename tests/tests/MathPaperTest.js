@@ -1074,6 +1074,51 @@ class MathPaperTest extends Test {
         this.Eq(raw.regions[0].source, "\\frac{1}{2} + \\frac{1}{3}");
     }
 
+    testMathml() {
+        this.Check(Mathml.math("1/2").indexOf(
+                   "<mfrac><mn>1</mn><mn>2</mn></mfrac>") > 0,
+                   Mathml.math("1/2"));
+        const power = Mathml.math("x^2 + sqrt(y)");
+        this.Check(power.indexOf("<msup>") > 0, power);
+        this.Check(power.indexOf("<msqrt>") > 0, power);
+        const sum = Mathml.math("sum(1/n^2, 1, 10, n)");
+        this.Check(sum.indexOf("<munderover>") > 0, sum);
+        this.Check(sum.indexOf("&#x2211;") > 0, sum);
+        this.Check(Mathml.math("[1,2;3,4]").indexOf("<mtable>") > 0,
+                   Mathml.math("[1,2;3,4]"));
+        this.Check(Mathml.math("a := b + 1").indexOf("<mo>:=</mo>") > 0,
+                   Mathml.math("a := b + 1"));
+        this.Check(Mathml.math("integrate(x^2, 0, 1, x)").indexOf(
+                   "&#x222B;") > 0,
+                   Mathml.math("integrate(x^2, 0, 1, x)"));
+        this.Check(Mathml.math("1 <= 2").indexOf("&#x2264;") > 0,
+                   Mathml.math("1 <= 2"));
+        this.Check(Mathml.math("\\frac{1}{2}").indexOf("<mfrac>") > 0,
+                   Mathml.math("\\frac{1}{2}"));
+
+        const document = this.doc();
+        document.title = "MathML paper";
+        document.regions.push({ type: "text", source: "A formula." });
+        this.math(document, "1/2 + sqrt(x)");
+        document.regions.push({ type: "data", source: "x, y\n1, 2\n2, 4",
+                                xcolumn: "x", ycolumn: "y" });
+        this.engine.evaluateDocument(document);
+        const html = Mathml.document(document);
+        this.Check(html.indexOf("<!DOCTYPE html>") === 0, html.slice(0, 30));
+        this.Check(html.indexOf("<title>MathML paper</title>") > 0,
+                   "the title is escaped");
+        this.Check(html.indexOf("<mfrac>") > 0, "the formula is MathML");
+        this.Check(html.indexOf("A formula.") > 0, "the prose is there");
+        this.Check(html.indexOf("<pre>") > 0, "the data is there");
+        this.Check(html.indexOf("</html>") > 0, "the document ends");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-mathml-test.html");
+        File.Save(path, html);
+        this.Check(File.Info(path).Size > 0, "the MathML HTML was written");
+        File.Delete(path);
+    }
+
     testCorpus() {
         const cases = [
             ["2 kg * 3 m/s^2", "6 N"],

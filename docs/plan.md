@@ -240,8 +240,10 @@ The six increments above are done.  The next plan is:
 - Done: the PDF's automatic page breaks appear as `Page N` separators in the
   editor, and `Pg` adds an explicit break.
 - Remaining: a true WYSIWYG page canvas and rich text edited in place.
-- Remaining: Flatpak, MathML, DOCX or Mathcad import; LaTeX remains the
-  interchange format.
+- Done: a MathML HTML export shows each formula's source beside its MathML
+  for an independent renderer.
+- Remaining: MathML import, Flatpak, DOCX or Mathcad import; LaTeX remains
+  the interchange format.
 
 ## Testing strategy
 

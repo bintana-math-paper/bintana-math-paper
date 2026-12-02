@@ -16,6 +16,7 @@
     "Data.js",
     "LinearAlgebra.js",
     "Latex.js",
-    "Rich.js"
+    "Rich.js",
+    "Mathml.js"
   ]
 }

@@ -75,8 +75,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state), **PDF export** with wrapped
-  text, 2D source, solve blocks, ODE curves and plots, and **LaTeX export** with
-  prose, math source/results, data, matrices, solves and ODE results.
+  text, 2D source, solve blocks, ODE curves and plots, **LaTeX export** with
+  prose, math source/results, data, matrices, solves and ODE results, and a
+  **MathML HTML export** that shows each formula's source beside its MathML.
 - Recalculate after a pause while typing, or `F9` / **Calculate**.
 
 ## Requirements and run
@@ -105,8 +106,9 @@ bintana-gui .
 LaTeX round trip need **5.12 or newer**; without it the result is text.
 
 The app opens a small example paper.  **Notation** opens a sheet with every
-form the 2D typesetter knows.  The toolbar has New, Open, Save, PDF, TeX, Copy all,
-Paste, Math, Text, Data, Matrix, Solve, ODE, Plot, Forms, Calc, Undo and Redo.
+form the 2D typesetter knows.  The toolbar has New, Open, Save, PDF, Export, Copy, Paste, Math, Text, Pg,
+Data, Mat, Solve, ODE, Plot, Forms, Calc, Undo and Redo; **Export** opens
+LaTeX or MathML.
 
 ## A calculation paper
 
@@ -376,6 +378,7 @@ lib/mathpaper/       the widget-free library
   LinearAlgebra.js     determinant, inverse and symmetric eigenvalues
   MathAst.js           source tree and linear round trip
   MathLatex.js         display-LaTeX reader
+  Mathml.js            MathML and the HTML formula check
   MathLayout.js        2D boxes, metrics and slots
   MathEdit.js          editor tree mutations
   Plot.js              formula and sampled-curve drawing

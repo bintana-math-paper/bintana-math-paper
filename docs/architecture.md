@@ -168,6 +168,15 @@ exporter read the same runs, with `- ` lines becoming bullets and an
 `itemize` list.  A text region's `rich` flag turns it on; the region shows the Pango
 preview under the editor.
 
+### `Mathml.js`
+
+`Mathml.node` writes presentation MathML for every `MathAst` node: `mfrac`,
+`msup`, `msqrt`, `mroot`, `msubsup`/`munderover` for integrals, sums and
+products, `mtable` for matrices, and `mo` for the operators.  `Mathml.document`
+wraps the paper in an HTML file that shows each formula's source beside its
+MathML, so a browser with MathML support (Firefox or Safari) renders it
+independently of this application.  It is an export, not an importer yet.
+
 ### `Latex.js`
 
 `Latex.document` writes a small `article`: prose as escaped paragraphs, math

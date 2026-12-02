@@ -62,11 +62,15 @@
         },
         {
           "type": "Button",
-          "name": "BtnLatex",
+          "name": "BtnExport",
           "properties": {
-            "Text": "TeX…",
-            "Tooltip": "Export the paper as a LaTeX document",
-            "Focusable": false
+            "Text": "Export",
+            "Tooltip": "Export LaTeX or MathML",
+            "Focusable": false,
+            "Menu": [
+              { "name": "MnuLatex", "text": "LaTeX…" },
+              { "name": "MnuMathml", "text": "MathML (HTML)…" }
+            ]
           }
         },
         {

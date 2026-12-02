@@ -570,11 +570,21 @@ class PaperForm extends Form {
                         (path) => this.pdf(path));
     }
 
-    BtnLatex_Click() {
+    BtnExport_Click() { BtnExport.PopupMenu(0, 0); }
+
+    MnuLatex_Click() {
         const name = this.path ? Path.Stem(this.path) + ".tex" : "paper.tex";
         Dialog.SaveFile("Export as LaTeX",
                         { Name: name, Filters: [["LaTeX", "*.tex"]] },
                         (path) => this.latex(path));
+    }
+
+    MnuMathml_Click() {
+        const name = this.path ? Path.Stem(this.path) + ".html" : "paper.html";
+        Dialog.SaveFile("Export as MathML",
+                        { Name: name,
+                          Filters: [["HTML with MathML", "*.html"]] },
+                        (path) => this.mathml(path));
     }
 
     BtnMath_Click() { this.addRegion("math"); }
