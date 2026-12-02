@@ -236,6 +236,51 @@ class MathRegion extends Component {
     BtnRowDel_Click() { this.matrixEdit("row-"); }
     BtnColDel_Click() { this.matrixEdit("col-"); }
 
+    copySelection() {
+        const target = this.selectionTarget();
+        if (!target)
+            return;
+        Clipboard.Copy(MathAst.source(target));
+    }
+
+    cutSelection() {
+        const target = this.selectionTarget();
+        if (!target)
+            return;
+        Clipboard.Copy(MathAst.source(target));
+        this.recordEdit();
+        const empty = MathEdit.empty();
+        this.ast = MathEdit.replace(this.ast, target, empty);
+        this.cursor = { node: empty, kind: "empty" };
+        this.anchor = this.cursor;
+        this.caret = 0;
+        this.syncFromAst();
+    }
+
+    pasteSelection() {
+        if (this.cursor && this.cursor.kind &&
+            this.cursor.kind.indexOf("assign.") === 0)
+            return;
+        Clipboard.Paste((text) => {
+            if (!text)
+                return;
+            const node = this.parseSource(text);
+            if (!node)
+                return;
+            const target = this.selectionTarget();
+            this.recordEdit();
+            this.ast = target ? MathEdit.replace(this.ast, target, node) : node;
+            const leaf = MathEdit.firstLeaf(node);
+            this.cursor = leaf ? { node: leaf,
+                                   kind: leaf.type === "empty" ? "empty" : "leaf" }
+                               : null;
+            this.anchor = this.cursor;
+            this.caret = this.caretEnd(this.cursor);
+            this.syncFromAst();
+            MathCanvas.SetFocus();
+        });
+    }
+
     recordEdit(source) {
         if (source === undefined)
             source = this.ast ? MathAst.source(this.ast) : "";
@@ -792,6 +837,19 @@ class MathRegion extends Component {
                 this.onRedo();
             else
                 this.redoEdit();
+            return true;
+        }
+
+        if (ctrl && (key === "c" || key === "C")) {
+            this.copySelection();
+            return true;
+        }
+        if (ctrl && (key === "x" || key === "X")) {
+            this.cutSelection();
+            return true;
+        }
+        if (ctrl && (key === "v" || key === "V")) {
+            this.pasteSelection();
             return true;
         }
 

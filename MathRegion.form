@@ -240,7 +240,7 @@
         "Focusable": true,
         "Height": 60,
         "HExpand": true,
-        "Tooltip": "Click a term and type. Ctrl+drag moves it, Ctrl+Shift+drag copies it. / fraction, ^ power, + - * operator."
+        "Tooltip": "Click a term and type. Ctrl+drag moves it, Ctrl+Shift+drag copies it. Ctrl+C/X/V copy, cut, paste. / fraction, ^ power, + - * operator."
       }
     },
     {

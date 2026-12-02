@@ -141,6 +141,10 @@ dropping on an empty place moves it there and leaves the source empty.
 nearest editable slot, so releasing between glyphs still lands.  A translucent
 ghost follows the pointer, blue for a move and green for a copy.
 
+`Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste the selected expression
+through the system clipboard.  Cut leaves an empty slot; paste replaces the
+selected term (or an empty slot) with the parsed clipboard text.
+
 A matrix is a grid of slots: click a cell (empty or not), type, and `Tab` moves
 to the next cell.  When the cursor is in a matrix, the header adds **row+**,
 **col+**, **row−** and **col−**.  Clicking an assignment name edits it; for a
@@ -192,10 +196,11 @@ sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A fuller 2D editor**: finer cursor placement inside a token and
-   copy/paste with the keyboard.  The cursor, range selection, matrix cells,
-   matrix rows/columns, names, parameters, move/copy drag with a ghost, local
-   undo and sheet undo are here; the linear source remains the document.
+1. **A fuller 2D editor**: selection handles and a richer clipboard (multiple
+   regions, formatting).  The cursor, character caret, range selection, matrix
+   cells, matrix rows/columns, names, parameters, move/copy drag with a ghost,
+   local undo, sheet undo and clipboard are here; the linear source remains
+   the document.
 2. **A dependency graph** and evaluated results as values, instead of a linear
    pass over the paper.  Qalculate is the variable table now; a paper with
    out-of-order references would need the graph.
