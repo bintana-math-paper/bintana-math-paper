@@ -2602,6 +2602,33 @@ class MathPaperTest extends Test {
                    "a shown result takes room");
     }
 
+    testPdfWrap() {
+        const wrapped = Pdf.wrap("aaaa bbbb cccc", 9);
+        this.Eq(wrapped.length, 2);
+        this.Eq(wrapped[0], "aaaa bbbb");
+        this.Eq(wrapped[1], "cccc");
+        this.Eq(Pdf.wrap("a\n\nb", 20).length, 3);
+        this.Eq(Pdf.wrap("", 20).length, 1);
+
+        let long = "";
+        for (let i = 0; i < 12; i++)
+            long += "This is a long paragraph that must wrap instead of " +
+                    "running off the right edge. ";
+        const short = { type: "text", source: "Short." };
+        const wide = { type: "text", source: long };
+        this.Check(Pdf.height(wide, 499) > Pdf.height(short, 499) * 4,
+                   "the long paragraph takes several lines");
+
+        const document = this.doc();
+        document.regions.push({ type: "text", source: long });
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-wrap-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the wrapped PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the wrapped PDF was written");
+        File.Delete(path);
+    }
+
     testPdf() {
         const document = Document.example();
         this.engine.evaluateDocument(document);

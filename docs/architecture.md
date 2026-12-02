@@ -141,6 +141,9 @@ recomputes both.
 
 The document's `margin` is the PDF's left/right inset and reduces the usable
 page height; `Pdf.draw` receives it so every region starts at the same x.
+`Pdf.wrap` breaks a text region into words at a character budget derived from
+the usable width, so a long paragraph wraps instead of running off the page;
+`Pdf.height` uses the same budget.
 
 ### `Latex.js`
 

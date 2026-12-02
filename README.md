@@ -67,8 +67,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   the region and the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
-- **Save/open** `.mpaper` (JSON, no hidden state), **PDF export** with text,
-  2D source, solve blocks, ODE curves and plots, and **LaTeX export** with
+- **Save/open** `.mpaper` (JSON, no hidden state), **PDF export** with wrapped
+  text, 2D source, solve blocks, ODE curves and plots, and **LaTeX export** with
   prose, math source/results, data, matrices, solves and ODE results.
 - Recalculate after a pause while typing, or `F9` / **Calculate**.
 

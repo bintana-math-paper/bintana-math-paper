@@ -169,6 +169,7 @@ hash are the remaining work.)
   LaTeX export.
 - Done: the PDF's page margin is a document setting (24–96 points); the header
   and page-number footer are already there.
+- Done: text regions wrap at word boundaries in the PDF.
 - Remaining: rich text within a block.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
   per-curve labels already exist.
