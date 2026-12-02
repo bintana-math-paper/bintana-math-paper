@@ -33,11 +33,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **Numeric solve blocks**: linear systems, weighted least squares, nonlinear
   systems with multiple roots, a line search for Newton/Gauss-Newton, optional
   guess and bounds, scalar definitions, and a one-equation units fallback.
-- **ODE regions**: an explicit equation of order 1–4 (`y'' = f(x, y, y')`
-  and higher), a `y1..yn` system or an index-1 DAE; fourth-order Runge-Kutta,
-  adaptive Dormand-Prince or implicit Euler for stiff equations, units in x
-  and the states, events that stop or record, final values and solution curves
-  in the PDF.
+- **ODE regions**: explicit equations of order 1–6 (`y'' = f(x, y, y')`
+  and higher), one or more variables, or an index-1 DAE; fourth-order
+  Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff equations,
+  units in x and the states, events that stop or record, final values and
+  solution curves in the PDF.
 - **Data regions**: a small CSV table with per-column count, mean, sample
   standard deviation, median, min and max; the `x column`/`y column` fields
   choose a scatter with a least-squares line and r², or the `chart` selector
@@ -176,11 +176,12 @@ y0 = 1, 1
 ```
 
 The state names are `y` for one equation and `y1..yn` for a system.  The
-**order** selector turns one equation into `y'' = f(x, y, y')`, `y''' = ...`
-or `y'''' = ...`; `y0` is the initial value and `initial derivatives` takes
-one comma-separated value per lower derivative.  The result and legend report
-`y`, `y'`, ... and the expression can use them.  Adaptive integration reports
-an error when the tolerance is not positive or the step becomes too small.
+**order** selector turns one or more equations into `y'' = ...`, `y''' = ...`
+and higher; `y0` has one initial value per equation and `initial derivatives`
+takes one comma-separated value per lower derivative, grouped by derivative
+level.  The result and legend report `y1`, `y1'`, `y2`, ... and the expressions
+can use those derivatives.  Adaptive integration reports an error when the
+tolerance is not positive or the step becomes too small.
 
 The `event` field takes one event per line (or semicolon).  Each line is an
 expression over `x` and the state names; its prefix may say `up`/`rising`,

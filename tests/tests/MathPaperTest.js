@@ -1362,6 +1362,30 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].dae, true);
     }
 
+    testOdeHigherSystem() {
+        const document = this.doc();
+        document.regions.push({
+            type: "ode", order: 2, expression: "-y1\n-4*y2",
+            x0: "0", y0: "1, 1", dy0: "0, 0",
+            x1: "1.57079632679", steps: "200"
+        });
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        const result = document.regions[0].result;
+        this.Check(result.indexOf("y1(1.570796327) = ") === 0, result);
+        this.Check(result.indexOf("y1'(1.570796327) = -1") > 0, result);
+        this.Check(result.indexOf("y2(1.570796327) = -1") > 0, result);
+        this.Check(result.indexOf("y2'(1.570796327) = ") > 0, result);
+        this.Eq(document.regions[0].legend[0], "y1");
+        this.Eq(document.regions[0].legend[1], "y1'");
+        this.Eq(document.regions[0].legend[2], "y2");
+        this.Eq(document.regions[0].legend[3], "y2'");
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].order, 2);
+        this.Eq(parsed.regions[0].dy0, "0, 0");
+    }
+
     testOdePdf() {
         const document = this.doc();
         document.regions.push({
