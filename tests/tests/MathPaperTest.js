@@ -364,6 +364,28 @@ class MathPaperTest extends Test {
         this.Eq(root.lhs, "f(x, z)");
         this.Eq(MathAst.source(root), "f(x, z) := x + y");
 
+        root = MathAst.parse("x + 1");
+        box = MathLayout.layoutTree(root);
+        leaves.length = 0;
+        for (let i = 0; i < box.slots.length; i++)
+            if (box.slots[i].kind === "leaf")
+                leaves.push(box.slots[i].node);
+        let moved = MathEdit.move(root, leaves[0], leaves[1]);
+        this.Check(moved !== null, "two leaves can swap");
+        this.Eq(MathAst.source(moved.root), "1 + x");
+        this.Check(MathEdit.move(root, root, leaves[0]) === null,
+                   "a node cannot move into itself");
+
+        root = MathAst.parse("x");
+        box = MathLayout.layoutTree(root);
+        const empty = { type: "empty" };
+        const movedLeaf = root;
+        root = { type: "binary", op: "+", left: root,
+                 right: empty, implicit: false };
+        moved = MathEdit.move(root, root.left, empty);
+        this.Check(moved !== null && moved.root.right === movedLeaf,
+                   "a leaf moves into an empty slot");
+
         const templates = ["integral", "sum", "matrix"];
         for (let i = 0; i < templates.length; i++) {
             root = MathAst.parse("x");

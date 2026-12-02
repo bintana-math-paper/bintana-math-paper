@@ -133,6 +133,10 @@ linear editor.  The buttons do the same templates with the mouse: **a/b**,
 Undo/Redo include formula edits; the two header arrows undo and redo the
 region-local 2D history.
 
+**Ctrl+drag** moves a selected term.  Dropping on another term swaps the two;
+dropping on an empty place moves it there and leaves the source empty.  The
+drop uses the nearest editable slot, so releasing between glyphs still lands.
+
 A matrix is a grid of slots: click a cell (empty or not), type, and `Tab` moves
 to the next cell.  When the cursor is in a matrix, the header adds **row+**,
 **col+**, **row−** and **col−**.  Clicking an assignment name edits it; for a
@@ -142,8 +146,9 @@ changes, so `f(x)` can become `g(x)`; each parameter has its own slot too, so
 adds **arg+** and **arg−**, which append a fresh parameter (`x`, `y`, ...) or
 remove the current one; `f()` is valid.
 
-The first slice does not move a subtree by drag.  The linear source is always
-the document, so that arrives without a format break.
+The first slice does not copy a subtree (Ctrl+drag moves, it does not copy),
+and there is no visual ghost of the dragged expression yet.  The linear
+source is always the document, so those arrive without a format break.
 
 ## Layout
 
@@ -185,10 +190,10 @@ sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A fuller 2D editor**: drag and drop of subtrees, and finer cursor
-   placement inside a token.  The cursor, range selection, matrix cells,
-   matrix rows/columns, names, parameters, local undo and sheet undo are here;
-   the linear source remains the document.
+1. **A fuller 2D editor**: copying subtrees, a visual drag ghost, and finer
+   cursor placement inside a token.  The cursor, range selection, matrix
+   cells, matrix rows/columns, names, parameters, drag, local undo and sheet
+   undo are here; the linear source remains the document.
 2. **A dependency graph** and evaluated results as values, instead of a linear
    pass over the paper.  Qalculate is the variable table now; a paper with
    out-of-order references would need the graph.

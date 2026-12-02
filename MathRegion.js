@@ -31,6 +31,9 @@ class MathRegion extends Component {
         this.future = [];
         this.anchor = null;
         this.dragging = false;
+        this.moving = false;
+        this.dragNode = null;
+        this.dropSlot = null;
         this.editBefore = null;
 
         this.syncing = true;
@@ -136,6 +139,9 @@ class MathRegion extends Component {
         this.ast = null;
         this.cursor = null;
         this.anchor = null;
+        this.moving = false;
+        this.dragNode = null;
+        this.dropSlot = null;
         Input.Visible = true;
         MathCanvas.Visible = false;
         Preview.Visible = true;
@@ -222,8 +228,9 @@ class MathRegion extends Component {
     BtnRowDel_Click() { this.matrixEdit("row-"); }
     BtnColDel_Click() { this.matrixEdit("col-"); }
 
-    recordEdit() {
-        const source = this.ast ? MathAst.source(this.ast) : "";
+    recordEdit(source) {
+        if (source === undefined)
+            source = this.ast ? MathAst.source(this.ast) : "";
         this.editBefore = source;
         this.history.push(source);
         if (this.history.length > 100)
@@ -536,6 +543,17 @@ class MathRegion extends Component {
         p.MoveTo(cx, y + 1);
         p.LineTo(cx, y + h - 1);
         p.Stroke();
+
+        if (this.moving && this.dropSlot) {
+            const drop = this.dropSlot;
+            p.Color = "#e5a50a";
+            p.LineWidth = 2;
+            p.Rectangle(at.x + drop.x * at.scale,
+                        at.y + drop.y * at.scale,
+                        Math.max(4, drop.w * at.scale),
+                        Math.max(12, drop.h * at.scale));
+            p.Stroke();
+        }
         p.Pop();
     }
 
@@ -556,6 +574,14 @@ class MathRegion extends Component {
         return MathLayout.slotInBox(this.editorBox, sx, sy);
     }
 
+    slotNearPoint(x, y) {
+        if (!this.editorBox || !this.editorAt)
+            return null;
+        const sx = (x - this.editorAt.x) / this.editorAt.scale;
+        const sy = (y - this.editorAt.y) / this.editorAt.scale;
+        return MathLayout.slotNearest(this.editorBox, sx, sy);
+    }
+
     MathCanvas_MouseDown(x, y, button, ctrl, shift) {
         const slot = this.slotAtPoint(x, y);
         if (!slot)
@@ -563,13 +589,32 @@ class MathRegion extends Component {
         this.cursor = { node: slot.node, kind: slot.kind, index: slot.index };
         if (!shift || !this.anchor)
             this.anchor = this.cursor;
-        this.dragging = true;
         this.updateMatrixTools();
         MathCanvas.SetFocus();
+
+        if (ctrl) {
+            const source = this.selectionTarget();
+            if (source) {
+                this.moving = true;
+                this.dragNode = source;
+                this.dropSlot = null;
+                this.dragging = false;
+            }
+        } else {
+            this.dragging = true;
+        }
         MathCanvas.Redraw();
     }
 
     MathCanvas_MouseMove(x, y) {
+        if (this.moving) {
+            const slot = this.slotAtPoint(x, y) || this.slotNearPoint(x, y);
+            if (slot !== this.dropSlot) {
+                this.dropSlot = slot;
+                MathCanvas.Redraw();
+            }
+            return;
+        }
         if (!this.dragging)
             return;
         const slot = this.slotAtPoint(x, y);
@@ -584,7 +629,36 @@ class MathRegion extends Component {
     }
 
     MathCanvas_MouseUp(x, y) {
+        if (this.moving) {
+            const source = this.dragNode;
+            const slot = this.dropSlot || this.slotAtPoint(x, y) ||
+                         this.slotNearPoint(x, y);
+            this.moving = false;
+            this.dragNode = null;
+            this.dropSlot = null;
+            if (source && slot)
+                this.moveNode(source, slot);
+            MathCanvas.SetFocus();
+            MathCanvas.Redraw();
+            return;
+        }
         this.dragging = false;
+    }
+
+    moveNode(source, slot) {
+        const destination = MathEdit.target(slot);
+        const before = this.ast ? MathAst.source(this.ast) : "";
+        const result = MathEdit.move(this.ast, source, destination);
+        if (!result)
+            return;
+        this.recordEdit(before);
+        this.ast = result.root;
+        const leaf = MathEdit.firstLeaf(result.source);
+        this.cursor = leaf ? { node: leaf,
+                               kind: leaf.type === "empty" ? "empty" : "leaf" }
+                           : null;
+        this.anchor = this.cursor;
+        this.syncFromAst();
     }
 
     MathCanvas_KeyPress(key, ctrl, shift, alt) {
