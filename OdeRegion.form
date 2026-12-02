@@ -183,12 +183,11 @@
           }
         },
         {
-          "type": "CheckButton",
-          "name": "Second",
+          "type": "ComboBox",
+          "name": "OrderBox",
           "properties": {
-            "Text": "2nd",
-            "Tooltip": "second order: y'' = f(x, y, y'); the expression may use y'",
-            "VAlign": "Center"
+            "Width": 60,
+            "AccessibleName": "ODE order"
           }
         },
         {
@@ -229,7 +228,7 @@
             "Text": "",
             "Width": 100,
             "Alignment": "Right",
-            "Placeholder": "initial slope, e.g. 0 or 1 m/s"
+            "Placeholder": "comma separated, e.g. 0, 1"
           }
         }
       ]

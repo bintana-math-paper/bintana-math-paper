@@ -28,7 +28,8 @@ class OdeRegion extends Component {
         Tolerance.Text = data.tolerance || "";
         Event.Text = data.event || "";
         Stiff.Active = data.stiff === true;
-        Second.Active = data.order === 2;
+        OrderBox.Items = ["1", "2", "3", "4", "5", "6"];
+        OrderBox.Index = Math.max(0, Math.min(5, (data.order || 1) - 1));
         Dae.Active = data.dae === true;
         DY0.Text = data.dy0 || "";
         this.updateMode();
@@ -59,19 +60,22 @@ class OdeRegion extends Component {
     Tolerance_Change()  { this.changed(); }
     Event_Change()      { this.changed(); }
     Stiff_Click()       { this.changed(); }
-    Second_Click()      { this.updateMode(); this.changed(); }
+    OrderBox_Select()   { this.updateMode(); this.changed(); }
     Dae_Click()         { this.updateMode(); this.changed(); }
     DY0_Change()        { this.changed(); }
 
     updateMode() {
         const dae = Dae.Active === true;
-        const second = Second.Active === true;
-        ExpressionLabel.Text = dae ? "F = 0" : (second ? "y'' =" : "y' =");
-        Second.Visible = !dae;
+        const order = OrderBox.Index >= 0 ? OrderBox.Index + 1 : 1;
+        ExpressionLabel.Text = dae
+            ? "F = 0"
+            : "y" + "'".repeat(order) + " =";
+        OrderBox.Visible = !dae;
         Stiff.Visible = !dae;
         ToleranceRow.Visible = true;
         EventRow.Visible = true;
-        DerivativeRow.Visible = !dae && second;
+        DerivativeRow.Visible = !dae && order > 1;
+        DY0Label.Text = order > 1 ? "initial derivatives" : "y'0";
     }
 
     changed() {
@@ -85,7 +89,7 @@ class OdeRegion extends Component {
         this.data.tolerance = Tolerance.Text;
         this.data.event = Event.Text;
         this.data.stiff = Stiff.Active;
-        this.data.order = Second.Active === true ? 2 : 1;
+        this.data.order = OrderBox.Index >= 0 ? OrderBox.Index + 1 : 1;
         this.data.dy0 = DY0.Text;
         this.data.dae = Dae.Active === true;
         if (this.onChange)
@@ -97,7 +101,7 @@ class OdeRegion extends Component {
             return;
         const title = this.data.dae
                     ? "F = 0"
-                    : (this.data.order === 2 ? "y'' = " : "y' = ") +
+                    : "y" + "'".repeat(this.data.order || 1) + " = " +
                       (this.data.expression || "") +
                       (this.data.stiff ? "  [stiff]" : "") +
                       (this.data.xUnit ? "  (x in " + this.data.xUnit + ")" : "");

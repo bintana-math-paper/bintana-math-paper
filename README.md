@@ -33,11 +33,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **Numeric solve blocks**: linear systems, weighted least squares, nonlinear
   systems with multiple roots, a line search for Newton/Gauss-Newton, optional
   guess and bounds, scalar definitions, and a one-equation units fallback.
-- **ODE regions**: an explicit first-order equation, a second-order scalar
-  equation (`y'' = f(x, y, y')`), a `y1..yn` system or an index-1 DAE; fourth-
-  order Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff
-  equations, units in x and the states, events that stop or record, final
-  values and solution curves in the PDF.
+- **ODE regions**: an explicit equation of order 1–4 (`y'' = f(x, y, y')`
+  and higher), a `y1..yn` system or an index-1 DAE; fourth-order Runge-Kutta,
+  adaptive Dormand-Prince or implicit Euler for stiff equations, units in x
+  and the states, events that stop or record, final values and solution curves
+  in the PDF.
 - **Data regions**: a small CSV table with per-column count, mean, sample
   standard deviation, median, min and max; the `x column`/`y column` fields
   choose the scatter and fit, which includes a least-squares line and r².
@@ -175,10 +175,11 @@ y0 = 1, 1
 ```
 
 The state names are `y` for one equation and `y1..yn` for a system.  The
-**2nd** checkbox turns one equation into `y'' = f(x, y, y')`, with `y0` and
-`y'0` as initial value and slope; the result reports `y` and `y'`, and the
-expression can use both.  Adaptive integration reports an error when the
-tolerance is not positive or the step becomes too small.
+**order** selector turns one equation into `y'' = f(x, y, y')`, `y''' = ...`
+or `y'''' = ...`; `y0` is the initial value and `initial derivatives` takes
+one comma-separated value per lower derivative.  The result and legend report
+`y`, `y'`, ... and the expression can use them.  Adaptive integration reports
+an error when the tolerance is not positive or the step becomes too small.
 
 The `event` field takes one event per line (or semicolon).  Each line is an
 expression over `x` and the state names; its prefix may say `up`/`rising`,
@@ -210,9 +211,9 @@ x1 = 2 min
 ```
 
 answers `y(2 min) = 0.1353352836 km`.  A unit mismatch, such as `y^2` for a
-state in `km`, is reported instead of integrated.  For a second-order equation
-the right-hand side is an acceleration, so with units write it explicitly,
-for example `y'' = -y/(1 s^2)`, `y0 = 1 m`, `y'0 = 0 m/s`.  Time states are
+state in `km`, is reported instead of integrated.  For a higher-order equation
+the right-hand side is the highest derivative, so with units write it
+explicitly, for example `y'' = -y/(1 s^2)`, `y0 = 1 m`, `y'0 = 0 m/s`.  Time states are
 kept in seconds internally; the result says so.
 
 The **DAE** checkbox turns the expression into index-1 equations in `y1..yn`

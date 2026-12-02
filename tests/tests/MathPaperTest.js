@@ -1214,6 +1214,20 @@ class MathPaperTest extends Test {
         this.Check(record.regions[0].records[0].indexOf("y' = -0.5") > 0,
                    record.regions[0].records[0]);
 
+        const third = this.doc();
+        third.regions.push({
+            type: "ode", order: 3, expression: "0", x0: "0", y0: "1",
+            dy0: "2, 3", x1: "1", steps: "10"
+        });
+        this.engine.evaluateDocument(third);
+        this.Eq(third.regions[0].error, "");
+        this.Check(third.regions[0].result.indexOf("y(1) = 4.5") === 0,
+                   third.regions[0].result);
+        this.Check(third.regions[0].result.indexOf("y'(1) = 5") > 0,
+                   third.regions[0].result);
+        this.Check(third.regions[0].result.indexOf("y''(1) = 3") > 0,
+                   third.regions[0].result);
+
         const unit = this.doc();
         unit.regions.push({
             type: "ode", order: 2, expression: "-y/(1 s^2)", x0: "0 s",
@@ -1234,7 +1248,7 @@ class MathPaperTest extends Test {
             y0: "1", dy0: "0", x1: "2", steps: "20"
         });
         this.engine.evaluateDocument(tooMany);
-        this.Check(tooMany.regions[0].error.indexOf("second-order") >= 0,
+        this.Check(tooMany.regions[0].error.indexOf("order-2") >= 0,
                    tooMany.regions[0].error);
 
         const path = Path.Join(Application.CacheDirectory,
