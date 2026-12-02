@@ -123,12 +123,14 @@ same tree is drawn.
 ## 2D editing
 
 A math region opens in **2D** when its source parses.  Click a token to put
-the cursor there; typing digits or letters replaces or extends it.  The keys
+the cursor there; click inside a number to place the caret between characters.
+Typing inserts there, `BackSpace` deletes the character before the caret, and
+the left/right arrows move within the number before crossing to the next
+slot.  The keys
 `/`, `^`, `+`, `-`, `*` and `=` wrap the selected term in a template and put
 the cursor in the new empty place.  `Shift`+arrow extends the selection, and a
-template then wraps the common expression.  `BackSpace` shortens a leaf, the
-arrow keys and `Tab` walk the slots, and `Escape` (or **Text**) returns to the
-linear editor.  The buttons do the same templates with the mouse: **a/b**,
+template then wraps the common expression.  The arrow keys and `Tab` walk the
+slots, and `Escape` (or **Text**) returns to the linear editor.  The buttons do the same templates with the mouse: **a/b**,
 **x²**, **√**, **∫**, **∑** and a 2×2 matrix.  `Ctrl+Z`/`Ctrl+Shift+Z` and the sheet
 Undo/Redo include formula edits; the two header arrows undo and redo the
 region-local 2D history.

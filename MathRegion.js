@@ -30,6 +30,7 @@ class MathRegion extends Component {
         this.history = [];
         this.future = [];
         this.anchor = null;
+        this.caret = 0;
         this.dragging = false;
         this.moving = false;
         this.copying = false;
@@ -141,6 +142,7 @@ class MathRegion extends Component {
         this.ast = null;
         this.cursor = null;
         this.anchor = null;
+        this.caret = 0;
         this.moving = false;
         this.copying = false;
         this.dragNode = null;
@@ -205,6 +207,7 @@ class MathRegion extends Component {
                     ? { node: context.assign, kind: "assign.param", index: index }
                     : { node: context.assign, kind: "assign.name" };
         this.anchor = this.cursor;
+        this.caret = 0;
         this.syncFromAst();
         MathCanvas.SetFocus();
     }
@@ -223,6 +226,7 @@ class MathRegion extends Component {
                         kind: result.cell && result.cell.type === "empty"
                               ? "empty" : "leaf" };
         this.anchor = this.cursor;
+        this.caret = this.caretEnd(this.cursor);
         this.syncFromAst();
         MathCanvas.SetFocus();
     }
@@ -258,6 +262,7 @@ class MathRegion extends Component {
         this.ast = this.parseSource(source) || { type: "empty" };
         this.cursor = this.firstCursor();
         this.anchor = this.cursor;
+        this.caret = this.caretEnd(this.cursor);
         this.syncFromAst();
         this.updateEditButtons();
         MathCanvas.SetFocus();
@@ -273,6 +278,7 @@ class MathRegion extends Component {
         this.ast = this.parseSource(source) || { type: "empty" };
         this.cursor = this.firstCursor();
         this.anchor = this.cursor;
+        this.caret = this.caretEnd(this.cursor);
         this.syncFromAst();
         this.updateEditButtons();
         MathCanvas.SetFocus();
@@ -289,6 +295,7 @@ class MathRegion extends Component {
                         kind: result.target && result.target.type === "empty"
                               ? "empty" : "leaf" };
         this.anchor = this.cursor;
+        this.caret = this.caretEnd(this.cursor);
         this.syncFromAst();
         MathCanvas.SetFocus();
     }
@@ -330,6 +337,7 @@ class MathRegion extends Component {
             this.ast = this.parseSource(Input.Text);
             this.cursor = this.firstCursor();
             this.anchor = this.cursor;
+            this.caret = this.caretEnd(this.cursor);
             this.updateMatrixTools();
             this.resizeEditor();
             MathCanvas.Redraw();
@@ -373,6 +381,7 @@ class MathRegion extends Component {
                 this.ast = ast;
                 this.cursor = this.firstCursor();
                 this.anchor = this.cursor;
+                this.caret = this.caretEnd(this.cursor);
                 this.updateMatrixTools();
                 this.resizeEditor();
                 MathCanvas.Redraw();
@@ -457,6 +466,7 @@ class MathRegion extends Component {
                         index: slots[at].index };
         if (!extend)
             this.anchor = this.cursor;
+        this.caret = this.caretEnd(this.cursor);
         this.updateMatrixTools();
         MathCanvas.Redraw();
     }
@@ -510,6 +520,37 @@ class MathRegion extends Component {
 
     /* ------------------------------------------------------------ editor */
 
+    caretEnd(cursor) {
+        return cursor && cursor.kind === "leaf"
+             ? MathEdit.textOf(cursor.node).length : 0;
+    }
+
+    caretFromPoint(slot, x) {
+        if (!slot || slot.kind !== "leaf")
+            return 0;
+        const length = MathEdit.textOf(slot.node).length;
+        if (!length || slot.w <= 0)
+            return length;
+        const ratio = (x - slot.x) / slot.w;
+        let at = Math.round(ratio * length);
+        if (at < 0) at = 0;
+        if (at > length) at = length;
+        return at;
+    }
+
+    caretX(p, slot, caret) {
+        if (!slot || !slot.text || !slot.font)
+            return slot ? slot.x : 0;
+        const length = MathEdit.textOf(slot.node).length;
+        let at = caret;
+        if (at < 0) at = 0;
+        if (at > length) at = length;
+        if (slot.markup)
+            return slot.x + (at >= length ? slot.w : 0);
+        p.Font = slot.font;
+        return slot.x + p.TextWidth(slot.text.slice(0, at));
+    }
+
     MathCanvas_Draw(p, width, height) {
         if (!this.ast)
             return;
@@ -537,13 +578,14 @@ class MathRegion extends Component {
             p.Fill();
         }
 
-        const x = at.x + focus.x * at.scale;
         const y = at.y + focus.y * at.scale;
-        const w = Math.max(2, focus.w * at.scale);
         const h = Math.max(12, focus.h * at.scale);
+        const caret = focus.kind === "leaf"
+                    ? Math.min(this.caret, MathEdit.textOf(focus.node).length)
+                    : 0;
+        const cx = at.x + this.caretX(p, focus, caret) * at.scale;
         p.Color = "#3574e2";
         p.LineWidth = 1.5;
-        const cx = focus.kind === "leaf" ? x + w - 0.5 : x + 0.5;
         p.MoveTo(cx, y + 1);
         p.LineTo(cx, y + h - 1);
         p.Stroke();
@@ -594,7 +636,10 @@ class MathRegion extends Component {
             return null;
         const sx = (x - this.editorAt.x) / this.editorAt.scale;
         const sy = (y - this.editorAt.y) / this.editorAt.scale;
-        return MathLayout.slotInBox(this.editorBox, sx, sy);
+        const exact = MathLayout.slotInBox(this.editorBox, sx, sy);
+        if (exact && MathEdit.target(exact))
+            return exact;
+        return this.slotNearPoint(x, y);
     }
 
     slotNearPoint(x, y) {
@@ -602,7 +647,21 @@ class MathRegion extends Component {
             return null;
         const sx = (x - this.editorAt.x) / this.editorAt.scale;
         const sy = (y - this.editorAt.y) / this.editorAt.scale;
-        return MathLayout.slotNearest(this.editorBox, sx, sy);
+        let best = null;
+        let bestDistance = 0;
+        for (let i = 0; i < this.editorBox.slots.length; i++) {
+            const slot = this.editorBox.slots[i];
+            if (!MathEdit.target(slot))
+                continue;
+            const cx = slot.x + slot.w / 2;
+            const cy = slot.y + slot.h / 2;
+            const distance = (cx - sx) * (cx - sx) + (cy - sy) * (cy - sy);
+            if (!best || distance < bestDistance) {
+                best = slot;
+                bestDistance = distance;
+            }
+        }
+        return best;
     }
 
     MathCanvas_MouseDown(x, y, button, ctrl, shift) {
@@ -610,6 +669,7 @@ class MathRegion extends Component {
         if (!slot)
             return;
         this.cursor = { node: slot.node, kind: slot.kind, index: slot.index };
+        this.caret = this.caretFromPoint(slot, x);
         if (!shift || !this.anchor)
             this.anchor = this.cursor;
         this.updateMatrixTools();
@@ -647,6 +707,7 @@ class MathRegion extends Component {
             this.cursor.kind === slot.kind && this.cursor.index === slot.index)
             return;
         this.cursor = { node: slot.node, kind: slot.kind, index: slot.index };
+        this.caret = this.caretFromPoint(slot, x);
         this.updateMatrixTools();
         MathCanvas.Redraw();
     }
@@ -688,6 +749,7 @@ class MathRegion extends Component {
                                kind: leaf.type === "empty" ? "empty" : "leaf" }
                            : null;
         this.anchor = this.cursor;
+        this.caret = this.caretEnd(this.cursor);
         this.syncFromAst();
     }
 
@@ -738,15 +800,24 @@ class MathRegion extends Component {
             Input.SetFocus();
             return true;
         }
-        if (key === "Shift_L" || key === "Shift_R") {
-            this.extend = true;
-            return false;
+        if ((key === "Left" || key === "Right") && this.cursor &&
+            this.cursor.kind === "leaf") {
+            const length = MathEdit.textOf(this.cursor.node).length;
+            if (key === "Left" && this.caret > 0) {
+                this.caret--;
+                MathCanvas.Redraw();
+                return true;
+            }
+            if (key === "Right" && this.caret < length) {
+                this.caret++;
+                MathCanvas.Redraw();
+                return true;
+            }
         }
         if (key === "Left" || key === "Right" || key === "Up" || key === "Down" ||
             key === "Tab" || key === "ISO_Left_Tab") {
-            const extend = this.extend;
-                this.moveCursor(key === "Left" || key === "Up" || key === "ISO_Left_Tab" ? -1 : 1,
-                            extend);
+            this.moveCursor(key === "Left" || key === "Up" || key === "ISO_Left_Tab" ? -1 : 1,
+                            shift === true);
             return true;
         }
         if ((key === "BackSpace" || key === "Delete") && this.cursor &&
@@ -764,11 +835,14 @@ class MathRegion extends Component {
         }
         if (key === "BackSpace" || key === "Delete") {
             const target = this.selectionTarget();
+            if (!target)
+                return true;
             this.recordEdit();
-            const result = MathEdit.backspace(this.ast, target);
+            const result = MathEdit.backspaceAt(this.ast, target, this.caret);
             this.ast = result.root;
             this.cursor = result.target ? { node: result.target, kind: "leaf" } : null;
             this.anchor = this.cursor;
+            this.caret = result.index || 0;
             this.syncFromAst();
             return true;
         }
@@ -806,22 +880,29 @@ class MathRegion extends Component {
         if (text === "+" || text === "-" || text === "*" || text === "/" ||
             text === "^" || text === "=") {
             const target = this.selectionTarget();
+            if (!target)
+                return true;
             this.recordEdit();
             const result = MathEdit.wrap(this.ast, target, text);
             this.ast = result.root;
             this.cursor = { node: result.target,
                             kind: result.target && result.target.type === "empty" ? "empty" : "leaf" };
             this.anchor = this.cursor;
+            this.caret = this.caretEnd(this.cursor);
             this.syncFromAst();
             return true;
         }
 
         const target = this.selectionTarget();
+        if (!target)
+            return true;
+        const at = this.cursor && this.cursor.kind === "leaf" ? this.caret : 0;
         this.recordEdit();
-        const result = MathEdit.type(this.ast, target, text);
+        const result = MathEdit.typeAt(this.ast, target, text, at);
         this.ast = result.root;
         this.cursor = { node: result.target, kind: "leaf" };
         this.anchor = this.cursor;
+        this.caret = result.index || 0;
         this.syncFromAst();
         return true;
     }

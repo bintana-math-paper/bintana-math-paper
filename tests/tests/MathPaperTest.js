@@ -400,6 +400,17 @@ class MathPaperTest extends Test {
         this.Check(MathEdit.copy(root, root, leaves[0]) === null,
                    "a node cannot be copied into itself");
 
+        root = MathAst.parse("123");
+        const number = root;
+        let edited = MathEdit.typeAt(root, number, "9", 1);
+        this.Eq(number.text, "1923");
+        this.Eq(edited.index, 2);
+        edited = MathEdit.backspaceAt(root, number, 2);
+        this.Eq(number.text, "123");
+        this.Eq(edited.index, 1);
+        edited = MathEdit.typeAt(root, number, "0", 0);
+        this.Eq(number.text, "0123");
+
         const templates = ["integral", "sum", "matrix"];
         for (let i = 0; i < templates.length; i++) {
             root = MathAst.parse("x");
