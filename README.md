@@ -28,7 +28,7 @@ available for everything else.
   in the coefficients; units and non-numeric equations are refused, not
   guessed.  More equations than variables use least squares: normal equations
   for a linear system, Gauss-Newton for a nonlinear one.  Optional
-  **weights** (one per equation) weight the linear normal equations.
+  **weights** (one per equation) weight either normal-equation system.
 - **A 2D typesetter**: stacked fractions, raised powers, roots, functions and
   parentheses, plus integrals, sums, products, derivatives, limits and
   matrices.  Variables are set in italic math type, and the box tree carries
@@ -211,9 +211,10 @@ definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
 trip, the LaTeX reader, the layout slots and hit testing, the 2D edit
 operations, the notation sheet, region cloning and single/page clipboard
-payloads, numeric solve blocks with scalar definitions, linear and nonlinear
-least squares and their refusal of singular/non-numeric systems, plot
-samples, a drawn PNG and a real PDF (read back when this build has poppler).
+payloads, numeric solve blocks with scalar definitions, weighted linear and
+nonlinear least squares and their refusal of singular/non-numeric systems,
+plot samples, a drawn PNG and a real PDF (read back when this build has
+poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 

@@ -279,6 +279,20 @@ class MathPaperTest extends Test {
         this.Check(nonlinearLeast.regions[0].result.indexOf("1.581") >= 0,
                    nonlinearLeast.regions[0].result);
 
+        const weightedNonlinear = this.doc();
+        weightedNonlinear.regions.push({
+            type: "solve",
+            equations: "x^2 = 1\nx^2 = 4",
+            variables: "x",
+            weights: "1, 3"
+        });
+        this.engine.evaluateDocument(weightedNonlinear);
+        this.Check(weightedNonlinear.regions[0].error === "",
+                   weightedNonlinear.regions[0].error);
+        this.Check(weightedNonlinear.regions[0].result.indexOf("1.803") >= 0 ||
+                   weightedNonlinear.regions[0].result.indexOf("1.802") >= 0,
+                   weightedNonlinear.regions[0].result);
+
         const nonlinear = this.doc();
         nonlinear.regions.push({
             type: "solve",
