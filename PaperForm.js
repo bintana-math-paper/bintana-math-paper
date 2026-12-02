@@ -153,7 +153,8 @@ class PaperForm extends Form {
         else if (type === "text")
             data = { type: "text", source: "Text" };
         else if (type === "plot")
-            data = { type: "plot", expression: "sin(x)", xmin: 0, xmax: 6.283185307 };
+            data = { type: "plot", expression: "sin(x)", xmin: 0,
+                     xmax: 6.283185307, labels: "" };
         else if (type === "solve")
             data = { type: "solve", equations: "x + y = 3\nx - y = 1",
                      variables: "x, y", guess: "", bounds: "", weights: "" };

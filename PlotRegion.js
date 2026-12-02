@@ -7,7 +7,8 @@
  * any field asks the form to calculate again, which also redraws the canvas
  * with the current variables.  Dragging pans and the wheel zooms around the
  * pointer; the range fields are the document.  The expression field is one
- * expression per line (or semicolon), each drawn as its own curve.
+ * expression per line (or semicolon), each drawn as its own curve, and the
+ * comma-separated labels name the legend entries.
  */
 "use strict";
 
@@ -23,6 +24,7 @@ class PlotRegion extends Component {
         this.pointerX = null;
         this.adjusting = false;
         Expression.Text = data.expression || "";
+        Labels.Text = data.labels || "";
         Min.Text = String(data.xmin);
         Max.Text = String(data.xmax);
         this.data = data;
@@ -42,6 +44,7 @@ class PlotRegion extends Component {
     }
 
     Expression_Change()  { this.changed(); }
+    Labels_Change()      { this.changed(); }
     Min_Change()         { this.changed(); }
     Max_Change()         { this.changed(); }
 
@@ -49,6 +52,7 @@ class PlotRegion extends Component {
         if (!this.data || this.adjusting)
             return;
         this.data.expression = Expression.Text;
+        this.data.labels = Labels.Text;
         this.data.xmin = Number(Min.Text);
         this.data.xmax = Number(Max.Text);
         Canvas.Redraw();
@@ -83,7 +87,7 @@ class PlotRegion extends Component {
         }
         Plot.draw(p, width, height, this.engine,
                   this.data.expression || "", this.data.xmin, this.data.xmax,
-                  this.pan ? 80 : 240);
+                  this.pan ? 80 : 240, this.data.labels || "");
     }
 
     Canvas_MouseDown(x, y, button) {

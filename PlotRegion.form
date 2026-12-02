@@ -135,6 +135,38 @@
       ]
     },
     {
+      "type": "Panel",
+      "name": "LabelsRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LabelsLabel",
+          "properties": {
+            "Text": "labels",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "Labels"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Labels",
+          "properties": {
+            "Text": "",
+            "HExpand": true,
+            "Font": "Monospace 11",
+            "Placeholder": "optional; one per curve, comma separated",
+            "AccessibleName": "Plot labels"
+          }
+        }
+      ]
+    },
+    {
       "type": "DrawingArea",
       "name": "Canvas",
       "properties": {

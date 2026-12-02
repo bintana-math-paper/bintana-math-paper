@@ -47,7 +47,7 @@ The region kinds are:
 |---|---|
 | `math` | `source` |
 | `text` | `source` |
-| `plot` | `expression`, `xmin`, `xmax` |
+| `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
 | `ode` | `expression`, `x0`, `y0`, `x1`, `steps`, `tolerance`, `event`, `stiff` |
 
@@ -164,9 +164,10 @@ division factor of an implicit product is parenthesised when written back, so
 ### `Plot.js`
 
 `Plot.sample` asks `Engine` for formula samples.  `Plot.expressions` splits a
-region's text into one expression per line or semicolon; `Plot.draw` samples
-each and draws them through `Plot.drawSeries`, which owns the frame, grid, axes,
-labels and legend.  It also takes optional event markers (`{ x, values }`)
+region's text into one expression per line or semicolon; `Plot.curveNames`
+pairs those with the region's comma-separated labels, falling back to the
+expression.  `Plot.draw` samples each and draws them through
+`Plot.drawSeries`, which owns the frame, grid, axes, labels and legend.  It also takes optional event markers (`{ x, values }`)
 drawn as dots.  The ODE region and PDF use the same series path.  The curve
 colors are chosen from the theme's dark/light ink.
 
