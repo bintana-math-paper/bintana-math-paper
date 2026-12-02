@@ -17,6 +17,7 @@ class MathRegion extends Component {
         this.data = data;
         Input.Text = data.source || "";
         Output.Text = "";
+        Preview.Redraw();
     }
 
     Present(data) {
@@ -39,8 +40,15 @@ class MathRegion extends Component {
     Input_Change() {
         if (this.data)
             this.data.source = Input.Text;
+        Preview.Redraw();
         if (this.onChange)
             this.onChange();
+    }
+
+    Preview_Draw(p, width, height) {
+        if (!Input.Text || !Input.Text.trim())
+            return;
+        MathLayout.draw(p, 4, 3, Input.Text, width - 8, height - 6);
     }
 
     BtnRemove_Click() {

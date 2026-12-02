@@ -10,6 +10,8 @@ class MathPaperTest extends Test {
     Setup() {
         this.Check(typeof Qalculate !== "undefined" && Qalculate.Available,
                    "Qalculate is loaded");
+        if (Qalculate.Available)
+            Qalculate.Reset();
         this.engine = new Engine();
     }
 
@@ -78,10 +80,18 @@ class MathPaperTest extends Test {
 
     testBadDefinition() {
         const document = this.doc();
-        this.math(document, "f(x) := x^2");
+        this.math(document, "1x := 2");
         this.engine.evaluateDocument(document);
-        this.Check(document.regions[0].error.indexOf("not a variable name") >= 0,
+        this.Check(document.regions[0].error.indexOf("not a variable or function name") >= 0,
                    document.regions[0].error);
+    }
+
+    testFunctionDefinition() {
+        const document = this.doc();
+        this.math(document, "f(x) := x^2");
+        this.math(document, "f(3)");
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[1].result, "9");
     }
 
     testDocumentRoundTrip() {
@@ -98,6 +108,32 @@ class MathPaperTest extends Test {
         const error = this.Throws(() => Document.parse("{}"));
         this.Check(String(error).indexOf("not a Math Papper document") >= 0,
                    String(error));
+    }
+
+    testMathLayout() {
+        const fraction = MathLayout.layout("1/3");
+        this.Check(fraction !== null && fraction.w > 0, "a fraction has width");
+        this.Check(fraction.h > 20, "a fraction is two lines high");
+
+        const root = MathLayout.layout("sqrt(x^2 + 1)");
+        this.Check(root !== null && root.w > 20, "a root has width");
+
+        const assignment = MathLayout.layout("mass := 2 kg");
+        this.Check(assignment !== null && assignment.w > 20, "an assignment lays out");
+
+        const fallback = MathLayout.layout("1 +");
+        this.Check(fallback !== null && fallback.w > 0, "what it cannot parse is still text");
+    }
+
+    testMathLayoutDraw() {
+        const path = Path.Join(Application.CacheDirectory, "math-layout-test.png");
+        Drawing.Save(path, 260, 90, (p, width, height) => {
+            p.Color = p.Foreground;
+            MathLayout.draw(p, 6, 6, "sqrt(x^2 + 1)/(1 + x)", width - 12, height - 12);
+        });
+
+        this.Check(File.Info(path).Size > 0, "the layout drew a PNG");
+        File.Delete(path);
     }
 
     testPlotSamples() {

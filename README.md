@@ -14,11 +14,15 @@ without changing the format.
 - **Text regions** and **math regions** in one vertical paper.
 - `name := expression` defines a value; every later math region sees it.
 - A trailing `=` shows the value, the way Mathcad writes an evaluation.
+- **Function definitions**: `f(x) := x^2`, then `f(3)`.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
   `3 m/s^2`, `1 m + 1 ft`, and a result such as `6 N`.
+- **A first 2D renderer** under the source: stacked fractions, raised powers,
+  roots (including `sqrt(...)`), functions and parentheses.
 - **Plot regions**: an expression of `x`, a range, a curve, axes and labels.
 - **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
-- **PDF export**: the paper as a document, with text, math and the same plot.
+- **PDF export**: the paper as a document, with text, the 2D math and the same
+  plot.
 - Undo/redo of region changes; the editors keep their own text undo.
 - Recalculation after a pause while typing, and `F9`/Calculate now.
 
@@ -60,11 +64,17 @@ force =
 
 The last line shows `6 N`.  The result of a definition is its value; a
 definition can use the units Qalculate knows and the names defined above it.
+A function is the same idea:
+
+```
+f(x) := x^2
+f(3) =
+```
 
 **A name can collide with a unit.**  `m` is the metre and `F` is the farad, so
-`m := 2 kg` would shadow the unit and `3 m/s^2` would become a different
-quantity.  Use names such as `mass`, `accel` and `force`.  A native variable
-table (which is the next engine step) will make the rule explicit.
+`m := 2 kg` shadows the unit and `3 m/s^2` becomes a different quantity.  Use
+names such as `mass`, `accel` and `force`; Qalculate's variable table is what
+resolves them.
 
 ## Layout
 
@@ -75,8 +85,9 @@ MathRegion          one source line and its result
 TextRegion          prose
 PlotRegion          expression, range and a DrawingArea
 lib/mathpaper/      the document, engine, plot and PDF, with no widgets
-  Engine.js           definitions, substitution, evaluation, samples
+  Engine.js           Define/Reset, evaluation, samples
   Document.js         the JSON shape and the example paper
+  MathLayout.js       the first 2D typesetter for a source formula
   Plot.js             sampling and the Painter drawing
   Pdf.js              page layout and Drawing.SavePdf
 tests/               a console project for the library
@@ -92,19 +103,20 @@ display and the same code draws the window and the PDF.
 ```
 
 The script checks the app and the tests and runs the library's tests:
-definitions with units, `=` evaluation, clean variables per recalculation, bad
-names, the JSON round trip, plot samples and a real PDF (read back when this
-build has poppler).  It needs the qalculate library; `QALCULATE_LIB` names it
-when it is not the sibling checkout's `build/lib`.
+definitions with units, function definitions, `=` evaluation, clean variables
+per recalculation, bad names, the JSON round trip, plot samples, the 2D layout
+(including a drawn PNG) and a real PDF (read back when this build has poppler).
+It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
+sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A native worksheet mode in qalculate** (`Define`, `Reset`, `List`) so a
-   variable is a value with a unit rather than substituted text.  That also
-   makes function definitions and a dependency graph possible.
-2. **A 2D math renderer** (`DrawingArea`) for fractions, roots and integrals;
-   then a palette and a 2D cursor editor.  The document already stores the
-   source, so the editor can arrive without a format break.
+1. **A WYSIWYG 2D editor**: the renderer is here; the next piece is the cursor,
+   the slots for numerator/denominator/exponent and the palette.  The document
+   already stores the source, so the editor can arrive without a format break.
+2. **A dependency graph** and evaluated results as values, instead of a linear
+   pass over the paper.  Qalculate is the variable table now; a paper with
+   out-of-order references would need the graph.
 3. **Solve blocks, ODEs, linear algebra and more plots** -- the numeric breadth
    Mathcad has and this slice does not.
 4. **Rich text** and a document layout closer to Mathcad's page, then import
