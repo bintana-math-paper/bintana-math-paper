@@ -691,6 +691,17 @@ class MathPaperTest extends Test {
         this.Check(noisyDiagnostics.intervals[1][0] < noisy.coefficients[1] &&
                    noisyDiagnostics.intervals[1][1] > noisy.coefficients[1],
                    "the slope is inside its interval");
+        this.Eq(noisyDiagnostics.covariance.length, 2);
+        this.Check(noisyDiagnostics.covariance[0][0] > 0,
+                   "the intercept has a variance");
+        const centerBand = Data.band(noisy, 2.5);
+        const edgeBand = Data.band(noisy, 1);
+        this.Check(centerBand !== null && centerBand.low < centerBand.value &&
+                   centerBand.value < centerBand.high,
+                   "the band surrounds the fit");
+        this.Check(edgeBand.width > centerBand.width,
+                   "the band is wider at the edge: edge " + edgeBand.width +
+                   " center " + centerBand.width);
         const noisySummary = Data.summary(noisySource);
         this.Check(noisySummary.indexOf("se = [") > 0, noisySummary);
         this.Check(noisySummary.indexOf("95% = [") > 0, noisySummary);
@@ -781,7 +792,8 @@ class MathPaperTest extends Test {
         const document = this.doc();
         document.regions.push({ type: "data", source: selectedSource,
                                 xcolumn: "z", ycolumn: "y",
-                                chart: "histogram", degree: 2, bins: 6 });
+                                chart: "histogram", degree: 2, bins: 6,
+                                band: true });
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].type, "data");
         this.Eq(parsed.regions[0].source, selectedSource);
@@ -790,6 +802,7 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].chart, "histogram");
         this.Eq(parsed.regions[0].degree, 2);
         this.Eq(parsed.regions[0].bins, 6);
+        this.Eq(parsed.regions[0].band, true);
 
         const residualDocument = this.doc();
         residualDocument.regions.push({ type: "data", source: quadraticSource,
@@ -818,6 +831,16 @@ class MathPaperTest extends Test {
         this.Check(boxPages >= 1, "the box PDF has a page");
         this.Check(File.Info(boxPath).Size > 0, "the box PDF was written");
         File.Delete(boxPath);
+
+        const bandChart = Path.Join(Application.CacheDirectory,
+                                    "math-data-band-test.png");
+        Drawing.Save(bandChart, 320, 200, (p, width, height) => {
+            Data.draw(p, width, height, noisySource, "", "", 1,
+                      "default", true);
+        });
+        this.Check(File.Info(bandChart).Size > 0,
+                   "the confidence band drew a PNG");
+        File.Delete(bandChart);
 
         const chart = Path.Join(Application.CacheDirectory,
                                 "math-data-chart-test.png");

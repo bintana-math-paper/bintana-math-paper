@@ -241,6 +241,16 @@
           }
         },
         {
+          "type": "CheckButton",
+          "name": "Band",
+          "properties": {
+            "Text": "95% band",
+            "Tooltip": "Draw the 95% confidence band around the fit",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
           "type": "ComboBox",
           "name": "Palette",
           "properties": {

@@ -192,8 +192,8 @@ without hand-editing JSON or the source.
 - Done: configurable histogram bins (0 chooses automatically).
 - Done: a Tukey box plot of the y column.
 - Done: multiple regression with a comma-separated x column.
-- Done: coefficient standard errors, 95% intervals and the residual standard
-  deviation.
+- Done: coefficient standard errors, 95% intervals, the residual standard
+  deviation and an optional 95% confidence band around the fit.
 - Done: a residuals-against-x chart for the current fit.
 - Done: several y columns as a multi-series chart with a legend and a
   selected-column palette (default, warm, cool or mono).
