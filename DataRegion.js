@@ -74,6 +74,7 @@ class DataRegion extends Component {
     XColumn_Change() {
         if (!this.data)
             return;
+        this.updateChartControls();
         this.update();
         if (this.onChange)
             this.onChange();
@@ -115,8 +116,9 @@ class DataRegion extends Component {
     updateChartControls() {
         const histogram = ChartMode.Index === 1;
         const scatter = ChartMode.Index === 0;
-        FitLabel.Visible = scatter;
-        FitDegree.Visible = scatter;
+        const multiple = (XColumn.Text || "").indexOf(",") >= 0;
+        FitLabel.Visible = scatter && !multiple;
+        FitDegree.Visible = scatter && !multiple;
         BinsLabel.Visible = histogram;
         Bins.Visible = histogram;
     }

@@ -131,7 +131,8 @@
           "properties": {
             "Text": "",
             "Width": 100,
-            "Placeholder": "first numeric",
+            "Placeholder": "first numeric; or x1, x2",
+            "Tooltip": "One column, or several separated by commas for multiple regression",
             "AccessibleName": "Data x column"
           }
         },

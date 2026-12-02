@@ -650,6 +650,22 @@ class MathPaperTest extends Test {
 
         const boxSource = "x, y\n1, 2\n2, 4\n3, 5\n4, 8\n5, 9\n" +
                           "6, 12\n7, 13\n8, 14\n9, 15\n10, 100";
+        const multipleSource = "x1, x2, y\n1, 2, 9\n2, 1, 8\n3, 3, 16\n" +
+                               "4, 2, 15\n5, 4, 23";
+        const multiple = Data.multiple(multipleSource, "x1, x2", "y");
+        this.Eq(multiple.coefficients.length, 3);
+        this.Check(Math.abs(multiple.coefficients[0] - 1) < 1e-9,
+                   String(multiple.coefficients[0]));
+        this.Check(Math.abs(multiple.coefficients[1] - 2) < 1e-9,
+                   String(multiple.coefficients[1]));
+        this.Check(Math.abs(multiple.coefficients[2] - 3) < 1e-9,
+                   String(multiple.coefficients[2]));
+        this.Check(Math.abs(multiple.r2 - 1) < 1e-9, String(multiple.r2));
+        const multipleSummary = Data.summary(multipleSource, "x1, x2", "y");
+        this.Check(multipleSummary.indexOf(
+                   "fit y = 1 + 2 x1 + 3 x2, r² = 1") > 0,
+                   multipleSummary);
+
         const box = Data.quartiles(Data.columnValues(boxSource, "y").values);
         this.Eq(box.q1, 5);
         this.Eq(box.median, 10.5);
