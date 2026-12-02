@@ -6,8 +6,9 @@
  *
  * The right-hand side is evaluated by Qalculate after substituting x and y as
  * quantities, so it can use the paper's scalar definitions and units.  The
- * stiff switch uses implicit Euler instead of RK4.  Record events add a line
- * under the result and let the integration continue.
+ * stiff switch uses implicit Euler at fixed steps, or adaptive implicit
+ * trapezoidal steps with a tolerance.  Record events add a line under the
+ * result and let the integration continue.
  */
 "use strict";
 

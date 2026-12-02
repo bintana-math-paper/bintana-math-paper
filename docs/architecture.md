@@ -237,10 +237,11 @@ otherwise **Copy all** writes the page.
   RK4; a positive value switches to adaptive Dormand-Prince 5(4), which
   resamples its accepted points uniformly for the plot and caps attempts at
   10000.
-- A `stiff` region uses implicit Euler: each step solves
+- A `stiff` region without a tolerance uses implicit Euler: each step solves
   `y_next = y + h f(x+h, y_next)` by Newton with a numerical Jacobian and
-  `Engine.solveGaussian`.  `steps` is the step count; a tolerance and `stiff`
-  together are an error.  Events use the same implicit step for their
+  `Engine.solveGaussian`.  With a tolerance it uses adaptive implicit
+  trapezoidal step doubling.  `steps` is the fixed count, or the plotted sample
+  count in adaptive mode.  Events use the same implicit step for their
   bisection, and the plot and PDF title say `[stiff]`.
 - ODE units: `x0`/`x1` are parsed as quantities and must share a unit; the
   first unit is kept, so an implicit right-hand side is read per that unit.
@@ -269,8 +270,9 @@ otherwise **Copy all** writes the page.
   square system without guess, bounds or weights.  A weighted or nonlinear
   numeric system that needs units returns an error.
 - ODE units follow the implicit-per-x convention; time states display in
-  seconds.  The stiff method is fixed-step implicit Euler, not an adaptive
-  stiff integrator.
+  seconds.  Fixed stiff steps are implicit Euler; with a tolerance they are
+  adaptive implicit trapezoidal.  An extremely tight tolerance on a very
+  stiff equation can exhaust the adaptive attempts.
 - An event is either `stop` or `record`; there are no arbitrary actions or
   state output beyond a record's name, x and state.  A tangent zero that does
   not change sign is not detected, and only the first crossing within a step

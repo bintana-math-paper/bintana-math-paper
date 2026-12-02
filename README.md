@@ -187,9 +187,11 @@ answers `y(2 min) = 0.1353352836 km`.  A unit mismatch, such as `y^2` for a
 state in `km`, is reported instead of integrated.  Time states are kept in
 seconds internally; the result says so.
 
-The **stiff** checkbox switches to implicit Euler with a Newton step.  It uses
-`steps` as the step count and does not take a `tolerance`; checking both is an
-error.  It is the stable choice for an equation such as `y' = -1000*y`.
+The **stiff** checkbox switches to an implicit method with a Newton step:
+implicit Euler at fixed steps, or adaptive implicit trapezoidal steps when a
+`tolerance` is present.  `steps` is the step count (and the plotted sample
+count in adaptive mode).  It is the stable choice for an equation such as
+`y' = -1000*y`.
 
 ### Plots
 
@@ -297,7 +299,9 @@ library; `QALCULATE_LIB` names a non-sibling build.
 - ODE units are supported in x and the states, but an implicit right-hand side
   is read per x unit and the two sides must be dimensionally consistent.  Time
   states are normalized to seconds, so a state entered in hours reports
-  seconds.  The stiff method is fixed-step implicit Euler; it is not adaptive.
+  seconds.  Fixed stiff steps are implicit Euler; with a tolerance they are
+  adaptive implicit trapezoidal.  A very tight tolerance on a very stiff
+  equation can exhaust the adaptive attempts.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  There is no covariance or `Minerr` yet.
 - Only definitions have a dependency graph; expression results are still

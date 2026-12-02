@@ -69,7 +69,8 @@ only beginning.
   action; the earliest stop wins, records are listed and marked on the curve.
 - Units in x and each state, with dimension checks and units in the result and
   plot legend.
-- A stiff switch: fixed-step implicit Euler with Newton and events.
+- A stiff switch: fixed implicit Euler or adaptive implicit trapezoidal with
+  Newton, units and events.
 
 ## Next increments, in order
 
@@ -99,7 +100,7 @@ contains.
 - More solve diagnostics (residuals, covariance/standard errors).
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.
-- An adaptive stiff method or DAE support.
+- DAE support and higher-order ODEs.
 
 **Acceptance:** a solve block and an ODE can use `kg`, `m`, `s` and a result
 with a unit; a regression test covers the dimensional mismatch error.  (The

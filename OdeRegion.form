@@ -210,7 +210,7 @@
             "Text": "",
             "HExpand": true,
             "Font": "Monospace 11",
-            "Placeholder": "optional; adaptive RK45, e.g. 1e-8 (not stiff)",
+            "Placeholder": "optional; adaptive steps, e.g. 1e-8",
             "AccessibleName": "ODE adaptive tolerance"
           }
         }

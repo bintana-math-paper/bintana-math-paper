@@ -799,8 +799,25 @@ class MathPaperTest extends Test {
             x1: "1", steps: "20", stiff: true, tolerance: "1e-9"
         });
         this.engine.evaluateDocument(both);
-        this.Check(both.regions[0].error.indexOf("tolerance") >= 0,
-                   both.regions[0].error);
+        this.Eq(both.regions[0].error, "");
+        const bothValue = Number(both.regions[0].result.substring(
+            both.regions[0].result.indexOf("= ") + 2));
+        this.Check(Math.abs(bothValue - Math.exp(-1)) < 1e-5,
+                   "the adaptive stiff answer is accurate, got " + bothValue);
+        this.Eq(both.regions[0].samples.length, 21);
+
+        const adaptive = this.doc();
+        adaptive.regions.push({
+            type: "ode", expression: "-1000*y", x0: "0", y0: "1",
+            x1: "1", steps: "20", stiff: true, tolerance: "1e-6"
+        });
+        this.engine.evaluateDocument(adaptive);
+        this.Eq(adaptive.regions[0].error, "");
+        const adaptiveValue = Number(adaptive.regions[0].result.substring(
+            adaptive.regions[0].result.indexOf("= ") + 2));
+        this.Check(Math.abs(adaptiveValue) < 1e-6,
+                   "the adaptive stiff decay is stable, got " + adaptiveValue);
+        this.Eq(adaptive.regions[0].samples.length, 21);
 
         const event = this.doc();
         event.regions.push({
