@@ -69,7 +69,7 @@ only beginning.
   action; the earliest stop wins and records are listed.
 - Units in x and each state, with dimension checks and units in the result and
   plot legend.
-- No stiffness fallback.
+- A stiff switch: fixed-step implicit Euler with Newton and events.
 
 ## Next increments, in order
 
@@ -99,7 +99,7 @@ contains.
 - More solve diagnostics (residuals, covariance/standard errors).
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.
-- A stiff fallback.
+- An adaptive stiff method or DAE support.
 
 **Acceptance:** a solve block and an ODE can use `kg`, `m`, `s` and a result
 with a unit; a regression test covers the dimensional mismatch error.  (The

@@ -5,8 +5,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * The right-hand side is evaluated by Qalculate after substituting x and y as
- * quantities, so it can use the paper's scalar definitions and units.  Record
- * events add a line under the result and let the integration continue.
+ * quantities, so it can use the paper's scalar definitions and units.  The
+ * stiff switch uses implicit Euler instead of RK4.  Record events add a line
+ * under the result and let the integration continue.
  */
 "use strict";
 
@@ -24,6 +25,7 @@ class OdeRegion extends Component {
         Steps.Text = String(data.steps === undefined ? 40 : data.steps);
         Tolerance.Text = data.tolerance || "";
         Event.Text = data.event || "";
+        Stiff.Active = data.stiff === true;
         Result.Text = "";
         Records.Text = "";
         Records.Visible = false;
@@ -50,6 +52,7 @@ class OdeRegion extends Component {
     Steps_Change()      { this.changed(); }
     Tolerance_Change()  { this.changed(); }
     Event_Change()      { this.changed(); }
+    Stiff_Click()       { this.changed(); }
 
     changed() {
         if (!this.data)
@@ -61,6 +64,7 @@ class OdeRegion extends Component {
         this.data.steps = Steps.Text;
         this.data.tolerance = Tolerance.Text;
         this.data.event = Event.Text;
+        this.data.stiff = Stiff.Active;
         if (this.onChange)
             this.onChange();
     }
@@ -69,6 +73,7 @@ class OdeRegion extends Component {
         if (!this.data)
             return;
         const title = "y' = " + (this.data.expression || "") +
+                      (this.data.stiff ? "  [stiff]" : "") +
                       (this.data.xUnit ? "  (x in " + this.data.xUnit + ")" : "");
         if (this.data.series && this.data.series.length > 1) {
             Plot.drawSeries(p, width, height, this.data.series,

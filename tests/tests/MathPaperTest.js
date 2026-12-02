@@ -764,6 +764,84 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].x0, "0 min");
     }
 
+    testOdeStiff() {
+        const decay = this.doc();
+        decay.regions.push({
+            type: "ode", expression: "-1000*y", x0: "0", y0: "1",
+            x1: "1", steps: "100", stiff: true
+        });
+        this.engine.evaluateDocument(decay);
+        this.Eq(decay.regions[0].error, "");
+        const value = Number(decay.regions[0].result.substring(
+            decay.regions[0].result.indexOf("= ") + 2));
+        this.Check(Math.abs(value) < 1e-6,
+                   "the stiff decay stays finite, got " + value);
+
+        const approach = this.doc();
+        approach.regions.push({
+            type: "ode", expression: "-1000*(y-1)", x0: "0", y0: "0",
+            x1: "1", steps: "100", stiff: true
+        });
+        this.engine.evaluateDocument(approach);
+        const reached = Number(approach.regions[0].result.substring(
+            approach.regions[0].result.indexOf("= ") + 2));
+        this.Check(reached > 0.999, "the stiff approach reaches 1");
+
+        const both = this.doc();
+        both.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "1", steps: "20", stiff: true, tolerance: "1e-9"
+        });
+        this.engine.evaluateDocument(both);
+        this.Check(both.regions[0].error.indexOf("tolerance") >= 0,
+                   both.regions[0].error);
+
+        const event = this.doc();
+        event.regions.push({
+            type: "ode", expression: "-1000*y", x0: "0", y0: "1",
+            x1: "1", steps: "100", stiff: true, event: "y - 0.5"
+        });
+        this.engine.evaluateDocument(event);
+        this.Eq(event.regions[0].error, "");
+        this.Check(event.regions[0].result.indexOf("= 0.5 (event)") > 0,
+                   event.regions[0].result);
+        this.Check(event.regions[0].xmax < 0.002, "the stiff event is early");
+
+        const record = this.doc();
+        record.regions.push({
+            type: "ode", expression: "-1000*y", x0: "0", y0: "1",
+            x1: "1", steps: "100", stiff: true,
+            event: "record: y - 0.9\nstop: y - 0.5"
+        });
+        this.engine.evaluateDocument(record);
+        this.Eq(record.regions[0].error, "");
+        this.Eq(record.regions[0].records.length, 1);
+        this.Check(record.regions[0].result.indexOf("(event 2)") > 0,
+                   record.regions[0].result);
+
+        const unit = this.doc();
+        unit.regions.push({
+            type: "ode", expression: "-y", x0: "0 min", y0: "1 km",
+            x1: "2 min", steps: "100", stiff: true
+        });
+        this.engine.evaluateDocument(unit);
+        this.Eq(unit.regions[0].error, "");
+        this.Check(unit.regions[0].result.indexOf("y(2 min) = 0.138") === 0,
+                   unit.regions[0].result);
+        this.Check(unit.regions[0].result.indexOf(" km") > 0,
+                   unit.regions[0].result);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-ode-stiff-test.pdf");
+        const pages = Pdf.write(path, unit, this.engine);
+        this.Check(pages >= 1, "the stiff PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the stiff PDF was written");
+        File.Delete(path);
+
+        const parsed = Document.parse(decay.toJSON());
+        this.Eq(parsed.regions[0].stiff, true);
+    }
+
     testOdePdf() {
         const document = this.doc();
         document.regions.push({

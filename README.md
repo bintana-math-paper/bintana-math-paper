@@ -34,9 +34,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   systems with multiple roots, optional guess and bounds, scalar definitions,
   and a one-equation units fallback.
 - **ODE regions**: one explicit first-order equation or a `y1..yn` system,
-  fourth-order Runge-Kutta or adaptive Dormand-Prince, units in x and the
-  states, events that stop or record, final values and solution curves in the
-  PDF.
+  fourth-order Runge-Kutta, adaptive Dormand-Prince or implicit Euler for
+  stiff equations, units in x and the states, events that stop or record,
+  final values and solution curves in the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
@@ -186,6 +186,10 @@ answers `y(2 min) = 0.1353352836 km`.  A unit mismatch, such as `y^2` for a
 state in `km`, is reported instead of integrated.  Time states are kept in
 seconds internally; the result says so.
 
+The **stiff** checkbox switches to implicit Euler with a Newton step.  It uses
+`steps` as the step count and does not take a `tolerance`; checking both is an
+error.  It is the stable choice for an equation such as `y' = -1000*y`.
+
 ## Typesetting and 2D editing
 
 `MathAst` parses the linear source; `MathLayout` lays it out as boxes and
@@ -283,7 +287,7 @@ library; `QALCULATE_LIB` names a non-sibling build.
 - ODE units are supported in x and the states, but an implicit right-hand side
   is read per x unit and the two sides must be dimensionally consistent.  Time
   states are normalized to seconds, so a state entered in hours reports
-  seconds.  There is no event action or stiffness handling.
+  seconds.  The stiff method is fixed-step implicit Euler; it is not adaptive.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  There is no covariance or `Minerr` yet.
 - Only definitions have a dependency graph; expression results are still

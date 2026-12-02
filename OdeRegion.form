@@ -172,6 +172,15 @@
           "type": "TextBox",
           "name": "Steps",
           "properties": { "Text": "40", "Width": 70, "Alignment": "Right" }
+        },
+        {
+          "type": "CheckButton",
+          "name": "Stiff",
+          "properties": {
+            "Text": "stiff",
+            "Tooltip": "implicit Euler; steps is the step count",
+            "VAlign": "Center"
+          }
         }
       ]
     },
@@ -201,7 +210,7 @@
             "Text": "",
             "HExpand": true,
             "Font": "Monospace 11",
-            "Placeholder": "optional; adaptive RK45, e.g. 1e-8",
+            "Placeholder": "optional; adaptive RK45, e.g. 1e-8 (not stiff)",
             "AccessibleName": "ODE adaptive tolerance"
           }
         }

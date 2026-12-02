@@ -49,7 +49,7 @@ The region kinds are:
 | `text` | `source` |
 | `plot` | `expression`, `xmin`, `xmax` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
-| `ode` | `expression`, `x0`, `y0`, `x1`, `steps`, `tolerance`, `event` |
+| `ode` | `expression`, `x0`, `y0`, `x1`, `steps`, `tolerance`, `event`, `stiff` |
 
 `Document.parse` is deliberately defensive: unknown region kinds are dropped,
 missing fields get defaults and a non-document throws a sentence.  `toData`
@@ -234,6 +234,11 @@ otherwise **Copy all** writes the page.
   RK4; a positive value switches to adaptive Dormand-Prince 5(4), which
   resamples its accepted points uniformly for the plot and caps attempts at
   10000.
+- A `stiff` region uses implicit Euler: each step solves
+  `y_next = y + h f(x+h, y_next)` by Newton with a numerical Jacobian and
+  `Engine.solveGaussian`.  `steps` is the step count; a tolerance and `stiff`
+  together are an error.  Events use the same implicit step for their
+  bisection, and the plot and PDF title say `[stiff]`.
 - ODE units: `x0`/`x1` are parsed as quantities and must share a unit; the
   first unit is kept, so an implicit right-hand side is read per that unit.
   Each `y0` may carry its own unit.  A slope is accepted when it is in the
@@ -259,8 +264,9 @@ otherwise **Copy all** writes the page.
 - Units in solve blocks come from the symbolic fallback: one equation or a
   square system without guess, bounds or weights.  A weighted or nonlinear
   numeric system that needs units returns an error.
-- ODE units follow the implicit-per-x convention; there is no unit-aware
-  event action or stiff method.  Time states display in seconds.
+- ODE units follow the implicit-per-x convention; time states display in
+  seconds.  The stiff method is fixed-step implicit Euler, not an adaptive
+  stiff integrator.
 - An event is either `stop` or `record`; there are no arbitrary actions or
   state output beyond a record's name, x and state.  A tangent zero that does
   not change sign is not detected, and only the first crossing within a step
