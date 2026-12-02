@@ -1844,6 +1844,7 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(pendulumReduced);
         this.Eq(pendulumReduced.regions[0].error, "");
         this.Eq(pendulumReduced.regions[0].reduced, true);
+        this.Eq(pendulumReduced.regions[0].reduceDepth, 1);
         const pendulumLast = pendulumReduced.regions[0].series[0].length - 1;
         const pendulumX = pendulumReduced.regions[0].series[0][pendulumLast];
         const pendulumY = pendulumReduced.regions[0].series[1][pendulumLast];
@@ -1851,8 +1852,47 @@ class MathPaperTest extends Test {
                             pendulumY * pendulumY - 1) < 1e-8,
                    "the reduced pendulum stays on its constraint");
 
+        const pendulumTwice = this.doc();
+        pendulumTwice.regions.push({
+            type: "ode", dae: true, reduce: "twice",
+            expression: "y1' = y3\ny2' = y4\ny3' = y5*y1\n" +
+                        "y4' = y5*y2 - 9.81\n0 = y1^2 + y2^2 - 1",
+            x0: "0", y0: "1, 0, 0, 0, 0", x1: "1", steps: "30"
+        });
+        this.engine.evaluateDocument(pendulumTwice);
+        this.Eq(pendulumTwice.regions[0].error, "");
+        this.Eq(pendulumTwice.regions[0].reduced, true);
+        this.Eq(pendulumTwice.regions[0].reduceDepth, 2);
+        const twiceLast = pendulumTwice.regions[0].series[0].length - 1;
+        const twiceX = pendulumTwice.regions[0].series[0][twiceLast];
+        const twiceY = pendulumTwice.regions[0].series[1][twiceLast];
+        this.Check(Math.abs(twiceX * twiceX + twiceY * twiceY - 1) < 1e-8,
+                   "the twice-reduced pendulum stays on its constraint");
+        const twiceLambda = pendulumTwice.regions[0].series[4][twiceLast];
+        const twiceVx = pendulumTwice.regions[0].series[2][twiceLast];
+        const twiceVy = pendulumTwice.regions[0].series[3][twiceLast];
+        this.Check(Math.abs(twiceLambda -
+                            (9.81 * twiceY - twiceVx * twiceVx -
+                             twiceVy * twiceVy)) < 0.2,
+                   "the twice-reduced multiplier satisfies g'' = 0");
+
+        const badTwice = this.doc();
+        badTwice.regions.push({
+            type: "ode", dae: true, reduce: "twice",
+            expression: "y1' + 0*y3' = y3\ny2' = y4\n" +
+                        "y3' = y5*y1\ny4' = y5*y2 - 9.81\n" +
+                        "0 = y1^2 + y2^2 - 1",
+            x0: "0", y0: "1, 0, 0, 0, 0", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(badTwice);
+        this.Check(badTwice.regions[0].error.indexOf(
+                   "second differentiation needs an explicit") >= 0,
+                   badTwice.regions[0].error);
+
         const reducedParsed = Document.parse(reduced.toJSON());
-        this.Eq(reducedParsed.regions[0].reduce, true);
+        this.Eq(reducedParsed.regions[0].reduce, "once");
+        const twiceParsed = Document.parse(pendulumTwice.toJSON());
+        this.Eq(twiceParsed.regions[0].reduce, "twice");
 
         const adaptive = this.doc();
         adaptive.regions.push({

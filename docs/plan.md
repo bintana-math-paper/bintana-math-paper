@@ -218,13 +218,14 @@ The six increments above are done.  The next plan is:
 - Remaining: a global search and a true constrained optimizer; the current
   method is local.
 
-### 2. Deeper index reduction
+### 2. Deeper index reduction (done)
 
-- `Reduce` differentiates each algebraic constraint once.  A pendulum's
-  position constraint needs a second differentiation to determine its
-  multiplier.
-- Keep the original constraints for projection and report a clear error when
-  the second derivative does not determine the multiplier.
+- `Reduce` offers none, once or twice.  The second differentiation determines
+  a pendulum's multiplier from `g'' = 0`.
+- It uses the constraint's gradient and Hessian and the explicit
+  `y_i' = f_i` equations for `y_i''`; a missing explicit equation is a clear
+  error, and the calculation is slow on larger systems.
+- The original constraints stay for projection.
 
 ### 3. Nonlinear data models
 

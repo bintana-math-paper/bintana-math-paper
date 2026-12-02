@@ -31,7 +31,9 @@ class OdeRegion extends Component {
         OrderBox.Items = ["1", "2", "3", "4", "5", "6"];
         OrderBox.Index = Math.max(0, Math.min(5, (data.order || 1) - 1));
         Dae.Active = data.dae === true;
-        Reduce.Active = data.reduce === true;
+        Reduce.Items = ["none", "once", "twice"];
+        Reduce.Index = data.reduce === "twice" ? 2
+                     : (data.reduce === true || data.reduce === "once") ? 1 : 0;
         DY0.Text = data.dy0 || "";
         this.updateMode();
         Result.Text = "";
@@ -66,7 +68,7 @@ class OdeRegion extends Component {
     Stiff_Click()       { this.changed(); }
     OrderBox_Select()   { this.updateMode(); this.changed(); }
     Dae_Click()         { this.updateMode(); this.changed(); }
-    Reduce_Click()      { this.changed(); }
+    Reduce_Select()     { this.changed(); }
     DY0_Change()        { this.changed(); }
 
     updateMode() {
@@ -98,7 +100,8 @@ class OdeRegion extends Component {
         this.data.order = OrderBox.Index >= 0 ? OrderBox.Index + 1 : 1;
         this.data.dy0 = DY0.Text;
         this.data.dae = Dae.Active === true;
-        this.data.reduce = Reduce.Active === true;
+        this.data.reduce = Reduce.Index === 1 ? "once"
+                         : Reduce.Index === 2 ? "twice" : "none";
         if (this.onChange)
             this.onChange();
     }

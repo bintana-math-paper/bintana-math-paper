@@ -200,12 +200,12 @@
           }
         },
         {
-          "type": "CheckButton",
+          "type": "ComboBox",
           "name": "Reduce",
           "properties": {
-            "Text": "Reduce",
-            "Tooltip": "Differentiate the algebraic constraints once in the integrated system",
-            "VAlign": "Center"
+            "Width": 110,
+            "Tooltip": "Differentiate the algebraic constraints once or twice",
+            "AccessibleName": "DAE reduction"
           }
         }
       ]

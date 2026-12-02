@@ -263,10 +263,12 @@ kept in seconds internally; the result says so.
 
 The **DAE** checkbox turns the expression into index-1 equations in `y1..yn`
 and their derivatives, one per line, with one initial value per equation.  The
-**Reduce** checkbox differentiates each algebraic constraint once and uses the
-differentiated equation in the integrated system, while the original
-constraints are still projected after every step; it needs one algebraic
-equation per algebraic variable and reports a clear error otherwise.  For
+**Reduce** selector differentiates each algebraic constraint once or twice and
+uses the differentiated equation in the integrated system, while the original
+constraints are still projected after every step.  It needs one algebraic
+equation per algebraic variable; the second differentiation also needs an
+explicit `y_i' = f_i` equation for every state the constraint depends on, and
+is noticeably slower.  For
 example:
 
 ```text
@@ -425,10 +427,11 @@ library; `QALCULATE_LIB` names a non-sibling build.
   rule as the other ODE paths.  The initial state is projected onto the
   algebraic constraints; a constraint that cannot be met is an error.  Index-2
   constraints run through the implicit step; **Reduce** differentiates each
-  algebraic constraint once and projects the originals, but deeper symbolic
-  index reduction is not implemented.  An algebraic derivative is solved from
-  the differentiated constraints when that system is square and nonsingular,
-  and refused otherwise.  A very tight
+  algebraic constraint once or twice and projects the originals, but deeper
+  reduction is not implemented.  The second differentiation needs explicit
+  `y_i' = f_i` equations and is slow on larger systems.  An algebraic
+  derivative is solved from the differentiated constraints when that system is
+  square and nonsingular, and refused otherwise.  A very tight
   tolerance can exhaust the adaptive attempts.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  `Minerr` and its inequality constraints use a local penalty method, so
