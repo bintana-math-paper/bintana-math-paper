@@ -91,6 +91,15 @@
         },
         {
           "type": "Button",
+          "name": "BtnNotation",
+          "properties": {
+            "Text": "Notation",
+            "Tooltip": "Show the notation the 2D typesetter understands",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnCalculate",
           "properties": {
             "Text": "Calculate",

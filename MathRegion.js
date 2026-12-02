@@ -29,8 +29,14 @@ class MathRegion extends Component {
         let text = data.result || "";
         if (data.approximate)
             text = "≈ " + text;
-        if (data.definition && data.name)
-            text = data.name + " := " + text;
+        if (data.definition && data.name) {
+            /* A function definition answers with Qalculate's escaped body
+             * ("\x^2"); the source is what the person wrote, so show that. */
+            if (data.name.indexOf("(") >= 0)
+                text = "";
+            else
+                text = data.name + " := " + text;
+        }
         Output.Text = text;
     }
 

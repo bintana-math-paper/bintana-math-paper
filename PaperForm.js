@@ -211,6 +211,11 @@ class PaperForm extends Form {
         }
     }
 
+    BtnNotation_Click() {
+        this.newDocument(Document.notation(), "");
+        this.Status.Text = "Notation sheet; edit any region to see its linear source";
+    }
+
     /* -------------------------------------------------------------- status */
 
     updateUndo() {

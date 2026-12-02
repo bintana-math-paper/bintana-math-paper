@@ -110,12 +110,42 @@ class MathPaperTest extends Test {
                    String(error));
     }
 
+    testNotationDocument() {
+        const document = Document.notation();
+        const parsed = Document.parse(document.toJSON());
+
+        this.Eq(parsed.title, "Notation");
+        this.Eq(parsed.regions.length, document.regions.length);
+        this.Check(parsed.regions.length > 10, "the notation sheet has the forms");
+
+        let integral = false, sum = false, limit = false, matrix = false;
+        for (let i = 0; i < parsed.regions.length; i++) {
+            const source = parsed.regions[i].source || "";
+            if (source.indexOf("integrate(") === 0) integral = true;
+            if (source.indexOf("sum(") === 0) sum = true;
+            if (source.indexOf("limit(") === 0) limit = true;
+            if (source.indexOf("matrix(") === 0) matrix = true;
+        }
+        this.Check(integral && sum && limit && matrix,
+                   "the sheet names the harder forms");
+
+        this.engine.evaluateDocument(parsed);
+        for (let i = 0; i < parsed.regions.length; i++) {
+            if (parsed.regions[i].type !== "math")
+                continue;
+            const source = parsed.regions[i].source;
+            this.Eq(parsed.regions[i].error, "", source);
+            const box = MathLayout.layout(source);
+            this.Check(box !== null && box.ast !== null, source + " lays out");
+        }
+    }
+
     testMathAst() {
         const cases = [
             "mass := 2 kg",
             "sqrt(x^2 + 1)/(1 + x)",
             "integrate(x^2, 0, 1, x)",
-            "sum(1/n^2, n, 1, 10)",
+            "sum(1/n^2, 1, 10, n)",
             "diff(x^3, x)",
             "limit(sin(x)/x, x, 0)",
             "[1,2;3,4]",
@@ -168,11 +198,11 @@ class MathPaperTest extends Test {
         this.Check(this.hasSlot(integral, "integral.lower"), "an integral has a floor");
         this.Check(integral.w > 20 && integral.h > 30, "an integral is a tall box");
 
-        const sum = MathLayout.layout("sum(1/n^2, n, 1, 10)");
+        const sum = MathLayout.layout("sum(1/n^2, 1, 10, n)");
         this.Check(this.hasSlot(sum, "sum.expression"), "a sum has a body");
         this.Check(this.hasSlot(sum, "sum.upper"), "a sum has a ceiling");
         this.Check(this.hasSlot(sum, "sum.lower"), "a sum has a floor");
-        const product = MathLayout.layout("product(n, n, 1, 5)");
+        const product = MathLayout.layout("product(n, 1, 5, n)");
         this.Check(this.hasSlot(product, "product.expression"), "a product has a body");
         this.Check(this.hasSlot(product, "product.upper"), "a product has a ceiling");
 
@@ -243,7 +273,7 @@ class MathPaperTest extends Test {
             p.Color = p.Foreground;
             MathLayout.draw(p, 6, 4, "sqrt(x^2 + 1)/(1 + x)", width - 12, 70);
             MathLayout.draw(p, 6, 82, "integrate(x^2, 0, 1, x)", width - 12, 45);
-            MathLayout.draw(p, 6, 134, "sum(1/n^2, n, 1, 10)", width - 12, 44);
+            MathLayout.draw(p, 6, 134, "sum(1/n^2, 1, 10, n)", width - 12, 44);
         });
 
         this.Check(File.Info(path).Size > 0, "the layout drew a PNG");
@@ -281,6 +311,18 @@ class MathPaperTest extends Test {
         this.Eq(parsed.title, document.title);
         this.Eq(parsed.regions.length, document.regions.length);
         File.Delete(path);
+    }
+
+    testPdfDefinitions() {
+        const function_ = { type: "math", source: "f(x) := x^2", result: "\"\\x^2\"",
+                            definition: true, name: "f(x)" };
+        this.Eq(Pdf.result(function_), "");
+
+        const variable = { type: "math", source: "mass := 2 kg", result: "2 kg",
+                           definition: true, name: "mass" };
+        this.Eq(Pdf.result(variable), "2 kg");
+        this.Check(Pdf.height(variable) > Pdf.height(function_),
+                   "a shown result takes room");
     }
 
     testPdf() {

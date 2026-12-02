@@ -51,7 +51,8 @@ bintana-gui .
 ```
 
 Opening the app shows a small paper; edit `mass`, `accel` or `force`, or add
-regions with the toolbar.  `New`, `Open…`, `Save`, `PDF…`, `Calculate`,
+regions with the toolbar.  **Notation** opens a sheet with every form the 2D
+typesetter draws.  `New`, `Open…`, `Save`, `PDF…`, `Notation`, `Calculate`,
 `Undo` and `Redo` are in the toolbar; the keyboard shortcuts are the ones the
 buttons list.
 
@@ -90,7 +91,7 @@ sqrt(x)          a root, or root(x, n) with an index
 f(x)             a function call
 abs(x)           bars
 integrate(f, a, b, x)   an integral with limits
-sum(f, n, a, b)         a sum; product(...) a product
+sum(f, a, b, n)         a sum; product(f, a, b, n) a product
 diff(f, x)              a derivative, d/dx
 limit(f, x, a)          a limit
 [1,2;3,4]        a matrix
@@ -138,8 +139,8 @@ display and the same code draws the window and the PDF.
 The script checks the app and the tests and runs the library's tests:
 definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
-trip, the layout slots and hit testing, plot samples, a drawn PNG and a real
-PDF (read back when this build has poppler).
+trip, the layout slots and hit testing, the notation sheet, plot samples, a
+drawn PNG and a real PDF (read back when this build has poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 
