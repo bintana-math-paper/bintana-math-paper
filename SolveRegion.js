@@ -1,0 +1,59 @@
+/*
+ * SolveRegion -- a small linear solve block.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * The equations live one per line and the variables are comma separated.
+ * Engine solves the numeric linear system; this component only edits the
+ * source and shows the answer.  It is deliberately a slice, not Mathcad's
+ * full solve block.
+ */
+"use strict";
+
+class SolveRegion extends Component {
+
+    get EquationsText() { return Equations.Text; }
+    set EquationsText(value) { Equations.Text = String(value); }
+
+    Load(data) {
+        this.data = data;
+        Equations.Text = data.equations || "";
+        Variables.Text = data.variables || "";
+        Result.Text = "";
+    }
+
+    Present(data) {
+        Result.Text = data.error ? "Error: " + data.error : (data.result || "");
+    }
+
+    SetFocusHere() {
+        Equations.SetFocus();
+    }
+
+    Equations_Change() { this.changed(); }
+    Variables_Change()  { this.changed(); }
+
+    changed() {
+        if (!this.data)
+            return;
+        this.data.equations = Equations.Text;
+        this.data.variables = Variables.Text;
+        if (this.onChange)
+            this.onChange();
+    }
+
+    BtnCopyRegion_Click() {
+        if (this.onCopyRegion)
+            this.onCopyRegion(this);
+    }
+
+    BtnDuplicate_Click() {
+        if (this.onDuplicate)
+            this.onDuplicate(this);
+    }
+
+    BtnRemove_Click() {
+        if (this.onRemove)
+            this.onRemove(this);
+    }
+}

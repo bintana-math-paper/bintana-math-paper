@@ -7,7 +7,7 @@
     "Arrangement": "Vertical",
     "Spacing": 8,
     "Padding": 12,
-    "Width": 1120,
+    "Width": 1200,
     "Height": 760
   },
   "children": [
@@ -16,7 +16,7 @@
       "name": "Toolbar",
       "properties": {
         "HAlign": "Fill",
-        "ColumnSpacing": 6,
+        "ColumnSpacing": 4,
         "RowSpacing": 6
       },
       "children": [
@@ -95,6 +95,15 @@
             "Text": "Text",
             "Tooltip": "Add a text region",
             "Shortcut": "<Control>t",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnSolve",
+          "properties": {
+            "Text": "Solve",
+            "Tooltip": "Add a linear solve block",
             "Focusable": false
           }
         },

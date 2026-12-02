@@ -64,6 +64,8 @@ class PaperForm extends Form {
                 view = new TextRegion();
             else if (data.type === "plot")
                 view = new PlotRegion();
+            else if (data.type === "solve")
+                view = new SolveRegion();
             else
                 continue;
 
@@ -104,7 +106,7 @@ class PaperForm extends Form {
 
         for (let i = 0; i < this.views.length; i++) {
             const view = this.views[i];
-            if (view.data.type === "math")
+            if (view.data.type === "math" || view.data.type === "solve")
                 view.Present(view.data);
             else if (view.data.type === "plot")
                 view.Redraw();
@@ -146,6 +148,9 @@ class PaperForm extends Form {
             data = { type: "text", source: "Text" };
         else if (type === "plot")
             data = { type: "plot", expression: "sin(x)", xmin: 0, xmax: 6.283185307 };
+        else if (type === "solve")
+            data = { type: "solve", equations: "x + y = 3\nx - y = 1",
+                     variables: "x, y" };
         else
             return;
 
@@ -352,9 +357,12 @@ class PaperForm extends Form {
 
     updateStatus() {
         let errors = 0;
-        for (let i = 0; i < this.document.regions.length; i++)
-            if (this.document.regions[i].type === "math" && this.document.regions[i].error)
+        for (let i = 0; i < this.document.regions.length; i++) {
+            const type = this.document.regions[i].type;
+            if ((type === "math" || type === "solve") &&
+                this.document.regions[i].error)
                 errors++;
+        }
 
         const version = (typeof Qalculate !== "undefined" && Qalculate.Available)
                       ? Qalculate.Version : "not available";
@@ -409,6 +417,7 @@ class PaperForm extends Form {
     BtnMath_Click() { this.addRegion("math"); }
     BtnText_Click() { this.addRegion("text"); }
     BtnPlot_Click() { this.addRegion("plot"); }
+    BtnSolve_Click() { this.addRegion("solve"); }
     BtnPasteRegion_Click() { this.pasteRegion(); }
     BtnCopyPage_Click() { this.copyPage(); }
 

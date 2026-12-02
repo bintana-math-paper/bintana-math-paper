@@ -18,6 +18,9 @@ available for everything else.
 - **Function definitions**: `f(x) := x^2`, then `f(3)`.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
   `3 m/s^2`, `1 m + 1 ft`, and a result such as `6 N`.
+- **Linear solve blocks**: equations one per line and comma-separated
+  variables, solved with Gaussian elimination and a numeric result such as
+  `x = 2, y = 1`.  Nonlinear equations are refused, not guessed.
 - **A 2D typesetter**: stacked fractions, raised powers, roots, functions and
   parentheses, plus integrals, sums, products, derivatives, limits and
   matrices.  Variables are set in italic math type, and the box tree carries
@@ -32,15 +35,15 @@ available for everything else.
   5.12.  On 5.12+ the **result** is drawn from that LaTeX too; on an older
   libqalculate it stays text.
 - **Plot regions**: an expression of `x`, a range, a curve, axes and labels.
-- **Duplicate a region** with the ⧉ button; math, text and plot regions keep
-  their content and the copy is one undo entry.
+- **Duplicate a region** with the ⧉ button; math, text, plot and solve
+  regions keep their content and the copy is one undo entry.
 - **Copy/paste a region** with the ⎘ header button and the toolbar **Paste**;
   **Copy all** copies every region and Paste appends them together.  The
   clipboard carries versioned JSON payloads, so regions move between
   documents.
 - **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
-- **PDF export**: the paper as a document, with text, the 2D math and the same
-  plot.
+- **PDF export**: the paper as a document, with text, the 2D math, solve
+  blocks and the same plot.
 - Undo/redo of region changes and 2D formula edits; the editors keep their own
   text or local 2D undo too.
 - Recalculation after a pause while typing, and `F9`/Calculate now.
@@ -173,8 +176,9 @@ PaperForm           the window: toolbar, title, regions, status
 MathRegion          one source line and its result
 TextRegion          prose
 PlotRegion          expression, range and a DrawingArea
+SolveRegion         equations, variables and the linear answer
 lib/mathpaper/      the document, engine, plot and PDF, with no widgets
-  Engine.js           Define/Reset, evaluation, samples
+  Engine.js           Define/Reset, dependency order, linear solve, samples
   Document.js         the JSON shape and the example paper
   MathAst.js          the expression tree and the linear source round trip
   MathLatex.js        the LaTeX reader for Qalculate's display output
@@ -199,7 +203,8 @@ definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
 trip, the LaTeX reader, the layout slots and hit testing, the 2D edit
 operations, the notation sheet, region cloning and single/page clipboard
-payloads, plot samples, a drawn PNG and a real PDF (read back when this build
+payloads, linear solve blocks and their refusal of singular/nonlinear
+systems, plot samples, a drawn PNG and a real PDF (read back when this build
 has poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
@@ -214,9 +219,9 @@ sibling checkout's `build/lib`.
    document.
 2. **A full dependency graph for expressions**: definitions are already
    ordered, but expression results are still evaluated in document order.
-   Dataflow between expressions, and solve blocks, would be the next step.
-3. **Solve blocks, ODEs, linear algebra and more plots** -- the numeric breadth
-   Mathcad has and this slice does not.
+   Dataflow between expressions would be the next step.
+3. **Nonlinear solve blocks, ODEs, linear algebra and more plots** -- the
+   numeric breadth Mathcad has and this slice does not.
 4. **Rich text** and a document layout closer to Mathcad's page, then import
    from `.mcdx` if it matters.
 

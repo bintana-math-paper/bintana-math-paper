@@ -1,0 +1,118 @@
+{
+  "format": "bintana-form/1",
+  "class": "SolveRegion",
+  "properties": {
+    "Arrangement": "Vertical",
+    "Spacing": 4,
+    "Margin": 8,
+    "Style": "frame",
+    "HAlign": "Fill"
+  },
+  "children": [
+    {
+      "type": "Panel",
+      "name": "Header",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 4,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "Kind",
+          "properties": {
+            "Text": "Solve",
+            "Style": "dim-label",
+            "HExpand": true,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnCopyRegion",
+          "properties": {
+            "Text": "⎘",
+            "Tooltip": "Copy this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnDuplicate",
+          "properties": {
+            "Text": "⧉",
+            "Tooltip": "Duplicate this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnRemove",
+          "properties": {
+            "Text": "×",
+            "Tooltip": "Remove this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        }
+      ]
+    },
+    {
+      "type": "TextEditor",
+      "name": "Equations",
+      "properties": {
+        "HExpand": true,
+        "Height": 76,
+        "Wrap": true,
+        "Font": "Monospace 11",
+        "AccessibleName": "Solve block equations"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "VariablesRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "VariablesLabel",
+          "properties": {
+            "Text": "variables",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Variables",
+          "properties": {
+            "Text": "x, y",
+            "HExpand": true,
+            "Font": "Monospace 11",
+            "AccessibleName": "Solve block variables"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "Result",
+      "properties": {
+        "HAlign": "Start",
+        "Wrap": true,
+        "Selectable": true,
+        "Font": "Monospace 11"
+      }
+    }
+  ]
+}

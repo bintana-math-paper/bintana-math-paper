@@ -5,5 +5,5 @@
   "uses": ["mathpaper"],
   "version": "0.1",
   "description": "A Mathcad-like calculation paper: text, live math with units, plots and a PDF, evaluated in document order",
-  "sources": ["PaperForm.js", "MathRegion.js", "TextRegion.js", "PlotRegion.js"]
+  "sources": ["PaperForm.js", "MathRegion.js", "TextRegion.js", "PlotRegion.js", "SolveRegion.js"]
 }

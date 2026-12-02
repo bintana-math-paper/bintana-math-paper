@@ -147,6 +147,33 @@ class MathPaperTest extends Test {
                    document.regions[1].error);
     }
 
+    testSolveBlock() {
+        const document = this.doc();
+        document.regions.push({
+            type: "solve",
+            equations: "x + y = 3\nx - y = 1",
+            variables: "x, y"
+        });
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].result, "x = 2, y = 1");
+        this.Eq(document.regions[0].error, "");
+
+        const singular = this.doc();
+        singular.regions.push({
+            type: "solve",
+            equations: "x + y = 1\n2*x + 2*y = 2",
+            variables: "x, y"
+        });
+        this.engine.evaluateDocument(singular);
+        this.Check(singular.regions[0].error.indexOf("singular") >= 0,
+                   singular.regions[0].error);
+
+        const parsed = Document.parse(singular.toJSON());
+        this.Eq(parsed.regions[0].type, "solve");
+        this.Eq(parsed.regions[0].equations, singular.regions[0].equations);
+        this.Eq(parsed.regions[0].variables, singular.regions[0].variables);
+    }
+
     testFunctionDefinition() {
         const document = this.doc();
         this.math(document, "f(x) := x^2");
@@ -650,6 +677,22 @@ class MathPaperTest extends Test {
         const parsed = Document.parse(File.Load(path));
         this.Eq(parsed.title, document.title);
         this.Eq(parsed.regions.length, document.regions.length);
+        File.Delete(path);
+    }
+
+    testSolvePdf() {
+        const document = this.doc();
+        document.regions.push({
+            type: "solve",
+            equations: "x + y = 3\nx - y = 1",
+            variables: "x, y"
+        });
+        this.engine.evaluateDocument(document);
+
+        const path = Path.Join(Application.CacheDirectory, "math-solve-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the solve PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the solve PDF was written");
         File.Delete(path);
     }
 
