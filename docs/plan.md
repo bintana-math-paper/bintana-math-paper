@@ -205,22 +205,39 @@ clipboard work on a real window.
 **Acceptance:** a table can produce a documented fit and a plot whose binning
 or series selection is saved with the document.  (All hold.)
 
-## What remains beyond this plan
+## Next plan
 
-All six increments are done.  The next plan can start from:
+The six increments above are done.  The next plan is:
 
-- **Deeper index reduction.** `Reduce` differentiates each algebraic
-  constraint once.  A pendulum's position constraint needs a second
-  differentiation to determine its multiplier; that is not implemented.
-- **Solve blocks with constraints.** Bounds are supported, but there is no
-  `Minerr`, inequality constraints or a global search.
-- **Data models.** Polynomial and multiple linear fits are in; nonlinear
-  models, logistic fits and per-series confidence bands are not.
-- **A true WYSIWYG editor.** The linear source is authoritative and the 2D
-  editor edits that tree, but rich text is edited as markup and multi-line
-  layout is not a page model.
-- **Packaging and interop.** There is no Flatpak, MathML, DOCX or Mathcad
-  import; LaTeX is the interchange format.
+### 1. Solve constraints (done)
+
+- `mode: minerr` minimizes the weighted squared residuals instead of requiring
+  zero, with box bounds and `<=`/`>=` constraints.
+- A penalty method grows the constraint weight over a few rounds; the region
+  reports the equation residual, each constraint and the objective.
+- Remaining: a global search and a true constrained optimizer; the current
+  method is local.
+
+### 2. Deeper index reduction
+
+- `Reduce` differentiates each algebraic constraint once.  A pendulum's
+  position constraint needs a second differentiation to determine its
+  multiplier.
+- Keep the original constraints for projection and report a clear error when
+  the second derivative does not determine the multiplier.
+
+### 3. Nonlinear data models
+
+- Exponential, power and logistic fits with Gauss-Newton, r², parameter errors
+  and bands.
+- Reuse the solve block's least-squares path; the model is chosen in the data
+  region and saved with it.
+
+### 4. Editor and packaging
+
+- A true WYSIWYG editor, rich text edited in place and a page model.
+- Flatpak, MathML, DOCX or Mathcad import; LaTeX remains the interchange
+  format.
 
 ## Testing strategy
 

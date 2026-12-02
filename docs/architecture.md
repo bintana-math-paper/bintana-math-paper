@@ -196,6 +196,15 @@ region's `TeX→` button uses it to rewrite the source itself.
 caret }` snapshots, so its undo/redo puts the 2D cursor back where it was
 instead of at the first slot.
 
+### Solve blocks and `Minerr`
+
+`Engine.solveBlock` keeps the exact/least-squares `find` paths.  With
+`mode: "minerr"` it calls `Engine.minerr`: a Gauss-Newton least-squares
+minimizer with Levenberg-Marquardt damping, a projected line search for box
+bounds, and a penalty for `<=`/`>=` constraints.  The penalty grows over a few
+rounds until the constraints are met; the region reports the equation residual,
+each constraint and the objective.  It is local, not a global optimizer.
+
 ### `LinearAlgebra.js`
 
 `LinearAlgebra.parse` reads rows separated by semicolons or newlines and cells

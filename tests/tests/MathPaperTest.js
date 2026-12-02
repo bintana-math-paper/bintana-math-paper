@@ -333,6 +333,91 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].variables, singular.regions[0].variables);
     }
 
+    testMinerr() {
+        const square = this.doc();
+        square.regions.push({
+            type: "solve", equations: "x^2 = -1", variables: "x",
+            guess: "1", mode: "minerr"
+        });
+        this.engine.evaluateDocument(square);
+        this.Eq(square.regions[0].error, "");
+        this.Check(square.regions[0].result.indexOf("x = ") === 0,
+                   square.regions[0].result);
+        this.Check(square.regions[0].residual.indexOf(
+                   "equation residual = 1") >= 0,
+                   square.regions[0].residual);
+        this.Check(square.regions[0].diagnostics.indexOf("minerr") >= 0,
+                   square.regions[0].diagnostics);
+
+        const find = this.doc();
+        find.regions.push({
+            type: "solve", equations: "x^2 = -1", variables: "x",
+            guess: "1", mode: "find"
+        });
+        this.engine.evaluateDocument(find);
+        this.Check(find.regions[0].error.indexOf("did not find") >= 0,
+                   find.regions[0].error);
+
+        const bounded = this.doc();
+        bounded.regions.push({
+            type: "solve", equations: "x = 2", variables: "x",
+            guess: "0", mode: "minerr", constraints: "x <= 1"
+        });
+        this.engine.evaluateDocument(bounded);
+        this.Eq(bounded.regions[0].error, "");
+        this.Check(bounded.regions[0].result.indexOf("x = 1.000") === 0,
+                   bounded.regions[0].result);
+        this.Check(bounded.regions[0].residual.indexOf("x <= 1 (ok)") >= 0,
+                   bounded.regions[0].residual);
+
+        const sum = this.doc();
+        sum.regions.push({
+            type: "solve", equations: "x = 0\ny = 0",
+            variables: "x, y", guess: "1, 1", mode: "minerr",
+            constraints: "x + y >= 2"
+        });
+        this.engine.evaluateDocument(sum);
+        this.Eq(sum.regions[0].error, "");
+        this.Check(sum.regions[0].result.indexOf("x = 0.999") === 0,
+                   sum.regions[0].result);
+        this.Check(sum.regions[0].result.indexOf("y = 0.999") > 0,
+                   sum.regions[0].result);
+        this.Check(sum.regions[0].residual.indexOf(
+                   "x + y >= 2 (ok)") >= 0,
+                   sum.regions[0].residual);
+
+        const linear = this.doc();
+        linear.regions.push({
+            type: "solve", equations: "x = 1\nx = 2", variables: "x",
+            mode: "minerr"
+        });
+        this.engine.evaluateDocument(linear);
+        this.Eq(linear.regions[0].result, "x = 1.5");
+        this.Check(linear.regions[0].residual.indexOf(
+                   "equation residual = 0.5") >= 0,
+                   linear.regions[0].residual);
+
+        const bad = this.doc();
+        bad.regions.push({
+            type: "solve", equations: "x = 1", variables: "x",
+            mode: "minerr", constraints: "x = 2"
+        });
+        this.engine.evaluateDocument(bad);
+        this.Check(bad.regions[0].error.indexOf("<=, >=, < or >") >= 0,
+                   bad.regions[0].error);
+
+        const parsed = Document.parse(square.toJSON());
+        this.Eq(parsed.regions[0].mode, "minerr");
+        this.Eq(parsed.regions[0].constraints, "");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-minerr-test.pdf");
+        const pages = Pdf.write(path, bounded, this.engine);
+        this.Check(pages >= 1, "the minerr PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the minerr PDF was written");
+        File.Delete(path);
+    }
+
     testSolveResidual() {
         const linear = this.doc();
         linear.regions.push({

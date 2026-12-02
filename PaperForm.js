@@ -172,7 +172,8 @@ class PaperForm extends Form {
                      xmax: 6.283185307, labels: "" };
         else if (type === "solve")
             data = { type: "solve", equations: "x + y = 3\nx - y = 1",
-                     variables: "x, y", guess: "", bounds: "", weights: "" };
+                     variables: "x, y", guess: "", bounds: "", weights: "",
+                     mode: "find", constraints: "" };
         else if (type === "ode")
             data = { type: "ode", expression: "-y", x0: "0", y0: "1",
                      x1: "2", steps: "40", tolerance: "", event: "",

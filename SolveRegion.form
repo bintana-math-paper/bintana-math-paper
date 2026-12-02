@@ -86,6 +86,67 @@
     },
     {
       "type": "Panel",
+      "name": "ModeRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "ModeLabel",
+          "properties": {
+            "Text": "mode",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "Mode",
+          "properties": {
+            "Width": 120,
+            "Tooltip": "Find an exact solution, or minimize the residuals",
+            "AccessibleName": "Solve mode"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "ConstraintsRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill",
+        "Visible": false
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "ConstraintsLabel",
+          "properties": {
+            "Text": "constraints",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Constraints",
+          "properties": {
+            "Text": "",
+            "HExpand": true,
+            "Font": "Monospace 11",
+            "Placeholder": "minerr only; e.g. x <= 5, x + y >= 2",
+            "AccessibleName": "Solve constraints"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
       "name": "GuessRow",
       "properties": {
         "Arrangement": "Horizontal",

@@ -47,7 +47,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   works.
 - **Numeric solve blocks**: linear systems, weighted least squares, nonlinear
   systems with multiple roots, a line search for Newton/Gauss-Newton, optional
-  guess and bounds, scalar definitions, and a one-equation units fallback.
+  guess and bounds, scalar definitions, a one-equation units fallback, and a
+  `minerr` mode with box bounds and inequality constraints.
 - **ODE regions**: explicit equations of order 1–6 (`y'' = f(x, y, y')`
   and higher), one or more variables, or an index-1 DAE; fourth-order
   Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff equations,
@@ -147,7 +148,22 @@ variables: x
 ```
 
 answers `x = 2; x = -2`.  `guess: -3` chooses `x = -2`; `bounds: x: 0..5`
-keeps only `x = 2`.  Scalar definitions such as `a := 2` can appear in the
+keeps only `x = 2`.  Set `mode` to `minerr` to minimize the weighted squared
+residuals instead of requiring zero, with optional inequalities in
+`constraints`:
+
+```text
+x = 2
+variables: x
+mode: minerr
+constraints: x <= 1
+```
+
+answers `x = 1.00000001`, reports `equation residual = 0.9999999896` and
+`x <= 1 (ok)`.  `x = 0; y = 0` with `x + y >= 2` answers `x = 1, y = 1`.
+The penalty method is local, like the rest of the numeric solver.
+
+Scalar definitions such as `a := 2` can appear in the
 coefficients.  A single equation, or a square system without guess, bounds or
 weights, falls back to Qalculate's symbolic solver when the numeric path cannot
 take units:
@@ -415,8 +431,9 @@ library; `QALCULATE_LIB` names a non-sibling build.
   and refused otherwise.  A very tight
   tolerance can exhaust the adaptive attempts.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
-  root.  Nonlinear covariance is a local numerical approximation; there is no
-  `Minerr` yet.
+  root.  `Minerr` and its inequality constraints use a local penalty method, so
+  there is no global search and a constraint can be met only to the penalty's
+  tolerance.  Nonlinear covariance is a local numerical approximation.
 - The dependency graph covers definitions and the regions that name them.  A
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.

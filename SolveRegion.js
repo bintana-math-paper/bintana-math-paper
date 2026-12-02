@@ -20,6 +20,10 @@ class SolveRegion extends Component {
         this.data = null;
         Equations.Text = data.equations || "";
         Variables.Text = data.variables || "";
+        Mode.Items = ["find", "minerr"];
+        Mode.Index = data.mode === "minerr" ? 1 : 0;
+        Constraints.Text = data.constraints || "";
+        this.updateMode();
         Guess.Text = data.guess || "";
         Limits.Text = data.bounds || "";
         Weights.Text = data.weights || "";
@@ -44,16 +48,24 @@ class SolveRegion extends Component {
     }
 
     Equations_Change() { this.changed(); }
+    Mode_Select()      { this.updateMode(); this.changed(); }
+    Constraints_Change() { this.changed(); }
     Variables_Change()  { this.changed(); }
     Guess_Change()      { this.changed(); }
     Limits_Change()     { this.changed(); }
     Weights_Change()    { this.changed(); }
+
+    updateMode() {
+        ConstraintsRow.Visible = Mode.Index === 1;
+    }
 
     changed() {
         if (!this.data)
             return;
         this.data.equations = Equations.Text;
         this.data.variables = Variables.Text;
+        this.data.mode = Mode.Index === 1 ? "minerr" : "find";
+        this.data.constraints = Constraints.Text;
         this.data.guess = Guess.Text;
         this.data.bounds = Limits.Text;
         this.data.weights = Weights.Text;
