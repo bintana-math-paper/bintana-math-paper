@@ -147,6 +147,12 @@ whiskers and outliers of the y column.  The region's `chart` field selects one
 for the region and the PDF, and `degree`/`bins` are saved with it.  `DataRegion` keeps the CSV text and
 recomputes both.
 
+`Pdf.pageMap` computes the page, y and `startsPage` of every region from the
+same heights `Pdf.write` uses; the PDF and the window share it.  `PaperForm`
+keeps a hidden `Page N` label before every region and shows it when the map
+says that region starts a new page.  A `pagebreak` region is an explicit break
+and exports as `\newpage`.
+
 The document's `margin` is the PDF's left/right inset and reduces the usable
 page height; `Pdf.draw` receives it so every region starts at the same x.
 `Pdf.wrap` breaks a text region into words at a character budget derived from

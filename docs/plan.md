@@ -235,11 +235,13 @@ The six increments above are done.  The next plan is:
 - The model selector is saved with the data region and the PDF follows it.
 - Remaining: global starting points for difficult data; the fit is local.
 
-### 4. Editor and packaging
+### 4. Editor and packaging (page model started)
 
-- A true WYSIWYG editor, rich text edited in place and a page model.
-- Flatpak, MathML, DOCX or Mathcad import; LaTeX remains the interchange
-  format.
+- Done: the PDF's automatic page breaks appear as `Page N` separators in the
+  editor, and `Pg` adds an explicit break.
+- Remaining: a true WYSIWYG page canvas and rich text edited in place.
+- Remaining: Flatpak, MathML, DOCX or Mathcad import; LaTeX remains the
+  interchange format.
 
 ## Testing strategy
 

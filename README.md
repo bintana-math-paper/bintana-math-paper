@@ -15,6 +15,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 ## What works
 
 - **Text, math, data, matrix, plot, solve and ODE regions** in one paper.
+  The editor shows the PDF's automatic page breaks as **Page N** separators,
+  and a **Pg** region starts a page explicitly.
   A text region may be a **Heading** (larger and bold, a `\section*` in the
   LaTeX export) and may read `**bold**`, `*italic*` and `- ` bullet lines when
   **Rich** is on, with a live preview under the editor; plot regions carry per-curve legend

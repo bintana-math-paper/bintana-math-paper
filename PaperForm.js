@@ -15,6 +15,7 @@ class PaperForm extends Form {
     Form_Open() {
         this.engine    = new Engine();
         this.views     = [];
+        this.pageSeparators = [];
         this.document  = null;
         this.path      = "";
         this.timer     = null;
@@ -91,10 +92,14 @@ class PaperForm extends Form {
 
     rebuild() {
         this.views = [];
+        this.pageSeparators = [];
         Regions.Clear();
+        const layout = Pdf.pageMap(this.document);
 
         for (let i = 0; i < this.document.regions.length; i++) {
             const data = this.document.regions[i];
+            if (i > 0 && data.type !== "pagebreak")
+                this.addPageSeparator(i);
             let view = null;
 
             if (data.type === "math")
@@ -146,7 +151,32 @@ class PaperForm extends Form {
             Title.Text = this.document.title;
         Precision.Value = Document.precisionValue(this.document.precision);
         PageMargin.Value = Document.marginValue(this.document.margin);
+        this.updatePageSeparators();
         this.updatePickButton();
+    }
+
+    addPageSeparator(index) {
+        const label = new Label();
+        label.Text = "";
+        label.Style = "dim-label";
+        label.HAlign = "Fill";
+        label.Margin = 4;
+        label.Visible = false;
+        Regions.Add(label);
+        this.pageSeparators.push({ label: label, index: index });
+    }
+
+    updatePageSeparators() {
+        if (!this.document || !this.pageSeparators)
+            return;
+        const layout = Pdf.pageMap(this.document);
+        for (let i = 0; i < this.pageSeparators.length; i++) {
+            const separator = this.pageSeparators[i];
+            const entry = layout.map[separator.index];
+            const visible = entry && entry.startsPage && entry.page > 1;
+            separator.label.Text = visible ? "Page " + entry.page : "";
+            separator.label.Visible = visible;
+        }
     }
 
     recalculate() {
@@ -166,6 +196,7 @@ class PaperForm extends Form {
             else if (view.data.type === "plot")
                 view.Redraw();
         }
+        this.updatePageSeparators();
         this.updateStatus();
     }
 

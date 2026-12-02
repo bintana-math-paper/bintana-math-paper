@@ -2419,6 +2419,35 @@ class MathPaperTest extends Test {
         this.Eq(copy.type, "pagebreak");
     }
 
+    testPageMap() {
+        const long = this.doc();
+        for (let i = 0; i < 8; i++) {
+            let text = "";
+            for (let line = 0; line < 8; line++)
+                text += "Paragraph " + (i + 1) + " line " + (line + 1) + ".\n";
+            long.regions.push({ type: "text", source: text.trim() });
+        }
+        const layout = Pdf.pageMap(long);
+        this.Check(layout.pages >= 2, "the long paper has two pages");
+        let first = -1;
+        for (let i = 0; i < layout.map.length; i++)
+            if (layout.map[i].startsPage && layout.map[i].page === 2) {
+                first = i;
+                break;
+            }
+        this.Check(first > 0, "the second page starts at a later region");
+        this.Eq(layout.map[first].pagebreak, false);
+
+        const broken = this.doc();
+        broken.regions.push({ type: "text", source: "Before" });
+        broken.regions.push({ type: "pagebreak" });
+        broken.regions.push({ type: "text", source: "After" });
+        const brokenLayout = Pdf.pageMap(broken);
+        this.Eq(brokenLayout.pages, 2);
+        this.Eq(brokenLayout.map[1].pagebreak, true);
+        this.Eq(brokenLayout.map[1].page, 2);
+    }
+
     testTextHeading() {
         const document = this.doc();
         document.regions.push({ type: "text", source: "A heading",
