@@ -173,22 +173,32 @@ class PaperForm extends Form {
         this.Status.Text = "Copied a region";
     }
 
+    copyPage() {
+        Clipboard.Copy(Document.pagePayload(this.document.regions));
+        this.Status.Text = "Copied the page";
+    }
+
     pasteRegion() {
         Clipboard.Paste((text) => {
-            const region = Document.regionFromPayload(text);
-            if (!region) {
+            let regions = Document.pageFromPayload(text);
+            if (!regions) {
+                const region = Document.regionFromPayload(text);
+                regions = region ? [region] : null;
+            }
+            if (!regions || !regions.length) {
                 this.Status.Text = "The clipboard does not hold a Math Papper region";
                 return;
             }
 
             const before = this.snapshot();
-            this.document.regions.push(region);
+            for (let i = 0; i < regions.length; i++)
+                this.document.regions.push(regions[i]);
             this.rebuild();
             this.recalculate();
             this.dirty = true;
 
             const after = this.snapshot();
-            this.undo.Add("Paste a region",
+            this.undo.Add(regions.length === 1 ? "Paste a region" : "Paste a page",
                           () => this.restore(after),
                           () => this.restore(before));
             this.updateUndo();
@@ -196,7 +206,8 @@ class PaperForm extends Form {
             const last = this.views[this.views.length - 1];
             if (last)
                 Timer.After(0, () => last.SetFocusHere());
-            this.Status.Text = "Pasted a region";
+            this.Status.Text = regions.length === 1
+                             ? "Pasted a region" : "Pasted " + regions.length + " regions";
         });
     }
 
@@ -399,6 +410,7 @@ class PaperForm extends Form {
     BtnText_Click() { this.addRegion("text"); }
     BtnPlot_Click() { this.addRegion("plot"); }
     BtnPasteRegion_Click() { this.pasteRegion(); }
+    BtnCopyPage_Click() { this.copyPage(); }
 
     BtnCalculate_Click() { this.recalculate(); }
 

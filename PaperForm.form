@@ -62,6 +62,15 @@
         },
         {
           "type": "Button",
+          "name": "BtnCopyPage",
+          "properties": {
+            "Text": "Copy all",
+            "Tooltip": "Copy every region to the clipboard",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnPasteRegion",
           "properties": {
             "Text": "Paste",
