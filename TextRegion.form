@@ -1,0 +1,55 @@
+{
+  "format": "bintana-form/1",
+  "class": "TextRegion",
+  "properties": {
+    "Arrangement": "Vertical",
+    "Spacing": 4,
+    "Margin": 8,
+    "Style": "frame",
+    "HAlign": "Fill"
+  },
+  "children": [
+    {
+      "type": "Panel",
+      "name": "Header",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 4,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "Kind",
+          "properties": {
+            "Text": "Text",
+            "Style": "dim-label",
+            "HExpand": true,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnRemove",
+          "properties": {
+            "Text": "×",
+            "Tooltip": "Remove this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        }
+      ]
+    },
+    {
+      "type": "TextEditor",
+      "name": "Input",
+      "properties": {
+        "HExpand": true,
+        "Height": 84,
+        "Wrap": true,
+        "AccessibleName": "Text"
+      }
+    }
+  ]
+}

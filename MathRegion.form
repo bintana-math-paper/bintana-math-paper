@@ -1,0 +1,65 @@
+{
+  "format": "bintana-form/1",
+  "class": "MathRegion",
+  "properties": {
+    "Arrangement": "Vertical",
+    "Spacing": 4,
+    "Margin": 8,
+    "Style": "frame",
+    "HAlign": "Fill"
+  },
+  "children": [
+    {
+      "type": "Panel",
+      "name": "Header",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 4,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "Kind",
+          "properties": {
+            "Text": "Math",
+            "Style": "dim-label",
+            "HExpand": true,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnRemove",
+          "properties": {
+            "Text": "×",
+            "Tooltip": "Remove this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        }
+      ]
+    },
+    {
+      "type": "TextBox",
+      "name": "Input",
+      "properties": {
+        "HExpand": true,
+        "Font": "Monospace 11",
+        "Placeholder": "m := 2 kg   ·   F = m*a   ·   F =",
+        "AccessibleName": "Math expression"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Output",
+      "properties": {
+        "HAlign": "Start",
+        "Wrap": true,
+        "Selectable": true,
+        "Font": "Monospace 11"
+      }
+    }
+  ]
+}

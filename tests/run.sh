@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Checks the app and runs the calculation paper's tests.
+#
+#   ./tests/run.sh
+#
+# The app needs the qalculate library.  `QALCULATE_LIB` names its build or
+# install directory; by default the sibling bintana-qalculate checkout's build
+# library is used when it exists, and an installed one otherwise.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+BINTANA=${BINTANA:-$(dirname "$ROOT")/bintana/build/bintana}
+
+if [[ ! -x $BINTANA ]]; then
+    echo "run.sh: no runtime at $BINTANA -- set BINTANA=<path>" >&2
+    exit 2
+fi
+
+if [[ -z ${QALCULATE_LIB:-} && -d $(dirname "$ROOT")/bintana-qalculate/build/lib ]]; then
+    QALCULATE_LIB=$(dirname "$ROOT")/bintana-qalculate/build/lib
+fi
+
+export BINTANA_LIB_PATH="$ROOT/lib${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB_PATH:+:$BINTANA_LIB_PATH}"
+
+"$BINTANA" check "$ROOT"
+"$BINTANA" check "$ROOT/tests"
+"$BINTANA" test "$ROOT/tests"

@@ -1,0 +1,299 @@
+/*
+ * PaperForm -- the Math Papper window.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * A paper is a document of regions in a vertical scroller.  Adding or removing
+ * a region is undoable; the text inside an editor has the editor's own undo.
+ * Every math region is evaluated in order after a short pause, so a definition
+ * above an expression is what the expression sees.
+ */
+"use strict";
+
+class PaperForm extends Form {
+
+    Form_Open() {
+        this.engine    = new Engine();
+        this.views     = [];
+        this.document  = null;
+        this.path      = "";
+        this.timer     = null;
+        this.dirty     = false;
+
+        this.undo = new UndoStack();
+        this.undo.Limit = 100;
+        this.undo.OnChange = () => this.updateUndo();
+
+        try {
+            const given = Application.Arguments[0];
+            if (given && File.Exists(given) && this.open(given))
+                return;
+        } catch (error) {
+            Logger.Warning("math-papper: " + error.message);
+        }
+
+        this.newDocument(Document.example(), "");
+    }
+
+    /* ------------------------------------------------------------ document */
+
+    newDocument(document, path) {
+        this.document = document;
+        this.path = path || "";
+
+        this.rebuild();
+        this.recalculate();
+        this.dirty = false;
+
+        this.undo.Clear();
+        this.undo.MarkClean();
+        this.updateUndo();
+    }
+
+    rebuild() {
+        this.views = [];
+        Regions.Clear();
+
+        for (let i = 0; i < this.document.regions.length; i++) {
+            const data = this.document.regions[i];
+            let view = null;
+
+            if (data.type === "math")
+                view = new MathRegion();
+            else if (data.type === "text")
+                view = new TextRegion();
+            else if (data.type === "plot")
+                view = new PlotRegion();
+            else
+                continue;
+
+            view.data = data;
+            view.Load(data);
+            view.onChange = () => this.edited();
+            view.onRemove = () => this.removeRegion(view);
+
+            if (view.setEngine)
+                view.setEngine(this.engine);
+
+            Regions.Add(view);
+            this.views.push(view);
+        }
+
+        if (this.document.title !== Title.Text)
+            Title.Text = this.document.title;
+    }
+
+    recalculate() {
+        if (this.timer) {
+            this.timer.Stop();
+            this.timer = null;
+        }
+
+        this.engine.evaluateDocument(this.document);
+
+        for (let i = 0; i < this.views.length; i++) {
+            const view = this.views[i];
+            if (view.data.type === "math")
+                view.Present(view.data);
+            else if (view.data.type === "plot")
+                view.Redraw();
+        }
+        this.updateStatus();
+    }
+
+    edited() {
+        this.dirty = true;
+        if (this.timer)
+            this.timer.Stop();
+        this.timer = Timer.After(250, () => {
+            this.timer = null;
+            this.recalculate();
+        });
+    }
+
+    snapshot() {
+        return this.document.toJSON();
+    }
+
+    restore(text) {
+        this.document = Document.parse(text);
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        this.updateUndo();
+    }
+
+    /* ------------------------------------------------------------- regions */
+
+    addRegion(type) {
+        const before = this.snapshot();
+        let data = null;
+
+        if (type === "math")
+            data = { type: "math", source: "1+1" };
+        else if (type === "text")
+            data = { type: "text", source: "Text" };
+        else if (type === "plot")
+            data = { type: "plot", expression: "sin(x)", xmin: 0, xmax: 6.283185307 };
+        else
+            return;
+
+        this.document.regions.push(data);
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+
+        const after = this.snapshot();
+        this.undo.Add("Add a region",
+                      () => this.restore(after),
+                      () => this.restore(before));
+        this.updateUndo();
+
+        const last = this.views[this.views.length - 1];
+        if (last)
+            Timer.After(0, () => last.SetFocusHere());
+    }
+
+    removeRegion(view) {
+        const at = this.document.regions.indexOf(view.data);
+        if (at < 0)
+            return;
+
+        const before = this.snapshot();
+        this.document.regions.splice(at, 1);
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+
+        const after = this.snapshot();
+        this.undo.Add("Remove a region",
+                      () => this.restore(after),
+                      () => this.restore(before));
+        this.updateUndo();
+    }
+
+    /* --------------------------------------------------------------- files */
+
+    open(path) {
+        try {
+            const document = Document.parse(File.Load(path));
+            this.newDocument(document, path);
+            this.Status.Text = "Opened " + path;
+            return true;
+        } catch (error) {
+            Message.Error("Could not open {0}: {1}", path, error.message);
+            return false;
+        }
+    }
+
+    save(path) {
+        try {
+            this.recalculate();
+            File.Save(path, this.document.toJSON());
+            this.path = path;
+            this.dirty = false;
+            this.undo.MarkClean();
+            this.updateUndo();
+            this.Status.Text = "Saved " + path;
+        } catch (error) {
+            Message.Error("Could not save {0}: {1}", path, error.message);
+        }
+    }
+
+    pdf(path) {
+        try {
+            this.recalculate();
+            const pages = Pdf.write(path, this.document, this.engine);
+            this.Status.Text = "Wrote " + pages + " page" + (pages === 1 ? "" : "s") +
+                               " to " + path;
+        } catch (error) {
+            Message.Error("Could not write the PDF {0}: {1}", path, error.message);
+        }
+    }
+
+    /* -------------------------------------------------------------- status */
+
+    updateUndo() {
+        if (this.undo) {
+            BtnUndo.Enabled = this.undo.CanUndo;
+            BtnRedo.Enabled = this.undo.CanRedo;
+        }
+    }
+
+    updateStatus() {
+        let errors = 0;
+        for (let i = 0; i < this.document.regions.length; i++)
+            if (this.document.regions[i].type === "math" && this.document.regions[i].error)
+                errors++;
+
+        const version = (typeof Qalculate !== "undefined" && Qalculate.Available)
+                      ? Qalculate.Version : "not available";
+        let text = this.document.regions.length + " region" +
+                   (this.document.regions.length === 1 ? "" : "s") +
+                   " · Qalculate " + version;
+        if (errors)
+            text += " · " + errors + " error" + (errors === 1 ? "" : "s");
+        if (this.dirty)
+            text += " · modified";
+        Status.Text = text;
+    }
+
+    /* ------------------------------------------------------------- handlers */
+
+    Title_Change() {
+        if (this.document && this.document.title !== Title.Text) {
+            this.document.title = Title.Text;
+            this.dirty = true;
+            this.updateStatus();
+        }
+    }
+
+    BtnNew_Click() {
+        this.newDocument(Document.example(), "");
+    }
+
+    BtnOpen_Click() {
+        Dialog.OpenFile("Open a calculation paper",
+                        { Filters: [["Math Papper", "*.mpaper"],
+                                    ["All files", "*"]] },
+                        (path) => this.open(path));
+    }
+
+    BtnSave_Click() {
+        if (this.path)
+            this.save(this.path);
+        else
+            Dialog.SaveFile("Save the calculation paper",
+                            { Name: "paper.mpaper",
+                              Filters: [["Math Papper", "*.mpaper"],
+                                        ["All files", "*"]] },
+                            (path) => this.save(path));
+    }
+
+    BtnPdf_Click() {
+        const name = this.path ? Path.Stem(this.path) + ".pdf" : "paper.pdf";
+        Dialog.SaveFile("Export as PDF", { Name: name },
+                        (path) => this.pdf(path));
+    }
+
+    BtnMath_Click() { this.addRegion("math"); }
+    BtnText_Click() { this.addRegion("text"); }
+    BtnPlot_Click() { this.addRegion("plot"); }
+
+    BtnCalculate_Click() { this.recalculate(); }
+
+    BtnUndo_Click() {
+        if (this.undo.Undo())
+            this.dirty = true;
+    }
+
+    BtnRedo_Click() {
+        if (this.undo.Redo())
+            this.dirty = true;
+    }
+
+    Form_Close() {
+        if (this.timer)
+            this.timer.Stop();
+    }
+}

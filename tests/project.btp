@@ -1,0 +1,9 @@
+{
+  "id": "io.github.getbintana.MathPapper.Tests",
+  "name": "math-papper-tests",
+  "main": "Main",
+  "uses": ["mathpaper"],
+  "version": "0.1",
+  "description": "The calculation paper's engine, document, plot and PDF, without a window",
+  "sources": ["Main.js"]
+}

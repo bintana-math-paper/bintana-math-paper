@@ -1,0 +1,166 @@
+{
+  "format": "bintana-form/1",
+  "class": "PaperForm",
+  "properties": {
+    "Text": "Math Papper",
+    "Icon": "accessories-calculator",
+    "Arrangement": "Vertical",
+    "Spacing": 8,
+    "Padding": 12,
+    "Width": 900,
+    "Height": 720
+  },
+  "children": [
+    {
+      "type": "Flow",
+      "name": "Toolbar",
+      "properties": {
+        "HAlign": "Fill",
+        "ColumnSpacing": 6,
+        "RowSpacing": 6
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnNew",
+          "properties": {
+            "Text": "New",
+            "Tooltip": "A new calculation paper",
+            "Shortcut": "<Control>n",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnOpen",
+          "properties": {
+            "Text": "Open…",
+            "Tooltip": "Open a .mpaper document",
+            "Shortcut": "<Control>o",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnSave",
+          "properties": {
+            "Text": "Save",
+            "Tooltip": "Save this calculation paper",
+            "Shortcut": "<Control>s",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnPdf",
+          "properties": {
+            "Text": "PDF…",
+            "Tooltip": "Export the paper as a PDF",
+            "Shortcut": "<Control>e",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnMath",
+          "properties": {
+            "Text": "Math",
+            "Tooltip": "Add a math region",
+            "Shortcut": "<Control>m",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnText",
+          "properties": {
+            "Text": "Text",
+            "Tooltip": "Add a text region",
+            "Shortcut": "<Control>t",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnPlot",
+          "properties": {
+            "Text": "Plot",
+            "Tooltip": "Add a plot region",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnCalculate",
+          "properties": {
+            "Text": "Calculate",
+            "Tooltip": "Calculate the whole paper now",
+            "Shortcut": "F9",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnUndo",
+          "properties": {
+            "Text": "Undo",
+            "Tooltip": "Undo the last region change",
+            "Shortcut": "<Control>z",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnRedo",
+          "properties": {
+            "Text": "Redo",
+            "Tooltip": "Redo the last region change",
+            "Shortcut": "<Control><Shift>z",
+            "Focusable": false
+          }
+        }
+      ]
+    },
+    {
+      "type": "TextBox",
+      "name": "Title",
+      "properties": {
+        "Text": "A calculation paper",
+        "Font": "Bold 14",
+        "HExpand": true,
+        "AccessibleName": "Paper title"
+      }
+    },
+    {
+      "type": "Scroller",
+      "name": "Scroll",
+      "properties": {
+        "Arrangement": "Vertical",
+        "HExpand": true,
+        "VExpand": true,
+        "Scrollbars": "Vertical",
+        "FollowFocus": true
+      },
+      "children": [
+        {
+          "type": "Panel",
+          "name": "Regions",
+          "properties": {
+            "Arrangement": "Vertical",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "Status",
+      "properties": {
+        "Style": "dim-label",
+        "HAlign": "Fill",
+        "Wrap": true
+      }
+    }
+  ]
+}

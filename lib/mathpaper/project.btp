@@ -1,0 +1,6 @@
+{
+  "name": "mathpaper",
+  "description": "A calculation paper: variables and units evaluated in document order, 2D plots, and a PDF page layout",
+  "uses": ["qalculate"],
+  "sources": ["Engine.js", "Document.js", "Plot.js", "Pdf.js"]
+}

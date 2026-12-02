@@ -1,0 +1,117 @@
+# Math Papper
+
+A vertical slice of a Mathcad-like **calculation paper** for
+[Bintana](https://github.com/getbintana/bintana): a document of text, live
+math with units, and plots, evaluated top to bottom.
+
+This is not Mathcad yet.  It is the first useful step: a document model, a
+working calculation engine, a plot, save/open and a PDF.  The WYSIWYG 2D math
+editor is the next large piece, and the document is stored so it can be added
+without changing the format.
+
+## What works
+
+- **Text regions** and **math regions** in one vertical paper.
+- `name := expression` defines a value; every later math region sees it.
+- A trailing `=` shows the value, the way Mathcad writes an evaluation.
+- **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
+  `3 m/s^2`, `1 m + 1 ft`, and a result such as `6 N`.
+- **Plot regions**: an expression of `x`, a range, a curve, axes and labels.
+- **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
+- **PDF export**: the paper as a document, with text, math and the same plot.
+- Undo/redo of region changes; the editors keep their own text undo.
+- Recalculation after a pause while typing, and `F9`/Calculate now.
+
+## Requirements and run
+
+The app needs the **qalculate** library (GPL, from
+[`bintana-qalculate`](../bintana-qalculate)).  Build/install that library, or
+point `BINTANA_LIB_PATH` at its build directory:
+
+```sh
+# In ../bintana-qalculate: build the plugin if it is not built yet
+cmake -S . -B build && cmake --build build
+
+cd ../bintana-math-papper
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
+    /path/to/bintana/build/bintana-gui .
+```
+
+If qalculate is installed under `~/.local/share/bintana/lib`, the app is
+simply:
+
+```sh
+bintana-gui .
+```
+
+Opening the app shows a small paper; edit `mass`, `accel` or `force`, or add
+regions with the toolbar.  `New`, `Open…`, `Save`, `PDF…`, `Calculate`,
+`Undo` and `Redo` are in the toolbar; the keyboard shortcuts are the ones the
+buttons list.
+
+## Syntax
+
+```
+mass := 2 kg
+accel := 3 m/s^2
+force := mass*accel
+force =
+```
+
+The last line shows `6 N`.  The result of a definition is its value; a
+definition can use the units Qalculate knows and the names defined above it.
+
+**A name can collide with a unit.**  `m` is the metre and `F` is the farad, so
+`m := 2 kg` would shadow the unit and `3 m/s^2` would become a different
+quantity.  Use names such as `mass`, `accel` and `force`.  A native variable
+table (which is the next engine step) will make the rule explicit.
+
+## Layout
+
+```
+project.btp          the app
+PaperForm           the window: toolbar, title, regions, status
+MathRegion          one source line and its result
+TextRegion          prose
+PlotRegion          expression, range and a DrawingArea
+lib/mathpaper/      the document, engine, plot and PDF, with no widgets
+  Engine.js           definitions, substitution, evaluation, samples
+  Document.js         the JSON shape and the example paper
+  Plot.js             sampling and the Painter drawing
+  Pdf.js              page layout and Drawing.SavePdf
+tests/               a console project for the library
+```
+
+The library has no widget code, so the tests run in a `main` project with no
+display and the same code draws the window and the PDF.
+
+## Tests
+
+```sh
+./tests/run.sh
+```
+
+The script checks the app and the tests and runs the library's tests:
+definitions with units, `=` evaluation, clean variables per recalculation, bad
+names, the JSON round trip, plot samples and a real PDF (read back when this
+build has poppler).  It needs the qalculate library; `QALCULATE_LIB` names it
+when it is not the sibling checkout's `build/lib`.
+
+## The next steps
+
+1. **A native worksheet mode in qalculate** (`Define`, `Reset`, `List`) so a
+   variable is a value with a unit rather than substituted text.  That also
+   makes function definitions and a dependency graph possible.
+2. **A 2D math renderer** (`DrawingArea`) for fractions, roots and integrals;
+   then a palette and a 2D cursor editor.  The document already stores the
+   source, so the editor can arrive without a format break.
+3. **Solve blocks, ODEs, linear algebra and more plots** -- the numeric breadth
+   Mathcad has and this slice does not.
+4. **Rich text** and a document layout closer to Mathcad's page, then import
+   from `.mcdx` if it matters.
+
+## License
+
+**GPL-2.0-or-later**, because the app uses Qalculate, which is GPL-2.0-or-later.
+The Bintana runtime is MIT and loads this app as a project; it does not link
+the app's engine.
