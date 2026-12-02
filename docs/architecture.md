@@ -49,7 +49,7 @@ The region kinds are:
 | `text` | `source` |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
-| `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order` |
+| `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
 
 `Document.parse` is deliberately defensive: unknown region kinds are dropped,
 missing fields get defaults and a non-document throws a sentence.  `toData`
@@ -246,6 +246,11 @@ otherwise **Copy all** writes the page.
 - A second-order scalar region (`order: 2`) reduces `y'' = f(x, y, y')` to
   the state vector `[y, v]` with `v = y'`, `y0` and `dy0`; the expression and
   events replace `y'` with `v`.  The result and legend use `y` and `y'`.
+- A DAE region (`dae: true`) has full index-1 equations in `y1..yn` and
+  `y1'..yn'`; `daeStep` solves backward Euler `F(x+h, y_next, (y_next-y)/h)=0`
+  by Newton with a numerical Jacobian and a line search.  It is fixed-step,
+  requires consistent initial values, and refuses units, events and a
+  tolerance.
 - ODEs are explicit first-order and numeric.  Systems use `y1..yn` and one
   initial value per equation.  `steps` is clamped to 2..10000 and doubles as
   the plotted sample count.  An empty `tolerance` keeps fixed

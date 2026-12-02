@@ -34,10 +34,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   systems with multiple roots, a line search for Newton/Gauss-Newton, optional
   guess and bounds, scalar definitions, and a one-equation units fallback.
 - **ODE regions**: an explicit first-order equation, a second-order scalar
-  equation (`y'' = f(x, y, y')`), or a `y1..yn` system; fourth-order
-  Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff equations,
-  units in x and the states, events that stop or record, final values and
-  solution curves in the PDF.
+  equation (`y'' = f(x, y, y')`), a `y1..yn` system or an index-1 DAE; fourth-
+  order Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff
+  equations, units in x and the states, events that stop or record, final
+  values and solution curves in the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
@@ -212,6 +212,19 @@ the right-hand side is an acceleration, so with units write it explicitly,
 for example `y'' = -y/(1 s^2)`, `y0 = 1 m`, `y'0 = 0 m/s`.  Time states are
 kept in seconds internally; the result says so.
 
+The **DAE** checkbox turns the expression into index-1 equations in `y1..yn`
+and their derivatives, one per line, with one initial value per equation:
+
+```text
+y1' = -y2
+0 = y1 + y2 - 1
+y0 = 0, 1
+```
+
+It uses fixed-step backward Euler with Newton and a line search.  Initial
+values must be consistent, and DAE units, events and tolerances are not
+supported yet.
+
 The **stiff** checkbox switches to an implicit method with a Newton step:
 implicit Euler at fixed steps, or adaptive implicit trapezoidal steps when a
 `tolerance` is present.  `steps` is the step count (and the plotted sample
@@ -328,6 +341,8 @@ library; `QALCULATE_LIB` names a non-sibling build.
   seconds.  Fixed stiff steps are implicit Euler; with a tolerance they are
   adaptive implicit trapezoidal.  A very tight tolerance on a very stiff
   equation can exhaust the adaptive attempts.
+- The DAE path is fixed-step index-1 backward Euler without units, events or
+  tolerance; initial values must already satisfy the algebraic constraints.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  Nonlinear covariance is a local numerical approximation; there is no
   `Minerr` yet.

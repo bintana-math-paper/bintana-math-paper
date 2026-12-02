@@ -68,8 +68,8 @@ only beginning.
 
 ### M4 — ODEs (done, intentionally narrow)
 
-- Explicit `y' = f(x,y)`, second-order `y'' = f(x,y,y')` (reduced internally)
-  and `y1..yn` systems.
+- Explicit `y' = f(x,y)`, second-order `y'' = f(x,y,y')` (reduced internally),
+  `y1..yn` systems and index-1 DAEs.
 - RK4, range, steps, final vector, solution curves and PDF curves.
 - Adaptive Dormand-Prince when `tolerance` is set.
 - One or more event expressions, optional direction, `stop` or `record`
@@ -107,7 +107,7 @@ contains.
 - Units in nonlinear/weighted solve systems.
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.
-- DAE support and orders beyond two.
+- Adaptive DAE, index reduction and orders beyond two.
 
 **Acceptance:** a solve block and an ODE can use `kg`, `m`, `s` and a result
 with a unit; a regression test covers the dimensional mismatch error.  (The

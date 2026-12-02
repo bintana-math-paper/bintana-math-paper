@@ -7,8 +7,9 @@
  * The right-hand side is evaluated by Qalculate after substituting x and y as
  * quantities, so it can use the paper's scalar definitions and units.  The
  * stiff switch uses implicit Euler at fixed steps, or adaptive implicit
- * trapezoidal steps with a tolerance.  Record events add a line under the
- * result and let the integration continue.
+ * trapezoidal steps with a tolerance.  DAE uses full index-1 equations and
+ * fixed-step backward Euler.  Record events add a line under the result and
+ * let the integration continue.
  */
 "use strict";
 
@@ -28,8 +29,9 @@ class OdeRegion extends Component {
         Event.Text = data.event || "";
         Stiff.Active = data.stiff === true;
         Second.Active = data.order === 2;
+        Dae.Active = data.dae === true;
         DY0.Text = data.dy0 || "";
-        this.updateOrder();
+        this.updateMode();
         Result.Text = "";
         Records.Text = "";
         Records.Visible = false;
@@ -57,13 +59,19 @@ class OdeRegion extends Component {
     Tolerance_Change()  { this.changed(); }
     Event_Change()      { this.changed(); }
     Stiff_Click()       { this.changed(); }
-    Second_Click()      { this.updateOrder(); this.changed(); }
+    Second_Click()      { this.updateMode(); this.changed(); }
+    Dae_Click()         { this.updateMode(); this.changed(); }
     DY0_Change()        { this.changed(); }
 
-    updateOrder() {
+    updateMode() {
+        const dae = Dae.Active === true;
         const second = Second.Active === true;
-        ExpressionLabel.Text = second ? "y'' =" : "y' =";
-        DerivativeRow.Visible = second;
+        ExpressionLabel.Text = dae ? "F = 0" : (second ? "y'' =" : "y' =");
+        Second.Visible = !dae;
+        Stiff.Visible = !dae;
+        ToleranceRow.Visible = !dae;
+        EventRow.Visible = !dae;
+        DerivativeRow.Visible = !dae && second;
     }
 
     changed() {
@@ -79,6 +87,7 @@ class OdeRegion extends Component {
         this.data.stiff = Stiff.Active;
         this.data.order = Second.Active === true ? 2 : 1;
         this.data.dy0 = DY0.Text;
+        this.data.dae = Dae.Active === true;
         if (this.onChange)
             this.onChange();
     }
@@ -86,7 +95,9 @@ class OdeRegion extends Component {
     Curve_Draw(p, width, height) {
         if (!this.data)
             return;
-        const title = (this.data.order === 2 ? "y'' = " : "y' = ") +
+        const title = this.data.dae
+                    ? "F = 0"
+                    : (this.data.order === 2 ? "y'' = " : "y' = ") +
                       (this.data.expression || "") +
                       (this.data.stiff ? "  [stiff]" : "") +
                       (this.data.xUnit ? "  (x in " + this.data.xUnit + ")" : "");

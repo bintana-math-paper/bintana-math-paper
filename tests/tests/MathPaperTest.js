@@ -1195,6 +1195,65 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].dy0, "0");
     }
 
+    testDae() {
+        const linear = this.doc();
+        linear.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = -y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(linear);
+        this.Eq(linear.regions[0].error, "");
+        this.Check(linear.regions[0].result.indexOf("y1(1) = -1.731") === 0,
+                   linear.regions[0].result);
+        this.Check(linear.regions[0].result.indexOf("y2(1) = 2.731") > 0,
+                   linear.regions[0].result);
+        this.Eq(linear.regions[0].legend[0], "y1");
+        this.Eq(linear.regions[0].legend[1], "y2");
+
+        const circle = this.doc();
+        circle.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = y2\n0 = y1^2 + y2^2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(circle);
+        this.Eq(circle.regions[0].error, "");
+        this.Check(circle.regions[0].result.indexOf("y1(1) = 0.839") === 0,
+                   circle.regions[0].result);
+
+        const event = this.doc();
+        event.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = -y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "20",
+            event: "y1 - 0.5"
+        });
+        this.engine.evaluateDocument(event);
+        this.Check(event.regions[0].error.indexOf("events are not supported") >= 0,
+                   event.regions[0].error);
+
+        const unit = this.doc();
+        unit.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = -y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0 m, 1", x1: "1", steps: "20"
+        });
+        this.engine.evaluateDocument(unit);
+        this.Check(unit.regions[0].error.indexOf("plain numbers") >= 0,
+                   unit.regions[0].error);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-dae-test.pdf");
+        const pages = Pdf.write(path, linear, this.engine);
+        this.Check(pages >= 1, "the DAE PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the DAE PDF was written");
+        File.Delete(path);
+
+        const parsed = Document.parse(linear.toJSON());
+        this.Eq(parsed.regions[0].dae, true);
+    }
+
     testOdePdf() {
         const document = this.doc();
         document.regions.push({

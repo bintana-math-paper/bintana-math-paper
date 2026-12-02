@@ -190,6 +190,15 @@
             "Tooltip": "second order: y'' = f(x, y, y'); the expression may use y'",
             "VAlign": "Center"
           }
+        },
+        {
+          "type": "CheckButton",
+          "name": "Dae",
+          "properties": {
+            "Text": "DAE",
+            "Tooltip": "index-1 equations F(x, y, y') = 0, one per line",
+            "VAlign": "Center"
+          }
         }
       ]
     },
