@@ -1110,6 +1110,78 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].stiff, true);
     }
 
+    testOdeSecondOrder() {
+        const harmonic = this.doc();
+        harmonic.regions.push({
+            type: "ode", order: 2, expression: "-y", x0: "0", y0: "1",
+            dy0: "0", x1: "1.57079632679", steps: "100"
+        });
+        this.engine.evaluateDocument(harmonic);
+        this.Eq(harmonic.regions[0].error, "");
+        this.Check(harmonic.regions[0].result.indexOf("y(1.570796327)") === 0,
+                   harmonic.regions[0].result);
+        this.Check(harmonic.regions[0].result.indexOf(", y'(1.570796327) = -1") > 0,
+                   harmonic.regions[0].result);
+        this.Eq(harmonic.regions[0].legend[0], "y");
+        this.Eq(harmonic.regions[0].legend[1], "y'");
+
+        const event = this.doc();
+        event.regions.push({
+            type: "ode", order: 2, expression: "-y", x0: "0", y0: "1",
+            dy0: "0", x1: "3", steps: "100", event: "y' + 0.5"
+        });
+        this.engine.evaluateDocument(event);
+        this.Eq(event.regions[0].error, "");
+        this.Check(event.regions[0].result.indexOf("(event)") > 0,
+                   event.regions[0].result);
+        this.Check(Math.abs(event.regions[0].xmax - Math.PI / 6) < 1e-5,
+                   "the slope event is at pi/6");
+
+        const record = this.doc();
+        record.regions.push({
+            type: "ode", order: 2, expression: "-y", x0: "0", y0: "1",
+            dy0: "0", x1: "2", steps: "100", event: "record: y' + 0.5"
+        });
+        this.engine.evaluateDocument(record);
+        this.Eq(record.regions[0].records.length, 1);
+        this.Check(record.regions[0].records[0].indexOf("y' = -0.5") > 0,
+                   record.regions[0].records[0]);
+
+        const unit = this.doc();
+        unit.regions.push({
+            type: "ode", order: 2, expression: "-y/(1 s^2)", x0: "0 s",
+            y0: "1 m", dy0: "0 m/s", x1: "1 s", steps: "100"
+        });
+        this.engine.evaluateDocument(unit);
+        this.Eq(unit.regions[0].error, "");
+        this.Check(unit.regions[0].result.indexOf(
+                   "y(1 s) = 0.5403023059 m") === 0,
+                   unit.regions[0].result);
+        this.Check(unit.regions[0].result.indexOf(
+                   "y'(1 s) = -0.8414709848 m/s") > 0,
+                   unit.regions[0].result);
+
+        const tooMany = this.doc();
+        tooMany.regions.push({
+            type: "ode", order: 2, expression: "-y\n-2*y", x0: "0",
+            y0: "1", dy0: "0", x1: "2", steps: "20"
+        });
+        this.engine.evaluateDocument(tooMany);
+        this.Check(tooMany.regions[0].error.indexOf("second-order") >= 0,
+                   tooMany.regions[0].error);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-ode-second-test.pdf");
+        const pages = Pdf.write(path, harmonic, this.engine);
+        this.Check(pages >= 1, "the second-order PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the second-order PDF was written");
+        File.Delete(path);
+
+        const parsed = Document.parse(harmonic.toJSON());
+        this.Eq(parsed.regions[0].order, 2);
+        this.Eq(parsed.regions[0].dy0, "0");
+    }
+
     testOdePdf() {
         const document = this.doc();
         document.regions.push({

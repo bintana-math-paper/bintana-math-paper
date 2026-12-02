@@ -181,6 +181,47 @@
             "Tooltip": "implicit Euler; steps is the step count",
             "VAlign": "Center"
           }
+        },
+        {
+          "type": "CheckButton",
+          "name": "Second",
+          "properties": {
+            "Text": "2nd",
+            "Tooltip": "second order: y'' = f(x, y, y'); the expression may use y'",
+            "VAlign": "Center"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "DerivativeRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill",
+        "Visible": false
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "DY0Label",
+          "properties": {
+            "Text": "y'0",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "DY0"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "DY0",
+          "properties": {
+            "Text": "",
+            "Width": 100,
+            "Alignment": "Right",
+            "Placeholder": "initial slope, e.g. 0 or 1 m/s"
+          }
         }
       ]
     },

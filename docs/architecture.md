@@ -49,7 +49,7 @@ The region kinds are:
 | `text` | `source` |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
-| `ode` | `expression`, `x0`, `y0`, `x1`, `steps`, `tolerance`, `event`, `stiff` |
+| `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order` |
 
 `Document.parse` is deliberately defensive: unknown region kinds are dropped,
 missing fields get defaults and a non-document throws a sentence.  `toData`
@@ -243,6 +243,9 @@ otherwise **Copy all** writes the page.
   Overdetermined systems use normal equations; weights are non-negative and
   one per equation.  A one-equation/one-variable block may use Qalculate's
   symbolic solver for units.
+- A second-order scalar region (`order: 2`) reduces `y'' = f(x, y, y')` to
+  the state vector `[y, v]` with `v = y'`, `y0` and `dy0`; the expression and
+  events replace `y'` with `v`.  The result and legend use `y` and `y'`.
 - ODEs are explicit first-order and numeric.  Systems use `y1..yn` and one
   initial value per equation.  `steps` is clamped to 2..10000 and doubles as
   the plotted sample count.  An empty `tolerance` keeps fixed

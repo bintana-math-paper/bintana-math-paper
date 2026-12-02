@@ -161,7 +161,7 @@ class PaperForm extends Form {
         else if (type === "ode")
             data = { type: "ode", expression: "-y", x0: "0", y0: "1",
                      x1: "2", steps: "40", tolerance: "", event: "",
-                     stiff: false };
+                     stiff: false, order: 1, dy0: "" };
         else
             return;
 

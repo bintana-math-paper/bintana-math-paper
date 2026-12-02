@@ -33,10 +33,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **Numeric solve blocks**: linear systems, weighted least squares, nonlinear
   systems with multiple roots, a line search for Newton/Gauss-Newton, optional
   guess and bounds, scalar definitions, and a one-equation units fallback.
-- **ODE regions**: one explicit first-order equation or a `y1..yn` system,
-  fourth-order Runge-Kutta, adaptive Dormand-Prince or implicit Euler for
-  stiff equations, units in x and the states, events that stop or record,
-  final values and solution curves in the PDF.
+- **ODE regions**: an explicit first-order equation, a second-order scalar
+  equation (`y'' = f(x, y, y')`), or a `y1..yn` system; fourth-order
+  Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff equations,
+  units in x and the states, events that stop or record, final values and
+  solution curves in the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
@@ -170,9 +171,11 @@ y2' = -2*y2
 y0 = 1, 1
 ```
 
-The state names are `y` for one equation and `y1..yn` for a system.  Adaptive
-integration reports an error when the tolerance is not positive or the step
-becomes too small.
+The state names are `y` for one equation and `y1..yn` for a system.  The
+**2nd** checkbox turns one equation into `y'' = f(x, y, y')`, with `y0` and
+`y'0` as initial value and slope; the result reports `y` and `y'`, and the
+expression can use both.  Adaptive integration reports an error when the
+tolerance is not positive or the step becomes too small.
 
 The `event` field takes one event per line (or semicolon).  Each line is an
 expression over `x` and the state names; its prefix may say `up`/`rising`,
@@ -204,8 +207,10 @@ x1 = 2 min
 ```
 
 answers `y(2 min) = 0.1353352836 km`.  A unit mismatch, such as `y^2` for a
-state in `km`, is reported instead of integrated.  Time states are kept in
-seconds internally; the result says so.
+state in `km`, is reported instead of integrated.  For a second-order equation
+the right-hand side is an acceleration, so with units write it explicitly,
+for example `y'' = -y/(1 s^2)`, `y0 = 1 m`, `y'0 = 0 m/s`.  Time states are
+kept in seconds internally; the result says so.
 
 The **stiff** checkbox switches to an implicit method with a Newton step:
 implicit Euler at fixed steps, or adaptive implicit trapezoidal steps when a

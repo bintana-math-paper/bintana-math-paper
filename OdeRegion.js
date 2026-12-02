@@ -27,6 +27,9 @@ class OdeRegion extends Component {
         Tolerance.Text = data.tolerance || "";
         Event.Text = data.event || "";
         Stiff.Active = data.stiff === true;
+        Second.Active = data.order === 2;
+        DY0.Text = data.dy0 || "";
+        this.updateOrder();
         Result.Text = "";
         Records.Text = "";
         Records.Visible = false;
@@ -54,6 +57,14 @@ class OdeRegion extends Component {
     Tolerance_Change()  { this.changed(); }
     Event_Change()      { this.changed(); }
     Stiff_Click()       { this.changed(); }
+    Second_Click()      { this.updateOrder(); this.changed(); }
+    DY0_Change()        { this.changed(); }
+
+    updateOrder() {
+        const second = Second.Active === true;
+        ExpressionLabel.Text = second ? "y'' =" : "y' =";
+        DerivativeRow.Visible = second;
+    }
 
     changed() {
         if (!this.data)
@@ -66,6 +77,8 @@ class OdeRegion extends Component {
         this.data.tolerance = Tolerance.Text;
         this.data.event = Event.Text;
         this.data.stiff = Stiff.Active;
+        this.data.order = Second.Active === true ? 2 : 1;
+        this.data.dy0 = DY0.Text;
         if (this.onChange)
             this.onChange();
     }
@@ -73,7 +86,8 @@ class OdeRegion extends Component {
     Curve_Draw(p, width, height) {
         if (!this.data)
             return;
-        const title = "y' = " + (this.data.expression || "") +
+        const title = (this.data.order === 2 ? "y'' = " : "y' = ") +
+                      (this.data.expression || "") +
                       (this.data.stiff ? "  [stiff]" : "") +
                       (this.data.xUnit ? "  (x in " + this.data.xUnit + ")" : "");
         if (this.data.series && this.data.series.length > 1) {
