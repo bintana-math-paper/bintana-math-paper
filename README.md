@@ -43,6 +43,8 @@ available for everything else.
   5.12.  On 5.12+ the **result** is drawn from that LaTeX too; on an older
   libqalculate it stays text.
 - **Plot regions**: an expression of `x`, a range, a curve, axes and labels.
+- **ODE regions**: `y' = f(x,y)` with `x0`, `y0`, `x1` and a step count,
+  integrated with fourth-order Runge-Kutta; the result is `y(x1) = ...`.
 - **Duplicate a region** with the ⧉ button; math, text, plot and solve
   regions keep their content and the copy is one undo entry.
 - **Copy/paste a region** with the ⎘ header button and the toolbar **Paste**;
@@ -51,7 +53,7 @@ available for everything else.
   documents.
 - **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
 - **PDF export**: the paper as a document, with text, the 2D math, solve
-  blocks and the same plot.
+  blocks, ODE answers and the same plot.
 - Undo/redo of region changes and 2D formula edits; the editors keep their own
   text or local 2D undo too.
 - Recalculation after a pause while typing, and `F9`/Calculate now.
@@ -185,6 +187,7 @@ MathRegion          one source line and its result
 TextRegion          prose
 PlotRegion          expression, range and a DrawingArea
 SolveRegion         equations, variables and the linear answer
+OdeRegion           y' = f(x,y), range, steps and the RK4 answer
 lib/mathpaper/      the document, engine, plot and PDF, with no widgets
   Engine.js           Define/Reset, dependency order, linear solve, samples
   Document.js         the JSON shape and the example paper
@@ -213,8 +216,8 @@ trip, the LaTeX reader, the layout slots and hit testing, the 2D edit
 operations, the notation sheet, region cloning and single/page clipboard
 payloads, numeric solve blocks with scalar definitions and a symbolic
 single-equation fallback, weighted linear and nonlinear least squares, their
-refusal of singular/non-numeric systems, plot samples, a drawn PNG and a real
-PDF (read back when this build has poppler).
+refusal of singular/non-numeric systems, an ODE integration, plot samples, a
+drawn PNG and a real PDF (read back when this build has poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 
@@ -230,7 +233,7 @@ sibling checkout's `build/lib`.
    ordered, but expression results are still evaluated in document order.
    Dataflow between expressions would be the next step.
 3. **More numeric breadth**: systems with units, constrained least squares,
-   ODEs, linear algebra and more plots.
+   ODE plots/events, linear algebra and more plots.
 4. **Rich text** and a document layout closer to Mathcad's page, then import
    from `.mcdx` if it matters.
 

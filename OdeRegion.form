@@ -1,0 +1,178 @@
+{
+  "format": "bintana-form/1",
+  "class": "OdeRegion",
+  "properties": {
+    "Arrangement": "Vertical",
+    "Spacing": 4,
+    "Margin": 8,
+    "Style": "frame",
+    "HAlign": "Fill"
+  },
+  "children": [
+    {
+      "type": "Panel",
+      "name": "Header",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 4,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "Kind",
+          "properties": {
+            "Text": "ODE",
+            "Style": "dim-label",
+            "HExpand": true,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnCopyRegion",
+          "properties": {
+            "Text": "⎘",
+            "Tooltip": "Copy this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnDuplicate",
+          "properties": {
+            "Text": "⧉",
+            "Tooltip": "Duplicate this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnRemove",
+          "properties": {
+            "Text": "×",
+            "Tooltip": "Remove this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "ExpressionRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "ExpressionLabel",
+          "properties": {
+            "Text": "y' =",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Expression",
+          "properties": {
+            "HExpand": true,
+            "Font": "Monospace 11",
+            "Placeholder": "expression in x and y",
+            "AccessibleName": "ODE right-hand side"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "Range",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "X0Label",
+          "properties": {
+            "Text": "x0",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "X0"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "X0",
+          "properties": { "Text": "0", "Width": 70, "Alignment": "Right" }
+        },
+        {
+          "type": "Label",
+          "name": "Y0Label",
+          "properties": {
+            "Text": "y0",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "Y0"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Y0",
+          "properties": { "Text": "1", "Width": 70, "Alignment": "Right" }
+        },
+        {
+          "type": "Label",
+          "name": "X1Label",
+          "properties": {
+            "Text": "x1",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "X1"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "X1",
+          "properties": { "Text": "2", "Width": 70, "Alignment": "Right" }
+        },
+        {
+          "type": "Label",
+          "name": "StepsLabel",
+          "properties": {
+            "Text": "steps",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "Steps"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Steps",
+          "properties": { "Text": "40", "Width": 70, "Alignment": "Right" }
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "Result",
+      "properties": {
+        "HAlign": "Start",
+        "Wrap": true,
+        "Selectable": true,
+        "Font": "Monospace 11"
+      }
+    }
+  ]
+}

@@ -322,6 +322,41 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].variables, singular.regions[0].variables);
     }
 
+    testOde() {
+        const document = this.doc();
+        document.regions.push({
+            type: "ode",
+            expression: "-y",
+            x0: "0",
+            y0: "1",
+            x1: "2",
+            steps: "200"
+        });
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        this.Check(document.regions[0].result.indexOf("y(2) = 0.13533") === 0,
+                   document.regions[0].result);
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].type, "ode");
+        this.Eq(parsed.regions[0].expression, "-y");
+        this.Eq(parsed.regions[0].steps, "200");
+    }
+
+    testOdePdf() {
+        const document = this.doc();
+        document.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "1", steps: "40"
+        });
+        this.engine.evaluateDocument(document);
+        const path = Path.Join(Application.CacheDirectory, "math-ode-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the ODE PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the ODE PDF was written");
+        File.Delete(path);
+    }
+
     testFunctionDefinition() {
         const document = this.doc();
         this.math(document, "f(x) := x^2");

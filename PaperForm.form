@@ -7,7 +7,7 @@
     "Arrangement": "Vertical",
     "Spacing": 8,
     "Padding": 12,
-    "Width": 1200,
+    "Width": 1280,
     "Height": 760
   },
   "children": [
@@ -104,6 +104,15 @@
           "properties": {
             "Text": "Solve",
             "Tooltip": "Add a numeric solve block",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnOde",
+          "properties": {
+            "Text": "ODE",
+            "Tooltip": "Add an initial-value ODE",
             "Focusable": false
           }
         },

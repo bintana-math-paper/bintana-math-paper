@@ -1,0 +1,64 @@
+/*
+ * OdeRegion -- an initial-value problem y' = f(x,y), solved with RK4.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * The right-hand side is evaluated by Qalculate after substituting x and y,
+ * so it can use the paper's scalar definitions.  Units are refused: this is a
+ * numeric x/y step, not a dimensional ODE.
+ */
+"use strict";
+
+class OdeRegion extends Component {
+
+    Load(data) {
+        this.data = data;
+        Expression.Text = data.expression || "";
+        X0.Text = String(data.x0 === undefined ? 0 : data.x0);
+        Y0.Text = String(data.y0 === undefined ? 1 : data.y0);
+        X1.Text = String(data.x1 === undefined ? 2 : data.x1);
+        Steps.Text = String(data.steps === undefined ? 40 : data.steps);
+        Result.Text = "";
+    }
+
+    Present(data) {
+        Result.Text = data.error ? "Error: " + data.error : (data.result || "");
+    }
+
+    SetFocusHere() {
+        Expression.SetFocus();
+    }
+
+    Expression_Change() { this.changed(); }
+    X0_Change()         { this.changed(); }
+    Y0_Change()         { this.changed(); }
+    X1_Change()         { this.changed(); }
+    Steps_Change()      { this.changed(); }
+
+    changed() {
+        if (!this.data)
+            return;
+        this.data.expression = Expression.Text;
+        this.data.x0 = X0.Text;
+        this.data.y0 = Y0.Text;
+        this.data.x1 = X1.Text;
+        this.data.steps = Steps.Text;
+        if (this.onChange)
+            this.onChange();
+    }
+
+    BtnCopyRegion_Click() {
+        if (this.onCopyRegion)
+            this.onCopyRegion(this);
+    }
+
+    BtnDuplicate_Click() {
+        if (this.onDuplicate)
+            this.onDuplicate(this);
+    }
+
+    BtnRemove_Click() {
+        if (this.onRemove)
+            this.onRemove(this);
+    }
+}
