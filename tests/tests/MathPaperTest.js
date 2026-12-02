@@ -247,6 +247,16 @@ class MathPaperTest extends Test {
         this.Check(linearBounds.regions[0].error.indexOf("outside") >= 0,
                    linearBounds.regions[0].error);
 
+        const leastSquares = this.doc();
+        leastSquares.regions.push({
+            type: "solve",
+            equations: "x = 1\nx = 3",
+            variables: "x"
+        });
+        this.engine.evaluateDocument(leastSquares);
+        this.Eq(leastSquares.regions[0].error, "");
+        this.Eq(leastSquares.regions[0].result, "x = 2");
+
         const nonlinear = this.doc();
         nonlinear.regions.push({
             type: "solve",
