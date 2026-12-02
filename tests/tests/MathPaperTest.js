@@ -214,6 +214,28 @@ class MathPaperTest extends Test {
         this.Check(badGuess.regions[0].error.indexOf("guess") >= 0,
                    badGuess.regions[0].error);
 
+        const bounded = this.doc();
+        bounded.regions.push({
+            type: "solve",
+            equations: "x^2 = 4",
+            variables: "x",
+            bounds: "x: 0..5"
+        });
+        this.engine.evaluateDocument(bounded);
+        this.Eq(bounded.regions[0].error, "");
+        this.Eq(bounded.regions[0].result, "x = 2");
+
+        const badBounds = this.doc();
+        badBounds.regions.push({
+            type: "solve",
+            equations: "x^2 = 4",
+            variables: "x",
+            bounds: "x: 5..0"
+        });
+        this.engine.evaluateDocument(badBounds);
+        this.Check(badBounds.regions[0].error.indexOf("bound") >= 0,
+                   badBounds.regions[0].error);
+
         const nonlinear = this.doc();
         nonlinear.regions.push({
             type: "solve",

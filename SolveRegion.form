@@ -107,6 +107,37 @@
     },
     {
       "type": "Panel",
+      "name": "BoundsRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LimitsLabel",
+          "properties": {
+            "Text": "bounds",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Limits",
+          "properties": {
+            "Text": "",
+            "HExpand": true,
+            "Font": "Monospace 11",
+            "Placeholder": "optional; e.g. x: -5..5, y: 0..3",
+            "AccessibleName": "Solve block bounds"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
       "name": "VariablesRow",
       "properties": {
         "Arrangement": "Horizontal",

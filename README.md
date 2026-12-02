@@ -22,8 +22,10 @@ available for everything else.
   variables.  Linear systems use Gaussian elimination; nonlinear ones use a
   small Newton fallback with a few deterministic starts and report every
   distinct root (`x = 2; x = -2`); an optional **guess** selects one root.
-  Scalar definitions such as `a := 2` can appear in the coefficients; units
-  and non-numeric equations are refused, not guessed.
+  Optional **bounds** such as `x: -5..5, y: 0..3` constrain the nonlinear
+  search and reject roots outside them.  Scalar definitions such as `a := 2`
+  can appear in the coefficients; units and non-numeric equations are refused,
+  not guessed.
 - **A 2D typesetter**: stacked fractions, raised powers, roots, functions and
   parentheses, plus integrals, sums, products, derivatives, limits and
   matrices.  Variables are set in italic math type, and the box tree carries
@@ -223,8 +225,8 @@ sibling checkout's `build/lib`.
 2. **A full dependency graph for expressions**: definitions are already
    ordered, but expression results are still evaluated in document order.
    Dataflow between expressions would be the next step.
-3. **More numeric breadth**: better nonlinear seeds/constraints, solve blocks
-   with units, ODEs, linear algebra and more plots.
+3. **More numeric breadth**: solve blocks with units, constrained least
+   squares, ODEs, linear algebra and more plots.
 4. **Rich text** and a document layout closer to Mathcad's page, then import
    from `.mcdx` if it matters.
 
