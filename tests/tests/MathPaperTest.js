@@ -12,6 +12,7 @@ class MathPaperTest extends Test {
                    "Qalculate is loaded");
         if (Qalculate.Available)
             Qalculate.Reset();
+        Engine.activePrecision = 10;
         this.engine = new Engine();
     }
 
@@ -1458,6 +1459,65 @@ class MathPaperTest extends Test {
 
         const parsed = Document.parse(linear.toJSON());
         this.Eq(parsed.regions[0].dae, true);
+    }
+
+    testIncrementalEvaluation() {
+        const document = this.doc();
+        this.math(document, "k := 2");
+        this.math(document, "k*3 =");
+        document.regions.push({ type: "ode", expression: "-k*y",
+                                x0: "0", y0: "1", x1: "1", steps: "40" });
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[1].result, "6");
+        const first = document.regions[2].result;
+        this.Check(first.indexOf("y(1) = 0.1353") === 0, first);
+        this.Eq(document.regions[2].samples.length, 41);
+        this.Eq(Engine.evaluated, 3);
+        this.Eq(Engine.reused, 0);
+
+        document.regions[1].source = "k*4 =";
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[1].result, "8");
+        this.Eq(document.regions[2].result, first);
+        this.Eq(document.regions[2].samples.length, 41);
+        this.Eq(Engine.evaluated, 2);
+        this.Eq(Engine.reused, 1);
+
+        document.regions[0].source = "k := 3";
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[1].result, "12");
+        this.Check(document.regions[2].result.indexOf("y(1) = 0.049787") === 0,
+                   document.regions[2].result);
+        this.Eq(Engine.reused, 0);
+
+        document.precision = 4;
+        this.engine.evaluateDocument(document);
+        this.Eq(Engine.reused, 0);
+        this.Check(document.regions[2].result.indexOf("y(1) = 0.04979") === 0,
+                   document.regions[2].result);
+    }
+
+    testPrecision() {
+        const document = this.doc();
+        document.precision = 4;
+        this.math(document, "sqrt(2) =");
+        this.math(document, "1/3 =");
+        document.regions.push({ type: "solve", equations: "3*x = 1",
+                                variables: "x" });
+        document.regions.push({ type: "ode", expression: "-y", x0: "0",
+                                y0: "1", x1: "2", steps: "40" });
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].result, "1.414");
+        this.Eq(document.regions[1].result, "0.3333");
+        this.Eq(document.regions[2].result, "x = 0.3333");
+        this.Check(document.regions[3].result.indexOf("y(2) = 0.1353") === 0,
+                   document.regions[3].result);
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.precision, 4);
+        document.precision = 10;
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[1].result, "0.3333333333");
     }
 
     testDaeInitialization() {

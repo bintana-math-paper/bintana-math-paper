@@ -21,6 +21,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   `3 m/s^2`, `1 m + 1 ft`, results such as `6 N`.
 - **Definitions in dependency order**: a definition can use a value written
   below it; cycles are reported per region.
+- **Significant digits** beside the title: results, formatted solve/ODE values
+  and the PDF follow the document's precision (1–15, default 10).
+- **Reuse of unchanged results**: an edit to an expression or text keeps the
+  other expressions, solves and ODEs from being recalculated; a definition
+  change invalidates everything that may use it.
 - **A 2D typesetter**: fractions, powers, roots, calls, parentheses, integrals,
   sums, products, derivatives, limits, matrices and comparisons.  It is STIX
   math type and carries editable **slots**.
@@ -372,8 +377,10 @@ library; `QALCULATE_LIB` names a non-sibling build.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  Nonlinear covariance is a local numerical approximation; there is no
   `Minerr` yet.
-- Only definitions have a dependency graph; expression results are still
-  evaluated in document order.
+- Only definitions have a dependency graph.  The result cache is conservative:
+  any definition change recalculates every expression, solve and ODE, and a
+  name-level graph that invalidates only the regions that use a changed
+  definition is still to come.
 - The editor is a vertical slice, not a complete WYSIWYG Mathcad editor.
 - The fixed layout metrics assume STIX; a different font changes the picture.
 - Qalculate 5.12+ is needed for LaTeX results; 5.9 still evaluates and shows

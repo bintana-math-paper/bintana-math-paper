@@ -102,6 +102,7 @@ class PaperForm extends Form {
 
         if (this.document.title !== Title.Text)
             Title.Text = this.document.title;
+        Precision.Value = Document.precisionValue(this.document.precision);
         this.updatePickButton();
     }
 
@@ -438,6 +439,17 @@ class PaperForm extends Form {
             this.dirty = true;
             this.updateStatus();
         }
+    }
+
+    Precision_Change() {
+        if (!this.document)
+            return;
+        const precision = Document.precisionValue(Precision.Value);
+        if (this.document.precision === precision)
+            return;
+        this.document.precision = precision;
+        this.dirty = true;
+        this.recalculate();
     }
 
     BtnNew_Click() {

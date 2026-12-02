@@ -50,7 +50,8 @@ The region kinds are:
 | `math` | `source` |
 | `text` | `source` |
 | `data` | `source` (CSV text), `xcolumn`, `ycolumn`, `chart` |
-| `matrix` | `source`, `operation` |
+| `matrix` | `source`, `operation`, `right` |
+| document | `title`, `precision` (1–15, default 10) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
 | `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
@@ -126,6 +127,22 @@ by header name (empty means the first two); `Data.draw` is the shared scatter
 and fit line, and `Data.drawHistogram` bins the x column.  The region's `chart`
 field selects one for the region and the PDF.  `DataRegion` keeps the CSV text and
 recomputes both.
+
+### Evaluation and the result cache
+
+`Engine.evaluateDocument` resets Qalculate, defines every definition in
+dependency order, and then evaluates expressions, solves and ODEs.  Each
+region keeps a cache keyed by its persisted shape (`Document.regionKey`,
+built from `Document.regionData`), the definitions' name/body list and the
+document precision.  An unchanged expression, solve or ODE is restored from
+that cache instead of recalculated; definitions are always defined again
+because Qalculate's table was reset.  The cache is computed state, never
+saved.  `Engine.evaluated` and `Engine.reused` count the two paths.
+
+The invalidation is deliberately conservative: any definition change
+invalidates every expression, solve and ODE, not only the regions that name
+it.  A text edit, an expression edit or a matrix/data edit leaves the rest
+alone.
 
 ### `LinearAlgebra.js`
 
