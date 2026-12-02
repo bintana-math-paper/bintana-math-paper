@@ -146,13 +146,15 @@ cycle still reports per region.  (All three hold.)
 - Done: LaTeX export of a solved paper, using Qalculate 5.12's result LaTeX
   where available.
 - Done: CSV import/export for data regions.
-- Remaining: LaTeX import beyond the Qalculate display subset.
+- Done: LaTeX import for the Qalculate display subset, through
+  `MathLatex.source`; a pasted formula evaluates without changing its source,
+  and `TeX→` rewrites it as linear math.
 - Remaining: a small corpus of formulas with expected source, slots and
   reference PNGs, and a golden-PDF suite.
 
 **Acceptance:** a documented corpus runs in `./tests/run.sh`, and a formula
-round-trips through LaTeX without changing its evaluation.  (The export and
-CSV halves hold; the import and corpus are the remaining work.)
+round-trips through LaTeX without changing its evaluation.  (The export,
+import and CSV halves hold; the corpus is the remaining work.)
 
 ### 5. Editor and document polish
 

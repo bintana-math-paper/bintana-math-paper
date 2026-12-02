@@ -789,6 +789,32 @@ class MathPaperTest extends Test {
         return true;
     }
 
+    testLatexImport() {
+        this.Eq(MathLatex.source("\\frac{1}{2}"), "1 / 2");
+        this.Eq(MathLatex.source("x^{2}"), "x ^ 2");
+        this.Eq(MathLatex.source("\\sqrt{x}"), "sqrt(x)");
+        this.Eq(MathLatex.source("\\frac{m}{s^2}"), "m / s ^ 2");
+        this.Eq(MathLatex.source(
+            "\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}"),
+            "[1, 2; 3, 4]");
+
+        const document = this.doc();
+        this.math(document,
+                  MathLatex.source("\\frac{1}{2} + \\frac{1}{3}"));
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        this.Check(document.regions[0].result.indexOf("0.8333") > 0,
+                   document.regions[0].result);
+
+        const raw = this.doc();
+        this.math(raw, "\\frac{1}{2} + \\frac{1}{3}");
+        this.engine.evaluateDocument(raw);
+        this.Eq(raw.regions[0].error, "");
+        this.Check(raw.regions[0].result.indexOf("0.8333") > 0,
+                   raw.regions[0].result);
+        this.Eq(raw.regions[0].source, "\\frac{1}{2} + \\frac{1}{3}");
+    }
+
     testLatexExport() {
         this.Eq(Latex.escape("50% of $x_1$ & {y}"),
                 "50\\% of \\$x\\_1\\$ \\& \\{y\\}");
@@ -2481,7 +2507,13 @@ class MathPaperTest extends Test {
         this.Check(info !== null && info.Size > 0, "the PDF was written");
 
         if (typeof Probe.Pdf === "function") {
-            const pdf = Probe.Pdf(path);
+            let pdf = null;
+            try {
+                pdf = Probe.Pdf(path);
+            } catch (error) {
+                /* A display-less test host has the verb but no renderer. */
+                pdf = null;
+            }
             if (pdf !== null)
                 this.Eq(pdf.Pages, pages, "the PDF reader sees the pages written");
         }

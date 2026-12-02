@@ -35,8 +35,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   `+`, `-`, `*`, `=`, use `a/b`, `x²`, `√`, `∫`, `∑` and matrix templates,
   select with `Shift`+arrow or handles, move/copy with `Ctrl`+drag, and edit
   matrix rows/columns, assignment names and function parameters.
-- **LaTeX input** for the subset Qalculate 5.12 exports; on 5.12+ the result is
-  also drawn from LaTeX.  On 5.9 the result stays text; evaluation still works.
+- **LaTeX input** for the subset Qalculate 5.12 exports: a pasted formula is
+  drawn in 2D and evaluated through its linear reading, and the math region's
+  `TeX→` button rewrites the source as linear math.  On 5.12+ the result is
+  also drawn from LaTeX; on 5.9 the result stays text and evaluation still
+  works.
 - **Numeric solve blocks**: linear systems, weighted least squares, nonlinear
   systems with multiple roots, a line search for Newton/Gauss-Newton, optional
   guess and bounds, scalar definitions, and a one-equation units fallback.

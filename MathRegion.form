@@ -200,6 +200,17 @@
         },
         {
           "type": "Button",
+          "name": "BtnLatex",
+          "properties": {
+            "Text": "TeX→",
+            "Tooltip": "Convert the LaTeX in the source to linear math",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
           "name": "Btn2D",
           "properties": {
             "Text": "2D",

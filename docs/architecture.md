@@ -165,6 +165,11 @@ effective one is ambiguous; a cycle is reported per region and keeps its
 cache empty.  A text edit, an expression edit or a matrix/data edit leaves the
 other regions alone.
 
+`MathLatex.source` is the import half: it parses the display subset and writes
+the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
+a pasted LaTeX expression without changing the region's source, and the math
+region's `TeX→` button uses it to rewrite the source itself.
+
 ### `LinearAlgebra.js`
 
 `LinearAlgebra.parse` reads rows separated by semicolons or newlines and cells
