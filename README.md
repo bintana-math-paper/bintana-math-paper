@@ -4,10 +4,10 @@ A vertical slice of a Mathcad-like **calculation paper** for
 [Bintana](https://github.com/getbintana/bintana): a document of text, live
 math with units, and plots, evaluated top to bottom.
 
-This is not Mathcad yet.  It is the first useful step: a document model, a
-working calculation engine, a plot, save/open and a PDF.  The WYSIWYG 2D math
-editor is the next large piece, and the document is stored so it can be added
-without changing the format.
+This is not Mathcad yet.  It is a calculation document with a working engine,
+a plot, a PDF, and a first 2D cursor editor.  The editor is a vertical slice --
+arithmetic, fractions, powers and roots -- and the linear source remains
+available for everything else.
 
 ## What works
 
@@ -17,11 +17,13 @@ without changing the format.
 - **Function definitions**: `f(x) := x^2`, then `f(3)`.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
   `3 m/s^2`, `1 m + 1 ft`, and a result such as `6 N`.
-- **A 2D typesetter** under the source: stacked fractions, raised powers,
-  roots, functions and parentheses, plus integrals, sums, products,
-  derivatives, limits and matrices.  Variables are set in italic math type,
-  and the box tree carries **slots** -- the editable places -- so the future
-  cursor editor can share it.
+- **A 2D typesetter**: stacked fractions, raised powers, roots, functions and
+  parentheses, plus integrals, sums, products, derivatives, limits and
+  matrices.  Variables are set in italic math type, and the box tree carries
+  **slots** -- the editable places.
+- **A first 2D cursor editor**: click a term, type a number or a name, and
+  use `/`, `^`, `+`, `-`, `*`; the header has `a/b`, `x²` and `√` templates.
+  The linear source stays in sync, and **Text** switches back to it.
 - **LaTeX input** for the subset Qalculate 5.12 exports (`\frac`, `\sqrt`,
   `\int`, `\sum`, `\begin{bmatrix}`, ...); anything outside it is drawn as
   text.  The preview draws LaTeX with any libqalculate; evaluating it needs
@@ -111,14 +113,25 @@ n!               a factorial
 ```
 
 A formula the parser does not understand is drawn as text, and the paper still
-works: Qalculate is the evaluator, not this parser.  The layout uses fixed
-monospace metrics (measured from Pango), so a box tree can be built and tested
-with no display; on screen and in the PDF the same tree is drawn.
+works: Qalculate is the evaluator, not this parser.  The layout is STIX math
+type; a Painter measures each token while drawing, and a fixed table lets a
+box tree be built and tested with no display.  On screen and in the PDF the
+same tree is drawn.
 
-The 2D view is **output only** for now.  It has the slots an editor needs --
-numerator, denominator, exponent, root content, function arguments, matrix
-cells -- but not yet a cursor or palette.  The document stores the source, so
-the editor can arrive without a format change.
+## 2D editing
+
+A math region opens in **2D** when its source parses.  Click a token to put
+the cursor there; typing digits or letters replaces or extends it.  The keys
+`/`, `^`, `+`, `-`, `*` and `=` wrap the selected term in a template and put
+the cursor in the new empty place.  `BackSpace` shortens a leaf, the arrow
+keys and `Tab` walk the slots, and `Escape` (or **Text**) returns to the linear
+editor.  The **a/b**, **x²** and **√** buttons do the same templates with the
+mouse.
+
+The first slice edits leaves and templates; it does not yet select ranges,
+edit a function name or a matrix cell as a block, or move a subtree by drag.
+The linear source is always the document, so those arrive without a format
+break.
 
 ## Layout
 
@@ -134,6 +147,7 @@ lib/mathpaper/      the document, engine, plot and PDF, with no widgets
   MathAst.js          the expression tree and the linear source round trip
   MathLatex.js        the LaTeX reader for Qalculate's display output
   MathLayout.js       the 2D typesetter with editable slots
+  MathEdit.js         the tree mutations behind the 2D cursor
   Plot.js             sampling and the Painter drawing
   Pdf.js              page layout and Drawing.SavePdf
 tests/               a console project for the library
@@ -151,17 +165,17 @@ display and the same code draws the window and the PDF.
 The script checks the app and the tests and runs the library's tests:
 definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
-trip, the LaTeX reader, the layout slots and hit testing, the notation sheet,
-plot samples, a drawn PNG and a real PDF (read back when this build has
-poppler).
+trip, the LaTeX reader, the layout slots and hit testing, the 2D edit
+operations, the notation sheet, plot samples, a drawn PNG and a real PDF
+(read back when this build has poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A WYSIWYG 2D editor**: the renderer and its slots are here; the next piece
-   is the cursor, the editing operations and the palette.  The document already
-   stores the source, so the editor can arrive without a format break.
+1. **A fuller 2D editor**: selection ranges, function names and matrix cells,
+   drag and drop of subtrees, and undo inside the canvas.  The cursor and
+   template slice are here; the linear source remains the document.
 2. **A dependency graph** and evaluated results as values, instead of a linear
    pass over the paper.  Qalculate is the variable table now; a paper with
    out-of-order references would need the graph.

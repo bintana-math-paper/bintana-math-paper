@@ -5,6 +5,12 @@
  *
  * The component is a view: the document owns the plain object in `data`, this
  * only edits its `source` and shows what the engine wrote in `result`.
+ *
+ * A region has two input faces.  `Input` is the linear source and stays the
+ * fallback; `MathCanvas` is the first 2D cursor editor, built from the same
+ * MathAst/MathLayout tree.  Clicking a token puts a cursor there, typing
+ * replaces it, and / ^ + - * wrap the selected term in a template.  Both
+ * faces write the same linear source, so the document format does not change.
  */
 "use strict";
 
@@ -15,12 +21,23 @@ class MathRegion extends Component {
 
     Load(data) {
         this.data = data;
+        this.mode = "text";
+        this.ast = null;
+        this.cursor = null;
+        this.editorBox = null;
+        this.editorAt = null;
+        this.syncing = false;
+
+        this.syncing = true;
         Input.Text = data.source || "";
+        this.syncing = false;
+
         Output.Text = "";
         Output.Visible = true;
         ResultView.Visible = false;
-        this.resizePreview();
-        Preview.Redraw();
+
+        const parsed = this.parseSource(Input.Text);
+        this.setMode(parsed ? "2d" : "text");
     }
 
     Present(data) {
@@ -60,14 +77,125 @@ class MathRegion extends Component {
     }
 
     SetFocusHere() {
-        Input.SetFocus();
+        if (this.mode === "2d")
+            MathCanvas.SetFocus();
+        else
+            Input.SetFocus();
     }
 
-    Input_Change() {
-        if (this.data)
-            this.data.source = Input.Text;
+    /* ------------------------------------------------------------- modes */
+
+    parseSource(text) {
+        const source = typeof text === "string" ? text.trim() : "";
+        if (!source)
+            return { type: "empty" };
+        try {
+            if (typeof MathLatex !== "undefined" && MathLatex.looksLike(source))
+                return MathLatex.parse(source);
+            return MathAst.parse(source);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    setMode(mode) {
+        if (mode === "2d") {
+            const ast = this.ast || this.parseSource(Input.Text);
+            if (!ast)
+                return false;
+            this.ast = ast;
+            this.mode = "2d";
+            this.cursor = this.firstCursor();
+            Input.Visible = false;
+            Preview.Visible = false;
+            MathCanvas.Visible = true;
+            Btn2D.Text = "Text";
+            Btn2D.Tooltip = "Switch to the linear source editor";
+            BtnFraction.Visible = true;
+            BtnPower.Visible = true;
+            BtnRoot.Visible = true;
+            this.resizeEditor();
+            MathCanvas.Redraw();
+            return true;
+        }
+
+        this.mode = "text";
+        this.ast = null;
+        this.cursor = null;
+        Input.Visible = true;
+        MathCanvas.Visible = false;
+        Preview.Visible = true;
+        Btn2D.Text = "2D";
+        Btn2D.Tooltip = "Edit this formula as 2D math";
+        BtnFraction.Visible = false;
+        BtnPower.Visible = false;
+        BtnRoot.Visible = false;
         this.resizePreview();
         Preview.Redraw();
+        return true;
+    }
+
+    wrapSelected(kind) {
+        if (this.mode !== "2d" && !this.setMode("2d"))
+            return;
+        const target = MathEdit.target(this.cursor);
+        const result = MathEdit.wrap(this.ast, target, kind);
+        this.ast = result.root;
+        this.cursor = { node: result.target,
+                        kind: result.target && result.target.type === "empty"
+                              ? "empty" : "leaf" };
+        this.syncFromAst();
+        MathCanvas.SetFocus();
+    }
+
+    BtnFraction_Click() { this.wrapSelected("/"); }
+    BtnPower_Click()    { this.wrapSelected("^"); }
+    BtnRoot_Click()     { this.wrapSelected("sqrt"); }
+
+    Btn2D_Click() {
+        if (this.mode === "2d") {
+            this.setMode("text");
+            Input.SetFocus();
+            return;
+        }
+        if (!this.setMode("2d"))
+            Logger.Warning("math-papper: this formula is not 2D-editable; use the text source");
+        else
+            MathCanvas.SetFocus();
+    }
+
+    /* ------------------------------------------------------------- input */
+
+    Input_Change() {
+        if (this.syncing)
+            return;
+        if (this.data)
+            this.data.source = Input.Text;
+
+        if (this.mode === "text") {
+            this.ast = null;
+            this.resizePreview();
+            Preview.Redraw();
+        } else {
+            this.ast = this.parseSource(Input.Text);
+            this.cursor = this.firstCursor();
+            this.resizeEditor();
+            MathCanvas.Redraw();
+        }
+        if (this.onChange)
+            this.onChange();
+    }
+
+    syncFromAst() {
+        const source = this.ast ? MathAst.source(this.ast) : "";
+        this.syncing = true;
+        Input.Text = source;
+        this.syncing = false;
+
+        if (this.data)
+            this.data.source = source;
+        this.resizeEditor();
+        MathCanvas.Redraw();
         if (this.onChange)
             this.onChange();
     }
@@ -77,6 +205,182 @@ class MathRegion extends Component {
         const height = box ? Math.ceil(box.h) + 8 : 28;
         Preview.Height = Math.max(28, Math.min(140, height));
     }
+
+    resizeEditor() {
+        const box = this.ast ? MathLayout.layoutTree(this.ast) : null;
+        const height = box ? Math.ceil(box.h) + 8 : 28;
+        MathCanvas.Height = Math.max(28, Math.min(160, height));
+    }
+
+    /* ------------------------------------------------------------- cursor */
+
+    firstCursor() {
+        const box = this.ast ? MathLayout.layoutTree(this.ast) : null;
+        if (!box)
+            return this.ast ? { node: this.ast, kind: "empty" } : null;
+        for (let i = 0; i < box.slots.length; i++) {
+            const slot = box.slots[i];
+            if (slot.kind === "leaf" || slot.kind === "empty")
+                return { node: slot.node, kind: slot.kind };
+        }
+        return box.slots.length ? { node: box.slots[0].node,
+                                     kind: box.slots[0].kind } : null;
+    }
+
+    findCursorSlot(box) {
+        if (!this.cursor || !box)
+            return null;
+        for (let i = 0; i < box.slots.length; i++) {
+            const slot = box.slots[i];
+            if (slot.node === this.cursor.node && slot.kind === this.cursor.kind)
+                return slot;
+        }
+        return null;
+    }
+
+    moveCursor(delta) {
+        if (!this.editorBox)
+            return;
+        const slots = [];
+        for (let i = 0; i < this.editorBox.slots.length; i++) {
+            const slot = this.editorBox.slots[i];
+            if (slot.kind === "leaf" || slot.kind === "empty")
+                slots.push(slot);
+        }
+        if (!slots.length)
+            return;
+        slots.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+        let at = -1;
+        for (let i = 0; i < slots.length; i++) {
+            if (this.cursor && slots[i].node === this.cursor.node &&
+                slots[i].kind === this.cursor.kind) {
+                at = i;
+                break;
+            }
+        }
+        if (at < 0)
+            at = 0;
+        at += delta;
+        if (at < 0)
+            at = 0;
+        if (at >= slots.length)
+            at = slots.length - 1;
+        this.cursor = { node: slots[at].node, kind: slots[at].kind };
+        MathCanvas.Redraw();
+    }
+
+    /* ------------------------------------------------------------ editor */
+
+    MathCanvas_Draw(p, width, height) {
+        if (!this.ast)
+            return;
+        const box = MathLayout.layoutTree(this.ast, MathLayout.painterMeasure(p));
+        this.editorBox = box;
+        this.editorAt = MathLayout.drawBox(p, box, 4, 3, width - 8, height - 6);
+        if (!this.editorAt)
+            return;
+
+        const slot = this.findCursorSlot(box) || this.firstSlot(box);
+        if (!slot)
+            return;
+
+        const at = this.editorAt;
+        const x = at.x + slot.x * at.scale;
+        const y = at.y + slot.y * at.scale;
+        const w = Math.max(2, slot.w * at.scale);
+        const h = Math.max(12, slot.h * at.scale);
+
+        p.Push();
+        p.Color = "rgba(53,132,228,0.12)";
+        p.Rectangle(x, y, w, h);
+        p.Fill();
+        p.Color = "#3574e2";
+        p.LineWidth = 1.5;
+        const cx = slot.kind === "leaf" ? x + w - 0.5 : x + 0.5;
+        p.MoveTo(cx, y + 1);
+        p.LineTo(cx, y + h - 1);
+        p.Stroke();
+        p.Pop();
+    }
+
+    firstSlot(box) {
+        if (!box)
+            return null;
+        for (let i = 0; i < box.slots.length; i++)
+            if (box.slots[i].kind === "leaf" || box.slots[i].kind === "empty")
+                return box.slots[i];
+        return box.slots.length ? box.slots[0] : null;
+    }
+
+    MathCanvas_MouseDown(x, y, button) {
+        if (!this.editorBox || !this.editorAt)
+            return;
+        const sx = (x - this.editorAt.x) / this.editorAt.scale;
+        const sy = (y - this.editorAt.y) / this.editorAt.scale;
+        const slot = MathLayout.slotInBox(this.editorBox, sx, sy);
+        if (!slot)
+            return;
+        this.cursor = { node: slot.node, kind: slot.kind };
+        MathCanvas.SetFocus();
+        MathCanvas.Redraw();
+    }
+
+    MathCanvas_KeyPress(key) {
+        if (this.mode !== "2d")
+            return false;
+
+        if (key === "Escape") {
+            this.setMode("text");
+            Input.SetFocus();
+            return true;
+        }
+        if (key === "Left" || key === "Right" || key === "Up" || key === "Down" ||
+            key === "Tab" || key === "ISO_Left_Tab") {
+            this.moveCursor(key === "Left" || key === "Up" || key === "ISO_Left_Tab" ? -1 : 1);
+            return true;
+        }
+        if (key === "BackSpace" || key === "Delete") {
+            const target = MathEdit.target(this.cursor);
+            const result = MathEdit.backspace(this.ast, target);
+            this.ast = result.root;
+            this.cursor = result.target ? { node: result.target, kind: "leaf" } : null;
+            this.syncFromAst();
+            return true;
+        }
+
+        let text = key;
+        if (key === "plus") text = "+";
+        else if (key === "minus") text = "-";
+        else if (key === "asterisk") text = "*";
+        else if (key === "slash") text = "/";
+        else if (key === "asciicircum") text = "^";
+        else if (key === "period") text = ".";
+        else if (key === "equal") text = "=";
+        else if (key === "space") text = " ";
+
+        if (text.length !== 1 || text === " ")
+            return false;
+
+        if (text === "+" || text === "-" || text === "*" || text === "/" ||
+            text === "^" || text === "=") {
+            const target = MathEdit.target(this.cursor);
+            const result = MathEdit.wrap(this.ast, target, text);
+            this.ast = result.root;
+            this.cursor = { node: result.target,
+                            kind: result.target && result.target.type === "empty" ? "empty" : "leaf" };
+            this.syncFromAst();
+            return true;
+        }
+
+        const target = MathEdit.target(this.cursor);
+        const result = MathEdit.type(this.ast, target, text);
+        this.ast = result.root;
+        this.cursor = { node: result.target, kind: "leaf" };
+        this.syncFromAst();
+        return true;
+    }
+
+    /* ------------------------------------------------------------ drawing */
 
     Preview_Draw(p, width, height) {
         if (!Input.Text || !Input.Text.trim())

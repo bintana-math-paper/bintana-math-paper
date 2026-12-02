@@ -257,6 +257,40 @@ class MathPaperTest extends Test {
         this.Check(String(error).indexOf("unknown command") >= 0, String(error));
     }
 
+    testMathEdit() {
+        let root = MathAst.parse("x + 1");
+        let box = MathLayout.layoutTree(root);
+        let slot = null;
+        for (let i = 0; i < box.slots.length; i++)
+            if (box.slots[i].kind === "leaf" && box.slots[i].node.type === "sym")
+                slot = box.slots[i];
+
+        this.Check(slot !== null, "a leaf has an edit slot");
+        let target = MathEdit.target(slot);
+        this.Eq(target.name, "x");
+
+        let typed = MathEdit.type(root, target, "2");
+        this.Eq(MathAst.source(typed.root), "x2 + 1");
+
+        let wrapped = MathEdit.wrap(root, target, "/");
+        this.Eq(wrapped.root.left.type, "binary");
+        this.Eq(wrapped.root.left.op, "/");
+        this.Eq(wrapped.target.type, "empty");
+
+        root = MathAst.parse("1/3");
+        box = MathLayout.layoutTree(root);
+        const denominator = this.slot(box, "fraction.denominator");
+        this.Eq(MathEdit.target(denominator).text, "3");
+
+        root = MathAst.parse("x");
+        typed = MathEdit.type(root, MathEdit.target(MathLayout.layoutTree(root).slots[0]), "y");
+        this.Eq(MathAst.source(typed.root), "xy");
+
+        /* A division factor of a juxtaposition keeps its parentheses when it
+         * is written back as linear source, or `2/3 kg` would read differently. */
+        this.Eq(MathAst.source(MathAst.parse("2/3 kg")), "(2 / 3) kg");
+    }
+
     testMathSlots() {
         const fraction = MathLayout.layout("1/3");
         this.Check(fraction !== null && fraction.w > 0, "a fraction has width");
@@ -273,8 +307,10 @@ class MathPaperTest extends Test {
         const power = MathLayout.layout("x^2");
         this.Check(this.hasSlot(power, "power.exponent"), "the exponent is a slot");
         const exponent = this.slot(power, "power.exponent");
-        this.Eq(MathLayout.slotAt("x^2", exponent.x + 1, exponent.y + 1).kind,
-                "power.exponent");
+        const inside = MathLayout.slotAt("x^2", exponent.x + 1, exponent.y + 1);
+        this.Check(inside !== null &&
+                   (inside.kind === "power.exponent" || inside.kind === "leaf"),
+                   "a click in the exponent finds the exponent");
 
         const matrix = MathLayout.layout("[1,2;3,4]");
         this.Eq(this.countSlot(matrix, "matrix.cell"), 4);

@@ -30,6 +30,53 @@
         },
         {
           "type": "Button",
+          "name": "BtnFraction",
+          "properties": {
+            "Text": "a/b",
+            "Tooltip": "Put the selected term over an empty denominator",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnPower",
+          "properties": {
+            "Text": "x²",
+            "Tooltip": "Raise the selected term to a power",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnRoot",
+          "properties": {
+            "Text": "√",
+            "Tooltip": "Put the selected term under a square root",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "Btn2D",
+          "properties": {
+            "Text": "2D",
+            "Tooltip": "Edit this formula as 2D math",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnRemove",
           "properties": {
             "Text": "×",
@@ -49,6 +96,17 @@
         "Font": "Monospace 11",
         "Placeholder": "m := 2 kg   ·   F = m*a   ·   F =",
         "AccessibleName": "Math expression"
+      }
+    },
+    {
+      "type": "DrawingArea",
+      "name": "MathCanvas",
+      "properties": {
+        "Visible": false,
+        "Focusable": true,
+        "Height": 60,
+        "HExpand": true,
+        "Tooltip": "Click a term and type. / makes a fraction, ^ a power, + - * an operator."
       }
     },
     {

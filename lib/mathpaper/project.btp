@@ -10,6 +10,7 @@
     "MathAst.js",
     "MathLatex.js",
     "MathLayout.js",
+    "MathEdit.js",
     "Plot.js",
     "Pdf.js"
   ]
