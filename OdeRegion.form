@@ -82,12 +82,13 @@
           }
         },
         {
-          "type": "TextBox",
+          "type": "TextEditor",
           "name": "Expression",
           "properties": {
             "HExpand": true,
+            "Height": 58,
+            "Wrap": true,
             "Font": "Monospace 11",
-            "Placeholder": "expression in x and y",
             "AccessibleName": "ODE right-hand side"
           }
         }

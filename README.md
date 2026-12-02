@@ -43,9 +43,10 @@ available for everything else.
   5.12.  On 5.12+ the **result** is drawn from that LaTeX too; on an older
   libqalculate it stays text.
 - **Plot regions**: an expression of `x`, a range, a curve, axes and labels.
-- **ODE regions**: `y' = f(x,y)` with `x0`, `y0`, `x1` and a step count,
-  integrated with fourth-order Runge-Kutta; the result is `y(x1) = ...` and
-  the solution curve is drawn in the region and the PDF.
+- **ODE regions**: one equation `y' = f(x,y)`, or a system with one
+  equation per line (`y1' = ..., y2' = ...`) and comma-separated initial
+  values.  `x0`, `x1` and a step count drive fourth-order Runge-Kutta; each
+  equation's solution curve is drawn in the region and the PDF.
 - **Duplicate a region** with the ⧉ button; math, text, plot and solve
   regions keep their content and the copy is one undo entry.
 - **Copy/paste a region** with the ⎘ header button and the toolbar **Paste**;
@@ -233,8 +234,8 @@ sibling checkout's `build/lib`.
 2. **A full dependency graph for expressions**: definitions are already
    ordered, but expression results are still evaluated in document order.
    Dataflow between expressions would be the next step.
-3. **More numeric breadth**: systems with units, constrained least squares,
-   ODE plots/events, linear algebra and more plots.
+3. **More numeric breadth**: ODE events/adaptive steps, systems with units,
+   constrained least squares, linear algebra and more plots.
 4. **Rich text** and a document layout closer to Mathcad's page, then import
    from `.mcdx` if it matters.
 

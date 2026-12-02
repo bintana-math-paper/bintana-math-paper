@@ -338,6 +338,23 @@ class MathPaperTest extends Test {
                    document.regions[0].result);
         this.Eq(document.regions[0].samples.length, 201);
 
+        const system = this.doc();
+        system.regions.push({
+            type: "ode",
+            expression: "-y1\n-2*y2",
+            x0: "0",
+            y0: "1, 1",
+            x1: "1",
+            steps: "200"
+        });
+        this.engine.evaluateDocument(system);
+        this.Eq(system.regions[0].error, "");
+        this.Check(system.regions[0].result.indexOf("y1(1) = 0.36787") === 0,
+                   system.regions[0].result);
+        this.Check(system.regions[0].result.indexOf("y2(1) = 0.13533") > 0,
+                   system.regions[0].result);
+        this.Eq(system.regions[0].series.length, 2);
+
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].type, "ode");
         this.Eq(parsed.regions[0].expression, "-y");

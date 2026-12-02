@@ -50,7 +50,16 @@ class OdeRegion extends Component {
     }
 
     Curve_Draw(p, width, height) {
-        if (!this.data || !this.data.samples || this.data.samples.length < 2)
+        if (!this.data)
+            return;
+        if (this.data.series && this.data.series.length > 1) {
+            Plot.drawSeries(p, width, height, this.data.series,
+                            this.data.xmin, this.data.xmax,
+                            "y' = " + (this.data.expression || ""),
+                            this.data.names);
+            return;
+        }
+        if (!this.data.samples || this.data.samples.length < 2)
             return;
         Plot.drawSamples(p, width, height, this.data.samples,
                          this.data.xmin, this.data.xmax,
