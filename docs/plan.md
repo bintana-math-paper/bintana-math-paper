@@ -125,7 +125,7 @@ round-trip through LaTeX without changing its evaluation.
 
 - Rich text and headings in text regions.
 - Better page flow, headers/footers, margins and print styles.
-- More plot controls: multiple curves, labels and units; zoom/pan is done.
+- More plot controls: labels and units; multiple curves and zoom/pan are done.
 - Save/open recent files and a document template.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF

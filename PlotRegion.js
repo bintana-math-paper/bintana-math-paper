@@ -6,7 +6,8 @@
  * The canvas draws through the same library `Plot` the PDF uses.  A change to
  * any field asks the form to calculate again, which also redraws the canvas
  * with the current variables.  Dragging pans and the wheel zooms around the
- * pointer; the range fields are the document.
+ * pointer; the range fields are the document.  The expression field is one
+ * expression per line (or semicolon), each drawn as its own curve.
  */
 "use strict";
 

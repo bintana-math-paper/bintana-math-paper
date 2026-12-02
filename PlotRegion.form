@@ -83,13 +83,15 @@
       },
       "children": [
         {
-          "type": "TextBox",
+          "type": "TextEditor",
           "name": "Expression",
           "properties": {
             "HExpand": true,
+            "Height": 44,
+            "Wrap": true,
             "Font": "Monospace 11",
-            "Placeholder": "sin(x)",
-            "AccessibleName": "Plot expression"
+            "AccessibleName": "Plot expressions",
+            "Tooltip": "one expression per line, e.g. sin(x) and cos(x)"
           }
         },
         {

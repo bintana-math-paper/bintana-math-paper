@@ -163,10 +163,11 @@ division factor of an implicit product is parenthesised when written back, so
 
 ### `Plot.js`
 
-`Plot.sample` asks `Engine` for formula samples.  `Plot.draw` owns the frame,
-grid, axes and labels for a formula.  `Plot.drawSeries` is the same frame for
-one or more already-sampled curves, and takes optional event markers
-(`{ x, values }`) drawn as dots.  The ODE region and PDF use it.  The curve
+`Plot.sample` asks `Engine` for formula samples.  `Plot.expressions` splits a
+region's text into one expression per line or semicolon; `Plot.draw` samples
+each and draws them through `Plot.drawSeries`, which owns the frame, grid, axes,
+labels and legend.  It also takes optional event markers (`{ x, values }`)
+drawn as dots.  The ODE region and PDF use the same series path.  The curve
 colors are chosen from the theme's dark/light ink.
 
 ### `Pdf.js`

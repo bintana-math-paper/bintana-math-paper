@@ -193,9 +193,10 @@ error.  It is the stable choice for an equation such as `y' = -1000*y`.
 
 ### Plots
 
-A plot region has an expression and its x range.  **Drag** the canvas to pan
-and **scroll** over it to zoom around the pointer; the range fields follow and
-are saved with the document.
+A plot region has one expression per line (or semicolon) and its x range; each
+line is a curve with its own color and legend entry.  **Drag** the canvas to
+pan and **scroll** over it to zoom around the pointer; the range fields follow
+and are saved with the document.
 
 ## Typesetting and 2D editing
 
