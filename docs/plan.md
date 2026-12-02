@@ -138,18 +138,20 @@ reports its real or complex spectrum without pretending they are all real.
 unchanged and measurably reduces the number of Qalculate calls; a dependency
 cycle still reports per region.  (All three hold.)
 
-### 4. Interop and a golden corpus
+### 4. Interop and a golden corpus (first half done)
 
 **Goal:** formulas and results move in and out without a screenshot.
 
-- LaTeX export of a solved paper, using Qalculate 5.12 where available.
-- LaTeX import beyond the Qalculate display subset.
-- CSV import/export for data regions.
-- A small corpus of formulas with expected source, slots and reference PNGs.
-- A golden-PDF suite.
+- Done: LaTeX export of a solved paper, using Qalculate 5.12's result LaTeX
+  where available.
+- Done: CSV import/export for data regions.
+- Remaining: LaTeX import beyond the Qalculate display subset.
+- Remaining: a small corpus of formulas with expected source, slots and
+  reference PNGs, and a golden-PDF suite.
 
 **Acceptance:** a documented corpus runs in `./tests/run.sh`, and a formula
-round-trips through LaTeX without changing its evaluation.
+round-trips through LaTeX without changing its evaluation.  (The export and
+CSV halves hold; the import and corpus are the remaining work.)
 
 ### 5. Editor and document polish
 

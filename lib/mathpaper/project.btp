@@ -14,6 +14,7 @@
     "Plot.js",
     "Pdf.js",
     "Data.js",
-    "LinearAlgebra.js"
+    "LinearAlgebra.js",
+    "Latex.js"
   ]
 }

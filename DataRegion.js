@@ -88,6 +88,38 @@ class DataRegion extends Component {
             this.onPick(this, Pick.Active);
     }
 
+    BtnImport_Click() {
+        Dialog.OpenFile("Import a CSV table",
+                        { Filters: [["CSV tables", "*.csv *.txt"],
+                                    ["Every file", "*"]] },
+                        (path) => {
+            try {
+                const text = File.Load(path);
+                Input.Text = text;
+                XColumn.Text = "";
+                YColumn.Text = "";
+                this.update();
+                if (this.onChange)
+                    this.onChange();
+            } catch (error) {
+                Message.Error("Could not read {0}: {1}", path, error.message);
+            }
+        });
+    }
+
+    BtnExport_Click() {
+        Dialog.SaveFile("Export the table as CSV",
+                        { Name: "data.csv",
+                          Filters: [["CSV tables", "*.csv"]] },
+                        (path) => {
+            try {
+                File.Save(path, Input.Text);
+            } catch (error) {
+                Message.Error("Could not write {0}: {1}", path, error.message);
+            }
+        });
+    }
+
     BtnCopyRegion_Click() {
         if (this.onCopyRegion)
             this.onCopyRegion(this);

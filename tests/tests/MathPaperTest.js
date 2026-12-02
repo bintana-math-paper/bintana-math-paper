@@ -677,6 +677,47 @@ class MathPaperTest extends Test {
         return true;
     }
 
+    testLatexExport() {
+        this.Eq(Latex.escape("50% of $x_1$ & {y}"),
+                "50\\% of \\$x\\_1\\$ \\& \\{y\\}");
+
+        const document = this.doc();
+        document.title = "A & B";
+        document.regions.push({ type: "text", source: "50% of $x_1$" });
+        this.math(document, "mass := 2 kg");
+        this.math(document, "mass*3 =");
+        document.regions.push({ type: "data", source: "x, y\n1, 2\n2, 4" });
+        document.regions.push({ type: "matrix", source: "1, 2\n3, 4",
+                                operation: "inverse" });
+        document.regions.push({ type: "solve",
+                                equations: "x + y = 3\nx - y = 1",
+                                variables: "x, y" });
+        document.regions.push({ type: "ode", expression: "-y", x0: "0",
+                                y0: "1", x1: "1", steps: "20" });
+        document.regions.push({ type: "plot", expression: "sin(x)",
+                                xmin: 0, xmax: 6.283185307 });
+        this.engine.evaluateDocument(document);
+
+        const tex = Latex.document(document);
+        this.Check(tex.indexOf("\\documentclass") === 0, tex.slice(0, 40));
+        this.Check(tex.indexOf("\\title{A \\& B}") > 0, "the title is escaped");
+        this.Check(tex.indexOf("50\\% of \\$x\\_1\\$") > 0,
+                   "the text is escaped");
+        this.Check(tex.indexOf("mass := 2 kg") > 0, "the definition is there");
+        this.Check(tex.indexOf("\\begin{bmatrix}") > 0, "the matrix is there");
+        this.Check(tex.indexOf("1 & 2 \\\\") > 0, "the matrix rows use &");
+        this.Check(tex.indexOf("x + y = 3") > 0, "the solve equations are there");
+        this.Check(tex.indexOf("y' = -y") > 0, "the ODE is there");
+        this.Check(tex.indexOf("sin(x) over") > 0, "the plot is named");
+        this.Check(tex.indexOf("\\end{document}") > 0, "the document ends");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-latex-test.tex");
+        File.Save(path, tex);
+        this.Check(File.Info(path).Size > 0, "the LaTeX file was written");
+        File.Delete(path);
+    }
+
     testMatrix() {
         this.Eq(LinearAlgebra.summary("1, 2\n3, 4", "determinant"),
                 "det = -2");

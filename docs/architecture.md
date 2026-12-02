@@ -11,6 +11,7 @@ PaperForm
   ├── TextRegion      plain prose
   ├── DataRegion      CSV table + summary
   ├── MatrixRegion    matrix + one operation
+  ├── Latex           the paper as a LaTeX document
   ├── MathRegion      linear source + 2D canvas + result
   ├── PlotRegion      expression + range + plot
   ├── SolveRegion     equations + variables + numeric answer
@@ -127,6 +128,15 @@ by header name (empty means the first two); `Data.draw` is the shared scatter
 and fit line, and `Data.drawHistogram` bins the x column.  The region's `chart`
 field selects one for the region and the PDF.  `DataRegion` keeps the CSV text and
 recomputes both.
+
+### `Latex.js`
+
+`Latex.document` writes a small `article`: prose as escaped paragraphs, math
+as its source and, when Qalculate 5.12 supplied it, the result's LaTeX; data
+as a verbatim block and its summary; matrices as `bmatrix`; solves and ODEs as
+their source and result.  Curves are not reproduced, so a plot and an ODE name
+themselves and leave the drawing to the PDF.  `Latex.escape` is the one place
+special characters are quoted.
 
 ### Evaluation and the result cache
 

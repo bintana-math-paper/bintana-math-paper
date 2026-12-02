@@ -64,11 +64,13 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 
 - **The linear source is the document.**  The `.mpaper` JSON stores a math
   region's `source`, never its evaluated result.  Results, `latex`, `samples`
-  and `series` are runtime fields and disappear on reload/recalculate.
+  and `series` are runtime fields and disappear on reload; a recalculation may
+  reuse a cached result, but the cache is never saved.
 - **Everything a region can do has one path.**  A new region type is not done
-  until it appears in `Document.parse`, `toData`, `cloneRegion`,
+  until it appears in `Document.parse`, `Document.regionData` (the one
+  persisted shape `toData`, `cloneRegion` and the cache key read),
   `regionPayload`/`pagePayload` validation, `PaperForm.rebuild`,
-  `PaperForm.recalculate`, `Pdf` and the tests that round-trip it.
+  `PaperForm.recalculate`, `Pdf`, `Latex` and the tests that round-trip it.
 - **Definitions are evaluated before expressions.**  `Engine` collects
   `:=` definitions, orders them by named dependencies, reports cycles, then
   evaluates solve blocks, ODE regions and expressions.  Do not turn this back

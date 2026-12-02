@@ -480,6 +480,13 @@ class PaperForm extends Form {
                         (path) => this.pdf(path));
     }
 
+    BtnLatex_Click() {
+        const name = this.path ? Path.Stem(this.path) + ".tex" : "paper.tex";
+        Dialog.SaveFile("Export as LaTeX",
+                        { Name: name, Filters: [["LaTeX", "*.tex"]] },
+                        (path) => this.latex(path));
+    }
+
     BtnMath_Click() { this.addRegion("math"); }
     BtnText_Click() { this.addRegion("text"); }
     BtnData_Click() { this.addRegion("data"); }

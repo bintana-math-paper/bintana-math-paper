@@ -45,17 +45,19 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   units in x and the states, events that stop or record, final values and
   solution curves in the PDF.
 - **Data regions**: a small CSV table with per-column count, mean, sample
-  standard deviation, median, min and max; the `x column`/`y column` fields
-  choose a scatter with a least-squares line and r², or the `chart` selector
-  draws a histogram of the x column.
+  standard deviation, median, min and max; **Import** and **Export** move the
+  table to and from a `.csv` file; the `x column`/`y column` fields choose a
+  scatter with a least-squares line and r², or the `chart` selector draws a
+  histogram of the x column.
 - **Matrix regions**: a dense matrix and determinant, inverse, eigenvalues
   (real or complex), trace, rank, transpose, LU, QR, SVD, matrix
   multiplication or a linear solve with a residual, with the result drawn in
   the region and the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
-- **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
-  2D source, solve blocks, ODE curves and plots.
+- **Save/open** `.mpaper` (JSON, no hidden state), **PDF export** with text,
+  2D source, solve blocks, ODE curves and plots, and **LaTeX export** with
+  prose, math source/results, data, matrices, solves and ODE results.
 - Recalculate after a pause while typing, or `F9` / **Calculate**.
 
 ## Requirements and run
@@ -84,8 +86,8 @@ bintana-gui .
 LaTeX round trip need **5.12 or newer**; without it the result is text.
 
 The app opens a small example paper.  **Notation** opens a sheet with every
-form the 2D typesetter knows.  The toolbar has New, Open, Save, PDF, Copy all,
-Paste, Math, Text, Solve, ODE, Plot, Notation, Calculate, Undo and Redo.
+form the 2D typesetter knows.  The toolbar has New, Open, Save, PDF, TeX, Copy all,
+Paste, Math, Text, Data, Matrix, Solve, ODE, Plot, Forms, Calc, Undo and Redo.
 
 ## A calculation paper
 

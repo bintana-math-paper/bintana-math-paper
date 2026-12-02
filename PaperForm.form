@@ -62,6 +62,15 @@
         },
         {
           "type": "Button",
+          "name": "BtnLatex",
+          "properties": {
+            "Text": "TeX…",
+            "Tooltip": "Export the paper as a LaTeX document",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnCopyPage",
           "properties": {
             "Text": "Copy all",
@@ -147,8 +156,8 @@
           "type": "Button",
           "name": "BtnNotation",
           "properties": {
-            "Text": "Notation",
-            "Tooltip": "Show the notation the 2D typesetter understands",
+            "Text": "Forms",
+            "Tooltip": "Show every form the 2D typesetter understands",
             "Focusable": false
           }
         },
@@ -156,7 +165,7 @@
           "type": "Button",
           "name": "BtnCalculate",
           "properties": {
-            "Text": "Calculate",
+            "Text": "Calc",
             "Tooltip": "Calculate the whole paper now",
             "Shortcut": "F9",
             "Focusable": false

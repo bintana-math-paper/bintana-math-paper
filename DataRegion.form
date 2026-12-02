@@ -29,6 +29,28 @@
           }
         },
         {
+          "type": "Button",
+          "name": "BtnImport",
+          "properties": {
+            "Text": "Import",
+            "Tooltip": "Load a CSV file into this table",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnExport",
+          "properties": {
+            "Text": "Export",
+            "Tooltip": "Save this table as a CSV file",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
           "type": "CheckButton",
           "name": "Pick",
           "properties": {
