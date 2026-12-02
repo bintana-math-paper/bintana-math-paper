@@ -52,7 +52,7 @@ The region kinds are:
 | `text` | `source` |
 | `data` | `source` (CSV text), `xcolumn`, `ycolumn`, `chart` |
 | `matrix` | `source`, `operation`, `right` |
-| document | `title`, `precision` (1–15, default 10) |
+| document | `title`, `precision` (1–15, default 10), `margin` (24–96 pt, default 48) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
 | `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
@@ -137,6 +137,9 @@ automatic), and `Data.quartiles`/`Data.drawBox` draw the median, quartiles,
 whiskers and outliers of the y column.  The region's `chart` field selects one
 for the region and the PDF, and `degree`/`bins` are saved with it.  `DataRegion` keeps the CSV text and
 recomputes both.
+
+The document's `margin` is the PDF's left/right inset and reduces the usable
+page height; `Pdf.draw` receives it so every region starts at the same x.
 
 ### `Latex.js`
 

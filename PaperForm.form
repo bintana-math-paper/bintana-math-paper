@@ -234,6 +234,29 @@
             "Tooltip": "Significant digits in results",
             "AccessibleName": "Significant digits"
           }
+        },
+        {
+          "type": "Label",
+          "name": "MarginLabel",
+          "properties": {
+            "Text": "margin",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "PageMargin",
+          "properties": {
+            "Min": 24,
+            "Max": 96,
+            "Value": 48,
+            "Step": 4,
+            "Decimals": 0,
+            "Width": 84,
+            "Tooltip": "Page margin in points for the PDF",
+            "AccessibleName": "Page margin"
+          }
         }
       ]
     },

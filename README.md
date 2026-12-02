@@ -22,8 +22,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   `3 m/s^2`, `1 m + 1 ft`, results such as `6 N`.
 - **Definitions in dependency order**: a definition can use a value written
   below it; cycles are reported per region.
-- **Significant digits** beside the title: results, formatted solve/ODE values
-  and the PDF follow the document's precision (1–15, default 10).
+- **Significant digits and page margin** beside the title: results, formatted
+  solve/ODE values and the PDF follow the document's precision (1–15, default
+  10), and the PDF's left/right margin is 24–96 points (default 48).
 - **Reuse of unchanged results**: an edit to an expression or text keeps the
   other expressions, solves and ODEs from being recalculated; a definition
   change invalidates only the regions whose names depend on it, directly or

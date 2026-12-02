@@ -103,6 +103,7 @@ class PaperForm extends Form {
         if (this.document.title !== Title.Text)
             Title.Text = this.document.title;
         Precision.Value = Document.precisionValue(this.document.precision);
+        PageMargin.Value = Document.marginValue(this.document.margin);
         this.updatePickButton();
     }
 
@@ -440,6 +441,17 @@ class PaperForm extends Form {
             this.dirty = true;
             this.updateStatus();
         }
+    }
+
+    PageMargin_Change() {
+        if (!this.document)
+            return;
+        const margin = Document.marginValue(PageMargin.Value);
+        if (this.document.margin === margin)
+            return;
+        this.document.margin = margin;
+        this.dirty = true;
+        this.updateStatus();
     }
 
     Precision_Change() {

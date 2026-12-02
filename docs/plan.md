@@ -164,7 +164,9 @@ hash are the remaining work.)
 - Multi-term selection and keyboard copy/paste tests through the real
   clipboard.
 - Local undo restores the cursor and caret as well as the source.
-- Rich text, headings, page headers/footers and print margins.
+- Rich text and headings.
+- Done: the PDF's page margin is a document setting (24–96 points); the header
+  and page-number footer are already there.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
   per-curve labels already exist.
 

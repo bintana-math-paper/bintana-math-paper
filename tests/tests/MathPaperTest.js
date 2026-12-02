@@ -2585,5 +2585,20 @@ class MathPaperTest extends Test {
         }
 
         File.Delete(path);
+
+        document.margin = 72;
+        this.Eq(Document.parse(document.toJSON()).margin, 72);
+        document.margin = 200;
+        this.Eq(Document.parse(document.toJSON()).margin, 96);
+        document.margin = 10;
+        this.Eq(Document.parse(document.toJSON()).margin, 24);
+        document.margin = 72;
+        const marginPath = Path.Join(Application.CacheDirectory,
+                                     "math-papper-margin-test.pdf");
+        const marginPages = Pdf.write(marginPath, document, this.engine);
+        this.Check(marginPages >= 1, "the wide-margin PDF has a page");
+        this.Check(File.Info(marginPath).Size > 0,
+                   "the wide-margin PDF was written");
+        File.Delete(marginPath);
     }
 }
