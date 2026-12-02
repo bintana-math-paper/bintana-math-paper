@@ -66,6 +66,68 @@
         },
         {
           "type": "Button",
+          "name": "BtnIntegral",
+          "properties": {
+            "Text": "∫",
+            "Tooltip": "Insert an integral",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnSum",
+          "properties": {
+            "Text": "∑",
+            "Tooltip": "Insert a sum",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnMatrix",
+          "properties": {
+            "Text": "▦",
+            "Tooltip": "Insert a 2×2 matrix",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnEditUndo",
+          "properties": {
+            "Text": "↶",
+            "Tooltip": "Undo the last 2D edit",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "Enabled": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnEditRedo",
+          "properties": {
+            "Text": "↷",
+            "Tooltip": "Redo the last 2D edit",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "Enabled": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
           "name": "Btn2D",
           "properties": {
             "Text": "2D",

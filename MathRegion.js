@@ -27,6 +27,8 @@ class MathRegion extends Component {
         this.editorBox = null;
         this.editorAt = null;
         this.syncing = false;
+        this.history = [];
+        this.future = [];
 
         this.syncing = true;
         Input.Text = data.source || "";
@@ -114,6 +116,12 @@ class MathRegion extends Component {
             BtnFraction.Visible = true;
             BtnPower.Visible = true;
             BtnRoot.Visible = true;
+            BtnIntegral.Visible = true;
+            BtnSum.Visible = true;
+            BtnMatrix.Visible = true;
+            BtnEditUndo.Visible = true;
+            BtnEditRedo.Visible = true;
+            this.updateEditButtons();
             this.resizeEditor();
             MathCanvas.Redraw();
             return true;
@@ -130,15 +138,61 @@ class MathRegion extends Component {
         BtnFraction.Visible = false;
         BtnPower.Visible = false;
         BtnRoot.Visible = false;
+        BtnIntegral.Visible = false;
+        BtnSum.Visible = false;
+        BtnMatrix.Visible = false;
+        BtnEditUndo.Visible = false;
+        BtnEditRedo.Visible = false;
         this.resizePreview();
         Preview.Redraw();
         return true;
+    }
+
+    recordEdit() {
+        const source = this.ast ? MathAst.source(this.ast) : "";
+        this.history.push(source);
+        if (this.history.length > 100)
+            this.history.shift();
+        this.future = [];
+        this.updateEditButtons();
+    }
+
+    updateEditButtons() {
+        BtnEditUndo.Enabled = this.history.length > 0;
+        BtnEditRedo.Enabled = this.future.length > 0;
+    }
+
+    undoEdit() {
+        if (!this.history.length)
+            return;
+        const current = this.ast ? MathAst.source(this.ast) : "";
+        const source = this.history.pop();
+        this.future.push(current);
+        this.ast = this.parseSource(source) || { type: "empty" };
+        this.cursor = this.firstCursor();
+        this.syncFromAst();
+        this.updateEditButtons();
+        MathCanvas.SetFocus();
+    }
+
+    redoEdit() {
+        if (!this.future.length)
+            return;
+        const current = this.ast ? MathAst.source(this.ast) : "";
+        const source = this.future.pop();
+        this.history.push(current);
+        this.ast = this.parseSource(source) || { type: "empty" };
+        this.cursor = this.firstCursor();
+        this.syncFromAst();
+        this.updateEditButtons();
+        MathCanvas.SetFocus();
     }
 
     wrapSelected(kind) {
         if (this.mode !== "2d" && !this.setMode("2d"))
             return;
         const target = MathEdit.target(this.cursor);
+        this.recordEdit();
         const result = MathEdit.wrap(this.ast, target, kind);
         this.ast = result.root;
         this.cursor = { node: result.target,
@@ -151,6 +205,11 @@ class MathRegion extends Component {
     BtnFraction_Click() { this.wrapSelected("/"); }
     BtnPower_Click()    { this.wrapSelected("^"); }
     BtnRoot_Click()     { this.wrapSelected("sqrt"); }
+    BtnIntegral_Click() { this.wrapSelected("integral"); }
+    BtnSum_Click()      { this.wrapSelected("sum"); }
+    BtnMatrix_Click()   { this.wrapSelected("matrix"); }
+    BtnEditUndo_Click() { this.undoEdit(); }
+    BtnEditRedo_Click() { this.redoEdit(); }
 
     Btn2D_Click() {
         if (this.mode === "2d") {
@@ -341,6 +400,7 @@ class MathRegion extends Component {
         }
         if (key === "BackSpace" || key === "Delete") {
             const target = MathEdit.target(this.cursor);
+            this.recordEdit();
             const result = MathEdit.backspace(this.ast, target);
             this.ast = result.root;
             this.cursor = result.target ? { node: result.target, kind: "leaf" } : null;
@@ -364,6 +424,7 @@ class MathRegion extends Component {
         if (text === "+" || text === "-" || text === "*" || text === "/" ||
             text === "^" || text === "=") {
             const target = MathEdit.target(this.cursor);
+            this.recordEdit();
             const result = MathEdit.wrap(this.ast, target, text);
             this.ast = result.root;
             this.cursor = { node: result.target,
@@ -373,6 +434,7 @@ class MathRegion extends Component {
         }
 
         const target = MathEdit.target(this.cursor);
+        this.recordEdit();
         const result = MathEdit.type(this.ast, target, text);
         this.ast = result.root;
         this.cursor = { node: result.target, kind: "leaf" };

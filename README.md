@@ -22,8 +22,9 @@ available for everything else.
   matrices.  Variables are set in italic math type, and the box tree carries
   **slots** -- the editable places.
 - **A first 2D cursor editor**: click a term, type a number or a name, and
-  use `/`, `^`, `+`, `-`, `*`; the header has `a/b`, `x²` and `√` templates.
-  The linear source stays in sync, and **Text** switches back to it.
+  use `/`, `^`, `+`, `-`, `*`; the header has `a/b`, `x²`, `√`, `∫`, `∑` and
+  matrix templates, plus its own undo/redo.  The linear source stays in sync,
+  and **Text** switches back to it.
 - **LaTeX input** for the subset Qalculate 5.12 exports (`\frac`, `\sqrt`,
   `\int`, `\sum`, `\begin{bmatrix}`, ...); anything outside it is drawn as
   text.  The preview draws LaTeX with any libqalculate; evaluating it needs
@@ -33,7 +34,7 @@ available for everything else.
 - **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
 - **PDF export**: the paper as a document, with text, the 2D math and the same
   plot.
-- Undo/redo of region changes; the editors keep their own text undo.
+- Undo/redo of region changes; the editors keep their own text or 2D undo.
 - Recalculation after a pause while typing, and `F9`/Calculate now.
 
 ## Requirements and run
@@ -125,8 +126,9 @@ the cursor there; typing digits or letters replaces or extends it.  The keys
 `/`, `^`, `+`, `-`, `*` and `=` wrap the selected term in a template and put
 the cursor in the new empty place.  `BackSpace` shortens a leaf, the arrow
 keys and `Tab` walk the slots, and `Escape` (or **Text**) returns to the linear
-editor.  The **a/b**, **x²** and **√** buttons do the same templates with the
-mouse.
+editor.  The buttons do the same templates with the mouse: **a/b**, **x²**,
+**√**, **∫**, **∑** and a 2×2 matrix.  The two arrows undo and redo the last
+2D edits, region-local.
 
 The first slice edits leaves and templates; it does not yet select ranges,
 edit a function name or a matrix cell as a block, or move a subtree by drag.
@@ -174,8 +176,8 @@ sibling checkout's `build/lib`.
 ## The next steps
 
 1. **A fuller 2D editor**: selection ranges, function names and matrix cells,
-   drag and drop of subtrees, and undo inside the canvas.  The cursor and
-   template slice are here; the linear source remains the document.
+   and drag and drop of subtrees.  The cursor, templates and local undo are
+   here; the linear source remains the document.
 2. **A dependency graph** and evaluated results as values, instead of a linear
    pass over the paper.  Qalculate is the variable table now; a paper with
    out-of-order references would need the graph.

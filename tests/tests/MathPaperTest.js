@@ -289,6 +289,18 @@ class MathPaperTest extends Test {
         /* A division factor of a juxtaposition keeps its parentheses when it
          * is written back as linear source, or `2/3 kg` would read differently. */
         this.Eq(MathAst.source(MathAst.parse("2/3 kg")), "(2 / 3) kg");
+
+        const templates = ["integral", "sum", "matrix"];
+        for (let i = 0; i < templates.length; i++) {
+            root = MathAst.parse("x");
+            const target = MathEdit.target(MathLayout.layoutTree(root).slots[0]);
+            wrapped = MathEdit.wrap(root, target, templates[i]);
+            this.Check(wrapped.root !== null, templates[i] + " makes a tree");
+            this.Check(wrapped.target !== null, templates[i] + " has a cursor");
+            const box = MathLayout.layoutTree(wrapped.root);
+            this.Check(box !== null && box.slots.length > 0,
+                       templates[i] + " lays out");
+        }
     }
 
     testMathSlots() {
