@@ -1391,6 +1391,21 @@ class MathPaperTest extends Test {
         this.Check(Math.abs(values[2] - 4) < 1e-9, "" + values[2]);
     }
 
+    testPlotZoom() {
+        const center = Plot.zoomRange(0, 10, 5, 0.5);
+        this.Eq(center.xmin, 2.5);
+        this.Eq(center.xmax, 7.5);
+        const edge = Plot.zoomRange(0, 10, 0, 0.5);
+        this.Eq(edge.xmin, 0);
+        this.Eq(edge.xmax, 5);
+        const pan = Plot.panRange(0, 10, 2);
+        this.Eq(pan.xmin, 2);
+        this.Eq(pan.xmax, 12);
+        const flat = Plot.zoomRange(1, 1, 1, 0.5);
+        this.Eq(flat.xmin, 1);
+        this.Eq(flat.xmax, 1);
+    }
+
     testPlotMarkers() {
         const path = Path.Join(Application.CacheDirectory,
                                "math-plot-markers-test.png");

@@ -191,6 +191,12 @@ The **stiff** checkbox switches to implicit Euler with a Newton step.  It uses
 `steps` as the step count and does not take a `tolerance`; checking both is an
 error.  It is the stable choice for an equation such as `y' = -1000*y`.
 
+### Plots
+
+A plot region has an expression and its x range.  **Drag** the canvas to pan
+and **scroll** over it to zoom around the pointer; the range fields follow and
+are saved with the document.
+
 ## Typesetting and 2D editing
 
 `MathAst` parses the linear source; `MathLayout` lays it out as boxes and

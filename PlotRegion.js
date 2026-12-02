@@ -5,7 +5,8 @@
  *
  * The canvas draws through the same library `Plot` the PDF uses.  A change to
  * any field asks the form to calculate again, which also redraws the canvas
- * with the current variables.
+ * with the current variables.  Dragging pans and the wheel zooms around the
+ * pointer; the range fields are the document.
  */
 "use strict";
 
@@ -17,6 +18,9 @@ class PlotRegion extends Component {
     Load(data) {
         /* Keep `this.data` null while the fields raise Change. */
         this.data = null;
+        this.pan = null;
+        this.pointerX = null;
+        this.adjusting = false;
         Expression.Text = data.expression || "";
         Min.Text = String(data.xmin);
         Max.Text = String(data.xmax);
@@ -41,11 +45,31 @@ class PlotRegion extends Component {
     Max_Change()         { this.changed(); }
 
     changed() {
-        if (!this.data)
+        if (!this.data || this.adjusting)
             return;
         this.data.expression = Expression.Text;
         this.data.xmin = Number(Min.Text);
         this.data.xmax = Number(Max.Text);
+        Canvas.Redraw();
+        if (this.onChange)
+            this.onChange();
+    }
+
+    rangeText(value) {
+        return String(Number(value.toPrecision(10)));
+    }
+
+    setRange(xmin, xmax) {
+        if (!Engine.finite(xmin) || !Engine.finite(xmax) || xmin >= xmax)
+            return;
+        this.adjusting = true;
+        Min.Text = this.rangeText(xmin);
+        Max.Text = this.rangeText(xmax);
+        this.adjusting = false;
+        if (!this.data)
+            return;
+        this.data.xmin = xmin;
+        this.data.xmax = xmax;
         Canvas.Redraw();
         if (this.onChange)
             this.onChange();
@@ -57,7 +81,55 @@ class PlotRegion extends Component {
             return;
         }
         Plot.draw(p, width, height, this.engine,
-                  this.data.expression || "", this.data.xmin, this.data.xmax);
+                  this.data.expression || "", this.data.xmin, this.data.xmax,
+                  this.pan ? 80 : 240);
+    }
+
+    Canvas_MouseDown(x, y, button) {
+        if (button !== 1 || !this.data)
+            return;
+        this.pan = { x: x, xmin: this.data.xmin, xmax: this.data.xmax };
+    }
+
+    Canvas_MouseMove(x, y) {
+        this.pointerX = x;
+        if (!this.pan || !this.data)
+            return;
+        const span = this.pan.xmax - this.pan.xmin;
+        const width = Math.max(1, Canvas.Width - 58);
+        const delta = (this.pan.x - x) * span / width;
+        const range = Plot.panRange(this.pan.xmin, this.pan.xmax, delta);
+        this.setRange(range.xmin, range.xmax);
+    }
+
+    Canvas_MouseUp() {
+        if (!this.pan)
+            return;
+        this.pan = null;
+        Canvas.Redraw();
+    }
+
+    Canvas_MouseCancel() {
+        this.pan = null;
+        Canvas.Redraw();
+    }
+
+    Canvas_MouseWheel(dx, dy, touch) {
+        if (!this.data)
+            return false;
+        const span = this.data.xmax - this.data.xmin;
+        if (!(span > 0))
+            return false;
+        const width = Math.max(1, Canvas.Width);
+        const plotWidth = Math.max(1, width - 58);
+        const at = this.pointerX === null ? width / 2 : this.pointerX;
+        const t = Math.max(0, Math.min(1, (at - 46) / plotWidth));
+        const center = this.data.xmin + span * t;
+        const factor = dy > 0 ? 1.25 : 0.8;
+        const range = Plot.zoomRange(this.data.xmin, this.data.xmax,
+                                    center, factor);
+        this.setRange(range.xmin, range.xmax);
+        return true;
     }
 
     Pick_Click() {

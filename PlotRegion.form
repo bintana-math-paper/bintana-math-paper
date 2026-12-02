@@ -137,7 +137,8 @@
       "name": "Canvas",
       "properties": {
         "Height": 220,
-        "HExpand": true
+        "HExpand": true,
+        "Tooltip": "Drag to pan; scroll to zoom"
       }
     }
   ]
