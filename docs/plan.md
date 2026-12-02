@@ -100,8 +100,11 @@ and a common index-2 constraint is supported.
 - Done: a pendulum-like index-2 example starts from an arbitrary
   near-consistent state and is carried by the implicit backward-Euler step.
 - Done: events on the derivatives of differential states, using the
-  backward-Euler slope; a derivative of an algebraic state is refused.
-- Remaining: symbolic index reduction for a differentiated constraint.
+  backward-Euler slope.
+- Done: an algebraic state's derivative is solved from the numerically
+  differentiated algebraic constraints when the system is square and
+  nonsingular; otherwise it is refused with a request for index reduction.
+- Remaining: symbolic index reduction that changes the integrated system.
 
 **Acceptance:** a pendulum-like index-2 example starts from an arbitrary
 near-consistent state, and an inconsistent initial state gets a precise

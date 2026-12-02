@@ -1751,15 +1751,45 @@ class MathPaperTest extends Test {
         const algebraic = this.doc();
         algebraic.regions.push({
             type: "ode", dae: true,
-            expression: "y1' = -y2\n0 = y1 + y2 - 1",
+            expression: "y1' = y2\n0 = y1 + y2 - 1",
             x0: "0", y0: "0, 1", x1: "1", steps: "100",
-            event: "y2'"
+            event: "y2' + 0.5"
         });
         this.engine.evaluateDocument(algebraic);
-        this.Check(algebraic.regions[0].error.indexOf("algebraic") >= 0,
-                   algebraic.regions[0].error);
-        this.Check(algebraic.regions[0].error.indexOf("index reduction") >= 0,
-                   algebraic.regions[0].error);
+        this.Eq(algebraic.regions[0].error, "");
+        this.Check(algebraic.regions[0].result.indexOf("(event)") > 0,
+                   algebraic.regions[0].result);
+        this.Check(algebraic.regions[0].xmax > 0.69 &&
+                   algebraic.regions[0].xmax < 0.70,
+                   "the algebraic derivative event is near ln(2)");
+
+        const algebraicAdaptive = this.doc();
+        algebraicAdaptive.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "20",
+            tolerance: "1e-6", event: "y2' + 0.5"
+        });
+        this.engine.evaluateDocument(algebraicAdaptive);
+        this.Eq(algebraicAdaptive.regions[0].error, "");
+        this.Check(algebraicAdaptive.regions[0].xmax > 0.69 &&
+                   algebraicAdaptive.regions[0].xmax < 0.70,
+                   "the adaptive algebraic derivative event is near ln(2)");
+
+        const pendulum = this.doc();
+        pendulum.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = y3\ny2' = y4\ny3' = y5*y1\n" +
+                        "y4' = y5*y2 - 9.81\n0 = y1^2 + y2^2 - 1",
+            x0: "0", y0: "1, 0, 0, 0, 0", x1: "1", steps: "100",
+            event: "y5'"
+        });
+        this.engine.evaluateDocument(pendulum);
+        this.Check(pendulum.regions[0].error.indexOf(
+                   "algebraic constraints") >= 0,
+                   pendulum.regions[0].error);
+        this.Check(pendulum.regions[0].error.indexOf("index reduction") >= 0,
+                   pendulum.regions[0].error);
 
         const unit = this.doc();
         unit.regions.push({
@@ -1876,6 +1906,19 @@ class MathPaperTest extends Test {
                    projected.regions[0].initialNote);
         this.Check(projected.regions[0].initialNote.indexOf("y2 = 0.5") > 0,
                    projected.regions[0].initialNote);
+
+        const algebraicAdaptive = this.doc();
+        algebraicAdaptive.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "20",
+            tolerance: "1e-6", event: "y2' + 0.5"
+        });
+        this.engine.evaluateDocument(algebraicAdaptive);
+        this.Eq(algebraicAdaptive.regions[0].error, "");
+        this.Check(algebraicAdaptive.regions[0].xmax > 0.69 &&
+                   algebraicAdaptive.regions[0].xmax < 0.70,
+                   "the adaptive algebraic derivative event is near ln(2)");
 
         const pendulum = this.doc();
         pendulum.regions.push({
