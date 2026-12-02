@@ -15,10 +15,12 @@ class PlotRegion extends Component {
     set Formula(value) { Expression.Text = String(value); }
 
     Load(data) {
-        this.data = data;
+        /* Keep `this.data` null while the fields raise Change. */
+        this.data = null;
         Expression.Text = data.expression || "";
         Min.Text = String(data.xmin);
         Max.Text = String(data.xmax);
+        this.data = data;
     }
 
     setEngine(engine) {

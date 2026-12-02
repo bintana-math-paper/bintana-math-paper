@@ -34,7 +34,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   systems with multiple roots, optional guess and bounds, scalar definitions,
   and a one-equation units fallback.
 - **ODE regions**: one explicit first-order equation or a `y1..yn` system,
-  fourth-order Runge-Kutta, final values and solution curves in the PDF.
+  fourth-order Runge-Kutta or adaptive Dormand-Prince, final values and
+  solution curves in the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
@@ -137,8 +138,11 @@ x1 = 2
 steps = 40
 ```
 
-answers `y(2) = 0.1353352979` and draws the solution curve.  A system uses one
-equation per line and one initial value per equation:
+answers `y(2) = 0.1353352979` and draws the solution curve.  Filling
+`tolerance` (for example `1e-8`) switches to an adaptive Dormand-Prince 5(4)
+method: it chooses its own internal steps and `steps` becomes the number of
+points in the drawn curve.  A system uses one equation per line and one
+initial value per equation:
 
 ```text
 y1' = -y1
@@ -146,8 +150,9 @@ y2' = -2*y2
 y0 = 1, 1
 ```
 
-The state names are `y` for one equation and `y1..yn` for a system.  The
-integration is fourth-order Runge-Kutta; units are refused.
+The state names are `y` for one equation and `y1..yn` for a system.  Adaptive
+integration reports an error when the tolerance is not positive or the step
+becomes too small.  Units are refused in both methods.
 
 ## Typesetting and 2D editing
 

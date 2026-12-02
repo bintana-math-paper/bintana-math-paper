@@ -49,7 +49,7 @@ The region kinds are:
 | `text` | `source` |
 | `plot` | `expression`, `xmin`, `xmax` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
-| `ode` | `expression`, `x0`, `y0`, `x1`, `steps` |
+| `ode` | `expression`, `x0`, `y0`, `x1`, `steps`, `tolerance` |
 
 `Document.parse` is deliberately defensive: unknown region kinds are dropped,
 missing fields get defaults and a non-document throws a sentence.  `toData`
@@ -89,7 +89,8 @@ pass continues.
   systems, deterministic seeds, optional guess/bounds, and the symbolic
   fallback (`solve`, or `multisolve` for a square system) that gives unit
   answers when the numeric path cannot;
-- `Engine.evaluateOde`: RK4 for one equation or a vector system;
+- `Engine.evaluateOde`: RK4 for one equation or a vector system, or adaptive
+  Dormand-Prince 5(4) when `tolerance` is set;
 - `Engine.sample`: numeric plot samples, with only the plot variable `x`
   substituted.
 
@@ -188,8 +189,8 @@ Every edit writes the linear source back and calls the form's debounced
 recalculate.
 
 `SolveRegion` owns equations, variables, guess, bounds, weights and the result
-label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps, the RK4 result
-and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
+label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps/tolerance, the
+result and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
 
 The app's undo has two layers:
 
@@ -227,7 +228,11 @@ otherwise **Copy all** writes the page.
   one per equation.  A one-equation/one-variable block may use Qalculate's
   symbolic solver for units.
 - ODEs are explicit first-order and numeric; units are refused.  Systems use
-  `y1..yn` and one initial value per equation.  `steps` is clamped to 2..10000.
+  `y1..yn` and one initial value per equation.  `steps` is clamped to 2..10000
+  and doubles as the plotted sample count.  An empty `tolerance` keeps fixed
+  RK4; a positive value switches to adaptive Dormand-Prince 5(4), which
+  resamples its accepted points uniformly for the plot and caps attempts at
+  10000.
 - The PDF is a document, not a screenshot.  Math source and results use the
   same layout code as the screen; a page break is computed from region height.
 

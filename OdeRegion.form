@@ -176,6 +176,38 @@
       ]
     },
     {
+      "type": "Panel",
+      "name": "ToleranceRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "ToleranceLabel",
+          "properties": {
+            "Text": "tolerance",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "Tolerance"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Tolerance",
+          "properties": {
+            "Text": "",
+            "HExpand": true,
+            "Font": "Monospace 11",
+            "Placeholder": "optional; adaptive RK45, e.g. 1e-8",
+            "AccessibleName": "ODE adaptive tolerance"
+          }
+        }
+      ]
+    },
+    {
       "type": "DrawingArea",
       "name": "Curve",
       "properties": {

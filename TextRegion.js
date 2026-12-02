@@ -11,8 +11,10 @@ class TextRegion extends Component {
     set Body(value) { Input.Text = String(value); }
 
     Load(data) {
-        this.data = data;
+        /* Keep `this.data` null while Input raises Change. */
+        this.data = null;
         Input.Text = data.source || "";
+        this.data = data;
     }
 
     SetFocusHere() {

@@ -97,9 +97,10 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   deterministic seeds, optional `guess`, optional `bounds`, and all distinct
   roots.  A single equation/one variable may delegate to Qalculate's symbolic
   solver for units.
-- ODEs are explicit first-order equations or systems, integrated with RK4.
-  State names are `y` for one equation and `y1..yn` for a system; initial
-  values are comma separated.  Units are refused by the numeric step.
+- ODEs are explicit first-order equations or systems, integrated with RK4, or
+  with adaptive Dormand-Prince 5(4) when `tolerance` is set.  State names are
+  `y` for one equation and `y1..yn` for a system; initial values are comma
+  separated.  Units are refused by the numeric step.
 - An error belongs to its region; one bad region must not stop the others,
   except a failed `Qalculate.Reset`, which fails the whole pass.
 

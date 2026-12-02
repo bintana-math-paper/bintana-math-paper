@@ -371,13 +371,75 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].steps, "200");
     }
 
+    testOdeAdaptive() {
+        const document = this.doc();
+        document.regions.push({
+            type: "ode",
+            expression: "-y",
+            x0: "0",
+            y0: "1",
+            x1: "2",
+            steps: "40",
+            tolerance: "1e-9"
+        });
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        const result = document.regions[0].result;
+        this.Check(result.indexOf("y(2) = 0.135335283") === 0, result);
+        this.Eq(document.regions[0].samples.length, 41);
+        const value = Number(result.substring(result.indexOf("= ") + 2));
+        this.Check(Math.abs(value - Math.exp(-2)) < 1e-8,
+                   "the adaptive answer is accurate, got " + value);
+
+        const system = this.doc();
+        system.regions.push({
+            type: "ode",
+            expression: "-y1\n-2*y2",
+            x0: "0",
+            y0: "1, 1",
+            x1: "1",
+            steps: "20",
+            tolerance: "1e-9"
+        });
+        this.engine.evaluateDocument(system);
+        this.Eq(system.regions[0].error, "");
+        this.Check(system.regions[0].result.indexOf("y1(1) = 0.367879") === 0,
+                   system.regions[0].result);
+        this.Check(system.regions[0].result.indexOf("y2(1) = 0.135335") > 0,
+                   system.regions[0].result);
+        this.Eq(system.regions[0].series.length, 2);
+
+        const growth = this.doc();
+        growth.regions.push({
+            type: "ode", expression: "y", x0: "0", y0: "1",
+            x1: "1", steps: "20", tolerance: "1e-9"
+        });
+        this.engine.evaluateDocument(growth);
+        this.Eq(growth.regions[0].error, "");
+        this.Check(growth.regions[0].result.indexOf("y(1) = 2.71828") === 0,
+                   growth.regions[0].result);
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].tolerance, "1e-9");
+
+        const bad = this.doc();
+        bad.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "1", steps: "20", tolerance: "many"
+        });
+        this.engine.evaluateDocument(bad);
+        this.Check(bad.regions[0].error.indexOf("tolerance") >= 0,
+                   bad.regions[0].error);
+    }
+
     testOdePdf() {
         const document = this.doc();
         document.regions.push({
             type: "ode", expression: "-y", x0: "0", y0: "1",
-            x1: "1", steps: "40"
+            x1: "1", steps: "40", tolerance: "1e-8"
         });
         this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
         const path = Path.Join(Application.CacheDirectory, "math-ode-test.pdf");
         const pages = Pdf.write(path, document, this.engine);
         this.Check(pages >= 1, "the ODE PDF has a page");

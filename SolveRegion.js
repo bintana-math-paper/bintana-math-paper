@@ -16,12 +16,15 @@ class SolveRegion extends Component {
     set EquationsText(value) { Equations.Text = String(value); }
 
     Load(data) {
-        this.data = data;
+        /* Keep `this.data` null while the fields raise Change. */
+        this.data = null;
         Equations.Text = data.equations || "";
         Variables.Text = data.variables || "";
         Guess.Text = data.guess || "";
         Limits.Text = data.bounds || "";
+        Weights.Text = data.weights || "";
         Result.Text = "";
+        this.data = data;
     }
 
     Present(data) {

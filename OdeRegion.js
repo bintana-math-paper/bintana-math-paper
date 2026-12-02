@@ -1,5 +1,6 @@
 /*
- * OdeRegion -- an initial-value problem y' = f(x,y), solved with RK4.
+ * OdeRegion -- an initial-value problem y' = f(x,y), solved with RK4 or an
+ * adaptive Dormand-Prince method when a tolerance is given.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
@@ -12,13 +13,18 @@
 class OdeRegion extends Component {
 
     Load(data) {
-        this.data = data;
+        /* The fields raise Change as they are set; `this.data` stays null
+         * until they hold the loaded values, or changed() writes the form's
+         * defaults back over the document. */
+        this.data = null;
         Expression.Text = data.expression || "";
         X0.Text = String(data.x0 === undefined ? 0 : data.x0);
         Y0.Text = String(data.y0 === undefined ? 1 : data.y0);
         X1.Text = String(data.x1 === undefined ? 2 : data.x1);
         Steps.Text = String(data.steps === undefined ? 40 : data.steps);
+        Tolerance.Text = data.tolerance || "";
         Result.Text = "";
+        this.data = data;
         Curve.Redraw();
     }
 
@@ -36,6 +42,7 @@ class OdeRegion extends Component {
     Y0_Change()         { this.changed(); }
     X1_Change()         { this.changed(); }
     Steps_Change()      { this.changed(); }
+    Tolerance_Change()  { this.changed(); }
 
     changed() {
         if (!this.data)
@@ -45,6 +52,7 @@ class OdeRegion extends Component {
         this.data.y0 = Y0.Text;
         this.data.x1 = X1.Text;
         this.data.steps = Steps.Text;
+        this.data.tolerance = Tolerance.Text;
         if (this.onChange)
             this.onChange();
     }
