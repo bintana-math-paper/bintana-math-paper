@@ -1096,6 +1096,27 @@ class MathPaperTest extends Test {
         this.Check(Mathml.math("\\frac{1}{2}").indexOf("<mfrac>") > 0,
                    Mathml.math("\\frac{1}{2}"));
 
+        this.Eq(Mathml.source(Mathml.math("1/2")), "(1)/(2)");
+        const powerBack = Mathml.source(Mathml.math("x^2 + sqrt(y)"));
+        this.Check(powerBack.indexOf("sqrt(y)") > 0, powerBack);
+        this.Check(powerBack.indexOf("^(2)") > 0, powerBack);
+        this.Eq(Mathml.source(Mathml.math("[1,2;3,4]")),
+                "[1, 2; 3, 4]");
+        const sumBack = Mathml.source(Mathml.math("sum(1/n^2, 1, 10, n)"));
+        this.Check(sumBack.indexOf("sum(") === 0, sumBack);
+        const integralBack = Mathml.source(
+            Mathml.math("integrate(x^2, 0, 1, x)"));
+        this.Check(integralBack.indexOf("integrate(") === 0, integralBack);
+        const limitBack = Mathml.source(
+            Mathml.math("limit(sin(x)/x, x, 0)"));
+        this.Check(limitBack.indexOf("limit(") === 0, limitBack);
+        this.Check(Mathml.parseSource(Mathml.math("1/2")) !== null,
+                   "the imported source parses");
+        const invalid = this.Throws(
+            () => Mathml.source("<div>no math</div>"));
+        this.Check(String(invalid).indexOf("no <math>") >= 0,
+                   String(invalid));
+
         const document = this.doc();
         document.title = "MathML paper";
         document.regions.push({ type: "text", source: "A formula." });
@@ -1103,6 +1124,13 @@ class MathPaperTest extends Test {
         document.regions.push({ type: "data", source: "x, y\n1, 2\n2, 4",
                                 xcolumn: "x", ycolumn: "y" });
         this.engine.evaluateDocument(document);
+        const imported = this.doc();
+        this.math(imported, Mathml.source(Mathml.math("1/2 + 1/3")));
+        this.engine.evaluateDocument(imported);
+        this.Eq(imported.regions[0].error, "");
+        this.Check(imported.regions[0].result.indexOf("0.8333") > 0,
+                   imported.regions[0].result);
+
         const html = Mathml.document(document);
         this.Check(html.indexOf("<!DOCTYPE html>") === 0, html.slice(0, 30));
         this.Check(html.indexOf("<title>MathML paper</title>") > 0,

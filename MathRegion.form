@@ -211,6 +211,17 @@
         },
         {
           "type": "Button",
+          "name": "BtnMathml",
+          "properties": {
+            "Text": "MML→",
+            "Tooltip": "Convert the MathML in the source to linear math",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
           "name": "Btn2D",
           "properties": {
             "Text": "2D",

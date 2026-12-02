@@ -242,8 +242,10 @@ The six increments above are done.  The next plan is:
 - Remaining: a true WYSIWYG page canvas and rich text edited in place.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
-- Remaining: MathML import, Flatpak, DOCX or Mathcad import; LaTeX remains
-  the interchange format.
+- Done: `Mathml.source` and the math region's `MML→` import the exported
+  subset back to linear source.
+- Remaining: a full MathML importer, Flatpak, DOCX or Mathcad import; LaTeX
+  remains the interchange format.
 
 ## Testing strategy
 

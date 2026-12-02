@@ -411,6 +411,22 @@ class MathRegion extends Component {
         }
     }
 
+    BtnMathml_Click() {
+        const source = Input.Text.trim();
+        if (!source)
+            return;
+        try {
+            const linear = Mathml.source(source);
+            if (!linear)
+                throw new Error("there is nothing to convert");
+            Input.Text = linear;
+            this.ast = null;
+            this.changed();
+        } catch (error) {
+            Message.Error("Could not read the MathML: {0}", error.message);
+        }
+    }
+
     Btn2D_Click() {
         if (this.mode === "2d") {
             this.setMode("text");

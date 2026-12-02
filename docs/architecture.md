@@ -175,7 +175,10 @@ preview under the editor.
 products, `mtable` for matrices, and `mo` for the operators.  `Mathml.document`
 wraps the paper in an HTML file that shows each formula's source beside its
 MathML, so a browser with MathML support (Firefox or Safari) renders it
-independently of this application.  It is an export, not an importer yet.
+independently of this application.  `Mathml.source` reads the same subset back: a small XML walker decodes
+entities and turns `mfrac`, `msup`, `msqrt`, `mtable`, integrals, sums,
+products and limits into linear source, and the math region's `MML→` button
+uses it.  It is a best-effort importer, not a full MathML engine.
 
 ### `Latex.js`
 
