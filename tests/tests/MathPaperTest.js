@@ -359,6 +359,9 @@ class MathPaperTest extends Test {
         this.Check(least.regions[0].diagnostics.indexOf(
                    "condition: 1") > 0,
                    least.regions[0].diagnostics);
+        this.Check(least.regions[0].diagnostics.indexOf(
+                   "95% normal interval: x = [0.04, 3.96]") > 0,
+                   least.regions[0].diagnostics);
 
         const weighted = this.doc();
         weighted.regions.push({
@@ -419,6 +422,12 @@ class MathPaperTest extends Test {
                    multi.regions[0].diagnostics);
         this.Check(multi.regions[0].diagnostics.indexOf(
                    "condition: 1") > 0,
+                   multi.regions[0].diagnostics);
+        this.Check(multi.regions[0].diagnostics.indexOf(
+                   "95% normal interval: x = [0.651429, 2.51085]") > 0,
+                   multi.regions[0].diagnostics);
+        this.Check(multi.regions[0].diagnostics.indexOf(
+                   "root 2: 95% normal interval:") > 0,
                    multi.regions[0].diagnostics);
         this.Check(multi.regions[0].diagnostics.indexOf("iterations:") > 0,
                    multi.regions[0].diagnostics);

@@ -105,9 +105,9 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   roots.  A numeric result carries `max residual`, the largest absolute
   equation residual over its roots; a linear or nonlinear least-squares fit
   with spare equations also carries standard errors, covariance and the
-  weighted-normal condition number (the nonlinear one from a numerical
-  Jacobian).  A nonlinear root also reports its iteration count and final
-  residual.  A single equation/one variable may
+  weighted-normal condition number and a 95% normal interval from 1.96·SE
+  (the nonlinear one from a numerical Jacobian).  A nonlinear root also reports
+  its iteration count and final residual.  A single equation/one variable may
   delegate to Qalculate's symbolic solver for units.
 - ODEs are explicit first-order equations or systems, integrated with RK4, or
   with adaptive Dormand-Prince 5(4) when `tolerance` is set.  State names are

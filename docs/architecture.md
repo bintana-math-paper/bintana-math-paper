@@ -90,10 +90,11 @@ pass continues.
   fallback (`solve`, or `multisolve` for a square system) that gives unit
   answers when the numeric path cannot.  `Engine.solveResidual` evaluates every
   equation at each numeric root and reports the largest absolute residual;
-  `Engine.solveDiagnostics` adds standard errors, the covariance matrix and
-  the condition number of the weighted normal matrix for a linear least-squares
-  fit with residual degrees of freedom, and `Engine.nonlinearDiagnostics` does
-  the same from a numerical Jacobian at each nonlinear root.
+  `Engine.solveDiagnostics` adds standard errors, the covariance matrix, the
+  condition number of the weighted normal matrix and a 95% normal interval for
+  a linear least-squares fit with residual degrees of freedom, and
+  `Engine.nonlinearDiagnostics` does the same from a numerical Jacobian at each
+  nonlinear root.  The interval is `solution ± 1.96·SE`, not a t interval.
   `Engine.solveIterations` adds the Newton/Gauss-Newton iteration count and the
   residual at each accepted root.  Unit/symbolic roots are skipped;
 - `Engine.evaluateOde`: RK4 for one equation or a vector system, or adaptive

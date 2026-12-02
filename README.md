@@ -131,9 +131,9 @@ A numeric answer also reports `max residual` under it: zero for an exact
 system, non-zero for a least-squares fit.  A **linear or nonlinear
 least-squares fit** with spare equations also reports standard errors, the
 covariance matrix and the condition number of the weighted normal matrix; the
-nonlinear case uses a numerical Jacobian at each root.  A nonlinear solve also
-reports its Newton/Gauss-Newton iteration count and the residual it stopped
-at.
+nonlinear case uses a numerical Jacobian at each root, plus a 95% normal
+interval from 1.96 standard errors.  A nonlinear solve also reports its
+Newton/Gauss-Newton iteration count and the residual it stopped at.
 A square system has no residual degrees of freedom, and symbolic/unit answers
 omit the diagnostics.
 

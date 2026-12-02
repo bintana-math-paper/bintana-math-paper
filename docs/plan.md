@@ -58,9 +58,9 @@ only beginning.
 - Guess and bounds; scalar definitions; symbolic unit answers for one
   equation or a square system without guess, bounds or weights.
 - Largest absolute residual for numeric roots.
-- Standard errors, covariance and weighted-normal condition number for linear
-  and nonlinear least-squares fits; the nonlinear one is a local numerical
-  Jacobian.
+- Standard errors, covariance, weighted-normal condition number and a 95%
+  normal interval for linear and nonlinear least-squares fits; the nonlinear
+  one is a local numerical Jacobian.
 - Newton/Gauss-Newton iteration count and final residual for nonlinear roots.
 - No units in weighted/nonlinear systems, no constraints beyond bounds.
 
