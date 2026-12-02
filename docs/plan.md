@@ -2,28 +2,34 @@
 
 The project is a Mathcad-like **calculation paper**, not a general CAS and not
 an IDE.  The guiding rule is that the paper is a saved linear document; every
-view (2D math, results, plots, solve answers, ODE curves, PDF) is recomputed
-from it.
+view (2D math, results, plots, solve answers, ODE curves, data tables, matrices
+and the PDF) is recomputed from it.
 
-## Current state (December 2026)
+## Current state
 
 The vertical slice is usable end to end:
 
-- a `.mpaper` document of math, text, data, matrix, plot, solve and ODE regions;
-- Qalculate evaluation with units, a real variable table, and definitions in
+- a `.mpaper` document of math, text, data, matrix, plot, solve and ODE
+  regions;
+- Qalculate evaluation with units, a real variable table and definitions in
   dependency order;
 - a first 2D cursor editor on the same source used by the renderer;
 - numeric solve blocks with linear, nonlinear and weighted least-squares
-  paths, guess/bounds, scalar definitions and a symbolic units fallback for one
-  equation or a square system;
-- explicit ODEs and ODE systems with RK4, adaptive Dormand-Prince, stop events
-  with optional direction and drawn solution curves;
+  paths, guess/bounds, scalar definitions, units (declared or inferred),
+  residual, covariance, condition number and iteration diagnostics;
+- ODEs of order 1–6, scalar or several variables, with RK4, adaptive
+  Dormand-Prince, fixed/adaptive stiff methods, units, events and records;
+- index-1 DAEs, fixed or adaptive, with units and state events;
+- data regions with CSV statistics, column choice, scatter, linear fit and
+  histogram;
+- matrix regions with determinant, inverse, symmetric eigenvalues, trace,
+  rank, transpose, LU and solve;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite.
+- a widget-free `lib/mathpaper` with a console test suite (51 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
-the editor is not fully WYSIWYG, the numeric breadth is modest and interop is
-only beginning.
+the editor is not fully WYSIWYG, the numeric breadth is intentionally finite
+and interop is only beginning.
 
 ## Milestones
 
@@ -38,7 +44,7 @@ only beginning.
 
 - `MathAst` parse/source round trip.
 - `MathLayout`: fractions, powers, roots, calls, matrices, sums, integrals,
-  derivatives, limits, delimiters; STIX type; a body with slots.
+  derivatives, limits and delimiters; STIX type; a body with slots.
 - `MathLatex` for the Qalculate 5.12 display subset.
 - 2D result rendering on 5.12.
 
@@ -54,103 +60,122 @@ only beginning.
 
 - Square linear systems, Gaussian elimination.
 - Overdetermined linear systems, normal equations and weights.
-- Nonlinear systems, Newton/Gauss-Newton with a line search and multiple roots.
+- Nonlinear systems, Newton/Gauss-Newton with a line search and multiple
+  roots.
 - Guess and bounds; scalar definitions; symbolic unit answers for one
   equation or a square system without guess, bounds or weights.
-- Largest absolute residual for numeric roots.
-- Standard errors, covariance, weighted-normal condition number and a 95%
-  normal interval for linear and nonlinear least-squares fits; the nonlinear
-  one is a local numerical Jacobian.
-- Newton/Gauss-Newton iteration count and final residual for nonlinear roots.
 - Units in square and overdetermined linear/nonlinear systems, declared or
   inferred; weights and covariance carry units.
+- Residual, covariance, standard errors, weighted-normal condition number,
+  95% normal intervals and nonlinear iteration diagnostics.
 - No constraints beyond bounds.
 
-### M4 — ODEs (done, intentionally narrow)
+### M4 — ODEs and DAEs (done, intentionally narrow)
 
-- Explicit ODEs of order 1–6 (reduced internally), scalar or several
-  variables, and index-1 DAEs.
-- RK4, range, steps, final vector, solution curves and PDF curves.
-- Adaptive Dormand-Prince when `tolerance` is set.
-- One or more event expressions, optional direction, `stop` or `record`
-  action; the earliest stop wins, records are listed and marked on the curve.
-- Units in x and each state, with dimension checks and units in the result and
-  plot legend.
-- A stiff switch: fixed implicit Euler or adaptive implicit trapezoidal with
-  Newton, units and events.
+- Explicit ODEs of order 1–6, scalar or several variables, reduced internally.
+- RK4, adaptive Dormand-Prince and fixed/adaptive stiff methods.
+- Units in x and each state.
+- Events with direction, `stop`/`record`, curve markers and PDF output.
+- Index-1 DAEs, fixed or adaptive, with units and state events.
+
+### M5 — data and matrices (done, intentionally narrow)
+
+- CSV parsing, per-column statistics, linear fit and r².
+- Column choice, scatter and histogram.
+- Matrix determinant, inverse, symmetric eigenvalues, trace, rank, transpose,
+  LU and solve.
+- Results and choices are persisted, recomputed and exported to the PDF.
 
 ## Next increments, in order
 
-### 1. Finish the editor's source-level editing
+### 1. Harden the DAE
 
-**Goal:** the 2D canvas is a credible primary editor for formulas it can parse.
+**Goal:** an index-1 DAE no longer depends on a hand-consistent initial state,
+and a common index-2 constraint is supported.
 
-- Function parameter add/remove is already present; complete its caret
-  behavior and tests.
-- Multi-region selection exists as the runtime **Pick** checkbox; it does not
-  yet have a drag or keyboard selector.
-- Local undo should restore the cursor/caret as well as the source.
-- Make the Text fallback and 2D editor share the same modified/caret state
-  more explicitly.
-- Add keyboard copy/paste tests that go through the actual clipboard.
+- Consistent initialization: solve or project the algebraic constraints at
+  `x0` before the first step.
+- Index reduction for one differentiated constraint, with a clear error when
+  the reduction is ambiguous.
+- Allow events on derivatives where the reduced state makes them meaningful.
+- Keep the existing units and adaptive step paths.
 
-**Acceptance:** a user can write, select, move, copy and undo a multi-term
-formula without switching to Text; the source round-trips through save/open.
+**Acceptance:** a pendulum-like index-2 example starts from an arbitrary
+near-consistent state, and an inconsistent initial state gets a precise
+diagnostic instead of a Newton failure.
 
-### 2. Units and numeric breadth
+### 2. Complete the linear algebra
 
-**Goal:** the calculator handles the quantities a calculation paper actually
-contains.
+**Goal:** the matrix region covers the decompositions an engineering paper
+actually uses.
 
-- Units in weighted and nonlinear solve systems are done for square and
-  overdetermined blocks.
-- Units in nonlinear/weighted solve systems.
-- Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
-  expressed cleanly through Qalculate already.
-- Index reduction and orders beyond six.
+- QR by Householder reflections, with Q and R.
+- SVD for the common small matrices.
+- Non-symmetric eigenvalues, reporting real values and complex pairs
+  explicitly.
+- Matrix multiplication and a residual check for solve/LU.
 
-**Acceptance:** a solve block and an ODE can use `kg`, `m`, `s` and a result
-with a unit; a regression test covers the dimensional mismatch error.  (The
-ODE half is now done; the solve-system half is still open.)
+**Acceptance:** QR and SVD pass a known 2×2 and 3×3 case; a non-symmetric
+matrix reports its real or complex spectrum without pretending they are all
+real.
 
-### 3. Interop and test corpus
+### 3. Make evaluation incremental
 
-**Goal:** formulas and results move in and out without a lossy screenshot.
+**Goal:** editing one region does not re-evaluate the whole paper.
+
+- A dependency graph for results, not only definitions.
+- Cache region results and invalidate only what depends on an edited name.
+- Keep the document-order rule where no dependency exists.
+- Expose precision/significant-figures settings in the document or the form.
+
+**Acceptance:** editing an independent region leaves the others' results
+unchanged and measurably reduces the number of Qalculate calls; a dependency
+cycle still reports per region.
+
+### 4. Interop and a golden corpus
+
+**Goal:** formulas and results move in and out without a screenshot.
 
 - LaTeX export of a solved paper, using Qalculate 5.12 where available.
 - LaTeX import beyond the Qalculate display subset.
-- A curated corpus of linear formulas with expected source, layout slots and
-  reference PNGs; optional adapters for MathML/KaTeX/CROHME/im2latex.
-- `.mcdx` import only if the document model can represent it honestly.
-- A small golden-PDF suite.
+- CSV import/export for data regions.
+- A small corpus of formulas with expected source, slots and reference PNGs.
+- A golden-PDF suite.
 
-**Acceptance:** a documented corpus runs in `./tests/run.sh` and a formula can
-round-trip through LaTeX without changing its evaluation.
+**Acceptance:** a documented corpus runs in `./tests/run.sh`, and a formula
+round-trips through LaTeX without changing its evaluation.
 
-### 4. Document polish
+### 5. Editor and document polish
 
-**Goal:** the paper feels like a paper.
+**Goal:** the paper feels like a paper and the canvas is a credible editor.
 
-- Rich text and headings in text regions.
-- Better page flow, headers/footers, margins and print styles.
-- More plot controls: axis units; multiple curves, labels and zoom/pan are
-  done.
-- Data tables with statistics, column choice, scatter/fit and a histogram are
-  done; richer statistics remain.
-- A matrix region with determinant, inverse, symmetric eigenvalues, trace,
-  rank, transpose, LU and solve is done; QR/SVD and non-symmetric eigenvalues
-  remain.
-- Save/open recent files and a document template.
+- Multi-term selection and keyboard copy/paste tests through the real
+  clipboard.
+- Local undo restores the cursor and caret as well as the source.
+- Rich text, headings, page headers/footers and print margins.
+- Plot axis units and per-curve labels/units.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF
 without hand-editing JSON or the source.
+
+### 6. Data statistics
+
+**Goal:** the data region grows beyond the descriptive summary.
+
+- Polynomial and multiple regression, with residuals and confidence.
+- Configurable histogram bins and box plots.
+- Multiple series and a selected-column palette.
+
+**Acceptance:** a table can produce a documented fit and a plot whose binning
+or series selection is saved with the document.
 
 ## Testing strategy
 
 Three layers:
 
 1. **Pure library tests** in `tests/tests/MathPaperTest.js` for the document,
-   Engine, AST/LaTeX, layout, edit operations, solve and ODE.
+   Engine, AST/LaTeX, layout, edit operations, solve, ODE/DAE, data and
+   matrices.
 2. **Visual library tests** through `Drawing.Save` and a real PDF; no window,
    no interactive timing.
 3. **Application checks** with `bintana check`; manual UI work on an isolated
@@ -175,6 +200,9 @@ a PDF test reads the file back where the build has poppler.
   different DPI changes appearance.  Keep the Painter path exercised.
 - **Local nonlinear roots.** Seeds and bounds are deterministic; they can miss
   a root.  Report that, do not call it a complete solve.
+- **DAE index reduction.** Differentiating a constraint can change the
+  conditioning and the consistent manifold; a reduction that cannot prove
+  itself should be refused.
 - **Editor scope.** A 2D editor grows without bound.  Keep the linear source,
   the Text mode and the source round trip working after every increment.
 
