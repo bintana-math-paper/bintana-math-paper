@@ -164,9 +164,11 @@ hash are the remaining work.)
 - Multi-term selection and keyboard copy/paste tests through the real
   clipboard.
 - Local undo restores the cursor and caret as well as the source.
-- Rich text and headings.
+- Done: headings are a text-region style, drawn in the region, the PDF and the
+  LaTeX export.
 - Done: the PDF's page margin is a document setting (24–96 points); the header
   and page-number footer are already there.
+- Remaining: rich text within a block.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
   per-curve labels already exist.
 

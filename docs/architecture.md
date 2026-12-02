@@ -52,6 +52,7 @@ The region kinds are:
 | `text` | `source` |
 | `data` | `source` (CSV text), `xcolumn`, `ycolumn`, `chart` |
 | `matrix` | `source`, `operation`, `right` |
+| `text` | `source`, `style` (`body` or `heading`) |
 | document | `title`, `precision` (1–15, default 10), `margin` (24–96 pt, default 48) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |

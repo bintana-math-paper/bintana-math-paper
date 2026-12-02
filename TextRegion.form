@@ -30,6 +30,16 @@
         },
         {
           "type": "CheckButton",
+          "name": "Heading",
+          "properties": {
+            "Text": "Heading",
+            "Tooltip": "Show this text as a section heading",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "CheckButton",
           "name": "Pick",
           "properties": {
             "Text": "Pick",

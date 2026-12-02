@@ -1950,6 +1950,31 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[1].result, "9");
     }
 
+    testTextHeading() {
+        const document = this.doc();
+        document.regions.push({ type: "text", source: "A heading",
+                                style: "heading" });
+        document.regions.push({ type: "text", source: "Body text" });
+        this.Check(Pdf.height(document.regions[0]) >
+                   Pdf.height(document.regions[1]),
+                   "a heading takes more room");
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].style, "heading");
+        this.Eq(parsed.regions[1].style, "body");
+
+        const tex = Latex.document(document);
+        this.Check(tex.indexOf("\\section*{A heading}") > 0,
+                   "the heading becomes a section");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-heading-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the heading PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the heading PDF was written");
+        File.Delete(path);
+    }
+
     testDocumentRoundTrip() {
         const document = Document.example();
         const parsed = Document.parse(document.toJSON());

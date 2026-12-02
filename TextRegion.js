@@ -14,7 +14,22 @@ class TextRegion extends Component {
         /* Keep `this.data` null while Input raises Change. */
         this.data = null;
         Input.Text = data.source || "";
+        Heading.Active = data.style === "heading";
+        this.applyStyle();
         this.data = data;
+    }
+
+    applyStyle() {
+        Input.Font = Heading.Active ? "Cantarell Bold 16" : "Cantarell 11";
+    }
+
+    Heading_Click() {
+        if (!this.data)
+            return;
+        this.data.style = Heading.Active ? "heading" : "body";
+        this.applyStyle();
+        if (this.onChange)
+            this.onChange();
     }
 
     SetFocusHere() {
