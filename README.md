@@ -23,9 +23,10 @@ available for everything else.
   small Newton fallback with a few deterministic starts and report every
   distinct root (`x = 2; x = -2`); an optional **guess** selects one root.
   Optional **bounds** such as `x: -5..5, y: 0..3` constrain the nonlinear
-  search and reject roots outside them.  Scalar definitions such as `a := 2`
-  can appear in the coefficients; units and non-numeric equations are refused,
-  not guessed.
+  search; a linear exact solution outside them is an error, since there is no
+  second solution to choose.  Scalar definitions such as `a := 2` can appear
+  in the coefficients; units and non-numeric equations are refused, not
+  guessed.
 - **A 2D typesetter**: stacked fractions, raised powers, roots, functions and
   parentheses, plus integrals, sums, products, derivatives, limits and
   matrices.  Variables are set in italic math type, and the box tree carries

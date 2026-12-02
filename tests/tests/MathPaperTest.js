@@ -236,6 +236,17 @@ class MathPaperTest extends Test {
         this.Check(badBounds.regions[0].error.indexOf("bound") >= 0,
                    badBounds.regions[0].error);
 
+        const linearBounds = this.doc();
+        linearBounds.regions.push({
+            type: "solve",
+            equations: "x + y = 4\nx - y = 2",
+            variables: "x, y",
+            bounds: "x: 0..2, y: 0..5"
+        });
+        this.engine.evaluateDocument(linearBounds);
+        this.Check(linearBounds.regions[0].error.indexOf("outside") >= 0,
+                   linearBounds.regions[0].error);
+
         const nonlinear = this.doc();
         nonlinear.regions.push({
             type: "solve",
