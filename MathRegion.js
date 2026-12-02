@@ -330,10 +330,11 @@ class MathRegion extends Component {
         for (let i = 0; i < box.slots.length; i++) {
             const slot = box.slots[i];
             if (slot.kind === "leaf" || slot.kind === "empty")
-                return { node: slot.node, kind: slot.kind };
+                return { node: slot.node, kind: slot.kind, index: slot.index };
         }
         return box.slots.length ? { node: box.slots[0].node,
-                                     kind: box.slots[0].kind } : null;
+                                     kind: box.slots[0].kind,
+                                     index: box.slots[0].index } : null;
     }
 
     findCursorSlot(box) {
@@ -341,7 +342,8 @@ class MathRegion extends Component {
             return null;
         for (let i = 0; i < box.slots.length; i++) {
             const slot = box.slots[i];
-            if (slot.node === this.cursor.node && slot.kind === this.cursor.kind)
+            if (slot.node === this.cursor.node && slot.kind === this.cursor.kind &&
+                slot.index === this.cursor.index)
                 return slot;
         }
         return null;
@@ -374,7 +376,8 @@ class MathRegion extends Component {
             at = 0;
         if (at >= slots.length)
             at = slots.length - 1;
-        this.cursor = { node: slots[at].node, kind: slots[at].kind };
+        this.cursor = { node: slots[at].node, kind: slots[at].kind,
+                        index: slots[at].index };
         if (!extend)
             this.anchor = this.cursor;
         this.updateMatrixTools();
@@ -387,7 +390,8 @@ class MathRegion extends Component {
         if (!cursor)
             return -1;
         for (let i = 0; i < slots.length; i++)
-            if (slots[i].node === cursor.node && slots[i].kind === cursor.kind)
+            if (slots[i].node === cursor.node && slots[i].kind === cursor.kind &&
+                slots[i].index === cursor.index)
                 return i;
         return -1;
     }
@@ -490,7 +494,7 @@ class MathRegion extends Component {
         const slot = this.slotAtPoint(x, y);
         if (!slot)
             return;
-        this.cursor = { node: slot.node, kind: slot.kind };
+        this.cursor = { node: slot.node, kind: slot.kind, index: slot.index };
         this.anchor = this.cursor;
         this.dragging = true;
         this.updateMatrixTools();
@@ -505,9 +509,9 @@ class MathRegion extends Component {
         if (!slot)
             return;
         if (this.cursor && this.cursor.node === slot.node &&
-            this.cursor.kind === slot.kind)
+            this.cursor.kind === slot.kind && this.cursor.index === slot.index)
             return;
-        this.cursor = { node: slot.node, kind: slot.kind };
+        this.cursor = { node: slot.node, kind: slot.kind, index: slot.index };
         this.updateMatrixTools();
         MathCanvas.Redraw();
     }
@@ -538,10 +542,16 @@ class MathRegion extends Component {
             return true;
         }
         this.extend = false;
-        if ((key === "BackSpace" || key === "Delete") &&
-            this.cursor && this.cursor.kind === "assign.lhs") {
+        if ((key === "BackSpace" || key === "Delete") && this.cursor &&
+            (this.cursor.kind === "assign.lhs" ||
+             this.cursor.kind === "assign.name" ||
+             this.cursor.kind === "assign.param")) {
             this.recordEdit();
-            MathEdit.nameEdit(this.ast, MathEdit.target(this.cursor), "", true);
+            const assign = MathEdit.target(this.cursor);
+            if (this.cursor.kind === "assign.param")
+                MathEdit.parameterEdit(assign, this.cursor.index || 0, "", true);
+            else
+                MathEdit.nameEdit(this.ast, assign, "", true);
             this.syncFromAst();
             return true;
         }
@@ -569,12 +579,19 @@ class MathRegion extends Component {
         if (text.length !== 1 || text === " ")
             return false;
 
-        if (this.cursor && this.cursor.kind === "assign.lhs") {
+        if (this.cursor &&
+            (this.cursor.kind === "assign.lhs" ||
+             this.cursor.kind === "assign.name" ||
+             this.cursor.kind === "assign.param")) {
             if (text === "+" || text === "-" || text === "*" || text === "/" ||
                 text === "^" || text === "=")
                 return false;
             this.recordEdit();
-            MathEdit.nameEdit(this.ast, MathEdit.target(this.cursor), text, false);
+            const assign = MathEdit.target(this.cursor);
+            if (this.cursor.kind === "assign.param")
+                MathEdit.parameterEdit(assign, this.cursor.index || 0, text, false);
+            else
+                MathEdit.nameEdit(this.ast, assign, text, false);
             this.syncFromAst();
             return true;
         }

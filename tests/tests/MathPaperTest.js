@@ -335,6 +335,18 @@ class MathPaperTest extends Test {
         MathEdit.matrixChange(root, context, "col-");
         this.Eq(root.rows[0].length, 2);
 
+        root = MathAst.parse("f(x, y) := x + y");
+        box = MathLayout.layoutTree(root);
+        const params = [];
+        for (let i = 0; i < box.slots.length; i++)
+            if (box.slots[i].kind === "assign.param")
+                params.push(box.slots[i]);
+        this.Eq(params.length, 2);
+        MathEdit.parameterEdit(root, 1, "", true);
+        MathEdit.parameterEdit(root, 1, "z", false);
+        this.Eq(root.lhs, "f(x, z)");
+        this.Eq(MathAst.source(root), "f(x, z) := x + y");
+
         const templates = ["integral", "sum", "matrix"];
         for (let i = 0; i < templates.length; i++) {
             root = MathAst.parse("x");
