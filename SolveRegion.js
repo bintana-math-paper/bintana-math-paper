@@ -24,11 +24,15 @@ class SolveRegion extends Component {
         Limits.Text = data.bounds || "";
         Weights.Text = data.weights || "";
         Result.Text = "";
+        Residual.Text = "";
+        Residual.Visible = false;
         this.data = data;
     }
 
     Present(data) {
         Result.Text = data.error ? "Error: " + data.error : (data.result || "");
+        Residual.Text = data.residual || "";
+        Residual.Visible = Residual.Text !== "";
     }
 
     SetFocusHere() {

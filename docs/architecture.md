@@ -88,7 +88,9 @@ pass continues.
   equations for weighted least squares, Newton/Gauss-Newton for nonlinear
   systems, deterministic seeds, optional guess/bounds, and the symbolic
   fallback (`solve`, or `multisolve` for a square system) that gives unit
-  answers when the numeric path cannot;
+  answers when the numeric path cannot.  `Engine.solveResidual` evaluates every
+  equation at each numeric root and reports the largest absolute residual;
+  unit/symbolic roots are skipped;
 - `Engine.evaluateOde`: RK4 for one equation or a vector system, or adaptive
   Dormand-Prince 5(4) when `tolerance` is set, with an optional event that
   stops at its first crossing;

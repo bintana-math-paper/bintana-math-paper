@@ -57,8 +57,9 @@ only beginning.
 - Nonlinear systems, Newton/Gauss-Newton and multiple roots.
 - Guess and bounds; scalar definitions; symbolic unit answers for one
   equation or a square system without guess, bounds or weights.
+- Largest absolute residual for numeric roots.
 - No units in weighted/nonlinear systems, no constraints beyond bounds, no
-  covariance.
+  covariance or standard errors.
 
 ### M4 — ODEs (done, intentionally narrow)
 
@@ -97,7 +98,7 @@ contains.
 
 - Units in weighted and nonlinear solve systems: coefficient/unit consistency
   and a result with units, without falling back to the symbolic solver.
-- More solve diagnostics (residuals, covariance/standard errors).
+- More solve diagnostics (covariance, standard errors, condition number).
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.
 - DAE support and higher-order ODEs.

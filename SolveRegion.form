@@ -216,6 +216,18 @@
         "Selectable": true,
         "Font": "Monospace 11"
       }
+    },
+    {
+      "type": "Label",
+      "name": "Residual",
+      "properties": {
+        "Text": "",
+        "HAlign": "Start",
+        "Wrap": true,
+        "Selectable": true,
+        "Font": "Monospace 10",
+        "Visible": false
+      }
     }
   ]
 }

@@ -127,6 +127,8 @@ variables: x, y
 ```
 
 answers `x = 2 kg, y = 2 m`.  Units in a larger or weighted system are refused.
+A numeric answer also reports `max residual` under it: zero for an exact
+system, non-zero for a least-squares fit.  Symbolic/unit answers omit it.
 
 ### ODE regions
 
