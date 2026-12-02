@@ -495,6 +495,75 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].event, "y - 0.5");
     }
 
+    testOdeEventDirections() {
+        const many = this.doc();
+        many.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "100", event: "y - 0.9\ny - 0.5"
+        });
+        this.engine.evaluateDocument(many);
+        this.Eq(many.regions[0].error, "");
+        this.Check(many.regions[0].result.indexOf("y(0.105360") === 0,
+                   many.regions[0].result);
+        this.Check(many.regions[0].result.indexOf("(event 1)") > 0,
+                   many.regions[0].result);
+        this.Check(Math.abs(many.regions[0].xmax + Math.log(0.9)) < 1e-6,
+                   "the earliest event wins");
+        this.Eq(many.regions[0].eventIndex, 0);
+
+        const wrong = this.doc();
+        wrong.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "100", event: "up: y - 0.5"
+        });
+        this.engine.evaluateDocument(wrong);
+        this.Eq(wrong.regions[0].error, "");
+        this.Eq(wrong.regions[0].result.indexOf("(event)"), -1);
+        this.Eq(wrong.regions[0].xmax, 2);
+
+        const down = this.doc();
+        down.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "100", event: "down: y - 0.5"
+        });
+        this.engine.evaluateDocument(down);
+        this.Check(down.regions[0].result.indexOf("(event down)") > 0,
+                   down.regions[0].result);
+
+        const second = this.doc();
+        second.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "100", event: "up: y - 0.5\ndown: y - 0.9"
+        });
+        this.engine.evaluateDocument(second);
+        this.Check(second.regions[0].result.indexOf("(event 2 down)") > 0,
+                   second.regions[0].result);
+
+        const adaptive = this.doc();
+        adaptive.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "40", tolerance: "1e-9",
+            event: "y - 0.9\ny - 0.5"
+        });
+        this.engine.evaluateDocument(adaptive);
+        this.Eq(adaptive.regions[0].error, "");
+        this.Check(adaptive.regions[0].result.indexOf("(event 1)") > 0,
+                   adaptive.regions[0].result);
+        this.Eq(adaptive.regions[0].eventIndex, 0);
+
+        const bad = this.doc();
+        bad.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "20", event: "sideways: y - 0.5"
+        });
+        this.engine.evaluateDocument(bad);
+        this.Check(bad.regions[0].error.indexOf("direction") >= 0,
+                   bad.regions[0].error);
+
+        const parsed = Document.parse(many.toJSON());
+        this.Eq(parsed.regions[0].event, "y - 0.9\ny - 0.5");
+    }
+
     testOdePdf() {
         const document = this.doc();
         document.regions.push({

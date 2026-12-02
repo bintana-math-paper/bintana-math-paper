@@ -16,8 +16,8 @@ The vertical slice is usable end to end:
 - numeric solve blocks with linear, nonlinear and weighted least-squares
   paths, guess/bounds, scalar definitions and a symbolic units fallback for one
   equation or a square system;
-- explicit ODEs and ODE systems with RK4, adaptive Dormand-Prince, one stop
-  event per region and drawn solution curves;
+- explicit ODEs and ODE systems with RK4, adaptive Dormand-Prince, stop events
+  with optional direction and drawn solution curves;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
 - a widget-free `lib/mathpaper` with a console test suite.
 
@@ -65,8 +65,9 @@ only beginning.
 - Explicit `y' = f(x,y)` and `y1..yn` systems.
 - RK4, range, steps, final vector, solution curves and PDF curves.
 - Adaptive Dormand-Prince when `tolerance` is set.
-- One event expression stops at its first crossing.
-- No multiple events, event direction, stiffness or units.
+- One or more event expressions, optional `up:`/`down:` direction, earliest
+  allowed crossing wins.
+- No event actions, stiffness or units.
 
 ## Next increments, in order
 
@@ -97,7 +98,7 @@ contains.
 - More solve diagnostics (residuals, covariance/standard errors).
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.
-- Multiple/directional ODE events and a stiff fallback.
+- Event actions (record or stop) and a stiff fallback.
 
 **Acceptance:** a solve block and an ODE can use `kg`, `m`, `s` and a result
 with a unit; a regression test covers the dimensional mismatch error.

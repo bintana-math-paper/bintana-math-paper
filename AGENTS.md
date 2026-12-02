@@ -100,8 +100,10 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - ODEs are explicit first-order equations or systems, integrated with RK4, or
   with adaptive Dormand-Prince 5(4) when `tolerance` is set.  State names are
   `y` for one equation and `y1..yn` for a system; initial values are comma
-  separated.  An optional `event` expression stops at its first crossing; the
-  run, curve and PDF end there.  Units are refused by the numeric step.
+  separated.  The optional `event` field is one expression per line (or
+  semicolon), with optional `up:`/`down:` direction; the earliest allowed
+  crossing stops the run, curve and PDF.  Units are refused by the numeric
+  step.
 - An error belongs to its region; one bad region must not stop the others,
   except a failed `Qalculate.Reset`, which fails the whole pass.
 

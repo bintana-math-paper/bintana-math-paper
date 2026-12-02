@@ -234,11 +234,14 @@ otherwise **Copy all** writes the page.
   RK4; a positive value switches to adaptive Dormand-Prince 5(4), which
   resamples its accepted points uniformly for the plot and caps attempts at
   10000.
-- An ODE event (`y - 0.5`, or any expression over `x` and the state names) is
-  checked at the ends of each accepted step.  A sign change is bisected on the
-  step's own integration path; the run reports the event point, stops there
-  and the curve and PDF end at it.  A zero exactly at a checked point ends
-  the run there.
+- The ODE `event` field is one expression per line (or semicolon), each over
+  `x` and the state names.  A line may start with `up:` or `down:` to require
+  the crossing direction; `rising:` and `falling:` are accepted too.  Every
+  event is checked at the ends of each accepted step; a sign change is
+  bisected on the step's own integration path, and the earliest allowed
+  crossing stops the run.  The answer names the event (`event 2 down`) and the
+  curve and PDF end at it.  A zero exactly at a checked point ends the run
+  there.
 - The PDF is a document, not a screenshot.  Math source and results use the
   same layout code as the screen; a page break is computed from region height.
 
@@ -248,8 +251,9 @@ otherwise **Copy all** writes the page.
   square system without guess, bounds or weights.  ODE integration refuses
   units; a weighted or nonlinear numeric system that needs units returns an
   error.
-- Only the first event is found: no direction, multiple events or event state
-  output yet.
+- Events stop the run; there are no event actions, recorded values or state
+  output yet.  A tangent zero that does not change sign is not detected, and
+  only the first crossing within a step is used.
 - Nonlinear solving is local and deterministic.  `guess` chooses one seed;
   `bounds` filter, they do not constrain the Newton step.
 - Expressions are evaluated in document order after definitions; only

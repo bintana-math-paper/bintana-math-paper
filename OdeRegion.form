@@ -227,14 +227,16 @@
           }
         },
         {
-          "type": "TextBox",
+          "type": "TextEditor",
           "name": "Event",
           "properties": {
             "Text": "",
             "HExpand": true,
+            "Height": 44,
+            "Wrap": true,
             "Font": "Monospace 11",
-            "Placeholder": "optional; stop where this crosses zero, e.g. y - 0.5",
-            "AccessibleName": "ODE event expression"
+            "AccessibleName": "ODE event expressions",
+            "Tooltip": "optional; one per line, e.g. y - 0.5 or down: y - 0.9"
           }
         }
       ]
