@@ -575,6 +575,11 @@ class MathPaperTest extends Test {
         this.Check(record.regions[0].result.indexOf("y(2) = 0.135") === 0,
                    record.regions[0].result);
         this.Eq(record.regions[0].records.length, 1);
+        this.Eq(record.regions[0].markers.length, 1);
+        this.Check(Math.abs(record.regions[0].markers[0].x - Math.log(2)) < 1e-6,
+                   "the marker is at the crossing");
+        this.Check(Math.abs(record.regions[0].markers[0].values[0] - 0.5) < 1e-8,
+                   "the marker carries the state");
         this.Check(record.regions[0].records[0].indexOf("event at x = 0.693147") === 0,
                    record.regions[0].records[0]);
         this.Check(record.regions[0].records[0].indexOf("y = 0.5") > 0,
@@ -603,6 +608,7 @@ class MathPaperTest extends Test {
         });
         this.engine.evaluateDocument(two);
         this.Eq(two.regions[0].records.length, 2);
+        this.Eq(two.regions[0].markers.length, 2);
         this.Check(two.regions[0].records[0].indexOf("0.287682") > 0,
                    two.regions[0].records[0]);
         this.Check(two.regions[0].records[1].indexOf("0.693147") > 0,
@@ -1383,6 +1389,17 @@ class MathPaperTest extends Test {
         this.Check(Math.abs(values[0] - 4) < 1e-9, "" + values[0]);
         this.Check(Math.abs(values[1]) < 1e-9, "" + values[1]);
         this.Check(Math.abs(values[2] - 4) < 1e-9, "" + values[2]);
+    }
+
+    testPlotMarkers() {
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-plot-markers-test.png");
+        Drawing.Save(path, 240, 140, (p, width, height) => {
+            Plot.drawSeries(p, width, height, [[1, 0.5, 0.2]], 0, 2,
+                            "y", "y", [{ x: 0.7, values: [0.5] }]);
+        });
+        this.Check(File.Info(path).Size > 0, "the marker plot drew a PNG");
+        File.Delete(path);
     }
 
     testSavedFile() {

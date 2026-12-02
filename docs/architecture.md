@@ -165,7 +165,8 @@ division factor of an implicit product is parenthesised when written back, so
 
 `Plot.sample` asks `Engine` for formula samples.  `Plot.draw` owns the frame,
 grid, axes and labels for a formula.  `Plot.drawSeries` is the same frame for
-one or more already-sampled curves; the ODE region and PDF use it.  The curve
+one or more already-sampled curves, and takes optional event markers
+(`{ x, values }`) drawn as dots.  The ODE region and PDF use it.  The curve
 colors are chosen from the theme's dark/light ink.
 
 ### `Pdf.js`
@@ -251,11 +252,12 @@ otherwise **Copy all** writes the page.
   `x` and the state names.  The prefix may hold `up`/`rising`, `down`/`falling`,
   `stop` (the default) or `record`, in any order.  Every event is checked at
   the ends of each accepted step; a sign change is bisected on the step's own
-  integration path.  Record events append a runtime line (name, x and state)
-  and integration continues; the earliest stop event ends the run.  The answer
+  integration path.  Record events append a runtime line (name, x and state),
+  add a marker for the curve, and integration continues; the earliest stop
+  event ends the run.  The answer
   names the stop event (`event 2 down`) and the curve and PDF end at it.  A
-  zero exactly at a checked point ends the run there.  `region.records` is
-  never serialised; the region shows the lines and the PDF adds room for them.
+  zero exactly at a checked point ends the run there.  `region.records` and `region.markers` are never serialised; the region shows
+  the lines, the plot/PDF draw the markers and the PDF adds room for the lines.
 - The PDF is a document, not a screenshot.  Math source and results use the
   same layout code as the screen; a page break is computed from region height.
 

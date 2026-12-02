@@ -161,15 +161,16 @@ with `event: y - 0.5` on `y' = -y`, the answer is
 `y(0.6931471806) = 0.5 (event)` and the curve ends there.  With several stop
 events the earliest allowed crossing wins and the answer names it, for example
 `y(0.1053605157) = 0.9 (event 2 down)`.  A `record` event lets the integration
-continue and writes a line under the result:
+continue, writes a line under the result and marks its state on the curve:
 
 ```text
 event: record down: y - 0.9
        stop down: y - 0.5
 ```
 
-shows the final `(event 2 down)` and `event 1 down at x = 0.105...: y = 0.9`.
-Events apply to both fixed and adaptive integration.
+shows the final `(event 2 down)`, `event 1 down at x = 0.105...: y = 0.9`
+and a dot on the curve at that point.  Events apply to fixed, adaptive and
+stiff integration.
 
 Both x and the states may carry units.  `x0` and `x1` must have the same unit;
 `y0` may carry its own unit per state.  A right-hand side in the state's unit

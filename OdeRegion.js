@@ -78,13 +78,15 @@ class OdeRegion extends Component {
         if (this.data.series && this.data.series.length > 1) {
             Plot.drawSeries(p, width, height, this.data.series,
                             this.data.xmin, this.data.xmax, title,
-                            this.data.legend || this.data.names);
+                            this.data.legend || this.data.names,
+                            this.data.markers);
             return;
         }
         if (!this.data.samples || this.data.samples.length < 2)
             return;
         Plot.drawSamples(p, width, height, this.data.samples,
-                         this.data.xmin, this.data.xmax, title);
+                         this.data.xmin, this.data.xmax, title,
+                         this.data.markers);
     }
 
     Pick_Click() {

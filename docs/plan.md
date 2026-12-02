@@ -66,7 +66,7 @@ only beginning.
 - RK4, range, steps, final vector, solution curves and PDF curves.
 - Adaptive Dormand-Prince when `tolerance` is set.
 - One or more event expressions, optional direction, `stop` or `record`
-  action; the earliest stop wins and records are listed.
+  action; the earliest stop wins, records are listed and marked on the curve.
 - Units in x and each state, with dimension checks and units in the result and
   plot legend.
 - A stiff switch: fixed-step implicit Euler with Newton and events.

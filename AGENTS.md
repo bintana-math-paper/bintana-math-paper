@@ -110,7 +110,7 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   separated.  The optional `event` field is one expression per line (or
   semicolon), with optional direction and `stop`/`record` action; the earliest
   stop crossing ends the run, curve and PDF while records are listed below the
-  result.  `stiff` selects implicit Euler with Newton; it uses `steps` and
+  result and marked on the curve.  `stiff` selects implicit Euler with Newton; it uses `steps` and
   refuses a tolerance.  `x0`/`x1` and each `y0` may carry units; an implicit
   right-hand side is read per x unit, an explicit one in state/x also works,
   and time states are kept in seconds.
