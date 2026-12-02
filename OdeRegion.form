@@ -208,6 +208,38 @@
       ]
     },
     {
+      "type": "Panel",
+      "name": "EventRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "EventLabel",
+          "properties": {
+            "Text": "event",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "Event"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Event",
+          "properties": {
+            "Text": "",
+            "HExpand": true,
+            "Font": "Monospace 11",
+            "Placeholder": "optional; stop where this crosses zero, e.g. y - 0.5",
+            "AccessibleName": "ODE event expression"
+          }
+        }
+      ]
+    },
+    {
       "type": "DrawingArea",
       "name": "Curve",
       "properties": {

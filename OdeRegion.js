@@ -23,6 +23,7 @@ class OdeRegion extends Component {
         X1.Text = String(data.x1 === undefined ? 2 : data.x1);
         Steps.Text = String(data.steps === undefined ? 40 : data.steps);
         Tolerance.Text = data.tolerance || "";
+        Event.Text = data.event || "";
         Result.Text = "";
         this.data = data;
         Curve.Redraw();
@@ -43,6 +44,7 @@ class OdeRegion extends Component {
     X1_Change()         { this.changed(); }
     Steps_Change()      { this.changed(); }
     Tolerance_Change()  { this.changed(); }
+    Event_Change()      { this.changed(); }
 
     changed() {
         if (!this.data)
@@ -53,6 +55,7 @@ class OdeRegion extends Component {
         this.data.x1 = X1.Text;
         this.data.steps = Steps.Text;
         this.data.tolerance = Tolerance.Text;
+        this.data.event = Event.Text;
         if (this.onChange)
             this.onChange();
     }

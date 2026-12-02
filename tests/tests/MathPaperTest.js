@@ -432,19 +432,99 @@ class MathPaperTest extends Test {
                    bad.regions[0].error);
     }
 
+    testOdeEvent() {
+        const fixed = this.doc();
+        fixed.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "100", event: "y - 0.5"
+        });
+        this.engine.evaluateDocument(fixed);
+        this.Eq(fixed.regions[0].error, "");
+        this.Check(fixed.regions[0].result.indexOf("y(0.693147") === 0,
+                   fixed.regions[0].result);
+        this.Check(fixed.regions[0].result.indexOf("(event)") > 0,
+                   fixed.regions[0].result);
+        this.Check(Math.abs(fixed.regions[0].xmax - Math.log(2)) < 1e-6,
+                   "the fixed run stops at the event");
+        this.Eq(fixed.regions[0].samples.length, 101);
+        this.Check(Math.abs(fixed.regions[0].samples[100] - 0.5) < 1e-8,
+                   "the curve ends on the event");
+
+        const adaptive = this.doc();
+        adaptive.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "40", tolerance: "1e-9", event: "y - 0.5"
+        });
+        this.engine.evaluateDocument(adaptive);
+        this.Eq(adaptive.regions[0].error, "");
+        this.Check(Math.abs(adaptive.regions[0].xmax - Math.log(2)) < 1e-8,
+                   "the adaptive run stops at the event");
+
+        const system = this.doc();
+        system.regions.push({
+            type: "ode", expression: "-y1\n-2*y2", x0: "0", y0: "1, 1",
+            x1: "2", steps: "100", event: "y2 - 0.1"
+        });
+        this.engine.evaluateDocument(system);
+        this.Eq(system.regions[0].error, "");
+        this.Check(system.regions[0].result.indexOf("y2(") > 0,
+                   system.regions[0].result);
+        this.Check(system.regions[0].result.indexOf("= 0.1 (event)") > 0,
+                   system.regions[0].result);
+
+        const noEvent = this.doc();
+        noEvent.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "100", event: "y - 2"
+        });
+        this.engine.evaluateDocument(noEvent);
+        this.Eq(noEvent.regions[0].error, "");
+        this.Eq(noEvent.regions[0].result.indexOf("(event)"), -1);
+        this.Eq(noEvent.regions[0].xmax, 2);
+
+        const atStart = this.doc();
+        atStart.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "20", event: "y - 1"
+        });
+        this.engine.evaluateDocument(atStart);
+        this.Eq(atStart.regions[0].result, "y(0) = 1 (event)");
+        this.Eq(atStart.regions[0].samples.length, 1);
+
+        const parsed = Document.parse(fixed.toJSON());
+        this.Eq(parsed.regions[0].event, "y - 0.5");
+    }
+
     testOdePdf() {
         const document = this.doc();
         document.regions.push({
             type: "ode", expression: "-y", x0: "0", y0: "1",
-            x1: "1", steps: "40", tolerance: "1e-8"
+            x1: "1", steps: "40", tolerance: "1e-8", event: "y - 0.5"
         });
         this.engine.evaluateDocument(document);
         this.Eq(document.regions[0].error, "");
+        this.Check(document.regions[0].result.indexOf("(event)") > 0,
+                   document.regions[0].result);
         const path = Path.Join(Application.CacheDirectory, "math-ode-test.pdf");
         const pages = Pdf.write(path, document, this.engine);
         this.Check(pages >= 1, "the ODE PDF has a page");
         this.Check(File.Info(path).Size > 0, "the ODE PDF was written");
         File.Delete(path);
+
+        const atStart = this.doc();
+        atStart.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "1", steps: "20", event: "y - 1"
+        });
+        this.engine.evaluateDocument(atStart);
+        this.Eq(atStart.regions[0].samples.length, 1);
+        const startPath = Path.Join(Application.CacheDirectory,
+                                    "math-ode-start-test.pdf");
+        const startPages = Pdf.write(startPath, atStart, this.engine);
+        this.Check(startPages >= 1, "the point event PDF has a page");
+        this.Check(File.Info(startPath).Size > 0,
+                   "the point event PDF was written");
+        File.Delete(startPath);
     }
 
     testFunctionDefinition() {

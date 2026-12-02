@@ -49,7 +49,7 @@ The region kinds are:
 | `text` | `source` |
 | `plot` | `expression`, `xmin`, `xmax` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
-| `ode` | `expression`, `x0`, `y0`, `x1`, `steps`, `tolerance` |
+| `ode` | `expression`, `x0`, `y0`, `x1`, `steps`, `tolerance`, `event` |
 
 `Document.parse` is deliberately defensive: unknown region kinds are dropped,
 missing fields get defaults and a non-document throws a sentence.  `toData`
@@ -90,7 +90,8 @@ pass continues.
   fallback (`solve`, or `multisolve` for a square system) that gives unit
   answers when the numeric path cannot;
 - `Engine.evaluateOde`: RK4 for one equation or a vector system, or adaptive
-  Dormand-Prince 5(4) when `tolerance` is set;
+  Dormand-Prince 5(4) when `tolerance` is set, with an optional event that
+  stops at its first crossing;
 - `Engine.sample`: numeric plot samples, with only the plot variable `x`
   substituted.
 
@@ -189,8 +190,8 @@ Every edit writes the linear source back and calls the form's debounced
 recalculate.
 
 `SolveRegion` owns equations, variables, guess, bounds, weights and the result
-label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps/tolerance, the
-result and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
+label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps/tolerance/event,
+the result and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
 
 The app's undo has two layers:
 
@@ -233,6 +234,11 @@ otherwise **Copy all** writes the page.
   RK4; a positive value switches to adaptive Dormand-Prince 5(4), which
   resamples its accepted points uniformly for the plot and caps attempts at
   10000.
+- An ODE event (`y - 0.5`, or any expression over `x` and the state names) is
+  checked at the ends of each accepted step.  A sign change is bisected on the
+  step's own integration path; the run reports the event point, stops there
+  and the curve and PDF end at it.  A zero exactly at a checked point ends
+  the run there.
 - The PDF is a document, not a screenshot.  Math source and results use the
   same layout code as the screen; a page break is computed from region height.
 
@@ -242,6 +248,8 @@ otherwise **Copy all** writes the page.
   square system without guess, bounds or weights.  ODE integration refuses
   units; a weighted or nonlinear numeric system that needs units returns an
   error.
+- Only the first event is found: no direction, multiple events or event state
+  output yet.
 - Nonlinear solving is local and deterministic.  `guess` chooses one seed;
   `bounds` filter, they do not constrain the Newton step.
 - Expressions are evaluated in document order after definitions; only

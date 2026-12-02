@@ -34,8 +34,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   systems with multiple roots, optional guess and bounds, scalar definitions,
   and a one-equation units fallback.
 - **ODE regions**: one explicit first-order equation or a `y1..yn` system,
-  fourth-order Runge-Kutta or adaptive Dormand-Prince, final values and
-  solution curves in the PDF.
+  fourth-order Runge-Kutta or adaptive Dormand-Prince, an optional event that
+  stops the run, final values and solution curves in the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
@@ -152,7 +152,14 @@ y0 = 1, 1
 
 The state names are `y` for one equation and `y1..yn` for a system.  Adaptive
 integration reports an error when the tolerance is not positive or the step
-becomes too small.  Units are refused in both methods.
+becomes too small.
+
+An optional `event` expression stops at its first crossing.  For example, with
+`event: y - 0.5` on `y' = -y`, the answer is
+`y(0.6931471806) = 0.5 (event)` and the curve ends there.  The event applies
+to both fixed and adaptive integration and sees every state name.
+
+Units are refused in both methods.
 
 ## Typesetting and 2D editing
 
