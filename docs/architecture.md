@@ -153,9 +153,10 @@ the usable width, so a long paragraph wraps instead of running off the page;
 ### `Rich.js`
 
 `Rich.runs` parses `**bold**` and `*italic*` into `{ text, bold, italic }`
-runs; `Rich.plain` drops the markers, `Rich.markup` escapes them for Pango,
-and the PDF's `richWords`/`richLines` and the LaTeX exporter read the same
-runs.  A text region's `rich` flag turns it on; the region shows the Pango
+runs; `Rich.plain` drops the markers, `Rich.markup` escapes them for Pango
+and turns `- ` into `•`, and the PDF's `richWords`/`richLines` and the LaTeX
+exporter read the same runs, with `- ` lines becoming bullets and an
+`itemize` list.  A text region's `rich` flag turns it on; the region shows the Pango
 preview under the editor.
 
 ### `Latex.js`

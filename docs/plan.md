@@ -176,8 +176,8 @@ hash are the remaining work.)
 - Done: the PDF's page margin is a document setting (24–96 points); the header
   and page-number footer are already there.
 - Done: text regions wrap at word boundaries in the PDF.
-- Done: `**bold**` and `*italic*` inside a text block, with a live preview,
-  PDF runs and LaTeX `\textbf`/`\textit`.
+- Done: `**bold**`, `*italic*` and `- ` bullets inside a text block, with a
+  live preview, PDF runs and LaTeX `\textbf`/`\textit`/`itemize`.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
   per-curve labels already exist.
 

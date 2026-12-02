@@ -2097,6 +2097,8 @@ class MathPaperTest extends Test {
                    Rich.markup("a <b> **c**"));
         this.Check(Rich.markup("a **c**").indexOf("<b>c</b>") > 0,
                    Rich.markup("a **c**"));
+        this.Check(Rich.markup("- one\n- two").indexOf("• one") >= 0,
+                   Rich.markup("- one\n- two"));
 
         const document = this.doc();
         document.regions.push({ type: "text",
@@ -2108,6 +2110,14 @@ class MathPaperTest extends Test {
         this.Check(tex.indexOf("\\textbf{bold}") > 0, tex);
         this.Check(tex.indexOf("\\textit{italic}") > 0, tex);
         this.Check(tex.indexOf("A ") >= 0, tex);
+
+        const listDocument = this.doc();
+        listDocument.regions.push({ type: "text", source: "- one\n- two",
+                                    rich: true });
+        const listTex = Latex.document(listDocument);
+        this.Check(listTex.indexOf("\\begin{itemize}") > 0, listTex);
+        this.Check(listTex.indexOf("\\item one") > 0, listTex);
+        this.Check(listTex.indexOf("\\item two") > 0, listTex);
 
         const path = Path.Join(Application.CacheDirectory,
                                "math-rich-test.pdf");
@@ -2125,6 +2135,20 @@ class MathPaperTest extends Test {
         });
         this.Check(File.Info(png).Size > 0, "the rich text drew a PNG");
         File.Delete(png);
+
+        let bulletLines = null;
+        const listPng = Path.Join(Application.CacheDirectory,
+                                  "math-rich-list-test.png");
+        Drawing.Save(listPng, 320, 120, (p, width, height) => {
+            bulletLines = Pdf.richLines(p, "- one\n- two", width - 20, false);
+            Pdf.drawRich(p, bulletLines, 10, 20, false, 14);
+        });
+        this.Check(File.Info(listPng).Size > 0, "the rich list drew a PNG");
+        File.Delete(listPng);
+        this.Check(bulletLines !== null && bulletLines.length >= 2,
+                   "the list has two lines");
+        this.Check(bulletLines[0].bullet === true, "the first line is a bullet");
+        this.Check(bulletLines[1].bullet === true, "the second line is a bullet");
     }
 
     testTextHeading() {
