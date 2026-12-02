@@ -211,10 +211,10 @@ definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
 trip, the LaTeX reader, the layout slots and hit testing, the 2D edit
 operations, the notation sheet, region cloning and single/page clipboard
-payloads, numeric solve blocks with scalar definitions, weighted linear and
-nonlinear least squares and their refusal of singular/non-numeric systems,
-plot samples, a drawn PNG and a real PDF (read back when this build has
-poppler).
+payloads, numeric solve blocks with scalar definitions and a symbolic
+single-equation fallback, weighted linear and nonlinear least squares, their
+refusal of singular/non-numeric systems, plot samples, a drawn PNG and a real
+PDF (read back when this build has poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 
@@ -229,8 +229,8 @@ sibling checkout's `build/lib`.
 2. **A full dependency graph for expressions**: definitions are already
    ordered, but expression results are still evaluated in document order.
    Dataflow between expressions would be the next step.
-3. **More numeric breadth**: solve blocks with units, constrained least
-   squares, ODEs, linear algebra and more plots.
+3. **More numeric breadth**: systems with units, constrained least squares,
+   ODEs, linear algebra and more plots.
 4. **Rich text** and a document layout closer to Mathcad's page, then import
    from `.mcdx` if it matters.
 

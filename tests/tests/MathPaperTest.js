@@ -293,6 +293,16 @@ class MathPaperTest extends Test {
                    weightedNonlinear.regions[0].result.indexOf("1.802") >= 0,
                    weightedNonlinear.regions[0].result);
 
+        const units = this.doc();
+        units.regions.push({
+            type: "solve",
+            equations: "mass*3 m/s^2 = 6 N",
+            variables: "mass"
+        });
+        this.engine.evaluateDocument(units);
+        this.Eq(units.regions[0].error, "");
+        this.Eq(units.regions[0].result, "mass = 2 kg");
+
         const nonlinear = this.doc();
         nonlinear.regions.push({
             type: "solve",
