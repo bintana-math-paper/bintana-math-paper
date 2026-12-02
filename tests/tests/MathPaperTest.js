@@ -1294,12 +1294,16 @@ class MathPaperTest extends Test {
         event.regions.push({
             type: "ode", dae: true,
             expression: "y1' = -y2\n0 = y1 + y2 - 1",
-            x0: "0", y0: "0, 1", x1: "1", steps: "20",
-            event: "y1 - 0.5"
+            x0: "0", y0: "0, 1", x1: "1", steps: "100",
+            event: "y1 + 0.5"
         });
         this.engine.evaluateDocument(event);
-        this.Check(event.regions[0].error.indexOf("events are not supported") >= 0,
-                   event.regions[0].error);
+        this.Eq(event.regions[0].error, "");
+        this.Check(event.regions[0].result.indexOf("(event)") > 0,
+                   event.regions[0].result);
+        this.Check(event.regions[0].xmax > 0.4 &&
+                   event.regions[0].xmax < 0.41,
+                   "the DAE event is near ln(1.5)");
 
         const unit = this.doc();
         unit.regions.push({

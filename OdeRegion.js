@@ -70,7 +70,7 @@ class OdeRegion extends Component {
         Second.Visible = !dae;
         Stiff.Visible = !dae;
         ToleranceRow.Visible = true;
-        EventRow.Visible = !dae;
+        EventRow.Visible = true;
         DerivativeRow.Visible = !dae && second;
     }
 
