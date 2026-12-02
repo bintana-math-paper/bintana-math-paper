@@ -17,6 +17,10 @@ class DataRegion extends Component {
         ChartMode.Index = data.chart === "histogram" ? 1
                         : data.chart === "box" ? 2
                         : data.chart === "residuals" ? 3 : 0;
+        Model.Items = ["polynomial", "exponential", "power", "logistic"];
+        Model.Index = data.model === "exponential" ? 1
+                    : data.model === "power" ? 2
+                    : data.model === "logistic" ? 3 : 0;
         FitDegree.Value = data.degree === undefined ? 1 : data.degree;
         Bins.Value = data.bins === undefined ? 0 : data.bins;
         BandMode.Items = ["none", "confidence", "prediction", "both"];
@@ -43,6 +47,9 @@ class DataRegion extends Component {
                         : ChartMode.Index === 2 ? "box"
                         : ChartMode.Index === 3 ? "residuals" : "scatter";
         this.data.degree = Math.floor(FitDegree.Value);
+        this.data.model = Model.Index === 1 ? "exponential"
+                        : Model.Index === 2 ? "power"
+                        : Model.Index === 3 ? "logistic" : "polynomial";
         this.data.bins = Math.floor(Bins.Value);
         this.data.palette = Palette.Index === 1 ? "warm"
                           : Palette.Index === 2 ? "cool"
@@ -51,13 +58,14 @@ class DataRegion extends Component {
                        : BandMode.Index === 2 ? "prediction"
                        : BandMode.Index === 3 ? "both" : "none";
         Summary.Text = Data.summary(Input.Text, XColumn.Text, YColumn.Text,
-                                    this.data.degree);
+                                    this.data.degree, this.data.model);
         Chart.Redraw();
     }
 
     Present(data) {
         Summary.Text = Data.summary(data.source || "", data.xcolumn || "",
-                                    data.ycolumn || "", data.degree);
+                                    data.ycolumn || "", data.degree,
+                                    data.model);
         Chart.Redraw();
     }
 
@@ -77,7 +85,8 @@ class DataRegion extends Component {
         else
             Data.draw(p, width, height, this.data.source || "",
                       this.data.xcolumn || "", this.data.ycolumn || "",
-                      this.data.degree, this.data.palette, this.data.band);
+                      this.data.degree, this.data.palette, this.data.band,
+                      this.data.model);
     }
 
     SetFocusHere() {
@@ -111,6 +120,15 @@ class DataRegion extends Component {
     }
 
     ChartMode_Select() {
+        if (!this.data)
+            return;
+        this.updateChartControls();
+        this.update();
+        if (this.onChange)
+            this.onChange();
+    }
+
+    Model_Select() {
         if (!this.data)
             return;
         this.updateChartControls();
@@ -157,8 +175,12 @@ class DataRegion extends Component {
         const residuals = ChartMode.Index === 3;
         const multiple = (XColumn.Text || "").indexOf(",") >= 0 ||
                          (YColumn.Text || "").indexOf(",") >= 0;
-        FitLabel.Visible = (scatter || residuals) && !multiple;
-        FitDegree.Visible = (scatter || residuals) && !multiple;
+        ModelLabel.Visible = scatter && !multiple;
+        Model.Visible = scatter && !multiple;
+        FitLabel.Visible = (scatter || residuals) && !multiple &&
+                           Model.Index === 0;
+        FitDegree.Visible = (scatter || residuals) && !multiple &&
+                            Model.Index === 0;
         BinsLabel.Visible = histogram;
         Bins.Visible = histogram;
         PaletteLabel.Visible = scatter;

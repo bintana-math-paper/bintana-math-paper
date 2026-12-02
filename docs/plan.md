@@ -227,12 +227,13 @@ The six increments above are done.  The next plan is:
   error, and the calculation is slow on larger systems.
 - The original constraints stay for projection.
 
-### 3. Nonlinear data models
+### 3. Nonlinear data models (done)
 
-- Exponential, power and logistic fits with Gauss-Newton, r², parameter errors
-  and bands.
-- Reuse the solve block's least-squares path; the model is chosen in the data
-  region and saved with it.
+- Exponential, power and logistic fits by Gauss-Newton with
+  Levenberg-Marquardt damping and a line search.
+- r², linearized parameter errors and confidence/prediction bands.
+- The model selector is saved with the data region and the PDF follows it.
+- Remaining: global starting points for difficult data; the fit is local.
 
 ### 4. Editor and packaging
 

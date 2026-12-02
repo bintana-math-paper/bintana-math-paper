@@ -739,6 +739,68 @@ class MathPaperTest extends Test {
         const straight = Data.polynomial(quadraticPairs, 1);
         this.Check(Math.abs(straight.r2) < 1e-9, String(straight.r2));
 
+        const expSource = "x, y\n0, 2\n1, 5.436563657\n2, 14.7781122\n" +
+                          "3, 40.17107385\n4, 109.1963001";
+        const expFit = Data.nonlinear(Data.pairs(expSource), "exponential");
+        this.Check(expFit !== null, "the exponential model fits");
+        this.Check(Math.abs(expFit.coefficients[0] - 2) < 1e-6,
+                   String(expFit.coefficients[0]));
+        this.Check(Math.abs(expFit.coefficients[1] - 1) < 1e-6,
+                   String(expFit.coefficients[1]));
+        this.Check(Math.abs(expFit.r2 - 1) < 1e-9, String(expFit.r2));
+        const expSummary = Data.summary(expSource, "", "", 1, "exponential");
+        this.Check(expSummary.indexOf("exp(1 x)") > 0, expSummary);
+        this.Check(expSummary.indexOf("r² = 1") > 0, expSummary);
+
+        const powerSource = "x, y\n1, 3\n2, 12\n3, 27\n4, 48";
+        const powerFit = Data.nonlinear(Data.pairs(powerSource), "power");
+        this.Check(powerFit !== null, "the power model fits");
+        this.Check(Math.abs(powerFit.coefficients[0] - 3) < 1e-6,
+                   String(powerFit.coefficients[0]));
+        this.Check(Math.abs(powerFit.coefficients[1] - 2) < 1e-6,
+                   String(powerFit.coefficients[1]));
+        this.Check(Math.abs(powerFit.r2 - 1) < 1e-9, String(powerFit.r2));
+
+        const logisticSource = "x, y\n0, 1.192029221\n1, 2.689414214\n" +
+                               "2, 5\n3, 7.310585786\n4, 8.807970779";
+        const logisticFit = Data.nonlinear(Data.pairs(logisticSource),
+                                           "logistic");
+        this.Check(logisticFit !== null, "the logistic model fits");
+        this.Check(Math.abs(logisticFit.coefficients[0] - 10) < 1e-6,
+                   String(logisticFit.coefficients[0]));
+        this.Check(Math.abs(logisticFit.coefficients[1] - 1) < 1e-6,
+                   String(logisticFit.coefficients[1]));
+        this.Check(Math.abs(logisticFit.coefficients[2] - 2) < 1e-6,
+                   String(logisticFit.coefficients[2]));
+        this.Check(Math.abs(logisticFit.r2 - 1) < 1e-9,
+                   String(logisticFit.r2));
+
+        const expChart = Path.Join(Application.CacheDirectory,
+                                   "math-data-exp-test.png");
+        Drawing.Save(expChart, 320, 200, (p, width, height) => {
+            Data.draw(p, width, height, expSource, "x", "y", 1,
+                      "default", "confidence", "exponential");
+        });
+        this.Check(File.Info(expChart).Size > 0,
+                   "the exponential fit drew a PNG");
+        File.Delete(expChart);
+
+        const nlDocument = this.doc();
+        nlDocument.regions.push({ type: "data", source: expSource,
+                                  xcolumn: "x", ycolumn: "y",
+                                  chart: "scatter", degree: 1,
+                                  model: "exponential",
+                                  band: "confidence" });
+        const nlParsed = Document.parse(nlDocument.toJSON());
+        this.Eq(nlParsed.regions[0].model, "exponential");
+        const nlPath = Path.Join(Application.CacheDirectory,
+                                 "math-data-exp-test.pdf");
+        const nlPages = Pdf.write(nlPath, nlDocument, this.engine);
+        this.Check(nlPages >= 1, "the exponential PDF has a page");
+        this.Check(File.Info(nlPath).Size > 0,
+                   "the exponential PDF was written");
+        File.Delete(nlPath);
+
         const quadraticResiduals = Data.residuals(quadraticSource, "", "", 2);
         this.Eq(quadraticResiduals.points.length, 5);
         for (let i = 0; i < quadraticResiduals.points.length; i++)

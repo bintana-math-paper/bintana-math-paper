@@ -58,9 +58,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   with per-column count, mean, sample
   standard deviation, median, min and max; **Import** and **Export** move the
   table to and from a `.csv` file; the `x column`/`y column` fields choose a
-  scatter with a least-squares polynomial of degree 0–5, r², coefficient
-  standard errors, 95% intervals and an optional 95% confidence or prediction
-  band (or both), or several x columns for a multiple
+  scatter with a least-squares polynomial of degree 0–5, or exponential,
+  power or logistic models, with r², coefficient standard errors, 95%
+  intervals and an optional 95% confidence or prediction band (or both), or
+  several x columns for a multiple
   regression, or several y columns for a multi-series chart with a color
   palette, or the `chart` selector draws a histogram
   of the x column with a chosen number of bins (0 chooses automatically) or a
@@ -433,8 +434,9 @@ library; `QALCULATE_LIB` names a non-sibling build.
   derivative is solved from the differentiated constraints when that system is
   square and nonsingular, and refused otherwise.  A very tight
   tolerance can exhaust the adaptive attempts.
-- Nonlinear solving is local and deterministic; seeds and bounds can miss a
-  root.  `Minerr` and its inequality constraints use a local penalty method, so
+- Nonlinear solving and the exponential/power/logistic fits are local and
+  deterministic; seeds and starting parameters can miss a global optimum.  The
+  power model needs positive x and y.  `Minerr` and its inequality constraints use a local penalty method, so
   there is no global search and a constraint can be met only to the penalty's
   tolerance.  Nonlinear covariance is a local numerical approximation.
 - The dependency graph covers definitions and the regions that name them.  A

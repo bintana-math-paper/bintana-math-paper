@@ -132,7 +132,10 @@ by header name (empty means the first two); `Data.polynomial` fits degree
 the fitted curve.  A comma-separated `x column` goes through `Data.multiple`
 instead, a design matrix of `[1, x1, x2, ...]` solved by the same QR path;
 the scatter shows the first x column and the summary names every coefficient.
-`Data.diagnostics` turns the QR triangle into coefficient standard errors,
+`Data.nonlinear` fits `a exp(b x)`, `a x^b` or a logistic curve by
+Gauss-Newton with Levenberg-Marquardt damping and a line search; it
+linearizes the final Jacobian for parameter errors and bands.  `Data.diagnostics`
+turns the QR triangle into coefficient standard errors,
 95% normal intervals, the full coefficient covariance and the residual
 standard deviation; the summary prints the errors and intervals, and
 `Data.band` and `Data.prediction` use the covariance to draw the 95%

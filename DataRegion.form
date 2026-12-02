@@ -187,6 +187,24 @@
         },
         {
           "type": "Label",
+          "name": "ModelLabel",
+          "properties": {
+            "Text": "model",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "Model",
+          "properties": {
+            "Width": 130,
+            "Tooltip": "Fit model",
+            "AccessibleName": "Data fit model"
+          }
+        },
+        {
+          "type": "Label",
           "name": "FitLabel",
           "properties": {
             "Text": "fit degree",
