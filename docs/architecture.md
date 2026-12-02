@@ -52,7 +52,7 @@ The region kinds are:
 | `text` | `source` |
 | `data` | `source` (CSV text), `xcolumn`, `ycolumn`, `chart` |
 | `matrix` | `source`, `operation`, `right` |
-| `text` | `source`, `style` (`body` or `heading`) |
+| `text` | `source`, `style` (`body` or `heading`), `rich` |
 | document | `title`, `precision` (1–15, default 10), `margin` (24–96 pt, default 48) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
@@ -144,6 +144,14 @@ page height; `Pdf.draw` receives it so every region starts at the same x.
 `Pdf.wrap` breaks a text region into words at a character budget derived from
 the usable width, so a long paragraph wraps instead of running off the page;
 `Pdf.height` uses the same budget.
+
+### `Rich.js`
+
+`Rich.runs` parses `**bold**` and `*italic*` into `{ text, bold, italic }`
+runs; `Rich.plain` drops the markers, `Rich.markup` escapes them for Pango,
+and the PDF's `richWords`/`richLines` and the LaTeX exporter read the same
+runs.  A text region's `rich` flag turns it on; the region shows the Pango
+preview under the editor.
 
 ### `Latex.js`
 

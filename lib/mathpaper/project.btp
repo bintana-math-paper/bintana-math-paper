@@ -15,6 +15,7 @@
     "Pdf.js",
     "Data.js",
     "LinearAlgebra.js",
-    "Latex.js"
+    "Latex.js",
+    "Rich.js"
   ]
 }

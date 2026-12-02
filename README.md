@@ -16,8 +16,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 - **Text, math, data, matrix, plot, solve and ODE regions** in one paper.
   A text region may be a **Heading** (larger and bold, a `\section*` in the
-  LaTeX export); plot regions carry per-curve legend labels and optional x/y
-  axis labels.
+  LaTeX export) and may read `**bold**` and `*italic*` when **Rich** is on,
+  with a live preview under the editor; plot regions carry per-curve legend
+  labels and optional x/y axis labels.
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
   evaluated lines ending in `=`.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
@@ -341,6 +342,7 @@ lib/mathpaper/       the widget-free library
   Document.js          document shape, cloning and clipboard payloads
   Engine.js            Qalculate, dependency order, solve and ODE
   Data.js              CSV parsing, statistics and the linear fit
+  Rich.js              **bold** and *italic* inline runs
   LinearAlgebra.js     determinant, inverse and symmetric eigenvalues
   MathAst.js           source tree and linear round trip
   MathLatex.js         display-LaTeX reader

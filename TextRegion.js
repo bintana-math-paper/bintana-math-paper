@@ -15,12 +15,20 @@ class TextRegion extends Component {
         this.data = null;
         Input.Text = data.source || "";
         Heading.Active = data.style === "heading";
+        RichText.Active = data.rich === true;
         this.applyStyle();
+        this.applyRich();
         this.data = data;
     }
 
     applyStyle() {
         Input.Font = Heading.Active ? "Cantarell Bold 16" : "Cantarell 11";
+        Preview.Font = Heading.Active ? "Cantarell Bold 16" : "Cantarell 11";
+    }
+
+    applyRich() {
+        Preview.Visible = RichText.Active;
+        Preview.Text = RichText.Active ? Rich.markup(Input.Text) : "";
     }
 
     Heading_Click() {
@@ -32,6 +40,15 @@ class TextRegion extends Component {
             this.onChange();
     }
 
+    RichText_Click() {
+        if (!this.data)
+            return;
+        this.data.rich = RichText.Active === true;
+        this.applyRich();
+        if (this.onChange)
+            this.onChange();
+    }
+
     SetFocusHere() {
         Input.SetFocus();
     }
@@ -39,6 +56,8 @@ class TextRegion extends Component {
     Input_Change() {
         if (this.data)
             this.data.source = Input.Text;
+        if (RichText.Active)
+            this.applyRich();
         if (this.onChange)
             this.onChange();
     }

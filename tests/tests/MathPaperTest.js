@@ -2031,6 +2031,50 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[1].result, "9");
     }
 
+    testRichText() {
+        const runs = Rich.runs("a **b** c *d*");
+        this.Eq(runs.length, 4);
+        this.Eq(runs[0].text, "a ");
+        this.Eq(runs[1].text, "b");
+        this.Eq(runs[1].bold, true);
+        this.Eq(runs[2].text, " c ");
+        this.Eq(runs[3].text, "d");
+        this.Eq(runs[3].italic, true);
+        this.Eq(Rich.plain("a **b** c *d*"), "a b c d");
+        this.Check(Rich.markup("a <b> **c**").indexOf("&lt;b&gt;") > 0,
+                   Rich.markup("a <b> **c**"));
+        this.Check(Rich.markup("a **c**").indexOf("<b>c</b>") > 0,
+                   Rich.markup("a **c**"));
+
+        const document = this.doc();
+        document.regions.push({ type: "text",
+                                source: "A **bold** and *italic* line.",
+                                rich: true });
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].rich, true);
+        const tex = Latex.document(document);
+        this.Check(tex.indexOf("\\textbf{bold}") > 0, tex);
+        this.Check(tex.indexOf("\\textit{italic}") > 0, tex);
+        this.Check(tex.indexOf("A ") >= 0, tex);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-rich-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the rich PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the rich PDF was written");
+        File.Delete(path);
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-rich-test.png");
+        Drawing.Save(png, 320, 120, (p, width, height) => {
+            const lines = Pdf.richLines(p, document.regions[0].source,
+                                        width - 20, false);
+            Pdf.drawRich(p, lines, 10, 20, false, 14);
+        });
+        this.Check(File.Info(png).Size > 0, "the rich text drew a PNG");
+        File.Delete(png);
+    }
+
     testTextHeading() {
         const document = this.doc();
         document.regions.push({ type: "text", source: "A heading",
