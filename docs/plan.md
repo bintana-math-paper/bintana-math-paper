@@ -187,6 +187,7 @@ without hand-editing JSON or the source.
 - Done: multiple regression with a comma-separated x column.
 - Done: coefficient standard errors, 95% intervals and the residual standard
   deviation.
+- Done: a residuals-against-x chart for the current fit.
 - Done: several y columns as a multi-series chart with a legend and a
   selected-column palette (default, warm, cool or mono).
 

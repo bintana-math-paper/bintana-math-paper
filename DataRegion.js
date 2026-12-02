@@ -13,9 +13,10 @@ class DataRegion extends Component {
         Input.Text = data.source || "";
         XColumn.Text = data.xcolumn || "";
         YColumn.Text = data.ycolumn || "";
-        ChartMode.Items = ["scatter", "histogram", "box"];
+        ChartMode.Items = ["scatter", "histogram", "box", "residuals"];
         ChartMode.Index = data.chart === "histogram" ? 1
-                        : data.chart === "box" ? 2 : 0;
+                        : data.chart === "box" ? 2
+                        : data.chart === "residuals" ? 3 : 0;
         FitDegree.Value = data.degree === undefined ? 1 : data.degree;
         Bins.Value = data.bins === undefined ? 0 : data.bins;
         Palette.Items = ["default", "warm", "cool", "mono"];
@@ -34,7 +35,8 @@ class DataRegion extends Component {
         this.data.xcolumn = XColumn.Text;
         this.data.ycolumn = YColumn.Text;
         this.data.chart = ChartMode.Index === 1 ? "histogram"
-                        : ChartMode.Index === 2 ? "box" : "scatter";
+                        : ChartMode.Index === 2 ? "box"
+                        : ChartMode.Index === 3 ? "residuals" : "scatter";
         this.data.degree = Math.floor(FitDegree.Value);
         this.data.bins = Math.floor(Bins.Value);
         this.data.palette = Palette.Index === 1 ? "warm"
@@ -60,6 +62,10 @@ class DataRegion extends Component {
         else if (this.data.chart === "box")
             Data.drawBox(p, width, height, this.data.source || "",
                          this.data.ycolumn || this.data.xcolumn || "");
+        else if (this.data.chart === "residuals")
+            Data.drawResiduals(p, width, height, this.data.source || "",
+                               this.data.xcolumn || "",
+                               this.data.ycolumn || "", this.data.degree);
         else
             Data.draw(p, width, height, this.data.source || "",
                       this.data.xcolumn || "", this.data.ycolumn || "",
@@ -132,10 +138,11 @@ class DataRegion extends Component {
     updateChartControls() {
         const histogram = ChartMode.Index === 1;
         const scatter = ChartMode.Index === 0;
+        const residuals = ChartMode.Index === 3;
         const multiple = (XColumn.Text || "").indexOf(",") >= 0 ||
                          (YColumn.Text || "").indexOf(",") >= 0;
-        FitLabel.Visible = scatter && !multiple;
-        FitDegree.Visible = scatter && !multiple;
+        FitLabel.Visible = (scatter || residuals) && !multiple;
+        FitDegree.Visible = (scatter || residuals) && !multiple;
         BinsLabel.Visible = histogram;
         Bins.Visible = histogram;
         PaletteLabel.Visible = scatter;

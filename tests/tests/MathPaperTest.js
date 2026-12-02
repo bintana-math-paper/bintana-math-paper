@@ -639,6 +639,20 @@ class MathPaperTest extends Test {
         const straight = Data.polynomial(quadraticPairs, 1);
         this.Check(Math.abs(straight.r2) < 1e-9, String(straight.r2));
 
+        const quadraticResiduals = Data.residuals(quadraticSource, "", "", 2);
+        this.Eq(quadraticResiduals.points.length, 5);
+        for (let i = 0; i < quadraticResiduals.points.length; i++)
+            this.Check(Math.abs(quadraticResiduals.points[i].residual) < 1e-9,
+                       String(quadraticResiduals.points[i].residual));
+        const residualChart = Path.Join(Application.CacheDirectory,
+                                        "math-data-residuals-test.png");
+        Drawing.Save(residualChart, 320, 200, (p, width, height) => {
+            Data.drawResiduals(p, width, height, quadraticSource, "", "", 2);
+        });
+        this.Check(File.Info(residualChart).Size > 0,
+                   "the residual chart drew a PNG");
+        File.Delete(residualChart);
+
         const quadraticDiagnostics = Data.diagnostics(quadratic);
         this.Check(quadraticDiagnostics !== null, "the quadratic has diagnostics");
         this.Check(Math.abs(quadraticDiagnostics.residualSd) < 1e-9,
@@ -665,6 +679,11 @@ class MathPaperTest extends Test {
         const noisySummary = Data.summary(noisySource);
         this.Check(noisySummary.indexOf("se = [") > 0, noisySummary);
         this.Check(noisySummary.indexOf("95% = [") > 0, noisySummary);
+        const noisyResiduals = Data.residuals(noisySource, "", "", 1);
+        let residualSum = 0;
+        for (let i = 0; i < noisyResiduals.points.length; i++)
+            residualSum += noisyResiduals.points[i].residual;
+        this.Check(Math.abs(residualSum) < 1e-9, String(residualSum));
 
         const histogram = Data.histogram(source, "x", 4);
         this.Eq(histogram.name, "x");
@@ -756,6 +775,21 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].chart, "histogram");
         this.Eq(parsed.regions[0].degree, 2);
         this.Eq(parsed.regions[0].bins, 6);
+
+        const residualDocument = this.doc();
+        residualDocument.regions.push({ type: "data", source: quadraticSource,
+                                        xcolumn: "x", ycolumn: "y",
+                                        chart: "residuals", degree: 2 });
+        const residualParsed = Document.parse(residualDocument.toJSON());
+        this.Eq(residualParsed.regions[0].chart, "residuals");
+        const residualPath = Path.Join(Application.CacheDirectory,
+                                       "math-data-residuals-test.pdf");
+        const residualPages = Pdf.write(residualPath, residualDocument,
+                                        this.engine);
+        this.Check(residualPages >= 1, "the residual PDF has a page");
+        this.Check(File.Info(residualPath).Size > 0,
+                   "the residual PDF was written");
+        File.Delete(residualPath);
 
         const boxDocument = this.doc();
         boxDocument.regions.push({ type: "data", source: boxSource,
