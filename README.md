@@ -129,8 +129,9 @@ variables: x, y
 answers `x = 2 kg, y = 2 m`.  Units in a larger or weighted system are refused.
 A numeric answer also reports `max residual` under it: zero for an exact
 system, non-zero for a least-squares fit.  A **linear or nonlinear
-least-squares fit** with spare equations also reports standard errors and the
-covariance matrix; the nonlinear case uses a numerical Jacobian at each root.
+least-squares fit** with spare equations also reports standard errors, the
+covariance matrix and the condition number of the weighted normal matrix; the
+nonlinear case uses a numerical Jacobian at each root.
 A square system has no residual degrees of freedom, and symbolic/unit answers
 omit the diagnostics.
 

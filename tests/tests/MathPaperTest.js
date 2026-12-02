@@ -356,6 +356,9 @@ class MathPaperTest extends Test {
         this.Check(least.regions[0].diagnostics.indexOf(
                    "covariance: [[1]]") > 0,
                    least.regions[0].diagnostics);
+        this.Check(least.regions[0].diagnostics.indexOf(
+                   "condition: 1") > 0,
+                   least.regions[0].diagnostics);
 
         const weighted = this.doc();
         weighted.regions.push({
@@ -414,6 +417,9 @@ class MathPaperTest extends Test {
         this.Check(multi.regions[0].diagnostics.indexOf(
                    "covariance: [[0.225]]") > 0,
                    multi.regions[0].diagnostics);
+        this.Check(multi.regions[0].diagnostics.indexOf(
+                   "condition: 1") > 0,
+                   multi.regions[0].diagnostics);
 
         const weighted = this.doc();
         weighted.regions.push({
@@ -450,6 +456,23 @@ class MathPaperTest extends Test {
         this.Check(File.Info(path).Size > 0,
                    "the nonlinear diagnostic PDF was written");
         File.Delete(path);
+    }
+
+    testSolveCondition() {
+        const fit = this.doc();
+        fit.regions.push({
+            type: "solve", equations: "x = 1\ny = 2\nx = 3",
+            variables: "x, y"
+        });
+        this.engine.evaluateDocument(fit);
+        this.Eq(fit.regions[0].error, "");
+        this.Eq(fit.regions[0].result, "x = 2, y = 2");
+        this.Check(fit.regions[0].diagnostics.indexOf(
+                   "standard errors: x = 1, y = 1.41421") === 0,
+                   fit.regions[0].diagnostics);
+        this.Check(fit.regions[0].diagnostics.indexOf(
+                   "condition: 1.41421") > 0,
+                   fit.regions[0].diagnostics);
     }
 
     testOde() {
