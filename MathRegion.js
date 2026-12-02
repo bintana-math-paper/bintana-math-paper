@@ -31,7 +31,7 @@ class MathRegion extends Component {
         this.future = [];
         this.anchor = null;
         this.dragging = false;
-        this.extend = false;
+        this.editBefore = null;
 
         this.syncing = true;
         Input.Text = data.source || "";
@@ -112,8 +112,7 @@ class MathRegion extends Component {
             this.mode = "2d";
             this.cursor = this.firstCursor();
             this.anchor = this.cursor;
-            this.extend = false;
-            Input.Visible = false;
+                Input.Visible = false;
             Preview.Visible = false;
             MathCanvas.Visible = true;
             Btn2D.Text = "Text";
@@ -137,7 +136,6 @@ class MathRegion extends Component {
         this.ast = null;
         this.cursor = null;
         this.anchor = null;
-        this.extend = false;
         Input.Visible = true;
         MathCanvas.Visible = false;
         Preview.Visible = true;
@@ -226,6 +224,7 @@ class MathRegion extends Component {
 
     recordEdit() {
         const source = this.ast ? MathAst.source(this.ast) : "";
+        this.editBefore = source;
         this.history.push(source);
         if (this.history.length > 100)
             this.history.shift();
@@ -241,6 +240,7 @@ class MathRegion extends Component {
     undoEdit() {
         if (!this.history.length)
             return;
+        this.editBefore = null;
         const current = this.ast ? MathAst.source(this.ast) : "";
         const source = this.history.pop();
         this.future.push(current);
@@ -255,6 +255,7 @@ class MathRegion extends Component {
     redoEdit() {
         if (!this.future.length)
             return;
+        this.editBefore = null;
         const current = this.ast ? MathAst.source(this.ast) : "";
         const source = this.future.pop();
         this.history.push(current);
@@ -337,8 +338,41 @@ class MathRegion extends Component {
         this.updateMatrixTools();
         this.resizeEditor();
         MathCanvas.Redraw();
+        if (this.editBefore !== null) {
+            const before = this.editBefore;
+            this.editBefore = null;
+            if (before !== source && this.onEdit)
+                this.onEdit(before, source);
+        }
         if (this.onChange)
             this.onChange();
+    }
+
+    applySource(source) {
+        this.syncing = true;
+        Input.Text = source;
+        this.syncing = false;
+        this.editBefore = null;
+        if (this.data)
+            this.data.source = source;
+
+        if (this.mode === "2d") {
+            const ast = this.parseSource(source);
+            if (ast) {
+                this.ast = ast;
+                this.cursor = this.firstCursor();
+                this.anchor = this.cursor;
+                this.updateMatrixTools();
+                this.resizeEditor();
+                MathCanvas.Redraw();
+            } else {
+                this.setMode("text");
+            }
+        } else {
+            this.ast = null;
+            this.resizePreview();
+            Preview.Redraw();
+        }
     }
 
     resizePreview() {
@@ -522,12 +556,13 @@ class MathRegion extends Component {
         return MathLayout.slotInBox(this.editorBox, sx, sy);
     }
 
-    MathCanvas_MouseDown(x, y, button) {
+    MathCanvas_MouseDown(x, y, button, ctrl, shift) {
         const slot = this.slotAtPoint(x, y);
         if (!slot)
             return;
         this.cursor = { node: slot.node, kind: slot.kind, index: slot.index };
-        this.anchor = this.cursor;
+        if (!shift || !this.anchor)
+            this.anchor = this.cursor;
         this.dragging = true;
         this.updateMatrixTools();
         MathCanvas.SetFocus();
@@ -552,9 +587,31 @@ class MathRegion extends Component {
         this.dragging = false;
     }
 
-    MathCanvas_KeyPress(key) {
+    MathCanvas_KeyPress(key, ctrl, shift, alt) {
         if (this.mode !== "2d")
             return false;
+
+        if (ctrl && (key === "z" || key === "Z")) {
+            if (shift) {
+                if (this.onRedo)
+                    this.onRedo();
+                else
+                    this.redoEdit();
+            } else {
+                if (this.onUndo)
+                    this.onUndo();
+                else
+                    this.undoEdit();
+            }
+            return true;
+        }
+        if (ctrl && (key === "y" || key === "Y")) {
+            if (this.onRedo)
+                this.onRedo();
+            else
+                this.redoEdit();
+            return true;
+        }
 
         if (key === "Escape") {
             this.setMode("text");
@@ -568,12 +625,10 @@ class MathRegion extends Component {
         if (key === "Left" || key === "Right" || key === "Up" || key === "Down" ||
             key === "Tab" || key === "ISO_Left_Tab") {
             const extend = this.extend;
-            this.extend = false;
-            this.moveCursor(key === "Left" || key === "Up" || key === "ISO_Left_Tab" ? -1 : 1,
+                this.moveCursor(key === "Left" || key === "Up" || key === "ISO_Left_Tab" ? -1 : 1,
                             extend);
             return true;
         }
-        this.extend = false;
         if ((key === "BackSpace" || key === "Delete") && this.cursor &&
             (this.cursor.kind === "assign.lhs" ||
              this.cursor.kind === "assign.name" ||

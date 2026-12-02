@@ -34,7 +34,8 @@ available for everything else.
 - **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
 - **PDF export**: the paper as a document, with text, the 2D math and the same
   plot.
-- Undo/redo of region changes; the editors keep their own text or 2D undo.
+- Undo/redo of region changes and 2D formula edits; the editors keep their own
+  text or local 2D undo too.
 - Recalculation after a pause while typing, and `F9`/Calculate now.
 
 ## Requirements and run
@@ -128,8 +129,9 @@ the cursor in the new empty place.  `Shift`+arrow extends the selection, and a
 template then wraps the common expression.  `BackSpace` shortens a leaf, the
 arrow keys and `Tab` walk the slots, and `Escape` (or **Text**) returns to the
 linear editor.  The buttons do the same templates with the mouse: **a/b**,
-**x²**, **√**, **∫**, **∑** and a 2×2 matrix.  The two arrows undo and redo
-the last 2D edits, region-local.
+**x²**, **√**, **∫**, **∑** and a 2×2 matrix.  `Ctrl+Z`/`Ctrl+Shift+Z` and the sheet
+Undo/Redo include formula edits; the two header arrows undo and redo the
+region-local 2D history.
 
 A matrix is a grid of slots: click a cell (empty or not), type, and `Tab` moves
 to the next cell.  When the cursor is in a matrix, the header adds **row+**,
@@ -140,9 +142,8 @@ changes, so `f(x)` can become `g(x)`; each parameter has its own slot too, so
 adds **arg+** and **arg−**, which append a fresh parameter (`x`, `y`, ...) or
 remove the current one; `f()` is valid.
 
-The first slice does not move a subtree by drag or share the canvas undo with
-the sheet.  The linear source is always the document, so those arrive without
-a format break.
+The first slice does not move a subtree by drag.  The linear source is always
+the document, so that arrives without a format break.
 
 ## Layout
 
@@ -184,10 +185,10 @@ sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A fuller 2D editor**: drag and drop of subtrees, and undo shared with the
-   sheet.  The cursor, range selection, matrix cells, matrix rows/columns,
-   names, parameters and local undo are here; the linear source remains the
-   document.
+1. **A fuller 2D editor**: drag and drop of subtrees, and finer cursor
+   placement inside a token.  The cursor, range selection, matrix cells,
+   matrix rows/columns, names, parameters, local undo and sheet undo are here;
+   the linear source remains the document.
 2. **A dependency graph** and evaluated results as values, instead of a linear
    pass over the paper.  Qalculate is the variable table now; a paper with
    out-of-order references would need the graph.

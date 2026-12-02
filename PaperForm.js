@@ -70,6 +70,15 @@ class PaperForm extends Form {
             view.data = data;
             view.Load(data);
             view.onChange = () => this.edited();
+            view.onEdit = (before, after) => this.recordFormulaEdit(view, before, after);
+            view.onUndo = () => {
+                if (this.undo.Undo())
+                    this.dirty = true;
+            };
+            view.onRedo = () => {
+                if (this.undo.Redo())
+                    this.dirty = true;
+            };
             view.onRemove = () => this.removeRegion(view);
 
             if (view.setEngine)
@@ -214,6 +223,48 @@ class PaperForm extends Form {
     BtnNotation_Click() {
         this.newDocument(Document.notation(), "");
         this.Status.Text = "Notation sheet; edit any region to see its linear source";
+    }
+
+    /* A 2D edit is one Undo entry of the sheet.  The action records the
+     * region index, not the view object, so a later region add/remove can
+     * rebuild the views and the action still lands on the document. */
+    recordFormulaEdit(view, before, after) {
+        if (before === after)
+            return;
+        const index = this.document.regions.indexOf(view.data);
+        if (index < 0)
+            return;
+        this.undo.Add("Edit a formula",
+                      () => this.applyRegionSource(index, after),
+                      () => this.applyRegionSource(index, before));
+        this.updateUndo();
+    }
+
+    applyRegionSource(index, source) {
+        const region = this.document.regions[index];
+        if (!region || region.type !== "math")
+            return;
+        let view = null;
+        for (let i = 0; i < this.views.length; i++) {
+            if (this.views[i].data === region) {
+                view = this.views[i];
+                break;
+            }
+        }
+        if (!view) {
+            this.rebuild();
+            for (let i = 0; i < this.views.length; i++)
+                if (this.views[i].data === region) {
+                    view = this.views[i];
+                    break;
+                }
+        }
+        if (!view)
+            return;
+        view.applySource(source);
+        this.recalculate();
+        this.dirty = true;
+        this.updateUndo();
     }
 
     /* -------------------------------------------------------------- status */
