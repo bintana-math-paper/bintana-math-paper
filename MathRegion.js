@@ -32,6 +32,7 @@ class MathRegion extends Component {
         this.anchor = null;
         this.dragging = false;
         this.moving = false;
+        this.copying = false;
         this.dragNode = null;
         this.dropSlot = null;
         this.editBefore = null;
@@ -140,6 +141,7 @@ class MathRegion extends Component {
         this.cursor = null;
         this.anchor = null;
         this.moving = false;
+        this.copying = false;
         this.dragNode = null;
         this.dropSlot = null;
         Input.Visible = true;
@@ -546,7 +548,7 @@ class MathRegion extends Component {
 
         if (this.moving && this.dropSlot) {
             const drop = this.dropSlot;
-            p.Color = "#e5a50a";
+            p.Color = this.copying ? "#2ec27e" : "#e5a50a";
             p.LineWidth = 2;
             p.Rectangle(at.x + drop.x * at.scale,
                         at.y + drop.y * at.scale,
@@ -596,6 +598,7 @@ class MathRegion extends Component {
             const source = this.selectionTarget();
             if (source) {
                 this.moving = true;
+                this.copying = shift === true;
                 this.dragNode = source;
                 this.dropSlot = null;
                 this.dragging = false;
@@ -633,11 +636,17 @@ class MathRegion extends Component {
             const source = this.dragNode;
             const slot = this.dropSlot || this.slotAtPoint(x, y) ||
                          this.slotNearPoint(x, y);
+            const copying = this.copying;
             this.moving = false;
+            this.copying = false;
             this.dragNode = null;
             this.dropSlot = null;
-            if (source && slot)
-                this.moveNode(source, slot);
+            if (source && slot) {
+                if (copying)
+                    this.copyNode(source, slot);
+                else
+                    this.moveNode(source, slot);
+            }
             MathCanvas.SetFocus();
             MathCanvas.Redraw();
             return;
@@ -649,6 +658,22 @@ class MathRegion extends Component {
         const destination = MathEdit.target(slot);
         const before = this.ast ? MathAst.source(this.ast) : "";
         const result = MathEdit.move(this.ast, source, destination);
+        if (!result)
+            return;
+        this.recordEdit(before);
+        this.ast = result.root;
+        const leaf = MathEdit.firstLeaf(result.source);
+        this.cursor = leaf ? { node: leaf,
+                               kind: leaf.type === "empty" ? "empty" : "leaf" }
+                           : null;
+        this.anchor = this.cursor;
+        this.syncFromAst();
+    }
+
+    copyNode(source, slot) {
+        const destination = MathEdit.target(slot);
+        const before = this.ast ? MathAst.source(this.ast) : "";
+        const result = MathEdit.copy(this.ast, source, destination);
         if (!result)
             return;
         this.recordEdit(before);

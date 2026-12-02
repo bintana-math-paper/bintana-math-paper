@@ -386,6 +386,20 @@ class MathPaperTest extends Test {
         this.Check(moved !== null && moved.root.right === movedLeaf,
                    "a leaf moves into an empty slot");
 
+        root = MathAst.parse("x + 1");
+        box = MathLayout.layoutTree(root);
+        leaves.length = 0;
+        for (let i = 0; i < box.slots.length; i++)
+            if (box.slots[i].kind === "leaf")
+                leaves.push(box.slots[i].node);
+        const copied = MathEdit.copy(root, leaves[0], leaves[1]);
+        this.Check(copied !== null, "a leaf can be copied");
+        this.Eq(MathAst.source(copied.root), "x + x");
+        this.Check(copied.root.left === leaves[0], "the source stays in place");
+        this.Check(copied.root.right !== leaves[0], "the copy is a new tree");
+        this.Check(MathEdit.copy(root, root, leaves[0]) === null,
+                   "a node cannot be copied into itself");
+
         const templates = ["integral", "sum", "matrix"];
         for (let i = 0; i < templates.length; i++) {
             root = MathAst.parse("x");
