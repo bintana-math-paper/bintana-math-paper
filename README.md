@@ -222,8 +222,10 @@ y0 = 0, 1
 ```
 
 It uses backward Euler with Newton and a line search, fixed-step or adaptive
-by step doubling when a `tolerance` is set.  Initial values must be
-consistent; DAE units and events are not supported yet.
+by step doubling when a `tolerance` is set.  Initial values and `x0`/`x1` may
+carry units; write derivative terms with their rate unit, for example
+`y1' = -y2/(1 s)`.  Initial values must be consistent; events are not
+supported yet.
 
 The **stiff** checkbox switches to an implicit method with a Newton step:
 implicit Euler at fixed steps, or adaptive implicit trapezoidal steps when a
@@ -341,10 +343,11 @@ library; `QALCULATE_LIB` names a non-sibling build.
   seconds.  Fixed stiff steps are implicit Euler; with a tolerance they are
   adaptive implicit trapezoidal.  A very tight tolerance on a very stiff
   equation can exhaust the adaptive attempts.
-- The DAE path is index-1 backward Euler without units or events; with a
-  tolerance it adapts by step doubling.  Initial values must already satisfy
-  the algebraic constraints, and a very tight tolerance can exhaust the
-  adaptive attempts.
+- The DAE path is index-1 backward Euler without events; with a tolerance it
+  adapts by step doubling.  Units follow the same explicit derivative-unit
+  rule as the other ODE paths.  Initial values must already satisfy the
+  algebraic constraints, and a very tight tolerance can exhaust the adaptive
+  attempts.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  Nonlinear covariance is a local numerical approximation; there is no
   `Minerr` yet.

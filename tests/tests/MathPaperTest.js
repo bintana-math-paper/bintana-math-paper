@@ -1250,12 +1250,15 @@ class MathPaperTest extends Test {
         const unit = this.doc();
         unit.regions.push({
             type: "ode", dae: true,
-            expression: "y1' = -y2\n0 = y1 + y2 - 1",
-            x0: "0", y0: "0 m, 1", x1: "1", steps: "20"
+            expression: "y1' = -y2/(1 s)\n0 = y1 + y2 - 1 m",
+            x0: "0 s", y0: "0 m, 1 m", x1: "1 s", steps: "100"
         });
         this.engine.evaluateDocument(unit);
-        this.Check(unit.regions[0].error.indexOf("plain numbers") >= 0,
-                   unit.regions[0].error);
+        this.Eq(unit.regions[0].error, "");
+        this.Check(unit.regions[0].result.indexOf(
+                   "y1(1 s) = -1.731") === 0,
+                   unit.regions[0].result);
+        this.Eq(unit.regions[0].legend[0], "y1 [m]");
 
         const path = Path.Join(Application.CacheDirectory,
                                "math-dae-test.pdf");
