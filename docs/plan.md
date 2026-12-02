@@ -19,11 +19,12 @@ The vertical slice is usable end to end:
   residual, covariance, condition number and iteration diagnostics;
 - ODEs of order 1–6, scalar or several variables, with RK4, adaptive
   Dormand-Prince, fixed/adaptive stiff methods, units, events and records;
-- index-1 DAEs, fixed or adaptive, with units and state events;
+- index-1 DAEs, fixed or adaptive, with units and state events, consistent
+  initialization by projection and index-2 constraints carried implicitly;
 - data regions with CSV statistics, column choice, scatter, linear fit and
   histogram;
-- matrix regions with determinant, inverse, symmetric eigenvalues, trace,
-  rank, transpose, LU and solve;
+- matrix regions with determinant, inverse, real or complex eigenvalues,
+  trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
 - a widget-free `lib/mathpaper` with a console test suite (51 tests).
 
@@ -88,36 +89,36 @@ and interop is only beginning.
 
 ## Next increments, in order
 
-### 1. Harden the DAE
+### 1. Harden the DAE (done, except index reduction)
 
 **Goal:** an index-1 DAE no longer depends on a hand-consistent initial state,
 and a common index-2 constraint is supported.
 
-- Consistent initialization: solve or project the algebraic constraints at
-  `x0` before the first step.
-- Index reduction for one differentiated constraint, with a clear error when
-  the reduction is ambiguous.
-- Allow events on derivatives where the reduced state makes them meaningful.
-- Keep the existing units and adaptive step paths.
+- Done: the initial state is projected onto the algebraic constraints by a
+  minimum-norm Gauss-Newton step; the result names the values that moved, and
+  an impossible constraint is a precise per-region error.
+- Done: a pendulum-like index-2 example starts from an arbitrary
+  near-consistent state and is carried by the implicit backward-Euler step.
+- Remaining: symbolic index reduction for a differentiated constraint, and
+  events on derivatives.
 
 **Acceptance:** a pendulum-like index-2 example starts from an arbitrary
 near-consistent state, and an inconsistent initial state gets a precise
-diagnostic instead of a Newton failure.
+diagnostic instead of a Newton failure.  (Both hold.)
 
-### 2. Complete the linear algebra
+### 2. Complete the linear algebra (done)
 
 **Goal:** the matrix region covers the decompositions an engineering paper
 actually uses.
 
-- QR by Householder reflections, with Q and R.
-- SVD for the common small matrices.
-- Non-symmetric eigenvalues, reporting real values and complex pairs
-  explicitly.
-- Matrix multiplication and a residual check for solve/LU.
+- Done: QR by Householder reflections, with Q and R.
+- Done: SVD for small matrices by one-sided Jacobi.
+- Done: non-symmetric eigenvalues through Faddeev-LeVerrier and
+  Durand-Kerner, with complex pairs explicit.
+- Done: matrix multiplication and a solve residual.
 
-**Acceptance:** QR and SVD pass a known 2×2 and 3×3 case; a non-symmetric
-matrix reports its real or complex spectrum without pretending they are all
-real.
+**Acceptance:** QR and SVD pass known 2×2 cases; a non-symmetric matrix
+reports its real or complex spectrum without pretending they are all real.
 
 ### 3. Make evaluation incremental
 

@@ -42,9 +42,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   standard deviation, median, min and max; the `x column`/`y column` fields
   choose a scatter with a least-squares line and r², or the `chart` selector
   draws a histogram of the x column.
-- **Matrix regions**: a dense matrix and determinant, inverse, symmetric
-  eigenvalues, trace, rank, transpose, LU decomposition or a linear solve with
-  a right-hand side, with the result drawn in the region and the PDF.
+- **Matrix regions**: a dense matrix and determinant, inverse, eigenvalues
+  (real or complex), trace, rank, transpose, LU, QR, SVD, matrix
+  multiplication or a linear solve with a residual, with the result drawn in
+  the region and the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
@@ -233,7 +234,12 @@ y0 = 0, 1
 It uses backward Euler with Newton and a line search, fixed-step or adaptive
 by step doubling when a `tolerance` is set.  Initial values and `x0`/`x1` may
 carry units; write derivative terms with their rate unit, for example
-`y1' = -y2/(1 s)`.  Initial values must be consistent.  Events may use the
+`y1' = -y2/(1 s)`.  Before the first step the initial state is moved the
+shortest distance onto the algebraic constraints, and the result names what
+changed; a constraint that cannot be satisfied is reported instead of failing
+inside Newton.  A constraint that does not determine an algebraic variable
+(an index-2 or higher constraint) is still enforced numerically by the
+implicit step, but there is no symbolic index reduction.  Events may use the
 state names (`y1`, `y2`, ...), not derivatives.
 
 The **stiff** checkbox switches to an implicit method with a Newton step:
@@ -356,11 +362,13 @@ library; `QALCULATE_LIB` names a non-sibling build.
   seconds.  Fixed stiff steps are implicit Euler; with a tolerance they are
   adaptive implicit trapezoidal.  A very tight tolerance on a very stiff
   equation can exhaust the adaptive attempts.
-- The DAE path is index-1 backward Euler with events on states; with a
-  tolerance it adapts by step doubling.  Units follow the same explicit
-  derivative-unit rule as the other ODE paths.  Initial values must already
-  satisfy the algebraic constraints, derivative events are not supported, and
-  a very tight tolerance can exhaust the adaptive attempts.
+- The DAE path is backward Euler with events on states; with a tolerance it
+  adapts by step doubling.  Units follow the same explicit derivative-unit
+  rule as the other ODE paths.  The initial state is projected onto the
+  algebraic constraints; a constraint that cannot be met is an error.  Index-2
+  constraints run through the implicit step without symbolic index reduction,
+  derivative events are not supported, and a very tight tolerance can exhaust
+  the adaptive attempts.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  Nonlinear covariance is a local numerical approximation; there is no
   `Minerr` yet.

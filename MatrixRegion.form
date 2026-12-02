@@ -106,7 +106,7 @@
           "type": "ComboBox",
           "name": "Operation",
           "properties": {
-            "Width": 140,
+            "Width": 180,
             "AccessibleName": "Matrix operation"
           }
         }
@@ -125,7 +125,7 @@
           "type": "Label",
           "name": "RightLabel",
           "properties": {
-            "Text": "right side",
+            "Text": "right side / B",
             "Style": "dim-label",
             "VAlign": "Center",
             "For": "Right"
@@ -138,7 +138,7 @@
             "Text": "",
             "HExpand": true,
             "Font": "Monospace 11",
-            "Placeholder": "for solve; one number per row",
+            "Placeholder": "solve: one number per row; multiply: a matrix",
             "AccessibleName": "Matrix right-hand side"
           }
         }

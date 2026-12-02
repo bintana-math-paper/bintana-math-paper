@@ -663,6 +663,19 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    matrixClose(left, right, tolerance) {
+        if (left.length !== right.length)
+            return false;
+        for (let r = 0; r < left.length; r++) {
+            if (left[r].length !== right[r].length)
+                return false;
+            for (let c = 0; c < left[r].length; c++)
+                if (Math.abs(left[r][c] - right[r][c]) > tolerance)
+                    return false;
+        }
+        return true;
+    }
+
     testMatrix() {
         this.Eq(LinearAlgebra.summary("1, 2\n3, 4", "determinant"),
                 "det = -2");
@@ -676,6 +689,51 @@ class MathPaperTest extends Test {
                 "transpose = [[1, 3], [2, 4]]");
         this.Eq(LinearAlgebra.summary("2, 1\n1, 3", "solve", "3, 5"),
                 "solution = [0.8, 1.4]");
+        this.Eq(LinearAlgebra.summary("1, 2\n3, 4", "multiply",
+                                      "5, 6\n7, 8"),
+                "product = [[19, 22], [43, 50]]");
+        this.Eq(LinearAlgebra.summary("2, 1\n1, 3", "residual", "3, 5"),
+                "solution = [0.8, 1.4], residual = 0");
+        this.Eq(LinearAlgebra.summary("0, -1\n1, 0", "eigenvalues"),
+                "eigenvalues = 0 - 1i, 0 + 1i");
+        this.Eq(LinearAlgebra.summary("1, 1\n0, 2", "eigenvalues"),
+                "eigenvalues = 1, 2");
+
+        const source = [[1, 2], [3, 4]];
+        const qr = LinearAlgebra.qr(source);
+        this.Check(this.matrixClose(
+                       LinearAlgebra.multiply(qr.Q, qr.R), source, 1e-9),
+                   "Q*R is A");
+        this.Check(this.matrixClose(
+                       LinearAlgebra.multiply(
+                           LinearAlgebra.transpose(qr.Q), qr.Q),
+                       LinearAlgebra.identity(2), 1e-9),
+                   "Q is orthogonal");
+
+        const svd = LinearAlgebra.svd(source);
+        this.Check(Math.abs(svd.S[0] - 5.464985704) < 1e-8, String(svd.S[0]));
+        this.Check(Math.abs(svd.S[1] - 0.3659661906) < 1e-8,
+                   String(svd.S[1]));
+        const sigma = LinearAlgebra.zeros(2, 2);
+        sigma[0][0] = svd.S[0];
+        sigma[1][1] = svd.S[1];
+        this.Check(this.matrixClose(
+                       LinearAlgebra.multiply(
+                           LinearAlgebra.multiply(svd.U, sigma),
+                           LinearAlgebra.transpose(svd.V)),
+                       source, 1e-9),
+                   "U*S*V^T is A");
+        this.Check(this.matrixClose(
+                       LinearAlgebra.multiply(
+                           LinearAlgebra.transpose(svd.U), svd.U),
+                       LinearAlgebra.identity(2), 1e-9),
+                   "U is orthogonal");
+        this.Check(this.matrixClose(
+                       LinearAlgebra.multiply(
+                           LinearAlgebra.transpose(svd.V), svd.V),
+                       LinearAlgebra.identity(2), 1e-9),
+                   "V is orthogonal");
+
         const lu = LinearAlgebra.summary("4, 3\n6, 3", "lu");
         this.Check(lu.indexOf("L = [[1, 0], [0.6666666667, 1]]") === 0, lu);
         this.Check(lu.indexOf("U = [[6, 3], [0, 1]]") > 0, lu);
@@ -1400,6 +1458,78 @@ class MathPaperTest extends Test {
 
         const parsed = Document.parse(linear.toJSON());
         this.Eq(parsed.regions[0].dae, true);
+    }
+
+    testDaeInitialization() {
+        const exact = this.doc();
+        exact.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = -y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0.5, 0.5", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(exact);
+        this.Eq(exact.regions[0].error, "");
+        this.Eq(exact.regions[0].initialNote, "");
+
+        const projected = this.doc();
+        projected.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = -y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 0", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(projected);
+        this.Eq(projected.regions[0].error, "");
+        this.Eq(projected.regions[0].result, exact.regions[0].result);
+        this.Check(projected.regions[0].initialNote.indexOf("y1 = 0.5") > 0,
+                   projected.regions[0].initialNote);
+        this.Check(projected.regions[0].initialNote.indexOf("y2 = 0.5") > 0,
+                   projected.regions[0].initialNote);
+
+        const pendulum = this.doc();
+        pendulum.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = y3\ny2' = y4\ny3' = y5*y1\n" +
+                        "y4' = y5*y2 - 9.81\n0 = y1^2 + y2^2 - 1",
+            x0: "0", y0: "1.1, 0, 0, 0, 0", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(pendulum);
+        this.Eq(pendulum.regions[0].error, "");
+        this.Check(pendulum.regions[0].initialNote.indexOf("y1 = 1") > 0,
+                   pendulum.regions[0].initialNote);
+
+        const consistent = this.doc();
+        consistent.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = y3\ny2' = y4\ny3' = y5*y1\n" +
+                        "y4' = y5*y2 - 9.81\n0 = y1^2 + y2^2 - 1",
+            x0: "0", y0: "1, 0, 0, 0, 0", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(consistent);
+        this.Eq(consistent.regions[0].error, "");
+        this.Eq(pendulum.regions[0].result, consistent.regions[0].result);
+
+        const impossible = this.doc();
+        impossible.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = y2\n0 = y1^2 + 1",
+            x0: "0", y0: "0, 0", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(impossible);
+        this.Check(impossible.regions[0].error.indexOf("do not satisfy") >= 0,
+                   impossible.regions[0].error);
+        this.Eq(impossible.regions[0].result, "");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-dae-initial-test.pdf");
+        const pages = Pdf.write(path, projected, this.engine);
+        this.Check(pages >= 1, "the adjusted DAE PDF has a page");
+        this.Check(File.Info(path).Size > 0,
+                   "the adjusted DAE PDF was written");
+        File.Delete(path);
+
+        const parsed = Document.parse(projected.toJSON());
+        this.Check(parsed.regions[0].initialNote === undefined,
+                   "the adjustment is computed, not saved");
     }
 
     testOdeHigherSystem() {

@@ -132,10 +132,15 @@ recomputes both.
 `LinearAlgebra.parse` reads rows separated by semicolons or newlines and cells
 by commas.  `determinant`, `inverse` and `solve` use Gaussian elimination,
 `rank` row-reduces, `trace` sums the diagonal, `transpose` swaps rows and
-columns, `lu` returns L, U and the permutation P, and `eigenvalues` reuses
-`Engine.symmetricEigenvalues` and requires a symmetric matrix.  `solve` reads the right-hand side as one number per row.
-The `MatrixRegion` keeps the text, operation and right side; the PDF uses the
-same summary.
+columns, and `lu` returns L, U and the permutation P.  `qr` builds Q and R by
+Householder reflections, `svd` is a one-sided Jacobi decomposition (thin
+`U`, the singular values and `V`), and `multiply` is the dense product.
+`eigenvalues` uses the symmetric Jacobi routine when the matrix is symmetric
+and otherwise the Faddeev-LeVerrier characteristic polynomial with
+Durand-Kerner roots, so a complex pair is reported as such.  `solve` reads the
+right-hand side as one number per row; `residual` solves and reports the
+infinity norm of `A*x - b`.  The `MatrixRegion` keeps the text, operation and
+right side; the PDF uses the same summary.
 
 ### `MathAst.js`
 

@@ -41,7 +41,10 @@ class OdeRegion extends Component {
     }
 
     Present(data) {
-        Result.Text = data.error ? "Error: " + data.error : (data.result || "");
+        let text = data.error ? "Error: " + data.error : (data.result || "");
+        if (data.initialNote)
+            text += (text ? "\n" : "") + data.initialNote;
+        Result.Text = text;
         const records = data.records || [];
         Records.Text = records.join("\n");
         Records.Visible = records.length > 0;
