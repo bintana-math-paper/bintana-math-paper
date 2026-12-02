@@ -119,8 +119,9 @@ library path.
 numeric, comma or semicolon, and rows with the wrong cell count are ignored.
 `Data.columns` extracts finite numeric values; `Data.summary` writes count,
 mean, sample standard deviation, median, min and max per column, and a linear
-fit with r² for two numeric columns.  `DataRegion` keeps the CSV text and
-recomputes the summary.
+fit with r² for two numeric columns.  `Data.draw` is the shared scatter and
+fit line for the region and the PDF.  `DataRegion` keeps the CSV text and
+recomputes both.
 
 ### `MathAst.js`
 

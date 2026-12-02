@@ -135,7 +135,7 @@ round-trip through LaTeX without changing its evaluation.
 - Better page flow, headers/footers, margins and print styles.
 - More plot controls: axis units; multiple curves, labels and zoom/pan are
   done.
-- Data tables with statistics and a linear fit are done; a scatter plot and
+- Data tables with statistics, a scatter plot and a linear fit are done;
   richer statistics remain.
 - Save/open recent files and a document template.
 

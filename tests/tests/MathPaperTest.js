@@ -599,6 +599,10 @@ class MathPaperTest extends Test {
         const columns = Data.columns(source);
         this.Eq(columns[0].values.length, 3);
         this.Eq(columns[1].values[2], 6);
+        const pairs = Data.pairs(source);
+        this.Eq(pairs.values.length, 3);
+        this.Eq(pairs.x, "x");
+        this.Eq(pairs.y, "y");
         const summary = Data.summary(source);
         this.Check(summary.indexOf(
                    "x: n = 3, mean = 2, sd = 1, median = 2, min = 1, max = 3") === 0,
@@ -611,6 +615,14 @@ class MathPaperTest extends Test {
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].type, "data");
         this.Eq(parsed.regions[0].source, source);
+
+        const chart = Path.Join(Application.CacheDirectory,
+                                "math-data-chart-test.png");
+        Drawing.Save(chart, 320, 200, (p, width, height) => {
+            Data.draw(p, width, height, source);
+        });
+        this.Check(File.Info(chart).Size > 0, "the data scatter drew a PNG");
+        File.Delete(chart);
 
         const path = Path.Join(Application.CacheDirectory,
                                "math-data-test.pdf");

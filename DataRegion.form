@@ -85,6 +85,14 @@
       }
     },
     {
+      "type": "DrawingArea",
+      "name": "Chart",
+      "properties": {
+        "Height": 180,
+        "HExpand": true
+      }
+    },
+    {
       "type": "Label",
       "name": "Summary",
       "properties": {

@@ -19,10 +19,17 @@ class DataRegion extends Component {
             return;
         this.data.source = Input.Text;
         Summary.Text = Data.summary(Input.Text);
+        Chart.Redraw();
     }
 
     Present(data) {
         Summary.Text = Data.summary(data.source || "");
+        Chart.Redraw();
+    }
+
+    Chart_Draw(p, width, height) {
+        if (this.data)
+            Data.draw(p, width, height, this.data.source || "");
     }
 
     SetFocusHere() {
