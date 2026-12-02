@@ -32,6 +32,8 @@ class MathRegion extends Component {
         this.anchor = null;
         this.caret = 0;
         this.dragging = false;
+        this.resizing = null;
+        this.selectionHandles = [];
         this.moving = false;
         this.copying = false;
         this.dragNode = null;
@@ -143,6 +145,8 @@ class MathRegion extends Component {
         this.cursor = null;
         this.anchor = null;
         this.caret = 0;
+        this.resizing = null;
+        this.selectionHandles = [];
         this.moving = false;
         this.copying = false;
         this.dragNode = null;
@@ -635,6 +639,28 @@ class MathRegion extends Component {
         p.LineTo(cx, y + h - 1);
         p.Stroke();
 
+        this.selectionHandles = [];
+        if (selected.length > 1) {
+            const first = selected[0];
+            const last = selected[selected.length - 1];
+            this.selectionHandles.push({
+                kind: "start",
+                x: at.x + first.x * at.scale,
+                y: at.y + (first.y + first.h / 2) * at.scale
+            });
+            this.selectionHandles.push({
+                kind: "end",
+                x: at.x + (last.x + last.w) * at.scale,
+                y: at.y + (last.y + last.h / 2) * at.scale
+            });
+            p.Color = "#3574e2";
+            for (let i = 0; i < this.selectionHandles.length; i++) {
+                const handle = this.selectionHandles[i];
+                p.Rectangle(handle.x - 4, handle.y - 4, 8, 8);
+                p.Fill();
+            }
+        }
+
         if (this.moving && this.dropSlot) {
             const drop = this.dropSlot;
             p.Color = this.copying ? "#2ec27e" : "#e5a50a";
@@ -709,7 +735,23 @@ class MathRegion extends Component {
         return best;
     }
 
+    handleAt(x, y) {
+        for (let i = 0; i < this.selectionHandles.length; i++) {
+            const handle = this.selectionHandles[i];
+            if (Math.abs(x - handle.x) <= 7 && Math.abs(y - handle.y) <= 7)
+                return handle.kind;
+        }
+        return null;
+    }
+
     MathCanvas_MouseDown(x, y, button, ctrl, shift) {
+        const handle = this.handleAt(x, y);
+        if (handle) {
+            this.resizing = handle;
+            this.dragging = false;
+            MathCanvas.SetFocus();
+            return;
+        }
         const slot = this.slotAtPoint(x, y);
         if (!slot)
             return;
@@ -737,6 +779,20 @@ class MathRegion extends Component {
     }
 
     MathCanvas_MouseMove(x, y) {
+        if (this.resizing) {
+            const slot = this.slotAtPoint(x, y);
+            if (!slot)
+                return;
+            const cursor = { node: slot.node, kind: slot.kind, index: slot.index };
+            if (this.resizing === "start")
+                this.anchor = cursor;
+            else
+                this.cursor = cursor;
+            this.caret = this.caretFromPoint(slot, x);
+            this.updateMatrixTools();
+            MathCanvas.Redraw();
+            return;
+        }
         if (this.moving) {
             this.dragAt = { x: x, y: y };
             this.dropSlot = this.slotAtPoint(x, y) || this.slotNearPoint(x, y);
@@ -758,6 +814,11 @@ class MathRegion extends Component {
     }
 
     MathCanvas_MouseUp(x, y) {
+        if (this.resizing) {
+            this.resizing = null;
+            MathCanvas.Redraw();
+            return;
+        }
         if (this.moving) {
             const source = this.dragNode;
             const slot = this.dropSlot || this.slotAtPoint(x, y) ||

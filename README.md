@@ -128,10 +128,12 @@ Typing inserts there, `BackSpace` deletes the character before the caret, and
 the left/right arrows move within the number before crossing to the next
 slot.  The keys
 `/`, `^`, `+`, `-`, `*` and `=` wrap the selected term in a template and put
-the cursor in the new empty place.  `Shift`+arrow extends the selection, and a
+the cursor in the new empty place.  `Shift`+arrow extends the selection, two
+handles appear at its ends, and dragging a handle changes the range; a
 template then wraps the common expression.  The arrow keys and `Tab` walk the
-slots, and `Escape` (or **Text**) returns to the linear editor.  The buttons do the same templates with the mouse: **a/b**,
-**x²**, **√**, **∫**, **∑** and a 2×2 matrix.  `Ctrl+Z`/`Ctrl+Shift+Z` and the sheet
+slots, and `Escape` (or **Text**) returns to the linear editor.  The buttons do
+the same templates with the mouse: **a/b**, **x²**, **√**, **∫**, **∑** and a
+2×2 matrix.  `Ctrl+Z`/`Ctrl+Shift+Z` and the sheet
 Undo/Redo include formula edits; the two header arrows undo and redo the
 region-local 2D history.
 
@@ -196,11 +198,11 @@ sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A fuller 2D editor**: selection handles and a richer clipboard (multiple
-   regions, formatting).  The cursor, character caret, range selection, matrix
-   cells, matrix rows/columns, names, parameters, move/copy drag with a ghost,
-   local undo, sheet undo and clipboard are here; the linear source remains
-   the document.
+1. **A fuller 2D editor**: a richer clipboard (multiple regions, formatting)
+   and copy/paste of whole regions.  The cursor, character caret, range
+   selection with handles, matrix cells, matrix rows/columns, names,
+   parameters, move/copy drag with a ghost, local undo, sheet undo and
+   clipboard are here; the linear source remains the document.
 2. **A dependency graph** and evaluated results as values, instead of a linear
    pass over the paper.  Qalculate is the variable table now; a paper with
    out-of-order references would need the graph.
