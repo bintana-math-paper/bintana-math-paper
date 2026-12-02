@@ -14,7 +14,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 ## What works
 
-- **Text, math, plot, solve and ODE regions** in one paper.
+- **Text, math, data, plot, solve and ODE regions** in one paper.
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
   evaluated lines ending in `=`.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
@@ -38,6 +38,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   order Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff
   equations, units in x and the states, events that stop or record, final
   values and solution curves in the PDF.
+- **Data regions**: a small CSV table with per-column count, mean, sample
+  standard deviation, median, min and max; two numeric columns also get a
+  least-squares fit and r².
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
@@ -280,8 +283,8 @@ A `.mpaper` document is JSON:
 }
 ```
 
-Regions are `math`, `text`, `plot`, `solve` and `ode`.  Only source fields are
-saved; results are recomputed on open.  The **Pick** checkbox is runtime
+Regions are `math`, `text`, `data`, `plot`, `solve` and `ode`.  Only source
+fields are saved; results are recomputed on open.  The **Pick** checkbox is runtime
 selection only.  `Copy` stores a versioned region payload; `Copy picked` or
 `Copy all` stores a page payload.  PDF export uses the same 2D typesetter and
 plot code as the screen.
@@ -293,12 +296,14 @@ project.btp          the application
 PaperForm            window, toolbar, regions and undo
 MathRegion           linear source, 2D canvas and result
 TextRegion           prose
+DataRegion           CSV table and its summary
 PlotRegion           formula and range
 SolveRegion          equations, variables and answer
 OdeRegion            ODE, range and curves
 lib/mathpaper/       the widget-free library
   Document.js          document shape, cloning and clipboard payloads
   Engine.js            Qalculate, dependency order, solve and ODE
+  Data.js              CSV parsing, statistics and the linear fit
   MathAst.js           source tree and linear round trip
   MathLatex.js         display-LaTeX reader
   MathLayout.js        2D boxes, metrics and slots

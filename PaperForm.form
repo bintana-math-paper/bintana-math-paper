@@ -7,7 +7,7 @@
     "Arrangement": "Vertical",
     "Spacing": 8,
     "Padding": 12,
-    "Width": 1280,
+    "Width": 1360,
     "Height": 760
   },
   "children": [
@@ -95,6 +95,15 @@
             "Text": "Text",
             "Tooltip": "Add a text region",
             "Shortcut": "<Control>t",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnData",
+          "properties": {
+            "Text": "Data",
+            "Tooltip": "Add a data table region",
             "Focusable": false
           }
         },

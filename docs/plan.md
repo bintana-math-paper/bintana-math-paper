@@ -9,7 +9,7 @@ from it.
 
 The vertical slice is usable end to end:
 
-- a `.mpaper` document of math, text, plot, solve and ODE regions;
+- a `.mpaper` document of math, text, data, plot, solve and ODE regions;
 - Qalculate evaluation with units, a real variable table, and definitions in
   dependency order;
 - a first 2D cursor editor on the same source used by the renderer;
@@ -135,6 +135,8 @@ round-trip through LaTeX without changing its evaluation.
 - Better page flow, headers/footers, margins and print styles.
 - More plot controls: axis units; multiple curves, labels and zoom/pan are
   done.
+- Data tables with statistics and a linear fit are done; a scatter plot and
+  richer statistics remain.
 - Save/open recent files and a document template.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF

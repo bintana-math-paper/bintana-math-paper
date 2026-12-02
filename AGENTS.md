@@ -19,6 +19,7 @@ Read, in this order, before changing anything:
 | `PaperForm.form`, `PaperForm.js` | the window: toolbar, title, scrollers and undo |
 | `MathRegion.form`, `MathRegion.js` | one math source, its 2D editor and result |
 | `TextRegion.form`, `TextRegion.js` | prose |
+| `DataRegion.form`, `DataRegion.js` | CSV table and its summary |
 | `PlotRegion.form`, `PlotRegion.js` | a formula plot |
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |

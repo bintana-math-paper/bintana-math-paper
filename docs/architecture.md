@@ -9,6 +9,7 @@ is a view recomputed from it.
 ```text
 PaperForm
   ├── TextRegion      plain prose
+  ├── DataRegion      CSV table + summary
   ├── MathRegion      linear source + 2D canvas + result
   ├── PlotRegion      expression + range + plot
   ├── SolveRegion     equations + variables + numeric answer
@@ -47,6 +48,7 @@ The region kinds are:
 |---|---|
 | `math` | `source` |
 | `text` | `source` |
+| `data` | `source` (CSV text) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
 | `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
@@ -110,6 +112,15 @@ pass continues.
 The Qalculate plugin is a separate repository.  This application never links
 Qalculate; it loads the library named by `BINTANA_LIB_PATH` or the installed
 library path.
+
+### `Data.js`
+
+`Data.parse` reads a small CSV: the first row is a header unless every cell is
+numeric, comma or semicolon, and rows with the wrong cell count are ignored.
+`Data.columns` extracts finite numeric values; `Data.summary` writes count,
+mean, sample standard deviation, median, min and max per column, and a linear
+fit with r² for two numeric columns.  `DataRegion` keeps the CSV text and
+recomputes the summary.
 
 ### `MathAst.js`
 

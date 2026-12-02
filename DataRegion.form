@@ -1,0 +1,98 @@
+{
+  "format": "bintana-form/1",
+  "class": "DataRegion",
+  "properties": {
+    "Arrangement": "Vertical",
+    "Spacing": 4,
+    "Margin": 8,
+    "Style": "frame",
+    "HAlign": "Fill"
+  },
+  "children": [
+    {
+      "type": "Panel",
+      "name": "Header",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 4,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "Kind",
+          "properties": {
+            "Text": "Data",
+            "Style": "dim-label",
+            "HExpand": true,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "CheckButton",
+          "name": "Pick",
+          "properties": {
+            "Text": "Pick",
+            "Tooltip": "Include this region in Copy picked",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnCopyRegion",
+          "properties": {
+            "Text": "⎘",
+            "Tooltip": "Copy this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnDuplicate",
+          "properties": {
+            "Text": "⧉",
+            "Tooltip": "Duplicate this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnRemove",
+          "properties": {
+            "Text": "×",
+            "Tooltip": "Remove this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        }
+      ]
+    },
+    {
+      "type": "TextEditor",
+      "name": "Input",
+      "properties": {
+        "HExpand": true,
+        "Height": 120,
+        "Wrap": true,
+        "Font": "Monospace 11",
+        "AccessibleName": "CSV data"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Summary",
+      "properties": {
+        "HAlign": "Start",
+        "Wrap": true,
+        "Selectable": true,
+        "Font": "Monospace 10"
+      }
+    }
+  ]
+}

@@ -12,6 +12,7 @@
     "MathLayout.js",
     "MathEdit.js",
     "Plot.js",
-    "Pdf.js"
+    "Pdf.js",
+    "Data.js"
   ]
 }

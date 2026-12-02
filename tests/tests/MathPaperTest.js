@@ -590,6 +590,36 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    testData() {
+        const source = "x, y\n1, 2\n2, 4\n3, 6";
+        const table = Data.parse(source);
+        this.Eq(table.headers.length, 2);
+        this.Eq(table.headers[0], "x");
+        this.Eq(table.rows.length, 3);
+        const columns = Data.columns(source);
+        this.Eq(columns[0].values.length, 3);
+        this.Eq(columns[1].values[2], 6);
+        const summary = Data.summary(source);
+        this.Check(summary.indexOf(
+                   "x: n = 3, mean = 2, sd = 1, median = 2, min = 1, max = 3") === 0,
+                   summary);
+        this.Check(summary.indexOf("fit y = 0 + 2 x, r² = 1") > 0,
+                   summary);
+
+        const document = this.doc();
+        document.regions.push({ type: "data", source: source });
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].type, "data");
+        this.Eq(parsed.regions[0].source, source);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-data-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the data PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the data PDF was written");
+        File.Delete(path);
+    }
+
     testOde() {
         const document = this.doc();
         document.regions.push({
