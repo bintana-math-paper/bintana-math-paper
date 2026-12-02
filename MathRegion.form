@@ -66,6 +66,30 @@
         },
         {
           "type": "Button",
+          "name": "BtnParamAdd",
+          "properties": {
+            "Text": "arg+",
+            "Tooltip": "Add a function parameter",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnParamDel",
+          "properties": {
+            "Text": "arg−",
+            "Tooltip": "Remove the current function parameter",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnRowAdd",
           "properties": {
             "Text": "row+",

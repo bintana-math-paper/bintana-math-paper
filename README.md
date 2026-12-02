@@ -136,11 +136,13 @@ to the next cell.  When the cursor is in a matrix, the header adds **row+**,
 **col+**, **row−** and **col−**.  Clicking an assignment name edits it; for a
 function definition the name before the parameter list is the part that
 changes, so `f(x)` can become `g(x)`; each parameter has its own slot too, so
-`f(x, y)` can become `f(x, z)`.
+`f(x, y)` can become `f(x, z)`.  When the cursor is in a signature the header
+adds **arg+** and **arg−**, which append a fresh parameter (`x`, `y`, ...) or
+remove the current one; `f()` is valid.
 
-The first slice does not add or remove parameters, move a subtree by drag, or
-share the canvas undo with the sheet.  The linear source is always the
-document, so those arrive without a format break.
+The first slice does not move a subtree by drag or share the canvas undo with
+the sheet.  The linear source is always the document, so those arrive without
+a format break.
 
 ## Layout
 
@@ -182,10 +184,10 @@ sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A fuller 2D editor**: adding/removing function parameters, drag and drop
-   of subtrees, and undo shared with the sheet.  The cursor, range selection,
-   matrix cells, matrix rows/columns, names and parameters and local undo are
-   here; the linear source remains the document.
+1. **A fuller 2D editor**: drag and drop of subtrees, and undo shared with the
+   sheet.  The cursor, range selection, matrix cells, matrix rows/columns,
+   names, parameters and local undo are here; the linear source remains the
+   document.
 2. **A dependency graph** and evaluated results as values, instead of a linear
    pass over the paper.  Qalculate is the variable table now; a paper with
    out-of-order references would need the graph.

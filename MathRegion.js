@@ -155,6 +155,8 @@ class MathRegion extends Component {
         BtnColAdd.Visible = false;
         BtnRowDel.Visible = false;
         BtnColDel.Visible = false;
+        BtnParamAdd.Visible = false;
+        BtnParamDel.Visible = false;
         this.resizePreview();
         Preview.Redraw();
         return true;
@@ -170,7 +172,37 @@ class MathRegion extends Component {
         BtnColAdd.Visible = inside;
         BtnRowDel.Visible = inside;
         BtnColDel.Visible = inside;
+
+        let signature = false;
+        if (this.mode === "2d" && this.ast) {
+            const target = MathEdit.target(this.cursor);
+            signature = MathEdit.signatureContext(this.ast, target,
+                                                  this.cursor ? this.cursor.index : 0) !== null;
+        }
+        BtnParamAdd.Visible = signature;
+        BtnParamDel.Visible = signature;
     }
+
+    signatureEdit(kind) {
+        const context = MathEdit.signatureContext(this.ast,
+                                                  MathEdit.target(this.cursor),
+                                                  this.cursor ? this.cursor.index : 0);
+        if (!context)
+            return;
+        this.recordEdit();
+        MathEdit.parameterChange(context, kind);
+        this.ast = this.ast;
+        const index = context.index;
+        this.cursor = index >= 0
+                    ? { node: context.assign, kind: "assign.param", index: index }
+                    : { node: context.assign, kind: "assign.name" };
+        this.anchor = this.cursor;
+        this.syncFromAst();
+        MathCanvas.SetFocus();
+    }
+
+    BtnParamAdd_Click() { this.signatureEdit("add"); }
+    BtnParamDel_Click() { this.signatureEdit("remove"); }
 
     matrixEdit(kind) {
         const context = MathEdit.matrixContext(this.ast, MathEdit.target(this.cursor));

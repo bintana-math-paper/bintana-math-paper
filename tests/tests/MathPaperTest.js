@@ -335,6 +335,23 @@ class MathPaperTest extends Test {
         MathEdit.matrixChange(root, context, "col-");
         this.Eq(root.rows[0].length, 2);
 
+        root = MathAst.parse("f(x) := x");
+        let signature = MathEdit.signatureContext(root, root, 0);
+        this.Check(signature !== null, "a function has a signature");
+        MathEdit.parameterChange(signature, "add");
+        this.Eq(root.lhs, "f(x, y)");
+        signature = MathEdit.signatureContext(root, root, 1);
+        MathEdit.parameterChange(signature, "add");
+        this.Eq(root.lhs, "f(x, y, z)");
+        signature = MathEdit.signatureContext(root, root, 1);
+        MathEdit.parameterChange(signature, "remove");
+        this.Eq(root.lhs, "f(x, z)");
+        signature = MathEdit.signatureContext(root, root, 0);
+        MathEdit.parameterChange(signature, "remove");
+        MathEdit.parameterChange(signature, "remove");
+        this.Eq(root.lhs, "f()");
+        this.Check(MathLayout.layoutTree(root) !== null, "an empty parameter list lays out");
+
         root = MathAst.parse("f(x, y) := x + y");
         box = MathLayout.layoutTree(root);
         const params = [];
