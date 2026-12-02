@@ -252,7 +252,10 @@ changed; a constraint that cannot be satisfied is reported instead of failing
 inside Newton.  A constraint that does not determine an algebraic variable
 (an index-2 or higher constraint) is still enforced numerically by the
 implicit step, but there is no symbolic index reduction.  Events may use the
-state names (`y1`, `y2`, ...), not derivatives.
+state names (`y1`, `y2`, ...) and the derivatives of differential states
+(`y1'`, `y2'`, ...); a derivative event starts being checked after the first
+step, and a derivative of an algebraic state is refused with a request for
+index reduction.
 
 The **stiff** checkbox switches to an implicit method with a Newton step:
 implicit Euler at fixed steps, or adaptive implicit trapezoidal steps when a
@@ -379,8 +382,8 @@ library; `QALCULATE_LIB` names a non-sibling build.
   rule as the other ODE paths.  The initial state is projected onto the
   algebraic constraints; a constraint that cannot be met is an error.  Index-2
   constraints run through the implicit step without symbolic index reduction,
-  derivative events are not supported, and a very tight tolerance can exhaust
-  the adaptive attempts.
+  derivative events on algebraic states need index reduction, and a very tight
+  tolerance can exhaust the adaptive attempts.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  Nonlinear covariance is a local numerical approximation; there is no
   `Minerr` yet.

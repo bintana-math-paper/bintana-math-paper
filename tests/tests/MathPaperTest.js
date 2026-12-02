@@ -1590,6 +1590,47 @@ class MathPaperTest extends Test {
                    event.regions[0].xmax < 0.41,
                    "the DAE event is near ln(1.5)");
 
+        const derivative = this.doc();
+        derivative.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "100",
+            event: "y1' - 0.5"
+        });
+        this.engine.evaluateDocument(derivative);
+        this.Eq(derivative.regions[0].error, "");
+        this.Check(derivative.regions[0].result.indexOf("(event)") > 0,
+                   derivative.regions[0].result);
+        this.Check(derivative.regions[0].xmax > 0.69 &&
+                   derivative.regions[0].xmax < 0.70,
+                   "the derivative event is near ln(2)");
+
+        const derivativeAdaptive = this.doc();
+        derivativeAdaptive.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "20",
+            tolerance: "1e-6", event: "y1' - 0.5"
+        });
+        this.engine.evaluateDocument(derivativeAdaptive);
+        this.Eq(derivativeAdaptive.regions[0].error, "");
+        this.Check(derivativeAdaptive.regions[0].xmax > 0.69 &&
+                   derivativeAdaptive.regions[0].xmax < 0.70,
+                   "the adaptive derivative event is near ln(2)");
+
+        const algebraic = this.doc();
+        algebraic.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = -y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "100",
+            event: "y2'"
+        });
+        this.engine.evaluateDocument(algebraic);
+        this.Check(algebraic.regions[0].error.indexOf("algebraic") >= 0,
+                   algebraic.regions[0].error);
+        this.Check(algebraic.regions[0].error.indexOf("index reduction") >= 0,
+                   algebraic.regions[0].error);
+
         const unit = this.doc();
         unit.regions.push({
             type: "ode", dae: true,

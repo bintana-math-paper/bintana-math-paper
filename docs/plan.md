@@ -99,8 +99,9 @@ and a common index-2 constraint is supported.
   an impossible constraint is a precise per-region error.
 - Done: a pendulum-like index-2 example starts from an arbitrary
   near-consistent state and is carried by the implicit backward-Euler step.
-- Remaining: symbolic index reduction for a differentiated constraint, and
-  events on derivatives.
+- Done: events on the derivatives of differential states, using the
+  backward-Euler slope; a derivative of an algebraic state is refused.
+- Remaining: symbolic index reduction for a differentiated constraint.
 
 **Acceptance:** a pendulum-like index-2 example starts from an arbitrary
 near-consistent state, and an inconsistent initial state gets a precise
