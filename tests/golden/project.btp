@@ -1,0 +1,9 @@
+{
+  "id": "io.github.getbintana.MathPapper.Golden",
+  "name": "math-papper-golden",
+  "main": "Main",
+  "uses": ["mathpaper"],
+  "version": "0.1",
+  "description": "A fixed paper and drawing for the golden check",
+  "sources": ["Main.js"]
+}

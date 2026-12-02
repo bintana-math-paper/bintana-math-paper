@@ -147,7 +147,7 @@ reports its real or complex spectrum without pretending they are all real.
 unchanged and measurably reduces the number of Qalculate calls; a dependency
 cycle still reports per region.  (All three hold.)
 
-### 4. Interop and a golden corpus (first half done)
+### 4. Interop and a golden corpus (done)
 
 **Goal:** formulas and results move in and out without a screenshot.
 
@@ -158,12 +158,11 @@ cycle still reports per region.  (All three hold.)
   `MathLatex.source`; a pasted formula evaluates without changing its source,
   and `TeX→` rewrites it as linear math.
 - Done: a formula corpus with expected results and source/layout round trips.
-- Remaining: reference PNGs and a golden-PDF hash.
+- Done: a fixed paper's `pdftotext` output and a reference PNG hash in
+  `tests/golden.sh`, run by the suite when `pdftotext` is installed.
 
 **Acceptance:** a documented corpus runs in `./tests/run.sh`, and a formula
-round-trips through LaTeX without changing its evaluation.  (The export,
-import, CSV and formula corpus hold; the reference images and a golden PDF
-hash are the remaining work.)
+round-trips through LaTeX without changing its evaluation.  (All hold.)
 
 ### 5. Editor and document polish
 

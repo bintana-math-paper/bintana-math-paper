@@ -1,0 +1,13 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Golden paper",
+  "precision": 10,
+  "margin": 48,
+  "regions": [
+    { "type": "text", "source": "A fixed paper for the golden check.", "style": "body", "rich": false },
+    { "type": "math", "source": "mass := 2 kg" },
+    { "type": "math", "source": "mass*3 =" },
+    { "type": "matrix", "source": "1, 2\n3, 4", "operation": "determinant", "right": "" },
+    { "type": "data", "source": "x, y\n1, 2\n2, 4\n3, 6", "xcolumn": "x", "ycolumn": "y", "chart": "scatter", "degree": 1, "bins": 0, "palette": "default", "band": "none" }
+  ]
+}
