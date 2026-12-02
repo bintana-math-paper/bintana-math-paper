@@ -675,6 +675,39 @@ class MathPaperTest extends Test {
         this.Eq(total, 3);
         this.Eq(Data.histogram(source, "x", 0).counts.length, 5);
 
+        const multiSource = "x, y1, y2\n1, 2, 3\n2, 4, 6\n3, 6, 9";
+        const multi = Data.series(multiSource, "x", "y1, y2");
+        this.Eq(multi.names.length, 2);
+        this.Eq(multi.names[0], "y1");
+        this.Eq(multi.names[1], "y2");
+        this.Eq(multi.series[0].length, 3);
+        this.Eq(multi.series[1][2].y, 9);
+        const multiSummary = Data.summary(multiSource, "x", "y1, y2");
+        this.Check(multiSummary.indexOf("fit ") < 0, multiSummary);
+
+        const multiChart = Path.Join(Application.CacheDirectory,
+                                     "math-data-multi-test.png");
+        Drawing.Save(multiChart, 320, 200, (p, width, height) => {
+            Data.draw(p, width, height, multiSource, "x", "y1, y2");
+        });
+        this.Check(File.Info(multiChart).Size > 0,
+                   "the multi-series chart drew a PNG");
+        File.Delete(multiChart);
+
+        const multiDocument = this.doc();
+        multiDocument.regions.push({ type: "data", source: multiSource,
+                                     xcolumn: "x", ycolumn: "y1, y2",
+                                     chart: "scatter" });
+        const multiParsed = Document.parse(multiDocument.toJSON());
+        this.Eq(multiParsed.regions[0].ycolumn, "y1, y2");
+        const multiPath = Path.Join(Application.CacheDirectory,
+                                    "math-data-multi-test.pdf");
+        const multiPages = Pdf.write(multiPath, multiDocument, this.engine);
+        this.Check(multiPages >= 1, "the multi-series PDF has a page");
+        this.Check(File.Info(multiPath).Size > 0,
+                   "the multi-series PDF was written");
+        File.Delete(multiPath);
+
         const boxSource = "x, y\n1, 2\n2, 4\n3, 5\n4, 8\n5, 9\n" +
                           "6, 12\n7, 13\n8, 14\n9, 15\n10, 100";
         const multipleSource = "x1, x2, y\n1, 2, 9\n2, 1, 8\n3, 3, 16\n" +

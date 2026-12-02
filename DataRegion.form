@@ -152,7 +152,8 @@
           "properties": {
             "Text": "",
             "Width": 100,
-            "Placeholder": "second numeric",
+            "Placeholder": "second numeric; or y1, y2",
+            "Tooltip": "One column, or several separated by commas for a multi-series chart",
             "AccessibleName": "Data y column"
           }
         }
