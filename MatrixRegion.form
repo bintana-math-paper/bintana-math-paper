@@ -113,6 +113,38 @@
       ]
     },
     {
+      "type": "Panel",
+      "name": "RightRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "RightLabel",
+          "properties": {
+            "Text": "right side",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "Right"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Right",
+          "properties": {
+            "Text": "",
+            "HExpand": true,
+            "Font": "Monospace 11",
+            "Placeholder": "for solve; one number per row",
+            "AccessibleName": "Matrix right-hand side"
+          }
+        }
+      ]
+    },
+    {
       "type": "Label",
       "name": "Result",
       "properties": {

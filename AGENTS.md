@@ -20,7 +20,7 @@ Read, in this order, before changing anything:
 | `MathRegion.form`, `MathRegion.js` | one math source, its 2D editor and result |
 | `TextRegion.form`, `TextRegion.js` | prose |
 | `DataRegion.form`, `DataRegion.js` | CSV table, summary and scatter |
-| `MatrixRegion.form`, `MatrixRegion.js` | matrix and one operation |
+| `MatrixRegion.form`, `MatrixRegion.js` | matrix, operation and right side |
 | `PlotRegion.form`, `PlotRegion.js` | a formula plot |
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |

@@ -162,7 +162,7 @@ class PaperForm extends Form {
                      xcolumn: "", ycolumn: "", chart: "scatter" };
         else if (type === "matrix")
             data = { type: "matrix", source: "1, 2\n3, 4",
-                     operation: "determinant" };
+                     operation: "determinant", right: "" };
         else if (type === "plot")
             data = { type: "plot", expression: "sin(x)", xmin: 0,
                      xmax: 6.283185307, labels: "" };

@@ -42,8 +42,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   standard deviation, median, min and max; the `x column`/`y column` fields
   choose a scatter with a least-squares line and r², or the `chart` selector
   draws a histogram of the x column.
-- **Matrix regions**: a dense matrix and determinant, inverse or symmetric
-  eigenvalues, with the result drawn in the region and the PDF.
+- **Matrix regions**: a dense matrix and determinant, inverse, symmetric
+  eigenvalues, trace, rank, transpose or a linear solve with a right-hand
+  side, with the result drawn in the region and the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,

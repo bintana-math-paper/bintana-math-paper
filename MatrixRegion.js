@@ -10,9 +10,15 @@ class MatrixRegion extends Component {
     Load(data) {
         this.data = null;
         Input.Text = data.source || "";
-        Operation.Items = ["determinant", "inverse", "eigenvalues"];
+        Operation.Items = ["determinant", "inverse", "eigenvalues", "trace",
+                           "rank", "transpose", "solve"];
         Operation.Index = data.operation === "inverse" ? 1
-                        : data.operation === "eigenvalues" ? 2 : 0;
+                        : data.operation === "eigenvalues" ? 2
+                        : data.operation === "trace" ? 3
+                        : data.operation === "rank" ? 4
+                        : data.operation === "transpose" ? 5
+                        : data.operation === "solve" ? 6 : 0;
+        Right.Text = data.right || "";
         this.data = data;
         this.update();
     }
@@ -23,9 +29,15 @@ class MatrixRegion extends Component {
         this.data.source = Input.Text;
         this.data.operation = Operation.Index === 1 ? "inverse"
                            : Operation.Index === 2 ? "eigenvalues"
+                           : Operation.Index === 3 ? "trace"
+                           : Operation.Index === 4 ? "rank"
+                           : Operation.Index === 5 ? "transpose"
+                           : Operation.Index === 6 ? "solve"
                            : "determinant";
+        this.data.right = Right.Text;
         try {
-            Result.Text = LinearAlgebra.summary(Input.Text, this.data.operation);
+            Result.Text = LinearAlgebra.summary(Input.Text, this.data.operation,
+                                                Right.Text);
         } catch (error) {
             Result.Text = "Error: " + error.message;
         }
@@ -34,7 +46,8 @@ class MatrixRegion extends Component {
     Present(data) {
         try {
             Result.Text = LinearAlgebra.summary(data.source || "",
-                                                data.operation || "determinant");
+                                                data.operation || "determinant",
+                                                data.right || "");
         } catch (error) {
             Result.Text = "Error: " + error.message;
         }
@@ -53,6 +66,14 @@ class MatrixRegion extends Component {
     }
 
     Operation_Select() {
+        if (!this.data)
+            return;
+        this.update();
+        if (this.onChange)
+            this.onChange();
+    }
+
+    Right_Change() {
         if (!this.data)
             return;
         this.update();

@@ -130,10 +130,12 @@ recomputes both.
 ### `LinearAlgebra.js`
 
 `LinearAlgebra.parse` reads rows separated by semicolons or newlines and cells
-by commas.  `determinant` and `inverse` use Gaussian elimination, `eigenvalues`
-reuses `Engine.symmetricEigenvalues` and requires a symmetric matrix.  The
-`MatrixRegion` keeps the text and the chosen operation; the PDF uses the same
-summary.
+by commas.  `determinant`, `inverse` and `solve` use Gaussian elimination,
+`rank` row-reduces, `trace` sums the diagonal, `transpose` swaps rows and
+columns, and `eigenvalues` reuses `Engine.symmetricEigenvalues` and requires a
+symmetric matrix.  `solve` reads the right-hand side as one number per row.
+The `MatrixRegion` keeps the text, operation and right side; the PDF uses the
+same summary.
 
 ### `MathAst.js`
 

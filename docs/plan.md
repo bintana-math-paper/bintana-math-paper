@@ -137,8 +137,9 @@ round-trip through LaTeX without changing its evaluation.
   done.
 - Data tables with statistics, column choice, scatter/fit and a histogram are
   done; richer statistics remain.
-- A matrix region with determinant, inverse and symmetric eigenvalues is done;
-  decompositions and non-symmetric eigenvalues remain.
+- A matrix region with determinant, inverse, symmetric eigenvalues, trace,
+  rank, transpose and solve is done; decompositions and non-symmetric
+  eigenvalues remain.
 - Save/open recent files and a document template.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF
