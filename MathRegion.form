@@ -211,6 +211,17 @@
         },
         {
           "type": "Button",
+          "name": "BtnDuplicate",
+          "properties": {
+            "Text": "⧉",
+            "Tooltip": "Duplicate this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnRemove",
           "properties": {
             "Text": "×",

@@ -79,6 +79,7 @@ class PaperForm extends Form {
                 if (this.undo.Redo())
                     this.dirty = true;
             };
+            view.onDuplicate = () => this.duplicateRegion(view);
             view.onRemove = () => this.removeRegion(view);
 
             if (view.setEngine)
@@ -161,6 +162,32 @@ class PaperForm extends Form {
         const last = this.views[this.views.length - 1];
         if (last)
             Timer.After(0, () => last.SetFocusHere());
+    }
+
+    duplicateRegion(view) {
+        const at = this.document.regions.indexOf(view.data);
+        if (at < 0)
+            return;
+
+        const before = this.snapshot();
+        const copy = Document.cloneRegion(view.data);
+        if (!copy)
+            return;
+
+        this.document.regions.splice(at + 1, 0, copy);
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+
+        const after = this.snapshot();
+        this.undo.Add("Duplicate a region",
+                      () => this.restore(after),
+                      () => this.restore(before));
+        this.updateUndo();
+
+        const duplicate = this.views[at + 1];
+        if (duplicate)
+            Timer.After(0, () => duplicate.SetFocusHere());
     }
 
     removeRegion(view) {

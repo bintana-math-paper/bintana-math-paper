@@ -1040,6 +1040,11 @@ class MathRegion extends Component {
         MathLayout.draw(p, 4, 3, this.data.latex, width - 8, height - 6);
     }
 
+    BtnDuplicate_Click() {
+        if (this.onDuplicate)
+            this.onDuplicate(this);
+    }
+
     BtnRemove_Click() {
         if (this.onRemove)
             this.onRemove(this);

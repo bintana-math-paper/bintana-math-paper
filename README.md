@@ -32,6 +32,8 @@ available for everything else.
   5.12.  On 5.12+ the **result** is drawn from that LaTeX too; on an older
   libqalculate it stays text.
 - **Plot regions**: an expression of `x`, a range, a curve, axes and labels.
+- **Duplicate a region** with the ⧉ button; math, text and plot regions keep
+  their content and the copy is one undo entry.
 - **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
 - **PDF export**: the paper as a document, with text, the 2D math and the same
   plot.
@@ -192,18 +194,19 @@ The script checks the app and the tests and runs the library's tests:
 definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
 trip, the LaTeX reader, the layout slots and hit testing, the 2D edit
-operations, the notation sheet, plot samples, a drawn PNG and a real PDF
-(read back when this build has poppler).
+operations, the notation sheet, region cloning, plot samples, a drawn PNG and
+a real PDF (read back when this build has poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A fuller 2D editor**: a richer clipboard (multiple regions, formatting)
-   and copy/paste of whole regions.  The cursor, character caret, range
-   selection with handles, matrix cells, matrix rows/columns, names,
-   parameters, move/copy drag with a ghost, local undo, sheet undo and
-   clipboard are here; the linear source remains the document.
+1. **A fuller 2D editor**: copy/paste of whole regions across documents, and a
+   richer clipboard (multiple regions, formatting).  The cursor, character
+   caret, range selection with handles, matrix cells, matrix rows/columns,
+   names, parameters, move/copy drag with a ghost, local undo, sheet undo,
+   region duplicate and clipboard are here; the linear source remains the
+   document.
 2. **A full dependency graph for expressions**: definitions are already
    ordered, but expression results are still evaluated in document order.
    Dataflow between expressions, and solve blocks, would be the next step.

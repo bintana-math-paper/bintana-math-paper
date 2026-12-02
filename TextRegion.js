@@ -26,6 +26,11 @@ class TextRegion extends Component {
             this.onChange();
     }
 
+    BtnDuplicate_Click() {
+        if (this.onDuplicate)
+            this.onDuplicate(this);
+    }
+
     BtnRemove_Click() {
         if (this.onRemove)
             this.onRemove(this);

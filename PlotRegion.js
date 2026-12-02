@@ -58,6 +58,11 @@ class PlotRegion extends Component {
                   this.data.expression || "", this.data.xmin, this.data.xmax);
     }
 
+    BtnDuplicate_Click() {
+        if (this.onDuplicate)
+            this.onDuplicate(this);
+    }
+
     BtnRemove_Click() {
         if (this.onRemove)
             this.onRemove(this);

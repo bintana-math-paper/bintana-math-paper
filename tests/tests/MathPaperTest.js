@@ -165,6 +165,24 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[parsed.regions.length - 1].type, "text");
     }
 
+    testCloneRegion() {
+        const document = Document.example();
+        for (let i = 0; i < document.regions.length; i++) {
+            const original = document.regions[i];
+            const copy = Document.cloneRegion(original);
+            this.Check(copy !== null, "every region can be duplicated");
+            this.Check(copy !== original, "the copy is a new object");
+            this.Eq(copy.type, original.type);
+            if (copy.type === "math" || copy.type === "text")
+                this.Eq(copy.source, original.source);
+            else if (copy.type === "plot") {
+                this.Eq(copy.expression, original.expression);
+                this.Eq(copy.xmin, original.xmin);
+                this.Eq(copy.xmax, original.xmax);
+            }
+        }
+    }
+
     testBadDocument() {
         const error = this.Throws(() => Document.parse("{}"));
         this.Check(String(error).indexOf("not a Math Papper document") >= 0,
