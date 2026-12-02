@@ -211,6 +211,17 @@
         },
         {
           "type": "Button",
+          "name": "BtnCopyRegion",
+          "properties": {
+            "Text": "⎘",
+            "Tooltip": "Copy this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnDuplicate",
           "properties": {
             "Text": "⧉",

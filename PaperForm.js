@@ -79,6 +79,7 @@ class PaperForm extends Form {
                 if (this.undo.Redo())
                     this.dirty = true;
             };
+            view.onCopyRegion = () => this.copyRegion(view);
             view.onDuplicate = () => this.duplicateRegion(view);
             view.onRemove = () => this.removeRegion(view);
 
@@ -162,6 +163,41 @@ class PaperForm extends Form {
         const last = this.views[this.views.length - 1];
         if (last)
             Timer.After(0, () => last.SetFocusHere());
+    }
+
+    copyRegion(view) {
+        const text = Document.regionPayload(view.data);
+        if (!text)
+            return;
+        Clipboard.Copy(text);
+        this.Status.Text = "Copied a region";
+    }
+
+    pasteRegion() {
+        Clipboard.Paste((text) => {
+            const region = Document.regionFromPayload(text);
+            if (!region) {
+                this.Status.Text = "The clipboard does not hold a Math Papper region";
+                return;
+            }
+
+            const before = this.snapshot();
+            this.document.regions.push(region);
+            this.rebuild();
+            this.recalculate();
+            this.dirty = true;
+
+            const after = this.snapshot();
+            this.undo.Add("Paste a region",
+                          () => this.restore(after),
+                          () => this.restore(before));
+            this.updateUndo();
+
+            const last = this.views[this.views.length - 1];
+            if (last)
+                Timer.After(0, () => last.SetFocusHere());
+            this.Status.Text = "Pasted a region";
+        });
     }
 
     duplicateRegion(view) {
@@ -362,6 +398,7 @@ class PaperForm extends Form {
     BtnMath_Click() { this.addRegion("math"); }
     BtnText_Click() { this.addRegion("text"); }
     BtnPlot_Click() { this.addRegion("plot"); }
+    BtnPasteRegion_Click() { this.pasteRegion(); }
 
     BtnCalculate_Click() { this.recalculate(); }
 

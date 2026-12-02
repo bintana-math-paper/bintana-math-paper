@@ -7,8 +7,8 @@
     "Arrangement": "Vertical",
     "Spacing": 8,
     "Padding": 12,
-    "Width": 900,
-    "Height": 720
+    "Width": 1120,
+    "Height": 760
   },
   "children": [
     {
@@ -57,6 +57,15 @@
             "Text": "PDF…",
             "Tooltip": "Export the paper as a PDF",
             "Shortcut": "<Control>e",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnPasteRegion",
+          "properties": {
+            "Text": "Paste",
+            "Tooltip": "Paste a copied region",
             "Focusable": false
           }
         },

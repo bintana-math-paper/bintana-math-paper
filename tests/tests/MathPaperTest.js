@@ -183,6 +183,17 @@ class MathPaperTest extends Test {
         }
     }
 
+    testRegionPayload() {
+        const document = Document.example();
+        const payload = Document.regionPayload(document.regions[1]);
+        const copy = Document.regionFromPayload(payload);
+        this.Check(copy !== null, "a region payload reads back");
+        this.Eq(copy.type, document.regions[1].type);
+        this.Eq(copy.source, document.regions[1].source);
+        this.Eq(Document.regionFromPayload("not json"), null);
+        this.Eq(Document.regionFromPayload("{}"), null);
+    }
+
     testBadDocument() {
         const error = this.Throws(() => Document.parse("{}"));
         this.Check(String(error).indexOf("not a Math Papper document") >= 0,

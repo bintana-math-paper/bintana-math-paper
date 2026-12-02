@@ -26,6 +26,11 @@ class TextRegion extends Component {
             this.onChange();
     }
 
+    BtnCopyRegion_Click() {
+        if (this.onCopyRegion)
+            this.onCopyRegion(this);
+    }
+
     BtnDuplicate_Click() {
         if (this.onDuplicate)
             this.onDuplicate(this);

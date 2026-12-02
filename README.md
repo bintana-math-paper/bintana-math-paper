@@ -34,6 +34,9 @@ available for everything else.
 - **Plot regions**: an expression of `x`, a range, a curve, axes and labels.
 - **Duplicate a region** with the ⧉ button; math, text and plot regions keep
   their content and the copy is one undo entry.
+- **Copy/paste a region** with the ⎘ header button and the toolbar **Paste**;
+  the clipboard carries a versioned JSON payload, so a region moves between
+  documents.
 - **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
 - **PDF export**: the paper as a document, with text, the 2D math and the same
   plot.
@@ -68,7 +71,7 @@ bintana-gui .
 
 Opening the app shows a small paper; edit `mass`, `accel` or `force`, or add
 regions with the toolbar.  **Notation** opens a sheet with every form the 2D
-typesetter draws.  `New`, `Open…`, `Save`, `PDF…`, `Notation`, `Calculate`,
+typesetter draws.  `New`, `Open…`, `Save`, `PDF…`, `Paste`, `Notation`, `Calculate`,
 `Undo` and `Redo` are in the toolbar; the keyboard shortcuts are the ones the
 buttons list.
 
@@ -194,8 +197,9 @@ The script checks the app and the tests and runs the library's tests:
 definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
 trip, the LaTeX reader, the layout slots and hit testing, the 2D edit
-operations, the notation sheet, region cloning, plot samples, a drawn PNG and
-a real PDF (read back when this build has poppler).
+operations, the notation sheet, region cloning and its clipboard payload,
+plot samples, a drawn PNG and a real PDF (read back when this build has
+poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 
