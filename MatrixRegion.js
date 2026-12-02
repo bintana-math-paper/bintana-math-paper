@@ -11,13 +11,14 @@ class MatrixRegion extends Component {
         this.data = null;
         Input.Text = data.source || "";
         Operation.Items = ["determinant", "inverse", "eigenvalues", "trace",
-                           "rank", "transpose", "solve"];
+                           "rank", "transpose", "solve", "lu"];
         Operation.Index = data.operation === "inverse" ? 1
                         : data.operation === "eigenvalues" ? 2
                         : data.operation === "trace" ? 3
                         : data.operation === "rank" ? 4
                         : data.operation === "transpose" ? 5
-                        : data.operation === "solve" ? 6 : 0;
+                        : data.operation === "solve" ? 6
+                        : data.operation === "lu" ? 7 : 0;
         Right.Text = data.right || "";
         this.data = data;
         this.update();
@@ -33,6 +34,7 @@ class MatrixRegion extends Component {
                            : Operation.Index === 4 ? "rank"
                            : Operation.Index === 5 ? "transpose"
                            : Operation.Index === 6 ? "solve"
+                           : Operation.Index === 7 ? "lu"
                            : "determinant";
         this.data.right = Right.Text;
         try {

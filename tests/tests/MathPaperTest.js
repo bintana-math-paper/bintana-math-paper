@@ -676,6 +676,10 @@ class MathPaperTest extends Test {
                 "transpose = [[1, 3], [2, 4]]");
         this.Eq(LinearAlgebra.summary("2, 1\n1, 3", "solve", "3, 5"),
                 "solution = [0.8, 1.4]");
+        const lu = LinearAlgebra.summary("4, 3\n6, 3", "lu");
+        this.Check(lu.indexOf("L = [[1, 0], [0.6666666667, 1]]") === 0, lu);
+        this.Check(lu.indexOf("U = [[6, 3], [0, 1]]") > 0, lu);
+        this.Check(lu.indexOf("P = [[0, 1], [1, 0]]") > 0, lu);
         const matrix = LinearAlgebra.parse("[1, 2; 3, 4]");
         this.Eq(matrix.length, 2);
         this.Eq(matrix[1][0], 3);

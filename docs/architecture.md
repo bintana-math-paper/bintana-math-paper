@@ -132,8 +132,8 @@ recomputes both.
 `LinearAlgebra.parse` reads rows separated by semicolons or newlines and cells
 by commas.  `determinant`, `inverse` and `solve` use Gaussian elimination,
 `rank` row-reduces, `trace` sums the diagonal, `transpose` swaps rows and
-columns, and `eigenvalues` reuses `Engine.symmetricEigenvalues` and requires a
-symmetric matrix.  `solve` reads the right-hand side as one number per row.
+columns, `lu` returns L, U and the permutation P, and `eigenvalues` reuses
+`Engine.symmetricEigenvalues` and requires a symmetric matrix.  `solve` reads the right-hand side as one number per row.
 The `MatrixRegion` keeps the text, operation and right side; the PDF uses the
 same summary.
 
