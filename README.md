@@ -20,7 +20,8 @@ available for everything else.
   `3 m/s^2`, `1 m + 1 ft`, and a result such as `6 N`.
 - **Linear solve blocks**: equations one per line and comma-separated
   variables, solved with Gaussian elimination and a numeric result such as
-  `x = 2, y = 1`.  Nonlinear equations are refused, not guessed.
+  `x = 2, y = 1`.  Scalar definitions such as `a := 2` can appear in the
+  coefficients; units and nonlinear equations are refused, not guessed.
 - **A 2D typesetter**: stacked fractions, raised powers, roots, functions and
   parentheses, plus integrals, sums, products, derivatives, limits and
   matrices.  Variables are set in italic math type, and the box tree carries
@@ -203,9 +204,9 @@ definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
 trip, the LaTeX reader, the layout slots and hit testing, the 2D edit
 operations, the notation sheet, region cloning and single/page clipboard
-payloads, linear solve blocks and their refusal of singular/nonlinear
-systems, plot samples, a drawn PNG and a real PDF (read back when this build
-has poppler).
+payloads, linear solve blocks with scalar definitions and their refusal of
+singular/nonlinear systems, plot samples, a drawn PNG and a real PDF (read
+back when this build has poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 

@@ -168,6 +168,17 @@ class MathPaperTest extends Test {
         this.Check(singular.regions[0].error.indexOf("singular") >= 0,
                    singular.regions[0].error);
 
+        const withValues = this.doc();
+        this.math(withValues, "a := 2");
+        this.math(withValues, "b := 3");
+        withValues.regions.push({
+            type: "solve",
+            equations: "a*x + y = b\nx - y = 0",
+            variables: "x, y"
+        });
+        this.engine.evaluateDocument(withValues);
+        this.Eq(withValues.regions[2].result, "x = 1, y = 1");
+
         const parsed = Document.parse(singular.toJSON());
         this.Eq(parsed.regions[0].type, "solve");
         this.Eq(parsed.regions[0].equations, singular.regions[0].equations);
