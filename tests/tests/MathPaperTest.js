@@ -557,11 +557,98 @@ class MathPaperTest extends Test {
             x1: "2", steps: "20", event: "sideways: y - 0.5"
         });
         this.engine.evaluateDocument(bad);
-        this.Check(bad.regions[0].error.indexOf("direction") >= 0,
+        this.Check(bad.regions[0].error.indexOf("prefix") >= 0,
                    bad.regions[0].error);
 
         const parsed = Document.parse(many.toJSON());
         this.Eq(parsed.regions[0].event, "y - 0.9\ny - 0.5");
+    }
+
+    testOdeEventRecords() {
+        const record = this.doc();
+        record.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "100", event: "record: y - 0.5"
+        });
+        this.engine.evaluateDocument(record);
+        this.Eq(record.regions[0].error, "");
+        this.Check(record.regions[0].result.indexOf("y(2) = 0.135") === 0,
+                   record.regions[0].result);
+        this.Eq(record.regions[0].records.length, 1);
+        this.Check(record.regions[0].records[0].indexOf("event at x = 0.693147") === 0,
+                   record.regions[0].records[0]);
+        this.Check(record.regions[0].records[0].indexOf("y = 0.5") > 0,
+                   record.regions[0].records[0]);
+
+        const pair = this.doc();
+        pair.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "100",
+            event: "record down: y - 0.9\nstop down: y - 0.5"
+        });
+        this.engine.evaluateDocument(pair);
+        this.Check(pair.regions[0].result.indexOf("(event 2 down)") > 0,
+                   pair.regions[0].result);
+        this.Eq(pair.regions[0].records.length, 1);
+        this.Check(pair.regions[0].records[0].indexOf("event 1 down") === 0,
+                   pair.regions[0].records[0]);
+        this.Check(pair.regions[0].records[0].indexOf("y = 0.9") > 0,
+                   pair.regions[0].records[0]);
+
+        const two = this.doc();
+        two.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "100",
+            event: "record: y - 0.75\nrecord: y - 0.5"
+        });
+        this.engine.evaluateDocument(two);
+        this.Eq(two.regions[0].records.length, 2);
+        this.Check(two.regions[0].records[0].indexOf("0.287682") > 0,
+                   two.regions[0].records[0]);
+        this.Check(two.regions[0].records[1].indexOf("0.693147") > 0,
+                   two.regions[0].records[1]);
+
+        const start = this.doc();
+        start.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "20", event: "record: y - 1"
+        });
+        this.engine.evaluateDocument(start);
+        this.Eq(start.regions[0].records.length, 1);
+        this.Check(start.regions[0].records[0].indexOf("x = 0") > 0,
+                   start.regions[0].records[0]);
+
+        const adaptive = this.doc();
+        adaptive.regions.push({
+            type: "ode", expression: "-y", x0: "0", y0: "1",
+            x1: "2", steps: "40", tolerance: "1e-9",
+            event: "record: y - 0.75\nrecord: y - 0.5"
+        });
+        this.engine.evaluateDocument(adaptive);
+        this.Eq(adaptive.regions[0].records.length, 2);
+
+        const unit = this.doc();
+        unit.regions.push({
+            type: "ode", expression: "-y", x0: "0 min", y0: "1 km",
+            x1: "2 min", steps: "100", event: "record: y - 0.5 km"
+        });
+        this.engine.evaluateDocument(unit);
+        this.Eq(unit.regions[0].records.length, 1);
+        this.Check(unit.regions[0].records[0].indexOf("min") > 0,
+                   unit.regions[0].records[0]);
+        this.Check(unit.regions[0].records[0].indexOf("0.5 km") > 0,
+                   unit.regions[0].records[0]);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-ode-records-test.pdf");
+        const pages = Pdf.write(path, pair, this.engine);
+        this.Check(pages >= 1, "the record PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the record PDF was written");
+        File.Delete(path);
+
+        const parsed = Document.parse(pair.toJSON());
+        this.Eq(parsed.regions[0].event,
+                "record down: y - 0.9\nstop down: y - 0.5");
     }
 
     testOdeUnits() {

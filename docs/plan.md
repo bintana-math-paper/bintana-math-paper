@@ -65,11 +65,11 @@ only beginning.
 - Explicit `y' = f(x,y)` and `y1..yn` systems.
 - RK4, range, steps, final vector, solution curves and PDF curves.
 - Adaptive Dormand-Prince when `tolerance` is set.
-- One or more event expressions, optional `up:`/`down:` direction, earliest
-  allowed crossing wins.
+- One or more event expressions, optional direction, `stop` or `record`
+  action; the earliest stop wins and records are listed.
 - Units in x and each state, with dimension checks and units in the result and
   plot legend.
-- No event actions or stiffness.
+- No stiffness fallback.
 
 ## Next increments, in order
 
@@ -99,7 +99,7 @@ contains.
 - More solve diagnostics (residuals, covariance/standard errors).
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.
-- Event actions (record or stop) and a stiff fallback.
+- A stiff fallback.
 
 **Acceptance:** a solve block and an ODE can use `kg`, `m`, `s` and a result
 with a unit; a regression test covers the dimensional mismatch error.  (The

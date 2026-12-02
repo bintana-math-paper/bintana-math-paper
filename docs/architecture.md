@@ -191,7 +191,7 @@ recalculate.
 
 `SolveRegion` owns equations, variables, guess, bounds, weights and the result
 label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps/tolerance/event,
-the result and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
+the result, the recorded-event lines and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
 
 The app's undo has two layers:
 
@@ -243,13 +243,14 @@ otherwise **Copy all** writes the page.
   a unitful slope for a unitless state, or an incompatible unit is an error.
   The state units become the plot legend and the result text.
 - The ODE `event` field is one expression per line (or semicolon), each over
-  `x` and the state names.  A line may start with `up:` or `down:` to require
-  the crossing direction; `rising:` and `falling:` are accepted too.  Every
-  event is checked at the ends of each accepted step; a sign change is
-  bisected on the step's own integration path, and the earliest allowed
-  crossing stops the run.  The answer names the event (`event 2 down`) and the
-  curve and PDF end at it.  A zero exactly at a checked point ends the run
-  there.
+  `x` and the state names.  The prefix may hold `up`/`rising`, `down`/`falling`,
+  `stop` (the default) or `record`, in any order.  Every event is checked at
+  the ends of each accepted step; a sign change is bisected on the step's own
+  integration path.  Record events append a runtime line (name, x and state)
+  and integration continues; the earliest stop event ends the run.  The answer
+  names the stop event (`event 2 down`) and the curve and PDF end at it.  A
+  zero exactly at a checked point ends the run there.  `region.records` is
+  never serialised; the region shows the lines and the PDF adds room for them.
 - The PDF is a document, not a screenshot.  Math source and results use the
   same layout code as the screen; a page break is computed from region height.
 
@@ -260,9 +261,10 @@ otherwise **Copy all** writes the page.
   numeric system that needs units returns an error.
 - ODE units follow the implicit-per-x convention; there is no unit-aware
   event action or stiff method.  Time states display in seconds.
-- Events stop the run; there are no event actions, recorded values or state
-  output yet.  A tangent zero that does not change sign is not detected, and
-  only the first crossing within a step is used.
+- An event is either `stop` or `record`; there are no arbitrary actions or
+  state output beyond a record's name, x and state.  A tangent zero that does
+  not change sign is not detected, and only the first crossing within a step
+  is used.
 - Nonlinear solving is local and deterministic.  `guess` chooses one seed;
   `bounds` filter, they do not constrain the Newton step.
 - Expressions are evaluated in document order after definitions; only

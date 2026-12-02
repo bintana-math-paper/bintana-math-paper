@@ -4,9 +4,9 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * The right-hand side is evaluated by Qalculate after substituting x and y,
- * so it can use the paper's scalar definitions.  Units are refused: this is a
- * numeric x/y step, not a dimensional ODE.
+ * The right-hand side is evaluated by Qalculate after substituting x and y as
+ * quantities, so it can use the paper's scalar definitions and units.  Record
+ * events add a line under the result and let the integration continue.
  */
 "use strict";
 
@@ -25,12 +25,17 @@ class OdeRegion extends Component {
         Tolerance.Text = data.tolerance || "";
         Event.Text = data.event || "";
         Result.Text = "";
+        Records.Text = "";
+        Records.Visible = false;
         this.data = data;
         Curve.Redraw();
     }
 
     Present(data) {
         Result.Text = data.error ? "Error: " + data.error : (data.result || "");
+        const records = data.records || [];
+        Records.Text = records.join("\n");
+        Records.Visible = records.length > 0;
         Curve.Redraw();
     }
 

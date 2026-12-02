@@ -108,10 +108,11 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   with adaptive Dormand-Prince 5(4) when `tolerance` is set.  State names are
   `y` for one equation and `y1..yn` for a system; initial values are comma
   separated.  The optional `event` field is one expression per line (or
-  semicolon), with optional `up:`/`down:` direction; the earliest allowed
-  crossing stops the run, curve and PDF.  `x0`/`x1` and each `y0` may carry
-  units; an implicit right-hand side is read per x unit, an explicit one in
-  state/x also works, and time states are kept in seconds.
+  semicolon), with optional direction and `stop`/`record` action; the earliest
+  stop crossing ends the run, curve and PDF while records are listed below the
+  result.  `x0`/`x1` and each `y0` may carry units; an implicit right-hand side
+  is read per x unit, an explicit one in state/x also works, and time states
+  are kept in seconds.
 - An error belongs to its region; one bad region must not stop the others,
   except a failed `Qalculate.Reset`, which fails the whole pass.
 

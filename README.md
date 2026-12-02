@@ -35,7 +35,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   and a one-equation units fallback.
 - **ODE regions**: one explicit first-order equation or a `y1..yn` system,
   fourth-order Runge-Kutta or adaptive Dormand-Prince, units in x and the
-  states, events that stop the run, final values and solution curves in the
+  states, events that stop or record, final values and solution curves in the
   PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
@@ -155,12 +155,21 @@ integration reports an error when the tolerance is not positive or the step
 becomes too small.
 
 The `event` field takes one event per line (or semicolon).  Each line is an
-expression over `x` and the state names; a line may start with `up:` or
-`down:` to require that direction.  For example, with `event: y - 0.5` on
-`y' = -y`, the answer is `y(0.6931471806) = 0.5 (event)` and the curve ends
-there.  With several events the earliest allowed crossing wins and the answer
-names it, for example `y(0.1053605157) = 0.9 (event 2 down)`.  Events apply to
-both fixed and adaptive integration.
+expression over `x` and the state names; its prefix may say `up`/`rising`,
+`down`/`falling`, `stop` (the default) or `record`, in any order.  For example,
+with `event: y - 0.5` on `y' = -y`, the answer is
+`y(0.6931471806) = 0.5 (event)` and the curve ends there.  With several stop
+events the earliest allowed crossing wins and the answer names it, for example
+`y(0.1053605157) = 0.9 (event 2 down)`.  A `record` event lets the integration
+continue and writes a line under the result:
+
+```text
+event: record down: y - 0.9
+       stop down: y - 0.5
+```
+
+shows the final `(event 2 down)` and `event 1 down at x = 0.105...: y = 0.9`.
+Events apply to both fixed and adaptive integration.
 
 Both x and the states may carry units.  `x0` and `x1` must have the same unit;
 `y0` may carry its own unit per state.  A right-hand side in the state's unit

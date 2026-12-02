@@ -236,7 +236,7 @@
             "Wrap": true,
             "Font": "Monospace 11",
             "AccessibleName": "ODE event expressions",
-            "Tooltip": "optional; one per line, e.g. y - 0.5 or down: y - 0.9"
+            "Tooltip": "optional; one per line, e.g. y - 0.5, down: y - 0.9 or record: y - 0.5"
           }
         }
       ]
@@ -257,6 +257,18 @@
         "Wrap": true,
         "Selectable": true,
         "Font": "Monospace 11"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Records",
+      "properties": {
+        "Text": "",
+        "HAlign": "Start",
+        "Wrap": true,
+        "Selectable": true,
+        "Font": "Monospace 10",
+        "Visible": false
       }
     }
   ]
