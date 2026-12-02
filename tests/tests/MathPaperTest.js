@@ -1719,6 +1719,11 @@ class MathPaperTest extends Test {
         this.Eq(circle.regions[0].error, "");
         this.Check(circle.regions[0].result.indexOf("y1(1) = 0.839") === 0,
                    circle.regions[0].result);
+        const circleLast = circle.regions[0].series[0].length - 1;
+        const circleY1 = circle.regions[0].series[0][circleLast];
+        const circleY2 = circle.regions[0].series[1][circleLast];
+        this.Check(Math.abs(circleY1 * circleY1 + circleY2 * circleY2 - 1) <
+                   1e-8, "the circle stays on its constraint");
 
         const event = this.doc();
         event.regions.push({
@@ -1957,6 +1962,12 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(consistent);
         this.Eq(consistent.regions[0].error, "");
         this.Eq(pendulum.regions[0].result, consistent.regions[0].result);
+        const pendulumLast = pendulum.regions[0].series[0].length - 1;
+        const pendulumX = pendulum.regions[0].series[0][pendulumLast];
+        const pendulumY = pendulum.regions[0].series[1][pendulumLast];
+        this.Check(Math.abs(pendulumX * pendulumX +
+                            pendulumY * pendulumY - 1) < 1e-8,
+                   "the pendulum stays on its constraint");
 
         const impossible = this.doc();
         impossible.regions.push({

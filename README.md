@@ -254,7 +254,9 @@ y0 = 0, 1
 ```
 
 It uses backward Euler with Newton and a line search, fixed-step or adaptive
-by step doubling when a `tolerance` is set.  Initial values and `x0`/`x1` may
+by step doubling when a `tolerance` is set.  After each accepted step the state
+is projected the shortest distance back onto the algebraic constraints, so an
+index-2 constraint does not drift.  Initial values and `x0`/`x1` may
 carry units; write derivative terms with their rate unit, for example
 `y1' = -y2/(1 s)`.  Before the first step the initial state is moved the
 shortest distance onto the algebraic constraints, and the result names what

@@ -104,7 +104,10 @@ and a common index-2 constraint is supported.
 - Done: an algebraic state's derivative is solved from the numerically
   differentiated algebraic constraints when the system is square and
   nonsingular; otherwise it is refused with a request for index reduction.
-- Remaining: symbolic index reduction that changes the integrated system.
+- Done: every accepted step is projected back onto the algebraic constraints,
+  so an index-2 constraint stays on its manifold.
+- Remaining: symbolic index reduction that replaces a differentiated
+  constraint in the integrated system.
 
 **Acceptance:** a pendulum-like index-2 example starts from an arbitrary
 near-consistent state, and an inconsistent initial state gets a precise
