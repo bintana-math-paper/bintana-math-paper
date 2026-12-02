@@ -18,10 +18,11 @@ available for everything else.
 - **Function definitions**: `f(x) := x^2`, then `f(3)`.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
   `3 m/s^2`, `1 m + 1 ft`, and a result such as `6 N`.
-- **Linear solve blocks**: equations one per line and comma-separated
-  variables, solved with Gaussian elimination and a numeric result such as
-  `x = 2, y = 1`.  Scalar definitions such as `a := 2` can appear in the
-  coefficients; units and nonlinear equations are refused, not guessed.
+- **Numeric solve blocks**: equations one per line and comma-separated
+  variables.  Linear systems use Gaussian elimination; nonlinear ones use a
+  small Newton fallback with a few deterministic starts.  Scalar definitions
+  such as `a := 2` can appear in the coefficients; units and non-numeric
+  equations are refused, not guessed.
 - **A 2D typesetter**: stacked fractions, raised powers, roots, functions and
   parentheses, plus integrals, sums, products, derivatives, limits and
   matrices.  Variables are set in italic math type, and the box tree carries
@@ -204,8 +205,8 @@ definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
 trip, the LaTeX reader, the layout slots and hit testing, the 2D edit
 operations, the notation sheet, region cloning and single/page clipboard
-payloads, linear solve blocks with scalar definitions and their refusal of
-singular/nonlinear systems, plot samples, a drawn PNG and a real PDF (read
+payloads, numeric solve blocks with scalar definitions and their refusal of
+singular/non-numeric systems, plot samples, a drawn PNG and a real PDF (read
 back when this build has poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
@@ -221,8 +222,8 @@ sibling checkout's `build/lib`.
 2. **A full dependency graph for expressions**: definitions are already
    ordered, but expression results are still evaluated in document order.
    Dataflow between expressions would be the next step.
-3. **Nonlinear solve blocks, ODEs, linear algebra and more plots** -- the
-   numeric breadth Mathcad has and this slice does not.
+3. **More numeric breadth**: nonlinear solve blocks with better guesses and
+   multiple roots, ODEs, linear algebra and more plots.
 4. **Rich text** and a document layout closer to Mathcad's page, then import
    from `.mcdx` if it matters.
 

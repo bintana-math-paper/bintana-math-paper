@@ -1,12 +1,12 @@
 /*
- * SolveRegion -- a small linear solve block.
+ * SolveRegion -- a small numeric solve block.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * The equations live one per line and the variables are comma separated.
- * Engine solves the numeric linear system; this component only edits the
- * source and shows the answer.  It is deliberately a slice, not Mathcad's
- * full solve block.
+ * Engine solves a linear system exactly, or falls back to Newton for a
+ * nonlinear one; this component only edits the source and shows the answer.
+ * It is deliberately a slice, not Mathcad's full solve block.
  */
 "use strict";
 

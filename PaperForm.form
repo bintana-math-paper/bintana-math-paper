@@ -103,7 +103,7 @@
           "name": "BtnSolve",
           "properties": {
             "Text": "Solve",
-            "Tooltip": "Add a linear solve block",
+            "Tooltip": "Add a numeric solve block",
             "Focusable": false
           }
         },
