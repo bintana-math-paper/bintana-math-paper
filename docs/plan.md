@@ -89,7 +89,7 @@ and interop is only beginning.
 
 ## Next increments, in order
 
-### 1. Harden the DAE (done, except index reduction)
+### 1. Harden the DAE (done)
 
 **Goal:** an index-1 DAE no longer depends on a hand-consistent initial state,
 and a common index-2 constraint is supported.
@@ -106,8 +106,10 @@ and a common index-2 constraint is supported.
   nonsingular; otherwise it is refused with a request for index reduction.
 - Done: every accepted step is projected back onto the algebraic constraints,
   so an index-2 constraint stays on its manifold.
-- Remaining: symbolic index reduction that replaces a differentiated
-  constraint in the integrated system.
+- Done: an optional one-step index reduction (`Reduce`) differentiates each
+  algebraic constraint and replaces it in the integrated system, keeping the
+  originals for projection.  Deeper reduction (more than one differentiation)
+  is not implemented.
 
 **Acceptance:** a pendulum-like index-2 example starts from an arbitrary
 near-consistent state, and an inconsistent initial state gets a precise
@@ -184,7 +186,7 @@ hash are the remaining work.)
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF
 without hand-editing JSON or the source.
 
-### 6. Data statistics (first half done)
+### 6. Data statistics (done)
 
 **Goal:** the data region grows beyond the descriptive summary.
 
@@ -199,8 +201,7 @@ without hand-editing JSON or the source.
   selected-column palette (default, warm, cool or mono).
 
 **Acceptance:** a table can produce a documented fit and a plot whose binning
-or series selection is saved with the document.  (The polynomial fit and the
-saved binning hold; the rest is the remaining work.)
+or series selection is saved with the document.  (All hold.)
 
 ## Testing strategy
 

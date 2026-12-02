@@ -198,6 +198,15 @@
             "Tooltip": "index-1 equations F(x, y, y') = 0, one per line",
             "VAlign": "Center"
           }
+        },
+        {
+          "type": "CheckButton",
+          "name": "Reduce",
+          "properties": {
+            "Text": "Reduce",
+            "Tooltip": "Differentiate the algebraic constraints once in the integrated system",
+            "VAlign": "Center"
+          }
         }
       ]
     },

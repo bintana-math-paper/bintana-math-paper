@@ -246,7 +246,12 @@ explicitly, for example `y'' = -y/(1 s^2)`, `y0 = 1 m`, `y'0 = 0 m/s`.  Time sta
 kept in seconds internally; the result says so.
 
 The **DAE** checkbox turns the expression into index-1 equations in `y1..yn`
-and their derivatives, one per line, with one initial value per equation:
+and their derivatives, one per line, with one initial value per equation.  The
+**Reduce** checkbox differentiates each algebraic constraint once and uses the
+differentiated equation in the integrated system, while the original
+constraints are still projected after every step; it needs one algebraic
+equation per algebraic variable and reports a clear error otherwise.  For
+example:
 
 ```text
 y1' = -y2
@@ -398,9 +403,11 @@ library; `QALCULATE_LIB` names a non-sibling build.
   adapts by step doubling.  Units follow the same explicit derivative-unit
   rule as the other ODE paths.  The initial state is projected onto the
   algebraic constraints; a constraint that cannot be met is an error.  Index-2
-  constraints run through the implicit step without symbolic index reduction;
-  an algebraic derivative is solved from the differentiated constraints when
-  that system is square and nonsingular, and refused otherwise.  A very tight
+  constraints run through the implicit step; **Reduce** differentiates each
+  algebraic constraint once and projects the originals, but deeper symbolic
+  index reduction is not implemented.  An algebraic derivative is solved from
+  the differentiated constraints when that system is square and nonsingular,
+  and refused otherwise.  A very tight
   tolerance can exhaust the adaptive attempts.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  Nonlinear covariance is a local numerical approximation; there is no

@@ -1721,6 +1721,54 @@ class MathPaperTest extends Test {
         this.Eq(linear.regions[0].legend[0], "y1");
         this.Eq(linear.regions[0].legend[1], "y2");
 
+        const reduced = this.doc();
+        reduced.regions.push({
+            type: "ode", dae: true, reduce: true,
+            expression: "y1' = -y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(reduced);
+        this.Eq(reduced.regions[0].error, "");
+        this.Eq(reduced.regions[0].reduced, true);
+        this.Check(reduced.regions[0].result.indexOf("y1(1) = -1.731") === 0,
+                   reduced.regions[0].result);
+        const reducedLast = reduced.regions[0].series[0].length - 1;
+        const reducedY1 = reduced.regions[0].series[0][reducedLast];
+        const reducedY2 = reduced.regions[0].series[1][reducedLast];
+        this.Check(Math.abs(reducedY1 + reducedY2 - 1) < 1e-8,
+                   "the reduced DAE stays on its constraint");
+
+        const badReduce = this.doc();
+        badReduce.regions.push({
+            type: "ode", dae: true, reduce: true,
+            expression: "y1' + y2' = 0\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(badReduce);
+        this.Check(badReduce.regions[0].error.indexOf(
+                   "index reduction needs") >= 0,
+                   badReduce.regions[0].error);
+
+        const pendulumReduced = this.doc();
+        pendulumReduced.regions.push({
+            type: "ode", dae: true, reduce: true,
+            expression: "y1' = y3\ny2' = y4\ny3' = y5*y1\n" +
+                        "y4' = y5*y2 - 9.81\n0 = y1^2 + y2^2 - 1",
+            x0: "0", y0: "1, 0, 0, 0, 0", x1: "1", steps: "100"
+        });
+        this.engine.evaluateDocument(pendulumReduced);
+        this.Eq(pendulumReduced.regions[0].error, "");
+        this.Eq(pendulumReduced.regions[0].reduced, true);
+        const pendulumLast = pendulumReduced.regions[0].series[0].length - 1;
+        const pendulumX = pendulumReduced.regions[0].series[0][pendulumLast];
+        const pendulumY = pendulumReduced.regions[0].series[1][pendulumLast];
+        this.Check(Math.abs(pendulumX * pendulumX +
+                            pendulumY * pendulumY - 1) < 1e-8,
+                   "the reduced pendulum stays on its constraint");
+
+        const reducedParsed = Document.parse(reduced.toJSON());
+        this.Eq(reducedParsed.regions[0].reduce, true);
+
         const adaptive = this.doc();
         adaptive.regions.push({
             type: "ode", dae: true,
