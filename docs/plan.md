@@ -185,8 +185,8 @@ without hand-editing JSON or the source.
 - Done: multiple regression with a comma-separated x column.
 - Done: coefficient standard errors, 95% intervals and the residual standard
   deviation.
-- Done: several y columns as a multi-series chart with a legend.
-- Remaining: a selected-column palette.
+- Done: several y columns as a multi-series chart with a legend and a
+  selected-column palette (default, warm, cool or mono).
 
 **Acceptance:** a table can produce a documented fit and a plot whose binning
 or series selection is saved with the document.  (The polynomial fit and the

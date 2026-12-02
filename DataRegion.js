@@ -18,6 +18,10 @@ class DataRegion extends Component {
                         : data.chart === "box" ? 2 : 0;
         FitDegree.Value = data.degree === undefined ? 1 : data.degree;
         Bins.Value = data.bins === undefined ? 0 : data.bins;
+        Palette.Items = ["default", "warm", "cool", "mono"];
+        Palette.Index = data.palette === "warm" ? 1
+                      : data.palette === "cool" ? 2
+                      : data.palette === "mono" ? 3 : 0;
         this.updateChartControls();
         this.data = data;
         this.update();
@@ -33,6 +37,9 @@ class DataRegion extends Component {
                         : ChartMode.Index === 2 ? "box" : "scatter";
         this.data.degree = Math.floor(FitDegree.Value);
         this.data.bins = Math.floor(Bins.Value);
+        this.data.palette = Palette.Index === 1 ? "warm"
+                          : Palette.Index === 2 ? "cool"
+                          : Palette.Index === 3 ? "mono" : "default";
         Summary.Text = Data.summary(Input.Text, XColumn.Text, YColumn.Text,
                                     this.data.degree);
         Chart.Redraw();
@@ -56,7 +63,7 @@ class DataRegion extends Component {
         else
             Data.draw(p, width, height, this.data.source || "",
                       this.data.xcolumn || "", this.data.ycolumn || "",
-                      this.data.degree);
+                      this.data.degree, this.data.palette);
     }
 
     SetFocusHere() {
@@ -114,6 +121,14 @@ class DataRegion extends Component {
             this.onChange();
     }
 
+    Palette_Select() {
+        if (!this.data)
+            return;
+        this.update();
+        if (this.onChange)
+            this.onChange();
+    }
+
     updateChartControls() {
         const histogram = ChartMode.Index === 1;
         const scatter = ChartMode.Index === 0;
@@ -123,6 +138,8 @@ class DataRegion extends Component {
         FitDegree.Visible = scatter && !multiple;
         BinsLabel.Visible = histogram;
         Bins.Visible = histogram;
+        PaletteLabel.Visible = scatter;
+        Palette.Visible = scatter;
     }
 
     Pick_Click() {

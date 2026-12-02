@@ -684,11 +684,14 @@ class MathPaperTest extends Test {
         this.Eq(multi.series[1][2].y, 9);
         const multiSummary = Data.summary(multiSource, "x", "y1, y2");
         this.Check(multiSummary.indexOf("fit ") < 0, multiSummary);
+        this.Eq(Data.palette("warm", false)[0], "#e01b24");
+        this.Eq(Data.palette("unknown", false).length, 5);
 
         const multiChart = Path.Join(Application.CacheDirectory,
                                      "math-data-multi-test.png");
         Drawing.Save(multiChart, 320, 200, (p, width, height) => {
-            Data.draw(p, width, height, multiSource, "x", "y1, y2");
+            Data.draw(p, width, height, multiSource, "x", "y1, y2",
+                      1, "warm");
         });
         this.Check(File.Info(multiChart).Size > 0,
                    "the multi-series chart drew a PNG");
@@ -697,9 +700,10 @@ class MathPaperTest extends Test {
         const multiDocument = this.doc();
         multiDocument.regions.push({ type: "data", source: multiSource,
                                      xcolumn: "x", ycolumn: "y1, y2",
-                                     chart: "scatter" });
+                                     chart: "scatter", palette: "cool" });
         const multiParsed = Document.parse(multiDocument.toJSON());
         this.Eq(multiParsed.regions[0].ycolumn, "y1, y2");
+        this.Eq(multiParsed.regions[0].palette, "cool");
         const multiPath = Path.Join(Application.CacheDirectory,
                                     "math-data-multi-test.pdf");
         const multiPages = Pdf.write(multiPath, multiDocument, this.engine);

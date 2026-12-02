@@ -230,6 +230,24 @@
             "Tooltip": "Histogram bins; 0 chooses automatically",
             "AccessibleName": "Histogram bins"
           }
+        },
+        {
+          "type": "Label",
+          "name": "PaletteLabel",
+          "properties": {
+            "Text": "palette",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "Palette",
+          "properties": {
+            "Width": 110,
+            "Tooltip": "Colors for a multi-series chart",
+            "AccessibleName": "Data palette"
+          }
         }
       ]
     },

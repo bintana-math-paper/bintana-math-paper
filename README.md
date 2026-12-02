@@ -56,8 +56,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   table to and from a `.csv` file; the `x column`/`y column` fields choose a
   scatter with a least-squares polynomial of degree 0–5, r², coefficient
   standard errors and 95% intervals, or several x columns for a multiple
-  regression, or several y columns for a multi-series chart, or the `chart`
-  selector draws a histogram
+  regression, or several y columns for a multi-series chart with a color
+  palette, or the `chart` selector draws a histogram
   of the x column with a chosen number of bins (0 chooses automatically) or a
   Tukey box plot of the y column.
 - **Matrix regions**: a dense matrix and determinant, inverse, eigenvalues
