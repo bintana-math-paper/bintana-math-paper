@@ -29,6 +29,16 @@
           }
         },
         {
+          "type": "CheckButton",
+          "name": "Pick",
+          "properties": {
+            "Text": "Pick",
+            "Tooltip": "Include this region in Copy picked",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
           "type": "Button",
           "name": "BtnCopyRegion",
           "properties": {

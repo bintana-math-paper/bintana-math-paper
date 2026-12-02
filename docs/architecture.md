@@ -206,8 +206,10 @@ the region history.  A clipboard payload is versioned JSON:
 ```
 
 The `⎘` button in a region header copies that region through the system
-clipboard; the toolbar `Paste` reads either a region or a page.  `Copy all`
-writes the page payload.
+clipboard; the toolbar `Paste` reads either a region or a page.  The **Pick**
+checkbox is runtime selection only (never saved); while any region is picked
+the toolbar button becomes **Copy picked** and writes just those regions,
+otherwise **Copy all** writes the page.
 
 ## Rendering and evaluation details
 

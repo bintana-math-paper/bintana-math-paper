@@ -58,6 +58,11 @@ class PlotRegion extends Component {
                   this.data.expression || "", this.data.xmin, this.data.xmax);
     }
 
+    Pick_Click() {
+        if (this.onPick)
+            this.onPick(this, Pick.Active);
+    }
+
     BtnCopyRegion_Click() {
         if (this.onCopyRegion)
             this.onCopyRegion(this);

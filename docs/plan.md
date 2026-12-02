@@ -46,7 +46,7 @@ only beginning.
   names and function parameters.
 - `MathEdit` pure tree mutations; source is always written back.
 - Matrix rows/columns, parameter add/remove, move/copy drag with a ghost,
-  local undo and sheet undo, clipboard.
+  local undo and sheet undo, clipboard, and a **Pick** subset for page copy.
 
 ### M3 — numerical solve (done, intentionally narrow)
 
@@ -70,8 +70,8 @@ only beginning.
 
 - Function parameter add/remove is already present; complete its caret
   behavior and tests.
-- Multi-region selection is not there; a page copy exists, but a selected
-  subset does not.
+- Multi-region selection exists as the runtime **Pick** checkbox; it does not
+  yet have a drag or keyboard selector.
 - Local undo should restore the cursor/caret as well as the source.
 - Make the Text fallback and 2D editor share the same modified/caret state
   more explicitly.

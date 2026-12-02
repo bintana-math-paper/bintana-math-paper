@@ -50,6 +50,11 @@ class SolveRegion extends Component {
             this.onChange();
     }
 
+    Pick_Click() {
+        if (this.onPick)
+            this.onPick(this, Pick.Active);
+    }
+
     BtnCopyRegion_Click() {
         if (this.onCopyRegion)
             this.onCopyRegion(this);

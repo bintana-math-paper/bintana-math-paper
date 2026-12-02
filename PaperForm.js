@@ -72,6 +72,7 @@ class PaperForm extends Form {
                 continue;
 
             view.data = data;
+            view.picked = false;
             view.Load(data);
             view.onChange = () => this.edited();
             view.onEdit = (before, after) => this.recordFormulaEdit(view, before, after);
@@ -83,6 +84,7 @@ class PaperForm extends Form {
                 if (this.undo.Redo())
                     this.dirty = true;
             };
+            view.onPick = (pickedView, active) => this.pickRegion(pickedView, active);
             view.onCopyRegion = () => this.copyRegion(view);
             view.onDuplicate = () => this.duplicateRegion(view);
             view.onRemove = () => this.removeRegion(view);
@@ -96,6 +98,7 @@ class PaperForm extends Form {
 
         if (this.document.title !== Title.Text)
             Title.Text = this.document.title;
+        this.updatePickButton();
     }
 
     recalculate() {
@@ -184,9 +187,41 @@ class PaperForm extends Form {
         this.Status.Text = "Copied a region";
     }
 
+    pickRegion(view, active) {
+        view.picked = active === true;
+        this.updatePickButton();
+        const count = this.pickedCount();
+        this.Status.Text = count
+                         ? count + " region" + (count === 1 ? "" : "s") + " picked"
+                         : "No regions picked; Copy all copies the page";
+    }
+
+    pickedCount() {
+        let count = 0;
+        for (let i = 0; i < this.views.length; i++)
+            if (this.views[i].picked)
+                count++;
+        return count;
+    }
+
+    updatePickButton() {
+        const count = this.pickedCount();
+        BtnCopyPage.Text = count ? "Copy picked" : "Copy all";
+        BtnCopyPage.Tooltip = count
+            ? "Copy the " + count + " picked region" + (count === 1 ? "" : "s")
+            : "Copy every region to the clipboard";
+    }
+
     copyPage() {
-        Clipboard.Copy(Document.pagePayload(this.document.regions));
-        this.Status.Text = "Copied the page";
+        const regions = [];
+        for (let i = 0; i < this.views.length; i++)
+            if (this.views[i].picked)
+                regions.push(this.views[i].data);
+        if (!regions.length)
+            regions.push.apply(regions, this.document.regions);
+        Clipboard.Copy(Document.pagePayload(regions));
+        this.Status.Text = "Copied " + regions.length + " region" +
+                           (regions.length === 1 ? "" : "s");
     }
 
     pasteRegion() {

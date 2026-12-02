@@ -1040,6 +1040,11 @@ class MathRegion extends Component {
         MathLayout.draw(p, 4, 3, this.data.latex, width - 8, height - 6);
     }
 
+    Pick_Click() {
+        if (this.onPick)
+            this.onPick(this, Pick.Active);
+    }
+
     BtnCopyRegion_Click() {
         if (this.onCopyRegion)
             this.onCopyRegion(this);

@@ -178,9 +178,10 @@ A `.mpaper` document is JSON:
 ```
 
 Regions are `math`, `text`, `plot`, `solve` and `ode`.  Only source fields are
-saved; results are recomputed on open.  `Copy` stores a versioned JSON payload
-so a region can travel between documents; `Copy all` stores the page.  PDF
-export uses the same 2D typesetter and plot code as the screen.
+saved; results are recomputed on open.  The **Pick** checkbox is runtime
+selection only.  `Copy` stores a versioned region payload; `Copy picked` or
+`Copy all` stores a page payload.  PDF export uses the same 2D typesetter and
+plot code as the screen.
 
 ## Layout
 
