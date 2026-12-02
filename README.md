@@ -34,8 +34,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   systems with multiple roots, optional guess and bounds, scalar definitions,
   and a one-equation units fallback.
 - **ODE regions**: one explicit first-order equation or a `y1..yn` system,
-  fourth-order Runge-Kutta or adaptive Dormand-Prince, events that stop the
-  run, final values and solution curves in the PDF.
+  fourth-order Runge-Kutta or adaptive Dormand-Prince, units in x and the
+  states, events that stop the run, final values and solution curves in the
+  PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
@@ -125,8 +126,7 @@ y = 2 m
 variables: x, y
 ```
 
-answers `x = 2 kg, y = 2 m`.  Units in a larger or weighted system are refused,
-and ODE integration still refuses units.
+answers `x = 2 kg, y = 2 m`.  Units in a larger or weighted system are refused.
 
 ### ODE regions
 
@@ -162,7 +162,20 @@ there.  With several events the earliest allowed crossing wins and the answer
 names it, for example `y(0.1053605157) = 0.9 (event 2 down)`.  Events apply to
 both fixed and adaptive integration.
 
-Units are refused in both methods.
+Both x and the states may carry units.  `x0` and `x1` must have the same unit;
+`y0` may carry its own unit per state.  A right-hand side in the state's unit
+is read per x unit, and an explicit `state/x` unit also works:
+
+```text
+y' = -y
+x0 = 0 min
+y0 = 1 km
+x1 = 2 min
+```
+
+answers `y(2 min) = 0.1353352836 km`.  A unit mismatch, such as `y^2` for a
+state in `km`, is reported instead of integrated.  Time states are kept in
+seconds internally; the result says so.
 
 ## Typesetting and 2D editing
 
@@ -256,9 +269,12 @@ library; `QALCULATE_LIB` names a non-sibling build.
 ## Known limits
 
 - Units in solve blocks work through the symbolic fallback for one equation or
-  a square system without guess, bounds or weights; ODE integration does not
-  accept units.  A weighted or nonlinear numeric system returns an error
-  instead of a unit answer.
+  a square system without guess, bounds or weights.  A weighted or nonlinear
+  numeric system returns an error instead of a unit answer.
+- ODE units are supported in x and the states, but an implicit right-hand side
+  is read per x unit and the two sides must be dimensionally consistent.  Time
+  states are normalized to seconds, so a state entered in hours reports
+  seconds.  There is no event action or stiffness handling.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
   root.  There is no covariance or `Minerr` yet.
 - Only definitions have a dependency graph; expression results are still

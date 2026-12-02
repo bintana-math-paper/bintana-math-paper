@@ -63,18 +63,18 @@ class OdeRegion extends Component {
     Curve_Draw(p, width, height) {
         if (!this.data)
             return;
+        const title = "y' = " + (this.data.expression || "") +
+                      (this.data.xUnit ? "  (x in " + this.data.xUnit + ")" : "");
         if (this.data.series && this.data.series.length > 1) {
             Plot.drawSeries(p, width, height, this.data.series,
-                            this.data.xmin, this.data.xmax,
-                            "y' = " + (this.data.expression || ""),
-                            this.data.names);
+                            this.data.xmin, this.data.xmax, title,
+                            this.data.legend || this.data.names);
             return;
         }
         if (!this.data.samples || this.data.samples.length < 2)
             return;
         Plot.drawSamples(p, width, height, this.data.samples,
-                         this.data.xmin, this.data.xmax,
-                         "y' = " + (this.data.expression || ""));
+                         this.data.xmin, this.data.xmax, title);
     }
 
     Pick_Click() {

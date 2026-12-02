@@ -564,6 +564,119 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].event, "y - 0.9\ny - 0.5");
     }
 
+    testOdeUnits() {
+        const document = this.doc();
+        document.regions.push({
+            type: "ode", expression: "-y", x0: "0 min", y0: "1 km",
+            x1: "2 min", steps: "100"
+        });
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        this.Check(document.regions[0].result.indexOf("y(2 min) = 0.135335") === 0,
+                   document.regions[0].result);
+        this.Check(document.regions[0].result.indexOf(" km") > 0,
+                   document.regions[0].result);
+        this.Eq(document.regions[0].xUnit, "min");
+        this.Eq(document.regions[0].units[0], "km");
+        this.Eq(document.regions[0].legend[0], "y [km]");
+        this.Eq(document.regions[0].samples.length, 101);
+
+        const mixed = this.doc();
+        mixed.regions.push({
+            type: "ode", expression: "-y", x0: "0 min", y0: "1 km",
+            x1: "120 s", steps: "100"
+        });
+        this.engine.evaluateDocument(mixed);
+        this.Eq(mixed.regions[0].error, "");
+        this.Eq(mixed.regions[0].xUnit, "min");
+        this.Eq(mixed.regions[0].xmax, 2);
+
+        const explicit = this.doc();
+        explicit.regions.push({
+            type: "ode", expression: "-y/(1 min)", x0: "0 min",
+            y0: "1 km", x1: "2 min", steps: "100"
+        });
+        this.engine.evaluateDocument(explicit);
+        this.Eq(explicit.regions[0].error, "");
+        this.Check(explicit.regions[0].result.indexOf("0.135335") > 0,
+                   explicit.regions[0].result);
+
+        const adaptive = this.doc();
+        adaptive.regions.push({
+            type: "ode", expression: "-y", x0: "0 min", y0: "1 km",
+            x1: "2 min", steps: "40", tolerance: "1e-9"
+        });
+        this.engine.evaluateDocument(adaptive);
+        this.Eq(adaptive.regions[0].error, "");
+        this.Check(adaptive.regions[0].result.indexOf("y(2 min) = 0.135335") === 0,
+                   adaptive.regions[0].result);
+
+        const metres = this.doc();
+        metres.regions.push({
+            type: "ode", expression: "-y", x0: "0 min", y0: "0.5 m",
+            x1: "2 min", steps: "100"
+        });
+        this.engine.evaluateDocument(metres);
+        this.Eq(metres.regions[0].units[0], "m");
+        this.Check(metres.regions[0].result.indexOf("y(2 min) = 0.067667") === 0,
+                   metres.regions[0].result);
+
+        const system = this.doc();
+        system.regions.push({
+            type: "ode", expression: "-y1\n-2*y2", x0: "0 min",
+            y0: "1 km, 1 h", x1: "1 min", steps: "100"
+        });
+        this.engine.evaluateDocument(system);
+        this.Eq(system.regions[0].error, "");
+        this.Eq(system.regions[0].units[0], "km");
+        this.Eq(system.regions[0].units[1], "s");
+        this.Check(system.regions[0].result.indexOf("y1(1 min) = 0.367879") === 0,
+                   system.regions[0].result);
+        this.Check(system.regions[0].result.indexOf("y2(1 min) = 487.207") > 0,
+                   system.regions[0].result);
+
+        const event = this.doc();
+        event.regions.push({
+            type: "ode", expression: "-y", x0: "0 min", y0: "1 km",
+            x1: "2 min", steps: "100", event: "y - 0.5 km"
+        });
+        this.engine.evaluateDocument(event);
+        this.Eq(event.regions[0].error, "");
+        this.Check(event.regions[0].result.indexOf("y(0.693147") === 0,
+                   event.regions[0].result);
+        this.Check(event.regions[0].result.indexOf("= 0.5 km (event)") > 0,
+                   event.regions[0].result);
+
+        const bad = this.doc();
+        bad.regions.push({
+            type: "ode", expression: "-y^2", x0: "0 min", y0: "1 km",
+            x1: "2 min", steps: "20"
+        });
+        this.engine.evaluateDocument(bad);
+        this.Check(bad.regions[0].error.indexOf("right-hand side") >= 0,
+                   bad.regions[0].error);
+
+        const badX = this.doc();
+        badX.regions.push({
+            type: "ode", expression: "-y", x0: "0 min", y0: "1 km",
+            x1: "2 kg", steps: "20"
+        });
+        this.engine.evaluateDocument(badX);
+        this.Check(badX.regions[0].error.indexOf("same unit") >= 0,
+                   badX.regions[0].error);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-ode-units-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the unit ODE PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the unit ODE PDF was written");
+        File.Delete(path);
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].y0, "1 km");
+        this.Eq(parsed.regions[0].x0, "0 min");
+    }
+
     testOdePdf() {
         const document = this.doc();
         document.regions.push({

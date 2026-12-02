@@ -57,8 +57,8 @@ only beginning.
 - Nonlinear systems, Newton/Gauss-Newton and multiple roots.
 - Guess and bounds; scalar definitions; symbolic unit answers for one
   equation or a square system without guess, bounds or weights.
-- No units in weighted/nonlinear systems or ODEs, no constraints beyond
-  bounds, no covariance.
+- No units in weighted/nonlinear systems, no constraints beyond bounds, no
+  covariance.
 
 ### M4 — ODEs (done, intentionally narrow)
 
@@ -67,7 +67,9 @@ only beginning.
 - Adaptive Dormand-Prince when `tolerance` is set.
 - One or more event expressions, optional `up:`/`down:` direction, earliest
   allowed crossing wins.
-- No event actions, stiffness or units.
+- Units in x and each state, with dimension checks and units in the result and
+  plot legend.
+- No event actions or stiffness.
 
 ## Next increments, in order
 
@@ -94,14 +96,14 @@ contains.
 
 - Units in weighted and nonlinear solve systems: coefficient/unit consistency
   and a result with units, without falling back to the symbolic solver.
-- Units in ODEs (at least consistent units on the state and derivative).
 - More solve diagnostics (residuals, covariance/standard errors).
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.
 - Event actions (record or stop) and a stiff fallback.
 
 **Acceptance:** a solve block and an ODE can use `kg`, `m`, `s` and a result
-with a unit; a regression test covers the dimensional mismatch error.
+with a unit; a regression test covers the dimensional mismatch error.  (The
+ODE half is now done; the solve-system half is still open.)
 
 ### 3. Interop and test corpus
 

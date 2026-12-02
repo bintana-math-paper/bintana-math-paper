@@ -228,12 +228,20 @@ otherwise **Copy all** writes the page.
   Overdetermined systems use normal equations; weights are non-negative and
   one per equation.  A one-equation/one-variable block may use Qalculate's
   symbolic solver for units.
-- ODEs are explicit first-order and numeric; units are refused.  Systems use
-  `y1..yn` and one initial value per equation.  `steps` is clamped to 2..10000
-  and doubles as the plotted sample count.  An empty `tolerance` keeps fixed
+- ODEs are explicit first-order and numeric.  Systems use `y1..yn` and one
+  initial value per equation.  `steps` is clamped to 2..10000 and doubles as
+  the plotted sample count.  An empty `tolerance` keeps fixed
   RK4; a positive value switches to adaptive Dormand-Prince 5(4), which
   resamples its accepted points uniformly for the plot and caps attempts at
   10000.
+- ODE units: `x0`/`x1` are parsed as quantities and must share a unit; the
+  first unit is kept, so an implicit right-hand side is read per that unit.
+  Each `y0` may carry its own unit.  A slope is accepted when it is in the
+  state's unit (implicit per x) or in state/x; compatible units are converted
+  with Qalculate.  Time states are kept in seconds because Qalculate prints
+  hours as hours, minutes and seconds.  A unitless slope for a unitful state,
+  a unitful slope for a unitless state, or an incompatible unit is an error.
+  The state units become the plot legend and the result text.
 - The ODE `event` field is one expression per line (or semicolon), each over
   `x` and the state names.  A line may start with `up:` or `down:` to require
   the crossing direction; `rising:` and `falling:` are accepted too.  Every
@@ -248,9 +256,10 @@ otherwise **Copy all** writes the page.
 ## Known limits
 
 - Units in solve blocks come from the symbolic fallback: one equation or a
-  square system without guess, bounds or weights.  ODE integration refuses
-  units; a weighted or nonlinear numeric system that needs units returns an
-  error.
+  square system without guess, bounds or weights.  A weighted or nonlinear
+  numeric system that needs units returns an error.
+- ODE units follow the implicit-per-x convention; there is no unit-aware
+  event action or stiff method.  Time states display in seconds.
 - Events stop the run; there are no event actions, recorded values or state
   output yet.  A tangent zero that does not change sign is not detected, and
   only the first crossing within a step is used.
