@@ -492,6 +492,91 @@ class MathPaperTest extends Test {
                    fit.regions[0].diagnostics);
     }
 
+    testSolveUnitBlocks() {
+        const linear = this.doc();
+        linear.regions.push({
+            type: "solve", equations: "x*3 m/s^2 = 6 N\nx*3 m/s^2 = 9 N",
+            variables: "x [kg]"
+        });
+        this.engine.evaluateDocument(linear);
+        this.Eq(linear.regions[0].error, "");
+        this.Eq(linear.regions[0].result, "x = 2.5 kg");
+        this.Check(linear.regions[0].residual.indexOf("eq 1 = 1.5 N") === 0,
+                   linear.regions[0].residual);
+        this.Check(linear.regions[0].residual.indexOf("eq 2 = -1.5 N") > 0,
+                   linear.regions[0].residual);
+        this.Check(linear.regions[0].diagnostics.indexOf(
+                   "standard errors: x = 0.5 kg") === 0,
+                   linear.regions[0].diagnostics);
+        this.Check(linear.regions[0].diagnostics.indexOf(
+                   "covariance: [[0.25 kg^2]]") > 0,
+                   linear.regions[0].diagnostics);
+
+        const weighted = this.doc();
+        weighted.regions.push({
+            type: "solve", equations: "x*3 m/s^2 = 6 N\nx*3 m/s^2 = 9 N",
+            variables: "x [kg]", weights: "1/N^2, 3/N^2"
+        });
+        this.engine.evaluateDocument(weighted);
+        this.Eq(weighted.regions[0].result, "x = 2.75 kg");
+        this.Check(weighted.regions[0].diagnostics.indexOf(
+                   "standard errors: x = 0.433013 kg") === 0,
+                   weighted.regions[0].diagnostics);
+
+        const nonlinear = this.doc();
+        nonlinear.regions.push({
+            type: "solve", equations: "x^2 = 4 m^2\nx^2 = 9 m^2",
+            variables: "x [m]"
+        });
+        this.engine.evaluateDocument(nonlinear);
+        this.Eq(nonlinear.regions[0].error, "");
+        this.Check(nonlinear.regions[0].result.indexOf(
+                   "x = 2.549509757 m") === 0,
+                   nonlinear.regions[0].result);
+        this.Check(nonlinear.regions[0].diagnostics.indexOf(
+                   "root 1: covariance: [[0.240385 m^2]]") > 0,
+                   nonlinear.regions[0].diagnostics);
+
+        const inferred = this.doc();
+        inferred.regions.push({
+            type: "solve", equations: "x*3 m/s^2 = 6 N\nx*3 m/s^2 = 9 N",
+            variables: "x"
+        });
+        this.engine.evaluateDocument(inferred);
+        this.Eq(inferred.regions[0].error, "");
+        this.Eq(inferred.regions[0].result, "x = 2.5 kg");
+
+        const two = this.doc();
+        two.regions.push({
+            type: "solve",
+            equations: "x = 2 kg\ny = 3 m\nx = 4 kg\ny = 5 m",
+            variables: "x, y",
+            weights: "1/kg^2, 1/m^2, 1/kg^2, 1/m^2"
+        });
+        this.engine.evaluateDocument(two);
+        this.Eq(two.regions[0].error, "");
+        this.Eq(two.regions[0].result, "x = 3 kg, y = 4 m");
+        this.Check(two.regions[0].diagnostics.indexOf(
+                   "standard errors: x = 1 kg, y = 1 m") === 0,
+                   two.regions[0].diagnostics);
+
+        const bad = this.doc();
+        bad.regions.push({
+            type: "solve", equations: "x*3 m/s^2 = 6 N\nx*3 m/s^2 = 9 N",
+            variables: "x [kg]", weights: "1, 3 s"
+        });
+        this.engine.evaluateDocument(bad);
+        this.Check(bad.regions[0].error.indexOf("do not share a unit") >= 0,
+                   bad.regions[0].error);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-solve-units-test.pdf");
+        const pages = Pdf.write(path, linear, this.engine);
+        this.Check(pages >= 1, "the unit solve PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the unit solve PDF was written");
+        File.Delete(path);
+    }
+
     testOde() {
         const document = this.doc();
         document.regions.push({

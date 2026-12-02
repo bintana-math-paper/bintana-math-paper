@@ -88,7 +88,11 @@ pass continues.
   equations for weighted least squares, Newton/Gauss-Newton with a line search
   for nonlinear systems, deterministic seeds, optional guess/bounds, and the symbolic
   fallback (`solve`, or `multisolve` for a square system) that gives unit
-  answers when the numeric path cannot.  `Engine.solveResidual` evaluates every
+  answers when the numeric path cannot.  An overdetermined unit block goes to
+  `Engine.solveUnitLeastSquares`: `inferUnits` fills missing units from
+  equations where only one variable has an unknown unit, residuals are
+  converted to the unit they had at the seed, and `unitWeightScales` makes the
+  squared weighted residuals share a unit.  `Engine.solveResidual` evaluates every
   equation at each numeric root and reports the largest absolute residual;
   `Engine.solveDiagnostics` adds standard errors, the covariance matrix, the
   condition number of the weighted normal matrix and a 95% normal interval for

@@ -126,7 +126,18 @@ y = 2 m
 variables: x, y
 ```
 
-answers `x = 2 kg, y = 2 m`.  Units in a larger or weighted system are refused.
+answers `x = 2 kg, y = 2 m`.  A unit can be declared with brackets:
+
+```text
+variables: x [kg]
+```
+
+or inferred from the equations when only one variable in an equation has an
+unknown unit.  An overdetermined unit system uses a unit-aware least-squares
+fallback; weights may carry units, and they must make the weighted residuals
+commensurable.  The answer and its confidence intervals carry the variable
+units; the residual is listed per equation in that equation's unit.
+
 A numeric answer also reports `max residual` under it: zero for an exact
 system, non-zero for a least-squares fit.  A **linear or nonlinear
 least-squares fit** with spare equations also reports standard errors, the
@@ -302,9 +313,11 @@ library; `QALCULATE_LIB` names a non-sibling build.
 
 ## Known limits
 
-- Units in solve blocks work through the symbolic fallback for one equation or
-  a square system without guess, bounds or weights.  A weighted or nonlinear
-  numeric system returns an error instead of a unit answer.
+- Unit inference is a heuristic: every unknown unit must become the only
+  unknown in some equation, otherwise declare it with brackets.  The numeric
+  unit-aware path is for overdetermined systems; a square unit system with a
+  guess, bounds or weights still needs the symbolic path and can fail.  Every
+  weighted residual must share a unit, so weights may need units.
 - ODE units are supported in x and the states, but an implicit right-hand side
   is read per x unit and the two sides must be dimensionally consistent.  Time
   states are normalized to seconds, so a state entered in hours reports
