@@ -120,22 +120,23 @@ actually uses.
 **Acceptance:** QR and SVD pass known 2×2 cases; a non-symmetric matrix
 reports its real or complex spectrum without pretending they are all real.
 
-### 3. Make evaluation incremental (first half done)
+### 3. Make evaluation incremental (done)
 
 **Goal:** editing one region does not re-evaluate the whole paper.
 
 - Done: a document precision (1–15, default 10) in the title row, applied to
   Qalculate, formatted solve/ODE values and the PDF.
 - Done: a result cache keyed by the region's persisted inputs, the definitions
-  and the precision; unchanged expressions, solves and ODEs are restored, and
-  definitions are still redefined after Qalculate's reset.
-- Remaining: a name-level dependency graph, so a definition change invalidates
-  only the regions that use it instead of every expression, solve and ODE.
+  it uses (transitively) and the precision; unchanged expressions, solves and
+  ODEs are restored, and definitions are still redefined after Qalculate's
+  reset.
+- Done: `Engine.dependencyKey` walks the definition graph, so an unrelated
+  definition edit leaves the other regions cached.  Duplicate definitions fall
+  back to the whole list.
 
 **Acceptance:** editing an independent region leaves the others' results
 unchanged and measurably reduces the number of Qalculate calls; a dependency
-cycle still reports per region.  (The expression/text case holds; the
-name-level case is the remaining work.)
+cycle still reports per region.  (All three hold.)
 
 ### 4. Interop and a golden corpus
 

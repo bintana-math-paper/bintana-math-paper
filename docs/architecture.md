@@ -133,16 +133,18 @@ recomputes both.
 `Engine.evaluateDocument` resets Qalculate, defines every definition in
 dependency order, and then evaluates expressions, solves and ODEs.  Each
 region keeps a cache keyed by its persisted shape (`Document.regionKey`,
-built from `Document.regionData`), the definitions' name/body list and the
-document precision.  An unchanged expression, solve or ODE is restored from
-that cache instead of recalculated; definitions are always defined again
+built from `Document.regionData`), the definitions it uses and the document
+precision.  `Engine.dependencyKey` walks the names in the region's inputs and
+expands them through the definition graph, so editing an unrelated definition
+leaves the cached result alone.  An unchanged expression, solve or ODE is
+restored instead of recalculated; definitions are always defined again
 because Qalculate's table was reset.  The cache is computed state, never
 saved.  `Engine.evaluated` and `Engine.reused` count the two paths.
 
-The invalidation is deliberately conservative: any definition change
-invalidates every expression, solve and ODE, not only the regions that name
-it.  A text edit, an expression edit or a matrix/data edit leaves the rest
-alone.
+Duplicate definitions fall back to the whole definition list, since the
+effective one is ambiguous; a cycle is reported per region and keeps its
+cache empty.  A text edit, an expression edit or a matrix/data edit leaves the
+other regions alone.
 
 ### `LinearAlgebra.js`
 

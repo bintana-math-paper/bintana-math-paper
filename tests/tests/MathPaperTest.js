@@ -1464,37 +1464,45 @@ class MathPaperTest extends Test {
     testIncrementalEvaluation() {
         const document = this.doc();
         this.math(document, "k := 2");
+        this.math(document, "other := 5");
         this.math(document, "k*3 =");
         document.regions.push({ type: "ode", expression: "-k*y",
                                 x0: "0", y0: "1", x1: "1", steps: "40" });
         this.engine.evaluateDocument(document);
-        this.Eq(document.regions[1].result, "6");
-        const first = document.regions[2].result;
+        this.Eq(document.regions[2].result, "6");
+        const first = document.regions[3].result;
         this.Check(first.indexOf("y(1) = 0.1353") === 0, first);
-        this.Eq(document.regions[2].samples.length, 41);
-        this.Eq(Engine.evaluated, 3);
+        this.Eq(document.regions[3].samples.length, 41);
+        this.Eq(Engine.evaluated, 4);
         this.Eq(Engine.reused, 0);
 
-        document.regions[1].source = "k*4 =";
+        document.regions[2].source = "k*4 =";
         this.engine.evaluateDocument(document);
-        this.Eq(document.regions[1].result, "8");
-        this.Eq(document.regions[2].result, first);
-        this.Eq(document.regions[2].samples.length, 41);
-        this.Eq(Engine.evaluated, 2);
+        this.Eq(document.regions[2].result, "8");
+        this.Eq(document.regions[3].result, first);
+        this.Eq(document.regions[3].samples.length, 41);
+        this.Eq(Engine.evaluated, 3);
         this.Eq(Engine.reused, 1);
+
+        document.regions[1].source = "other := 6";
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[2].result, "8");
+        this.Eq(document.regions[3].result, first);
+        this.Eq(Engine.evaluated, 2);
+        this.Eq(Engine.reused, 2);
 
         document.regions[0].source = "k := 3";
         this.engine.evaluateDocument(document);
-        this.Eq(document.regions[1].result, "12");
-        this.Check(document.regions[2].result.indexOf("y(1) = 0.049787") === 0,
-                   document.regions[2].result);
+        this.Eq(document.regions[2].result, "12");
+        this.Check(document.regions[3].result.indexOf("y(1) = 0.049787") === 0,
+                   document.regions[3].result);
         this.Eq(Engine.reused, 0);
 
         document.precision = 4;
         this.engine.evaluateDocument(document);
         this.Eq(Engine.reused, 0);
-        this.Check(document.regions[2].result.indexOf("y(1) = 0.04979") === 0,
-                   document.regions[2].result);
+        this.Check(document.regions[3].result.indexOf("y(1) = 0.04979") === 0,
+                   document.regions[3].result);
     }
 
     testPrecision() {
