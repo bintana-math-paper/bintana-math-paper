@@ -86,6 +86,20 @@ class MathPaperTest extends Test {
                    document.regions[0].error);
     }
 
+    testLatexResult() {
+        if (!Engine.latexAvailable())
+            return;
+
+        const document = this.doc();
+        this.math(document, "sqrt(x^2 + 1)");
+        this.engine.evaluateDocument(document);
+
+        const region = document.regions[0];
+        this.Check(region.latex.indexOf("\\sqrt") >= 0, region.latex);
+        const box = MathLayout.layout(region.latex);
+        this.Check(box !== null && box.ast !== null, "the result LaTeX lays out");
+    }
+
     testFunctionDefinition() {
         const document = this.doc();
         this.math(document, "f(x) := x^2");
@@ -167,6 +181,80 @@ class MathPaperTest extends Test {
 
         const error = this.Throws(() => MathAst.parse("1 +"));
         this.Check(String(error).indexOf("ends too soon") >= 0, String(error));
+    }
+
+    testMathLatex() {
+        const fraction = MathLatex.parse("$\\displaystyle \\frac{1}{3}$");
+        this.Eq(fraction.type, "binary");
+        this.Eq(fraction.op, "/");
+
+        const integral = MathLatex.parse(
+            "$\\displaystyle \\int_{0}^{1} x^{2} \\,dx = \\frac{1}{3}$");
+        this.Eq(integral.type, "binary");
+        this.Eq(integral.left.type, "call");
+        this.Eq(integral.left.name, "integrate");
+        this.Eq(integral.left.args.length, 4);
+        this.Eq(MathAst.source(integral.left),
+                "integrate(x ^ 2, 0, 1, x)");
+
+        const sum = MathLatex.parse(
+            "$\\displaystyle \\sum_{n=1}^{10} \\frac{1}{n^{2}}$");
+        this.Eq(sum.type, "call");
+        this.Eq(sum.name, "sum");
+        this.Eq(sum.args.length, 4);
+        this.Eq(MathAst.source(sum), "sum(1 / n ^ 2, 1, 10, n)");
+
+        const limit = MathLatex.parse(
+            "$\\displaystyle \\lim_{x \\to 0} \\frac{\\sin(x)}{x}$");
+        this.Eq(limit.type, "call");
+        this.Eq(limit.name, "limit");
+        this.Eq(limit.args.length, 3);
+        this.Eq(MathAst.source(limit), "limit(sin(x) / x, x, 0)");
+
+        const matrix = MathLatex.parse(
+            "$\\displaystyle \\begin{bmatrix}1 & 2 \\\\ 3 & 4\\end{bmatrix}$");
+        this.Eq(matrix.type, "matrix");
+        this.Eq(matrix.rows.length, 2);
+        this.Eq(matrix.rows[0].length, 2);
+
+        const root = MathLatex.parse("$\\displaystyle \\sqrt[3]{x^{2} + 1}$");
+        this.Eq(root.type, "call");
+        this.Eq(root.name, "root");
+        this.Eq(root.args.length, 2);
+
+        const diff = MathLatex.parse("$\\displaystyle \\operatorname{diff}(x^{3})$");
+        this.Eq(diff.type, "call");
+        this.Eq(diff.name, "diff");
+        this.Eq(diff.args.length, 2);
+
+        const subscript = MathLatex.parse("$x_{i} + 1$");
+        this.Eq(subscript.type, "binary");
+        this.Eq(subscript.left.type, "subscript");
+        this.Check(this.hasSlot(MathLayout.layout("$x_{i} + 1$"), "subscript"),
+                   "a subscript is a slot");
+
+        const quantity = MathLatex.parse("$\\qty{6}{\\N}$");
+        this.Eq(quantity.type, "binary");
+        this.Eq(quantity.right.type, "unit");
+        this.Eq(quantity.right.name, "N");
+        this.Check(MathLayout.layout("$\\qty{6}{\\N}$").w > 0,
+                   "a quantity with a unit lays out");
+
+        const boxes = [
+            "$\\displaystyle \\frac{1}{3}$",
+            "$\\displaystyle \\int_{0}^{1} x^{2} \\,dx = \\frac{1}{3}$",
+            "$\\displaystyle \\sum_{n=1}^{10} \\frac{1}{n^{2}}$",
+            "$\\displaystyle \\lim_{x \\to 0} \\frac{\\sin(x)}{x}$",
+            "$\\displaystyle \\begin{bmatrix}1 & 2 \\\\ 3 & 4\\end{bmatrix}$"
+        ];
+        for (let i = 0; i < boxes.length; i++) {
+            const box = MathLayout.layout(boxes[i]);
+            this.Check(box !== null && box.ast !== null, "LaTeX " + i + " lays out");
+            this.slotsInside(box);
+        }
+
+        const error = this.Throws(() => MathLatex.parse("\\unknown{x}"));
+        this.Check(String(error).indexOf("unknown command") >= 0, String(error));
     }
 
     testMathSlots() {

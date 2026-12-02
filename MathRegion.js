@@ -17,15 +17,34 @@ class MathRegion extends Component {
         this.data = data;
         Input.Text = data.source || "";
         Output.Text = "";
+        Output.Visible = true;
+        ResultView.Visible = false;
         this.resizePreview();
         Preview.Redraw();
     }
 
     Present(data) {
         if (data.error) {
+            ResultView.Visible = false;
+            Output.Visible = true;
             Output.Text = "Error: " + data.error;
             return;
         }
+
+        const latex = data.latex || "";
+        if (latex) {
+            const box = MathLayout.layout(latex);
+            if (box && box.ast) {
+                ResultView.Height = Math.max(28, Math.min(140, Math.ceil(box.h) + 8));
+                ResultView.Visible = true;
+                Output.Visible = false;
+                ResultView.Redraw();
+                return;
+            }
+        }
+
+        ResultView.Visible = false;
+        Output.Visible = true;
         let text = data.result || "";
         if (data.approximate)
             text = "≈ " + text;
@@ -63,6 +82,12 @@ class MathRegion extends Component {
         if (!Input.Text || !Input.Text.trim())
             return;
         MathLayout.draw(p, 4, 3, Input.Text, width - 8, height - 6);
+    }
+
+    ResultView_Draw(p, width, height) {
+        if (!this.data || !this.data.latex)
+            return;
+        MathLayout.draw(p, 4, 3, this.data.latex, width - 8, height - 6);
     }
 
     BtnRemove_Click() {

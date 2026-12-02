@@ -8,6 +8,7 @@
     "Engine.js",
     "Document.js",
     "MathAst.js",
+    "MathLatex.js",
     "MathLayout.js",
     "Plot.js",
     "Pdf.js"

@@ -19,8 +19,14 @@ without changing the format.
   `3 m/s^2`, `1 m + 1 ft`, and a result such as `6 N`.
 - **A 2D typesetter** under the source: stacked fractions, raised powers,
   roots, functions and parentheses, plus integrals, sums, products,
-  derivatives, limits and matrices.  It builds a box tree with **slots** --
-  the editable places -- so the future cursor editor can share it.
+  derivatives, limits and matrices.  Variables are set in italic math type,
+  and the box tree carries **slots** -- the editable places -- so the future
+  cursor editor can share it.
+- **LaTeX input** for the subset Qalculate 5.12 exports (`\frac`, `\sqrt`,
+  `\int`, `\sum`, `\begin{bmatrix}`, ...); anything outside it is drawn as
+  text.  The preview draws LaTeX with any libqalculate; evaluating it needs
+  5.12.  On 5.12+ the **result** is drawn from that LaTeX too; on an older
+  libqalculate it stays text.
 - **Plot regions**: an expression of `x`, a range, a curve, axes and labels.
 - **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
 - **PDF export**: the paper as a document, with text, the 2D math and the same
@@ -42,6 +48,9 @@ cd ../bintana-math-papper
 BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
     /path/to/bintana/build/bintana-gui .
 ```
+
+LaTeX results need **libqalculate 5.12 or newer**; with 5.9 the paper still
+works and the result is text.
 
 If qalculate is installed under `~/.local/share/bintana/lib`, the app is
 simply:
@@ -81,8 +90,10 @@ resolves them.
 
 ## Typesetting
 
-`MathAst` parses the source and `MathLayout` lays it out.  The source stays
-linear and is what Qalculate evaluates; the 2D picture is a view of it.
+`MathAst` parses the linear source and `MathLayout` lays it out.  `MathLatex`
+reads the LaTeX subset Qalculate 5.12 writes into the same tree, so a result in
+LaTeX can be drawn without a second renderer.  The source stays linear and is
+what Qalculate evaluates; the 2D picture is a view of it.
 
 ```
 a/b              a stacked fraction
@@ -121,6 +132,7 @@ lib/mathpaper/      the document, engine, plot and PDF, with no widgets
   Engine.js           Define/Reset, evaluation, samples
   Document.js         the JSON shape and the example paper
   MathAst.js          the expression tree and the linear source round trip
+  MathLatex.js        the LaTeX reader for Qalculate's display output
   MathLayout.js       the 2D typesetter with editable slots
   Plot.js             sampling and the Painter drawing
   Pdf.js              page layout and Drawing.SavePdf
@@ -139,8 +151,9 @@ display and the same code draws the window and the PDF.
 The script checks the app and the tests and runs the library's tests:
 definitions with units, function definitions, `=` evaluation, clean variables
 per recalculation, bad names, the JSON round trip, the AST and its source round
-trip, the layout slots and hit testing, the notation sheet, plot samples, a
-drawn PNG and a real PDF (read back when this build has poppler).
+trip, the LaTeX reader, the layout slots and hit testing, the notation sheet,
+plot samples, a drawn PNG and a real PDF (read back when this build has
+poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 

@@ -68,6 +68,15 @@
         "Selectable": true,
         "Font": "Monospace 11"
       }
+    },
+    {
+      "type": "DrawingArea",
+      "name": "ResultView",
+      "properties": {
+        "Visible": false,
+        "Height": 40,
+        "HExpand": true
+      }
     }
   ]
 }
