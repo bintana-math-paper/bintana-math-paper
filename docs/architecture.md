@@ -135,8 +135,9 @@ the scatter shows the first x column and the summary names every coefficient.
 `Data.diagnostics` turns the QR triangle into coefficient standard errors,
 95% normal intervals, the full coefficient covariance and the residual
 standard deviation; the summary prints the errors and intervals, and
-`Data.band` uses the covariance to draw the 95% confidence band around a
-polynomial fit when the region asks for it.
+`Data.band` and `Data.prediction` use the covariance to draw the 95%
+confidence or prediction band around a polynomial fit; the region's `band`
+field chooses none, confidence, prediction or both.
 `Data.drawHistogram` bins the x column with the region's `bins` (0 means
 automatic), and `Data.quartiles`/`Data.drawBox` draw the median, quartiles,
 whiskers and outliers of the y column.  The region's `chart` field selects one

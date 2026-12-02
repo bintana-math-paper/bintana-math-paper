@@ -702,6 +702,9 @@ class MathPaperTest extends Test {
         this.Check(edgeBand.width > centerBand.width,
                    "the band is wider at the edge: edge " + edgeBand.width +
                    " center " + centerBand.width);
+        const prediction = Data.prediction(noisy, 2.5);
+        this.Check(prediction.width > centerBand.width,
+                   "the prediction interval is wider than the confidence band");
         const noisySummary = Data.summary(noisySource);
         this.Check(noisySummary.indexOf("se = [") > 0, noisySummary);
         this.Check(noisySummary.indexOf("95% = [") > 0, noisySummary);
@@ -793,7 +796,7 @@ class MathPaperTest extends Test {
         document.regions.push({ type: "data", source: selectedSource,
                                 xcolumn: "z", ycolumn: "y",
                                 chart: "histogram", degree: 2, bins: 6,
-                                band: true });
+                                band: "both" });
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].type, "data");
         this.Eq(parsed.regions[0].source, selectedSource);
@@ -802,7 +805,7 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].chart, "histogram");
         this.Eq(parsed.regions[0].degree, 2);
         this.Eq(parsed.regions[0].bins, 6);
-        this.Eq(parsed.regions[0].band, true);
+        this.Eq(parsed.regions[0].band, "both");
 
         const residualDocument = this.doc();
         residualDocument.regions.push({ type: "data", source: quadraticSource,
@@ -836,7 +839,7 @@ class MathPaperTest extends Test {
                                     "math-data-band-test.png");
         Drawing.Save(bandChart, 320, 200, (p, width, height) => {
             Data.draw(p, width, height, noisySource, "", "", 1,
-                      "default", true);
+                      "default", "both");
         });
         this.Check(File.Info(bandChart).Size > 0,
                    "the confidence band drew a PNG");

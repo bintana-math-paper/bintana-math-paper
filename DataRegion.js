@@ -19,7 +19,11 @@ class DataRegion extends Component {
                         : data.chart === "residuals" ? 3 : 0;
         FitDegree.Value = data.degree === undefined ? 1 : data.degree;
         Bins.Value = data.bins === undefined ? 0 : data.bins;
-        Band.Active = data.band === true;
+        BandMode.Items = ["none", "confidence", "prediction", "both"];
+        BandMode.Index = data.band === "prediction" ? 2
+                       : data.band === "both" ? 3
+                       : (data.band === "confidence" || data.band === true)
+                         ? 1 : 0;
         Palette.Items = ["default", "warm", "cool", "mono"];
         Palette.Index = data.palette === "warm" ? 1
                       : data.palette === "cool" ? 2
@@ -43,7 +47,9 @@ class DataRegion extends Component {
         this.data.palette = Palette.Index === 1 ? "warm"
                           : Palette.Index === 2 ? "cool"
                           : Palette.Index === 3 ? "mono" : "default";
-        this.data.band = Band.Active === true;
+        this.data.band = BandMode.Index === 1 ? "confidence"
+                       : BandMode.Index === 2 ? "prediction"
+                       : BandMode.Index === 3 ? "both" : "none";
         Summary.Text = Data.summary(Input.Text, XColumn.Text, YColumn.Text,
                                     this.data.degree);
         Chart.Redraw();
@@ -137,7 +143,7 @@ class DataRegion extends Component {
             this.onChange();
     }
 
-    Band_Click() {
+    BandMode_Select() {
         if (!this.data)
             return;
         this.update();
@@ -157,7 +163,7 @@ class DataRegion extends Component {
         Bins.Visible = histogram;
         PaletteLabel.Visible = scatter;
         Palette.Visible = scatter;
-        Band.Visible = scatter && !multiple;
+        BandMode.Visible = scatter && !multiple;
     }
 
     Pick_Click() {

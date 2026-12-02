@@ -241,13 +241,12 @@
           }
         },
         {
-          "type": "CheckButton",
-          "name": "Band",
+          "type": "ComboBox",
+          "name": "BandMode",
           "properties": {
-            "Text": "95% band",
-            "Tooltip": "Draw the 95% confidence band around the fit",
-            "Focusable": false,
-            "VAlign": "Center"
+            "Width": 120,
+            "Tooltip": "95% band around the fit",
+            "AccessibleName": "Fit band"
           }
         },
         {
