@@ -100,6 +100,53 @@ class MathPaperTest extends Test {
         this.Check(box !== null && box.ast !== null, "the result LaTeX lays out");
     }
 
+    testForwardDefinitions() {
+        const document = this.doc();
+        this.math(document, "force := mass*accel");
+        this.math(document, "mass := 2 kg");
+        this.math(document, "accel := 3 m/s^2");
+        this.math(document, "force =");
+
+        this.engine.evaluateDocument(document);
+
+        this.Eq(document.regions[0].result, "6 N");
+        this.Eq(document.regions[3].result, "6 N");
+        this.Eq(document.regions[3].error, "");
+    }
+
+    testDependencyChain() {
+        const document = this.doc();
+        this.math(document, "a := b + 1");
+        this.math(document, "b := c + 1");
+        this.math(document, "c := 1");
+        this.math(document, "a =");
+
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[3].result, "3");
+    }
+
+    testFunctionDependency() {
+        const document = this.doc();
+        this.math(document, "f(x) := g(x) + 1");
+        this.math(document, "g(x) := x^2");
+        this.math(document, "f(2) =");
+
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[2].result, "5");
+    }
+
+    testCircularDefinitions() {
+        const document = this.doc();
+        this.math(document, "a := b");
+        this.math(document, "b := a");
+
+        this.engine.evaluateDocument(document);
+        this.Check(document.regions[0].error.indexOf("circular") >= 0,
+                   document.regions[0].error);
+        this.Check(document.regions[1].error.indexOf("circular") >= 0,
+                   document.regions[1].error);
+    }
+
     testFunctionDefinition() {
         const document = this.doc();
         this.math(document, "f(x) := x^2");

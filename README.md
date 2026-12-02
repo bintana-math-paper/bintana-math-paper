@@ -12,7 +12,8 @@ available for everything else.
 ## What works
 
 - **Text regions** and **math regions** in one vertical paper.
-- `name := expression` defines a value; every later math region sees it.
+- `name := expression` defines a value; definitions are ordered by their
+  dependencies, so a value can be written below the expression that uses it.
 - A trailing `=` shows the value, the way Mathcad writes an evaluation.
 - **Function definitions**: `f(x) := x^2`, then `f(3)`.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
@@ -203,9 +204,9 @@ sibling checkout's `build/lib`.
    selection with handles, matrix cells, matrix rows/columns, names,
    parameters, move/copy drag with a ghost, local undo, sheet undo and
    clipboard are here; the linear source remains the document.
-2. **A dependency graph** and evaluated results as values, instead of a linear
-   pass over the paper.  Qalculate is the variable table now; a paper with
-   out-of-order references would need the graph.
+2. **A full dependency graph for expressions**: definitions are already
+   ordered, but expression results are still evaluated in document order.
+   Dataflow between expressions, and solve blocks, would be the next step.
 3. **Solve blocks, ODEs, linear algebra and more plots** -- the numeric breadth
    Mathcad has and this slice does not.
 4. **Rich text** and a document layout closer to Mathcad's page, then import
