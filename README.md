@@ -222,8 +222,8 @@ sibling checkout's `build/lib`.
 2. **A full dependency graph for expressions**: definitions are already
    ordered, but expression results are still evaluated in document order.
    Dataflow between expressions would be the next step.
-3. **More numeric breadth**: nonlinear solve blocks with better guesses and
-   multiple roots, ODEs, linear algebra and more plots.
+3. **More numeric breadth**: better nonlinear seeds/constraints, solve blocks
+   with units, ODEs, linear algebra and more plots.
 4. **Rich text** and a document layout closer to Mathcad's page, then import
    from `.mcdx` if it matters.
 

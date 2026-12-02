@@ -179,6 +179,19 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(withValues);
         this.Eq(withValues.regions[2].result, "x = 1, y = 1");
 
+        const roots = this.doc();
+        roots.regions.push({
+            type: "solve",
+            equations: "x^2 = 4",
+            variables: "x"
+        });
+        this.engine.evaluateDocument(roots);
+        this.Eq(roots.regions[0].error, "");
+        this.Check(roots.regions[0].result.indexOf("x = 2") >= 0,
+                   roots.regions[0].result);
+        this.Check(roots.regions[0].result.indexOf("x = -2") >= 0,
+                   roots.regions[0].result);
+
         const nonlinear = this.doc();
         nonlinear.regions.push({
             type: "solve",
