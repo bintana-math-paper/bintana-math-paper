@@ -124,16 +124,17 @@ same tree is drawn.
 A math region opens in **2D** when its source parses.  Click a token to put
 the cursor there; typing digits or letters replaces or extends it.  The keys
 `/`, `^`, `+`, `-`, `*` and `=` wrap the selected term in a template and put
-the cursor in the new empty place.  `BackSpace` shortens a leaf, the arrow
-keys and `Tab` walk the slots, and `Escape` (or **Text**) returns to the linear
-editor.  The buttons do the same templates with the mouse: **a/b**, **x²**,
-**√**, **∫**, **∑** and a 2×2 matrix.  The two arrows undo and redo the last
-2D edits, region-local.
+the cursor in the new empty place.  `Shift`+arrow extends the selection, and a
+template then wraps the common expression.  `BackSpace` shortens a leaf, the
+arrow keys and `Tab` walk the slots, and `Escape` (or **Text**) returns to the
+linear editor.  The buttons do the same templates with the mouse: **a/b**,
+**x²**, **√**, **∫**, **∑** and a 2×2 matrix.  The two arrows undo and redo
+the last 2D edits, region-local.
 
-The first slice edits leaves and templates; it does not yet select ranges,
-edit a function name or a matrix cell as a block, or move a subtree by drag.
-The linear source is always the document, so those arrive without a format
-break.
+A matrix is a grid of slots: click a cell (empty or not), type, and `Tab` moves
+to the next cell.  The first slice does not add or remove rows, edit a function
+name, or move a subtree by drag.  The linear source is always the document, so
+those arrive without a format break.
 
 ## Layout
 
@@ -175,9 +176,10 @@ sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A fuller 2D editor**: selection ranges, function names and matrix cells,
-   and drag and drop of subtrees.  The cursor, templates and local undo are
-   here; the linear source remains the document.
+1. **A fuller 2D editor**: function names, adding/removing matrix rows and
+   columns, drag and drop of subtrees, and undo shared with the sheet.  The
+   cursor, range selection, matrix cells and local undo are here; the linear
+   source remains the document.
 2. **A dependency graph** and evaluated results as values, instead of a linear
    pass over the paper.  Qalculate is the variable table now; a paper with
    out-of-order references would need the graph.

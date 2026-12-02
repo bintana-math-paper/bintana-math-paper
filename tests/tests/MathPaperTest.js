@@ -290,6 +290,24 @@ class MathPaperTest extends Test {
          * is written back as linear source, or `2/3 kg` would read differently. */
         this.Eq(MathAst.source(MathAst.parse("2/3 kg")), "(2 / 3) kg");
 
+        root = MathAst.parse("x + 1");
+        box = MathLayout.layoutTree(root);
+        const leaves = [];
+        for (let i = 0; i < box.slots.length; i++)
+            if (box.slots[i].kind === "leaf")
+                leaves.push(box.slots[i].node);
+        this.Eq(leaves.length, 2);
+        this.Eq(MathEdit.commonAncestor(root, leaves[0], leaves[1]), root);
+
+        root = MathAst.parse("[1,2;3,4]");
+        box = MathLayout.layoutTree(root);
+        const cell = box.slots[0];
+        const cellNode = MathEdit.target(cell);
+        this.Check(cellNode !== null, "a matrix cell has a target");
+        typed = MathEdit.type(root, cellNode, "5");
+        this.Check(MathAst.source(typed.root).indexOf("15") >= 0,
+                   MathAst.source(typed.root));
+
         const templates = ["integral", "sum", "matrix"];
         for (let i = 0; i < templates.length; i++) {
             root = MathAst.parse("x");
