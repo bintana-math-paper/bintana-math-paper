@@ -1,0 +1,8 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Clipboard test",
+  "regions": [
+    { "type": "math", "source": "a := 1 + 2" },
+    { "type": "math", "source": "0" }
+  ]
+}

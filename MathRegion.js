@@ -967,6 +967,11 @@ class MathRegion extends Component {
             return true;
         }
 
+        /* Leave the form's shortcuts alone: Ctrl+S, Ctrl+O and the rest are
+         * not text typed into the formula. */
+        if (ctrl || alt)
+            return false;
+
         if (key === "Escape") {
             this.setMode("text");
             Input.SetFocus();

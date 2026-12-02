@@ -378,7 +378,10 @@ layout slots, edit operations, plots and a real PDF.  A small corpus fixes
 expected results for units, integrals, sums and powers and checks that each
 formula's source survives a parse/layout round trip.  `tests/golden.sh` builds
 a fixed paper, compares its `pdftotext` output and checks a reference PNG
-hash; it is skipped when `pdftotext` is not installed.  It needs the qalculate
+hash; it is skipped when `pdftotext` is not installed.  `tests/clipboard.sh`
+runs the real window on a private `Xvfb` display, selects `1 + 2`, copies it,
+pastes it into another math region and saves; it is skipped when `xdotool` or
+`xvfb-run` is missing.  It needs the qalculate
 library; `QALCULATE_LIB` names a non-sibling build.
 
 ## Documentation

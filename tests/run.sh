@@ -27,3 +27,9 @@ export BINTANA_LIB_PATH="$ROOT/lib${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB
 "$BINTANA" test "$ROOT/tests"
 
 "$ROOT/tests/golden.sh"
+
+if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; then
+    "$ROOT/tests/clipboard.sh"
+else
+    echo "clipboard: skipped (xvfb-run or xdotool not installed)"
+fi

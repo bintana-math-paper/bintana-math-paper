@@ -26,7 +26,7 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (51 tests).
+- a widget-free `lib/mathpaper` with a console test suite (60 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the editor is not fully WYSIWYG, the numeric breadth is intentionally finite
@@ -87,7 +87,7 @@ and interop is only beginning.
   LU and solve.
 - Results and choices are persisted, recomputed and exported to the PDF.
 
-## Next increments, in order
+## Completed increments, in order
 
 ### 1. Harden the DAE (done)
 
@@ -164,12 +164,14 @@ cycle still reports per region.  (All three hold.)
 **Acceptance:** a documented corpus runs in `./tests/run.sh`, and a formula
 round-trips through LaTeX without changing its evaluation.  (All hold.)
 
-### 5. Editor and document polish
+### 5. Editor and document polish (done)
 
 **Goal:** the paper feels like a paper and the canvas is a credible editor.
 
-- Multi-term selection and keyboard copy/paste tests through the real
-  clipboard.
+- Done: `tests/clipboard.sh` selects two terms in the 2D editor, copies them,
+  pastes them into another region and saves, on a private `Xvfb` display with
+  the real clipboard.  The editor also stops swallowing Ctrl+S and the other
+  form shortcuts.
 - Done: local undo/redo restores the cursor and caret through `MathEdit.path`
   and `MathEdit.nodeAt`.
 - Done: headings are a text-region style, drawn in the region, the PDF and the
@@ -183,7 +185,8 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   per-curve labels already exist.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF
-without hand-editing JSON or the source.
+without hand-editing JSON or the source, and the editor's selection and
+clipboard work on a real window.
 
 ### 6. Data statistics (done)
 
@@ -201,6 +204,23 @@ without hand-editing JSON or the source.
 
 **Acceptance:** a table can produce a documented fit and a plot whose binning
 or series selection is saved with the document.  (All hold.)
+
+## What remains beyond this plan
+
+All six increments are done.  The next plan can start from:
+
+- **Deeper index reduction.** `Reduce` differentiates each algebraic
+  constraint once.  A pendulum's position constraint needs a second
+  differentiation to determine its multiplier; that is not implemented.
+- **Solve blocks with constraints.** Bounds are supported, but there is no
+  `Minerr`, inequality constraints or a global search.
+- **Data models.** Polynomial and multiple linear fits are in; nonlinear
+  models, logistic fits and per-series confidence bands are not.
+- **A true WYSIWYG editor.** The linear source is authoritative and the 2D
+  editor edits that tree, but rich text is edited as markup and multi-line
+  layout is not a page model.
+- **Packaging and interop.** There is no Flatpak, MathML, DOCX or Mathcad
+  import; LaTeX is the interchange format.
 
 ## Testing strategy
 
