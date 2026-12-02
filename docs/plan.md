@@ -149,12 +149,13 @@ cycle still reports per region.  (All three hold.)
 - Done: LaTeX import for the Qalculate display subset, through
   `MathLatex.source`; a pasted formula evaluates without changing its source,
   and `TeX→` rewrites it as linear math.
-- Remaining: a small corpus of formulas with expected source, slots and
-  reference PNGs, and a golden-PDF suite.
+- Done: a formula corpus with expected results and source/layout round trips.
+- Remaining: reference PNGs and a golden-PDF hash.
 
 **Acceptance:** a documented corpus runs in `./tests/run.sh`, and a formula
 round-trips through LaTeX without changing its evaluation.  (The export,
-import and CSV halves hold; the corpus is the remaining work.)
+import, CSV and formula corpus hold; the reference images and a golden PDF
+hash are the remaining work.)
 
 ### 5. Editor and document polish
 

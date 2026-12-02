@@ -815,6 +815,39 @@ class MathPaperTest extends Test {
         this.Eq(raw.regions[0].source, "\\frac{1}{2} + \\frac{1}{3}");
     }
 
+    testCorpus() {
+        const cases = [
+            ["2 kg * 3 m/s^2", "6 N"],
+            ["1 m + 1 ft", "1.3048 m"],
+            ["sqrt(2)", "1.414213562"],
+            ["sin(pi/2)", "1"],
+            ["integrate(x^2, 0, 1, x)", "0.3333333333"],
+            ["sum(1/n^2, 1, 10, n)", "1.549767731"],
+            ["5!", "120"],
+            ["abs(-3)", "3"],
+            ["1/3", "0.3333333333"],
+            ["exp(1)", "2.718281828"]
+        ];
+        for (let i = 0; i < cases.length; i++) {
+            const document = this.doc();
+            this.math(document, cases[i][0]);
+            this.engine.evaluateDocument(document);
+            this.Eq(document.regions[0].error, "", cases[i][0]);
+            this.Check(document.regions[0].result.indexOf(cases[i][1]) >= 0,
+                       cases[i][0] + ": " + document.regions[0].result);
+        }
+
+        const sources = ["a/b", "x^2 + 1", "sqrt(x)", "f(x, y)",
+                         "a := b + 1", "1 m/s^2", "sum(1/n^2, 1, 10, n)"];
+        for (let i = 0; i < sources.length; i++) {
+            const ast = MathAst.parse(sources[i]);
+            const again = MathAst.source(ast);
+            const second = MathAst.parse(again);
+            this.Eq(MathAst.source(second), again, sources[i]);
+            this.Check(MathLayout.layout(sources[i]) !== null, sources[i]);
+        }
+    }
+
     testLatexExport() {
         this.Eq(Latex.escape("50% of $x_1$ & {y}"),
                 "50\\% of \\$x\\_1\\$ \\& \\{y\\}");
