@@ -350,6 +350,26 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(least);
         this.Eq(least.regions[0].result, "x = 2");
         this.Eq(least.regions[0].residual, "max residual 1");
+        this.Check(least.regions[0].diagnostics.indexOf(
+                   "standard errors: x = 1") === 0,
+                   least.regions[0].diagnostics);
+        this.Check(least.regions[0].diagnostics.indexOf(
+                   "covariance: [[1]]") > 0,
+                   least.regions[0].diagnostics);
+
+        const weighted = this.doc();
+        weighted.regions.push({
+            type: "solve", equations: "x = 1\nx = 3",
+            variables: "x", weights: "1, 3"
+        });
+        this.engine.evaluateDocument(weighted);
+        this.Eq(weighted.regions[0].result, "x = 2.5");
+        this.Check(weighted.regions[0].diagnostics.indexOf(
+                   "standard errors: x = 0.866025") === 0,
+                   weighted.regions[0].diagnostics);
+        this.Check(weighted.regions[0].diagnostics.indexOf(
+                   "covariance: [[0.75]]") > 0,
+                   weighted.regions[0].diagnostics);
 
         const roots = this.doc();
         roots.regions.push({
@@ -366,10 +386,12 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(unit);
         this.Eq(unit.regions[0].result, "mass = 2 kg");
         this.Eq(unit.regions[0].residual, "");
+        this.Eq(unit.regions[0].diagnostics, "");
+        this.Eq(linear.regions[0].diagnostics, "");
 
         const path = Path.Join(Application.CacheDirectory,
                                "math-solve-residual-test.pdf");
-        const pages = Pdf.write(path, linear, this.engine);
+        const pages = Pdf.write(path, least, this.engine);
         this.Check(pages >= 1, "the residual PDF has a page");
         this.Check(File.Info(path).Size > 0, "the residual PDF was written");
         File.Delete(path);

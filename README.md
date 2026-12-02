@@ -128,7 +128,10 @@ variables: x, y
 
 answers `x = 2 kg, y = 2 m`.  Units in a larger or weighted system are refused.
 A numeric answer also reports `max residual` under it: zero for an exact
-system, non-zero for a least-squares fit.  Symbolic/unit answers omit it.
+system, non-zero for a least-squares fit.  A **linear least-squares fit** with
+spare equations also reports standard errors and the covariance matrix; a
+square system has no residual degrees of freedom, and symbolic/unit answers
+omit the diagnostics.
 
 ### ODE regions
 
@@ -305,7 +308,8 @@ library; `QALCULATE_LIB` names a non-sibling build.
   adaptive implicit trapezoidal.  A very tight tolerance on a very stiff
   equation can exhaust the adaptive attempts.
 - Nonlinear solving is local and deterministic; seeds and bounds can miss a
-  root.  There is no covariance or `Minerr` yet.
+  root.  Covariance and standard errors exist only for linear least-squares
+  fits; there is no `Minerr` yet.
 - Only definitions have a dependency graph; expression results are still
   evaluated in document order.
 - The editor is a vertical slice, not a complete WYSIWYG Mathcad editor.

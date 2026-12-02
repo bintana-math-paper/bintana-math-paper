@@ -26,6 +26,8 @@ class SolveRegion extends Component {
         Result.Text = "";
         Residual.Text = "";
         Residual.Visible = false;
+        Diagnostics.Text = "";
+        Diagnostics.Visible = false;
         this.data = data;
     }
 
@@ -33,6 +35,8 @@ class SolveRegion extends Component {
         Result.Text = data.error ? "Error: " + data.error : (data.result || "");
         Residual.Text = data.residual || "";
         Residual.Visible = Residual.Text !== "";
+        Diagnostics.Text = data.diagnostics || "";
+        Diagnostics.Visible = Diagnostics.Text !== "";
     }
 
     SetFocusHere() {

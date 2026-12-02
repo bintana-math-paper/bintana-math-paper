@@ -228,6 +228,18 @@
         "Font": "Monospace 10",
         "Visible": false
       }
+    },
+    {
+      "type": "Label",
+      "name": "Diagnostics",
+      "properties": {
+        "Text": "",
+        "HAlign": "Start",
+        "Wrap": true,
+        "Selectable": true,
+        "Font": "Monospace 9",
+        "Visible": false
+      }
     }
   ]
 }
