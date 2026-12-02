@@ -902,6 +902,22 @@ class MathPaperTest extends Test {
         this.Check(String(error).indexOf("unknown command") >= 0, String(error));
     }
 
+    testPrototypeNames() {
+        this.Eq(Engine.substitute("constructor + x", { x: "2" }, ""),
+                "constructor + (2)");
+        this.Eq(Engine.substitute("toString", {}, ""), "toString");
+
+        const error = this.Throws(() => MathLatex.parse("\\constructor{x}"));
+        this.Check(String(error).indexOf("unknown command") >= 0, String(error));
+
+        const document = this.doc();
+        this.math(document, "constructor := 2");
+        this.math(document, "constructor + 1");
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        this.Eq(document.regions[1].result, "3");
+    }
+
     testMathEdit() {
         let root = MathAst.parse("x + 1");
         let box = MathLayout.layoutTree(root);

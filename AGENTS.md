@@ -81,6 +81,9 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   `new Regex(/.../).IsMatch(text)` (or `.Replace`, `.Split`, `.Match`) rather
   than a bare `/.../.test(text)` or a `String` regex method.  The application
   has no pattern matching today; the first one follows this rule.
+- **A lookup with an outside key uses `Dictionary`.**  `Dictionary.Has` and
+  `Dictionary.Get` for a name from a source, a file or a field; `bag[key]`
+  answers `toString` and `constructor` for keys nobody put there.
 - **No local machine paths in public prose.**  README and docs describe
   sibling checkouts as `../bintana`, `../bintana-qalculate`, or installed
   locations, never a particular home directory.
