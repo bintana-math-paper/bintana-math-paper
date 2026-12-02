@@ -639,6 +639,33 @@ class MathPaperTest extends Test {
         const straight = Data.polynomial(quadraticPairs, 1);
         this.Check(Math.abs(straight.r2) < 1e-9, String(straight.r2));
 
+        const quadraticDiagnostics = Data.diagnostics(quadratic);
+        this.Check(quadraticDiagnostics !== null, "the quadratic has diagnostics");
+        this.Check(Math.abs(quadraticDiagnostics.residualSd) < 1e-9,
+                   String(quadraticDiagnostics.residualSd));
+        for (let i = 0; i < quadraticDiagnostics.standardErrors.length; i++) {
+            this.Check(quadraticDiagnostics.standardErrors[i] < 1e-9,
+                       String(quadraticDiagnostics.standardErrors[i]));
+            this.Check(Math.abs(
+                quadraticDiagnostics.intervals[i][0] -
+                quadratic.coefficients[i]) < 1e-9,
+                "the interval is the coefficient");
+        }
+
+        const noisySource = "x, y\n1, 2.1\n2, 3.9\n3, 6.2\n4, 7.8";
+        const noisy = Data.polynomial(Data.pairs(noisySource), 1);
+        const noisyDiagnostics = Data.diagnostics(noisy);
+        this.Check(noisyDiagnostics.residualSd > 0,
+                   String(noisyDiagnostics.residualSd));
+        this.Check(noisyDiagnostics.standardErrors[1] > 0,
+                   String(noisyDiagnostics.standardErrors[1]));
+        this.Check(noisyDiagnostics.intervals[1][0] < noisy.coefficients[1] &&
+                   noisyDiagnostics.intervals[1][1] > noisy.coefficients[1],
+                   "the slope is inside its interval");
+        const noisySummary = Data.summary(noisySource);
+        this.Check(noisySummary.indexOf("se = [") > 0, noisySummary);
+        this.Check(noisySummary.indexOf("95% = [") > 0, noisySummary);
+
         const histogram = Data.histogram(source, "x", 4);
         this.Eq(histogram.name, "x");
         this.Eq(histogram.counts.length, 4);
@@ -661,6 +688,11 @@ class MathPaperTest extends Test {
         this.Check(Math.abs(multiple.coefficients[2] - 3) < 1e-9,
                    String(multiple.coefficients[2]));
         this.Check(Math.abs(multiple.r2 - 1) < 1e-9, String(multiple.r2));
+        const multipleDiagnostics = Data.diagnostics(multiple);
+        this.Check(multipleDiagnostics !== null,
+                   "the multiple fit has diagnostics");
+        this.Check(Math.abs(multipleDiagnostics.residualSd) < 1e-9,
+                   String(multipleDiagnostics.residualSd));
         const multipleSummary = Data.summary(multipleSource, "x1, x2", "y");
         this.Check(multipleSummary.indexOf(
                    "fit y = 1 + 2 x1 + 3 x2, r² = 1") > 0,

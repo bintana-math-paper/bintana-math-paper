@@ -129,6 +129,9 @@ by header name (empty means the first two); `Data.polynomial` fits degree
 the fitted curve.  A comma-separated `x column` goes through `Data.multiple`
 instead, a design matrix of `[1, x1, x2, ...]` solved by the same QR path;
 the scatter shows the first x column and the summary names every coefficient.
+`Data.diagnostics` turns the QR triangle into coefficient standard errors and
+95% normal intervals, plus the residual standard deviation, and the summary
+prints them under the fit.
 `Data.drawHistogram` bins the x column with the region's `bins` (0 means
 automatic), and `Data.quartiles`/`Data.drawBox` draw the median, quartiles,
 whiskers and outliers of the y column.  The region's `chart` field selects one
