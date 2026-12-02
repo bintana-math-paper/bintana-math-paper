@@ -8,7 +8,7 @@
  * quantities, so it can use the paper's scalar definitions and units.  The
  * stiff switch uses implicit Euler at fixed steps, or adaptive implicit
  * trapezoidal steps with a tolerance.  DAE uses full index-1 equations and
- * fixed-step backward Euler.  Record events add a line under the result and
+ * backward Euler, fixed or adaptive by tolerance.  Record events add a line under the result and
  * let the integration continue.
  */
 "use strict";
@@ -69,7 +69,7 @@ class OdeRegion extends Component {
         ExpressionLabel.Text = dae ? "F = 0" : (second ? "y'' =" : "y' =");
         Second.Visible = !dae;
         Stiff.Visible = !dae;
-        ToleranceRow.Visible = !dae;
+        ToleranceRow.Visible = true;
         EventRow.Visible = !dae;
         DerivativeRow.Visible = !dae && second;
     }

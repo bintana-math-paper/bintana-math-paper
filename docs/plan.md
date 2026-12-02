@@ -107,7 +107,7 @@ contains.
 - Units in nonlinear/weighted solve systems.
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.
-- Adaptive DAE, index reduction and orders beyond two.
+- Index reduction and orders beyond two.
 
 **Acceptance:** a solve block and an ODE can use `kg`, `m`, `s` and a result
 with a unit; a regression test covers the dimensional mismatch error.  (The

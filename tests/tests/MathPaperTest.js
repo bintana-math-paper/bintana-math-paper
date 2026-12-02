@@ -1211,6 +1211,20 @@ class MathPaperTest extends Test {
         this.Eq(linear.regions[0].legend[0], "y1");
         this.Eq(linear.regions[0].legend[1], "y2");
 
+        const adaptive = this.doc();
+        adaptive.regions.push({
+            type: "ode", dae: true,
+            expression: "y1' = -y2\n0 = y1 + y2 - 1",
+            x0: "0", y0: "0, 1", x1: "1", steps: "20",
+            tolerance: "1e-6"
+        });
+        this.engine.evaluateDocument(adaptive);
+        this.Eq(adaptive.regions[0].error, "");
+        this.Check(adaptive.regions[0].result.indexOf(
+                   "y1(1) = -1.719") === 0,
+                   adaptive.regions[0].result);
+        this.Eq(adaptive.regions[0].samples.length, 21);
+
         const circle = this.doc();
         circle.regions.push({
             type: "ode", dae: true,
