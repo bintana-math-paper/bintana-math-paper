@@ -15,6 +15,9 @@ class DataRegion extends Component {
         YColumn.Text = data.ycolumn || "";
         ChartMode.Items = ["scatter", "histogram"];
         ChartMode.Index = data.chart === "histogram" ? 1 : 0;
+        FitDegree.Value = data.degree === undefined ? 1 : data.degree;
+        Bins.Value = data.bins === undefined ? 0 : data.bins;
+        this.updateChartControls();
         this.data = data;
         this.update();
     }
@@ -26,13 +29,16 @@ class DataRegion extends Component {
         this.data.xcolumn = XColumn.Text;
         this.data.ycolumn = YColumn.Text;
         this.data.chart = ChartMode.Index === 1 ? "histogram" : "scatter";
-        Summary.Text = Data.summary(Input.Text, XColumn.Text, YColumn.Text);
+        this.data.degree = Math.floor(FitDegree.Value);
+        this.data.bins = Math.floor(Bins.Value);
+        Summary.Text = Data.summary(Input.Text, XColumn.Text, YColumn.Text,
+                                    this.data.degree);
         Chart.Redraw();
     }
 
     Present(data) {
         Summary.Text = Data.summary(data.source || "", data.xcolumn || "",
-                                    data.ycolumn || "");
+                                    data.ycolumn || "", data.degree);
         Chart.Redraw();
     }
 
@@ -41,10 +47,11 @@ class DataRegion extends Component {
             return;
         if (this.data.chart === "histogram")
             Data.drawHistogram(p, width, height, this.data.source || "",
-                               this.data.xcolumn || "");
+                               this.data.xcolumn || "", this.data.bins);
         else
             Data.draw(p, width, height, this.data.source || "",
-                      this.data.xcolumn || "", this.data.ycolumn || "");
+                      this.data.xcolumn || "", this.data.ycolumn || "",
+                      this.data.degree);
     }
 
     SetFocusHere() {
@@ -78,9 +85,34 @@ class DataRegion extends Component {
     ChartMode_Select() {
         if (!this.data)
             return;
+        this.updateChartControls();
         this.update();
         if (this.onChange)
             this.onChange();
+    }
+
+    FitDegree_Change() {
+        if (!this.data)
+            return;
+        this.update();
+        if (this.onChange)
+            this.onChange();
+    }
+
+    Bins_Change() {
+        if (!this.data)
+            return;
+        this.update();
+        if (this.onChange)
+            this.onChange();
+    }
+
+    updateChartControls() {
+        const histogram = ChartMode.Index === 1;
+        FitLabel.Visible = !histogram;
+        FitDegree.Visible = !histogram;
+        BinsLabel.Visible = histogram;
+        Bins.Visible = histogram;
     }
 
     Pick_Click() {

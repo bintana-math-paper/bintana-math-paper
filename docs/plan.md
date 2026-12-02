@@ -166,16 +166,18 @@ CSV halves hold; the import and corpus are the remaining work.)
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF
 without hand-editing JSON or the source.
 
-### 6. Data statistics
+### 6. Data statistics (first half done)
 
 **Goal:** the data region grows beyond the descriptive summary.
 
-- Polynomial and multiple regression, with residuals and confidence.
-- Configurable histogram bins and box plots.
-- Multiple series and a selected-column palette.
+- Done: polynomial regression of degree 0–5 with r², drawn over the scatter.
+- Done: configurable histogram bins (0 chooses automatically).
+- Remaining: multiple regression with residuals and confidence, box plots,
+  multiple series and a selected-column palette.
 
 **Acceptance:** a table can produce a documented fit and a plot whose binning
-or series selection is saved with the document.
+or series selection is saved with the document.  (The polynomial fit and the
+saved binning hold; the rest is the remaining work.)
 
 ## Testing strategy
 

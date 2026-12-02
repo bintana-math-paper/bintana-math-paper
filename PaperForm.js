@@ -160,7 +160,8 @@ class PaperForm extends Form {
             data = { type: "text", source: "Text" };
         else if (type === "data")
             data = { type: "data", source: "x, y\n1, 2\n2, 4\n3, 5",
-                     xcolumn: "", ycolumn: "", chart: "scatter" };
+                     xcolumn: "", ycolumn: "", chart: "scatter",
+                     degree: 1, bins: 0 };
         else if (type === "matrix")
             data = { type: "matrix", source: "1, 2\n3, 4",
                      operation: "determinant", right: "" };

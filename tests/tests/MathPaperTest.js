@@ -620,6 +620,25 @@ class MathPaperTest extends Test {
         this.Check(selectedSummary.indexOf("fit y = 0 + 5 z, r² = 1") > 0,
                    selectedSummary);
 
+        const quadraticSource = "x, y\n-2, 4\n-1, 1\n0, 0\n1, 1\n2, 4";
+        const quadraticPairs = Data.pairs(quadraticSource);
+        const quadratic = Data.polynomial(quadraticPairs, 2);
+        this.Eq(quadratic.degree, 2);
+        this.Check(Math.abs(quadratic.coefficients[0]) < 1e-9,
+                   String(quadratic.coefficients[0]));
+        this.Check(Math.abs(quadratic.coefficients[1]) < 1e-9,
+                   String(quadratic.coefficients[1]));
+        this.Check(Math.abs(quadratic.coefficients[2] - 1) < 1e-9,
+                   String(quadratic.coefficients[2]));
+        this.Check(Math.abs(quadratic.r2 - 1) < 1e-9,
+                   String(quadratic.r2));
+        const quadraticSummary = Data.summary(quadraticSource, "", "", 2);
+        this.Check(quadraticSummary.indexOf(
+                   "fit y = 0 + 0 x + 1 x^2, r² = 1") > 0,
+                   quadraticSummary);
+        const straight = Data.polynomial(quadraticPairs, 1);
+        this.Check(Math.abs(straight.r2) < 1e-9, String(straight.r2));
+
         const histogram = Data.histogram(source, "x", 4);
         this.Eq(histogram.name, "x");
         this.Eq(histogram.counts.length, 4);
@@ -627,17 +646,20 @@ class MathPaperTest extends Test {
         for (let i = 0; i < histogram.counts.length; i++)
             total += histogram.counts[i];
         this.Eq(total, 3);
+        this.Eq(Data.histogram(source, "x", 0).counts.length, 5);
 
         const document = this.doc();
         document.regions.push({ type: "data", source: selectedSource,
                                 xcolumn: "z", ycolumn: "y",
-                                chart: "histogram" });
+                                chart: "histogram", degree: 2, bins: 6 });
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].type, "data");
         this.Eq(parsed.regions[0].source, selectedSource);
         this.Eq(parsed.regions[0].xcolumn, "z");
         this.Eq(parsed.regions[0].ycolumn, "y");
         this.Eq(parsed.regions[0].chart, "histogram");
+        this.Eq(parsed.regions[0].degree, 2);
+        this.Eq(parsed.regions[0].bins, 6);
 
         const chart = Path.Join(Application.CacheDirectory,
                                 "math-data-chart-test.png");
@@ -646,6 +668,15 @@ class MathPaperTest extends Test {
         });
         this.Check(File.Info(chart).Size > 0, "the data scatter drew a PNG");
         File.Delete(chart);
+
+        const quadraticChart = Path.Join(Application.CacheDirectory,
+                                         "math-data-quadratic-test.png");
+        Drawing.Save(quadraticChart, 320, 200, (p, width, height) => {
+            Data.draw(p, width, height, quadraticSource, "", "", 2);
+        });
+        this.Check(File.Info(quadraticChart).Size > 0,
+                   "the quadratic fit drew a PNG");
+        File.Delete(quadraticChart);
 
         const histogramPath = Path.Join(Application.CacheDirectory,
                                         "math-data-histogram-test.png");

@@ -182,6 +182,52 @@
             "Width": 120,
             "AccessibleName": "Data chart mode"
           }
+        },
+        {
+          "type": "Label",
+          "name": "FitLabel",
+          "properties": {
+            "Text": "fit degree",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "FitDegree",
+          "properties": {
+            "Min": 0,
+            "Max": 5,
+            "Value": 1,
+            "Step": 1,
+            "Decimals": 0,
+            "Width": 70,
+            "Tooltip": "Degree of the least-squares fit (0-5)",
+            "AccessibleName": "Fit degree"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "BinsLabel",
+          "properties": {
+            "Text": "bins",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "Bins",
+          "properties": {
+            "Min": 0,
+            "Max": 50,
+            "Value": 0,
+            "Step": 1,
+            "Decimals": 0,
+            "Width": 70,
+            "Tooltip": "Histogram bins; 0 chooses automatically",
+            "AccessibleName": "Histogram bins"
+          }
         }
       ]
     },

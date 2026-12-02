@@ -47,8 +47,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **Data regions**: a small CSV table with per-column count, mean, sample
   standard deviation, median, min and max; **Import** and **Export** move the
   table to and from a `.csv` file; the `x column`/`y column` fields choose a
-  scatter with a least-squares line and r², or the `chart` selector draws a
-  histogram of the x column.
+  scatter with a least-squares polynomial of degree 0–5 and r², or the `chart`
+  selector draws a histogram of the x column with a chosen number of bins (0
+  chooses automatically).
 - **Matrix regions**: a dense matrix and determinant, inverse, eigenvalues
   (real or complex), trace, rank, transpose, LU, QR, SVD, matrix
   multiplication or a linear solve with a residual, with the result drawn in
