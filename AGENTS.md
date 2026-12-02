@@ -1,0 +1,135 @@
+# AGENTS.md
+
+This repository is **Bintana Math Papper**, a calculation-paper application
+written as a Bintana project.  It is not the runtime.  The runtime lives in the
+sibling `../bintana` checkout and is only a dependency; changes to the app and
+its `lib/mathpaper` library belong here.
+
+Read, in this order, before changing anything:
+
+1. [`README.md`](README.md) — what the application is and how it is used.
+2. [`docs/architecture.md`](docs/architecture.md) — the module map and the
+   contracts between them.
+3. [`docs/plan.md`](docs/plan.md) — what is done and what is deliberately not.
+
+## Repository map
+
+| path | what it is |
+|---|---|
+| `PaperForm.form`, `PaperForm.js` | the window: toolbar, title, scrollers and undo |
+| `MathRegion.form`, `MathRegion.js` | one math source, its 2D editor and result |
+| `TextRegion.form`, `TextRegion.js` | prose |
+| `PlotRegion.form`, `PlotRegion.js` | a formula plot |
+| `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
+| `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
+| `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
+| `tests/` | a `main` Bintana project; the library test suite |
+| `docs/` | architecture, plan and this repository's agent notes |
+
+The application project is `project.btp`; the library project is
+`lib/mathpaper/project.btp`.  A library names its dependencies in `uses`; this
+one uses `qalculate`.
+
+## Commands
+
+```sh
+# Build the qalculate library if the sibling checkout has no build yet
+cd ../bintana-qalculate
+cmake -S . -B build && cmake --build build
+cd ../bintana-math-papper
+
+# Run the suite (checks the app and tests projects, then the library tests)
+./tests/run.sh
+
+# Run against another runtime or qalculate build
+BINTANA=/path/to/bintana ./tests/run.sh
+QALCULATE_LIB=/path/to/lib ./tests/run.sh
+
+# A project check with no window
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
+    ../bintana/build/bintana check .
+
+# The application, from a sibling runtime checkout
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
+    ../bintana/build/bintana-gui .
+```
+
+Do not run a graphical command on the person's display.  The suite defaults to
+a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
+`xvfb-run` when a window must be inspected.
+
+## Ground rules
+
+- **The linear source is the document.**  The `.mpaper` JSON stores a math
+  region's `source`, never its evaluated result.  Results, `latex`, `samples`
+  and `series` are runtime fields and disappear on reload/recalculate.
+- **Everything a region can do has one path.**  A new region type is not done
+  until it appears in `Document.parse`, `toData`, `cloneRegion`,
+  `regionPayload`/`pagePayload` validation, `PaperForm.rebuild`,
+  `PaperForm.recalculate`, `Pdf` and the tests that round-trip it.
+- **Definitions are evaluated before expressions.**  `Engine` collects
+  `:=` definitions, orders them by named dependencies, reports cycles, then
+  evaluates solve blocks, ODE regions and expressions.  Do not turn this back
+  into a simple top-to-bottom pass.
+- **The library has no widgets.**  `lib/mathpaper` must keep working in a
+  `main` project, where there is no `Widget` and no display.  A widget-specific
+  decision belongs in a `.form`/component under the application root.
+- **The 2D editor edits the same tree the renderer survives.**  A new notation
+  belongs in `MathAst` (parse/source) and `MathLayout` (box/slot) together;
+  editing operations belong in `MathEdit`, not in `MathRegion`.
+- **No local machine paths in public prose.**  README and docs describe
+  sibling checkouts as `../bintana`, `../bintana-qalculate`, or installed
+  locations, never a particular home directory.
+- **Documentation changes with the feature.**  A new solver, region, field,
+  user-visible shortcut or limitation updates `README.md`, the relevant
+  `docs/` page, and the tests that pin it.  A stale count or a claim not in the
+  code is a bug in the documentation.
+
+## Evaluation contracts
+
+- `Qalculate.Reset()` is called once per document pass; the Qalculate variable
+  table does not leak between papers.
+- `Engine.definition` recognises a name or a function signature; function
+  parameters are local names and are excluded from dependency edges.
+- Solve blocks are numeric by default.  Linear square systems use Gaussian
+  elimination; overdetermined systems use normal equations (weighted when
+  `weights` is present).  Nonlinear systems use Newton/Gauss-Newton with
+  deterministic seeds, optional `guess`, optional `bounds`, and all distinct
+  roots.  A single equation/one variable may delegate to Qalculate's symbolic
+  solver for units.
+- ODEs are explicit first-order equations or systems, integrated with RK4.
+  State names are `y` for one equation and `y1..yn` for a system; initial
+  values are comma separated.  Units are refused by the numeric step.
+- An error belongs to its region; one bad region must not stop the others,
+  except a failed `Qalculate.Reset`, which fails the whole pass.
+
+## Tests and verification
+
+The suite is a `main` project: a test that does not go through GTK proves
+nothing about a `Widget`, and a test that needs a frame must wait on a
+condition, not count frames.
+
+- Pure library tests live in `tests/tests/MathPaperTest.js`.
+- Tests for text rendering use `Drawing.Save` and `File.Info`; the core test
+  project has no `Probe.Image` or `Probe.Pdf`.
+- Checks print the number of tests; read it.  A parser that stops seeing a
+  case goes quiet, not red.
+- For a visual question, use the running app (`Dump()`, `Bounds()`), then
+  `tests/probe.sh` on an `Xvfb` capture, and only then look at a screenshot.
+
+## Git
+
+- The repository owner performs pushes.  Commit locally and leave the push
+  commands; never use HTTPS, tokens or another remote to push.
+- The author is the repository's configured owner.  An agent adds its own
+  `Co-Authored-By:` trailer naming itself and the model that wrote the change.
+- Do not `git checkout <file>` over uncommitted work; use the inverse edit or
+  `git stash` first.
+
+## Index
+
+- [`README.md`](README.md) — user-facing overview and commands.
+- [`docs/architecture.md`](docs/architecture.md) — module map, formats, evaluation and 2D pipeline.
+- [`docs/plan.md`](docs/plan.md) — milestones, status, risks and the next increments.
+- [`docs/README.md`](docs/README.md) — short documentation index.
+- [`tests/tests/MathPaperTest.js`](tests/tests/MathPaperTest.js) — the executable contract.

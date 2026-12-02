@@ -1,0 +1,251 @@
+# Architecture
+
+Bintana Math Papper is a single-window application made of a widget layer and a
+widget-free library.  The document is a calculation paper: an ordered list of
+regions, each with a source.  The source is what is saved, what is edited and
+what Qalculate evaluates; a result, a 2D layout, a solve answer or an ODE curve
+is a view recomputed from it.
+
+```text
+PaperForm
+  ├── TextRegion      plain prose
+  ├── MathRegion      linear source + 2D canvas + result
+  ├── PlotRegion      expression + range + plot
+  ├── SolveRegion     equations + variables + numeric answer
+  └── OdeRegion       y' = f(x,y) + range + curves
+
+lib/mathpaper
+  Document → Engine → Qalculate
+      │
+      ├── MathAst ── MathLatex
+      ├── MathLayout ← MathEdit
+      ├── Plot
+      └── Pdf
+```
+
+The library is loaded by the application through `uses: ["mathpaper"]` and by
+the tests through the same manifest.  It must keep working in a `main` project:
+no library file may construct a widget or depend on a display.
+
+## Module map
+
+### `Document.js`
+
+Defines `bintana-mathpaper/1`:
+
+```json
+{
+  "format": "bintana-mathpaper/1",
+  "title": "A calculation paper",
+  "regions": []
+}
+```
+
+The region kinds are:
+
+| type | persisted fields |
+|---|---|
+| `math` | `source` |
+| `text` | `source` |
+| `plot` | `expression`, `xmin`, `xmax` |
+| `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
+| `ode` | `expression`, `x0`, `y0`, `x1`, `steps` |
+
+`Document.parse` is deliberately defensive: unknown region kinds are dropped,
+missing fields get defaults and a non-document throws a sentence.  `toData`
+writes only the persisted fields.  `cloneRegion` is the single constructor for
+copies used by duplicate, region clipboard and page clipboard.  Result fields
+(`result`, `error`, `latex`, `approximate`, `samples`, `series`, `names`,
+`xmin`, `xmax`) are never serialised.
+
+The example paper and the notation sheet are `Document` constructors, so the
+"New" document and the demo use the same shape as an opened file.
+
+### `Engine.js`
+
+Owns all evaluation.  A document pass is:
+
+1. `Qalculate.Reset()` once.
+2. Reset every region's result fields.
+3. Collect every `name := expression` definition from math regions.
+4. Build a dependency graph over definition base names, excluding function
+   parameters and self references, and topologically order it.  A cycle marks
+   the regions involved and stops those definitions.
+5. Evaluate the definitions in graph order through `Qalculate.Define`.
+6. Evaluate solve regions in document order.
+7. Evaluate ODE regions in document order.
+8. Evaluate remaining math expressions in document order.
+
+Expressions therefore see definitions written below them; expression results
+themselves are not a dataflow graph.  A failed region records `error` and the
+pass continues.
+
+`Engine` also owns:
+
+- the Qalculate option mapping (`Precision`, `Timeout`, `Unicode`, `Format`,
+  `Safe`, fraction/angle/decimal modes, LaTeX on 5.12+);
+- `Engine.solveBlock`: linear extraction, Gaussian elimination, normal
+  equations for weighted least squares, Newton/Gauss-Newton for nonlinear
+  systems, deterministic seeds, optional guess/bounds, and the
+  one-equation symbolic fallback that gives unit answers;
+- `Engine.evaluateOde`: RK4 for one equation or a vector system;
+- `Engine.sample`: numeric plot samples, with only the plot variable `x`
+  substituted.
+
+The Qalculate plugin is a separate repository.  This application never links
+Qalculate; it loads the library named by `BINTANA_LIB_PATH` or the installed
+library path.
+
+### `MathAst.js`
+
+A small expression parser for the linear source:
+
+- numbers, symbols, implicit and explicit multiplication;
+- `+ - * / ^`, comparisons, postfix `!` and `%`;
+- function calls, matrices `[1,2;3,4]`, groups and assignments;
+- `eval` for a trailing `=` and an `empty` node used by the editor.
+
+`MathAst.parse` is not Qalculate's parser.  `MathAst.source` is the inverse and
+is the only path from an edited tree back to the document.  Unknown syntax
+causes a parse failure; the renderer then falls back to the text it was given
+and Qalculate remains the evaluator.
+
+### `MathLatex.js`
+
+Reads the LaTeX subset Qalculate 5.12 writes into the same `MathAst` shape:
+`\frac`, `\sqrt`, powers, subscripts, integrals, sums, products, limits,
+matrices, `\qty` quantities and `\operatorname`.  It is intentionally not a
+TeX implementation; unknown commands raise and the caller falls back.  The
+reader is used for Qalculate result LaTeX, imported LaTeX and the notation
+tests.
+
+### `MathLayout.js`
+
+Builds a box tree from `MathAst`:
+
+```text
+MathBox { w, h, ascent, draw(p, x, y), slots[], node }
+Slot    { x, y, w, h, kind, node, ... }
+```
+
+A slot is an editable place: a leaf, an empty slot, a fraction numerator or
+denominator, a power exponent, a root content/index, a call argument, a matrix
+cell, an integral/sum limit, an assignment name/value/parameter, a parenthesis
+or absolute-value content, a subscript, or a row gap.  Slots carry the parent
+node and, where needed, the argument/cell index.  This is the contract the
+editor uses; a renderer that draws a picture without slots is not enough.
+
+Text is drawn in STIX by default (`MathLayout.Family`).  A `Painter` measures
+each token while drawing, so a proportional face stays aligned.  The fixed
+`metrics` table is the no-display path used by tests and by preview sizing.
+`drawBox` exposes the transform used to map a pointer back into box
+coordinates; `MathRegion` uses it for the caret and hit-testing.
+
+Single-glyph symbols are drawn in italic through Pango markup.  Delimiters,
+brackets and radicals are drawn as paths where a glyph would not stretch.
+
+### `MathEdit.js`
+
+Pure tree mutations for the editor:
+
+- `target(slot)` resolves a slot to the node it edits;
+- `replace`, `typeAt`, `backspaceAt`, `clone`, `copy` and `move`;
+- `parentOf`, `commonAncestor`, `contains`, `firstLeaf`;
+- `matrixContext`/`matrixChange` for rows and columns;
+- name and parameter editing.
+
+The editor's source is always `MathAst.source(root)` after a mutation.  A
+division factor of an implicit product is parenthesised when written back, so
+`(2/3) kg` cannot turn into `2/(3 kg)`.
+
+### `Plot.js`
+
+`Plot.sample` asks `Engine` for formula samples.  `Plot.draw` owns the frame,
+grid, axes and labels for a formula.  `Plot.drawSeries` is the same frame for
+one or more already-sampled curves; the ODE region and PDF use it.  The curve
+colors are chosen from the theme's dark/light ink.
+
+### `Pdf.js`
+
+A deliberately simple vertical flow: heading, title, then regions in order,
+with a page break when the next region does not fit.  Math source is drawn with
+`MathLayout`; its result is text or LaTeX-drawn 2D on 5.12+, solve blocks show
+their equations and answer, ODEs show their curves.  The same module writes from
+the window and from a `main` project.
+
+## Application layer
+
+`PaperForm` owns the document, the `Engine`, the views, the current path, the
+dirty flag and one `UndoStack` for region/document actions.
+
+`MathRegion` is both the linear source editor and the 2D canvas.  It loads the
+source, parses it, and opens 2D when it can.  `MathCanvas` draws via
+`MathLayout`; keyboard/mouse handlers maintain the cursor, selection, caret,
+clipboard, drag, matrix/signature tools and the local 2D history.  `Text`
+switches back to the linear `TextBox`; `Escape` does the same from the canvas.
+Every edit writes the linear source back and calls the form's debounced
+recalculate.
+
+`SolveRegion` owns equations, variables, guess, bounds, weights and the result
+label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps, the RK4 result
+and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
+
+The app's undo has two layers:
+
+- the sheet's `UndoStack` records whole-document before/after snapshots for
+  region add/remove/duplicate/paste and one entry per 2D formula edit;
+- a math region keeps its own source history and header arrows for the local
+  2D edits.  A 2D edit records both.
+
+`Ctrl+Z` and `Ctrl+Shift+Z` go to the sheet in the canvas; the local arrows use
+the region history.  A clipboard payload is versioned JSON:
+
+```json
+{ "format": "bintana-mathpaper-region/1", "region": { ... } }
+{ "format": "bintana-mathpaper-page/1", "regions": [ ... ] }
+```
+
+The `⎘` button in a region header copies that region through the system
+clipboard; the toolbar `Paste` reads either a region or a page.  `Copy all`
+writes the page payload.
+
+## Rendering and evaluation details
+
+- The source is linear; the 2D tree is a view.  A source that `MathAst` cannot
+  read but `MathLatex` can is viewed as LaTeX; if neither reads it, the region
+  draws it as text.
+- The 2D editor handles arithmetic, fractions, powers, roots, calls,
+  parentheses, matrices, assignment names and function signatures.  It does
+  not make the linear source optional.
+- Solve blocks are numeric.  The linear extractor understands numbers,
+  variables, `+ - * /` and `^` with literal 0/1; definitions that resolve to
+  finite scalars are constants.  Nonlinear equations fall back to Newton.
+  Overdetermined systems use normal equations; weights are non-negative and
+  one per equation.  A one-equation/one-variable block may use Qalculate's
+  symbolic solver for units.
+- ODEs are explicit first-order and numeric; units are refused.  Systems use
+  `y1..yn` and one initial value per equation.  `steps` is clamped to 2..10000.
+- The PDF is a document, not a screenshot.  Math source and results use the
+  same layout code as the screen; a page break is computed from region height.
+
+## Known limits
+
+- Units in solve systems and ODEs are not supported; only the single-equation
+  symbolic solve fallback returns a unit.
+- Nonlinear solving is local and deterministic.  `guess` chooses one seed;
+  `bounds` filter, they do not constrain the Newton step.
+- Expressions are evaluated in document order after definitions; only
+  definitions form a dependency graph.
+- The 2D editor has no multi-region selection or drag-and-drop of a subtree
+  outside the current canvas, and the local undo cursor history is coarse.
+- The default layout metrics assume STIX; another font changes the picture.
+- Qalculate 5.12+ is required for LaTeX output and 2D results.  On 5.9 the
+  application still evaluates and falls back to text.
+
+## Tests
+
+`tests/` is a `main` project.  `tests/run.sh` checks the app and tests project,
+then runs `tests/tests/MathPaperTest.js`.  The suite covers the document,
+definitions, dependency order, solver paths, ODEs, the AST/LaTeX/layout/edit
+contracts, plots and a real PDF.  Tests that need a drawing use
+`Drawing.Save`; they do not need a window.

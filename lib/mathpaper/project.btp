@@ -1,6 +1,6 @@
 {
   "name": "mathpaper",
-  "description": "A calculation paper: variables and units evaluated in document order, 2D plots, and a PDF page layout",
+  "description": "The calculation paper document, evaluator, 2D typesetter and PDF, with no widgets",
   "uses": [
     "qalculate"
   ],

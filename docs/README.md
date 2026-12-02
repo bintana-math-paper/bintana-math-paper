@@ -1,0 +1,15 @@
+# Documentation
+
+The documentation is deliberately small and kept beside the code it explains.
+
+- [README](../README.md) — what the application is, how to run it, the source
+  syntax and the user-visible limits.
+- [Architecture](architecture.md) — modules, the `.mpaper` format, evaluation
+  order, the 2D layout/editor pipeline, plots and PDF.
+- [Plan](plan.md) — milestones, the next increments, testing strategy and
+  risks.
+- [AGENTS](../AGENTS.md) — repository rules and the commands a coding agent
+  should run before changing it.
+
+The tests are the executable contract: `tests/tests/MathPaperTest.js` for the
+library and `tests/run.sh` for the application check plus that suite.
