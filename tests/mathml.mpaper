@@ -1,0 +1,20 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "MathML formula check",
+  "precision": 10,
+  "margin": 48,
+  "regions": [
+    { "type": "text", "source": "Every formula below is exported as presentation MathML. Open the HTML in Firefox or Safari and compare each source with its rendering.", "style": "body" },
+    { "type": "math", "source": "1/2 + sqrt(x)" },
+    { "type": "math", "source": "x^2 + y^2 = r^2" },
+    { "type": "math", "source": "sum(1/n^2, 1, 10, n)" },
+    { "type": "math", "source": "integrate(x^2, 0, 1, x)" },
+    { "type": "math", "source": "diff(x^3, x)" },
+    { "type": "math", "source": "limit(sin(x)/x, x, 0)" },
+    { "type": "math", "source": "[1, 2; 3, 4]" },
+    { "type": "math", "source": "a := b + 1" },
+    { "type": "math", "source": "2 kg * 3 m/s^2" },
+    { "type": "math", "source": "f(x) := x^2" },
+    { "type": "math", "source": "f(3) =" }
+  ]
+}

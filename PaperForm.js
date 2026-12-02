@@ -26,16 +26,19 @@ class PaperForm extends Form {
         this.undo.OnChange = () => this.updateUndo();
 
         this.captureDirectory = "";
+        this.mathmlPath = "";
         for (let i = 0; i < Application.Arguments.length; i++) {
             const argument = String(Application.Arguments[i]);
             if (argument.indexOf("--capture=") === 0)
                 this.captureDirectory = argument.slice(10);
+            else if (argument.indexOf("--mathml=") === 0)
+                this.mathmlPath = argument.slice(9);
         }
 
         try {
             const given = Application.Arguments[0];
             if (given && File.Exists(given) && this.open(given)) {
-                this.scheduleCapture();
+                this.scheduleOutput();
                 return;
             }
         } catch (error) {
@@ -43,33 +46,46 @@ class PaperForm extends Form {
         }
 
         this.newDocument(Document.example(), "");
-        this.scheduleCapture();
+        this.scheduleOutput();
     }
 
-    /* A debug capture: `--capture=<dir>` saves the window and each region
-     * through Widget.Capture(), with no screen, crop or window manager. */
-    scheduleCapture() {
-        if (!this.captureDirectory)
+    /* Debug output: `--capture=<dir>` saves the window and each region
+     * through Widget.Capture(); `--mathml=<file>` writes the MathML HTML.
+     * Both wait for layout and then close. */
+    scheduleOutput() {
+        if (!this.captureDirectory && !this.mathmlPath)
             return;
         Timer.After(1200, () => {
-            try {
-                File.SaveBytes(Path.Join(this.captureDirectory, "window.png"),
-                               this.Capture());
-                for (let i = 0; i < this.views.length; i++) {
-                    const view = this.views[i];
-                    if (!view.Name)
-                        continue;
-                    try {
-                        File.SaveBytes(
-                            Path.Join(this.captureDirectory, view.Name + ".png"),
-                            view.Capture());
-                    } catch (error) {
-                        Logger.Warning("math-papper capture " + view.Name +
-                                       ": " + error.message);
+            if (this.captureDirectory) {
+                try {
+                    File.SaveBytes(
+                        Path.Join(this.captureDirectory, "window.png"),
+                        this.Capture());
+                    for (let i = 0; i < this.views.length; i++) {
+                        const view = this.views[i];
+                        if (!view.Name)
+                            continue;
+                        try {
+                            File.SaveBytes(
+                                Path.Join(this.captureDirectory,
+                                          view.Name + ".png"),
+                                view.Capture());
+                        } catch (error) {
+                            Logger.Warning("math-papper capture " +
+                                           view.Name + ": " + error.message);
+                        }
                     }
+                } catch (error) {
+                    Logger.Warning("math-papper capture: " + error.message);
                 }
-            } catch (error) {
-                Logger.Warning("math-papper capture: " + error.message);
+            }
+            if (this.mathmlPath) {
+                try {
+                    File.Save(this.mathmlPath,
+                              Mathml.document(this.document));
+                } catch (error) {
+                    Logger.Warning("math-papper MathML: " + error.message);
+                }
             }
             this.Close();
         });

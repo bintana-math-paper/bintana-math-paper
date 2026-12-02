@@ -407,7 +407,9 @@ runs the real window on a private `Xvfb` display, selects `1 + 2`, copies it,
 pastes it into another math region and saves; it is skipped when `xdotool` or
 `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` saves the
 window and each region through the runtime's `Widget.Capture()`, without a
-screen capture or a crop.  It needs the qalculate
+screen capture or a crop.  `tests/mathml.sh` writes the MathML HTML and, when
+Firefox is installed, a rendering of it; compare the source column with the
+MathML column.  It needs the qalculate
 library; `QALCULATE_LIB` names a non-sibling build.
 
 ## Documentation

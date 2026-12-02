@@ -57,12 +57,16 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 
 # Window and per-region PNGs through Widget.Capture(), on a private Xvfb
 ./tests/capture.sh paper.mpaper /tmp/capture
+
+# MathML HTML, and a Firefox rendering beside it when Firefox is installed
+./tests/mathml.sh paper.mpaper /tmp/formulas.html
 ```
 
-`--capture=<dir>` is the app's debug flag: it saves `window.png` and
-`Region1.png`, `Region2.png`, ... through `Form.Control(name).Capture()`, then
-closes.  No screen capture, crop or window manager; use `tests/capture.sh`
-rather than `import`/`xdotool` for a region picture.
+`--capture=<dir>` and `--mathml=<file>` are the app's debug flags: the first
+saves `window.png` and `Region1.png`, `Region2.png`, ... through
+`Form.Control(name).Capture()`, the second writes the MathML HTML, and both
+close.  No screen capture, crop or window manager; use `tests/capture.sh` and
+`tests/mathml.sh` rather than `import`/`xdotool` for a region or a formula.
 
 Do not run a graphical command on the person's display.  The suite defaults to
 a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
