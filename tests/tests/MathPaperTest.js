@@ -308,6 +308,33 @@ class MathPaperTest extends Test {
         this.Check(MathAst.source(typed.root).indexOf("15") >= 0,
                    MathAst.source(typed.root));
 
+        root = MathAst.parse("f(x) := x^2");
+        box = MathLayout.layoutTree(root);
+        const nameSlot = this.slot(box, "assign.lhs");
+        const nameNode = MathEdit.target(nameSlot);
+        this.Eq(nameNode.type, "assign");
+        MathEdit.nameEdit(root, nameNode, "", true);
+        this.Eq(root.lhs, "(x)");
+        MathEdit.nameEdit(root, nameNode, "g", false);
+        this.Eq(root.lhs, "g(x)");
+        this.Eq(MathAst.source(root), "g(x) := x ^ 2");
+
+        root = MathAst.parse("[1,2;3,4]");
+        box = MathLayout.layoutTree(root);
+        let context = MathEdit.matrixContext(root, root);
+        this.Check(context !== null, "a matrix has a context");
+        MathEdit.matrixChange(root, context, "row+");
+        this.Eq(root.rows.length, 3);
+        context = MathEdit.matrixContext(root, root.rows[0][0]);
+        MathEdit.matrixChange(root, context, "col+");
+        this.Eq(root.rows[0].length, 3);
+        context = MathEdit.matrixContext(root, root.rows[0][0]);
+        MathEdit.matrixChange(root, context, "row-");
+        this.Eq(root.rows.length, 2);
+        context = MathEdit.matrixContext(root, root.rows[0][0]);
+        MathEdit.matrixChange(root, context, "col-");
+        this.Eq(root.rows[0].length, 2);
+
         const templates = ["integral", "sum", "matrix"];
         for (let i = 0; i < templates.length; i++) {
             root = MathAst.parse("x");

@@ -66,6 +66,54 @@
         },
         {
           "type": "Button",
+          "name": "BtnRowAdd",
+          "properties": {
+            "Text": "row+",
+            "Tooltip": "Add a matrix row",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnColAdd",
+          "properties": {
+            "Text": "col+",
+            "Tooltip": "Add a matrix column",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnRowDel",
+          "properties": {
+            "Text": "row−",
+            "Tooltip": "Remove the current matrix row",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnColDel",
+          "properties": {
+            "Text": "col−",
+            "Tooltip": "Remove the current matrix column",
+            "Style": "flat",
+            "Focusable": false,
+            "Visible": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnIntegral",
           "properties": {
             "Text": "∫",

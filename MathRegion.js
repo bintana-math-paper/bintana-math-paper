@@ -127,6 +127,7 @@ class MathRegion extends Component {
             BtnEditUndo.Visible = true;
             BtnEditRedo.Visible = true;
             this.updateEditButtons();
+            this.updateMatrixTools();
             this.resizeEditor();
             MathCanvas.Redraw();
             return true;
@@ -150,10 +151,46 @@ class MathRegion extends Component {
         BtnMatrix.Visible = false;
         BtnEditUndo.Visible = false;
         BtnEditRedo.Visible = false;
+        BtnRowAdd.Visible = false;
+        BtnColAdd.Visible = false;
+        BtnRowDel.Visible = false;
+        BtnColDel.Visible = false;
         this.resizePreview();
         Preview.Redraw();
         return true;
     }
+
+    updateMatrixTools() {
+        let inside = false;
+        if (this.mode === "2d" && this.ast) {
+            const target = MathEdit.target(this.cursor);
+            inside = MathEdit.matrixContext(this.ast, target) !== null;
+        }
+        BtnRowAdd.Visible = inside;
+        BtnColAdd.Visible = inside;
+        BtnRowDel.Visible = inside;
+        BtnColDel.Visible = inside;
+    }
+
+    matrixEdit(kind) {
+        const context = MathEdit.matrixContext(this.ast, MathEdit.target(this.cursor));
+        if (!context)
+            return;
+        this.recordEdit();
+        const result = MathEdit.matrixChange(this.ast, context, kind);
+        this.ast = result.root;
+        this.cursor = { node: result.cell,
+                        kind: result.cell && result.cell.type === "empty"
+                              ? "empty" : "leaf" };
+        this.anchor = this.cursor;
+        this.syncFromAst();
+        MathCanvas.SetFocus();
+    }
+
+    BtnRowAdd_Click() { this.matrixEdit("row+"); }
+    BtnColAdd_Click() { this.matrixEdit("col+"); }
+    BtnRowDel_Click() { this.matrixEdit("row-"); }
+    BtnColDel_Click() { this.matrixEdit("col-"); }
 
     recordEdit() {
         const source = this.ast ? MathAst.source(this.ast) : "";
@@ -248,6 +285,8 @@ class MathRegion extends Component {
         } else {
             this.ast = this.parseSource(Input.Text);
             this.cursor = this.firstCursor();
+            this.anchor = this.cursor;
+            this.updateMatrixTools();
             this.resizeEditor();
             MathCanvas.Redraw();
         }
@@ -263,6 +302,7 @@ class MathRegion extends Component {
 
         if (this.data)
             this.data.source = source;
+        this.updateMatrixTools();
         this.resizeEditor();
         MathCanvas.Redraw();
         if (this.onChange)
@@ -337,6 +377,7 @@ class MathRegion extends Component {
         this.cursor = { node: slots[at].node, kind: slots[at].kind };
         if (!extend)
             this.anchor = this.cursor;
+        this.updateMatrixTools();
         MathCanvas.Redraw();
     }
 
@@ -452,6 +493,7 @@ class MathRegion extends Component {
         this.cursor = { node: slot.node, kind: slot.kind };
         this.anchor = this.cursor;
         this.dragging = true;
+        this.updateMatrixTools();
         MathCanvas.SetFocus();
         MathCanvas.Redraw();
     }
@@ -466,6 +508,7 @@ class MathRegion extends Component {
             this.cursor.kind === slot.kind)
             return;
         this.cursor = { node: slot.node, kind: slot.kind };
+        this.updateMatrixTools();
         MathCanvas.Redraw();
     }
 
@@ -495,6 +538,13 @@ class MathRegion extends Component {
             return true;
         }
         this.extend = false;
+        if ((key === "BackSpace" || key === "Delete") &&
+            this.cursor && this.cursor.kind === "assign.lhs") {
+            this.recordEdit();
+            MathEdit.nameEdit(this.ast, MathEdit.target(this.cursor), "", true);
+            this.syncFromAst();
+            return true;
+        }
         if (key === "BackSpace" || key === "Delete") {
             const target = this.selectionTarget();
             this.recordEdit();
@@ -518,6 +568,16 @@ class MathRegion extends Component {
 
         if (text.length !== 1 || text === " ")
             return false;
+
+        if (this.cursor && this.cursor.kind === "assign.lhs") {
+            if (text === "+" || text === "-" || text === "*" || text === "/" ||
+                text === "^" || text === "=")
+                return false;
+            this.recordEdit();
+            MathEdit.nameEdit(this.ast, MathEdit.target(this.cursor), text, false);
+            this.syncFromAst();
+            return true;
+        }
 
         if (text === "+" || text === "-" || text === "*" || text === "/" ||
             text === "^" || text === "=") {
