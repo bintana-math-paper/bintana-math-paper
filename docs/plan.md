@@ -58,9 +58,9 @@ only beginning.
 - Guess and bounds; scalar definitions; symbolic unit answers for one
   equation or a square system without guess, bounds or weights.
 - Largest absolute residual for numeric roots.
-- Standard errors and covariance for linear least-squares fits.
-- No units in weighted/nonlinear systems, no constraints beyond bounds, no
-  nonlinear covariance.
+- Standard errors and covariance for linear and nonlinear least-squares
+  fits; the nonlinear one is a local numerical Jacobian.
+- No units in weighted/nonlinear systems, no constraints beyond bounds.
 
 ### M4 — ODEs (done, intentionally narrow)
 
@@ -99,8 +99,7 @@ contains.
 
 - Units in weighted and nonlinear solve systems: coefficient/unit consistency
   and a result with units, without falling back to the symbolic solver.
-- More solve diagnostics (nonlinear covariance, condition number, iteration
-  traces).
+- More solve diagnostics (condition number, iteration traces).
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.
 - DAE support and higher-order ODEs.

@@ -397,6 +397,61 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    testSolveNonlinearDiagnostics() {
+        const multi = this.doc();
+        multi.regions.push({
+            type: "solve", equations: "x^2 = 1\nx^2 = 4", variables: "x"
+        });
+        this.engine.evaluateDocument(multi);
+        this.Eq(multi.regions[0].error, "");
+        this.Check(multi.regions[0].diagnostics.indexOf("root 1:") === 0,
+                   multi.regions[0].diagnostics);
+        this.Check(multi.regions[0].diagnostics.indexOf("root 2:") > 0,
+                   multi.regions[0].diagnostics);
+        this.Check(multi.regions[0].diagnostics.indexOf(
+                   "standard errors: x = 0.474342") > 0,
+                   multi.regions[0].diagnostics);
+        this.Check(multi.regions[0].diagnostics.indexOf(
+                   "covariance: [[0.225]]") > 0,
+                   multi.regions[0].diagnostics);
+
+        const weighted = this.doc();
+        weighted.regions.push({
+            type: "solve", equations: "x^2 = 1\nx^2 = 4",
+            variables: "x", weights: "1, 3"
+        });
+        this.engine.evaluateDocument(weighted);
+        this.Check(weighted.regions[0].diagnostics.indexOf(
+                   "standard errors: x = 0.360288") > 0,
+                   weighted.regions[0].diagnostics);
+        this.Check(weighted.regions[0].diagnostics.indexOf(
+                   "covariance: [[0.129808]]") > 0,
+                   weighted.regions[0].diagnostics);
+
+        const square = this.doc();
+        square.regions.push({
+            type: "solve", equations: "x^2 = 4", variables: "x"
+        });
+        this.engine.evaluateDocument(square);
+        this.Eq(square.regions[0].diagnostics, "");
+
+        const unit = this.doc();
+        unit.regions.push({
+            type: "solve", equations: "mass*3 m/s^2 = 6 N",
+            variables: "mass"
+        });
+        this.engine.evaluateDocument(unit);
+        this.Eq(unit.regions[0].diagnostics, "");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-solve-nonlinear-test.pdf");
+        const pages = Pdf.write(path, multi, this.engine);
+        this.Check(pages >= 1, "the nonlinear diagnostic PDF has a page");
+        this.Check(File.Info(path).Size > 0,
+                   "the nonlinear diagnostic PDF was written");
+        File.Delete(path);
+    }
+
     testOde() {
         const document = this.doc();
         document.regions.push({

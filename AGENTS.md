@@ -103,9 +103,10 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   `weights` is present).  Nonlinear systems use Newton/Gauss-Newton with
   deterministic seeds, optional `guess`, optional `bounds`, and all distinct
   roots.  A numeric result carries `max residual`, the largest absolute
-  equation residual over its roots; a linear least-squares fit with spare
-  equations also carries standard errors and covariance.  A single
-  equation/one variable may delegate to Qalculate's symbolic solver for units.
+  equation residual over its roots; a linear or nonlinear least-squares fit
+  with spare equations also carries standard errors and covariance (the
+  nonlinear one from a numerical Jacobian).  A single equation/one variable may
+  delegate to Qalculate's symbolic solver for units.
 - ODEs are explicit first-order equations or systems, integrated with RK4, or
   with adaptive Dormand-Prince 5(4) when `tolerance` is set.  State names are
   `y` for one equation and `y1..yn` for a system; initial values are comma
