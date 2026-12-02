@@ -55,7 +55,7 @@
       "type": "DrawingArea",
       "name": "Preview",
       "properties": {
-        "Height": 42,
+        "Height": 68,
         "HExpand": true
       }
     },

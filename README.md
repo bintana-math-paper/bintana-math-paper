@@ -17,8 +17,10 @@ without changing the format.
 - **Function definitions**: `f(x) := x^2`, then `f(3)`.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
   `3 m/s^2`, `1 m + 1 ft`, and a result such as `6 N`.
-- **A first 2D renderer** under the source: stacked fractions, raised powers,
-  roots (including `sqrt(...)`), functions and parentheses.
+- **A 2D typesetter** under the source: stacked fractions, raised powers,
+  roots, functions and parentheses, plus integrals, sums, products,
+  derivatives, limits and matrices.  It builds a box tree with **slots** --
+  the editable places -- so the future cursor editor can share it.
 - **Plot regions**: an expression of `x`, a range, a curve, axes and labels.
 - **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
 - **PDF export**: the paper as a document, with text, the 2D math and the same
@@ -76,6 +78,36 @@ f(3) =
 names such as `mass`, `accel` and `force`; Qalculate's variable table is what
 resolves them.
 
+## Typesetting
+
+`MathAst` parses the source and `MathLayout` lays it out.  The source stays
+linear and is what Qalculate evaluates; the 2D picture is a view of it.
+
+```
+a/b              a stacked fraction
+x^2              a raised power
+sqrt(x)          a root, or root(x, n) with an index
+f(x)             a function call
+abs(x)           bars
+integrate(f, a, b, x)   an integral with limits
+sum(f, n, a, b)         a sum; product(...) a product
+diff(f, x)              a derivative, d/dx
+limit(f, x, a)          a limit
+[1,2;3,4]        a matrix
+a <= b           ≤, ≥, ≠ and ≈
+n!               a factorial
+```
+
+A formula the parser does not understand is drawn as text, and the paper still
+works: Qalculate is the evaluator, not this parser.  The layout uses fixed
+monospace metrics (measured from Pango), so a box tree can be built and tested
+with no display; on screen and in the PDF the same tree is drawn.
+
+The 2D view is **output only** for now.  It has the slots an editor needs --
+numerator, denominator, exponent, root content, function arguments, matrix
+cells -- but not yet a cursor or palette.  The document stores the source, so
+the editor can arrive without a format change.
+
 ## Layout
 
 ```
@@ -87,7 +119,8 @@ PlotRegion          expression, range and a DrawingArea
 lib/mathpaper/      the document, engine, plot and PDF, with no widgets
   Engine.js           Define/Reset, evaluation, samples
   Document.js         the JSON shape and the example paper
-  MathLayout.js       the first 2D typesetter for a source formula
+  MathAst.js          the expression tree and the linear source round trip
+  MathLayout.js       the 2D typesetter with editable slots
   Plot.js             sampling and the Painter drawing
   Pdf.js              page layout and Drawing.SavePdf
 tests/               a console project for the library
@@ -104,16 +137,17 @@ display and the same code draws the window and the PDF.
 
 The script checks the app and the tests and runs the library's tests:
 definitions with units, function definitions, `=` evaluation, clean variables
-per recalculation, bad names, the JSON round trip, plot samples, the 2D layout
-(including a drawn PNG) and a real PDF (read back when this build has poppler).
+per recalculation, bad names, the JSON round trip, the AST and its source round
+trip, the layout slots and hit testing, plot samples, a drawn PNG and a real
+PDF (read back when this build has poppler).
 It needs the qalculate library; `QALCULATE_LIB` names it when it is not the
 sibling checkout's `build/lib`.
 
 ## The next steps
 
-1. **A WYSIWYG 2D editor**: the renderer is here; the next piece is the cursor,
-   the slots for numerator/denominator/exponent and the palette.  The document
-   already stores the source, so the editor can arrive without a format break.
+1. **A WYSIWYG 2D editor**: the renderer and its slots are here; the next piece
+   is the cursor, the editing operations and the palette.  The document already
+   stores the source, so the editor can arrive without a format break.
 2. **A dependency graph** and evaluated results as values, instead of a linear
    pass over the paper.  Qalculate is the variable table now; a paper with
    out-of-order references would need the graph.

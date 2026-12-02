@@ -17,6 +17,7 @@ class MathRegion extends Component {
         this.data = data;
         Input.Text = data.source || "";
         Output.Text = "";
+        this.resizePreview();
         Preview.Redraw();
     }
 
@@ -40,9 +41,16 @@ class MathRegion extends Component {
     Input_Change() {
         if (this.data)
             this.data.source = Input.Text;
+        this.resizePreview();
         Preview.Redraw();
         if (this.onChange)
             this.onChange();
+    }
+
+    resizePreview() {
+        const box = MathLayout.layout(Input.Text);
+        const height = box ? Math.ceil(box.h) + 8 : 28;
+        Preview.Height = Math.max(28, Math.min(140, height));
     }
 
     Preview_Draw(p, width, height) {

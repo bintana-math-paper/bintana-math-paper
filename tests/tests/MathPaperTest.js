@@ -110,26 +110,140 @@ class MathPaperTest extends Test {
                    String(error));
     }
 
-    testMathLayout() {
+    testMathAst() {
+        const cases = [
+            "mass := 2 kg",
+            "sqrt(x^2 + 1)/(1 + x)",
+            "integrate(x^2, 0, 1, x)",
+            "sum(1/n^2, n, 1, 10)",
+            "diff(x^3, x)",
+            "limit(sin(x)/x, x, 0)",
+            "[1,2;3,4]",
+            "f(x) := x^2",
+            "x^2 + 2*x + 1 =",
+            "(a + b)*c"
+        ];
+
+        for (let i = 0; i < cases.length; i++) {
+            const ast = MathAst.parse(cases[i]);
+            const source = MathAst.source(ast);
+            const again = MathAst.source(MathAst.parse(source));
+            this.Eq(again, source);
+        }
+
+        const implicit = MathAst.parse("2 kg");
+        this.Eq(implicit.type, "binary");
+        this.Check(implicit.implicit === true, "juxtaposition is implicit multiplication");
+
+        const error = this.Throws(() => MathAst.parse("1 +"));
+        this.Check(String(error).indexOf("ends too soon") >= 0, String(error));
+    }
+
+    testMathSlots() {
         const fraction = MathLayout.layout("1/3");
         this.Check(fraction !== null && fraction.w > 0, "a fraction has width");
         this.Check(fraction.h > 20, "a fraction is two lines high");
-
-        const root = MathLayout.layout("sqrt(x^2 + 1)");
-        this.Check(root !== null && root.w > 20, "a root has width");
+        this.Check(this.hasSlot(fraction, "fraction.numerator"), "the numerator is a slot");
+        this.Check(this.hasSlot(fraction, "fraction.denominator"), "the denominator is a slot");
 
         const assignment = MathLayout.layout("mass := 2 kg");
         this.Check(assignment !== null && assignment.w > 20, "an assignment lays out");
+        this.Check(this.hasSlot(assignment, "assign.lhs"), "the name is a slot");
+        this.Check(this.hasSlot(assignment, "assign.value"), "the value is a slot");
+        this.Eq(MathLayout.slotAt("mass := 2 kg", 4, 4).kind, "assign.lhs");
+
+        const power = MathLayout.layout("x^2");
+        this.Check(this.hasSlot(power, "power.exponent"), "the exponent is a slot");
+        const exponent = this.slot(power, "power.exponent");
+        this.Eq(MathLayout.slotAt("x^2", exponent.x + 1, exponent.y + 1).kind,
+                "power.exponent");
+
+        const matrix = MathLayout.layout("[1,2;3,4]");
+        this.Eq(this.countSlot(matrix, "matrix.cell"), 4);
+        this.Check(this.hasSlot(matrix, "matrix.cell"), "a matrix has cells");
+
+        const integral = MathLayout.layout("integrate(x^2, 0, 1, x)");
+        this.Check(this.hasSlot(integral, "integral.expression"), "an integral has a body");
+        this.Check(this.hasSlot(integral, "integral.upper"), "an integral has a ceiling");
+        this.Check(this.hasSlot(integral, "integral.lower"), "an integral has a floor");
+        this.Check(integral.w > 20 && integral.h > 30, "an integral is a tall box");
+
+        const sum = MathLayout.layout("sum(1/n^2, n, 1, 10)");
+        this.Check(this.hasSlot(sum, "sum.expression"), "a sum has a body");
+        this.Check(this.hasSlot(sum, "sum.upper"), "a sum has a ceiling");
+        this.Check(this.hasSlot(sum, "sum.lower"), "a sum has a floor");
+        const product = MathLayout.layout("product(n, n, 1, 5)");
+        this.Check(this.hasSlot(product, "product.expression"), "a product has a body");
+        this.Check(this.hasSlot(product, "product.upper"), "a product has a ceiling");
+
+        const limit = MathLayout.layout("limit(sin(x)/x, x, 0)");
+        this.Check(this.hasSlot(limit, "limit.expression"), "a limit has a body");
+
+        const root = MathLayout.layout("sqrt(x^2 + 1)");
+        this.Check(root !== null && root.w > 20, "a root has width");
+        this.Check(this.hasSlot(root, "root.content"), "a root has a content slot");
+        this.Check(this.hasSlot(MathLayout.layout("root(x, 3)"), "root.index"),
+                   "a root can have an index");
+        this.Check(this.hasSlot(MathLayout.layout("log(x, 10)"), "log.base"),
+                   "a logarithm can have a base");
+
+        const parentheses = MathLayout.layout("(a + b)*c");
+        this.Check(this.hasSlot(parentheses, "paren.content"), "parentheses keep a slot");
+        this.Check(this.hasSlot(parentheses, "row.gap"), "a row has gaps between terms");
+        this.Check(this.hasSlot(MathLayout.layout("abs(x - 1)"), "abs.content"),
+                   "absolute value keeps a slot");
+
+        this.Eq(MathLayout.operatorText("<="), "≤");
+        this.Eq(MathLayout.operatorText(">="), "≥");
+        this.Eq(MathLayout.operatorText("!="), "≠");
+        this.Eq(MathLayout.operatorText("<"), "<");
+
+        const boxes = [fraction, assignment, power, matrix, integral, sum,
+                       product, limit, root, parentheses];
+        for (let i = 0; i < boxes.length; i++)
+            this.slotsInside(boxes[i]);
 
         const fallback = MathLayout.layout("1 +");
         this.Check(fallback !== null && fallback.w > 0, "what it cannot parse is still text");
+        this.Eq(fallback.ast, null);
+    }
+
+    slot(box, kind) {
+        for (let i = 0; i < box.slots.length; i++)
+            if (box.slots[i].kind === kind)
+                return box.slots[i];
+        return null;
+    }
+
+    hasSlot(box, kind) {
+        return this.slot(box, kind) !== null;
+    }
+
+    countSlot(box, kind) {
+        let count = 0;
+        for (let i = 0; i < box.slots.length; i++)
+            if (box.slots[i].kind === kind)
+                count++;
+        return count;
+    }
+
+    slotsInside(box) {
+        for (let i = 0; i < box.slots.length; i++) {
+            const slot = box.slots[i];
+            const inside = slot.x >= -0.5 && slot.y >= -0.5 &&
+                           slot.x + slot.w <= box.w + 0.5 &&
+                           slot.y + slot.h <= box.h + 0.5;
+            this.Check(inside, slot.kind + " is inside its box");
+        }
     }
 
     testMathLayoutDraw() {
         const path = Path.Join(Application.CacheDirectory, "math-layout-test.png");
-        Drawing.Save(path, 260, 90, (p, width, height) => {
+        Drawing.Save(path, 320, 180, (p, width, height) => {
             p.Color = p.Foreground;
-            MathLayout.draw(p, 6, 6, "sqrt(x^2 + 1)/(1 + x)", width - 12, height - 12);
+            MathLayout.draw(p, 6, 4, "sqrt(x^2 + 1)/(1 + x)", width - 12, 70);
+            MathLayout.draw(p, 6, 82, "integrate(x^2, 0, 1, x)", width - 12, 45);
+            MathLayout.draw(p, 6, 134, "sum(1/n^2, n, 1, 10)", width - 12, 44);
         });
 
         this.Check(File.Info(path).Size > 0, "the layout drew a PNG");

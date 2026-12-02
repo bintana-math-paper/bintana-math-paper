@@ -7,6 +7,7 @@
   "sources": [
     "Engine.js",
     "Document.js",
+    "MathAst.js",
     "MathLayout.js",
     "Plot.js",
     "Pdf.js"
