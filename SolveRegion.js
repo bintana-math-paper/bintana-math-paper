@@ -19,6 +19,7 @@ class SolveRegion extends Component {
         this.data = data;
         Equations.Text = data.equations || "";
         Variables.Text = data.variables || "";
+        Guess.Text = data.guess || "";
         Result.Text = "";
     }
 
@@ -32,12 +33,14 @@ class SolveRegion extends Component {
 
     Equations_Change() { this.changed(); }
     Variables_Change()  { this.changed(); }
+    Guess_Change()      { this.changed(); }
 
     changed() {
         if (!this.data)
             return;
         this.data.equations = Equations.Text;
         this.data.variables = Variables.Text;
+        this.data.guess = Guess.Text;
         if (this.onChange)
             this.onChange();
     }

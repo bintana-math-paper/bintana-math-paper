@@ -192,6 +192,28 @@ class MathPaperTest extends Test {
         this.Check(roots.regions[0].result.indexOf("x = -2") >= 0,
                    roots.regions[0].result);
 
+        const guided = this.doc();
+        guided.regions.push({
+            type: "solve",
+            equations: "x^2 = 4",
+            variables: "x",
+            guess: "-3"
+        });
+        this.engine.evaluateDocument(guided);
+        this.Eq(guided.regions[0].error, "");
+        this.Eq(guided.regions[0].result, "x = -2");
+
+        const badGuess = this.doc();
+        badGuess.regions.push({
+            type: "solve",
+            equations: "x^2 = 4",
+            variables: "x",
+            guess: "1, 2"
+        });
+        this.engine.evaluateDocument(badGuess);
+        this.Check(badGuess.regions[0].error.indexOf("guess") >= 0,
+                   badGuess.regions[0].error);
+
         const nonlinear = this.doc();
         nonlinear.regions.push({
             type: "solve",

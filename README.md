@@ -20,9 +20,10 @@ available for everything else.
   `3 m/s^2`, `1 m + 1 ft`, and a result such as `6 N`.
 - **Numeric solve blocks**: equations one per line and comma-separated
   variables.  Linear systems use Gaussian elimination; nonlinear ones use a
-  small Newton fallback with a few deterministic starts.  Scalar definitions
-  such as `a := 2` can appear in the coefficients; units and non-numeric
-  equations are refused, not guessed.
+  small Newton fallback with a few deterministic starts and report every
+  distinct root (`x = 2; x = -2`); an optional **guess** selects one root.
+  Scalar definitions such as `a := 2` can appear in the coefficients; units
+  and non-numeric equations are refused, not guessed.
 - **A 2D typesetter**: stacked fractions, raised powers, roots, functions and
   parentheses, plus integrals, sums, products, derivatives, limits and
   matrices.  Variables are set in italic math type, and the box tree carries

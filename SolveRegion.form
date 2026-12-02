@@ -76,6 +76,37 @@
     },
     {
       "type": "Panel",
+      "name": "GuessRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "GuessLabel",
+          "properties": {
+            "Text": "guess",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Guess",
+          "properties": {
+            "Text": "",
+            "HExpand": true,
+            "Font": "Monospace 11",
+            "Placeholder": "optional; one number per variable, e.g. 3, 4",
+            "AccessibleName": "Solve block initial guess"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
       "name": "VariablesRow",
       "properties": {
         "Arrangement": "Horizontal",
