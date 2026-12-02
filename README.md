@@ -37,7 +37,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **A 2D cursor editor**: click a term or a character, type, wrap in `/`, `^`,
   `+`, `-`, `*`, `=`, use `a/b`, `x²`, `√`, `∫`, `∑` and matrix templates,
   select with `Shift`+arrow or handles, move/copy with `Ctrl`+drag, and edit
-  matrix rows/columns, assignment names and function parameters.
+  matrix rows/columns, assignment names and function parameters.  The
+  region's own undo/redo restores the cursor and caret with the source.
 - **LaTeX input** for the subset Qalculate 5.12 exports: a pasted formula is
   drawn in 2D and evaluated through its linear reading, and the math region's
   `TeX→` button rewrites the source as linear math.  On 5.12+ the result is

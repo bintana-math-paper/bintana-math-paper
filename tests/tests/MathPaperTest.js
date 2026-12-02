@@ -2334,6 +2334,18 @@ class MathPaperTest extends Test {
         edited = MathEdit.typeAt(root, number, "0", 0);
         this.Eq(number.text, "0123");
 
+        root = MathAst.parse("(a + b)/(c - 2)");
+        const numerator = root.left;
+        const path = MathEdit.path(root, numerator);
+        this.Check(path !== null, "a node has a path");
+        this.Eq(MathEdit.nodeAt(root, path), numerator);
+        const leaf = MathEdit.firstLeaf(numerator);
+        const leafPath = MathEdit.path(root, leaf);
+        this.Check(leafPath !== null, "a leaf has a path");
+        this.Eq(MathEdit.nodeAt(root, leafPath), leaf);
+        this.Check(MathEdit.path(root, { type: "empty" }) === null,
+                   "a foreign node has no path");
+
         const templates = ["integral", "sum", "matrix"];
         for (let i = 0; i < templates.length; i++) {
             root = MathAst.parse("x");

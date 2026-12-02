@@ -285,11 +285,62 @@ class MathRegion extends Component {
         });
     }
 
+    snapshotEdit(source) {
+        const text = source === undefined
+                   ? (this.ast ? MathAst.source(this.ast) : "")
+                   : source;
+        const snapshot = { source: text, cursor: null, anchor: null,
+                           caret: this.caret };
+        if (this.cursor) {
+            const path = MathEdit.path(this.ast, this.cursor.node);
+            if (path)
+                snapshot.cursor = { path: path, kind: this.cursor.kind,
+                                    index: this.cursor.index };
+        }
+        if (this.anchor) {
+            const path = MathEdit.path(this.ast, this.anchor.node);
+            if (path)
+                snapshot.anchor = { path: path, kind: this.anchor.kind,
+                                    index: this.anchor.index };
+        }
+        return snapshot;
+    }
+
+    restoreEdit(snapshot) {
+        this.ast = this.parseSource(snapshot.source) || { type: "empty" };
+        this.cursor = null;
+        if (snapshot.cursor) {
+            const node = MathEdit.nodeAt(this.ast, snapshot.cursor.path);
+            if (node)
+                this.cursor = { node: node, kind: snapshot.cursor.kind,
+                                index: snapshot.cursor.index };
+        }
+        if (!this.cursor) {
+            this.cursor = this.firstCursor();
+            this.caret = 0;
+        } else {
+            this.caret = snapshot.caret || 0;
+            if (this.cursor.kind === "leaf") {
+                const text = MathEdit.textOf(this.cursor.node) || "";
+                this.caret = Math.min(this.caret, text.length);
+            }
+        }
+        this.anchor = this.cursor;
+        if (snapshot.anchor) {
+            const node = MathEdit.nodeAt(this.ast, snapshot.anchor.path);
+            if (node)
+                this.anchor = { node: node, kind: snapshot.anchor.kind,
+                                index: snapshot.anchor.index };
+        }
+        this.syncFromAst();
+        this.updateEditButtons();
+        MathCanvas.SetFocus();
+    }
+
     recordEdit(source) {
-        if (source === undefined)
-            source = this.ast ? MathAst.source(this.ast) : "";
-        this.editBefore = source;
-        this.history.push(source);
+        const snapshot = this.snapshotEdit(source);
+        this.editBefore = snapshot.source;
+        this.history.push(snapshot);
         if (this.history.length > 100)
             this.history.shift();
         this.future = [];
@@ -305,32 +356,18 @@ class MathRegion extends Component {
         if (!this.history.length)
             return;
         this.editBefore = null;
-        const current = this.ast ? MathAst.source(this.ast) : "";
-        const source = this.history.pop();
-        this.future.push(current);
-        this.ast = this.parseSource(source) || { type: "empty" };
-        this.cursor = this.firstCursor();
-        this.anchor = this.cursor;
-        this.caret = this.caretEnd(this.cursor);
-        this.syncFromAst();
-        this.updateEditButtons();
-        MathCanvas.SetFocus();
+        const snapshot = this.history.pop();
+        this.future.push(this.snapshotEdit());
+        this.restoreEdit(snapshot);
     }
 
     redoEdit() {
         if (!this.future.length)
             return;
         this.editBefore = null;
-        const current = this.ast ? MathAst.source(this.ast) : "";
-        const source = this.future.pop();
-        this.history.push(current);
-        this.ast = this.parseSource(source) || { type: "empty" };
-        this.cursor = this.firstCursor();
-        this.anchor = this.cursor;
-        this.caret = this.caretEnd(this.cursor);
-        this.syncFromAst();
-        this.updateEditButtons();
-        MathCanvas.SetFocus();
+        const snapshot = this.future.pop();
+        this.history.push(this.snapshotEdit());
+        this.restoreEdit(snapshot);
     }
 
     wrapSelected(kind) {

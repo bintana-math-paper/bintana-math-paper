@@ -163,7 +163,8 @@ hash are the remaining work.)
 
 - Multi-term selection and keyboard copy/paste tests through the real
   clipboard.
-- Local undo restores the cursor and caret as well as the source.
+- Done: local undo/redo restores the cursor and caret through `MathEdit.path`
+  and `MathEdit.nodeAt`.
 - Done: headings are a text-region style, drawn in the region, the PDF and the
   LaTeX export.
 - Done: the PDF's page margin is a document setting (24–96 points); the header

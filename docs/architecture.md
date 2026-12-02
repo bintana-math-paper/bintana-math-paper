@@ -174,6 +174,11 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`MathEdit.path`/`MathEdit.nodeAt` address a node by keys and array indices.
+`MathRegion` keeps a local history of `{ source, cursor path, anchor path,
+caret }` snapshots, so its undo/redo puts the 2D cursor back where it was
+instead of at the first slot.
+
 ### `LinearAlgebra.js`
 
 `LinearAlgebra.parse` reads rows separated by semicolons or newlines and cells
