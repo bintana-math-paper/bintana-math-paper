@@ -15,6 +15,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 ## What works
 
 - **Text, math, data, matrix, plot, solve and ODE regions** in one paper.
+  Plot regions carry per-curve legend labels and optional x/y axis labels.
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
   evaluated lines ending in `=`.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,

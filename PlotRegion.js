@@ -25,6 +25,8 @@ class PlotRegion extends Component {
         this.adjusting = false;
         Expression.Text = data.expression || "";
         Labels.Text = data.labels || "";
+        XLabel.Text = data.xlabel || "";
+        YLabel.Text = data.ylabel || "";
         Min.Text = String(data.xmin);
         Max.Text = String(data.xmax);
         this.data = data;
@@ -45,6 +47,8 @@ class PlotRegion extends Component {
 
     Expression_Change()  { this.changed(); }
     Labels_Change()      { this.changed(); }
+    XLabel_Change()      { this.changed(); }
+    YLabel_Change()      { this.changed(); }
     Min_Change()         { this.changed(); }
     Max_Change()         { this.changed(); }
 
@@ -53,6 +57,8 @@ class PlotRegion extends Component {
             return;
         this.data.expression = Expression.Text;
         this.data.labels = Labels.Text;
+        this.data.xlabel = XLabel.Text;
+        this.data.ylabel = YLabel.Text;
         this.data.xmin = Number(Min.Text);
         this.data.xmax = Number(Max.Text);
         Canvas.Redraw();
@@ -87,7 +93,8 @@ class PlotRegion extends Component {
         }
         Plot.draw(p, width, height, this.engine,
                   this.data.expression || "", this.data.xmin, this.data.xmax,
-                  this.pan ? 80 : 240, this.data.labels || "");
+                  this.pan ? 80 : 240, this.data.labels || "",
+                  this.data.xlabel || "", this.data.ylabel || "");
     }
 
     Canvas_MouseDown(x, y, button) {

@@ -161,7 +161,8 @@ CSV halves hold; the import and corpus are the remaining work.)
   clipboard.
 - Local undo restores the cursor and caret as well as the source.
 - Rich text, headings, page headers/footers and print margins.
-- Plot axis units and per-curve labels/units.
+- Done: plot x/y axis labels, saved with the region and drawn in the PDF;
+  per-curve labels already exist.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF
 without hand-editing JSON or the source.

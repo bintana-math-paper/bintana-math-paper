@@ -167,6 +167,57 @@
       ]
     },
     {
+      "type": "Panel",
+      "name": "AxisRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "XLabelLabel",
+          "properties": {
+            "Text": "x label",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "XLabel"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "XLabel",
+          "properties": {
+            "Text": "",
+            "HExpand": true,
+            "Placeholder": "optional, e.g. time [s]",
+            "AccessibleName": "Plot x label"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "YLabelLabel",
+          "properties": {
+            "Text": "y label",
+            "Style": "dim-label",
+            "VAlign": "Center",
+            "For": "YLabel"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "YLabel",
+          "properties": {
+            "Text": "",
+            "HExpand": true,
+            "Placeholder": "optional, e.g. force [N]",
+            "AccessibleName": "Plot y label"
+          }
+        }
+      ]
+    },
+    {
       "type": "DrawingArea",
       "name": "Canvas",
       "properties": {

@@ -2306,7 +2306,8 @@ class MathPaperTest extends Test {
                                "math-plot-multiple-test.png");
         Drawing.Save(path, 320, 180, (p, width, height) => {
             Plot.draw(p, width, height, this.engine, "sin(x)\ncos(x)",
-                      0, 6.283185307, 120, "velocity, position");
+                      0, 6.283185307, 120, "velocity, position",
+                      "time [s]", "position [m]");
         });
         this.Check(File.Info(path).Size > 0, "the multiple plot drew a PNG");
         File.Delete(path);
@@ -2314,7 +2315,8 @@ class MathPaperTest extends Test {
         const document = this.doc();
         document.regions.push({
             type: "plot", expression: "sin(x)\ncos(x)",
-            xmin: 0, xmax: 6.283185307, labels: "velocity, position"
+            xmin: 0, xmax: 6.283185307, labels: "velocity, position",
+            xlabel: "time [s]", ylabel: "position [m]"
         });
         const pdf = Path.Join(Application.CacheDirectory,
                               "math-plot-multiple-test.pdf");
@@ -2325,6 +2327,8 @@ class MathPaperTest extends Test {
 
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].labels, "velocity, position");
+        this.Eq(parsed.regions[0].xlabel, "time [s]");
+        this.Eq(parsed.regions[0].ylabel, "position [m]");
     }
 
     testPlotZoom() {
