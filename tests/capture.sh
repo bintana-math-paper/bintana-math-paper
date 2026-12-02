@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Captures a document's window and each region with Widget.Capture(), on a
+# private Xvfb display.  The app closes itself when the capture is done.
+#
+#   ./tests/capture.sh <document.mpaper> <out-dir>
+set -euo pipefail
+
+if [[ ${BINTANA_CAPTURE_CHILD:-} != 1 ]]; then
+    exec xvfb-run -a -s "-screen 0 1440x900x24" \
+        env BINTANA_CAPTURE_CHILD=1 "$0" "$@"
+fi
+
+if [[ $# -ne 2 ]]; then
+    echo "usage: $0 <document.mpaper> <out-dir>" >&2
+    exit 2
+fi
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+BINTANA=${BINTANA:-$(dirname "$ROOT")/bintana/build/bintana}
+GUI=${BINTANA_GUI:-$(dirname "$BINTANA")/bintana-gui}
+DOCUMENT=$1
+OUT=$2
+
+if [[ ! -x $GUI ]]; then
+    echo "capture.sh: no bintana-gui at $GUI -- set BINTANA_GUI=<path>" >&2
+    exit 2
+fi
+if [[ ! -f $DOCUMENT ]]; then
+    echo "capture.sh: no document at $DOCUMENT" >&2
+    exit 2
+fi
+
+if [[ -z ${BINTANA_LIB_PATH:-} ]]; then
+    export BINTANA_LIB_PATH="$ROOT/lib"
+    if [[ -d $(dirname "$ROOT")/bintana-qalculate/build/lib ]]; then
+        BINTANA_LIB_PATH="$BINTANA_LIB_PATH:$(dirname "$ROOT")/bintana-qalculate/build/lib"
+    fi
+fi
+
+mkdir -p "$OUT"
+"$GUI" "$ROOT" "$DOCUMENT" "--capture=$OUT"
+ls -1 "$OUT"

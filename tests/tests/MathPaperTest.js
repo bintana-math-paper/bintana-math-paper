@@ -2386,6 +2386,39 @@ class MathPaperTest extends Test {
         this.Check(bulletLines[1].bullet === true, "the second line is a bullet");
     }
 
+    testPageBreak() {
+        const document = this.doc();
+        document.regions.push({ type: "text", source: "Before" });
+        document.regions.push({ type: "pagebreak" });
+        document.regions.push({ type: "text", source: "After" });
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[1].type, "pagebreak");
+        this.Eq(Pdf.height(parsed.regions[1]), 0);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-pagebreak-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Eq(pages, 2, "the page break starts a second page");
+        this.Check(File.Info(path).Size > 0, "the page-break PDF was written");
+        File.Delete(path);
+
+        const leading = this.doc();
+        leading.regions.push({ type: "pagebreak" });
+        leading.regions.push({ type: "text", source: "After" });
+        const leadingPath = Path.Join(Application.CacheDirectory,
+                                      "math-pagebreak-leading-test.pdf");
+        const leadingPages = Pdf.write(leadingPath, leading, this.engine);
+        this.Eq(leadingPages, 1, "a leading page break does not add a page");
+        File.Delete(leadingPath);
+
+        const tex = Latex.document(document);
+        this.Check(tex.indexOf("\\newpage") > 0, tex);
+
+        const payload = Document.regionPayload(document.regions[1]);
+        const copy = Document.regionFromPayload(payload);
+        this.Eq(copy.type, "pagebreak");
+    }
+
     testTextHeading() {
         const document = this.doc();
         document.regions.push({ type: "text", source: "A heading",

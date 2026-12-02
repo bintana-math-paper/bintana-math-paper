@@ -16,7 +16,7 @@
       "name": "Toolbar",
       "properties": {
         "HAlign": "Fill",
-        "ColumnSpacing": 4,
+        "ColumnSpacing": 2,
         "RowSpacing": 6
       },
       "children": [
@@ -34,7 +34,7 @@
           "type": "Button",
           "name": "BtnOpen",
           "properties": {
-            "Text": "Open…",
+            "Text": "Open",
             "Tooltip": "Open a .mpaper document",
             "Shortcut": "<Control>o",
             "Focusable": false
@@ -73,7 +73,7 @@
           "type": "Button",
           "name": "BtnCopyPage",
           "properties": {
-            "Text": "Copy all",
+            "Text": "Copy",
             "Tooltip": "Copy every region to the clipboard",
             "Focusable": false
           }
@@ -109,6 +109,15 @@
         },
         {
           "type": "Button",
+          "name": "BtnPageBreak",
+          "properties": {
+            "Text": "Pg",
+            "Tooltip": "Start a new PDF page here",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnData",
           "properties": {
             "Text": "Data",
@@ -120,7 +129,7 @@
           "type": "Button",
           "name": "BtnMatrix",
           "properties": {
-            "Text": "Matrix",
+            "Text": "Mat",
             "Tooltip": "Add a matrix region",
             "Focusable": false
           }

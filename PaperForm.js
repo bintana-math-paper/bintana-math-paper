@@ -24,15 +24,54 @@ class PaperForm extends Form {
         this.undo.Limit = 100;
         this.undo.OnChange = () => this.updateUndo();
 
+        this.captureDirectory = "";
+        for (let i = 0; i < Application.Arguments.length; i++) {
+            const argument = String(Application.Arguments[i]);
+            if (argument.indexOf("--capture=") === 0)
+                this.captureDirectory = argument.slice(10);
+        }
+
         try {
             const given = Application.Arguments[0];
-            if (given && File.Exists(given) && this.open(given))
+            if (given && File.Exists(given) && this.open(given)) {
+                this.scheduleCapture();
                 return;
+            }
         } catch (error) {
             Logger.Warning("math-papper: " + error.message);
         }
 
         this.newDocument(Document.example(), "");
+        this.scheduleCapture();
+    }
+
+    /* A debug capture: `--capture=<dir>` saves the window and each region
+     * through Widget.Capture(), with no screen, crop or window manager. */
+    scheduleCapture() {
+        if (!this.captureDirectory)
+            return;
+        Timer.After(1200, () => {
+            try {
+                File.SaveBytes(Path.Join(this.captureDirectory, "window.png"),
+                               this.Capture());
+                for (let i = 0; i < this.views.length; i++) {
+                    const view = this.views[i];
+                    if (!view.Name)
+                        continue;
+                    try {
+                        File.SaveBytes(
+                            Path.Join(this.captureDirectory, view.Name + ".png"),
+                            view.Capture());
+                    } catch (error) {
+                        Logger.Warning("math-papper capture " + view.Name +
+                                       ": " + error.message);
+                    }
+                }
+            } catch (error) {
+                Logger.Warning("math-papper capture: " + error.message);
+            }
+            this.Close();
+        });
     }
 
     /* ------------------------------------------------------------ document */
@@ -62,6 +101,8 @@ class PaperForm extends Form {
                 view = new MathRegion();
             else if (data.type === "text")
                 view = new TextRegion();
+            else if (data.type === "pagebreak")
+                view = new PageBreakRegion();
             else if (data.type === "data")
                 view = new DataRegion();
             else if (data.type === "matrix")
@@ -96,6 +137,7 @@ class PaperForm extends Form {
             if (view.setEngine)
                 view.setEngine(this.engine);
 
+            view.Name = "Region" + (this.views.length + 1);
             Regions.Add(view);
             this.views.push(view);
         }
@@ -159,6 +201,8 @@ class PaperForm extends Form {
             data = { type: "math", source: "1+1" };
         else if (type === "text")
             data = { type: "text", source: "Text" };
+        else if (type === "pagebreak")
+            data = { type: "pagebreak" };
         else if (type === "data")
             data = { type: "data", source: "x, y\n1, 2\n2, 4\n3, 5",
                      xcolumn: "", ycolumn: "", chart: "scatter",
@@ -211,7 +255,7 @@ class PaperForm extends Form {
         const count = this.pickedCount();
         this.Status.Text = count
                          ? count + " region" + (count === 1 ? "" : "s") + " picked"
-                         : "No regions picked; Copy all copies the page";
+                         : "No regions picked; Copy copies the page";
     }
 
     pickedCount() {
@@ -224,7 +268,7 @@ class PaperForm extends Form {
 
     updatePickButton() {
         const count = this.pickedCount();
-        BtnCopyPage.Text = count ? "Copy picked" : "Copy all";
+        BtnCopyPage.Text = count ? "Copy " + count : "Copy";
         BtnCopyPage.Tooltip = count
             ? "Copy the " + count + " picked region" + (count === 1 ? "" : "s")
             : "Copy every region to the clipboard";
@@ -504,6 +548,7 @@ class PaperForm extends Form {
 
     BtnMath_Click() { this.addRegion("math"); }
     BtnText_Click() { this.addRegion("text"); }
+    BtnPageBreak_Click() { this.addRegion("pagebreak"); }
     BtnData_Click() { this.addRegion("data"); }
     BtnMatrix_Click() { this.addRegion("matrix"); }
     BtnPlot_Click() { this.addRegion("plot"); }

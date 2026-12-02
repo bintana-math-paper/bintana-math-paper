@@ -54,7 +54,15 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # The application, from a sibling runtime checkout
 BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
     ../bintana/build/bintana-gui .
+
+# Window and per-region PNGs through Widget.Capture(), on a private Xvfb
+./tests/capture.sh paper.mpaper /tmp/capture
 ```
+
+`--capture=<dir>` is the app's debug flag: it saves `window.png` and
+`Region1.png`, `Region2.png`, ... through `Form.Control(name).Capture()`, then
+closes.  No screen capture, crop or window manager; use `tests/capture.sh`
+rather than `import`/`xdotool` for a region picture.
 
 Do not run a graphical command on the person's display.  The suite defaults to
 a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit

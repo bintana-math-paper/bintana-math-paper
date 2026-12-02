@@ -400,7 +400,9 @@ a fixed paper, compares its `pdftotext` output and checks a reference PNG
 hash; it is skipped when `pdftotext` is not installed.  `tests/clipboard.sh`
 runs the real window on a private `Xvfb` display, selects `1 + 2`, copies it,
 pastes it into another math region and saves; it is skipped when `xdotool` or
-`xvfb-run` is missing.  It needs the qalculate
+`xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` saves the
+window and each region through the runtime's `Widget.Capture()`, without a
+screen capture or a crop.  It needs the qalculate
 library; `QALCULATE_LIB` names a non-sibling build.
 
 ## Documentation

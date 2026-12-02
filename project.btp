@@ -15,6 +15,7 @@
     "SolveRegion.js",
     "OdeRegion.js",
     "DataRegion.js",
-    "MatrixRegion.js"
+    "MatrixRegion.js",
+    "PageBreakRegion.js"
   ]
 }
