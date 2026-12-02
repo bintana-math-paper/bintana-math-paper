@@ -85,8 +85,8 @@ pass continues.
 - the Qalculate option mapping (`Precision`, `Timeout`, `Unicode`, `Format`,
   `Safe`, fraction/angle/decimal modes, LaTeX on 5.12+);
 - `Engine.solveBlock`: linear extraction, Gaussian elimination, normal
-  equations for weighted least squares, Newton/Gauss-Newton for nonlinear
-  systems, deterministic seeds, optional guess/bounds, and the symbolic
+  equations for weighted least squares, Newton/Gauss-Newton with a line search
+  for nonlinear systems, deterministic seeds, optional guess/bounds, and the symbolic
   fallback (`solve`, or `multisolve` for a square system) that gives unit
   answers when the numeric path cannot.  `Engine.solveResidual` evaluates every
   equation at each numeric root and reports the largest absolute residual;

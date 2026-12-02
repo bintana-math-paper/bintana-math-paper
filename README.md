@@ -31,8 +31,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **LaTeX input** for the subset Qalculate 5.12 exports; on 5.12+ the result is
   also drawn from LaTeX.  On 5.9 the result stays text; evaluation still works.
 - **Numeric solve blocks**: linear systems, weighted least squares, nonlinear
-  systems with multiple roots, optional guess and bounds, scalar definitions,
-  and a one-equation units fallback.
+  systems with multiple roots, a line search for Newton/Gauss-Newton, optional
+  guess and bounds, scalar definitions, and a one-equation units fallback.
 - **ODE regions**: one explicit first-order equation or a `y1..yn` system,
   fourth-order Runge-Kutta, adaptive Dormand-Prince or implicit Euler for
   stiff equations, units in x and the states, events that stop or record,

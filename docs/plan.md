@@ -54,7 +54,7 @@ only beginning.
 
 - Square linear systems, Gaussian elimination.
 - Overdetermined linear systems, normal equations and weights.
-- Nonlinear systems, Newton/Gauss-Newton and multiple roots.
+- Nonlinear systems, Newton/Gauss-Newton with a line search and multiple roots.
 - Guess and bounds; scalar definitions; symbolic unit answers for one
   equation or a square system without guess, bounds or weights.
 - Largest absolute residual for numeric roots.
