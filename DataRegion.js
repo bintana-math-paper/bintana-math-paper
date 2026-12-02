@@ -13,8 +13,9 @@ class DataRegion extends Component {
         Input.Text = data.source || "";
         XColumn.Text = data.xcolumn || "";
         YColumn.Text = data.ycolumn || "";
-        ChartMode.Items = ["scatter", "histogram"];
-        ChartMode.Index = data.chart === "histogram" ? 1 : 0;
+        ChartMode.Items = ["scatter", "histogram", "box"];
+        ChartMode.Index = data.chart === "histogram" ? 1
+                        : data.chart === "box" ? 2 : 0;
         FitDegree.Value = data.degree === undefined ? 1 : data.degree;
         Bins.Value = data.bins === undefined ? 0 : data.bins;
         this.updateChartControls();
@@ -28,7 +29,8 @@ class DataRegion extends Component {
         this.data.source = Input.Text;
         this.data.xcolumn = XColumn.Text;
         this.data.ycolumn = YColumn.Text;
-        this.data.chart = ChartMode.Index === 1 ? "histogram" : "scatter";
+        this.data.chart = ChartMode.Index === 1 ? "histogram"
+                        : ChartMode.Index === 2 ? "box" : "scatter";
         this.data.degree = Math.floor(FitDegree.Value);
         this.data.bins = Math.floor(Bins.Value);
         Summary.Text = Data.summary(Input.Text, XColumn.Text, YColumn.Text,
@@ -48,6 +50,9 @@ class DataRegion extends Component {
         if (this.data.chart === "histogram")
             Data.drawHistogram(p, width, height, this.data.source || "",
                                this.data.xcolumn || "", this.data.bins);
+        else if (this.data.chart === "box")
+            Data.drawBox(p, width, height, this.data.source || "",
+                         this.data.ycolumn || this.data.xcolumn || "");
         else
             Data.draw(p, width, height, this.data.source || "",
                       this.data.xcolumn || "", this.data.ycolumn || "",
@@ -109,8 +114,9 @@ class DataRegion extends Component {
 
     updateChartControls() {
         const histogram = ChartMode.Index === 1;
-        FitLabel.Visible = !histogram;
-        FitDegree.Visible = !histogram;
+        const scatter = ChartMode.Index === 0;
+        FitLabel.Visible = scatter;
+        FitDegree.Visible = scatter;
         BinsLabel.Visible = histogram;
         Bins.Visible = histogram;
     }

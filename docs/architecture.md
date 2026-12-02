@@ -126,8 +126,9 @@ mean, sample standard deviation, median, min and max per column, and a linear
 fit with r² for the chosen x/y columns.  `Data.pairs` resolves those columns
 by header name (empty means the first two); `Data.polynomial` fits degree
 0–5 through a QR least-squares solve and `Data.draw` draws the scatter and
-the fitted curve, while `Data.drawHistogram` bins the x column with the
-region's `bins` (0 means automatic).  The region's `chart` field selects one
+the fitted curve, `Data.drawHistogram` bins the x column with the region's
+`bins` (0 means automatic), and `Data.quartiles`/`Data.drawBox` draw the
+median, quartiles, whiskers and outliers of the y column.  The region's `chart` field selects one
 for the region and the PDF, and `degree`/`bins` are saved with it.  `DataRegion` keeps the CSV text and
 recomputes both.
 

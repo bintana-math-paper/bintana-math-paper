@@ -648,6 +648,17 @@ class MathPaperTest extends Test {
         this.Eq(total, 3);
         this.Eq(Data.histogram(source, "x", 0).counts.length, 5);
 
+        const boxSource = "x, y\n1, 2\n2, 4\n3, 5\n4, 8\n5, 9\n" +
+                          "6, 12\n7, 13\n8, 14\n9, 15\n10, 100";
+        const box = Data.quartiles(Data.columnValues(boxSource, "y").values);
+        this.Eq(box.q1, 5);
+        this.Eq(box.median, 10.5);
+        this.Eq(box.q3, 14);
+        this.Eq(box.lowWhisker, 2);
+        this.Eq(box.highWhisker, 15);
+        this.Eq(box.outliers.length, 1);
+        this.Eq(box.outliers[0], 100);
+
         const document = this.doc();
         document.regions.push({ type: "data", source: selectedSource,
                                 xcolumn: "z", ycolumn: "y",
@@ -660,6 +671,19 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].chart, "histogram");
         this.Eq(parsed.regions[0].degree, 2);
         this.Eq(parsed.regions[0].bins, 6);
+
+        const boxDocument = this.doc();
+        boxDocument.regions.push({ type: "data", source: boxSource,
+                                   xcolumn: "x", ycolumn: "y",
+                                   chart: "box" });
+        const boxParsed = Document.parse(boxDocument.toJSON());
+        this.Eq(boxParsed.regions[0].chart, "box");
+        const boxPath = Path.Join(Application.CacheDirectory,
+                                  "math-data-box-test.pdf");
+        const boxPages = Pdf.write(boxPath, boxDocument, this.engine);
+        this.Check(boxPages >= 1, "the box PDF has a page");
+        this.Check(File.Info(boxPath).Size > 0, "the box PDF was written");
+        File.Delete(boxPath);
 
         const chart = Path.Join(Application.CacheDirectory,
                                 "math-data-chart-test.png");
@@ -677,6 +701,15 @@ class MathPaperTest extends Test {
         this.Check(File.Info(quadraticChart).Size > 0,
                    "the quadratic fit drew a PNG");
         File.Delete(quadraticChart);
+
+        const boxChart = Path.Join(Application.CacheDirectory,
+                                   "math-data-box-test.png");
+        Drawing.Save(boxChart, 320, 200, (p, width, height) => {
+            Data.drawBox(p, width, height, boxSource, "y");
+        });
+        this.Check(File.Info(boxChart).Size > 0,
+                   "the box plot drew a PNG");
+        File.Delete(boxChart);
 
         const histogramPath = Path.Join(Application.CacheDirectory,
                                         "math-data-histogram-test.png");

@@ -172,8 +172,9 @@ without hand-editing JSON or the source.
 
 - Done: polynomial regression of degree 0–5 with r², drawn over the scatter.
 - Done: configurable histogram bins (0 chooses automatically).
-- Remaining: multiple regression with residuals and confidence, box plots,
-  multiple series and a selected-column palette.
+- Done: a Tukey box plot of the y column.
+- Remaining: multiple regression with residuals and confidence, multiple
+  series and a selected-column palette.
 
 **Acceptance:** a table can produce a documented fit and a plot whose binning
 or series selection is saved with the document.  (The polynomial fit and the
