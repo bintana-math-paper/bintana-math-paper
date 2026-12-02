@@ -93,7 +93,9 @@ pass continues.
   `Engine.solveDiagnostics` adds standard errors, the covariance matrix and
   the condition number of the weighted normal matrix for a linear least-squares
   fit with residual degrees of freedom, and `Engine.nonlinearDiagnostics` does
-  the same from a numerical Jacobian at each nonlinear root.  Unit/symbolic roots are skipped;
+  the same from a numerical Jacobian at each nonlinear root.
+  `Engine.solveIterations` adds the Newton/Gauss-Newton iteration count and the
+  residual at each accepted root.  Unit/symbolic roots are skipped;
 - `Engine.evaluateOde`: RK4 for one equation or a vector system, or adaptive
   Dormand-Prince 5(4) when `tolerance` is set, with an optional event that
   stops at its first crossing;

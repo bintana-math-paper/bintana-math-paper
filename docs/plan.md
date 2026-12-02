@@ -61,6 +61,7 @@ only beginning.
 - Standard errors, covariance and weighted-normal condition number for linear
   and nonlinear least-squares fits; the nonlinear one is a local numerical
   Jacobian.
+- Newton/Gauss-Newton iteration count and final residual for nonlinear roots.
 - No units in weighted/nonlinear systems, no constraints beyond bounds.
 
 ### M4 — ODEs (done, intentionally narrow)
@@ -100,7 +101,7 @@ contains.
 
 - Units in weighted and nonlinear solve systems: coefficient/unit consistency
   and a result with units, without falling back to the symbolic solver.
-- Iteration traces for the nonlinear solver.
+- Units in nonlinear/weighted solve systems.
 - Linear algebra helpers (determinant, inverse, eigenvalues) if they cannot be
   expressed cleanly through Qalculate already.
 - DAE support and higher-order ODEs.

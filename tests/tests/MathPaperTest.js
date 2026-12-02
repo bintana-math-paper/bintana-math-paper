@@ -420,6 +420,11 @@ class MathPaperTest extends Test {
         this.Check(multi.regions[0].diagnostics.indexOf(
                    "condition: 1") > 0,
                    multi.regions[0].diagnostics);
+        this.Check(multi.regions[0].diagnostics.indexOf("iterations:") > 0,
+                   multi.regions[0].diagnostics);
+        this.Check(multi.regions[0].diagnostics.indexOf(
+                   "final residual:") > 0,
+                   multi.regions[0].diagnostics);
 
         const weighted = this.doc();
         weighted.regions.push({
@@ -439,7 +444,10 @@ class MathPaperTest extends Test {
             type: "solve", equations: "x^2 = 4", variables: "x"
         });
         this.engine.evaluateDocument(square);
-        this.Eq(square.regions[0].diagnostics, "");
+        this.Check(square.regions[0].diagnostics.indexOf("iterations:") === 0,
+                   square.regions[0].diagnostics);
+        this.Check(square.regions[0].diagnostics.indexOf("covariance:") < 0,
+                   square.regions[0].diagnostics);
 
         const unit = this.doc();
         unit.regions.push({
