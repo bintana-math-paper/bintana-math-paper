@@ -19,10 +19,12 @@ class OdeRegion extends Component {
         X1.Text = String(data.x1 === undefined ? 2 : data.x1);
         Steps.Text = String(data.steps === undefined ? 40 : data.steps);
         Result.Text = "";
+        Curve.Redraw();
     }
 
     Present(data) {
         Result.Text = data.error ? "Error: " + data.error : (data.result || "");
+        Curve.Redraw();
     }
 
     SetFocusHere() {
@@ -45,6 +47,14 @@ class OdeRegion extends Component {
         this.data.steps = Steps.Text;
         if (this.onChange)
             this.onChange();
+    }
+
+    Curve_Draw(p, width, height) {
+        if (!this.data || !this.data.samples || this.data.samples.length < 2)
+            return;
+        Plot.drawSamples(p, width, height, this.data.samples,
+                         this.data.xmin, this.data.xmax,
+                         "y' = " + (this.data.expression || ""));
     }
 
     BtnCopyRegion_Click() {

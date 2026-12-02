@@ -44,7 +44,8 @@ available for everything else.
   libqalculate it stays text.
 - **Plot regions**: an expression of `x`, a range, a curve, axes and labels.
 - **ODE regions**: `y' = f(x,y)` with `x0`, `y0`, `x1` and a step count,
-  integrated with fourth-order Runge-Kutta; the result is `y(x1) = ...`.
+  integrated with fourth-order Runge-Kutta; the result is `y(x1) = ...` and
+  the solution curve is drawn in the region and the PDF.
 - **Duplicate a region** with the ⧉ button; math, text, plot and solve
   regions keep their content and the copy is one undo entry.
 - **Copy/paste a region** with the ⎘ header button and the toolbar **Paste**;
@@ -53,7 +54,7 @@ available for everything else.
   documents.
 - **Save/open** a `.mpaper` document (JSON, no hidden state, diffable).
 - **PDF export**: the paper as a document, with text, the 2D math, solve
-  blocks, ODE answers and the same plot.
+  blocks, ODE answers and curves and the same plot.
 - Undo/redo of region changes and 2D formula edits; the editors keep their own
   text or local 2D undo too.
 - Recalculation after a pause while typing, and `F9`/Calculate now.

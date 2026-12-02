@@ -336,6 +336,7 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[0].error, "");
         this.Check(document.regions[0].result.indexOf("y(2) = 0.13533") === 0,
                    document.regions[0].result);
+        this.Eq(document.regions[0].samples.length, 201);
 
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].type, "ode");
