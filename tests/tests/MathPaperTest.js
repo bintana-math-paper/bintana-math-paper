@@ -619,14 +619,24 @@ class MathPaperTest extends Test {
         this.Check(selectedSummary.indexOf("fit y = 0 + 5 z, r² = 1") > 0,
                    selectedSummary);
 
+        const histogram = Data.histogram(source, "x", 4);
+        this.Eq(histogram.name, "x");
+        this.Eq(histogram.counts.length, 4);
+        let total = 0;
+        for (let i = 0; i < histogram.counts.length; i++)
+            total += histogram.counts[i];
+        this.Eq(total, 3);
+
         const document = this.doc();
         document.regions.push({ type: "data", source: selectedSource,
-                                xcolumn: "z", ycolumn: "y" });
+                                xcolumn: "z", ycolumn: "y",
+                                chart: "histogram" });
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].type, "data");
         this.Eq(parsed.regions[0].source, selectedSource);
         this.Eq(parsed.regions[0].xcolumn, "z");
         this.Eq(parsed.regions[0].ycolumn, "y");
+        this.Eq(parsed.regions[0].chart, "histogram");
 
         const chart = Path.Join(Application.CacheDirectory,
                                 "math-data-chart-test.png");
@@ -635,6 +645,15 @@ class MathPaperTest extends Test {
         });
         this.Check(File.Info(chart).Size > 0, "the data scatter drew a PNG");
         File.Delete(chart);
+
+        const histogramPath = Path.Join(Application.CacheDirectory,
+                                        "math-data-histogram-test.png");
+        Drawing.Save(histogramPath, 320, 200, (p, width, height) => {
+            Data.drawHistogram(p, width, height, source, "x");
+        });
+        this.Check(File.Info(histogramPath).Size > 0,
+                   "the data histogram drew a PNG");
+        File.Delete(histogramPath);
 
         const path = Path.Join(Application.CacheDirectory,
                                "math-data-test.pdf");

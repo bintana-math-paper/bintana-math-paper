@@ -1,5 +1,6 @@
 /*
- * DataRegion -- a CSV table, its summary and a scatter of two chosen columns.
+ * DataRegion -- a CSV table, its summary and a scatter or histogram of the
+ * chosen columns.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -12,6 +13,8 @@ class DataRegion extends Component {
         Input.Text = data.source || "";
         XColumn.Text = data.xcolumn || "";
         YColumn.Text = data.ycolumn || "";
+        ChartMode.Items = ["scatter", "histogram"];
+        ChartMode.Index = data.chart === "histogram" ? 1 : 0;
         this.data = data;
         this.update();
     }
@@ -22,6 +25,7 @@ class DataRegion extends Component {
         this.data.source = Input.Text;
         this.data.xcolumn = XColumn.Text;
         this.data.ycolumn = YColumn.Text;
+        this.data.chart = ChartMode.Index === 1 ? "histogram" : "scatter";
         Summary.Text = Data.summary(Input.Text, XColumn.Text, YColumn.Text);
         Chart.Redraw();
     }
@@ -33,7 +37,12 @@ class DataRegion extends Component {
     }
 
     Chart_Draw(p, width, height) {
-        if (this.data)
+        if (!this.data)
+            return;
+        if (this.data.chart === "histogram")
+            Data.drawHistogram(p, width, height, this.data.source || "",
+                               this.data.xcolumn || "");
+        else
             Data.draw(p, width, height, this.data.source || "",
                       this.data.xcolumn || "", this.data.ycolumn || "");
     }
@@ -59,6 +68,14 @@ class DataRegion extends Component {
     }
 
     YColumn_Change() {
+        if (!this.data)
+            return;
+        this.update();
+        if (this.onChange)
+            this.onChange();
+    }
+
+    ChartMode_Select() {
         if (!this.data)
             return;
         this.update();

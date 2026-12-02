@@ -120,8 +120,9 @@ numeric, comma or semicolon, and rows with the wrong cell count are ignored.
 `Data.columns` extracts finite numeric values; `Data.summary` writes count,
 mean, sample standard deviation, median, min and max per column, and a linear
 fit with r² for the chosen x/y columns.  `Data.pairs` resolves those columns
-by header name (empty means the first two), and `Data.draw` is the shared
-scatter and fit line for the region and the PDF.  `DataRegion` keeps the CSV text and
+by header name (empty means the first two); `Data.draw` is the shared scatter
+and fit line, and `Data.drawHistogram` bins the x column.  The region's `chart`
+field selects one for the region and the PDF.  `DataRegion` keeps the CSV text and
 recomputes both.
 
 ### `MathAst.js`

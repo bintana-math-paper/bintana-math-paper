@@ -136,6 +136,34 @@
       ]
     },
     {
+      "type": "Panel",
+      "name": "ChartRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "ChartLabel",
+          "properties": {
+            "Text": "chart",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "ChartMode",
+          "properties": {
+            "Width": 120,
+            "AccessibleName": "Data chart mode"
+          }
+        }
+      ]
+    },
+    {
       "type": "DrawingArea",
       "name": "Chart",
       "properties": {

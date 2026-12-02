@@ -40,7 +40,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   in the PDF.
 - **Data regions**: a small CSV table with per-column count, mean, sample
   standard deviation, median, min and max; the `x column`/`y column` fields
-  choose the scatter and fit, which includes a least-squares line and r².
+  choose a scatter with a least-squares line and r², or the `chart` selector
+  draws a histogram of the x column.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state) and **PDF export** with text,
