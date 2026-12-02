@@ -77,6 +77,10 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - **The 2D editor edits the same tree the renderer survives.**  A new notation
   belongs in `MathAst` (parse/source) and `MathLayout` (box/slot) together;
   editing operations belong in `MathEdit`, not in `MathRegion`.
+- **Pattern matching goes through `Regex`.**  Use
+  `new Regex(/.../).IsMatch(text)` (or `.Replace`, `.Split`, `.Match`) rather
+  than a bare `/.../.test(text)` or a `String` regex method.  The application
+  has no pattern matching today; the first one follows this rule.
 - **No local machine paths in public prose.**  README and docs describe
   sibling checkouts as `../bintana`, `../bintana-qalculate`, or installed
   locations, never a particular home directory.
