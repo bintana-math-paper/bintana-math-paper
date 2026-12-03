@@ -271,7 +271,7 @@ tests.
 Builds a box tree from `MathAst`:
 
 ```text
-MathBox { w, h, ascent, axis, draw(p, x, y), slots[], node }
+MathBox { w, h, ascent, axis, size, draw(p, x, y), slots[], node }
 Slot    { x, y, w, h, kind, node, ... }
 ```
 
@@ -281,6 +281,14 @@ is its bar, a big operator's is its centre, and a root's follows its content.
 That is why a fraction beside `Σ` or `∫` sits on the sign's centre instead of
 hanging from its bottom.  Sums and products set their limits above and below
 the sign; an integral sets them at the sign's top and bottom.
+
+`size` is the font's pixel size, and the layout takes its distances from the
+OpenType `MATH` table of STIX Two Math: `AxisHeight`, the fraction shifts,
+gaps and rule, the 70 %/55 % script percentages, the super/subscript shifts,
+and the radical gaps.  They live in `MathLayout.MathConstants`; a different
+family needs its own table.  A fraction inside a fraction steps down one
+script level, so the outer fraction stays full size and the inner ones shrink,
+as MathML Core's `math-depth` rule requires.
 
 A slot is an editable place: a leaf, an empty slot, a fraction numerator or
 denominator, a power exponent, a root content/index, a call argument, a matrix

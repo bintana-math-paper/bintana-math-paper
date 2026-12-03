@@ -2978,6 +2978,30 @@ class MathPaperTest extends Test {
         this.Check(this.hasSlot(assignment, "assign.value"), "the value is a slot");
         this.Eq(MathLayout.slotAt("mass := 2 kg", 4, 4).kind, "assign.lhs");
 
+        this.Eq(MathLayout.MathConstants.AxisHeight, 0.258);
+        this.Eq(MathLayout.MathConstants.ScriptPercentScaleDown, 0.70);
+        this.Eq(MathLayout.scriptScale(1), 0.70);
+        this.Eq(MathLayout.scriptScale(2), 0.55);
+        this.Check(Math.abs(MathLayout.fontPixels("STIX 11") - 14.6667) < 0.01,
+                   "a Pango point size becomes pixels");
+        const nestedFraction = MathLayout.layout("1/(1 + 1/(1 + 1/x))");
+        const scales = [];
+        for (let i = 0; i < nestedFraction.slots.length; i++)
+            if (nestedFraction.slots[i].kind === "leaf")
+                scales.push(nestedFraction.slots[i].scale);
+        this.Check(scales.indexOf(0.70) >= 0,
+                   "a nested fraction is one script level down");
+        this.Check(scales.indexOf(0.55) >= 0,
+                   "a twice-nested fraction is two script levels down");
+        const nestedPower = MathLayout.layout("x^(a^b)");
+        const powerScales = [];
+        for (let i = 0; i < nestedPower.slots.length; i++)
+            if (nestedPower.slots[i].kind === "leaf")
+                powerScales.push(nestedPower.slots[i].scale);
+        this.Check(powerScales.indexOf(0.70) >= 0 &&
+                   powerScales.indexOf(0.55) >= 0,
+                   "a power of a power steps down two levels");
+
         const power = MathLayout.layout("x^2");
         this.Check(this.hasSlot(power, "power.exponent"), "the exponent is a slot");
         const exponent = this.slot(power, "power.exponent");
@@ -2994,7 +3018,7 @@ class MathPaperTest extends Test {
         this.Check(this.hasSlot(integral, "integral.expression"), "an integral has a body");
         this.Check(this.hasSlot(integral, "integral.upper"), "an integral has a ceiling");
         this.Check(this.hasSlot(integral, "integral.lower"), "an integral has a floor");
-        this.Check(integral.w > 20 && integral.h > 30, "an integral is a tall box");
+        this.Check(integral.w > 20 && integral.h > 24, "an integral is a tall box");
         const integralSign = this.slot(integral, "integral.operator");
         const integralUpper = this.slot(integral, "integral.upper");
         const integralLower = this.slot(integral, "integral.lower");

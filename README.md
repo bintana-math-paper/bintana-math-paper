@@ -456,7 +456,9 @@ library; `QALCULATE_LIB` names a non-sibling build.
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.
 - The editor is a vertical slice, not a complete WYSIWYG Mathcad editor.
-- The fixed layout metrics assume STIX; a different font changes the picture.
+- The fixed layout metrics and the OpenType `MATH` constants in
+  `MathLayout.MathConstants` are STIX Two Math's; a different family needs its
+  own table.  The runtime does not expose a font's `MATH` table yet.
 - Qalculate 5.12+ is needed for LaTeX results; 5.9 still evaluates and shows
   text.
 

@@ -666,7 +666,8 @@ class MathRegion extends Component {
         if (slot.markup)
             return slot.x + (at >= length ? slot.w : 0);
         p.Font = slot.font;
-        return slot.x + p.TextWidth(slot.text.slice(0, at));
+        return slot.x + p.TextWidth(slot.text.slice(0, at)) *
+                        (slot.scale === undefined ? 1 : slot.scale);
     }
 
     MathCanvas_Draw(p, width, height) {

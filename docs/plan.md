@@ -250,6 +250,10 @@ The six increments above are done.  The next plan is:
   axis (fractions and bodies beside big operators), display limits for sums
   and products, integral limits at the sign's top and bottom, and the
   exporter's `diff`, `log`, `sum` and improper-integral forms.
+- Done: `MathLayout` uses STIX Two Math's OpenType `MATH` constants for the
+  axis, fraction shifts/gaps/rule, 70 %/55 % script scales, super/subscript
+  shifts and radical gaps; a fraction inside a fraction steps down one script
+  level.
 - Remaining: a full MathML importer, Flatpak, DOCX or Mathcad import; LaTeX
   remains the interchange format.
 
