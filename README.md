@@ -22,7 +22,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   places, exponential threshold and trailing zeros) and the selected plot's
   x/y expressions, range, line style, width, color and legend position.
   **Format > Result format…** and **Format > Plot format…** bring those cards
-  into view; **Format > Equation format…** opens the styles dialog.
+  into view; **Format > Equation format…** opens the styles dialog.  **File >
+  Document properties…** (or the page-setup button) edits the page size and
+  orientation, the four margins, the title and its font, the header and
+  footer with `{title}`, `{page}` and `{pages}`, and squared paper;
+  **View > Squared paper** toggles the grid without opening the dialog.
 - **Type on the paper**: click a blank spot, get a crosshair, and start
   typing — a math region grows there.  `:` defines (`t:10`), `=` evaluates
   with the result on the same line, Enter commits and puts the crosshair on
@@ -65,9 +69,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   `3 m/s^2`, `1 m + 1 ft`, results such as `6 N`.
 - **Definitions in dependency order**: a definition can use a value written
   below it; cycles are reported per region.
-- **Significant digits and page margin** beside the title: results, formatted
-  solve/ODE values and the PDF follow the document's precision (1–15, default
-  10), and the PDF's left/right margin is 24–96 points (default 48).
+- **Significant digits** in the strip above the sheet: results, formatted
+  solve/ODE values and the PDF follow the document's precision (1–15,
+  default 10).  The title is ordinary page text drawn with its own style; it
+  is edited in Document properties, not in an input beside the toolbar.
 - **Reuse of unchanged results**: an edit to an expression or text keeps the
   other expressions, solves and ODEs from being recalculated; a definition
   change invalidates only the regions whose names depend on it, directly or
@@ -391,9 +396,21 @@ A `.mpaper` document is JSON:
 {
   "format": "bintana-mathpaper/1",
   "title": "A calculation paper",
+  "page": { "size": "a4", "orientation": "portrait",
+            "width": 595, "height": 842 },
+  "margins": { "top": 48, "right": 48, "bottom": 48, "left": 48 },
+  "header": { "enabled": true, "text": "Math Papper", "align": "right" },
+  "footer": { "enabled": true, "text": "Page {page} of {pages}",
+              "align": "center" },
+  "titleStyle": { "family": "Cantarell", "size": 16,
+                  "bold": true, "italic": false },
+  "grid": { "show": false, "size": 18 },
   "regions": []
 }
 ```
+
+`margin` is still written beside `margins` for a reader of the old format;
+`margin` on a `Document` reads the left margin and sets all four.
 
 Regions are `math`, `text`, `data`, `matrix`, `plot`, `solve` and `ode`.  Only source
 fields are saved; results are recomputed on open.  The **Pick** checkbox is runtime
@@ -406,6 +423,7 @@ plot code as the screen.
 ```text
 project.btp          the application
 PaperForm            window, toolbar, regions and undo
+DocumentForm         page, margins, title, header, footer and grid
 MathRegion           linear source, 2D canvas and result
 TextRegion           prose
 DataRegion           CSV table and its summary

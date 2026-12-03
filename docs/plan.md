@@ -26,7 +26,7 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (72 tests).
+- a widget-free `lib/mathpaper` with a console test suite (73 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor is a prototype (the flow's own layout still differs from the
@@ -279,6 +279,14 @@ The six increments above are done.  The next plan is:
   are undoable.  `+`/`-`/`0` zoom for reading.
 - Done: `tests/page.sh` captures the sheet and `--inline=N` the in-place
   editor; the geometry round trip and its migration are pinned by the suite.
+- Done: the **title is page text**, not an input: it is drawn with a style
+  chosen in **File > Document properties…**, beside the page setup.  The
+  dialog also has the page size and orientation (A4, Letter, Legal, A5, A3 or
+  custom), the four margins, the header and footer (with `{title}`, `{page}`
+  and `{pages}`) and optional squared paper, which **View > Squared paper**
+  also toggles.  `tests/document.sh` opens the dialog, turns the grid on,
+  chooses Letter landscape, saves and checks the JSON;
+  `testDocumentProperties` pins the round trip and `Pdf.pageMap`.
 - Done: **Save as…** and **Print…** in File; the print dialog uses a hidden
   `PrintArea` whose `Paginate`/`DrawPage` call `Pdf.pageCount` and
   `Pdf.drawPage`, the same page body as the PDF.

@@ -229,10 +229,8 @@ class PaperForm extends Form {
             this.views.push(view);
         }
 
-        if (this.document.title !== Title.Text)
-            Title.Text = this.document.title;
         Precision.Value = Document.precisionValue(this.document.precision);
-        PageMargin.Value = Document.marginValue(this.document.margin);
+        this.updatePageInfo();
         this.updatePageSeparators();
         this.updatePickButton();
         this.pageSelection = -1;
@@ -358,11 +356,11 @@ class PaperForm extends Form {
 
         this.document.regions.push(data);
         if (this.sheetInsert) {
+            const page = this.pageSize();
+            const margins = this.pageMargins();
             const x = Math.min(this.sheetInsert.x,
-                               595 - Document.marginValue(this.document.margin) -
-                               120);
-            const width = 595 - x -
-                          Document.marginValue(this.document.margin);
+                               page.width - margins.right - 120);
+            const width = page.width - x - margins.right;
             data.page = this.sheetInsert.page;
             data.x = Math.max(0, x);
             data.y = this.sheetInsert.y;
@@ -461,7 +459,9 @@ class PaperForm extends Form {
 
             const before = this.snapshot();
             for (let i = 0; i < regions.length; i++) {
-                Document.nudgeGeometry(regions[i], 12, 12);
+                const page = this.pageSize();
+                Document.nudgeGeometry(regions[i], 12, 12,
+                                       page.width, page.height);
                 this.document.regions.push(regions[i]);
             }
             this.rebuild();
@@ -496,7 +496,8 @@ class PaperForm extends Form {
         const copy = Document.cloneRegion(view.data);
         if (!copy)
             return;
-        Document.nudgeGeometry(copy, 12, 12);
+        const page = this.pageSize();
+        Document.nudgeGeometry(copy, 12, 12, page.width, page.height);
 
         this.document.regions.splice(at + 1, 0, copy);
         this.rebuild();
@@ -659,8 +660,8 @@ class PaperForm extends Form {
         }
     }
 
-    /* A paper is a stack of sheets of 595x842 points; the document says which
-     * sheet each region is on. */
+    /* A paper is a stack of sheets of the document's page size; the document
+     * says which sheet each region is on. */
     sheetPages() {
         let pages = 1;
         for (let i = 0; i < this.document.regions.length; i++) {
@@ -671,8 +672,31 @@ class PaperForm extends Form {
         return pages;
     }
 
+    pageSize() {
+        return Document.pageOf(this.document);
+    }
+
+    pageMargins() {
+        return Document.marginsOf(this.document);
+    }
+
+    updatePageInfo() {
+        if (!this.document)
+            return;
+        const page = this.pageSize();
+        const margins = this.pageMargins();
+        const names = { a4: "A4", letter: "Letter", legal: "Legal",
+                        a5: "A5", a3: "A3", custom: "Custom" };
+        PageInfo.Text = (names[page.size] || "Custom") + " · " +
+                        page.width + " × " + page.height + " pt" +
+                        " · margins " + margins.left + "/" + margins.top +
+                        "/" + margins.right + "/" + margins.bottom;
+        this.MnuViewGrid.Value = Document.gridOf(this.document).show;
+    }
+
     sheetSize() {
-        return { width: 595, height: 842, gap: 24, pad: 24 };
+        const page = this.pageSize();
+        return { width: page.width, height: page.height, gap: 24, pad: 24 };
     }
 
     sheetX0() {
@@ -770,7 +794,6 @@ class PaperForm extends Form {
         const size = this.sheetSize();
         const zoom = this.pageZoom || 1;
         const pageW = size.width, pageH = size.height;
-        const margin = Document.marginValue(this.document.margin);
         const gap = size.gap, pad = size.pad;
         const pages = this.sheetPages();
         const x0 = Math.max(pad, (width - pageW * zoom) / 2);
@@ -791,21 +814,7 @@ class PaperForm extends Form {
             p.LineWidth = 1;
             p.Rectangle(0, 0, pageW, pageH);
             p.Stroke();
-
-            p.Font = "Cantarell Bold 16";
-            p.Color = "#161616";
-            p.Text(this.document.title || "Math Papper", margin, 30);
-
-            p.Font = "Cantarell 8";
-            p.Color = "#666666";
-            const brand = "Math Papper";
-            p.Text(brand, pageW - margin - p.TextWidth(brand), 30);
-
-            p.LineWidth = 1;
-            p.Color = "#bbbbbb";
-            p.MoveTo(margin, 44);
-            p.LineTo(pageW - margin, 44);
-            p.Stroke();
+            Pdf.drawChrome(p, this.document, page, pages);
 
             for (let i = 0; i < this.document.regions.length; i++) {
                 const region = this.document.regions[i];
@@ -819,10 +828,6 @@ class PaperForm extends Form {
                          geometry.x, this.document.mathStyles);
             }
 
-            p.Font = "Cantarell 8";
-            p.Color = "#666666";
-            const footer = "Page " + page + " of " + pages;
-            p.Text(footer, pageW / 2 - p.TextWidth(footer) / 2, pageH - 20);
             p.Pop();
         }
 
@@ -1122,9 +1127,10 @@ class PaperForm extends Form {
             const zoom = this.pageZoom || 1;
             const dx = (x - drag.startX) / zoom;
             const dy = (y - drag.startY) / zoom;
-            region.x = Math.max(0, Math.min(595 - geometry.width,
+            const page = this.pageSize();
+            region.x = Math.max(0, Math.min(page.width - geometry.width,
                                              drag.x + dx));
-            region.y = Math.max(0, Math.min(842 - geometry.height,
+            region.y = Math.max(0, Math.min(page.height - geometry.height,
                                              drag.y + dy));
             drag.moved = true;
             this.renderPageView();
@@ -1290,10 +1296,12 @@ class PaperForm extends Form {
             return;
         const point = this.sheetInsert;
         this.sheetInsert = null;
-        const margin = Document.marginValue(this.document.margin);
-        const x = Math.max(0, Math.min(595 - margin - 120, point.x));
-        const y = Math.max(58, Math.min(842 - 80, point.y));
-        const width = Math.max(120, 595 - x - margin);
+        const page = this.pageSize();
+        const margins = this.pageMargins();
+        const x = Math.max(0, Math.min(page.width - margins.right - 120,
+                                       point.x));
+        const y = Math.max(58, Math.min(page.height - 80, point.y));
+        const width = Math.max(120, page.width - x - margins.right);
         const data = textRegion
             ? { type: "text", source: "", style: "body", rich: false }
             : { type: "math", source: text };
@@ -1356,8 +1364,9 @@ class PaperForm extends Form {
             return;
         }
         let page = geometry.page;
+        const pageSize = this.pageSize();
         let y = geometry.y + geometry.height + 8;
-        if (y > 842 - 80) {
+        if (y > pageSize.height - 80) {
             page++;
             y = 58;
         }
@@ -1481,7 +1490,9 @@ class PaperForm extends Form {
     /* A region added from the toolbar starts under the last one on the
      * sheet, not at the end of a flow that no longer exists. */
     placeNewRegion(region) {
-        const width = 595 - 2 * Document.marginValue(this.document.margin);
+        const pageSize = this.pageSize();
+        const margins = this.pageMargins();
+        const width = pageSize.width - margins.left - margins.right;
         if (region.type === "pagebreak") {
             /* A page break is a blank page after the last one; the flow's
              * separators and the old format still read it. */
@@ -1492,7 +1503,7 @@ class PaperForm extends Form {
                     page = other.page;
             }
             region.page = page + 1;
-            region.x = Document.marginValue(this.document.margin);
+            region.x = margins.left;
             region.y = 58;
             region.width = width;
             region.height = 0;
@@ -1513,13 +1524,13 @@ class PaperForm extends Form {
             found = true;
         }
         if (!found)
-            y = Document.marginValue(this.document.margin) + 58;
-        if (y + height > 842 - 36) {
+            y = margins.top + 58;
+        if (y + height > pageSize.height - 36) {
             page++;
             y = 58;
         }
         region.page = page;
-        region.x = Document.marginValue(this.document.margin);
+        region.x = margins.left;
         region.y = y;
         region.width = width;
         region.height = height;
@@ -1953,6 +1964,30 @@ class PaperForm extends Form {
     MnuFileNew_Click()  { this.BtnNew_Click(); }
     MnuFileOpen_Click() { this.BtnOpen_Click(); }
     MnuFileSave_Click() { this.BtnSave_Click(); }
+    MnuFileProperties_Click() { this.openDocumentProperties(); }
+    BtnDocProperties_Click() { this.openDocumentProperties(); }
+
+    openDocumentProperties() {
+        if (!this.document)
+            return;
+        const before = this.snapshot();
+        DocumentForm.edit(this.document, () => {
+            const after = this.snapshot();
+            if (after === before) {
+                this.renderPageView();
+                return;
+            }
+            this.dirty = true;
+            this.rebuild();
+            this.recalculate();
+            this.renderPageView();
+            this.undo.Add("Document properties",
+                          () => this.restore(after),
+                          () => this.restore(before));
+            this.updateUndo();
+            this.Status.Text = "Document properties changed";
+        });
+    }
     MnuFileSaveAs_Click() { this.saveAs(); }
     MnuFilePdf_Click()  { this.BtnPdf_Click(); }
 
@@ -2001,6 +2036,26 @@ class PaperForm extends Form {
     MnuViewZoomIn_Click() { this.setPageZoom(this.pageZoom + 0.1); }
     MnuViewZoomOut_Click() { this.setPageZoom(this.pageZoom - 0.1); }
     MnuViewZoomReset_Click() { this.setPageZoom(1); }
+
+    MnuViewGrid_Click(on) {
+        if (!this.document)
+            return;
+        const before = this.snapshot();
+        const grid = Document.gridOf(this.document);
+        grid.show = on === undefined ? !grid.show : on === true;
+        this.document.grid = grid;
+        this.dirty = true;
+        this.renderPageView();
+        this.updatePageInfo();
+        const after = this.snapshot();
+        this.undo.Add(grid.show ? "Show squared paper"
+                                : "Hide squared paper",
+                      () => this.restore(after),
+                      () => this.restore(before));
+        this.updateUndo();
+        this.Status.Text = grid.show ? "Squared paper is on"
+                                     : "Squared paper is off";
+    }
     MnuViewSidebar_Click() { this.setSidebar(!this.sidebarVisible); }
 
     MnuInsertMath_Click()   { this.addRegion("math"); }
@@ -2064,27 +2119,6 @@ class PaperForm extends Form {
     }
 
     /* ------------------------------------------------------------- handlers */
-
-    Title_Change() {
-        if (this.document && this.document.title !== Title.Text) {
-            this.document.title = Title.Text;
-            this.dirty = true;
-            this.updateStatus();
-            this.renderPageView();
-        }
-    }
-
-    PageMargin_Change() {
-        if (!this.document)
-            return;
-        const margin = Document.marginValue(PageMargin.Value);
-        if (this.document.margin === margin)
-            return;
-        this.document.margin = margin;
-        this.dirty = true;
-        this.updateStatus();
-        this.renderPageView();
-    }
 
     Precision_Change() {
         if (!this.document)

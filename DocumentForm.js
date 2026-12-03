@@ -1,0 +1,166 @@
+/*
+ * Document properties: the sheet itself rather than a region.
+ *
+ * Page size and orientation, the four margins, the title and its font, the
+ * optional header and footer (with {title}, {page} and {pages}), and squared
+ * paper.  OK writes them into the document; Cancel leaves it untouched.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+"use strict";
+
+export class DocumentForm extends Form {
+
+    static edit(document, onAccept) {
+        const dlg = new DocumentForm();
+
+        dlg.document = document;
+        dlg.onAccept = onAccept;
+        dlg.closed = false;
+        dlg.syncing = true;
+        dlg.Text = "Document properties";
+        dlg.Modal = true;
+
+        const page = Document.pageOf(document);
+        const margins = Document.marginsOf(document);
+        dlg.originalPage = page;
+        dlg.originalMargins = margins;
+        const header = Document.pageTextOf(document, "header");
+        const footer = Document.pageTextOf(document, "footer");
+        const grid = Document.gridOf(document);
+        const titleStyle = Document.titleStyleValue(document.titleStyle);
+
+        dlg.PageSize.Index = ["a4", "letter", "legal", "a5", "a3", "custom"]
+                             .indexOf(page.size);
+        if (dlg.PageSize.Index < 0)
+            dlg.PageSize.Index = 5;
+        dlg.Orientation.Index = page.orientation === "landscape" ? 1 : 0;
+        dlg.PageWidth.Value = page.width;
+        dlg.PageHeight.Value = page.height;
+
+        dlg.MarginTop.Value = margins.top;
+        dlg.MarginRight.Value = margins.right;
+        dlg.MarginBottom.Value = margins.bottom;
+        dlg.MarginLeft.Value = margins.left;
+
+        dlg.Title.Text = document.title || "";
+        dlg.TitleFont.Value = Document.fontValue(titleStyle);
+
+        dlg.HeaderOn.Active = header.enabled;
+        dlg.HeaderAlign.Index = ["left", "center", "right"]
+                                .indexOf(header.align);
+        if (dlg.HeaderAlign.Index < 0)
+            dlg.HeaderAlign.Index = 2;
+        dlg.HeaderText.Text = header.text;
+        dlg.FooterOn.Active = footer.enabled;
+        dlg.FooterAlign.Index = ["left", "center", "right"]
+                                .indexOf(footer.align);
+        if (dlg.FooterAlign.Index < 0)
+            dlg.FooterAlign.Index = 1;
+        dlg.FooterText.Text = footer.text;
+
+        dlg.GridOn.Active = grid.show;
+        dlg.GridSize.Value = grid.size;
+
+        dlg.syncing = false;
+        dlg.Show();
+        dlg.Title.SetFocus();
+        return dlg;
+    }
+
+    preset() {
+        const sizes = ["a4", "letter", "legal", "a5", "a3"];
+        const at = PageSize.Index;
+        if (at < 0 || at >= sizes.length)
+            return null;
+        return Document.pageSize(sizes[at]);
+    }
+
+    PageSize_Select() {
+        if (this.syncing)
+            return;
+        const base = this.preset();
+        if (!base)
+            return;
+        const landscape = Orientation.Index === 1;
+        this.syncing = true;
+        PageWidth.Value = landscape ? base.height : base.width;
+        PageHeight.Value = landscape ? base.width : base.height;
+        this.syncing = false;
+    }
+
+    Orientation_Select() {
+        if (this.syncing)
+            return;
+        this.syncing = true;
+        const width = PageWidth.Value;
+        const height = PageHeight.Value;
+        PageWidth.Value = height;
+        PageHeight.Value = width;
+        this.syncing = false;
+    }
+
+    PageWidth_Change() {
+        if (!this.syncing && PageSize.Index < 5) {
+            this.syncing = true;
+            PageSize.Index = 5;
+            this.syncing = false;
+        }
+    }
+
+    PageHeight_Change() { this.PageWidth_Change(); }
+
+    BtnOk_Click() {
+        if (!this.document) {
+            this.Close();
+            return;
+        }
+        const sizes = ["a4", "letter", "legal", "a5", "a3", "custom"];
+        this.document.page = {
+            size: sizes[PageSize.Index || 0] || "custom",
+            orientation: Orientation.Index === 1 ? "landscape" : "portrait",
+            width: Math.round(PageWidth.Value),
+            height: Math.round(PageHeight.Value)
+        };
+        this.document.margins = {
+            top: Math.round(MarginTop.Value),
+            right: Math.round(MarginRight.Value),
+            bottom: Math.round(MarginBottom.Value),
+            left: Math.round(MarginLeft.Value)
+        };
+        this.document.title = Title.Text;
+        this.document.titleStyle = Document.styleFromFont(
+            TitleFont.Value, this.document.titleStyle || Document.titleStyleValue());
+        this.document.header = {
+            enabled: HeaderOn.Active === true,
+            text: HeaderText.Text,
+            align: ["left", "center", "right"][HeaderAlign.Index || 0] || "right"
+        };
+        this.document.footer = {
+            enabled: FooterOn.Active === true,
+            text: FooterText.Text,
+            align: ["left", "center", "right"][FooterAlign.Index || 0] || "center"
+        };
+        this.document.grid = {
+            show: GridOn.Active === true,
+            size: Math.round(GridSize.Value)
+        };
+        const old = this.originalPage || {};
+        const oldMargins = this.originalMargins || {};
+        const newPage = this.document.page;
+        const newMargins = this.document.margins;
+        if (old.width !== newPage.width || old.height !== newPage.height ||
+            oldMargins.left !== newMargins.left ||
+            oldMargins.right !== newMargins.right ||
+            oldMargins.top !== newMargins.top ||
+            oldMargins.bottom !== newMargins.bottom)
+            Document.fitToPage(this.document);
+        if (this.onAccept)
+            this.onAccept();
+        this.Close();
+    }
+
+    BtnCancel_Click() {
+        this.Close();
+    }
+}

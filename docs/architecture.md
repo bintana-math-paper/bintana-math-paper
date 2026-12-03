@@ -478,6 +478,15 @@ starts a call.
 label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps/tolerance/event,
 the result, the recorded-event lines and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
 
+The sheet's furniture is the document's: `page` (size, orientation, width,
+height), `margins` (four), `header` and `footer` (enabled, text, alignment,
+with `{title}`, `{page}` and `{pages}`), `titleStyle`, and `grid` (show and
+size).  `Pdf.drawChrome` draws them for both the window and the PDF; the
+title is ordinary text in `titleStyle`, not a widget.  `Document.margin` is an
+accessor over the four margins, and old documents that only have `margin` are
+read into all four.  `Document.fitToPage` keeps a region on the sheet when the
+page or a margin changes.
+
 The app's undo has two layers:
 
 - the sheet's `UndoStack` records whole-document before/after snapshots for

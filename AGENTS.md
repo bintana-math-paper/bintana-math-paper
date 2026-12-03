@@ -78,6 +78,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # The Chapter 4 math styles (Format > Equation, a user style on a name)
 ./tests/equation.sh
 
+# The document properties dialog (page, margins, title, header, footer, grid)
+./tests/document.sh
+
 # Which declared icons this desktop has
 BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
 

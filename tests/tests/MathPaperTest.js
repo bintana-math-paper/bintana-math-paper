@@ -2297,6 +2297,51 @@ class MathPaperTest extends Test {
         this.Eq(parsed.mathStyles.variables.italic, true);
     }
 
+    testDocumentProperties() {
+        const document = this.doc();
+        this.Eq(document.page.width, 595);
+        this.Eq(document.page.height, 842);
+        this.Eq(document.margin, 48, "the old single margin reads as the left one");
+
+        document.margin = 72;
+        this.Eq(document.margins.top, 72);
+        this.Eq(document.margins.left, 72);
+
+        document.page = { size: "letter", orientation: "landscape",
+                          width: 792, height: 612 };
+        document.margins = { top: 30, right: 40, bottom: 50, left: 60 };
+        document.header = { enabled: true, text: "{title} / {page}",
+                            align: "center" };
+        document.footer = { enabled: true, text: "{page}/{pages}",
+                            align: "right" };
+        document.titleStyle = { family: "Cantarell", size: 20,
+                                bold: true, italic: false };
+        document.grid = { show: true, size: 12 };
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.page.width, 792);
+        this.Eq(parsed.page.height, 612);
+        this.Eq(parsed.page.orientation, "landscape");
+        this.Eq(parsed.margins.top, 30);
+        this.Eq(parsed.margins.right, 40);
+        this.Eq(parsed.margins.bottom, 50);
+        this.Eq(parsed.margins.left, 60);
+        this.Eq(parsed.header.align, "center");
+        this.Eq(parsed.footer.text, "{page}/{pages}");
+        this.Eq(parsed.titleStyle.size, 20);
+        this.Eq(parsed.grid.show, true);
+        this.Eq(parsed.grid.size, 12);
+        this.Eq(Document.pageText("{title} p{page}/{pages}", parsed, 2, 5),
+                "Test p2/5");
+
+        const map = Pdf.pageMap(parsed);
+        this.Eq(map.width, 792);
+        this.Eq(map.height, 612);
+        this.Eq(map.margins.left, 60);
+        this.Eq(map.margins.right, 40);
+        this.Eq(map.usable, 612 - 30 - 50);
+    }
+
     testMultiplicationDisplay() {
         const dot = Document.mathStylesValue(
             Document.defaultMathStyles());
@@ -2673,10 +2718,13 @@ class MathPaperTest extends Test {
         document.regions.push({ type: "plot", expression: "sin(x)",
                                 xmin: 0, xmax: 6 });
 
-        /* An old paper has no geometry until it is opened. */
+        /* An old paper has no region geometry until it is opened.  The
+         * document itself now has a page size, under its own `page`. */
         const oldJSON = document.toJSON();
-        this.Check(oldJSON.indexOf("\"page\"") < 0,
-                   "a document is saved without geometry until placed");
+        const oldData = JSON.parse(oldJSON);
+        for (let i = 0; i < oldData.regions.length; i++)
+            this.Check(oldData.regions[i].page === undefined,
+                       "a region is saved without geometry until placed");
 
         const parsed = Document.parse(oldJSON);
         this.engine.evaluateDocument(parsed);
