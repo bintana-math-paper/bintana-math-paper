@@ -1,9 +1,11 @@
 /*
  * Document properties: the sheet itself rather than a region.
  *
- * Page size and orientation, the four margins, the title and its font, the
- * optional header and footer (with {title}, {page} and {pages}), and squared
- * paper.  OK writes them into the document; Cancel leaves it untouched.
+ * Page size and orientation, the four margins, the optional header and
+ * footer (with {title}, {page} and {pages}), and squared paper.  The title
+ * itself is a text region on the sheet, styled `title`, and is not edited
+ * here.  OK writes the properties into the document; Cancel leaves it
+ * untouched.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -28,23 +30,18 @@ export class DocumentForm extends Form {
         const header = Document.pageTextOf(document, "header");
         const footer = Document.pageTextOf(document, "footer");
         const grid = Document.gridOf(document);
-        const titleStyle = Document.titleStyleValue(document.titleStyle);
-
         dlg.PageSize.Index = ["a4", "letter", "legal", "a5", "a3", "custom"]
                              .indexOf(page.size);
         if (dlg.PageSize.Index < 0)
             dlg.PageSize.Index = 5;
         dlg.Orientation.Index = page.orientation === "landscape" ? 1 : 0;
-        dlg.PageWidth.Value = page.width;
-        dlg.PageHeight.Value = page.height;
+        dlg.PageWidth.Value = Document.millimetersFromPoints(page.width);
+        dlg.PageHeight.Value = Document.millimetersFromPoints(page.height);
 
-        dlg.MarginTop.Value = margins.top;
-        dlg.MarginRight.Value = margins.right;
-        dlg.MarginBottom.Value = margins.bottom;
-        dlg.MarginLeft.Value = margins.left;
-
-        dlg.Title.Text = document.title || "";
-        dlg.TitleFont.Value = Document.fontValue(titleStyle);
+        dlg.MarginTop.Value = Document.millimetersFromPoints(margins.top);
+        dlg.MarginRight.Value = Document.millimetersFromPoints(margins.right);
+        dlg.MarginBottom.Value = Document.millimetersFromPoints(margins.bottom);
+        dlg.MarginLeft.Value = Document.millimetersFromPoints(margins.left);
 
         dlg.HeaderOn.Active = header.enabled;
         dlg.HeaderAlign.Index = ["left", "center", "right"]
@@ -64,7 +61,6 @@ export class DocumentForm extends Form {
 
         dlg.syncing = false;
         dlg.Show();
-        dlg.Title.SetFocus();
         return dlg;
     }
 
@@ -84,8 +80,10 @@ export class DocumentForm extends Form {
             return;
         const landscape = Orientation.Index === 1;
         this.syncing = true;
-        PageWidth.Value = landscape ? base.height : base.width;
-        PageHeight.Value = landscape ? base.width : base.height;
+        PageWidth.Value = Document.millimetersFromPoints(
+            landscape ? base.height : base.width);
+        PageHeight.Value = Document.millimetersFromPoints(
+            landscape ? base.width : base.height);
         this.syncing = false;
     }
 
@@ -119,18 +117,15 @@ export class DocumentForm extends Form {
         this.document.page = {
             size: sizes[PageSize.Index || 0] || "custom",
             orientation: Orientation.Index === 1 ? "landscape" : "portrait",
-            width: Math.round(PageWidth.Value),
-            height: Math.round(PageHeight.Value)
+            width: Document.pointsFromMillimeters(PageWidth.Value),
+            height: Document.pointsFromMillimeters(PageHeight.Value)
         };
         this.document.margins = {
-            top: Math.round(MarginTop.Value),
-            right: Math.round(MarginRight.Value),
-            bottom: Math.round(MarginBottom.Value),
-            left: Math.round(MarginLeft.Value)
+            top: Document.pointsFromMillimeters(MarginTop.Value),
+            right: Document.pointsFromMillimeters(MarginRight.Value),
+            bottom: Document.pointsFromMillimeters(MarginBottom.Value),
+            left: Document.pointsFromMillimeters(MarginLeft.Value)
         };
-        this.document.title = Title.Text;
-        this.document.titleStyle = Document.styleFromFont(
-            TitleFont.Value, this.document.titleStyle || Document.titleStyleValue());
         this.document.header = {
             enabled: HeaderOn.Active === true,
             text: HeaderText.Text,
@@ -143,7 +138,7 @@ export class DocumentForm extends Form {
         };
         this.document.grid = {
             show: GridOn.Active === true,
-            size: Math.round(GridSize.Value)
+            size: Math.round(GridSize.Value * 10) / 10
         };
         const old = this.originalPage || {};
         const oldMargins = this.originalMargins || {};

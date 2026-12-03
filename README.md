@@ -24,9 +24,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   **Format > Result format…** and **Format > Plot format…** bring those cards
   into view; **Format > Equation format…** opens the styles dialog.  **File >
   Document properties…** (or the page-setup button) edits the page size and
-  orientation, the four margins, the title and its font, the header and
-  footer with `{title}`, `{page}` and `{pages}`, and squared paper;
-  **View > Squared paper** toggles the grid without opening the dialog.
+  orientation, the four margins (in millimetres), the header and footer with
+  `{title}`, `{page}` and `{pages}`, and squared paper; **View > Squared
+  paper** toggles the grid without opening the dialog.  The grid is 5 × 5 mm
+  by default and is drawn only inside the margins.
 - **Type on the paper**: click a blank spot, get a crosshair, and start
   typing — a math region grows there.  `:` defines (`t:10`), `=` evaluates
   with the result on the same line, Enter commits and puts the crosshair on
@@ -402,15 +403,22 @@ A `.mpaper` document is JSON:
   "header": { "enabled": true, "text": "Math Papper", "align": "right" },
   "footer": { "enabled": true, "text": "Page {page} of {pages}",
               "align": "center" },
-  "titleStyle": { "family": "Cantarell", "size": 16,
-                  "bold": true, "italic": false },
-  "grid": { "show": false, "size": 18 },
-  "regions": []
+  "grid": { "show": false, "size": 5 },
+  "regions": [
+    { "type": "text", "source": "A calculation paper",
+      "style": "title", "rich": false }
+  ]
 }
 ```
 
-`margin` is still written beside `margins` for a reader of the old format;
-`margin` on a `Document` reads the left margin and sets all four.
+The title on the sheet is that ordinary text region; the `title` field is the
+metadata the LaTeX and MathML exports use and follows the region's text.
+
+The dialog presents page dimensions and margins in millimetres; the document
+itself stores the sheet in PDF points, like every region coordinate, and the
+grid size in millimetres.  `margin` is still written beside `margins` for a
+reader of the old format; `margin` on a `Document` reads the left margin and
+sets all four.
 
 Regions are `math`, `text`, `data`, `matrix`, `plot`, `solve` and `ode`.  Only source
 fields are saved; results are recomputed on open.  The **Pick** checkbox is runtime

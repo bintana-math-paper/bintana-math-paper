@@ -66,7 +66,7 @@ xdotool mousemove 36 24 click 1; sleep 0.5
 xdotool mousemove 130 180 click 1; sleep 1.2
 
 # Squared paper.
-xdotool mousemove 38 559 click 1; sleep 0.4
+xdotool mousemove 38 435 click 1; sleep 0.4
 # Page size: Letter (second item).
 xdotool mousemove 170 56 click 1; sleep 0.4
 xdotool key Down; sleep 0.2
@@ -76,7 +76,7 @@ xdotool mousemove 485 51 click 1; sleep 0.4
 xdotool key Down; sleep 0.2
 xdotool key Return; sleep 0.4
 # OK.
-xdotool mousemove 483 612 click 1; sleep 1.2
+xdotool mousemove 483 494 click 1; sleep 1.2
 
 # The toolbar's Save button.
 xdotool mousemove 95 55 click 1; sleep 1.5

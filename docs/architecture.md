@@ -480,9 +480,12 @@ the result, the recorded-event lines and a curve canvas.  `TextRegion` and `Plot
 
 The sheet's furniture is the document's: `page` (size, orientation, width,
 height), `margins` (four), `header` and `footer` (enabled, text, alignment,
-with `{title}`, `{page}` and `{pages}`), `titleStyle`, and `grid` (show and
-size).  `Pdf.drawChrome` draws them for both the window and the PDF; the
-title is ordinary text in `titleStyle`, not a widget.  `Document.margin` is an
+with `{title}`, `{page}` and `{pages}`), `grid` (show and size in millimetres).  `Pdf.drawChrome` draws them for both the window and the PDF; the
+title is an ordinary text region whose style is `title`, not a widget and not
+a separate document style.  The properties dialog shows page and margins in
+millimetres (`Document.pointsFromMillimeters`), while the document and every
+region coordinate stay in PDF points; the grid is in millimetres and is drawn
+only between the margins.  `Document.margin` is an
 accessor over the four margins, and old documents that only have `margin` are
 read into all four.  `Document.fitToPage` keeps a region on the sheet when the
 page or a margin changes.

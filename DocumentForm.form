@@ -4,7 +4,7 @@
   "properties": {
     "Text": "Document properties",
     "Width": 560,
-    "Height": 646,
+    "Height": 526,
     "Resizable": false
   },
   "children": [
@@ -87,9 +87,9 @@
       "properties": {
         "X": 24,
         "Y": 78,
-        "Width": 72,
+        "Width": 90,
         "Height": 24,
-        "Text": "Width",
+        "Text": "Width (mm)",
         "VAlign": "Center"
       }
     },
@@ -100,12 +100,12 @@
         "X": 104,
         "Y": 74,
         "Width": 110,
-        "Min": 200,
-        "Max": 2000,
+        "Min": 70,
+        "Max": 700,
         "Step": 1,
-        "Decimals": 0,
-        "Value": 595,
-        "AccessibleName": "Page width in points"
+        "Decimals": 1,
+        "Value": 210,
+        "AccessibleName": "Page width in millimetres"
       }
     },
     {
@@ -114,9 +114,9 @@
       "properties": {
         "X": 250,
         "Y": 78,
-        "Width": 72,
+        "Width": 90,
         "Height": 24,
-        "Text": "Height",
+        "Text": "Height (mm)",
         "VAlign": "Center"
       }
     },
@@ -127,12 +127,12 @@
         "X": 330,
         "Y": 74,
         "Width": 110,
-        "Min": 200,
-        "Max": 2000,
+        "Min": 70,
+        "Max": 700,
         "Step": 1,
-        "Decimals": 0,
-        "Value": 842,
-        "AccessibleName": "Page height in points"
+        "Decimals": 1,
+        "Value": 297,
+        "AccessibleName": "Page height in millimetres"
       }
     },
     {
@@ -153,7 +153,7 @@
         "Y": 132,
         "Width": 532,
         "Height": 20,
-        "Text": "Margins",
+        "Text": "Margins (mm)",
         "Font": "Bold 10",
         "HAlign": "Fill"
       }
@@ -177,12 +177,12 @@
         "X": 84,
         "Y": 154,
         "Width": 96,
-        "Min": 12,
-        "Max": 144,
-        "Step": 2,
-        "Decimals": 0,
-        "Value": 48,
-        "AccessibleName": "Top margin"
+        "Min": 5,
+        "Max": 50,
+        "Step": 0.5,
+        "Decimals": 1,
+        "Value": 17,
+        "AccessibleName": "Top margin in millimetres"
       }
     },
     {
@@ -204,12 +204,12 @@
         "X": 270,
         "Y": 154,
         "Width": 96,
-        "Min": 12,
-        "Max": 144,
-        "Step": 2,
-        "Decimals": 0,
-        "Value": 48,
-        "AccessibleName": "Right margin"
+        "Min": 5,
+        "Max": 50,
+        "Step": 0.5,
+        "Decimals": 1,
+        "Value": 17,
+        "AccessibleName": "Right margin in millimetres"
       }
     },
     {
@@ -231,12 +231,12 @@
         "X": 84,
         "Y": 194,
         "Width": 96,
-        "Min": 12,
-        "Max": 144,
-        "Step": 2,
-        "Decimals": 0,
-        "Value": 48,
-        "AccessibleName": "Bottom margin"
+        "Min": 5,
+        "Max": 50,
+        "Step": 0.5,
+        "Decimals": 1,
+        "Value": 17,
+        "AccessibleName": "Bottom margin in millimetres"
       }
     },
     {
@@ -258,12 +258,12 @@
         "X": 270,
         "Y": 194,
         "Width": 96,
-        "Min": 12,
-        "Max": 144,
-        "Step": 2,
-        "Decimals": 0,
-        "Value": 48,
-        "AccessibleName": "Left margin"
+        "Min": 5,
+        "Max": 50,
+        "Step": 0.5,
+        "Decimals": 1,
+        "Value": 17,
+        "AccessibleName": "Left margin in millimetres"
       }
     },
     {
@@ -277,57 +277,11 @@
       }
     },
     {
-      "type": "Label",
-      "name": "LblTitle",
-      "properties": {
-        "X": 14,
-        "Y": 252,
-        "Width": 532,
-        "Height": 20,
-        "Text": "Title",
-        "Font": "Bold 10",
-        "HAlign": "Fill"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "Title",
-      "properties": {
-        "X": 24,
-        "Y": 276,
-        "Width": 512,
-        "Height": 34,
-        "Text": "",
-        "AccessibleName": "Document title"
-      }
-    },
-    {
-      "type": "FontButton",
-      "name": "TitleFont",
-      "properties": {
-        "X": 24,
-        "Y": 316,
-        "Width": 512,
-        "Height": 34,
-        "Tooltip": "The title's family, size, bold and italic"
-      }
-    },
-    {
-      "type": "Separator",
-      "properties": {
-        "X": 14,
-        "Y": 360,
-        "Width": 532,
-        "Height": 8,
-        "Orientation": "Horizontal"
-      }
-    },
-    {
       "type": "CheckButton",
       "name": "HeaderOn",
       "properties": {
         "X": 24,
-        "Y": 374,
+        "Y": 252,
         "Width": 120,
         "Height": 30,
         "Text": "Header",
@@ -339,7 +293,7 @@
       "name": "HeaderAlign",
       "properties": {
         "X": 160,
-        "Y": 372,
+        "Y": 250,
         "Width": 140,
         "Height": 34,
         "Items": [
@@ -356,7 +310,7 @@
       "name": "HeaderText",
       "properties": {
         "X": 24,
-        "Y": 412,
+        "Y": 290,
         "Width": 512,
         "Height": 34,
         "Text": "Math Papper",
@@ -370,7 +324,7 @@
       "name": "FooterOn",
       "properties": {
         "X": 24,
-        "Y": 456,
+        "Y": 336,
         "Width": 120,
         "Height": 30,
         "Text": "Footer",
@@ -382,7 +336,7 @@
       "name": "FooterAlign",
       "properties": {
         "X": 160,
-        "Y": 454,
+        "Y": 334,
         "Width": 140,
         "Height": 34,
         "Items": [
@@ -399,7 +353,7 @@
       "name": "FooterText",
       "properties": {
         "X": 24,
-        "Y": 494,
+        "Y": 374,
         "Width": 512,
         "Height": 34,
         "Text": "Page {page} of {pages}",
@@ -413,7 +367,7 @@
       "name": "GridOn",
       "properties": {
         "X": 24,
-        "Y": 544,
+        "Y": 420,
         "Width": 180,
         "Height": 30,
         "Text": "Squared paper"
@@ -424,10 +378,10 @@
       "name": "LblGrid",
       "properties": {
         "X": 220,
-        "Y": 548,
-        "Width": 72,
+        "Y": 424,
+        "Width": 80,
         "Height": 24,
-        "Text": "Grid size",
+        "Text": "Grid (mm)",
         "VAlign": "Center"
       }
     },
@@ -436,14 +390,14 @@
       "name": "GridSize",
       "properties": {
         "X": 300,
-        "Y": 544,
+        "Y": 420,
         "Width": 96,
-        "Min": 6,
-        "Max": 72,
-        "Step": 2,
-        "Decimals": 0,
-        "Value": 18,
-        "AccessibleName": "Grid size in points"
+        "Min": 2,
+        "Max": 25,
+        "Step": 0.5,
+        "Decimals": 1,
+        "Value": 5,
+        "AccessibleName": "Grid size in millimetres"
       }
     },
     {
@@ -451,7 +405,7 @@
       "name": "BtnCancel",
       "properties": {
         "X": 330,
-        "Y": 594,
+        "Y": 476,
         "Width": 90,
         "Height": 36,
         "Text": "Cancel",
@@ -463,7 +417,7 @@
       "name": "BtnOk",
       "properties": {
         "X": 430,
-        "Y": 594,
+        "Y": 476,
         "Width": 106,
         "Height": 36,
         "Text": "OK",

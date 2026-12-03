@@ -2314,8 +2314,6 @@ class MathPaperTest extends Test {
                             align: "center" };
         document.footer = { enabled: true, text: "{page}/{pages}",
                             align: "right" };
-        document.titleStyle = { family: "Cantarell", size: 20,
-                                bold: true, italic: false };
         document.grid = { show: true, size: 12 };
 
         const parsed = Document.parse(document.toJSON());
@@ -2328,11 +2326,13 @@ class MathPaperTest extends Test {
         this.Eq(parsed.margins.left, 60);
         this.Eq(parsed.header.align, "center");
         this.Eq(parsed.footer.text, "{page}/{pages}");
-        this.Eq(parsed.titleStyle.size, 20);
         this.Eq(parsed.grid.show, true);
         this.Eq(parsed.grid.size, 12);
         this.Eq(Document.pageText("{title} p{page}/{pages}", parsed, 2, 5),
                 "Test p2/5");
+        this.Eq(Document.pointsFromMillimeters(25.4), 72);
+        this.Eq(Document.millimetersFromPoints(72), 25.4);
+        this.Eq(Document.pointsFromMillimeters(5), 14);
 
         const map = Pdf.pageMap(parsed);
         this.Eq(map.width, 792);
@@ -2340,6 +2340,25 @@ class MathPaperTest extends Test {
         this.Eq(map.margins.left, 60);
         this.Eq(map.margins.right, 40);
         this.Eq(map.usable, 612 - 30 - 50);
+    }
+
+    testTitleRegion() {
+        const document = this.doc();
+        document.title = "A paper";
+        this.math(document, "x := 1");
+        const title = Document.ensureTitleRegion(document);
+        this.Eq(title.style, "title");
+        this.Eq(title.source, "A paper");
+        this.Eq(document.regions[0], title);
+        this.Eq(title.y, 10);
+        this.Eq(Document.titleText(document), "A paper");
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].style, "title");
+        this.Eq(parsed.regions[0].source, "A paper");
+        this.Eq(Document.titleText(parsed), "A paper");
+        this.Eq(this.doc().grid.size, 5,
+                "squared paper is 5 mm by default");
     }
 
     testMultiplicationDisplay() {

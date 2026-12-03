@@ -145,6 +145,7 @@ class PaperForm extends Form {
             this.engine.evaluateDocument(document);
             Document.placeFlow(document);
         }
+        Document.ensureTitleRegion(document);
 
         this.rebuild();
         this.recalculate();
@@ -299,6 +300,11 @@ class PaperForm extends Form {
     }
 
     edited() {
+        if (this.document) {
+            const title = Document.titleRegion(this.document);
+            if (title && this.document.title !== title.source)
+                this.document.title = title.source || "";
+        }
         this.dirty = true;
         if (this.timer)
             this.timer.Stop();
@@ -526,6 +532,9 @@ class PaperForm extends Form {
             return;
 
         const before = this.snapshot();
+        const removed = this.document.regions[at];
+        if (removed && removed.type === "text" && removed.style === "title")
+            this.document.title = "";
         this.document.regions.splice(at, 1);
         this.rebuild();
         this.recalculate();
@@ -555,6 +564,8 @@ class PaperForm extends Form {
     save(path) {
         try {
             this.recalculate();
+            const title = Document.titleRegion(this.document);
+            this.document.title = title ? (title.source || "") : "";
             File.Save(path, this.document.toJSON());
             this.path = path;
             this.dirty = false;
@@ -688,9 +699,14 @@ class PaperForm extends Form {
         const names = { a4: "A4", letter: "Letter", legal: "Legal",
                         a5: "A5", a3: "A3", custom: "Custom" };
         PageInfo.Text = (names[page.size] || "Custom") + " · " +
-                        page.width + " × " + page.height + " pt" +
-                        " · margins " + margins.left + "/" + margins.top +
-                        "/" + margins.right + "/" + margins.bottom;
+                        Math.round(Document.millimetersFromPoints(page.width)) +
+                        " × " +
+                        Math.round(Document.millimetersFromPoints(page.height)) +
+                        " mm · margins " +
+                        Document.millimetersFromPoints(margins.left) + "/" +
+                        Document.millimetersFromPoints(margins.top) + "/" +
+                        Document.millimetersFromPoints(margins.right) + "/" +
+                        Document.millimetersFromPoints(margins.bottom) + " mm";
         this.MnuViewGrid.Value = Document.gridOf(this.document).show;
     }
 
@@ -998,6 +1014,9 @@ class PaperForm extends Form {
         if (index < 0 || index >= this.document.regions.length)
             return;
         const before = this.snapshot();
+        const removed = this.document.regions[index];
+        if (removed && removed.type === "text" && removed.style === "title")
+            this.document.title = "";
         this.document.regions.splice(index, 1);
         this.pageSelection = -1;
         this.rebuild();
@@ -1419,7 +1438,8 @@ class PaperForm extends Form {
              * as tall as it prints. */
             view.Input.Height = Math.max(40, Math.round(geometry.height));
             view.Input.VExpand = true;
-            view.Input.Font = region.style === "heading"
+            view.Input.Font = region.style === "title" ||
+                              region.style === "heading"
                             ? "Cantarell Bold 16" : "Cantarell 10";
         } else {
             /* Keep the result line under the formula: it is part of the

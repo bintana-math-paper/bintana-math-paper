@@ -13,6 +13,7 @@ class TextRegion extends Component {
     Load(data) {
         /* Keep `this.data` null while Input raises Change. */
         this.data = null;
+        this.isTitle = data.style === "title";
         Input.Text = data.source || "";
         Heading.Active = data.style === "heading";
         RichText.Active = data.rich === true;
@@ -22,8 +23,10 @@ class TextRegion extends Component {
     }
 
     applyStyle() {
-        Input.Font = Heading.Active ? "Cantarell Bold 16" : "Cantarell 11";
-        Preview.Font = Heading.Active ? "Cantarell Bold 16" : "Cantarell 11";
+        const font = this.isTitle || Heading.Active
+                   ? "Cantarell Bold 16" : "Cantarell 11";
+        Input.Font = font;
+        Preview.Font = font;
     }
 
     applyRich() {
@@ -34,6 +37,7 @@ class TextRegion extends Component {
     Heading_Click() {
         if (!this.data)
             return;
+        this.isTitle = false;
         this.data.style = Heading.Active ? "heading" : "body";
         this.applyStyle();
         if (this.onChange)
