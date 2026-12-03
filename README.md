@@ -26,8 +26,14 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **Type on the paper**: click a blank spot, get a crosshair, and start
   typing — a math region grows there.  `:` defines (`t:10`), `=` evaluates
   with the result on the same line, Enter commits and puts the crosshair on
-  the next line, Space selects the term before an operator, and `"` starts a
-  text region.
+  the next line, and `"` starts a text region.
+- **Edit the way Chapter 4 describes**: Space grows the selection one
+  expression at a time and one more returns to where it started (on a lone
+  variable it turns the region into text), Insert moves the editing line to
+  the other side, a minus there is negation, `/` moves what follows the caret
+  into the denominator, Backspace just after an operator selects it so typing
+  replaces it, `'` puts parentheses around the selection, and `\` inserts a
+  square root.
 - **Text, math, data, matrix, plot, solve and ODE regions** placed on a
   sheet.  The sheet is the editor: click selects, drag moves, the handle
   resizes a plot or a text block, and `Delete` removes.  The Flow view still

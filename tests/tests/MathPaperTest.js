@@ -2940,6 +2940,11 @@ class MathPaperTest extends Test {
 
         const x = MathAst.parse("x");
         this.Eq(MathEdit.wrap(x, x, "paren").root.type, "group");
+        this.Eq(MathEdit.wrap(x, x, "negate").root.type, "unary");
+        const name = MathAst.parse("abc");
+        const split = MathEdit.divide(name, name, 1);
+        this.Eq(MathAst.source(split.root), "a / bc");
+        this.Eq(MathAst.source(split.target), "bc");
         const n = MathAst.parse("n");
         this.Eq(MathEdit.wrap(n, n, "product").root.name, "product");
         const square = MathAst.parse("x^2");

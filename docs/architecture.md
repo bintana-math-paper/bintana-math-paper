@@ -452,6 +452,19 @@ switches back to the linear `TextBox`; `Escape` does the same from the canvas.
 Every edit writes the linear source back and calls the form's debounced
 recalculate.
 
+The 2D editor follows the guide's editing model.  **Space** grows the editing
+lines one expression at a time and remembers where the cycle began; one press
+past the whole formula puts them back there, and on a lone variable or number
+it turns the region into text (`PaperForm.mathToText`, one undo step).
+**Insert** swaps the caret to the other side of a leaf.  A minus on the left
+of the leaf is a unary negation and on the right a subtraction.  `/` splits
+the leaf at the caret and moves what follows into the denominator.
+Backspace just after an operator puts the cursor on the sign, so typing
+replaces it and a second Backspace deletes it.  `'` wraps the selection in
+parentheses, `\` in a square root, and Backspace/Delete at a group's edge
+removes the pair.  `:` still defines, `=` evaluates and `(` after a name
+starts a call.
+
 `SolveRegion` owns equations, variables, guess, bounds, weights and the result
 label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps/tolerance/event,
 the result, the recorded-event lines and a curve canvas.  `TextRegion` and `PlotRegion` remain small.

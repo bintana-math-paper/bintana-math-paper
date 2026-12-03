@@ -30,6 +30,8 @@ class MathRegion extends Component {
         this.history = [];
         this.future = [];
         this.inlineResult = "";
+        this.spaceStart = null;
+        this.onToText = null;
         this.anchor = null;
         this.caret = 0;
         this.dragging = false;
@@ -424,6 +426,14 @@ class MathRegion extends Component {
     palette(kind) {
         if (!kind)
             return;
+        if (kind === "-") {
+            this.minus();
+            return;
+        }
+        if (kind === "/") {
+            this.divide();
+            return;
+        }
         if (kind === "define") {
             this.define();
             return;
@@ -452,6 +462,39 @@ class MathRegion extends Component {
         this.caret = 0;
         this.syncFromAst();
             MathCanvas.SetFocus();
+    }
+
+    minus() {
+        const target = this.selectionTarget();
+        if (!target)
+            return;
+        const left = this.caret === 0 &&
+            (this.cursor.kind === "leaf" || this.cursor.kind === "empty" ||
+             this.cursor.kind === "assign.value");
+        this.recordEdit();
+        const result = MathEdit.wrap(this.ast, target, left ? "negate" : "-");
+        this.ast = result.root;
+        this.cursor = { node: result.target,
+                        kind: result.target &&
+                              result.target.type === "empty" ? "empty" : "leaf" };
+        this.anchor = this.cursor;
+        this.caret = left ? 0 : this.caretEnd(this.cursor);
+        this.syncFromAst();
+    }
+
+    divide() {
+        const target = this.selectionTarget();
+        if (!target)
+            return;
+        this.recordEdit();
+        const result = MathEdit.divide(this.ast, target, this.caret);
+        this.ast = result.root;
+        this.cursor = { node: result.target,
+                        kind: result.target &&
+                              result.target.type === "empty" ? "empty" : "leaf" };
+        this.anchor = this.cursor;
+        this.caret = 0;
+        this.syncFromAst();
     }
 
     evaluate() {
@@ -648,15 +691,23 @@ class MathRegion extends Component {
                                      index: box.slots[0].index } : null;
     }
 
-    /* Space takes the selection out one expression at a time: the term, then
-     * the operation around it, up to the whole formula. */
+    isSingleLeaf() {
+        return this.ast && (this.ast.type === "num" ||
+                            this.ast.type === "sym" ||
+                            this.ast.type === "unit");
+    }
+
+    /* Space takes the selection out one expression at a time -- term, its
+     * denominator or argument, the whole expression -- and one more brings
+     * the editing lines back to where the cycle began. */
     expandSelection() {
         if (!this.ast)
             return;
-        /* A definition whose value was just typed can leave no cursor (the
-         * last keystroke may have been followed by a recalculation).  Space
-         * then means the last term, not the whole formula. */
-        if ((!this.anchor || !this.cursor)) {
+        const firstCycle = !this.spaceStart;
+        if (firstCycle)
+            this.spaceStart = { anchor: this.anchor, cursor: this.cursor,
+                                caret: this.caret };
+        if (!this.anchor || !this.cursor) {
             const last = MathEdit.lastLeaf(this.ast);
             if (last) {
                 this.cursor = { node: last,
@@ -667,34 +718,54 @@ class MathRegion extends Component {
         let target = this.selectionTarget() || this.cursor ||
                      { node: this.ast, kind: "leaf" };
         let node = target.node || this.ast;
-        /* A cursor on the whole formula (the state after a definition was
-         * typed) starts from its last term, so one Space selects `acc/2` and
-         * the next the sum around it, instead of jumping to everything. */
         if (node === this.ast) {
-            const last = MathEdit.lastLeaf(this.ast);
-            if (last) {
-                node = last;
-                this.cursor = { node: last,
-                                kind: last.type === "empty" ? "empty" : "leaf" };
-                this.anchor = this.cursor;
+            if (!firstCycle) {
+                this.resetSpaceCycle();
+                return;
             }
+            const last = MathEdit.lastLeaf(this.ast);
+            if (!last) {
+                this.resetSpaceCycle();
+                return;
+            }
+            node = last;
+            this.cursor = { node: last,
+                            kind: last.type === "empty" ? "empty" : "leaf" };
+            this.anchor = this.cursor;
         }
         if (this.anchor && this.cursor &&
             (this.anchor.node !== this.cursor.node ||
-             this.anchor.kind !== this.cursor.kind)) {
+             this.anchor.kind !== this.cursor.kind))
             node = MathEdit.commonAncestor(this.ast, this.anchor.node,
                                            this.cursor.node) || node;
-        }
-        target = MathEdit.parentOf(this.ast, node) || node;
-        const first = MathEdit.firstLeaf(target);
-        const last = MathEdit.lastLeaf(target);
-        if (!first || !last)
+        const parent = MathEdit.parentOf(this.ast, node);
+        if (!parent) {
+            this.resetSpaceCycle();
             return;
+        }
+        const first = MathEdit.firstLeaf(parent);
+        const last = MathEdit.lastLeaf(parent);
+        if (!first || !last) {
+            this.resetSpaceCycle();
+            return;
+        }
         this.anchor = { node: first,
                         kind: first.type === "empty" ? "empty" : "leaf" };
         this.cursor = { node: last,
                         kind: last.type === "empty" ? "empty" : "leaf" };
         this.caret = MathEdit.textOf(last).length;
+        this.updateMatrixTools();
+        MathCanvas.Redraw();
+    }
+
+    resetSpaceCycle() {
+        const start = this.spaceStart;
+        this.spaceStart = null;
+        if (!start)
+            return;
+        this.anchor = start.anchor;
+        this.cursor = start.cursor;
+        this.caret = start.caret || 0;
         this.updateMatrixTools();
         MathCanvas.Redraw();
     }
@@ -1158,6 +1229,8 @@ class MathRegion extends Component {
             return false;
         const keypad = key.indexOf("KP_") === 0;
         key = MathEdit.normalizeKey(key);
+        if (key !== "space")
+            this.spaceStart = null;
 
         if (ctrl && (key === "z" || key === "Z")) {
             if (shift) {
@@ -1217,7 +1290,23 @@ class MathRegion extends Component {
             return false;
         }
         if (key === "space" && this.ast) {
+            if (this.isSingleLeaf() && this.onToText) {
+                this.onToText();
+                return true;
+            }
             this.expandSelection();
+            return true;
+        }
+        if (key === "Insert") {
+            if (this.cursor && this.cursor.kind === "leaf") {
+                const length = MathEdit.textOf(this.cursor.node).length;
+                this.caret = this.caret === 0 ? length : 0;
+                MathCanvas.Redraw();
+                return true;
+            }
+        }
+        if (key === "backslash") {
+            this.wrapSelected("sqrt");
             return true;
         }
         if ((key === "Left" || key === "Right") && this.cursor &&
@@ -1257,6 +1346,66 @@ class MathRegion extends Component {
             const target = this.selectionTarget();
             if (!target)
                 return true;
+
+            const targetText = MathEdit.textOf(target);
+            const atEnd = this.caret >= targetText.length;
+
+            /* A group's parentheses go as a pair: Backspace at the first
+             * character, Delete at the last, takes both away and leaves the
+             * expression. */
+            let group = null, node = target;
+            while (node && node !== this.ast) {
+                const parent = MathEdit.parentOf(this.ast, node);
+                if (parent && parent.type === "group") {
+                    group = parent;
+                    break;
+                }
+                node = parent;
+            }
+            if (group &&
+                ((key === "BackSpace" && this.caret === 0 &&
+                  MathEdit.firstLeaf(group.value) === target) ||
+                 (key === "Delete" && atEnd &&
+                  MathEdit.lastLeaf(group.value) === target))) {
+                this.recordEdit();
+                this.ast = MathEdit.replace(this.ast, group, group.value);
+                this.cursor = this.firstCursor();
+                this.anchor = this.cursor;
+                this.caret = 0;
+                this.syncFromAst();
+                return true;
+            }
+
+            /* Just after an operator (or just before it) Backspace/Delete
+             * puts the editing line on the sign, so typing replaces it; a
+             * second Backspace deletes it. */
+            if (this.cursor &&
+                (this.cursor.kind === "leaf" || this.cursor.kind === "empty")) {
+                let node = target;
+                let parent = MathEdit.parentOf(this.ast, node);
+                while (parent) {
+                    if (parent.type === "binary" &&
+                        ((key === "BackSpace" && this.caret === 0 &&
+                          parent.right &&
+                          MathEdit.firstLeaf(parent.right) === target) ||
+                         (key === "Delete" && atEnd &&
+                          parent.left &&
+                          MathEdit.lastLeaf(parent.left) === target))) {
+                        this.cursor = { node: parent,
+                                        kind: parent.op === "/"
+                                              ? "fraction.op" : "binary.op" };
+                        this.anchor = this.cursor;
+                        this.caret = 0;
+                        this.updateMatrixTools();
+                        MathCanvas.Redraw();
+                        return true;
+                    }
+                    if (parent === this.ast)
+                        break;
+                    node = parent;
+                    parent = MathEdit.parentOf(this.ast, node);
+                }
+            }
 
             /* An operator the cursor sits on: take the operator away and
              * keep the side the caret came from. */
@@ -1332,6 +1481,7 @@ class MathRegion extends Component {
         else if (key === "bracketright") text = "]";
         else if (key === "comma") text = ",";
         else if (key === "semicolon") text = ";";
+        else if (key === "apostrophe") text = "'";
         else if (key === "space") text = " ";
 
         if (text.length !== 1 || text === " ")
@@ -1346,24 +1496,48 @@ class MathRegion extends Component {
         /* `d(` starts a call: the name becomes the function and the cursor
          * moves into its first argument.  `)` only closes it; the tree keeps
          * the call and the next key can define or evaluate it. */
-        if (text === "(" && this.ast && this.ast.type === "sym") {
+        if (text === "(") {
+            if (this.ast && this.ast.type === "sym" &&
+                this.selectionTarget() === this.ast) {
+                this.recordEdit();
+                const call = { type: "call", name: this.ast.name,
+                               args: [MathEdit.empty()] };
+                this.ast = call;
+                this.cursor = { node: call, kind: "call.argument", index: 0 };
+                this.anchor = this.cursor;
+                this.caret = 0;
+                this.syncFromAst();
+                return true;
+            }
+            const target = this.selectionTarget();
             this.recordEdit();
-            const call = { type: "call", name: this.ast.name,
-                           args: [MathEdit.empty()] };
-            this.ast = call;
-            this.cursor = { node: call, kind: "call.argument", index: 0 };
+            const result = MathEdit.wrap(this.ast, target, "paren");
+            this.ast = result.root;
+            this.cursor = { node: result.target,
+                            kind: result.target &&
+                                  result.target.type === "empty"
+                                  ? "empty" : "leaf" };
             this.anchor = this.cursor;
-            this.caret = 0;
+            this.caret = target ? this.caretEnd(this.cursor) : 0;
             this.syncFromAst();
             return true;
         }
         if (text === ")") {
-            if (this.ast && this.ast.type === "call")
+            if (this.ast && (this.ast.type === "call" ||
+                             this.ast.type === "group"))
                 return true;
         }
+        if (text === "'") {
+            this.wrapSelected("paren");
+            return true;
+        }
 
-        /* `=` evaluates the whole formula. */
-        if (text === "=") {
+        /* `=` evaluates the whole formula, unless the cursor is on a sign
+         * and the person is changing it to a relation. */
+        if (text === "=" &&
+            !(this.cursor && (this.cursor.kind === "binary.op" ||
+                              this.cursor.kind === "fraction.op" ||
+                              this.cursor.kind === "eval.op"))) {
             this.evaluate();
             return true;
         }
@@ -1401,6 +1575,15 @@ class MathRegion extends Component {
                 this.syncFromAst();
                 return true;
             }
+        }
+
+        if (text === "-") {
+            this.minus();
+            return true;
+        }
+        if (text === "/") {
+            this.divide();
+            return true;
         }
 
         if (this.cursor &&

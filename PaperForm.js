@@ -648,7 +648,10 @@ class PaperForm extends Form {
         if (this.pageView) {
             this.renderPageView();
             if (!this.sheetEdit)
-                Timer.After(0, () => PageCanvas.SetFocus());
+                Timer.After(0, () => {
+                    if (!this.sheetEdit)
+                        PageCanvas.SetFocus();
+                });
         } else {
             this.updatePageSeparators();
         }
@@ -1309,6 +1312,31 @@ class PaperForm extends Form {
         Timer.After(0, () => this.startSheetEdit(index, !textRegion));
     }
 
+    /* Space on a lone variable or number is Mathcad's way of turning the
+     * math region into text; the source and the geometry stay. */
+    mathToText(index) {
+        if (!this.document)
+            return;
+        const region = this.document.regions[index];
+        if (!region || region.type !== "math")
+            return;
+        const before = this.snapshot();
+        region.type = "text";
+        region.style = "body";
+        region.rich = false;
+        delete region.format;
+        this.finishSheetEdit();
+        const after = this.snapshot();
+        this.undo.Add("Turn math into text",
+                      () => this.restore(after),
+                      () => this.restore(before));
+        this.updateUndo();
+        this.dirty = true;
+        this.pageSelection = index;
+        this.startSheetEdit(index);
+        this.Status.Text = "The math region is text now";
+    }
+
     commitSheetEdit() {
         if (!this.sheetEdit)
             return;
@@ -1396,8 +1424,10 @@ class PaperForm extends Form {
         this.sheetEdit = { index: index, host: host, view: view, text: text };
         this.updateSelectionInfo();
         view.onBareEscape = () => this.finishSheetEdit();
-        if (!text)
+        if (!text) {
             view.onCommit = () => this.commitSheetEdit();
+            view.onToText = () => this.mathToText(index);
+        }
         this.renderPageView();
         this.revealRegion(index);
         this.applyPageView();

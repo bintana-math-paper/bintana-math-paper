@@ -71,6 +71,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # The Chapter 2 typing flow, with xdotool; the saved document is the assertion
 ./tests/typing.sh
 
+# The Chapter 4 editing rules (Space, Insert, unary minus, operator replacement)
+./tests/editing.sh
+
 # Which declared icons this desktop has
 BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
 

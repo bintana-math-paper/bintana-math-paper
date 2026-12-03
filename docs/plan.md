@@ -256,6 +256,11 @@ The six increments above are done.  The next plan is:
   the same line.  A definition shows no result, and a plain expression is
   displayed without evaluating.  `tests/typing.sh` types the Chapter 2
   sequence and checks the saved document.
+- Done: the Chapter 4 editing rules: Space grows and cycles back, a lone
+  variable becomes text, Insert swaps sides, the minus is unary on the left,
+  `/` splits at the caret, Backspace selects an operator for replacement, `'`
+  wraps in parentheses, `\` in a square root, and a group's parentheses go
+  as a pair.  `tests/editing.sh` types these cases and checks the document.
 - Done: **Result format** per math region: General, Decimal, Scientific or
   Engineering, places, exponential threshold and trailing zeros.  It is saved
   beside the region, never invalidates the result, and the Format menu reveals
@@ -280,10 +285,11 @@ The six increments above are done.  The next plan is:
 - Done: the sidebar math palette is grouped as Calculator, Evaluation,
   Calculus, Matrix, Graph and Greek; the buttons insert into the focused
   formula and Graph inserts a plot.
-- Remaining: moving an object to another page, a true print layout for text
-  (the in-place editor is the toolkit's, so its line breaks can differ from
-  `Pdf.wrapWidth`'s), and the Boolean, Programming and Symbolic groups that
-  the guide lists beyond the minimum flow.
+- Remaining: the Chapter 4 math styles (**Format > Equation**: Variables,
+  Constants, Math Text Font, color, user styles; style-sensitive names),
+  Greek `Ctrl+G`/`Ctrl+Shift+P`, complex `1i`/`2j` entry and display, the
+  multiplication display option, moving an object to another page, a true
+  print layout for text, and the Boolean, Programming and Symbolic groups.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported
