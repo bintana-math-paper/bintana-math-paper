@@ -3083,6 +3083,7 @@ class MathPaperTest extends Test {
         this.Check(this.hasSlot(MathLayout.layout("abs(x - 1)"), "abs.content"),
                    "absolute value keeps a slot");
 
+        this.Eq(MathLayout.operatorText("-"), "−");
         this.Eq(MathLayout.operatorText("<="), "≤");
         this.Eq(MathLayout.operatorText(">="), "≥");
         this.Eq(MathLayout.operatorText("!="), "≠");
