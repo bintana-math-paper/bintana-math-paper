@@ -24,7 +24,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   **Rich** is on, with a live preview under the editor; plot regions carry per-curve legend
   labels and optional x/y axis labels.
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
-  evaluated lines ending in `=`.
+  evaluated lines ending in `=`.  Inside the 2D editor a sign is a slot:
+  click a fraction bar or an operator and type another to correct it, and
+  Backspace in the empty side of a trailing `=` removes it.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
   `3 m/s^2`, `1 m + 1 ft`, results such as `6 N`.
 - **Definitions in dependency order**: a definition can use a value written

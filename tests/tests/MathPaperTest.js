@@ -2854,6 +2854,36 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[1].result, "3");
     }
 
+    testOperatorEdit() {
+        const fraction = MathLayout.layout("1/2");
+        let bar = null;
+        for (let i = 0; i < fraction.slots.length; i++)
+            if (fraction.slots[i].kind === "fraction.op")
+                bar = fraction.slots[i];
+        this.Check(bar !== null, "the fraction bar is a slot");
+        const binary = MathEdit.target(bar);
+        this.Eq(binary.type, "binary");
+        this.Eq(binary.op, "/");
+        binary.op = "*";
+        this.Eq(MathAst.source(binary), "1 * 2");
+
+        const sum = MathLayout.layout("1 + 2");
+        let sign = null;
+        for (let i = 0; i < sum.slots.length; i++)
+            if (sum.slots[i].kind === "binary.op")
+                sign = sum.slots[i];
+        this.Check(sign !== null, "a binary operator is a slot");
+        this.Eq(MathEdit.target(sign).op, "+");
+
+        const result = MathLayout.layout("1 + 2 =");
+        let equals = null;
+        for (let i = 0; i < result.slots.length; i++)
+            if (result.slots[i].kind === "eval.op")
+                equals = result.slots[i];
+        this.Check(equals !== null, "the trailing = is a slot");
+        this.Eq(MathEdit.target(equals).type, "eval");
+    }
+
     testMathEdit() {
         this.Eq(MathEdit.normalizeKey("KP_7"), "7");
         this.Eq(MathEdit.normalizeKey("KP_0"), "0");

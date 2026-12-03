@@ -697,17 +697,34 @@ class MathRegion extends Component {
             p.Fill();
         }
 
-        const y = at.y + focus.y * at.scale;
-        const h = Math.max(12, focus.h * at.scale);
-        const caret = focus.kind === "leaf"
-                    ? Math.min(this.caret, MathEdit.textOf(focus.node).length)
-                    : 0;
-        const cx = at.x + this.caretX(p, focus, caret) * at.scale;
-        p.Color = "#3574e2";
-        p.LineWidth = 1.5;
-        p.MoveTo(cx, y + 1);
-        p.LineTo(cx, y + h - 1);
-        p.Stroke();
+        if (focus.kind === "binary.op" || focus.kind === "fraction.op" ||
+            focus.kind === "eval.op") {
+            p.Color = "rgba(53,132,228,0.20)";
+            p.Rectangle(at.x + focus.x * at.scale,
+                        at.y + focus.y * at.scale,
+                        Math.max(4, focus.w * at.scale),
+                        Math.max(8, focus.h * at.scale));
+            p.Fill();
+            p.Color = "#3574e2";
+            p.LineWidth = 1.2;
+            p.Rectangle(at.x + focus.x * at.scale,
+                        at.y + focus.y * at.scale,
+                        Math.max(4, focus.w * at.scale),
+                        Math.max(8, focus.h * at.scale));
+            p.Stroke();
+        } else {
+            const y = at.y + focus.y * at.scale;
+            const h = Math.max(12, focus.h * at.scale);
+            const caret = focus.kind === "leaf"
+                        ? Math.min(this.caret, MathEdit.textOf(focus.node).length)
+                        : 0;
+            const cx = at.x + this.caretX(p, focus, caret) * at.scale;
+            p.Color = "#3574e2";
+            p.LineWidth = 1.5;
+            p.MoveTo(cx, y + 1);
+            p.LineTo(cx, y + h - 1);
+            p.Stroke();
+        }
 
         this.selectionHandles = [];
         if (selected.length > 1) {
@@ -1038,6 +1055,56 @@ class MathRegion extends Component {
             const target = this.selectionTarget();
             if (!target)
                 return true;
+
+            /* An operator the cursor sits on: take the operator away and
+             * keep the side the caret came from. */
+            if (this.cursor &&
+                (this.cursor.kind === "binary.op" ||
+                 this.cursor.kind === "fraction.op" ||
+                 this.cursor.kind === "eval.op")) {
+                const node = this.cursor.node;
+                if (node && node.type === "eval") {
+                    this.recordEdit();
+                    this.ast = MathEdit.replace(this.ast, node, node.value);
+                    this.cursor = this.firstCursor();
+                    this.anchor = this.cursor;
+                    this.caret = 0;
+                    this.syncFromAst();
+                    return true;
+                }
+                if (node && node.type === "binary") {
+                    const keep = key === "BackSpace" ? node.left : node.right;
+                    this.recordEdit();
+                    this.ast = MathEdit.replace(this.ast, node,
+                                                keep || MathEdit.empty());
+                    this.cursor = this.firstCursor();
+                    this.anchor = this.cursor;
+                    this.caret = 0;
+                    this.syncFromAst();
+                    return true;
+                }
+            }
+
+            /* Backspace in the empty side of a binary removes the sign and
+             * leaves the other side: this is how `1 + 2 =` loses its `=`. */
+            if (target.type === "empty") {
+                const parent = MathEdit.parentOf(this.ast, target);
+                if (parent && parent.type === "binary" &&
+                    ((key === "BackSpace" && parent.right === target) ||
+                     (key === "Delete" && parent.left === target))) {
+                    const keep = parent.right === target ? parent.left
+                                                          : parent.right;
+                    this.recordEdit();
+                    this.ast = MathEdit.replace(this.ast, parent,
+                                                keep || MathEdit.empty());
+                    this.cursor = this.firstCursor();
+                    this.anchor = this.cursor;
+                    this.caret = 0;
+                    this.syncFromAst();
+                    return true;
+                }
+            }
+
             this.recordEdit();
             const result = MathEdit.backspaceAt(this.ast, target, this.caret);
             this.ast = result.root;
@@ -1060,6 +1127,41 @@ class MathRegion extends Component {
 
         if (text.length !== 1 || text === " ")
             return false;
+
+        /* With the cursor on an operator, another operator is a correction,
+         * not a template: a fraction becomes a product and the other way
+         * round, without dismantling what is on either side. */
+        if (this.cursor &&
+            (this.cursor.kind === "binary.op" ||
+             this.cursor.kind === "fraction.op" ||
+             this.cursor.kind === "eval.op") &&
+            (text === "+" || text === "-" || text === "*" || text === "/" ||
+             text === "^" || text === "=")) {
+            const node = this.cursor.node;
+            if (node && node.type === "binary") {
+                this.recordEdit();
+                node.op = text;
+                const kind = text === "/" ? "fraction.op" : "binary.op";
+                this.cursor = { node: node, kind: kind };
+                this.anchor = this.cursor;
+                this.caret = 0;
+                this.syncFromAst();
+                return true;
+            }
+            if (node && node.type === "eval") {
+                if (text === "=")
+                    return true;
+                this.recordEdit();
+                const next = { type: "binary", op: text, left: node.value,
+                               right: MathEdit.empty(), implicit: false };
+                this.ast = MathEdit.replace(this.ast, node, next);
+                this.cursor = { node: next.right, kind: "empty" };
+                this.anchor = this.cursor;
+                this.caret = 0;
+                this.syncFromAst();
+                return true;
+            }
+        }
 
         if (this.cursor &&
             (this.cursor.kind === "assign.lhs" ||

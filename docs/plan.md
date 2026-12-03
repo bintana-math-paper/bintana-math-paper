@@ -26,7 +26,7 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (66 tests).
+- a widget-free `lib/mathpaper` with a console test suite (67 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor is a prototype (the flow's own layout still differs from the
@@ -245,7 +245,9 @@ The six increments above are done.  The next plan is:
   migrated from `Pdf.pageMap` after its first evaluation.
 - Done: a math region is edited **where it is**: double-click puts the live 2D
   editor over the formula with no panel, the global `MathPalette` acts on it,
-  and Esc/click-away returns to the sheet.  Text is edited in place the same
+  and Esc/click-away returns to the sheet.  A fraction bar and a binary
+  operator are clickable slots, so the sign itself can be corrected; an empty
+  side of a binary and the trailing `=` can be deleted with Backspace/Delete.  Text is edited in place the same
   way, at the print size, with the flow's plain text editor.  Click selects,
   drag moves, the handle resizes a plot or text block, `Delete` removes; all
   are undoable.  `+`/`-`/`0` zoom for reading.

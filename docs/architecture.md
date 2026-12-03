@@ -283,9 +283,14 @@ switching views ends the edit and `rebuild` recreates the flow views from the
 document.  The editor draws at 100%: a sheet point is a pixel, so the caret
 lands on the glyph; zoom is for reading, and starting an edit returns to 100%.
 
-A click selects an object (thin outline, no chrome); dragging its body moves
-it, the bottom-right handle resizes a plot or a text block, `Delete` removes
-it, and all three are one `UndoStack` step.  Math and text height follow their
+Inside a formula, the signs are editable too: a fraction bar and a binary
+operator are slots of their own, so clicking one highlights it and typing
+another replaces the sign (`/` becomes `*` without touching either side);
+Backspace on it keeps the left side, Delete keeps the right, and Backspace in
+the empty right side of a trailing `=` removes the `=` and leaves the
+expression.  A click selects an object (thin outline, no chrome); dragging its
+body moves it, the bottom-right handle resizes a plot or a text block,
+`Delete` removes it, and all three are one `UndoStack` step.  Math and text height follow their
 content after each evaluation.  Text is edited in place too: the flow's plain
 text editor is moved onto the sheet at the print size, with its header and
 preview hidden, so a paragraph is typed where it prints.  Its line breaks are
