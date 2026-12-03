@@ -3022,6 +3022,10 @@ class MathPaperTest extends Test {
         const integralSign = this.slot(integral, "integral.operator");
         const integralUpper = this.slot(integral, "integral.upper");
         const integralLower = this.slot(integral, "integral.lower");
+        this.Check(integralSign.h > 32,
+                   "the integral sign is a display-sized operator");
+        this.Check(integralLower.x < integralUpper.x,
+                   "the lower limit is pulled left by the italics correction");
         this.Check(integralUpper.y > 0,
                    "the upper integral limit sits below the sign top");
         this.Check(integralUpper.y < integralSign.y + integralSign.h / 2 &&
