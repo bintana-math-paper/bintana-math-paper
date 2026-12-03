@@ -250,6 +250,11 @@ The six increments above are done.  The next plan is:
 - Done: the sheet is the main view.  Regions have `page`, `x`, `y`, `width`
   and `height`; the PDF draws those coordinates, and an old flow document is
   migrated from `Pdf.pageMap` after its first evaluation.
+- Done: **typing on blank paper** starts a math region at a crosshair, `"`
+  starts text, `:` is `:=`, Enter commits and puts the crosshair on the next
+  line, Space selects a term, and a formula ending in `=` shows its result on
+  the same line.  A definition shows no result.  `tests/typing.sh` types the
+  Chapter 2 sequence and checks the saved document.
 - Done: a math region is edited **where it is**: double-click puts the live 2D
   editor over the formula with no panel, the global `MathPalette` acts on it,
   and Esc/click-away returns to the sheet.  A fraction bar and a binary

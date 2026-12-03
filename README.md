@@ -17,6 +17,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - A **real menu bar** (File, Edit, View, Insert, Export, Help), an **icon
   toolbar** for the document actions and a **sidebar** with the insert tools,
   the math palette, a region outline and the selection's page and size.
+- **Type on the paper**: click a blank spot, get a crosshair, and start
+  typing — a math region grows there.  `:` defines (`t:10`), `=` evaluates
+  with the result on the same line, Enter commits and puts the crosshair on
+  the next line, Space selects the term before an operator, and `"` starts a
+  text region.
 - **Text, math, data, matrix, plot, solve and ODE regions** placed on a
   sheet.  The sheet is the editor: click selects, drag moves, the handle
   resizes a plot or a text block, and `Delete` removes.  The Flow view still
@@ -27,7 +32,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   **Rich** is on, with a live preview under the editor; plot regions carry per-curve legend
   labels and optional x/y axis labels.
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
-  evaluated lines ending in `=`.  Inside the 2D editor a sign is a slot:
+  evaluated lines ending in `=`, whose result is drawn after the sign.
+  A definition shows only what it defines.  Inside the 2D editor a sign is a slot:
   click a fraction bar or an operator and type another to correct it, and
   Backspace in the empty side of a trailing `=` removes it.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,

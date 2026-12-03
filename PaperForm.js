@@ -154,7 +154,7 @@ class PaperForm extends Form {
         if (this.startNoSidebar)
             this.setSidebar(false);
         Timer.After(200, () => {
-            if (this.pageView)
+            if (this.pageView && !this.sheetEdit)
                 PageCanvas.SetFocus();
         });
     }
@@ -642,7 +642,8 @@ class PaperForm extends Form {
         this.updatePalette();
         if (this.pageView) {
             this.renderPageView();
-            Timer.After(0, () => PageCanvas.SetFocus());
+            if (!this.sheetEdit)
+                Timer.After(0, () => PageCanvas.SetFocus());
         } else {
             this.updatePageSeparators();
         }
@@ -833,6 +834,19 @@ class PaperForm extends Form {
                             selected.y + selected.height - 4, 9, 9);
                 p.Stroke();
             }
+        }
+
+        if (this.sheetInsert && !this.sheetEdit) {
+            const point = this.sheetInsert;
+            const cx = this.sheetX0() + point.x * zoom;
+            const cy = this.sheetPageY(point.page) + point.y * zoom;
+            p.Color = "#3584e4";
+            p.LineWidth = 1.2;
+            p.MoveTo(cx - 7, cy);
+            p.LineTo(cx + 7, cy);
+            p.MoveTo(cx, cy - 7);
+            p.LineTo(cx, cy + 7);
+            p.Stroke();
         }
 
         p.Font = "Cantarell 8";
@@ -1085,15 +1099,55 @@ class PaperForm extends Form {
         this.updateStatus();
     }
 
+    /* The keys a formula can start with, written the way the 2D editor
+     * writes them (`15-8/104.5=`). */
+    insertText(key) {
+        if (key.length === 1)
+            return key;
+        if (key === "plus")        return "+";
+        if (key === "minus")       return "-";
+        if (key === "asterisk")    return "*";
+        if (key === "slash")       return "/";
+        if (key === "asciicircum") return "^";
+        if (key === "period")      return ".";
+        if (key === "comma")       return ",";
+        if (key === "colon")       return ":";
+        if (key === "equal")       return "=";
+        if (key === "parenleft")   return "(";
+        if (key === "parenright")  return ")";
+        if (key === "bracketleft") return "[";
+        if (key === "bracketright") return "]";
+        if (key === "exclam")      return "!";
+        if (key === "less")        return "<";
+        if (key === "greater")     return ">";
+        return "";
+    }
+
     PageCanvas_KeyPress(key, ctrl, shift, alt) {
         if (key === "Escape") {
             if (this.sheetEdit) {
                 this.finishSheetEdit();
                 return true;
             }
+            if (this.sheetInsert) {
+                this.sheetInsert = null;
+                PageCanvas.Redraw();
+                return true;
+            }
             if (this.pageSelection >= 0) {
                 this.pageSelection = -1;
                 PageCanvas.Redraw();
+                return true;
+            }
+        }
+        if (this.sheetInsert && !ctrl && !alt) {
+            if (key === "quotedbl") {
+                this.createAtCursor("", true);
+                return true;
+            }
+            const text = this.insertText(key);
+            if (text) {
+                this.createAtCursor(text, false);
                 return true;
             }
         }
@@ -1138,9 +1192,71 @@ class PaperForm extends Form {
                                                  : "Show the sidebar";
     }
 
+    /* A key typed on blank paper starts a region at the crosshair, the way
+     * Mathcad does; the rest of the formula goes to the editor. */
+    createAtCursor(text, textRegion) {
+        if (!this.sheetInsert || !this.document)
+            return;
+        const point = this.sheetInsert;
+        this.sheetInsert = null;
+        const margin = Document.marginValue(this.document.margin);
+        const x = Math.max(0, Math.min(595 - margin - 120, point.x));
+        const y = Math.max(58, Math.min(842 - 80, point.y));
+        const width = Math.max(120, 595 - x - margin);
+        const data = textRegion
+            ? { type: "text", source: "", style: "body", rich: false }
+            : { type: "math", source: text };
+        data.page = point.page;
+        data.x = x;
+        data.y = y;
+        data.width = width;
+        data.height = Math.max(30, Pdf.height(data, width));
+
+        const before = this.snapshot();
+        this.document.regions.push(data);
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        const after = this.snapshot();
+        this.undo.Add("Add a region",
+                      () => this.restore(after),
+                      () => this.restore(before));
+        this.updateUndo();
+        const index = this.document.regions.indexOf(data);
+        this.pageSelection = index;
+        this.renderPageView();
+        Timer.After(0, () => this.startSheetEdit(index, !textRegion));
+    }
+
+    commitSheetEdit() {
+        if (!this.sheetEdit)
+            return;
+        const index = this.sheetEdit.index;
+        const geometry = Document.geometryOf(this.document.regions[index]);
+        this.finishSheetEdit();
+        if (!geometry) {
+            PageCanvas.SetFocus();
+            return;
+        }
+        let page = geometry.page;
+        let y = geometry.y + geometry.height + 8;
+        if (y > 842 - 80) {
+            page++;
+            y = 58;
+        }
+        this.sheetInsert = { page: page, x: geometry.x, y: y };
+        this.pageSelection = -1;
+        this.renderPageView();
+        PageCanvas.SetFocus();
+        const sy = this.sheetPageY(page) + y;
+        if (sy < Scroll.ScrollY || sy > Scroll.ScrollY + 560)
+            Scroll.ScrollY = Math.max(0, sy - 80);
+        this.Status.Text = "Ready for the next region · page " + page;
+    }
+
     /* Edit a math region on its own sheet, with no panel: the live editor is
      * the formula, and the palette above the sheet acts on it. */
-    startSheetEdit(index) {
+    startSheetEdit(index, atEnd) {
         if (!this.pageView || !this.document)
             return;
         if (this.sheetEdit)
@@ -1199,10 +1315,14 @@ class PaperForm extends Form {
         this.sheetEdit = { index: index, host: host, view: view, text: text };
         this.updateSelectionInfo();
         view.onBareEscape = () => this.finishSheetEdit();
+        if (!text)
+            view.onCommit = () => this.commitSheetEdit();
         this.renderPageView();
         this.revealRegion(index);
         this.applyPageView();
         view.SetFocusHere();
+        if (atEnd && view.caretToEnd)
+            view.caretToEnd();
         this.Status.Text = "Editing " + (text ? "text" : "math") +
                            " region " + (index + 1) +
                            " on the sheet · Esc or click away when done";

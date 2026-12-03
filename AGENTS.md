@@ -68,6 +68,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # in-place math editor on region N
 ./tests/page.sh tests/mathml.mpaper /tmp/page --inline=1
 
+# The Chapter 2 typing flow, with xdotool; the saved document is the assertion
+./tests/typing.sh
+
 # Which declared icons this desktop has
 BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
 

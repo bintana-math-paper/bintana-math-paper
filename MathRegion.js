@@ -29,6 +29,7 @@ class MathRegion extends Component {
         this.syncing = false;
         this.history = [];
         this.future = [];
+        this.inlineResult = "";
         this.anchor = null;
         this.caret = 0;
         this.dragging = false;
@@ -54,10 +55,30 @@ class MathRegion extends Component {
     }
 
     Present(data) {
+        this.inlineResult = data && Pdf.isEvaluation(data)
+            ? (data.latex || Pdf.result(data) || "") : "";
         if (data.error) {
+            this.inlineResult = "";
             ResultView.Visible = false;
             Output.Visible = true;
             Output.Text = "Error: " + data.error;
+            this.resizeEditor();
+            MathCanvas.Redraw();
+            return;
+        }
+        if (this.inlineResult) {
+            ResultView.Visible = false;
+            Output.Visible = false;
+            this.resizeEditor();
+            MathCanvas.Redraw();
+            return;
+        }
+        if (data.definition) {
+            ResultView.Visible = false;
+            Output.Visible = true;
+            Output.Text = "";
+            this.resizeEditor();
+            MathCanvas.Redraw();
             return;
         }
 
@@ -87,6 +108,8 @@ class MathRegion extends Component {
                 text = data.name + " := " + text;
         }
         Output.Text = text;
+        this.resizeEditor();
+        MathCanvas.Redraw();
     }
 
     SetFocusHere() {
@@ -521,7 +544,12 @@ class MathRegion extends Component {
 
     resizeEditor() {
         const box = this.ast ? MathLayout.layoutTree(this.ast) : null;
-        const height = box ? Math.ceil(box.h) + 8 : 28;
+        let height = box ? Math.ceil(box.h) + 8 : 28;
+        if (this.inlineResult) {
+            const result = MathLayout.layout(this.inlineResult);
+            if (result)
+                height = Math.max(height, Math.ceil(result.h) + 8);
+        }
         MathCanvas.Height = Math.max(28, Math.min(160, height));
     }
 
@@ -539,6 +567,77 @@ class MathRegion extends Component {
         return box.slots.length ? { node: box.slots[0].node,
                                      kind: box.slots[0].kind,
                                      index: box.slots[0].index } : null;
+    }
+
+    /* Space takes the selection out one expression at a time: the term, then
+     * the operation around it, up to the whole formula. */
+    expandSelection() {
+        if (!this.ast)
+            return;
+        /* A definition whose value was just typed can leave no cursor (the
+         * last keystroke may have been followed by a recalculation).  Space
+         * then means the last term, not the whole formula. */
+        if ((!this.anchor || !this.cursor)) {
+            const last = MathEdit.lastLeaf(this.ast);
+            if (last) {
+                this.cursor = { node: last,
+                                kind: last.type === "empty" ? "empty" : "leaf" };
+                this.anchor = this.cursor;
+            }
+        }
+        let target = this.selectionTarget() || this.cursor ||
+                     { node: this.ast, kind: "leaf" };
+        let node = target.node || this.ast;
+        /* A cursor on the whole formula (the state after a definition was
+         * typed) starts from its last term, so one Space selects `acc/2` and
+         * the next the sum around it, instead of jumping to everything. */
+        if (node === this.ast) {
+            const last = MathEdit.lastLeaf(this.ast);
+            if (last) {
+                node = last;
+                this.cursor = { node: last,
+                                kind: last.type === "empty" ? "empty" : "leaf" };
+                this.anchor = this.cursor;
+            }
+        }
+        if (this.anchor && this.cursor &&
+            (this.anchor.node !== this.cursor.node ||
+             this.anchor.kind !== this.cursor.kind)) {
+            node = MathEdit.commonAncestor(this.ast, this.anchor.node,
+                                           this.cursor.node) || node;
+        }
+        target = MathEdit.parentOf(this.ast, node) || node;
+        const first = MathEdit.firstLeaf(target);
+        const last = MathEdit.lastLeaf(target);
+        if (!first || !last)
+            return;
+        this.anchor = { node: first,
+                        kind: first.type === "empty" ? "empty" : "leaf" };
+        this.cursor = { node: last,
+                        kind: last.type === "empty" ? "empty" : "leaf" };
+        this.caret = MathEdit.textOf(last).length;
+        this.updateMatrixTools();
+        MathCanvas.Redraw();
+    }
+
+    /* The caret after a character just typed into a new region. */
+    caretToEnd() {
+        const box = this.ast ? MathLayout.layoutTree(this.ast) : null;
+        if (!box)
+            return;
+        let last = null;
+        for (let i = 0; i < box.slots.length; i++) {
+            const slot = box.slots[i];
+            if (slot.kind === "leaf" || slot.kind === "empty")
+                last = slot;
+        }
+        if (!last)
+            return;
+        this.cursor = { node: last.node, kind: last.kind,
+                        index: last.index };
+        this.anchor = this.cursor;
+        this.caret = MathEdit.textOf(last.node).length;
+        MathCanvas.Redraw();
     }
 
     findCursorSlot(box) {
@@ -678,6 +777,19 @@ class MathRegion extends Component {
         this.editorAt = MathLayout.drawBox(p, box, 4, 3, width - 8, height - 6);
         if (!this.editorAt)
             return;
+
+        if (this.inlineResult) {
+            const result = MathLayout.layout(this.inlineResult);
+            if (result) {
+                const at = this.editorAt;
+                const rx = at.x + box.w * at.scale + 10;
+                const ry = at.y + (box.axis - result.axis) * at.scale;
+                p.Color = this.data && this.data.error ? "#a51d2d" : "#111111";
+                MathLayout.draw(p, rx, ry, this.inlineResult,
+                                Math.max(40, width - rx - 4),
+                                result.h + 4);
+            }
+        }
 
         const focus = this.findCursorSlot(box) || this.firstSlot(box);
         if (!focus)
@@ -1018,6 +1130,17 @@ class MathRegion extends Component {
             Input.SetFocus();
             return true;
         }
+        if (key === "Return") {
+            if (this.onCommit) {
+                this.onCommit();
+                return true;
+            }
+            return false;
+        }
+        if (key === "space" && this.ast) {
+            this.expandSelection();
+            return true;
+        }
         if ((key === "Left" || key === "Right") && this.cursor &&
             this.cursor.kind === "leaf") {
             const length = MathEdit.textOf(this.cursor.node).length;
@@ -1123,10 +1246,70 @@ class MathRegion extends Component {
         else if (key === "asciicircum") text = "^";
         else if (key === "period") text = ".";
         else if (key === "equal") text = "=";
+        else if (key === "colon") text = ":";
+        else if (key === "parenleft") text = "(";
+        else if (key === "parenright") text = ")";
+        else if (key === "bracketleft") text = "[";
+        else if (key === "bracketright") text = "]";
+        else if (key === "comma") text = ",";
+        else if (key === "semicolon") text = ";";
         else if (key === "space") text = " ";
 
         if (text.length !== 1 || text === " ")
             return false;
+
+        /* `:` after a name starts a definition: the value is the empty slot
+         * the person types into, and the source becomes `name := value`. */
+        if (text === ":" && this.ast &&
+            (this.ast.type === "sym" || this.ast.type === "call")) {
+            this.recordEdit();
+            const assign = { type: "assign", lhs: MathAst.source(this.ast),
+                             value: MathEdit.empty() };
+            this.ast = assign;
+            this.cursor = { node: assign, kind: "assign.value" };
+            this.anchor = this.cursor;
+            this.caret = 0;
+            this.syncFromAst();
+            return true;
+        }
+
+        /* `d(` starts a call: the name becomes the function and the cursor
+         * moves into its first argument.  `)` only closes it; the tree keeps
+         * the call and the next key can define or evaluate it. */
+        if (text === "(" && this.ast && this.ast.type === "sym") {
+            this.recordEdit();
+            const call = { type: "call", name: this.ast.name,
+                           args: [MathEdit.empty()] };
+            this.ast = call;
+            this.cursor = { node: call, kind: "call.argument", index: 0 };
+            this.anchor = this.cursor;
+            this.caret = 0;
+            this.syncFromAst();
+            return true;
+        }
+        if (text === ")") {
+            if (this.ast && this.ast.type === "call")
+                return true;
+        }
+
+        /* `=` evaluates the whole formula, not the leaf the caret happens to
+         * be in, unless the person selected a part with Space first. */
+        if (text === "=") {
+            const multi = this.anchor && this.cursor &&
+                (this.anchor.node !== this.cursor.node ||
+                 this.anchor.kind !== this.cursor.kind);
+            const target = multi ? this.selectionTarget() : this.ast;
+            if (!target)
+                return true;
+            this.recordEdit();
+            const result = MathEdit.wrap(this.ast, target, "=");
+            this.ast = result.root;
+            this.cursor = { node: result.target, kind: "leaf" };
+            this.anchor = this.cursor;
+            this.caret = this.caretEnd(this.cursor);
+            this.syncFromAst();
+            return true;
+        }
 
         /* With the cursor on an operator, another operator is a correction,
          * not a template: a fraction becomes a product and the other way

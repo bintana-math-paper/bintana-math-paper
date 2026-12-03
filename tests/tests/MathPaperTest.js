@@ -2896,6 +2896,12 @@ class MathPaperTest extends Test {
         this.Eq(MathEdit.normalizeKey("KP_Left"), "Left");
         this.Eq(MathEdit.normalizeKey("a"), "a");
 
+        const sum = MathAst.parse("1 + 2");
+        this.Eq(MathEdit.lastLeaf(sum).text, "2");
+        const evaluated = MathEdit.wrap(sum, sum, "=");
+        this.Eq(evaluated.root.type, "eval");
+        this.Eq(MathAst.source(evaluated.root), "1 + 2 =");
+
         let root = MathAst.parse("x + 1");
         let box = MathLayout.layoutTree(root);
         let slot = null;
@@ -3381,9 +3387,18 @@ class MathPaperTest extends Test {
 
         const variable = { type: "math", source: "mass := 2 kg", result: "2 kg",
                            definition: true, name: "mass" };
-        this.Eq(Pdf.result(variable), "2 kg");
-        this.Check(Pdf.height(variable) > Pdf.height(function_),
-                   "a shown result takes room");
+        this.Eq(Pdf.result(variable), "");
+        this.Eq(Pdf.height(variable), Pdf.height(function_),
+                "a definition takes only its source line");
+
+        const evaluated = { type: "math", source: "mass*3 =", result: "6 kg" };
+        this.Eq(Pdf.result(evaluated), "6 kg");
+        this.Check(Pdf.isEvaluation(evaluated),
+                   "a trailing = is an evaluation");
+        this.Check(Pdf.height(evaluated) < Pdf.height(variable) + 24,
+                   "the evaluation result is on the same line");
+        this.Check(!Pdf.isEvaluation({ type: "math", source: "1 <= 2" }),
+                   "a comparison is not an evaluation");
     }
 
     testPdfWrap() {
