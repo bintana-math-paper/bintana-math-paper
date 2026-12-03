@@ -26,7 +26,7 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (68 tests).
+- a widget-free `lib/mathpaper` with a console test suite (69 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor is a prototype (the flow's own layout still differs from the
@@ -260,6 +260,10 @@ The six increments above are done.  The next plan is:
   Engineering, places, exponential threshold and trailing zeros.  It is saved
   beside the region, never invalidates the result, and the Format menu reveals
   the sidebar card.  The LaTeX export keeps the original form.
+- Done: **X-Y plots**: x and y expressions drawn at the axes, an independent
+  variable, a range, automatic y limits, line style/width/color and a legend
+  in the chosen corner.  Double-click or the axis labels reveal the Plot card;
+  the Format menu has Plot format.  `Engine.sample` takes the variable name.
 - Done: a math region is edited **where it is**: double-click puts the live 2D
   editor over the formula with no panel, the global `MathPalette` acts on it,
   and Esc/click-away returns to the sheet.  A fraction bar and a binary
@@ -270,10 +274,10 @@ The six increments above are done.  The next plan is:
   are undoable.  `+`/`-`/`0` zoom for reading.
 - Done: `tests/page.sh` captures the sheet and `--inline=N` the in-place
   editor; the geometry round trip and its migration are pinned by the suite.
-- Remaining: a settings dialog for plots and blocks (today they are configured
-  in the Flow view), moving an object to another page, and a true print layout
-  for text (the in-place editor is the toolkit's, so its line breaks can differ
-  from `Pdf.wrapWidth`'s).
+- Remaining: Save As and Print, the toolbar groups (Calculator, Evaluation,
+  Calculus, Matrix, Graph), moving an object to another page, and a true print
+  layout for text (the in-place editor is the toolkit's, so its line breaks
+  can differ from `Pdf.wrapWidth`'s).
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported

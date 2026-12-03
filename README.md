@@ -18,8 +18,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   **icon toolbar** for the document actions and a **sidebar** with the insert
   tools, the math palette, a region outline, the selection's page and size, and
   the selected result's format (General, Decimal, Scientific or Engineering,
-  places, exponential threshold and trailing zeros).  **Format > Result
-  format…** brings that card into view.
+  places, exponential threshold and trailing zeros) and the selected plot's
+  x/y expressions, range, line style, width, color and legend position.
+  **Format > Result format…** and **Format > Plot format…** bring those cards
+  into view.
 - **Type on the paper**: click a blank spot, get a crosshair, and start
   typing — a math region grows there.  `:` defines (`t:10`), `=` evaluates
   with the result on the same line, Enter commits and puts the crosshair on
@@ -32,8 +34,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   region starts an explicit page.
   A text region may be a **Heading** (larger and bold, a `\section*` in the
   LaTeX export) and may read `**bold**`, `*italic*` and `- ` bullet lines when
-  **Rich** is on, with a live preview under the editor; plot regions carry per-curve legend
-  labels and optional x/y axis labels.
+  **Rich** is on, with a live preview under the editor.  A plot is an X-Y
+  graph with its x and y expressions drawn at the axes (click them to edit),
+  automatic y limits, a line style, width, color and legend; double-click the
+  graph for its card.
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
   evaluated lines ending in `=`, whose result is drawn after the sign and can
   be formatted per region (display only; the value is unchanged).  A

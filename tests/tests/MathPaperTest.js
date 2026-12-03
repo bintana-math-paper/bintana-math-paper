@@ -3320,6 +3320,46 @@ class MathPaperTest extends Test {
         this.Check(Math.abs(values[2] - 4) < 1e-9, "" + values[2]);
     }
 
+    testPlotFormat() {
+        const values = Plot.sample(this.engine, "t^2", 0, 2, 3, "t");
+        this.Eq(values.length, 3);
+        this.Check(Math.abs(values[0]) < 1e-9, "" + values[0]);
+        this.Check(Math.abs(values[2] - 4) < 1e-9, "" + values[2]);
+
+        const document = this.doc();
+        document.regions.push({
+            type: "plot", expression: "t^2", xname: "t",
+            xmin: 0, xmax: 2, labels: "Squared", xlabel: "", ylabel: "",
+            style: "dashed", lineWidth: 3, color: "#c64600",
+            legend: "bottom-right"
+        });
+        const parsed = Document.parse(document.toJSON());
+        const plot = parsed.regions[0];
+        this.Eq(plot.xname, "t");
+        this.Eq(plot.style, "dashed");
+        this.Eq(plot.lineWidth, 3);
+        this.Eq(plot.color, "#c64600");
+        this.Eq(plot.legend, "bottom-right");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot-format-test.png");
+        Drawing.Save(png, 320, 180, (p, width, height) => {
+            Plot.draw(p, width, height, this.engine, "t^2", 0, 2, 80,
+                      "Squared", "t", "t^2",
+                      { variable: "t", color: "#c64600", width: 3,
+                        dash: Plot.dash("dashed"), legend: "bottom-right" });
+        });
+        this.Check(File.Info(png).Size > 0, "the styled plot drew a PNG");
+        File.Delete(png);
+
+        const pdf = Path.Join(Application.CacheDirectory,
+                              "math-plot-format-test.pdf");
+        this.Check(Pdf.write(pdf, parsed, this.engine) >= 1,
+                   "the styled plot writes a PDF");
+        this.Check(File.Info(pdf).Size > 0, "the styled plot PDF was written");
+        File.Delete(pdf);
+    }
+
     testPlotMultiple() {
         const list = Plot.expressions("sin(x)\ncos(x); x");
         this.Eq(list.length, 3);

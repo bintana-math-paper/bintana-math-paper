@@ -91,10 +91,13 @@ class PlotRegion extends Component {
             p.Text("No calculation engine", 12, 20);
             return;
         }
+        const list = Plot.expressions(this.data.expression || "");
         Plot.draw(p, width, height, this.engine,
                   this.data.expression || "", this.data.xmin, this.data.xmax,
                   this.pan ? 80 : 240, this.data.labels || "",
-                  this.data.xlabel || "", this.data.ylabel || "");
+                  this.data.xlabel || this.data.xname || "x",
+                  this.data.ylabel || (list[0] || ""),
+                  Plot.regionOptions(this.data));
     }
 
     Canvas_MouseDown(x, y, button) {

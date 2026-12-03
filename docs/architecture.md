@@ -278,6 +278,20 @@ that region on the sheet, `Outline_Activate` edits it.  The split position is
 250; hiding the sidebar sets it to 0 and the toolbar's sidebar button brings
 it back.
 
+### Plots
+
+A plot region carries its y expression, the independent variable (`xname`,
+`x` by default), the range, and the display fields: `style`, `lineWidth`,
+`color` and `legend`.  `Engine.sample(expression, xmin, xmax, count, name)`
+substitutes that variable (not a fixed `x`), so a plot of `d(t)` samples `t`.
+`Plot.draw` takes the same `{ variable, color, width, dash, legend }` options
+from `Plot.regionOptions`, draws the x name at the bottom and the first y
+expression at the left (the axis placeholders), finds the y limits from the
+samples, and draws the legend in the chosen corner.  The sheet, the PDF and
+the Flow plot share it.  The sidebar's Plot card and the Format menu edit the
+selected plot; double-clicking the graph (or one of its axis labels) shows the
+card.
+
 ### Result format
 
 `ResultFormat` spells a calculated result without touching its value.  A

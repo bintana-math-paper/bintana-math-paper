@@ -30,6 +30,7 @@ class PaperForm extends Form {
         this.sidebarVisible = true;
         this.syncingOutline = false;
         this.syncingFormat = false;
+        this.syncingPlot = false;
         this.pageZoom  = 1;
         this.sheetEdit = null;
         this.sheetResize = null;
@@ -988,6 +989,21 @@ class PaperForm extends Form {
                            hit.geometry.page +
                            (ctrl ? " · editing in the flow"
                                  : hit.geometry ? " · double-click to edit" : "");
+
+        /* A plot is edited by its axis placeholders: the x name at the
+         * bottom, the y expression at the left. */
+        if (hit.geometry && this.document.regions[hit.index].type === "plot") {
+            const rect = this.sheetRect(hit.index);
+            if (rect && y > rect.y + rect.height - 30) {
+                this.showPlotCard(hit.index, "x");
+                return;
+            }
+            if (rect && x < rect.x + 64) {
+                this.showPlotCard(hit.index, "y");
+                return;
+            }
+        }
+
         if (ctrl) {
             this.editPageRegion(hit.index);
             return;
@@ -1011,6 +1027,8 @@ class PaperForm extends Form {
         const region = this.document.regions[hit.index];
         if (region.type === "math" || region.type === "text") {
             this.startSheetEdit(hit.index);
+        } else if (region.type === "plot") {
+            this.showPlotCard(hit.index);
         } else {
             this.pageSelection = hit.index;
             this.updateSelectionInfo();
@@ -1504,6 +1522,7 @@ class PaperForm extends Form {
             PropPos.Text = "";
             BtnFlowSettings.Enabled = false;
             this.updateFormatControls(null);
+            this.updatePlotControls(null);
             return;
         }
         const region = this.document.regions[index];
@@ -1518,6 +1537,7 @@ class PaperForm extends Form {
               Math.round(geometry.y) : "";
         BtnFlowSettings.Enabled = true;
         this.updateFormatControls(region);
+        this.updatePlotControls(region);
         if (!this.syncingOutline) {
             this.syncingOutline = true;
             if (index < Outline.Count) {
@@ -1545,6 +1565,115 @@ class PaperForm extends Form {
         this.syncingFormat = false;
     }
 
+    updatePlotControls(region) {
+        const plot = region && region.type === "plot";
+        PlotXName.Enabled = plot;
+        PlotExpression.Enabled = plot;
+        PlotXMin.Enabled = plot;
+        PlotXMax.Enabled = plot;
+        PlotLabel.Enabled = plot;
+        PlotStyle.Enabled = plot;
+        PlotWidth.Enabled = plot;
+        PlotColor.Enabled = plot;
+        PlotLegend.Enabled = plot;
+        this.syncingPlot = true;
+        if (!plot) {
+            PlotXName.Text = "x";
+            PlotExpression.Text = "";
+            PlotXMin.Text = "0";
+            PlotXMax.Text = "6.283185307";
+            PlotLabel.Text = "";
+            PlotStyle.Index = 0;
+            PlotWidth.Value = 2;
+            PlotColor.Index = 0;
+            PlotLegend.Index = 4;
+        } else {
+            PlotXName.Text = region.xname || "x";
+            PlotExpression.Text = region.expression || "";
+            PlotXMin.Text = String(region.xmin);
+            PlotXMax.Text = String(region.xmax);
+            PlotLabel.Text = region.labels || "";
+            PlotStyle.Index = ["solid", "dashed", "dotted"]
+                .indexOf(region.style || "solid");
+            PlotWidth.Value = region.lineWidth || 2;
+            const color = ["#3584e4", "#e5a50a", "#2ec27e",
+                           "#c64600", "#813d9c", "#1a1a1a"]
+                .indexOf(region.color);
+            PlotColor.Index = color >= 0 ? color : 0;
+            PlotLegend.Index = ["top-left", "top-right", "bottom-left",
+                                "bottom-right", "none"]
+                .indexOf(region.legend || "none");
+        }
+        this.syncingPlot = false;
+    }
+
+    applyPlot() {
+        if (this.syncingPlot || !this.document)
+            return;
+        const index = this.pageSelection;
+        if (index < 0 || index >= this.document.regions.length)
+            return;
+        const region = this.document.regions[index];
+        if (region.type !== "plot")
+            return;
+        const xmin = Number(PlotXMin.Text);
+        const xmax = Number(PlotXMax.Text);
+        if (!Document.finite(xmin) || !Document.finite(xmax) || !(xmin < xmax)) {
+            this.Status.Text = "The plot range must be two numbers with min < max";
+            return;
+        }
+        region.xname = PlotXName.Text.trim() || "x";
+        region.expression = PlotExpression.Text;
+        region.xmin = xmin;
+        region.xmax = xmax;
+        region.labels = PlotLabel.Text;
+        region.style = ["solid", "dashed", "dotted"][PlotStyle.Index || 0];
+        region.lineWidth = PlotWidth.Value;
+        region.color = ["#3584e4", "#e5a50a", "#2ec27e",
+                        "#c64600", "#813d9c", "#1a1a1a"][PlotColor.Index || 0];
+        region.legend = ["top-left", "top-right", "bottom-left",
+                         "bottom-right", "none"][PlotLegend.Index || 0];
+        this.dirty = true;
+        this.refreshRegion(region);
+        this.renderPageView();
+        this.updateStatus();
+    }
+
+    PlotXName_Change()      { this.applyPlot(); }
+    PlotExpression_Change() { this.applyPlot(); }
+    PlotXMin_Change()       { this.applyPlot(); }
+    PlotXMax_Change()       { this.applyPlot(); }
+    PlotLabel_Change()      { this.applyPlot(); }
+    PlotStyle_Select()      { this.applyPlot(); }
+    PlotWidth_Change()      { this.applyPlot(); }
+    PlotColor_Select()      { this.applyPlot(); }
+    PlotLegend_Select()     { this.applyPlot(); }
+
+    showPlotCard(index, focus) {
+        this.pageSelection = index;
+        this.updateSelectionInfo();
+        this.setSidebar(true);
+        Timer.After(0, () => {
+            if (focus === "y")
+                PlotExpression.SetFocus();
+            else
+                PlotXName.SetFocus();
+            SidebarScroller.ScrollY = SidebarScroller.ScrollMaxY;
+        });
+        this.Status.Text = "Plot settings for region " + (index + 1);
+    }
+
+    MnuFormatPlot_Click() {
+        const index = this.pageSelection;
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length ||
+            this.document.regions[index].type !== "plot") {
+            this.Status.Text = "Select a plot to format it";
+            return;
+        }
+        this.showPlotCard(index);
+    }
+
     applyResultFormat() {
         if (this.syncingFormat || !this.document)
             return;
@@ -1569,10 +1698,17 @@ class PaperForm extends Form {
 
     refreshRegion(region) {
         for (let i = 0; i < this.views.length; i++) {
-            if (this.views[i].data === region) {
-                this.views[i].Present(region);
-                return;
+            const view = this.views[i];
+            if (view.data !== region)
+                continue;
+            if (region.type === "plot" && view.Load) {
+                view.Load(region);
+                if (view.Redraw)
+                    view.Redraw();
+            } else if (view.Present) {
+                view.Present(region);
             }
+            return;
         }
     }
 
