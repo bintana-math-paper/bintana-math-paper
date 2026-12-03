@@ -271,9 +271,16 @@ tests.
 Builds a box tree from `MathAst`:
 
 ```text
-MathBox { w, h, ascent, draw(p, x, y), slots[], node }
+MathBox { w, h, ascent, axis, draw(p, x, y), slots[], node }
 Slot    { x, y, w, h, kind, node, ... }
 ```
+
+Every box also carries a mathematical axis.  A row aligns its boxes on that
+axis, not on their feet: text's axis is just above its baseline, a fraction's
+is its bar, a big operator's is its centre, and a root's follows its content.
+That is why a fraction beside `Σ` or `∫` sits on the sign's centre instead of
+hanging from its bottom.  Sums and products set their limits above and below
+the sign; an integral sets them at the sign's top and bottom.
 
 A slot is an editable place: a leaf, an empty slot, a fraction numerator or
 denominator, a power exponent, a root content/index, a call argument, a matrix

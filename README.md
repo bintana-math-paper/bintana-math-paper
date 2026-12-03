@@ -411,7 +411,9 @@ pastes it into another math region and saves; it is skipped when `xdotool` or
 window and each region through the runtime's `Widget.Capture()`, without a
 screen capture or a crop.  `tests/mathml.sh` writes the MathML HTML and, when
 Firefox is installed, a rendering of it; compare the source column with the
-MathML column.  It needs the qalculate
+MathML column.  `tests/audit.sh /tmp/math-audit` goes further: it renders a
+formula corpus twice, once through `MathLayout` and once as MathML in Firefox,
+and puts both in one sheet to compare row by row.  Both need the qalculate
 library; `QALCULATE_LIB` names a non-sibling build.
 
 ## Documentation

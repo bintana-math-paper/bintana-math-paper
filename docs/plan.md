@@ -245,6 +245,11 @@ The six increments above are done.  The next plan is:
 - Done: `Mathml.source` and the math region's `MML→` import the exported
   subset back to linear source, plus `mstyle`, `semantics`, `mfenced`,
   `menclose`, `mphantom`, `mover` and namespaced tags.
+- Done: `tests/audit.sh` compares a formula corpus rendered by `MathLayout`
+  with the same sources as MathML in Firefox.  It found and fixed the row
+  axis (fractions and bodies beside big operators), display limits for sums
+  and products, integral limits at the sign's top and bottom, and the
+  exporter's `diff`, `log`, `sum` and improper-integral forms.
 - Remaining: a full MathML importer, Flatpak, DOCX or Mathcad import; LaTeX
   remains the interchange format.
 

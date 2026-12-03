@@ -1093,6 +1093,18 @@ class MathPaperTest extends Test {
                    Mathml.math("integrate(x^2, 0, 1, x)"));
         this.Check(Mathml.math("1 <= 2").indexOf("&#x2264;") > 0,
                    Mathml.math("1 <= 2"));
+        const diff = Mathml.math("diff(x^3, x)");
+        this.Check(diff.indexOf("<mfrac><mo>d</mo><mrow><mo>d</mo>") >= 0 &&
+                   diff.indexOf("</mfrac><msup>") > 0, diff);
+        const log = Mathml.math("log(x, 10)");
+        this.Check(log.indexOf("<msub><mi>log</mi><mn>10</mn></msub>") >= 0,
+                   log);
+        this.Check(Mathml.math("sum(1/n^2, 1, 10, n)").indexOf(
+                   "<mo>=</mo>") > 0,
+                   Mathml.math("sum(1/n^2, 1, 10, n)"));
+        const improper = Mathml.math("integrate(x^2, x)");
+        this.Check(improper.indexOf("&#x2212;&#x221E;") > 0 &&
+                   improper.indexOf("&#x221E;") > 0, improper);
         this.Check(Mathml.math("\\frac{1}{2}").indexOf("<mfrac>") > 0,
                    Mathml.math("\\frac{1}{2}"));
 
@@ -1110,6 +1122,13 @@ class MathPaperTest extends Test {
         const limitBack = Mathml.source(
             Mathml.math("limit(sin(x)/x, x, 0)"));
         this.Check(limitBack.indexOf("limit(") === 0, limitBack);
+        this.Eq(Mathml.source(Mathml.math("diff(x^3, x, 2)")),
+                "diff((x)^(3), x, 2)");
+        this.Eq(Mathml.source(Mathml.math("integrate(x^2, x)")),
+                "integrate((x)^(2), x)");
+        this.Eq(Mathml.source(Mathml.math("log(x, 10)")), "log(x, 10)");
+        this.Eq(Mathml.source(Mathml.math("sum(1/n^2, 1, 10, n)")),
+                "sum((1)/((n)^(2)), 1, 10, n)");
         this.Check(Mathml.parseSource(Mathml.math("1/2")) !== null,
                    "the imported source parses");
         this.Eq(Mathml.source(
@@ -2976,11 +2995,29 @@ class MathPaperTest extends Test {
         this.Check(this.hasSlot(integral, "integral.upper"), "an integral has a ceiling");
         this.Check(this.hasSlot(integral, "integral.lower"), "an integral has a floor");
         this.Check(integral.w > 20 && integral.h > 30, "an integral is a tall box");
+        const integralSign = this.slot(integral, "integral.operator");
+        const integralUpper = this.slot(integral, "integral.upper");
+        const integralLower = this.slot(integral, "integral.lower");
+        this.Check(integralUpper.y < integralSign.y + integralSign.h / 2 &&
+                   integralLower.y > integralSign.y + integralSign.h / 2,
+                   "the integral's limits are at its top and bottom");
 
         const sum = MathLayout.layout("sum(1/n^2, 1, 10, n)");
         this.Check(this.hasSlot(sum, "sum.expression"), "a sum has a body");
         this.Check(this.hasSlot(sum, "sum.upper"), "a sum has a ceiling");
         this.Check(this.hasSlot(sum, "sum.lower"), "a sum has a floor");
+        const sumUpper = this.slot(sum, "sum.upper");
+        const sumLower = this.slot(sum, "sum.lower");
+        const sumSign = this.slot(sum, "sum.operator");
+        const sumBody = this.slot(sum, "sum.expression");
+        this.Check(sumUpper.y + sumUpper.h <= sumLower.y,
+                   "the sum's limits are stacked above and below");
+        this.Check(sumBody.y + sumBody.h / 2 > sumSign.y &&
+                   sumBody.y + sumBody.h / 2 < sumSign.y + sumSign.h,
+                   "the summand sits beside the sign's centre");
+        this.Check(Math.abs((sumUpper.x + sumUpper.w / 2) -
+                            (sumSign.x + sumSign.w / 2)) < 2,
+                   "the sum's limits are centred on the sign");
         const product = MathLayout.layout("product(n, 1, 5, n)");
         this.Check(this.hasSlot(product, "product.expression"), "a product has a body");
         this.Check(this.hasSlot(product, "product.upper"), "a product has a ceiling");

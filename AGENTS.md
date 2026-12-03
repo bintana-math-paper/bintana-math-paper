@@ -60,6 +60,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 
 # MathML HTML, and a Firefox rendering beside it when Firefox is installed
 ./tests/mathml.sh paper.mpaper /tmp/formulas.html
+
+# The formula corpus: MathLayout and MathML in one sheet, plus a Firefox render
+./tests/audit.sh /tmp/math-audit
 ```
 
 `--capture=<dir>` and `--mathml=<file>` are the app's debug flags: the first

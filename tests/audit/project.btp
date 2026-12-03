@@ -1,0 +1,9 @@
+{
+  "id": "io.github.getbintana.MathPapper.Audit",
+  "name": "math-papper-audit",
+  "main": "Main",
+  "uses": ["mathpaper"],
+  "version": "0.1",
+  "description": "Formula rendering audit against MathML",
+  "sources": ["Main.js"]
+}
