@@ -2855,6 +2855,17 @@ class MathPaperTest extends Test {
     }
 
     testMathEdit() {
+        this.Eq(MathEdit.normalizeKey("KP_7"), "7");
+        this.Eq(MathEdit.normalizeKey("KP_0"), "0");
+        this.Eq(MathEdit.normalizeKey("KP_Add"), "+");
+        this.Eq(MathEdit.normalizeKey("KP_Subtract"), "-");
+        this.Eq(MathEdit.normalizeKey("KP_Multiply"), "*");
+        this.Eq(MathEdit.normalizeKey("KP_Divide"), "/");
+        this.Eq(MathEdit.normalizeKey("KP_Decimal"), ".");
+        this.Eq(MathEdit.normalizeKey("KP_Equal"), "=");
+        this.Eq(MathEdit.normalizeKey("KP_Left"), "Left");
+        this.Eq(MathEdit.normalizeKey("a"), "a");
+
         let root = MathAst.parse("x + 1");
         let box = MathLayout.layoutTree(root);
         let slot = null;

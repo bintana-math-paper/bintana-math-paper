@@ -948,6 +948,8 @@ class MathRegion extends Component {
     MathCanvas_KeyPress(key, ctrl, shift, alt) {
         if (this.mode !== "2d")
             return false;
+        const keypad = key.indexOf("KP_") === 0;
+        key = MathEdit.normalizeKey(key);
 
         if (ctrl && (key === "z" || key === "Z")) {
             if (shift) {
@@ -985,8 +987,9 @@ class MathRegion extends Component {
         }
 
         /* Leave the form's shortcuts alone: Ctrl+S, Ctrl+O and the rest are
-         * not text typed into the formula. */
-        if (ctrl || alt)
+         * not text typed into the formula.  A keypad key sometimes arrives
+         * with a synthetic Alt from the keymap; it is still a digit. */
+        if (ctrl || (alt && !keypad))
             return false;
 
         if (key === "Escape") {
