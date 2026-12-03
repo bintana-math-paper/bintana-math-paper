@@ -302,9 +302,11 @@ or absolute-value content, a subscript, or a row gap.  Slots carry the parent
 node and, where needed, the argument/cell index.  This is the contract the
 editor uses; a renderer that draws a picture without slots is not enough.
 
-Text is drawn in STIX by default (`MathLayout.Family`).  A `Painter` measures
-each token while drawing, so a proportional face stays aligned.  The fixed
-`metrics` table is the no-display path used by tests and by preview sizing.
+Text is drawn in STIX Two Math by default (`MathLayout.Family`), the same
+face Firefox and the MATH table use; a single Latin identifier becomes its
+Mathematical Italic code point.  A `Painter` measures each token while
+drawing, so a proportional face stays aligned.  The fixed `metrics` table is
+the no-display path used by tests and by preview sizing.
 `drawBox` exposes the transform used to map a pointer back into box
 coordinates; `MathRegion` uses it for the caret and hit-testing.
 
