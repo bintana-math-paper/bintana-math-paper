@@ -259,6 +259,25 @@ is the only path from an edited tree back to the document.  Unknown syntax
 causes a parse failure; the renderer then falls back to the text it was given
 and Qalculate remains the evaluator.
 
+### The window
+
+The form carries a real menu bar: the top-level `menus` in `PaperForm.form`
+are built by the runtime as a `GtkPopoverMenuBar`, and each item names a
+`Mnu…_Click` method on the form.  The icon toolbar below it uses names from
+the desktop icon theme (`document-save-symbolic`, `folder-open-symbolic`,
+`edit-undo-symbolic`, ...), with tooltips and the shortcuts the buttons
+declare; the app does not ship a stylesheet or draw its own glyphs.
+`tests/icons.sh` on this directory reports whether every declared icon is on
+the desktop and draws.
+
+The body is a `Split`: the sidebar and the sheet or flow.  The sidebar is a
+scroller with the insert commands, the math palette (enabled only while a
+formula is being edited), a `ListBox` outline of the regions and the selected
+region's type, page, size and position; `Outline_Select` selects and reveals
+that region on the sheet, `Outline_Activate` edits it.  The split position is
+250; hiding the sidebar sets it to 0 and the toolbar's sidebar button brings
+it back.
+
 ### The sheet
 
 The window opens on the sheet: one `PageCanvas` draws the pages and the

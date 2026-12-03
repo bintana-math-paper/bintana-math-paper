@@ -12,267 +12,232 @@
   },
   "children": [
     {
-      "type": "Flow",
+      "type": "Panel",
       "name": "Toolbar",
       "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 2,
         "HAlign": "Fill",
-        "ColumnSpacing": 2,
-        "RowSpacing": 6
+        "Height": 38
       },
       "children": [
         {
           "type": "Button",
           "name": "BtnNew",
           "properties": {
-            "Text": "New",
-            "Tooltip": "A new calculation paper",
-            "Shortcut": "<Control>n",
-            "Focusable": false
+            "Icon": "document-new-symbolic",
+            "Tooltip": "New paper (Ctrl+N)",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32,
+            "Shortcut": "<Control>n"
           }
         },
         {
           "type": "Button",
           "name": "BtnOpen",
           "properties": {
-            "Text": "Open",
-            "Tooltip": "Open a .mpaper document",
-            "Shortcut": "<Control>o",
-            "Focusable": false
+            "Icon": "folder-open-symbolic",
+            "Tooltip": "Open a .mpaper document (Ctrl+O)",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32,
+            "Shortcut": "<Control>o"
           }
         },
         {
           "type": "Button",
           "name": "BtnSave",
           "properties": {
-            "Text": "Save",
-            "Tooltip": "Save this calculation paper",
-            "Shortcut": "<Control>s",
-            "Focusable": false
+            "Icon": "document-save-symbolic",
+            "Tooltip": "Save this paper (Ctrl+S)",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32,
+            "Shortcut": "<Control>s"
           }
         },
         {
           "type": "Button",
           "name": "BtnPdf",
           "properties": {
-            "Text": "PDF…",
-            "Tooltip": "Export the paper as a PDF",
-            "Shortcut": "<Control>e",
-            "Focusable": false
+            "Icon": "document-print",
+            "Tooltip": "Export as PDF (Ctrl+E)",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32,
+            "Shortcut": "<Control>e"
           }
         },
         {
-          "type": "Button",
-          "name": "BtnExport",
+          "type": "Separator",
           "properties": {
-            "Text": "Export",
-            "Tooltip": "Export LaTeX or MathML",
-            "Focusable": false,
-            "Menu": [
-              { "name": "MnuLatex", "text": "LaTeX…" },
-              { "name": "MnuMathml", "text": "MathML (HTML)…" }
-            ]
+            "Orientation": "Vertical",
+            "Width": 12,
+            "Height": 24,
+            "VAlign": "Center"
           }
         },
         {
           "type": "Button",
           "name": "BtnCopyPage",
           "properties": {
-            "Text": "Copy",
-            "Tooltip": "Copy every region to the clipboard",
-            "Focusable": false
+            "Icon": "edit-copy-symbolic",
+            "Tooltip": "Copy the page",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32
           }
         },
         {
           "type": "Button",
           "name": "BtnPasteRegion",
           "properties": {
-            "Text": "Paste",
+            "Icon": "edit-paste-symbolic",
             "Tooltip": "Paste a copied region",
-            "Focusable": false
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32
           }
         },
         {
-          "type": "Button",
-          "name": "BtnMath",
+          "type": "Separator",
           "properties": {
-            "Text": "Math",
-            "Tooltip": "Add a math region",
-            "Shortcut": "<Control>m",
-            "Focusable": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnText",
-          "properties": {
-            "Text": "Text",
-            "Tooltip": "Add a text region",
-            "Shortcut": "<Control>t",
-            "Focusable": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnPageBreak",
-          "properties": {
-            "Text": "Pg",
-            "Tooltip": "Start a new PDF page here",
-            "Focusable": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnView",
-          "properties": {
-            "Text": "Page",
-            "Tooltip": "Preview the printed pages; Ctrl+click a region to edit it in the flow",
-            "Focusable": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnData",
-          "properties": {
-            "Text": "Data",
-            "Tooltip": "Add a data table region",
-            "Focusable": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnMatrix",
-          "properties": {
-            "Text": "Mat",
-            "Tooltip": "Add a matrix region",
-            "Focusable": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnSolve",
-          "properties": {
-            "Text": "Solve",
-            "Tooltip": "Add a numeric solve block",
-            "Focusable": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnOde",
-          "properties": {
-            "Text": "ODE",
-            "Tooltip": "Add an initial-value ODE",
-            "Focusable": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnPlot",
-          "properties": {
-            "Text": "Plot",
-            "Tooltip": "Add a plot region",
-            "Focusable": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnNotation",
-          "properties": {
-            "Text": "Forms",
-            "Tooltip": "Show every form the 2D typesetter understands",
-            "Focusable": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnCalculate",
-          "properties": {
-            "Text": "Calc",
-            "Tooltip": "Calculate the whole paper now",
-            "Shortcut": "F9",
-            "Focusable": false
+            "Orientation": "Vertical",
+            "Width": 12,
+            "Height": 24,
+            "VAlign": "Center"
           }
         },
         {
           "type": "Button",
           "name": "BtnUndo",
           "properties": {
-            "Text": "Undo",
-            "Tooltip": "Undo the last region change",
-            "Shortcut": "<Control>z",
-            "Focusable": false
+            "Icon": "edit-undo-symbolic",
+            "Tooltip": "Undo",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32
           }
         },
         {
           "type": "Button",
           "name": "BtnRedo",
           "properties": {
-            "Text": "Redo",
-            "Tooltip": "Redo the last region change",
-            "Shortcut": "<Control><Shift>z",
-            "Focusable": false
+            "Icon": "edit-redo-symbolic",
+            "Tooltip": "Redo",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32
           }
-        }
-      ]
-    },
-    {
-      "type": "Panel",
-      "name": "MathPalette",
-      "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 2,
-        "HAlign": "Fill",
-        "Visible": false
-      },
-      "children": [
+        },
         {
           "type": "Label",
-          "name": "MathPaletteLabel",
+          "name": "ToolbarSpacer",
           "properties": {
-            "Text": "Math",
-            "Style": "dim-label",
+            "Text": "",
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnZoomOut",
+          "properties": {
+            "Icon": "zoom-out-symbolic",
+            "Tooltip": "Zoom out",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 30,
+            "Height": 32
+          }
+        },
+        {
+          "type": "Label",
+          "name": "ZoomLabel",
+          "properties": {
+            "Text": "100%",
+            "Width": 52,
+            "HAlign": "Center",
+            "VAlign": "Center",
+            "Style": "dim-label"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnZoomIn",
+          "properties": {
+            "Icon": "zoom-in-symbolic",
+            "Tooltip": "Zoom in",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 30,
+            "Height": 32
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnZoomReset",
+          "properties": {
+            "Icon": "zoom-original-symbolic",
+            "Tooltip": "Actual size",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 30,
+            "Height": 32
+          }
+        },
+        {
+          "type": "Separator",
+          "properties": {
+            "Orientation": "Vertical",
+            "Width": 12,
+            "Height": 24,
             "VAlign": "Center"
           }
         },
         {
           "type": "Button",
-          "name": "PaletteFraction",
-          "properties": { "Text": "a/b", "Tooltip": "Put the selected term over an empty denominator", "Style": "flat", "Focusable": false }
+          "name": "BtnCalculate",
+          "properties": {
+            "Icon": "view-refresh-symbolic",
+            "Tooltip": "Recalculate (F9)",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32
+          }
         },
         {
           "type": "Button",
-          "name": "PalettePower",
-          "properties": { "Text": "x²", "Tooltip": "Raise the selected term to a power", "Style": "flat", "Focusable": false }
+          "name": "BtnView",
+          "properties": {
+            "Icon": "view-list-symbolic",
+            "Tooltip": "Back to the region list",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32
+          }
         },
         {
           "type": "Button",
-          "name": "PaletteRoot",
-          "properties": { "Text": "√", "Tooltip": "Put the selected term under a root", "Style": "flat", "Focusable": false }
-        },
-        {
-          "type": "Button",
-          "name": "PaletteIntegral",
-          "properties": { "Text": "∫", "Tooltip": "Insert an integral", "Style": "flat", "Focusable": false }
-        },
-        {
-          "type": "Button",
-          "name": "PaletteSum",
-          "properties": { "Text": "Σ", "Tooltip": "Insert a sum", "Style": "flat", "Focusable": false }
-        },
-        {
-          "type": "Button",
-          "name": "PaletteMatrix",
-          "properties": { "Text": "▦", "Tooltip": "Insert a matrix", "Style": "flat", "Focusable": false }
-        },
-        {
-          "type": "Button",
-          "name": "PaletteUndo",
-          "properties": { "Text": "↶", "Tooltip": "Undo inside this formula", "Style": "flat", "Focusable": false }
-        },
-        {
-          "type": "Button",
-          "name": "PaletteRedo",
-          "properties": { "Text": "↷", "Tooltip": "Redo inside this formula", "Style": "flat", "Focusable": false }
+          "name": "BtnSidebar",
+          "properties": {
+            "Icon": "sidebar-show-symbolic",
+            "Tooltip": "Hide the sidebar",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 34,
+            "Height": 32
+          }
         }
       ]
     },
@@ -344,52 +309,429 @@
       ]
     },
     {
-      "type": "Scroller",
-      "name": "Scroll",
+      "type": "Split",
+      "name": "Workspace",
       "properties": {
-        "Arrangement": "Vertical",
+        "Arrangement": "Horizontal",
+        "Position": 250,
         "HExpand": true,
-        "VExpand": true,
-        "Scrollbars": "Vertical",
-        "FollowFocus": true
+        "VExpand": true
       },
       "children": [
         {
-          "type": "Panel",
-          "name": "Body",
+          "type": "Scroller",
+          "name": "SidebarScroller",
           "properties": {
-            "Arrangement": "Vertical",
-            "Spacing": 0,
-            "HExpand": true
+            "Scrollbars": "Vertical",
+            "VExpand": true,
+            "Width": 250
           },
           "children": [
             {
               "type": "Panel",
-              "name": "Regions",
+              "name": "Sidebar",
               "properties": {
                 "Arrangement": "Vertical",
-                "Spacing": 8,
+                "Spacing": 4,
+                "Margin": 8,
                 "HAlign": "Fill"
-              }
-            },
-            {
-              "type": "Panel",
-              "name": "PageSurface",
-              "properties": {
-                "Arrangement": "Fixed",
-                "Visible": false,
-                "HAlign": "Center"
               },
               "children": [
                 {
-                  "type": "DrawingArea",
-                  "name": "PageCanvas",
+                  "type": "Label",
+                  "name": "LblInsert",
                   "properties": {
-                    "Focusable": true,
-                    "Height": 900,
-                    "Width": 643,
-                    "Tooltip": "The printed page. Click selects; double-click edits in place; Ctrl+click edits in the flow."
+                    "Text": "Insert",
+                    "HAlign": "Fill",
+                    "Style": "dim-label",
+                    "Font": "Bold 9"
                   }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnMath",
+                  "properties": {
+                    "Text": "Math",
+                    "Tooltip": "Add a math region (Ctrl+M)",
+                    "Focusable": false,
+                    "Icon": "accessories-calculator-symbolic",
+                    "Style": "flat",
+                    "Height": 30,
+                    "Shortcut": "<Control>m",
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnText",
+                  "properties": {
+                    "Text": "Text",
+                    "Tooltip": "Add a text region (Ctrl+T)",
+                    "Focusable": false,
+                    "Icon": "text-x-generic-symbolic",
+                    "Style": "flat",
+                    "Height": 30,
+                    "Shortcut": "<Control>t",
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnPlot",
+                  "properties": {
+                    "Text": "Plot",
+                    "Tooltip": "Add a plot",
+                    "Focusable": false,
+                    "Icon": "x-office-presentation-symbolic",
+                    "Style": "flat",
+                    "Height": 30,
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnData",
+                  "properties": {
+                    "Text": "Data",
+                    "Tooltip": "Add a data table",
+                    "Focusable": false,
+                    "Icon": "x-office-spreadsheet-symbolic",
+                    "Style": "flat",
+                    "Height": 30,
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnMatrix",
+                  "properties": {
+                    "Text": "Matrix",
+                    "Tooltip": "Add a matrix",
+                    "Focusable": false,
+                    "Icon": "view-grid-symbolic",
+                    "Style": "flat",
+                    "Height": 30,
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnSolve",
+                  "properties": {
+                    "Text": "Solve",
+                    "Tooltip": "Add a solve block",
+                    "Focusable": false,
+                    "Icon": "system-search-symbolic",
+                    "Style": "flat",
+                    "Height": 30,
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnOde",
+                  "properties": {
+                    "Text": "ODE",
+                    "Tooltip": "Add an ODE",
+                    "Focusable": false,
+                    "Icon": "media-playback-start-symbolic",
+                    "Style": "flat",
+                    "Height": 30,
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnPageBreak",
+                  "properties": {
+                    "Text": "Page break",
+                    "Tooltip": "Start a new page",
+                    "Focusable": false,
+                    "Icon": "document-page-setup-symbolic",
+                    "Style": "flat",
+                    "Height": 30,
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Horizontal",
+                    "Height": 8
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblMathSection",
+                  "properties": {
+                    "Text": "Math",
+                    "HAlign": "Fill",
+                    "Style": "dim-label",
+                    "Font": "Bold 9"
+                  }
+                },
+                {
+                  "type": "Panel",
+                  "name": "MathRow1",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 2
+                  },
+                  "children": [
+                    {
+                      "type": "Button",
+                      "name": "PaletteFraction",
+                      "properties": {
+                        "Text": "a/b",
+                        "Tooltip": "Selected term over an empty denominator",
+                        "Focusable": false,
+                        "Style": "flat",
+                        "Height": 28,
+                        "Width": 52
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "name": "PalettePower",
+                      "properties": {
+                        "Text": "x²",
+                        "Tooltip": "Raise the selected term to a power",
+                        "Focusable": false,
+                        "Style": "flat",
+                        "Height": 28,
+                        "Width": 52
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "name": "PaletteRoot",
+                      "properties": {
+                        "Text": "√",
+                        "Tooltip": "Put the selected term under a root",
+                        "Focusable": false,
+                        "Style": "flat",
+                        "Height": 28,
+                        "Width": 52
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "name": "PaletteIntegral",
+                      "properties": {
+                        "Text": "∫",
+                        "Tooltip": "Insert an integral",
+                        "Focusable": false,
+                        "Style": "flat",
+                        "Height": 28,
+                        "Width": 52
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "MathRow2",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 2
+                  },
+                  "children": [
+                    {
+                      "type": "Button",
+                      "name": "PaletteSum",
+                      "properties": {
+                        "Text": "Σ",
+                        "Tooltip": "Insert a sum",
+                        "Focusable": false,
+                        "Style": "flat",
+                        "Height": 28,
+                        "Width": 52
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "name": "PaletteMatrix",
+                      "properties": {
+                        "Text": "▦",
+                        "Tooltip": "Insert a matrix",
+                        "Focusable": false,
+                        "Style": "flat",
+                        "Height": 28,
+                        "Width": 52
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "name": "PaletteUndo",
+                      "properties": {
+                        "Text": "↶",
+                        "Tooltip": "Undo inside this formula",
+                        "Focusable": false,
+                        "Style": "flat",
+                        "Height": 28,
+                        "Width": 52
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "name": "PaletteRedo",
+                      "properties": {
+                        "Text": "↷",
+                        "Tooltip": "Redo inside this formula",
+                        "Focusable": false,
+                        "Style": "flat",
+                        "Height": 28,
+                        "Width": 52
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Horizontal",
+                    "Height": 8
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblRegions",
+                  "properties": {
+                    "Text": "Regions",
+                    "HAlign": "Fill",
+                    "Style": "dim-label",
+                    "Font": "Bold 9"
+                  }
+                },
+                {
+                  "type": "ListBox",
+                  "name": "Outline",
+                  "properties": {
+                    "HExpand": true,
+                    "Height": 160,
+                    "ActivateOnSingleClick": false,
+                    "Tooltip": "Select a region; double-click to edit it"
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Horizontal",
+                    "Height": 8
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblSelection",
+                  "properties": {
+                    "Text": "Selection",
+                    "HAlign": "Fill",
+                    "Style": "dim-label",
+                    "Font": "Bold 9"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "PropType",
+                  "properties": {
+                    "Text": "Nothing selected",
+                    "Font": "Bold 10",
+                    "HAlign": "Fill",
+                    "Wrap": true
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "PropPage",
+                  "properties": {
+                    "Text": "",
+                    "Style": "dim-label",
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "PropSize",
+                  "properties": {
+                    "Text": "",
+                    "Style": "dim-label",
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "PropPos",
+                  "properties": {
+                    "Text": "",
+                    "Style": "dim-label",
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnFlowSettings",
+                  "properties": {
+                    "Text": "Open in Flow",
+                    "Tooltip": "Edit this region's settings in the region list",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Height": 28,
+                    "HAlign": "Fill"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Scroller",
+          "name": "Scroll",
+          "properties": {
+            "Arrangement": "Vertical",
+            "HExpand": true,
+            "VExpand": true,
+            "Scrollbars": "Vertical",
+            "FollowFocus": true
+          },
+          "children": [
+            {
+              "type": "Panel",
+              "name": "Body",
+              "properties": {
+                "Arrangement": "Vertical",
+                "Spacing": 0,
+                "HExpand": true
+              },
+              "children": [
+                {
+                  "type": "Panel",
+                  "name": "Regions",
+                  "properties": {
+                    "Arrangement": "Vertical",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  }
+                },
+                {
+                  "type": "Panel",
+                  "name": "PageSurface",
+                  "properties": {
+                    "Arrangement": "Fixed",
+                    "Visible": false,
+                    "HAlign": "Center"
+                  },
+                  "children": [
+                    {
+                      "type": "DrawingArea",
+                      "name": "PageCanvas",
+                      "properties": {
+                        "Focusable": true,
+                        "Height": 900,
+                        "Width": 643,
+                        "Tooltip": "The printed page. Click selects; double-click edits in place; Ctrl+click edits in the flow."
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -405,6 +747,177 @@
         "HAlign": "Fill",
         "Wrap": true
       }
+    }
+  ],
+  "menus": [
+    {
+      "name": "MnuFile",
+      "text": "_File",
+      "children": [
+        {
+          "name": "MnuFileNew",
+          "text": "New paper…"
+        },
+        {
+          "name": "MnuFileOpen",
+          "text": "Open…"
+        },
+        {
+          "name": "MnuFileSave",
+          "text": "Save"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuFilePdf",
+          "text": "Export PDF…"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuFileQuit",
+          "text": "Quit"
+        }
+      ]
+    },
+    {
+      "name": "MnuEdit",
+      "text": "_Edit",
+      "children": [
+        {
+          "name": "MnuEditUndo",
+          "text": "Undo"
+        },
+        {
+          "name": "MnuEditRedo",
+          "text": "Redo"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuEditCopy",
+          "text": "Copy the page"
+        },
+        {
+          "name": "MnuEditPaste",
+          "text": "Paste a region"
+        },
+        {
+          "name": "MnuEditDelete",
+          "text": "Delete the selected region"
+        }
+      ]
+    },
+    {
+      "name": "MnuView",
+      "text": "_View",
+      "children": [
+        {
+          "name": "MnuViewSheet",
+          "text": "Sheet"
+        },
+        {
+          "name": "MnuViewFlow",
+          "text": "Flow"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuViewZoomIn",
+          "text": "Zoom in"
+        },
+        {
+          "name": "MnuViewZoomOut",
+          "text": "Zoom out"
+        },
+        {
+          "name": "MnuViewZoomReset",
+          "text": "Actual size"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuViewSidebar",
+          "text": "Toggle the sidebar"
+        }
+      ]
+    },
+    {
+      "name": "MnuInsert",
+      "text": "_Insert",
+      "children": [
+        {
+          "name": "MnuInsertMath",
+          "text": "Math"
+        },
+        {
+          "name": "MnuInsertText",
+          "text": "Text"
+        },
+        {
+          "name": "MnuInsertPlot",
+          "text": "Plot"
+        },
+        {
+          "name": "MnuInsertData",
+          "text": "Data"
+        },
+        {
+          "name": "MnuInsertMatrix",
+          "text": "Matrix"
+        },
+        {
+          "name": "MnuInsertSolve",
+          "text": "Solve block"
+        },
+        {
+          "name": "MnuInsertOde",
+          "text": "ODE"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuInsertPage",
+          "text": "Page break"
+        }
+      ]
+    },
+    {
+      "name": "MnuExport",
+      "text": "_Export",
+      "children": [
+        {
+          "name": "MnuLatex",
+          "text": "LaTeX…"
+        },
+        {
+          "name": "MnuMathml",
+          "text": "MathML (HTML)…"
+        }
+      ]
+    },
+    {
+      "name": "MnuHelp",
+      "text": "_Help",
+      "children": [
+        {
+          "name": "MnuHelpNotation",
+          "text": "Notation sheet"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuHelpAbout",
+          "text": "About Math Papper"
+        }
+      ]
     }
   ]
 }

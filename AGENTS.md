@@ -68,6 +68,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # in-place math editor on region N
 ./tests/page.sh tests/mathml.mpaper /tmp/page --inline=1
 
+# Which declared icons this desktop has
+BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
+
 # The optional native glyph outline plugin (real STIX radical variants)
 ./lib/mathglyph/build.sh
 ```
@@ -77,8 +80,9 @@ HarfBuzz and returns its outline, and `MathLayout` fills it with `Painter`.
 Build it when the real STIX radical variants are wanted; without the `.so` the
 internal path is the fallback.
 
-The app opens on the sheet; `--flow` opens the region list instead (the
-`tests/clipboard.sh` coordinates are the flow's), and `--inline=N` opens the
+The app opens on the sheet; `--flow` opens the region list instead, and
+`--no-sidebar` hides the sidebar.  `tests/clipboard.sh` uses both, so its
+click coordinates are the flow's without the sidebar.  `--inline=N` opens the
 in-place math editor on region N.  `--capture=<dir>` and `--mathml=<file>`
 are the app's debug flags: the first
 saves `window.png` and `Region1.png`, `Region2.png`, ... through

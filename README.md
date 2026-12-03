@@ -14,6 +14,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 ## What works
 
+- A **real menu bar** (File, Edit, View, Insert, Export, Help), an **icon
+  toolbar** for the document actions and a **sidebar** with the insert tools,
+  the math palette, a region outline and the selection's page and size.
 - **Text, math, data, matrix, plot, solve and ODE regions** placed on a
   sheet.  The sheet is the editor: click selects, drag moves, the handle
   resizes a plot or a text block, and `Delete` removes.  The Flow view still

@@ -238,6 +238,13 @@ The six increments above are done.  The next plan is:
 
 ### 4. Editor and packaging (sheet started)
 
+- Done: the window has a real menu bar (the form's `menus`, not a row of
+  buttons), an icon toolbar and a sidebar with insert tools, the math palette,
+  the region outline and the selection's page and size.  The toolbar and
+  sidebar icons are checked by `tests/icons.sh`.
+- Done: the outline selects and reveals a region on the sheet; double-click
+  edits it.  The sidebar hides and returns from the toolbar.
+
 - Done: the PDF's automatic page breaks appear as `Page N` separators in the
   flow, and `Pg` adds an explicit break.
 - Done: the sheet is the main view.  Regions have `page`, `x`, `y`, `width`

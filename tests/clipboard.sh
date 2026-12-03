@@ -40,7 +40,7 @@ cleanup() {
 trap cleanup EXIT
 
 cp "$ROOT/tests/clipboard.mpaper" "$TMP/clip.mpaper"
-"$GUI" "$ROOT" "$TMP/clip.mpaper" --flow > "$TMP/app.log" 2>&1 &
+"$GUI" "$ROOT" "$TMP/clip.mpaper" --flow --no-sidebar > "$TMP/app.log" 2>&1 &
 PID=$!
 sleep 4
 
@@ -52,7 +52,7 @@ if [[ -z $WID ]]; then
 fi
 
 # First region: click the "1" in "a := 1 + 2", extend to the "2", copy.
-xdotool mousemove 63 172 click 1
+xdotool mousemove 63 199 click 1
 sleep 0.3
 xdotool key --clearmodifiers shift+Right
 sleep 0.3
@@ -60,7 +60,7 @@ xdotool key --clearmodifiers ctrl+c
 sleep 0.3
 
 # Second region: click the "0", paste, save through the form shortcut.
-xdotool mousemove 31 287 click 1
+xdotool mousemove 31 314 click 1
 sleep 0.3
 xdotool key --clearmodifiers ctrl+v
 sleep 0.8
