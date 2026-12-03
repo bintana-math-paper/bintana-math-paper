@@ -63,7 +63,15 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 
 # The formula corpus: MathLayout and MathML in one sheet, plus a Firefox render
 ./tests/audit.sh /tmp/math-audit
+
+# The optional native glyph outline plugin (real STIX radical variants)
+./lib/mathglyph/build.sh
 ```
+
+`lib/mathglyph` is an optional native plugin: it reads a glyph by name with
+HarfBuzz and returns its outline, and `MathLayout` fills it with `Painter`.
+Build it when the real STIX radical variants are wanted; without the `.so` the
+internal path is the fallback.
 
 `--capture=<dir>` and `--mathml=<file>` are the app's debug flags: the first
 saves `window.png` and `Region1.png`, `Region2.png`, ... through

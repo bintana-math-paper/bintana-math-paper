@@ -409,7 +409,10 @@ runs the real window on a private `Xvfb` display, selects `1 + 2`, copies it,
 pastes it into another math region and saves; it is skipped when `xdotool` or
 `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` saves the
 window and each region through the runtime's `Widget.Capture()`, without a
-screen capture or a crop.  `tests/mathml.sh` writes the MathML HTML and, when
+screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
+glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real
+outline with `Painter`, so a tall radical is the font's own variant rather
+than an approximation.  `tests/mathml.sh` writes the MathML HTML and, when
 Firefox is installed, a rendering of it; compare the source column with the
 MathML column.  `tests/audit.sh /tmp/math-audit` goes further: it renders a
 formula corpus twice, once through `MathLayout` and once as MathML in Firefox,
@@ -459,6 +462,9 @@ library; `QALCULATE_LIB` names a non-sibling build.
 - The fixed layout metrics and the OpenType `MATH` constants in
   `MathLayout.MathConstants` are STIX Two Math's; a different family needs its
   own table.  The runtime does not expose a font's `MATH` table yet.
+- The radical's real stix variants come from the optional native
+  `lib/mathglyph` plugin.  Build it with `lib/mathglyph/build.sh`; without the
+  shared object the app uses its internal path, which is a little plainer.
 - Qalculate 5.12+ is needed for LaTeX results; 5.9 still evaluates and shows
   text.
 
