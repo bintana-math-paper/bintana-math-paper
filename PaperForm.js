@@ -29,6 +29,7 @@ class PaperForm extends Form {
         this.pageSelection = -1;
         this.sidebarVisible = true;
         this.syncingOutline = false;
+        this.syncingFormat = false;
         this.pageZoom  = 1;
         this.sheetEdit = null;
         this.sheetResize = null;
@@ -1502,6 +1503,7 @@ class PaperForm extends Form {
             PropSize.Text = "";
             PropPos.Text = "";
             BtnFlowSettings.Enabled = false;
+            this.updateFormatControls(null);
             return;
         }
         const region = this.document.regions[index];
@@ -1515,6 +1517,7 @@ class PaperForm extends Form {
             ? "x " + Math.round(geometry.x) + ", y " +
               Math.round(geometry.y) : "";
         BtnFlowSettings.Enabled = true;
+        this.updateFormatControls(region);
         if (!this.syncingOutline) {
             this.syncingOutline = true;
             if (index < Outline.Count) {
@@ -1523,6 +1526,91 @@ class PaperForm extends Form {
             }
             this.syncingOutline = false;
         }
+    }
+
+    updateFormatControls(region) {
+        const math = region && region.type === "math";
+        ResultMode.Enabled = math;
+        ResultPlaces.Enabled = math;
+        ResultThreshold.Enabled = math;
+        ResultTrailing.Enabled = math;
+        ResultReset.Enabled = math;
+        this.syncingFormat = true;
+        const modes = ["general", "decimal", "scientific", "engineering"];
+        const format = math ? ResultFormat.of(region.format) : null;
+        ResultMode.Index = format ? Math.max(0, modes.indexOf(format.mode)) : 0;
+        ResultPlaces.Value = format ? format.places : 3;
+        ResultThreshold.Value = format ? format.threshold : 3;
+        ResultTrailing.Active = format ? format.trailing : false;
+        this.syncingFormat = false;
+    }
+
+    applyResultFormat() {
+        if (this.syncingFormat || !this.document)
+            return;
+        const index = this.pageSelection;
+        if (index < 0 || index >= this.document.regions.length)
+            return;
+        const region = this.document.regions[index];
+        if (region.type !== "math")
+            return;
+        const modes = ["general", "decimal", "scientific", "engineering"];
+        region.format = ResultFormat.of({
+            mode: modes[ResultMode.Index || 0],
+            places: ResultPlaces.Value,
+            threshold: ResultThreshold.Value,
+            trailing: ResultTrailing.Active === true
+        });
+        this.dirty = true;
+        this.refreshRegion(region);
+        this.renderPageView();
+        this.updateStatus();
+    }
+
+    refreshRegion(region) {
+        for (let i = 0; i < this.views.length; i++) {
+            if (this.views[i].data === region) {
+                this.views[i].Present(region);
+                return;
+            }
+        }
+    }
+
+    ResultMode_Select()      { this.applyResultFormat(); }
+    ResultPlaces_Change()    { this.applyResultFormat(); }
+    ResultThreshold_Change() { this.applyResultFormat(); }
+    ResultTrailing_Click()   { this.applyResultFormat(); }
+
+    ResultReset_Click() {
+        const index = this.pageSelection;
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length)
+            return;
+        const region = this.document.regions[index];
+        if (region.type !== "math")
+            return;
+        delete region.format;
+        this.dirty = true;
+        this.updateFormatControls(region);
+        this.refreshRegion(region);
+        this.renderPageView();
+        this.updateStatus();
+    }
+
+    MnuFormatResult_Click() {
+        const index = this.pageSelection;
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length ||
+            this.document.regions[index].type !== "math") {
+            this.Status.Text = "Select a math region to format its result";
+            return;
+        }
+        this.setSidebar(true);
+        Timer.After(0, () => {
+            ResultMode.SetFocus();
+            SidebarScroller.ScrollY = SidebarScroller.ScrollMaxY;
+        });
+        this.Status.Text = "Result format for region " + (index + 1);
     }
 
     revealRegion(index) {

@@ -18,6 +18,7 @@
     "LinearAlgebra.js",
     "Latex.js",
     "Rich.js",
-    "Mathml.js"
+    "Mathml.js",
+    "ResultFormat.js"
   ]
 }

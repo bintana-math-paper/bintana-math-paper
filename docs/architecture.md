@@ -278,6 +278,18 @@ that region on the sheet, `Outline_Activate` edits it.  The split position is
 250; hiding the sidebar sets it to 0 and the toolbar's sidebar button brings
 it back.
 
+### Result format
+
+`ResultFormat` spells a calculated result without touching its value.  A
+region may carry `{ mode, places, threshold, trailing }` beside its geometry;
+`Document.toData` saves it and `regionData`/`regionKey` do not see it, so
+changing the spelling never invalidates the calculation.  `Pdf.result` applies
+it to the text result and `Pdf.draw` uses that text instead of the LaTeX when
+a format is present; the LaTeX export keeps the mathematical form.  The
+sidebar's Result format card edits the selected region; the Format menu
+reveals it.  A math region without `=` is displayed without a result, which is
+Mathcad's rule: `=` is what asks for the value.
+
 ### The sheet
 
 The window opens on the sheet: one `PageCanvas` draws the pages and the

@@ -55,8 +55,11 @@ class MathRegion extends Component {
     }
 
     Present(data) {
+        const shown = data && data.format
+            ? Pdf.result(data)
+            : (data && data.latex ? data.latex : Pdf.result(data));
         this.inlineResult = data && Pdf.isEvaluation(data)
-            ? (data.latex || Pdf.result(data) || "") : "";
+            ? (shown || "") : "";
         if (data.error) {
             this.inlineResult = "";
             ResultView.Visible = false;
@@ -77,6 +80,14 @@ class MathRegion extends Component {
             ResultView.Visible = false;
             Output.Visible = true;
             Output.Text = "";
+            this.resizeEditor();
+            MathCanvas.Redraw();
+            return;
+        }
+        if (data.type === "math" && !Pdf.isEvaluation(data)) {
+            ResultView.Visible = false;
+            Output.Visible = false;
+            this.inlineResult = "";
             this.resizeEditor();
             MathCanvas.Redraw();
             return;

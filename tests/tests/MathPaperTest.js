@@ -2854,6 +2854,42 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[1].result, "3");
     }
 
+    testResultFormat() {
+        const decimal = ResultFormat.of({ mode: "decimal", places: 2,
+                                          trailing: false });
+        this.Eq(ResultFormat.text("1234.5678", decimal), "1234.57");
+        this.Eq(ResultFormat.text("6 N", decimal), "6 N");
+        this.Eq(ResultFormat.text("1/3 ≈ 0.333", decimal),
+                "1/3 ≈ 0.333");
+        const trailing = ResultFormat.of({ mode: "decimal", places: 2,
+                                           trailing: true });
+        this.Eq(ResultFormat.text("6 N", trailing), "6.00 N");
+
+        const scientific = ResultFormat.of({ mode: "scientific", places: 3,
+                                             trailing: false });
+        this.Eq(ResultFormat.text("1234.5678", scientific), "1.235×10^3");
+        const engineering = ResultFormat.of({ mode: "engineering", places: 2,
+                                              trailing: false });
+        this.Eq(ResultFormat.text("1234.5678", engineering), "1.23×10^3");
+
+        const region = { type: "math", source: "x =", result: "1234.5678",
+                         format: decimal };
+        this.Eq(Pdf.result(region), "1234.57");
+        this.Eq(Pdf.result({ type: "math", source: "1 + 2", result: "3" }), "");
+        const key = Document.regionKey(region);
+        region.format = ResultFormat.of({ mode: "decimal", places: 4,
+                                          trailing: true });
+        this.Eq(Document.regionKey(region), key,
+                "formatting a result does not evaluate it again");
+
+        const document = this.doc();
+        document.regions.push(region);
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].format.places, 4,
+                "the result format is saved");
+        this.Eq(parsed.regions[0].format.trailing, true);
+    }
+
     testOperatorEdit() {
         const fraction = MathLayout.layout("1/2");
         let bar = null;

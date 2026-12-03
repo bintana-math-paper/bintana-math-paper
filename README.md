@@ -14,9 +14,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 ## What works
 
-- A **real menu bar** (File, Edit, View, Insert, Export, Help), an **icon
-  toolbar** for the document actions and a **sidebar** with the insert tools,
-  the math palette, a region outline and the selection's page and size.
+- A **real menu bar** (File, Edit, View, Insert, Format, Export, Help), an
+  **icon toolbar** for the document actions and a **sidebar** with the insert
+  tools, the math palette, a region outline, the selection's page and size, and
+  the selected result's format (General, Decimal, Scientific or Engineering,
+  places, exponential threshold and trailing zeros).  **Format > Result
+  format…** brings that card into view.
 - **Type on the paper**: click a blank spot, get a crosshair, and start
   typing — a math region grows there.  `:` defines (`t:10`), `=` evaluates
   with the result on the same line, Enter commits and puts the crosshair on
@@ -32,8 +35,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   **Rich** is on, with a live preview under the editor; plot regions carry per-curve legend
   labels and optional x/y axis labels.
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
-  evaluated lines ending in `=`, whose result is drawn after the sign.
-  A definition shows only what it defines.  Inside the 2D editor a sign is a slot:
+  evaluated lines ending in `=`, whose result is drawn after the sign and can
+  be formatted per region (display only; the value is unchanged).  A
+  definition shows only what it defines, and an expression with no `=` is
+  displayed without a result.  Inside the 2D editor a sign is a slot:
   click a fraction bar or an operator and type another to correct it, and
   Backspace in the empty side of a trailing `=` removes it.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,

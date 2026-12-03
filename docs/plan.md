@@ -26,7 +26,7 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (67 tests).
+- a widget-free `lib/mathpaper` with a console test suite (68 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor is a prototype (the flow's own layout still differs from the
@@ -253,8 +253,13 @@ The six increments above are done.  The next plan is:
 - Done: **typing on blank paper** starts a math region at a crosshair, `"`
   starts text, `:` is `:=`, Enter commits and puts the crosshair on the next
   line, Space selects a term, and a formula ending in `=` shows its result on
-  the same line.  A definition shows no result.  `tests/typing.sh` types the
-  Chapter 2 sequence and checks the saved document.
+  the same line.  A definition shows no result, and a plain expression is
+  displayed without evaluating.  `tests/typing.sh` types the Chapter 2
+  sequence and checks the saved document.
+- Done: **Result format** per math region: General, Decimal, Scientific or
+  Engineering, places, exponential threshold and trailing zeros.  It is saved
+  beside the region, never invalidates the result, and the Format menu reveals
+  the sidebar card.  The LaTeX export keeps the original form.
 - Done: a math region is edited **where it is**: double-click puts the live 2D
   editor over the formula with no panel, the global `MathPalette` acts on it,
   and Esc/click-away returns to the sheet.  A fraction bar and a binary
