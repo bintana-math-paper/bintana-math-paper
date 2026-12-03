@@ -274,8 +274,8 @@ card's height in the map, so the sheet below it reflows exactly as it would if
 the typeset region were that tall.  `Done` (or Esc, or switching to the flow)
 detaches the card and calls `rebuild`, which recreates every flow view from the
 document: the document is the only state the two views share.  The card is a
-prototype of the printed page as an editor; the page still sets text with the
-PDF's character layout rather than the flow's GTK layout.
+prototype of the printed page as an editor; the page still lays text out with
+`Pdf.wrapWidth` and its own point sizes rather than the flow's GTK layout.
 
 Zoom is `Painter.Push`/`Translate`/`Scale` around each sheet, so the preview,
 the hit test and the card share one factor; the page's text still comes from
