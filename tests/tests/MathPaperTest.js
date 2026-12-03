@@ -3026,8 +3026,8 @@ class MathPaperTest extends Test {
                    "the integral sign is a display-sized operator");
         this.Check(integralLower.x < integralUpper.x,
                    "the lower limit is pulled left by the italics correction");
-        this.Check(integralUpper.y > 0,
-                   "the upper integral limit sits below the sign top");
+        this.Check(integralUpper.y < integralSign.y,
+                   "the upper integral limit sits above the sign top");
         this.Check(integralUpper.y < integralSign.y + integralSign.h / 2 &&
                    integralLower.y > integralSign.y + integralSign.h / 2,
                    "the integral's limits are at its top and bottom");
