@@ -53,6 +53,14 @@ class TextRegion extends Component {
         Input.SetFocus();
     }
 
+    Input_KeyPress(key, ctrl, shift, alt) {
+        if (key === "Escape" && this.onBareEscape) {
+            this.onBareEscape();
+            return true;
+        }
+        return false;
+    }
+
     Input_Change() {
         if (this.data)
             this.data.source = Input.Text;

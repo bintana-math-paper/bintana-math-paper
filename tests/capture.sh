@@ -38,5 +38,5 @@ if [[ -z ${BINTANA_LIB_PATH:-} ]]; then
 fi
 
 mkdir -p "$OUT"
-"$GUI" "$ROOT" "$DOCUMENT" "--capture=$OUT"
+"$GUI" "$ROOT" "$DOCUMENT" "--capture=$OUT" --flow
 ls -1 "$OUT"

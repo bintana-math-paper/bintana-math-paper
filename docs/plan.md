@@ -26,7 +26,7 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (65 tests).
+- a widget-free `lib/mathpaper` with a console test suite (66 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor is a prototype (the flow's own layout still differs from the
@@ -236,19 +236,25 @@ The six increments above are done.  The next plan is:
 - The model selector is saved with the data region and the PDF follows it.
 - Remaining: global starting points for difficult data; the fit is local.
 
-### 4. Editor and packaging (page model started)
+### 4. Editor and packaging (sheet started)
 
 - Done: the PDF's automatic page breaks appear as `Page N` separators in the
-  editor, and `Pg` adds an explicit break.
-- Done: a **Page** view draws the printed sheets with `Pdf.pageMap` and
-  `Pdf.draw`; clicking selects a region and Ctrl+click focuses its flow editor.
-- Done: double-click moves the live region view onto the sheet over a card,
-  `Pdf.pageMap` reserves the card's height so the page reflows, and `Done`
-  (or Esc) puts the view back through `rebuild`.  Zoom is `+`/`-`/`0`; a text
-  region uses the flow's plain editor, so rich text still prints differently.
-  `tests/page.sh` captures the view, and `tests/page.sh … --inline=N` the card.
-- Remaining: the card is wider than a sheet and scrolls; a true print layout
-  (the flow's own line breaks and fonts) is the next step.
+  flow, and `Pg` adds an explicit break.
+- Done: the sheet is the main view.  Regions have `page`, `x`, `y`, `width`
+  and `height`; the PDF draws those coordinates, and an old flow document is
+  migrated from `Pdf.pageMap` after its first evaluation.
+- Done: a math region is edited **where it is**: double-click puts the live 2D
+  editor over the formula with no panel, the global `MathPalette` acts on it,
+  and Esc/click-away returns to the sheet.  Text is edited in place the same
+  way, at the print size, with the flow's plain text editor.  Click selects,
+  drag moves, the handle resizes a plot or text block, `Delete` removes; all
+  are undoable.  `+`/`-`/`0` zoom for reading.
+- Done: `tests/page.sh` captures the sheet and `--inline=N` the in-place
+  editor; the geometry round trip and its migration are pinned by the suite.
+- Remaining: a settings dialog for plots and blocks (today they are configured
+  in the Flow view), moving an object to another page, and a true print layout
+  for text (the in-place editor is the toolkit's, so its line breaks can differ
+  from `Pdf.wrapWidth`'s).
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported

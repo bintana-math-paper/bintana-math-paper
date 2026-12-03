@@ -990,6 +990,10 @@ class MathRegion extends Component {
             return false;
 
         if (key === "Escape") {
+            if (this.onBareEscape) {
+                this.onBareEscape();
+                return true;
+            }
             this.setMode("text");
             Input.SetFocus();
             return true;

@@ -14,9 +14,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 ## What works
 
-- **Text, math, data, matrix, plot, solve and ODE regions** in one paper.
-  The editor shows the PDF's automatic page breaks as **Page N** separators,
-  and a **Pg** region starts a page explicitly.
+- **Text, math, data, matrix, plot, solve and ODE regions** placed on a
+  sheet.  The sheet is the editor: click selects, drag moves, the handle
+  resizes a plot or a text block, and `Delete` removes.  The Flow view still
+  lists the regions for the settings the sheet has no control for; a **Pg**
+  region starts an explicit page.
   A text region may be a **Heading** (larger and bold, a `\section*` in the
   LaTeX export) and may read `**bold**`, `*italic*` and `- ` bullet lines when
   **Rich** is on, with a live preview under the editor; plot regions carry per-curve legend
@@ -74,12 +76,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   the region and the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; each is undoable.
-- **Save/open** `.mpaper` (JSON, no hidden state), **PDF export** with wrapped
-  text, 2D source, solve blocks, ODE curves and plots, **LaTeX export** with
-  prose, math source/results, data, matrices, solves and ODE results, and a
-  a **Page** view that previews the printed sheets, selects a region and
-  edits it in place (double-click; the sheet reflows around the editor;
-  `+`/`-`/`0` zoom),
+- **Save/open** `.mpaper` (JSON, no hidden state), with each region's page and
+  rectangle saved beside its source; **PDF export** draws those same
+  coordinates, with wrapped text, 2D source, solve blocks, ODE curves and
+  plots; **LaTeX export** with prose, math source/results, data, matrices,
+  solves and ODE results; and a **sheet** where double-click edits a formula
+  in place (no panel), with a global math palette and `+`/`-`/`0` zoom,
   **MathML HTML export** that shows each formula's source beside its MathML,
   and **MML→** in a math region converts pasted MathML back to linear source,
   including `mstyle`, `semantics`, `mfenced`, `menclose` and namespaced tags.
@@ -410,13 +412,14 @@ a fixed paper, compares its `pdftotext` output and checks a reference PNG
 hash; it is skipped when `pdftotext` is not installed.  `tests/clipboard.sh`
 runs the real window on a private `Xvfb` display, selects `1 + 2`, copies it,
 pastes it into another math region and saves; it is skipped when `xdotool` or
-`xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` saves the
-window and each region through the runtime's `Widget.Capture()`, without a
-screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
+`xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
+Flow view and saves the window and each region through the runtime's
+`Widget.Capture()`, without a screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real
 outline with `Painter`, so a tall radical is the font's own variant rather
-than an approximation.  `tests/page.sh tests/mathml.mpaper /tmp/page` captures the printed-page view
-through `Widget.Capture()`, with the page layout the PDF uses.  `tests/mathml.sh`
+than an approximation.  `tests/page.sh tests/mathml.mpaper /tmp/page` captures the sheet
+through `Widget.Capture()`, with the coordinates the PDF uses; `--inline=N`
+opens the in-place editor on that region first.  `tests/mathml.sh`
 writes the MathML HTML and, when
 Firefox is installed, a rendering of it; compare the source column with the
 MathML column.  `tests/audit.sh /tmp/math-audit` goes further: it renders a
@@ -463,11 +466,11 @@ library; `QALCULATE_LIB` names a non-sibling build.
 - The dependency graph covers definitions and the regions that name them.  A
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.
-- The **Page** view draws the same layout as the PDF and edits a region in
-  place: the live region form moves into a card over the sheet, the page map
-  reserves the card's height so the regions below reflow, and `Done` puts the
-  view back in the flow.  A text region inside the card is the flow's plain
-  `TextBox`, so a rich-text region still edits differently from its print.
+- The sheet edits **math and text** in place.  Text uses the flow's plain
+  editor at the print size, so its line breaks can differ from the PDF's
+  `Pdf.wrapWidth`.  The block types with settings (data, matrix, solve, ODE,
+  plot) are configured in the Flow view; on the sheet they can be moved and
+  resized.
 - The fixed layout metrics and the OpenType `MATH` constants in
   `MathLayout.MathConstants` are STIX Two Math's; a different family needs its
   own table.  The runtime does not expose a font's `MATH` table yet.

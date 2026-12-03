@@ -2583,6 +2583,51 @@ class MathPaperTest extends Test {
                 "no room is reserved when the editor is not taller");
     }
 
+    testSheetGeometry() {
+        const document = this.doc();
+        this.math(document, "mass := 2 kg");
+        document.regions.push({ type: "text", source: "Prose" });
+        document.regions.push({ type: "plot", expression: "sin(x)",
+                                xmin: 0, xmax: 6 });
+
+        /* An old paper has no geometry until it is opened. */
+        const oldJSON = document.toJSON();
+        this.Check(oldJSON.indexOf("\"page\"") < 0,
+                   "a document is saved without geometry until placed");
+
+        const parsed = Document.parse(oldJSON);
+        this.engine.evaluateDocument(parsed);
+        Document.placeFlow(parsed);
+        for (let i = 0; i < parsed.regions.length; i++) {
+            const geometry = Document.geometryOf(parsed.regions[i]);
+            this.Check(geometry !== null,
+                       "the migration gives every region a place");
+            this.Eq(geometry.page, 1, "the short paper stays on page 1");
+            this.Eq(geometry.x, parsed.margin, "the region starts at the margin");
+        }
+        this.Check(parsed.regions[1].y > parsed.regions[0].y,
+                   "the regions are placed in reading order");
+        this.Eq(parsed.regions[2].height, 226, "the plot keeps its usual height");
+
+        /* A resize is saved and read back, and it is not part of the result. */
+        const plot = parsed.regions[2];
+        const key = Document.regionKey(plot);
+        plot.height = 300;
+        plot.width = 400;
+        this.Eq(Document.regionKey(plot), key,
+                "resizing a region does not invalidate its result");
+        const again = Document.parse(parsed.toJSON());
+        this.Eq(again.regions[2].height, 300, "the new height is saved");
+        this.Eq(again.regions[2].width, 400, "the new width is saved");
+        this.Eq(Pdf.height(plot), 300, "the PDF reserves the resized height");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-sheet-geometry.pdf");
+        this.Check(Pdf.write(path, parsed, this.engine) >= 1,
+                   "the placed paper still writes a PDF");
+        File.Delete(path);
+    }
+
     testTextHeading() {
         const document = this.doc();
         document.regions.push({ type: "text", source: "A heading",

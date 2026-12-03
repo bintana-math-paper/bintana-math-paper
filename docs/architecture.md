@@ -147,17 +147,19 @@ whiskers and outliers of the y column.  The region's `chart` field selects one
 for the region and the PDF, and `degree`/`bins` are saved with it.  `DataRegion` keeps the CSV text and
 recomputes both.
 
-`Pdf.pageMap` computes the page, y and `startsPage` of every region from the
-same heights `Pdf.write` uses; the PDF and the window share it.  `PaperForm`
-keeps a hidden `Page N` label before every region and shows it when the map
-says that region starts a new page.  A `pagebreak` region is an explicit break
-and exports as `\newpage`.
+`Pdf.pageMap` is now the **old flow's** layout: it computes the page, y and
+`startsPage` of every region from natural heights, and `Document.placeFlow`
+uses it once to give an old document its coordinates.  The PDF itself reads
+the geometry, so the sheet and `Pdf.write` share the coordinates rather than
+the map.  `PaperForm` still keeps a hidden `Page N` label before every region
+in the Flow view, shown when the region's `page` differs from the one before.
+A `pagebreak` region is an explicit blank page and exports as `\newpage`.
 
-The document's `margin` is the PDF's left/right inset and reduces the usable
-page height; `Pdf.draw` receives it so every region starts at the same x.
-`Pdf.wrap` breaks a text region into words at a character budget derived from
-the usable width, so a long paragraph wraps instead of running off the page;
-`Pdf.height` uses the same budget.
+A region's `x` is its own (the old flow put every one at the document
+`margin`); the header, the footer and the migration use the margin.  Text is
+wrapped by `Pdf.wrapWidth`, which measures the painter's font; `Pdf.wrap` and
+`Pdf.columns` remain the pessimistic character estimate that `Pdf.height` uses
+where no painter exists.
 
 ### `Rich.js`
 
@@ -257,29 +259,39 @@ is the only path from an edited tree back to the document.  Unknown syntax
 causes a parse failure; the renderer then falls back to the text it was given
 and Qalculate remains the evaluator.
 
-### The page view
+### The sheet
 
-`PaperForm` has two views over one document.  The flow is the editable list of
-region forms; the page view is a `PageCanvas` that draws each printed sheet with
-the same `Pdf.pageMap` and `Pdf.draw` calls as the PDF, including the title,
-the rules, the results and the page footer.  A click maps a page coordinate
-back to a region (the map entry) and selects it; double-click edits it in place
-and Ctrl+click returns to the flow with that region's `SetFocusHere`.
+The window opens on the sheet: one `PageCanvas` draws the pages and the
+regions are **objects with a place**, `{ page, x, y, width, height }` in
+points.  The document is the only state.  `Pdf.write` draws the same objects
+at the same coordinates, so the sheet and the PDF agree by construction, and
+moving a plot is a geometry change that never invalidates a result
+(`Document.regionKey` reads `regionData`, which has no geometry).
 
-**In-place editing is a reparenting, not a second editor.**  The region's live
-view leaves the flow and goes into a card (`InlineHost`) on the page's `Fixed`
-surface, over a `Scroller` because the editor's natural width is wider than a
-sheet.  `Pdf.pageMap(document, { inlineIndex, inlineHeight })` reserves the
-card's height in the map, so the sheet below it reflows exactly as it would if
-the typeset region were that tall.  `Done` (or Esc, or switching to the flow)
-detaches the card and calls `rebuild`, which recreates every flow view from the
-document: the document is the only state the two views share.  The card is a
-prototype of the printed page as an editor; the page still lays text out with
-`Pdf.wrapWidth` and its own point sizes rather than the flow's GTK layout.
+A document from the old flow format has no geometry.  `Document.placeFlow`
+gives it the coordinates `Pdf.pageMap` would have printed; the window evaluates
+first, because a result is part of the height the region below must clear.
+Saving writes the geometry, so an old paper opens where it printed and never
+needs the flow again.
 
-Zoom is `Painter.Push`/`Translate`/`Scale` around each sheet, so the preview,
-the hit test and the card share one factor; the page's text still comes from
-`Pdf.draw` at its own size.
+**A math region is edited where it is.**  Double-click moves its live view into
+a host over the sheet with the header, source box and preview hidden: what is
+left is the 2D editor, drawing the formula and its caret at the object's
+coordinates.  The window's `MathPalette` is a global toolbar that calls the
+focused view's `BtnFraction_Click` and friends.  Esc, a click elsewhere or
+switching views ends the edit and `rebuild` recreates the flow views from the
+document.  The editor draws at 100%: a sheet point is a pixel, so the caret
+lands on the glyph; zoom is for reading, and starting an edit returns to 100%.
+
+A click selects an object (thin outline, no chrome); dragging its body moves
+it, the bottom-right handle resizes a plot or a text block, `Delete` removes
+it, and all three are one `UndoStack` step.  Math and text height follow their
+content after each evaluation.  Text is edited in place too: the flow's plain
+text editor is moved onto the sheet at the print size, with its header and
+preview hidden, so a paragraph is typed where it prints.  Its line breaks are
+the toolkit's, not `Pdf.wrapWidth`'s, so the block can re-wrap slightly when
+the edit ends; the block types with a settings form (data, matrix, solve, ODE,
+plot) are still configured in the Flow view.
 
 ### `MathLatex.js`
 

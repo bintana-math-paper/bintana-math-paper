@@ -217,6 +217,67 @@
     },
     {
       "type": "Panel",
+      "name": "MathPalette",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 2,
+        "HAlign": "Fill",
+        "Visible": false
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "MathPaletteLabel",
+          "properties": {
+            "Text": "Math",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "PaletteFraction",
+          "properties": { "Text": "a/b", "Tooltip": "Put the selected term over an empty denominator", "Style": "flat", "Focusable": false }
+        },
+        {
+          "type": "Button",
+          "name": "PalettePower",
+          "properties": { "Text": "x²", "Tooltip": "Raise the selected term to a power", "Style": "flat", "Focusable": false }
+        },
+        {
+          "type": "Button",
+          "name": "PaletteRoot",
+          "properties": { "Text": "√", "Tooltip": "Put the selected term under a root", "Style": "flat", "Focusable": false }
+        },
+        {
+          "type": "Button",
+          "name": "PaletteIntegral",
+          "properties": { "Text": "∫", "Tooltip": "Insert an integral", "Style": "flat", "Focusable": false }
+        },
+        {
+          "type": "Button",
+          "name": "PaletteSum",
+          "properties": { "Text": "Σ", "Tooltip": "Insert a sum", "Style": "flat", "Focusable": false }
+        },
+        {
+          "type": "Button",
+          "name": "PaletteMatrix",
+          "properties": { "Text": "▦", "Tooltip": "Insert a matrix", "Style": "flat", "Focusable": false }
+        },
+        {
+          "type": "Button",
+          "name": "PaletteUndo",
+          "properties": { "Text": "↶", "Tooltip": "Undo inside this formula", "Style": "flat", "Focusable": false }
+        },
+        {
+          "type": "Button",
+          "name": "PaletteRedo",
+          "properties": { "Text": "↷", "Tooltip": "Redo inside this formula", "Style": "flat", "Focusable": false }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
       "name": "TitleRow",
       "properties": {
         "Arrangement": "Horizontal",
@@ -317,8 +378,7 @@
               "properties": {
                 "Arrangement": "Fixed",
                 "Visible": false,
-                "HAlign": "Center",
-                "Tooltip": "The printed page. Click selects; double-click edits in place."
+                "HAlign": "Center"
               },
               "children": [
                 {

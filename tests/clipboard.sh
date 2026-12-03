@@ -40,7 +40,7 @@ cleanup() {
 trap cleanup EXIT
 
 cp "$ROOT/tests/clipboard.mpaper" "$TMP/clip.mpaper"
-"$GUI" "$ROOT" "$TMP/clip.mpaper" > "$TMP/app.log" 2>&1 &
+"$GUI" "$ROOT" "$TMP/clip.mpaper" --flow > "$TMP/app.log" 2>&1 &
 PID=$!
 sleep 4
 
