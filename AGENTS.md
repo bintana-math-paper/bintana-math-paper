@@ -74,6 +74,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # The Chapter 4 editing rules (Space, Insert, unary minus, operator replacement)
 ./tests/editing.sh
 
+# The Chapter 4 math styles (Format > Equation, a user style on a name)
+./tests/equation.sh
+
 # Which declared icons this desktop has
 BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
 

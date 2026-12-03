@@ -22,7 +22,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   places, exponential threshold and trailing zeros) and the selected plot's
   x/y expressions, range, line style, width, color and legend position.
   **Format > Result format…** and **Format > Plot format…** bring those cards
-  into view.
+  into view; **Format > Equation format…** opens the styles dialog.
 - **Type on the paper**: click a blank spot, get a crosshair, and start
   typing — a math region grows there.  `:` defines (`t:10`), `=` evaluates
   with the result on the same line, Enter commits and puts the crosshair on
@@ -34,6 +34,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   into the denominator, Backspace just after an operator selects it so typing
   replaces it, `'` puts parentheses around the selection, and `\` inserts a
   square root.
+- **Math styles, as Chapter 4 has them**: **Format > Equation format…**
+  edits the Variables, Constants and Math Text Font styles, the default
+  equation color, and any number of user styles; a new style can be renamed
+  and deleted.  Choosing a style with a name or number selected assigns it to
+  that name or number, and the paper draws the name in its own font while
+  computed results stay in Constants.
 - **Text, math, data, matrix, plot, solve and ODE regions** placed on a
   sheet.  The sheet is the editor: click selects, drag moves, the handle
   resizes a plot or a text block, and `Delete` removes.  The Flow view still
@@ -438,8 +444,10 @@ formula's source survives a parse/layout round trip.  `tests/golden.sh` builds
 a fixed paper, compares its `pdftotext` output and checks a reference PNG
 hash; it is skipped when `pdftotext` is not installed.  `tests/clipboard.sh`
 runs the real window on a private `Xvfb` display, selects `1 + 2`, copies it,
-pastes it into another math region and saves; it is skipped when `xdotool` or
-`xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
+pastes it into another math region and saves; `tests/typing.sh`,
+`tests/editing.sh` and `tests/equation.sh` type the Chapter 2 flow, the
+Chapter 4 editing rules and a math style into the real window and check the
+saved document.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 Flow view and saves the window and each region through the runtime's
 `Widget.Capture()`, without a screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real

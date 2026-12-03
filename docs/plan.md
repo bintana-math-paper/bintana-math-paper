@@ -26,7 +26,7 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (69 tests).
+- a widget-free `lib/mathpaper` with a console test suite (70 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor is a prototype (the flow's own layout still differs from the
@@ -285,11 +285,18 @@ The six increments above are done.  The next plan is:
 - Done: the sidebar math palette is grouped as Calculator, Evaluation,
   Calculus, Matrix, Graph and Greek; the buttons insert into the focused
   formula and Graph inserts a plot.
-- Remaining: the Chapter 4 math styles (**Format > Equation**: Variables,
-  Constants, Math Text Font, color, user styles; style-sensitive names),
-  Greek `Ctrl+G`/`Ctrl+Shift+P`, complex `1i`/`2j` entry and display, the
-  multiplication display option, moving an object to another page, a true
-  print layout for text, and the Boolean, Programming and Symbolic groups.
+- Done: **Math styles** (**Format > Equation**): Variables, Constants and
+  Math Text Font; the default equation color; user styles created, renamed
+  and deleted.  A style is assigned to a name or number (the region keeps
+  `nameStyles`/`numberStyles`), the font of a style is edited with the
+  desktop's font button, and the preview redraws it.  Computed results always
+  draw in Constants.  `tests/equation.sh` makes and renames a style, assigns
+  it to a name and checks the saved document.
+- Remaining: style-sensitive names (two variables that differ only by style
+  still share one Qalculate name), Greek `Ctrl+G`/`Ctrl+Shift+P`, complex
+  `1i`/`2j` entry and display, the multiplication display option, moving an
+  object to another page, a true print layout for text, and the Boolean,
+  Programming and Symbolic groups.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported

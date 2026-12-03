@@ -32,8 +32,10 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/clipboard.sh"
     "$ROOT/tests/typing.sh"
     "$ROOT/tests/editing.sh"
+    "$ROOT/tests/equation.sh"
 else
     echo "clipboard: skipped (xvfb-run or xdotool not installed)"
     echo "typing: skipped (xvfb-run or xdotool not installed)"
     echo "editing: skipped (xvfb-run or xdotool not installed)"
+    echo "equation: skipped (xvfb-run or xdotool not installed)"
 fi

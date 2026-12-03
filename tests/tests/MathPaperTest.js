@@ -2252,6 +2252,49 @@ class MathPaperTest extends Test {
                    document.regions[3].result);
     }
 
+    testMathStyles() {
+        const document = this.doc();
+        this.Eq(document.mathStyles.variables.italic, true,
+                "variables are italic by default");
+        this.Eq(document.mathStyles.constants.italic, false,
+                "constants are upright by default");
+        this.Eq(Document.fontValue(document.mathStyles.variables),
+                "STIX Italic 11");
+
+        document.mathStyles.user["Vectors"] = {
+            family: "STIX", size: 14, bold: true, italic: false
+        };
+        document.mathStyles.color = "#0055aa";
+        const region = { type: "math", source: "a x + 2",
+                         nameStyles: { x: "Vectors" },
+                         numberStyles: { "2": "Vectors" } };
+        document.regions.push(region);
+
+        const style = Document.mathStyleFor(region, document.mathStyles);
+        this.Eq(style.names.x, "Vectors");
+        this.Eq(style.numbers["2"], "Vectors");
+        const previousStyle = MathLayout.activeStyle;
+        MathLayout.activeStyle = style;
+        this.Eq(MathLayout.styleFont("variables", "x"), "STIX Bold 14");
+        this.Eq(MathLayout.styleFont("constants", "2"), "STIX Bold 14");
+        this.Eq(MathLayout.styleFont("variables", "a"), "STIX Two Math 11");
+        MathLayout.activeStyle = previousStyle;
+
+        const parsedFont = Document.styleFromFont("STIX Bold 14", null);
+        this.Eq(parsedFont.family, "STIX");
+        this.Eq(parsedFont.size, 14);
+        this.Eq(parsedFont.bold, true);
+        this.Eq(parsedFont.italic, false);
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.mathStyles.color, "#0055aa");
+        this.Eq(parsed.mathStyles.user["Vectors"].bold, true);
+        this.Eq(parsed.mathStyles.user["Vectors"].size, 14);
+        this.Eq(parsed.regions[0].nameStyles.x, "Vectors");
+        this.Eq(parsed.regions[0].numberStyles["2"], "Vectors");
+        this.Eq(parsed.mathStyles.variables.italic, true);
+    }
+
     testPrecision() {
         const document = this.doc();
         document.precision = 4;

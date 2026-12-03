@@ -398,7 +398,12 @@ editor uses; a renderer that draws a picture without slots is not enough.
 
 Text is drawn in STIX Two Math by default (`MathLayout.Family`), the same
 face Firefox and the MATH table use; a single Latin identifier becomes its
-Mathematical Italic code point.  A `Painter` measures each token while
+Mathematical Italic code point.  `MathLayout.activeStyle` carries the fonts of
+the three base styles and of the document's user styles, the equation color,
+and the region's per-name and per-number choices; `styleFont(kind, name)`
+resolves them while the tree is built.  A computed result is laid out with
+`Document.resultStyle`, which maps variables to Constants, because the guide
+makes results always display in Constants.  A `Painter` measures each token while
 drawing, so a proportional face stays aligned.  The fixed `metrics` table is
 the no-display path used by tests and by preview sizing.
 `drawBox` exposes the transform used to map a pointer back into box

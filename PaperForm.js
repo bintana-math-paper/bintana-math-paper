@@ -203,6 +203,7 @@ class PaperForm extends Form {
                 continue;
 
             view.data = data;
+            view.mathStyles = this.document.mathStyles;
             view.picked = false;
             view.Load(data);
             view.onChange = () => this.edited();
@@ -366,7 +367,8 @@ class PaperForm extends Form {
             data.x = Math.max(0, x);
             data.y = this.sheetInsert.y;
             data.width = Math.max(120, width);
-            data.height = Math.max(30, Pdf.height(data, data.width));
+            data.height = Math.max(30, Pdf.height(data, data.width,
+                                                  this.document.mathStyles));
             this.sheetInsert = null;
         } else {
             this.placeNewRegion(data);
@@ -693,14 +695,19 @@ class PaperForm extends Form {
             return null;
         try {
             let width = 0;
-            const source = MathLayout.layout(region.source || "");
+            const style = Document.mathStyleFor(region,
+                                                this.document.mathStyles);
+            const resultStyle = Document.resultStyle(this.document.mathStyles);
+            const source = MathLayout.layout(region.source || "", undefined,
+                                             style);
             if (source)
                 width = source.w;
             const result = Pdf.result(region);
             if (result) {
                 const box = region.latex
-                          ? MathLayout.layout(region.latex)
-                          : MathLayout.layout(result);
+                          ? MathLayout.layout(region.latex, undefined,
+                                              resultStyle)
+                          : MathLayout.layout(result, undefined, resultStyle);
                 if (box)
                     width = Math.max(width, 12 + box.w);
             }
@@ -809,7 +816,7 @@ class PaperForm extends Form {
                 if (this.sheetEdit && this.sheetEdit.index === i)
                     continue;
                 Pdf.draw(p, region, geometry.y, geometry.width, this.engine,
-                         geometry.x);
+                         geometry.x, this.document.mathStyles);
             }
 
             p.Font = "Cantarell 8";
@@ -1294,7 +1301,8 @@ class PaperForm extends Form {
         data.x = x;
         data.y = y;
         data.width = width;
-        data.height = Math.max(30, Pdf.height(data, width));
+        data.height = Math.max(30, Pdf.height(data, width,
+                                              this.document.mathStyles));
 
         const before = this.snapshot();
         this.document.regions.push(data);
@@ -1490,7 +1498,8 @@ class PaperForm extends Form {
             region.height = 0;
             return region;
         }
-        const height = Math.max(30, Pdf.height(region, width));
+        const height = Math.max(30, Pdf.height(region, width,
+                                               this.document.mathStyles));
         let page = 1, y = 58, found = false;
         for (let i = 0; i < this.document.regions.length; i++) {
             const other = this.document.regions[i];
@@ -1528,7 +1537,8 @@ class PaperForm extends Form {
             if (!geometry)
                 continue;
             if (region.type === "math" || region.type === "text") {
-                const height = Pdf.height(region, geometry.width);
+                const height = Pdf.height(region, geometry.width,
+                                          this.document.mathStyles);
                 if (height > 0 && height !== geometry.height)
                     region.height = height;
             }
@@ -1753,6 +1763,59 @@ class PaperForm extends Form {
             SidebarScroller.ScrollY = SidebarScroller.ScrollMaxY;
         });
         this.Status.Text = "Plot settings for region " + (index + 1);
+    }
+
+    /* Format > Equation: the Math Styles of Chapter 4.  A name or number
+     * under the editing lines takes the style chosen in the dialog; with
+     * nothing selected the dialog edits the document's own styles. */
+    MnuFormatEquation_Click() {
+        if (!this.document)
+            return;
+        let region = null, names = [], numbers = [];
+        let style = "Variables";
+        if (this.sheetEdit && !this.sheetEdit.text) {
+            const view = this.sheetEdit.view;
+            region = view.data;
+            const selected = view.selectionStyles();
+            names = selected.names;
+            numbers = selected.numbers;
+            style = view.styleOfSelection();
+        } else {
+            const index = this.pageSelection;
+            if (index >= 0 && index < this.document.regions.length &&
+                this.document.regions[index].type === "math")
+                region = this.document.regions[index];
+        }
+        const before = this.snapshot();
+        let closed = false;
+        EquationForm.edit(this.document,
+                          { region: region, names: names, numbers: numbers,
+                            style: style },
+                          () => {
+                              this.dirty = true;
+                              for (let i = 0; i < this.views.length; i++) {
+                                  const view = this.views[i];
+                                  if (view.data && view.data.type === "math" &&
+                                      view.StyleChanged)
+                                      view.StyleChanged();
+                              }
+                              this.renderPageView();
+                          },
+                          () => {
+                              if (closed)
+                                  return;
+                              closed = true;
+                              const after = this.snapshot();
+                              if (after !== before) {
+                                  this.undo.Add("Format equations",
+                                      () => this.restore(after),
+                                      () => this.restore(before));
+                                  this.updateUndo();
+                              }
+                          });
+        this.Status.Text = region
+                         ? "Equation format for the selection"
+                         : "Equation format for the whole paper";
     }
 
     MnuFormatPlot_Click() {

@@ -97,7 +97,7 @@ class MathRegion extends Component {
 
         const latex = data.latex || "";
         if (latex) {
-            const box = MathLayout.layout(latex);
+            const box = MathLayout.layout(latex, undefined, this.resultStyle());
             if (box && box.ast) {
                 ResultView.Height = Math.max(28, Math.min(140, Math.ceil(box.h) + 8));
                 ResultView.Visible = true;
@@ -659,16 +659,19 @@ class MathRegion extends Component {
     }
 
     resizePreview() {
-        const box = MathLayout.layout(Input.Text);
+        const box = MathLayout.layout(Input.Text, undefined, this.mathStyle());
         const height = box ? Math.ceil(box.h) + 8 : 28;
         Preview.Height = Math.max(28, Math.min(140, height));
     }
 
     resizeEditor() {
-        const box = this.ast ? MathLayout.layoutTree(this.ast) : null;
+        const box = this.ast
+                  ? MathLayout.layoutTree(this.ast, undefined, this.mathStyle())
+                  : null;
         let height = box ? Math.ceil(box.h) + 8 : 28;
         if (this.inlineResult) {
-            const result = MathLayout.layout(this.inlineResult);
+            const result = MathLayout.layout(this.inlineResult, undefined,
+                                             this.resultStyle());
             if (result)
                 height = Math.max(height, Math.ceil(result.h) + 8);
         }
@@ -678,7 +681,9 @@ class MathRegion extends Component {
     /* ------------------------------------------------------------- cursor */
 
     firstCursor() {
-        const box = this.ast ? MathLayout.layoutTree(this.ast) : null;
+        const box = this.ast
+                  ? MathLayout.layoutTree(this.ast, undefined, this.mathStyle())
+                  : null;
         if (!box)
             return this.ast ? { node: this.ast, kind: "empty" } : null;
         for (let i = 0; i < box.slots.length; i++) {
@@ -772,7 +777,9 @@ class MathRegion extends Component {
 
     /* The caret after a character just typed into a new region. */
     caretToEnd() {
-        const box = this.ast ? MathLayout.layoutTree(this.ast) : null;
+        const box = this.ast
+                  ? MathLayout.layoutTree(this.ast, undefined, this.mathStyle())
+                  : null;
         if (!box)
             return;
         let last = null;
@@ -885,6 +892,91 @@ class MathRegion extends Component {
         return MathEdit.commonAncestor(this.ast, a, b) || b;
     }
 
+    /* The names and numbers the editing lines cover, for the Equation
+     * format dialog.  A caret with no selection covers its own leaf. */
+    selectionStyles() {
+        const names = [], numbers = [];
+        const target = this.selectionTarget() || this.ast;
+        const visit = (node) => {
+            if (!node)
+                return;
+            if (node.type === "sym") {
+                if (names.indexOf(node.name) < 0)
+                    names.push(node.name);
+                return;
+            }
+            if (node.type === "num") {
+                if (numbers.indexOf(node.text) < 0)
+                    numbers.push(node.text);
+                return;
+            }
+            if (node.type === "call") {
+                if (names.indexOf(node.name) < 0)
+                    names.push(node.name);
+                for (let i = 0; i < node.args.length; i++)
+                    visit(node.args[i]);
+                return;
+            }
+            if (node.type === "assign") {
+                const open = node.lhs.indexOf("(");
+                const name = open >= 0 ? node.lhs.slice(0, open) : node.lhs;
+                if (name && names.indexOf(name) < 0)
+                    names.push(name);
+                visit(node.value);
+                return;
+            }
+            if (node.type === "binary") {
+                visit(node.left);
+                visit(node.right);
+                return;
+            }
+            if (node.type === "unary" || node.type === "postfix" ||
+                node.type === "eval") {
+                visit(node.arg || node.value);
+                return;
+            }
+            if (node.type === "group") {
+                visit(node.value);
+                return;
+            }
+            if (node.type === "subscript") {
+                visit(node.arg);
+                visit(node.sub);
+                return;
+            }
+            if (node.type === "matrix") {
+                for (let r = 0; r < node.rows.length; r++)
+                    for (let c = 0; c < node.rows[r].length; c++)
+                        visit(node.rows[r][c]);
+            }
+        };
+        visit(target);
+        return { names: names, numbers: numbers };
+    }
+
+    styleOfSelection() {
+        const selected = this.selectionStyles();
+        if (selected.names.length) {
+            const styles = this.data && this.data.nameStyles;
+            return styles && styles[selected.names[0]]
+                 ? styles[selected.names[0]] : "Variables";
+        }
+        if (selected.numbers.length) {
+            const styles = this.data && this.data.numberStyles;
+            return styles && styles[selected.numbers[0]]
+                 ? styles[selected.numbers[0]] : "Constants";
+        }
+        return "Variables";
+    }
+
+    StyleChanged() {
+        this.resizeEditor();
+        this.resizePreview();
+        this.Preview.Redraw();
+        this.MathCanvas.Redraw();
+        this.ResultView.Redraw();
+    }
+
     /* ------------------------------------------------------------ editor */
 
     caretEnd(cursor) {
@@ -922,22 +1014,27 @@ class MathRegion extends Component {
     MathCanvas_Draw(p, width, height) {
         if (!this.ast)
             return;
-        const box = MathLayout.layoutTree(this.ast, MathLayout.painterMeasure(p));
+        const box = MathLayout.layoutTree(this.ast,
+                                          MathLayout.painterMeasure(p),
+                                          this.mathStyle());
         this.editorBox = box;
         this.editorAt = MathLayout.drawBox(p, box, 4, 3, width - 8, height - 6);
         if (!this.editorAt)
             return;
 
         if (this.inlineResult) {
-            const result = MathLayout.layout(this.inlineResult);
+            const result = MathLayout.layout(this.inlineResult, undefined,
+                                             this.resultStyle());
             if (result) {
                 const at = this.editorAt;
                 const rx = at.x + box.w * at.scale + 10;
                 const ry = at.y + (box.axis - result.axis) * at.scale;
-                p.Color = this.data && this.data.error ? "#a51d2d" : "#111111";
+                const resultStyle = this.resultStyle();
+                if (this.data && this.data.error)
+                    resultStyle.color = "#a51d2d";
                 MathLayout.draw(p, rx, ry, this.inlineResult,
                                 Math.max(40, width - rx - 4),
-                                result.h + 4);
+                                result.h + 4, resultStyle);
             }
         }
 
@@ -1023,7 +1120,8 @@ class MathRegion extends Component {
 
         if (this.moving && this.dragNode && this.dragAt) {
             const ghost = MathLayout.layoutTree(this.dragNode,
-                                                MathLayout.painterMeasure(p));
+                                                MathLayout.painterMeasure(p),
+                                                this.mathStyle());
             if (ghost) {
                 const gx = this.dragAt.x + 12;
                 const gy = this.dragAt.y - ghost.h / 2;
@@ -1635,16 +1733,26 @@ class MathRegion extends Component {
 
     /* ------------------------------------------------------------ drawing */
 
+    mathStyle() {
+        return Document.mathStyleFor(this.data, this.mathStyles);
+    }
+
+    resultStyle() {
+        return Document.resultStyle(this.mathStyles);
+    }
+
     Preview_Draw(p, width, height) {
         if (!Input.Text || !Input.Text.trim())
             return;
-        MathLayout.draw(p, 4, 3, Input.Text, width - 8, height - 6);
+        MathLayout.draw(p, 4, 3, Input.Text, width - 8, height - 6,
+                        this.mathStyle());
     }
 
     ResultView_Draw(p, width, height) {
         if (!this.data || !this.data.latex)
             return;
-        MathLayout.draw(p, 4, 3, this.data.latex, width - 8, height - 6);
+        MathLayout.draw(p, 4, 3, this.data.latex, width - 8, height - 6,
+                        this.resultStyle());
     }
 
     Pick_Click() {

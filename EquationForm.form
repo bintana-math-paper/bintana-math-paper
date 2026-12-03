@@ -1,0 +1,184 @@
+{
+  "format": "bintana-form/1",
+  "class": "EquationForm",
+  "properties": {
+    "Text": "Equation format",
+    "Width": 548,
+    "Height": 472,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "LblStyle",
+      "properties": {
+        "X": 14,
+        "Y": 16,
+        "Width": 58,
+        "Height": 24,
+        "Text": "Style",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "StyleList",
+      "properties": {
+        "X": 76,
+        "Y": 12,
+        "Width": 230,
+        "Height": 34,
+        "Items": [
+          "Variables",
+          "Constants",
+          "Math Text Font"
+        ],
+        "Index": 0,
+        "AccessibleName": "Math style"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnNew",
+      "properties": {
+        "X": 314,
+        "Y": 12,
+        "Width": 96,
+        "Height": 34,
+        "Text": "New style",
+        "Tooltip": "Create a user math style to apply to a name"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnDelete",
+      "properties": {
+        "X": 418,
+        "Y": 12,
+        "Width": 112,
+        "Height": 34,
+        "Text": "Delete style",
+        "Tooltip": "Remove a user style; names wearing it return to Variables"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblName",
+      "properties": {
+        "X": 14,
+        "Y": 62,
+        "Width": 58,
+        "Height": 24,
+        "Text": "Name",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "TxtName",
+      "properties": {
+        "X": 76,
+        "Y": 58,
+        "Width": 454,
+        "Height": 34,
+        "Text": "",
+        "AccessibleName": "Math style name"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblFont",
+      "properties": {
+        "X": 14,
+        "Y": 108,
+        "Width": 58,
+        "Height": 24,
+        "Text": "Font",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "FontButton",
+      "name": "FontValue",
+      "properties": {
+        "X": 76,
+        "Y": 104,
+        "Width": 454,
+        "Height": 34,
+        "Tooltip": "Family, size, bold and italic for this math style"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblColor",
+      "properties": {
+        "X": 14,
+        "Y": 154,
+        "Width": 108,
+        "Height": 24,
+        "Text": "Equation color",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ColorButton",
+      "name": "ColValue",
+      "properties": {
+        "X": 130,
+        "Y": 150,
+        "Width": 140,
+        "Height": 34,
+        "Tooltip": "Default color for every equation in this paper"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnColorReset",
+      "properties": {
+        "X": 278,
+        "Y": 150,
+        "Width": 100,
+        "Height": 34,
+        "Text": "Default color",
+        "Style": "flat"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblHint",
+      "properties": {
+        "X": 14,
+        "Y": 196,
+        "Width": 516,
+        "Height": 40,
+        "Text": "Click a name or number on the sheet first: choosing a style here assigns it to that name.  Variables, Constants and Math Text Font always exist; a new style can be renamed and deleted.",
+        "Style": "dim-label",
+        "Wrap": true
+      }
+    },
+    {
+      "type": "DrawingArea",
+      "name": "Preview",
+      "properties": {
+        "X": 14,
+        "Y": 244,
+        "Width": 516,
+        "Height": 150,
+        "Tooltip": "A sample drawn with the styles as they are now"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnClose",
+      "properties": {
+        "X": 414,
+        "Y": 412,
+        "Width": 116,
+        "Height": 36,
+        "Text": "Close",
+        "Style": "suggested-action",
+        "Default": true
+      }
+    }
+  ]
+}
