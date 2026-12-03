@@ -3,10 +3,12 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * A paper is a document of regions in a vertical scroller.  Adding or removing
- * a region is undoable; the text inside an editor has the editor's own undo.
- * Every math region is evaluated in order after a short pause, so a definition
- * above an expression is what the expression sees.
+ * A paper is a document of regions in a vertical scroller, plus a page view
+ * that draws the same `Pdf.pageMap`/`Pdf.draw` output as the printed PDF.  A
+ * page click selects a region; Ctrl+click returns to the flow with its editor
+ * focused.  Adding or removing a region is undoable; the text inside an editor
+ * has the editor's own undo.  Every math region is evaluated in order after a
+ * short pause, so a definition above an expression is what the expression sees.
  */
 "use strict";
 
@@ -20,6 +22,9 @@ class PaperForm extends Form {
         this.path      = "";
         this.timer     = null;
         this.dirty     = false;
+        this.pageView  = false;
+        this.pageSelection = -1;
+        this.startPage = false;
 
         this.undo = new UndoStack();
         this.undo.Limit = 100;
@@ -33,11 +38,15 @@ class PaperForm extends Form {
                 this.captureDirectory = argument.slice(10);
             else if (argument.indexOf("--mathml=") === 0)
                 this.mathmlPath = argument.slice(9);
+            else if (argument === "--page")
+                this.startPage = true;
         }
 
         try {
             const given = Application.Arguments[0];
             if (given && File.Exists(given) && this.open(given)) {
+                if (this.startPage)
+                    Timer.After(300, () => this.setPageView(true));
                 this.scheduleOutput();
                 return;
             }
@@ -46,6 +55,8 @@ class PaperForm extends Form {
         }
 
         this.newDocument(Document.example(), "");
+        if (this.startPage)
+            Timer.After(300, () => this.setPageView(true));
         this.scheduleOutput();
     }
 
@@ -169,6 +180,8 @@ class PaperForm extends Form {
         PageMargin.Value = Document.marginValue(this.document.margin);
         this.updatePageSeparators();
         this.updatePickButton();
+        this.pageSelection = -1;
+        this.applyPageView();
     }
 
     addPageSeparator(index) {
@@ -213,6 +226,7 @@ class PaperForm extends Form {
                 view.Redraw();
         }
         this.updatePageSeparators();
+        this.renderPageView();
         this.updateStatus();
     }
 
@@ -496,6 +510,159 @@ class PaperForm extends Form {
         this.updateUndo();
     }
 
+    /* ---------------------------------------------------------- page view */
+
+    BtnView_Click() { this.setPageView(!this.pageView); }
+
+    setPageView(on) {
+        this.pageView = on === true;
+        BtnView.Text = this.pageView ? "Flow" : "Page";
+        BtnView.Tooltip = this.pageView
+            ? "Back to the editing flow"
+            : "Preview the printed pages; Ctrl+click a region to edit it in the flow";
+        this.applyPageView();
+    }
+
+    applyPageView() {
+        if (!this.document)
+            return;
+        Regions.Visible = !this.pageView;
+        PageCanvas.Visible = this.pageView;
+        if (this.pageView)
+            this.renderPageView();
+        else
+            this.updatePageSeparators();
+    }
+
+    renderPageView() {
+        if (!this.pageView || !this.document)
+            return;
+        const layout = Pdf.pageMap(this.document);
+        PageCanvas.Height = layout.pages * (layout.height + 24) + 48;
+        PageCanvas.Redraw();
+    }
+
+    PageCanvas_Draw(p, width, height) {
+        if (!this.document)
+            return;
+        const layout = Pdf.pageMap(this.document);
+        const pageW = layout.width, pageH = layout.height;
+        const margin = layout.margin;
+        const gap = 24, pad = 24;
+        const x0 = Math.max(pad, (width - pageW) / 2);
+
+        p.Color = "#e8e8e8";
+        p.Rectangle(0, 0, width, height);
+        p.Fill();
+
+        for (let page = 1; page <= layout.pages; page++) {
+            const y0 = pad + (page - 1) * (pageH + gap);
+            p.Color = "#ffffff";
+            p.Rectangle(x0, y0, pageW, pageH);
+            p.Fill();
+            p.Color = "#c0c0c0";
+            p.LineWidth = 1;
+            p.Rectangle(x0, y0, pageW, pageH);
+            p.Stroke();
+
+            p.Font = "Cantarell Bold 16";
+            p.Color = "#161616";
+            p.Text(this.document.title || "Math Papper",
+                   x0 + margin, y0 + 30);
+
+            p.Font = "Cantarell 8";
+            p.Color = "#666666";
+            const brand = "Math Papper";
+            p.Text(brand, x0 + pageW - margin - p.TextWidth(brand), y0 + 30);
+
+            p.LineWidth = 1;
+            p.Color = "#bbbbbb";
+            p.MoveTo(x0 + margin, y0 + 44);
+            p.LineTo(x0 + pageW - margin, y0 + 44);
+            p.Stroke();
+
+            for (let i = 0; i < layout.map.length; i++) {
+                const entry = layout.map[i];
+                if (entry.page !== page || entry.pagebreak)
+                    continue;
+                Pdf.draw(p, this.document.regions[i], y0 + entry.y,
+                         pageW - 2 * margin, this.engine, x0 + margin);
+            }
+
+            p.Font = "Cantarell 8";
+            p.Color = "#666666";
+            const footer = "Page " + page + " of " + layout.pages;
+            p.Text(footer, x0 + pageW / 2 - p.TextWidth(footer) / 2,
+                   y0 + pageH - 20);
+        }
+
+        const selected = this.pageSelection >= 0
+                       ? layout.map[this.pageSelection] : null;
+        if (selected && !selected.pagebreak) {
+            const y0 = pad + (selected.page - 1) * (pageH + gap);
+            p.Color = "#3584e4";
+            p.LineWidth = 2;
+            p.Rectangle(x0 + margin - 4, y0 + selected.y - 4,
+                        pageW - 2 * margin + 8, selected.height + 8);
+            p.Stroke();
+        }
+    }
+
+    pageHit(x, y) {
+        if (!this.document)
+            return null;
+        const layout = Pdf.pageMap(this.document);
+        const pageW = layout.width, pageH = layout.height;
+        const gap = 24, pad = 24;
+        const x0 = Math.max(pad, (PageCanvas.Width - pageW) / 2);
+        const page = Math.floor((y - pad) / (pageH + gap)) + 1;
+        if (page < 1 || page > layout.pages)
+            return null;
+        const y0 = pad + (page - 1) * (pageH + gap);
+        const localX = x - x0, localY = y - y0;
+        if (localX < layout.margin || localX > pageW - layout.margin)
+            return null;
+        for (let i = 0; i < layout.map.length; i++) {
+            const entry = layout.map[i];
+            if (entry.page !== page || entry.pagebreak)
+                continue;
+            if (localY >= entry.y && localY <= entry.y + entry.height)
+                return { index: i, entry: entry };
+        }
+        return null;
+    }
+
+    PageCanvas_MouseDown(x, y, button, ctrl, shift) {
+        if (!this.pageView)
+            return;
+        PageCanvas.SetFocus();
+        const hit = this.pageHit(x, y);
+        if (!hit) {
+            this.pageSelection = -1;
+            PageCanvas.Redraw();
+            return;
+        }
+        this.pageSelection = hit.index;
+        PageCanvas.Redraw();
+        this.Status.Text = "Region " + (hit.index + 1) + " · page " +
+                           hit.entry.page +
+                           (ctrl ? " · editing in the flow"
+                                 : " · Ctrl+click to edit");
+        if (ctrl)
+            this.editPageRegion(hit.index);
+    }
+
+    editPageRegion(index) {
+        this.setPageView(false);
+        const region = this.document.regions[index];
+        for (let i = 0; i < this.views.length; i++) {
+            if (this.views[i].data === region) {
+                this.views[i].SetFocusHere();
+                break;
+            }
+        }
+    }
+
     /* -------------------------------------------------------------- status */
 
     updateUndo() {
@@ -533,6 +700,7 @@ class PaperForm extends Form {
             this.document.title = Title.Text;
             this.dirty = true;
             this.updateStatus();
+            this.renderPageView();
         }
     }
 
@@ -545,6 +713,7 @@ class PaperForm extends Form {
         this.document.margin = margin;
         this.dirty = true;
         this.updateStatus();
+        this.renderPageView();
     }
 
     Precision_Change() {

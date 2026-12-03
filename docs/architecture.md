@@ -257,6 +257,16 @@ is the only path from an edited tree back to the document.  Unknown syntax
 causes a parse failure; the renderer then falls back to the text it was given
 and Qalculate remains the evaluator.
 
+### The page view
+
+`PaperForm` has two views over one document.  The flow is the editable list of
+region forms; the page view is a `PageCanvas` that draws each printed sheet with
+the same `Pdf.pageMap` and `Pdf.draw` calls as the PDF, including the title,
+the rules, the results and the page footer.  A click maps a page coordinate
+back to a region (the map entry) and selects it; Ctrl+click returns to the flow
+with that region's `SetFocusHere`.  The page view is a preview, not a second
+editor: the source and the 2D editor stay in the flow.
+
 ### `MathLatex.js`
 
 Reads the LaTeX subset Qalculate 5.12 writes into the same `MathAst` shape:

@@ -64,6 +64,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # The formula corpus: MathLayout and MathML in one sheet, plus a Firefox render
 ./tests/audit.sh /tmp/math-audit
 
+# The printed-page view, captured through Widget.Capture()
+./tests/page.sh tests/mathml.mpaper /tmp/page
+
 # The optional native glyph outline plugin (real STIX radical variants)
 ./lib/mathglyph/build.sh
 ```
@@ -73,7 +76,9 @@ HarfBuzz and returns its outline, and `MathLayout` fills it with `Painter`.
 Build it when the real STIX radical variants are wanted; without the `.so` the
 internal path is the fallback.
 
-`--capture=<dir>` and `--mathml=<file>` are the app's debug flags: the first
+`--page` starts the app in the printed-page view; `tests/page.sh` adds it to
+the capture run.  `--capture=<dir>` and `--mathml=<file>` are the app's debug
+flags: the first
 saves `window.png` and `Region1.png`, `Region2.png`, ... through
 `Form.Control(name).Capture()`, the second writes the MathML HTML, and both
 close.  No screen capture, crop or window manager; use `tests/capture.sh` and

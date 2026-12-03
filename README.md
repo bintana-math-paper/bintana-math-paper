@@ -77,6 +77,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **Save/open** `.mpaper` (JSON, no hidden state), **PDF export** with wrapped
   text, 2D source, solve blocks, ODE curves and plots, **LaTeX export** with
   prose, math source/results, data, matrices, solves and ODE results, and a
+  a **Page** view that previews the printed sheets and selects a region
+  (Ctrl+click edits it in the flow),
   **MathML HTML export** that shows each formula's source beside its MathML,
   and **MML→** in a math region converts pasted MathML back to linear source,
   including `mstyle`, `semantics`, `mfenced`, `menclose` and namespaced tags.
@@ -412,7 +414,9 @@ window and each region through the runtime's `Widget.Capture()`, without a
 screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real
 outline with `Painter`, so a tall radical is the font's own variant rather
-than an approximation.  `tests/mathml.sh` writes the MathML HTML and, when
+than an approximation.  `tests/page.sh tests/mathml.mpaper /tmp/page` captures the printed-page view
+through `Widget.Capture()`, with the page layout the PDF uses.  `tests/mathml.sh`
+writes the MathML HTML and, when
 Firefox is installed, a rendering of it; compare the source column with the
 MathML column.  `tests/audit.sh /tmp/math-audit` goes further: it renders a
 formula corpus twice, once through `MathLayout` and once as MathML in Firefox,
@@ -458,7 +462,9 @@ library; `QALCULATE_LIB` names a non-sibling build.
 - The dependency graph covers definitions and the regions that name them.  A
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.
-- The editor is a vertical slice, not a complete WYSIWYG Mathcad editor.
+- The editor has a **Page** view that previews the printed pages and selects
+  regions; editing still happens in the flow editor (Ctrl+click a page region).
+  In-place editing on the page is the next slice.
 - The fixed layout metrics and the OpenType `MATH` constants in
   `MathLayout.MathConstants` are STIX Two Math's; a different family needs its
   own table.  The runtime does not expose a font's `MATH` table yet.

@@ -239,7 +239,11 @@ The six increments above are done.  The next plan is:
 
 - Done: the PDF's automatic page breaks appear as `Page N` separators in the
   editor, and `Pg` adds an explicit break.
-- Remaining: a true WYSIWYG page canvas and rich text edited in place.
+- Done: a **Page** view draws the printed sheets with `Pdf.pageMap` and
+  `Pdf.draw`; clicking selects a region and Ctrl+click focuses its flow editor.
+  `tests/page.sh` captures the view.
+- Remaining: editing **in place** on the page (the text and math editor over the
+  sheet), and rich text edited in place.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported

@@ -122,6 +122,15 @@
         },
         {
           "type": "Button",
+          "name": "BtnView",
+          "properties": {
+            "Text": "Page",
+            "Tooltip": "Preview the printed pages; Ctrl+click a region to edit it in the flow",
+            "Focusable": false
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnData",
           "properties": {
             "Text": "Data",
@@ -286,12 +295,34 @@
       "children": [
         {
           "type": "Panel",
-          "name": "Regions",
+          "name": "Body",
           "properties": {
             "Arrangement": "Vertical",
-            "Spacing": 8,
-            "HAlign": "Fill"
-          }
+            "Spacing": 0,
+            "HExpand": true
+          },
+          "children": [
+            {
+              "type": "Panel",
+              "name": "Regions",
+              "properties": {
+                "Arrangement": "Vertical",
+                "Spacing": 8,
+                "HAlign": "Fill"
+              }
+            },
+            {
+              "type": "DrawingArea",
+              "name": "PageCanvas",
+              "properties": {
+                "Visible": false,
+                "Focusable": true,
+                "Height": 900,
+                "HExpand": true,
+                "Tooltip": "The printed page. Click selects; Ctrl+click edits in the flow."
+              }
+            }
+          ]
         }
       ]
     },
