@@ -3084,6 +3084,12 @@ class MathPaperTest extends Test {
                    "absolute value keeps a slot");
 
         this.Eq(MathLayout.operatorText("-"), "−");
+        this.Check(MathLayout.operatorGap("=", 0) >
+                   MathLayout.operatorGap("+", 0),
+                   "a relation is spaced wider than a binary operator");
+        this.Check(MathLayout.operatorGap("+", 0) >
+                   MathLayout.operatorGap(",", 0),
+                   "a binary operator is spaced wider than a comma");
         this.Eq(MathLayout.operatorText("<="), "≤");
         this.Eq(MathLayout.operatorText(">="), "≥");
         this.Eq(MathLayout.operatorText("!="), "≠");
