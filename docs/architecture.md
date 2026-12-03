@@ -288,7 +288,12 @@ gaps and rule, the 70 %/55 % script percentages, the super/subscript shifts,
 and the radical gaps.  They live in `MathLayout.MathConstants`; a different
 family needs its own table.  A fraction inside a fraction steps down one
 script level, so the outer fraction stays full size and the inner ones shrink,
-as MathML Core's `math-depth` rule requires.
+as MathML Core's `math-depth` rule requires.  The radical is built at the
+radicand's size and grows like the font's glyph assembly: the base glyph's
+hook and the bottom of the stroke stay put, a vertical stem extends to the
+bar, and the top arm is drawn.  Its ink bbox, stem, hook top and the font
+ascent are STIX's, so the bar starts at the arm and the sign's tail stays
+close to the radicand instead of stretching the whole glyph.
 
 A slot is an editable place: a leaf, an empty slot, a fraction numerator or
 denominator, a power exponent, a root content/index, a call argument, a matrix

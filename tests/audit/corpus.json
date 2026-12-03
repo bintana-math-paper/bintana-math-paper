@@ -26,6 +26,8 @@
     "sum(1/n^2, 1, 10)",
     "product(n, 1, 5)",
     "sqrt(1 + sqrt(x))",
+    "sqrt(1/2)",
+    "sqrt((a + b)/(c - d))",
     "x^(a^b)",
     "$x_{1} + x_{2}$",
     "sin(pi/2)",

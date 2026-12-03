@@ -3051,6 +3051,13 @@ class MathPaperTest extends Test {
 
         const root = MathLayout.layout("sqrt(x^2 + 1)");
         this.Check(root !== null && root.w > 20, "a root has width");
+        const tallRoot = MathLayout.layout("sqrt(1/2)");
+        this.Check(tallRoot.h > root.h,
+                   "a tall radicand makes the root sign taller");
+        const plainRoot = MathLayout.layout("sqrt(x)");
+        const plainContent = this.slot(plainRoot, "root.content");
+        this.Check(plainRoot.h < plainContent.h * 1.4,
+                   "the root's tail stays close to the radicand");
         this.Check(this.hasSlot(root, "root.content"), "a root has a content slot");
         this.Check(this.hasSlot(MathLayout.layout("root(x, 3)"), "root.index"),
                    "a root can have an index");

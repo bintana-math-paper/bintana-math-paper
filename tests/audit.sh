@@ -28,7 +28,7 @@ echo "HTML: $OUT/audit.html"
 if command -v firefox >/dev/null 2>&1; then
     PROFILE=$(mktemp -d)
     firefox --headless --no-remote --profile "$PROFILE" \
-        --window-size=1400,5400 --screenshot="$OUT/audit.png" \
+        --window-size=1400,6200 --screenshot="$OUT/audit.png" \
         "file://$OUT/audit.html" >/dev/null 2>&1 || true
     rm -rf "$PROFILE"
     if [[ -f $OUT/audit.png ]]; then
