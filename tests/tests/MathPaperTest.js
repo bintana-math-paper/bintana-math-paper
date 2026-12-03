@@ -1112,6 +1112,26 @@ class MathPaperTest extends Test {
         this.Check(limitBack.indexOf("limit(") === 0, limitBack);
         this.Check(Mathml.parseSource(Mathml.math("1/2")) !== null,
                    "the imported source parses");
+        this.Eq(Mathml.source(
+            "<math><mstyle><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></math>"),
+            "(1)/(2)");
+        this.Eq(Mathml.source(
+            "<math><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn></mrow>" +
+            "<annotation>one plus two</annotation></semantics></math>"),
+            "1 + 2");
+        this.Eq(Mathml.source(
+            "<math><mfenced open=\"(\" close=\")\">" +
+            "<mn>1</mn><mo>+</mo><mn>2</mn></mfenced></math>"),
+            "(1 + 2)");
+        this.Eq(Mathml.source(
+            "<math><mphantom><mn>1</mn></mphantom><mn>2</mn></math>"),
+            "2");
+        this.Eq(Mathml.source(
+            "<math><menclose notation=\"box\"><mn>1</mn></menclose></math>"),
+            "1");
+        this.Eq(Mathml.source(
+            "<math><mover><mi>x</mi><mo>^</mo></mover></math>"), "x");
+        this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));
         this.Check(String(invalid).indexOf("no <math>") >= 0,

@@ -78,7 +78,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   text, 2D source, solve blocks, ODE curves and plots, **LaTeX export** with
   prose, math source/results, data, matrices, solves and ODE results, and a
   **MathML HTML export** that shows each formula's source beside its MathML,
-  and **MML→** in a math region converts pasted MathML back to linear source.
+  and **MML→** in a math region converts pasted MathML back to linear source,
+  including `mstyle`, `semantics`, `mfenced`, `menclose` and namespaced tags.
 - Recalculate after a pause while typing, or `F9` / **Calculate**.
 
 ## Requirements and run

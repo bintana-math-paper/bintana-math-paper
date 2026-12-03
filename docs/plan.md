@@ -243,7 +243,8 @@ The six increments above are done.  The next plan is:
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported
-  subset back to linear source.
+  subset back to linear source, plus `mstyle`, `semantics`, `mfenced`,
+  `menclose`, `mphantom`, `mover` and namespaced tags.
 - Remaining: a full MathML importer, Flatpak, DOCX or Mathcad import; LaTeX
   remains the interchange format.
 
