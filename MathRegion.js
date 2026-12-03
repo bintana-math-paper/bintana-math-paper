@@ -497,6 +497,50 @@ class MathRegion extends Component {
         this.syncFromAst();
     }
 
+    /* Ctrl+G turns the Roman letter at the caret into its Greek equivalent,
+     * the way the Greek toolbar's keyboard shortcut does. */
+    greek() {
+        const target = this.selectionTarget();
+        if (!target || (target.type !== "sym" && target.type !== "unit"))
+            return false;
+        const text = MathEdit.textOf(target);
+        let at = this.caret;
+        if (at > 0)
+            at--;
+        if (at < 0 || at >= text.length)
+            return false;
+        const greek = MathEdit.greekLetter(text[at]);
+        if (!greek)
+            return false;
+        this.recordEdit();
+        const copy = target.type === "sym"
+                   ? { type: "sym", name: text.slice(0, at) + greek +
+                                              text.slice(at + 1) }
+                   : { type: "unit", name: text.slice(0, at) + greek +
+                                               text.slice(at + 1) };
+        this.ast = MathEdit.replace(this.ast, target, copy);
+        this.cursor = { node: copy, kind: "leaf" };
+        this.anchor = this.cursor;
+        this.caret = at + 1;
+        this.syncFromAst();
+        return true;
+    }
+
+    insertPi() {
+        const target = this.selectionTarget();
+        if (!target)
+            return false;
+        const at = this.cursor && this.cursor.kind === "leaf" ? this.caret : 0;
+        this.recordEdit();
+        const result = MathEdit.typeAt(this.ast, target, "π", at);
+        this.ast = result.root;
+        this.cursor = { node: result.target, kind: "leaf" };
+        this.anchor = this.cursor;
+        this.caret = result.index || 0;
+        this.syncFromAst();
+        return true;
+    }
+
     evaluate() {
         const multi = this.anchor && this.cursor &&
             (this.anchor.node !== this.cursor.node ||
@@ -1362,6 +1406,14 @@ class MathRegion extends Component {
         }
         if (ctrl && (key === "v" || key === "V")) {
             this.pasteSelection();
+            return true;
+        }
+        if (ctrl && !shift && (key === "g" || key === "G")) {
+            this.greek();
+            return true;
+        }
+        if (ctrl && shift && (key === "p" || key === "P")) {
+            this.insertPi();
             return true;
         }
 

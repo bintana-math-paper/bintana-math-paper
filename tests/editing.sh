@@ -112,6 +112,21 @@ xdotool key x; sleep 0.5
 xdotool key backslash; sleep 0.5
 xdotool key Escape; sleep 0.5
 
+# In prose: f [Ctrl+G] -> phi
+place 600 560
+xdotool key quotedbl; sleep 0.7
+xdotool key f; sleep 0.4
+xdotool key ctrl+g; sleep 0.5
+xdotool key Escape; sleep 0.5
+
+# f [Ctrl+G] + [Ctrl+Shift+P] -> phi + pi
+place 600 700
+xdotool key f; sleep 0.5
+xdotool key ctrl+g; sleep 0.5
+xdotool key plus; sleep 0.4
+xdotool key ctrl+shift+p; sleep 0.5
+xdotool key Escape; sleep 0.5
+
 xdotool key --window "$WID" --clearmodifiers ctrl+s
 sleep 1.5
 
@@ -129,6 +144,8 @@ check '"source": "yzx"' "the text typed after the conversion"
 check '"source": "1 \* 2"' "the operator replaced from the caret"
 check '"source": "(a + b)"' "the single quote around the sum"
 check '"source": "sqrt(x)"' "the backslash square root"
+check '"source": "φ + π"' "the Greek shortcut and pi"
+check '"source": "φ"' "the Greek shortcut in prose"
 
 if [[ $fail -ne 0 ]]; then
     cat "$TMP/editing.mpaper" >&2

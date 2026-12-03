@@ -403,7 +403,11 @@ the three base styles and of the document's user styles, the equation color,
 and the region's per-name and per-number choices; `styleFont(kind, name)`
 resolves them while the tree is built.  A computed result is laid out with
 `Document.resultStyle`, which maps variables to Constants, because the guide
-makes results always display in Constants.  A `Painter` measures each token while
+makes results always display in Constants.  `activeStyle.multiplication`
+chooses how an explicit `*` is drawn, and `Document.mathStyles.multiplication`
+persists that choice.  `Ctrl+G` is a Roman-to-Greek table in `MathEdit`;
+`Engine.imaginaryJ` turns a numeric `j` suffix into Qalculate's `i` before
+evaluation.  A `Painter` measures each token while
 drawing, so a proportional face stays aligned.  The fixed `metrics` table is
 the no-display path used by tests and by preview sizing.
 `drawBox` exposes the transform used to map a pointer back into box

@@ -33,7 +33,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   the other side, a minus there is negation, `/` moves what follows the caret
   into the denominator, Backspace just after an operator selects it so typing
   replaces it, `'` puts parentheses around the selection, and `\` inserts a
-  square root.
+  square root.  `Ctrl+G` turns a Roman letter into its Greek equivalent and
+  `Ctrl+Shift+P` inserts π; `1i` and `2.5j` are the imaginary unit, displayed
+  without the 1, and the Equation dialog chooses whether `*` draws as a dot,
+  a times sign or a thin space.
 - **Math styles, as Chapter 4 has them**: **Format > Equation format…**
   edits the Variables, Constants and Math Text Font styles, the default
   equation color, and any number of user styles; a new style can be renamed

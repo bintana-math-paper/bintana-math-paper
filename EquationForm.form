@@ -4,7 +4,7 @@
   "properties": {
     "Text": "Equation format",
     "Width": 548,
-    "Height": 472,
+    "Height": 490,
     "Resizable": false
   },
   "children": [
@@ -145,13 +145,42 @@
     },
     {
       "type": "Label",
-      "name": "LblHint",
+      "name": "LblMultiply",
       "properties": {
         "X": 14,
         "Y": 196,
+        "Width": 108,
+        "Height": 24,
+        "Text": "Multiplication",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "Multiply",
+      "properties": {
+        "X": 130,
+        "Y": 194,
+        "Width": 180,
+        "Height": 34,
+        "Items": [
+          "Dot",
+          "Times",
+          "Space"
+        ],
+        "Index": 0,
+        "AccessibleName": "Multiplication display"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblHint",
+      "properties": {
+        "X": 14,
+        "Y": 236,
         "Width": 516,
         "Height": 40,
-        "Text": "Click a name or number on the sheet first: choosing a style here assigns it to that name.  Variables, Constants and Math Text Font always exist; a new style can be renamed and deleted.",
+        "Text": "Click a name or number first: choosing a style assigns it.  Variables, Constants and Math Text Font are permanent; user styles can be renamed or deleted.",
         "Style": "dim-label",
         "Wrap": true
       }
@@ -161,9 +190,9 @@
       "name": "Preview",
       "properties": {
         "X": 14,
-        "Y": 244,
+        "Y": 280,
         "Width": 516,
-        "Height": 150,
+        "Height": 140,
         "Tooltip": "A sample drawn with the styles as they are now"
       }
     },
@@ -172,7 +201,7 @@
       "name": "BtnClose",
       "properties": {
         "X": 414,
-        "Y": 412,
+        "Y": 430,
         "Width": 116,
         "Height": 36,
         "Text": "Close",

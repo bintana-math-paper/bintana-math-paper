@@ -81,7 +81,7 @@ xdotool mousemove 362 28 click 1; sleep 0.7
 xdotool key ctrl+a; sleep 0.2
 xdotool type --delay 90 'Vectors'; sleep 0.5
 xdotool key Return; sleep 0.5
-xdotool mousemove 475 428 click 1; sleep 0.8
+xdotool mousemove 475 448 click 1; sleep 0.8
 
 # The toolbar's Save button.
 xdotool mousemove 95 55 click 1; sleep 1.5

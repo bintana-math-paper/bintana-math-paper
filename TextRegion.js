@@ -58,7 +58,53 @@ class TextRegion extends Component {
             this.onBareEscape();
             return true;
         }
+        if (ctrl && !shift && (key === "g" || key === "G")) {
+            this.greek();
+            return true;
+        }
+        if (ctrl && shift && (key === "p" || key === "P")) {
+            this.insertText("π");
+            return true;
+        }
         return false;
+    }
+
+    /* Ctrl+G in prose, the same shortcut as in a formula.  The letter is
+     * the selection when there is one, otherwise the one before the caret. */
+    greek() {
+        const picked = Input.Selection || "";
+        let start, length;
+        if (picked.length === 1) {
+            start = Input.Offset - picked.length;
+            length = 1;
+        } else {
+            const text = Input.Text || "";
+            start = Input.Offset - 1;
+            length = 1;
+            if (start < 0 || start >= text.length)
+                return false;
+        }
+        const text = Input.Text || "";
+        if (start < 0 || start >= text.length)
+            return false;
+        const greek = MathEdit.greekLetter(text[start]);
+        if (!greek)
+            return false;
+        this.replaceText(start, length, greek);
+        return true;
+    }
+
+    replaceText(start, length, text) {
+        const source = Input.Text || "";
+        Input.Text = source.slice(0, start) + text +
+                     source.slice(start + length);
+        Input.Select(start + text.length, 0);
+    }
+
+    insertText(text) {
+        const picked = Input.Selection || "";
+        const start = Input.Offset - picked.length;
+        this.replaceText(Math.max(0, start), picked.length, text);
     }
 
     Input_Change() {

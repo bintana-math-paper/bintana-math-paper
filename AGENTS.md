@@ -71,7 +71,8 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # The Chapter 2 typing flow, with xdotool; the saved document is the assertion
 ./tests/typing.sh
 
-# The Chapter 4 editing rules (Space, Insert, unary minus, operator replacement)
+# The Chapter 4 editing rules (Space, Insert, unary minus, operator replacement,
+# Ctrl+G and Ctrl+Shift+P)
 ./tests/editing.sh
 
 # The Chapter 4 math styles (Format > Equation, a user style on a name)

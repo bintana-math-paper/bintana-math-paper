@@ -2265,6 +2265,7 @@ class MathPaperTest extends Test {
             family: "STIX", size: 14, bold: true, italic: false
         };
         document.mathStyles.color = "#0055aa";
+        document.mathStyles.multiplication = "times";
         const region = { type: "math", source: "a x + 2",
                          nameStyles: { x: "Vectors" },
                          numberStyles: { "2": "Vectors" } };
@@ -2288,11 +2289,50 @@ class MathPaperTest extends Test {
 
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.mathStyles.color, "#0055aa");
+        this.Eq(parsed.mathStyles.multiplication, "times");
         this.Eq(parsed.mathStyles.user["Vectors"].bold, true);
         this.Eq(parsed.mathStyles.user["Vectors"].size, 14);
         this.Eq(parsed.regions[0].nameStyles.x, "Vectors");
         this.Eq(parsed.regions[0].numberStyles["2"], "Vectors");
         this.Eq(parsed.mathStyles.variables.italic, true);
+    }
+
+    testMultiplicationDisplay() {
+        const dot = Document.mathStylesValue(
+            Document.defaultMathStyles());
+        const space = Document.mathStylesValue(
+            Document.defaultMathStyles());
+        const times = Document.mathStylesValue(
+            Document.defaultMathStyles());
+        space.multiplication = "space";
+        times.multiplication = "times";
+        const dotBox = MathLayout.layout("a*b", undefined, dot);
+        const spaceBox = MathLayout.layout("a*b", undefined, space);
+        const timesBox = MathLayout.layout("a*b", undefined, times);
+        this.Eq(dotBox.positions.length, 3);
+        this.Eq(timesBox.positions.length, 3);
+        this.Eq(spaceBox.positions.length, 2);
+        this.Check(dotBox.w !== spaceBox.w, "the thin space is narrower");
+        this.Check(timesBox.w !== dotBox.w ||
+                   timesBox.children[1].text !== dotBox.children[1].text,
+                   "the times sign differs from the dot");
+    }
+
+    testGreekAndImaginary() {
+        this.Eq(MathEdit.greekLetter("f"), "φ");
+        this.Eq(MathEdit.greekLetter("F"), "Φ");
+        this.Eq(MathEdit.greekLetter("q"), "θ");
+        this.Eq(MathEdit.greekLetter("v"), "");
+        this.Eq(MathEdit.greekLetter("1"), "");
+
+        const document = this.doc();
+        this.math(document, "1j =");
+        this.math(document, "2.5j =");
+        this.math(document, "1j + 1j =");
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].result, "i");
+        this.Eq(document.regions[1].result, "2.5i");
+        this.Eq(document.regions[2].result, "2i");
     }
 
     testPrecision() {

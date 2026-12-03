@@ -116,6 +116,9 @@ export class EquationForm extends Form {
         const color = this.document.mathStyles
                     ? this.document.mathStyles.color : "";
         ColValue.Value = color || "#333333";
+        const how = this.document.mathStyles
+                  ? this.document.mathStyles.multiplication : "dot";
+        Multiply.Index = how === "times" ? 1 : how === "space" ? 2 : 0;
         this.syncing = false;
         /* GTK may report the description it settled on after the setter
          * returns (a family with no italic face comes back as Regular);
@@ -287,6 +290,15 @@ export class EquationForm extends Form {
         this.changed();
     }
 
+    Multiply_Select() {
+        if (this.syncing)
+            return;
+        this.document.mathStyles.multiplication =
+            ["dot", "times", "space"][Multiply.Index || 0];
+        Preview.Redraw();
+        this.changed();
+    }
+
     ColValue_Change() {
         if (this.syncing)
             return;
@@ -332,6 +344,6 @@ export class EquationForm extends Form {
         p.Font = "Cantarell 8";
         p.Text("x wears " + this.current, 10, 14);
         MathLayout.draw(p, 12, 26, "x + 2 = 5", width - 24, 34, style);
-        MathLayout.draw(p, 12, 72, "f(x) := a x^2 + 1", width - 24, 40, style);
+        MathLayout.draw(p, 12, 72, "f(x) := a * x^2 + 1", width - 24, 40, style);
     }
 }
