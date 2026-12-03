@@ -14,10 +14,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 ## What works
 
-- A **real menu bar** (File, Edit, View, Insert, Format, Export, Help), an
-  **icon toolbar** for the document actions and a **sidebar** with the insert
-  tools, the math palette, a region outline, the selection's page and size, and
-  the selected result's format (General, Decimal, Scientific or Engineering,
+- A **real menu bar** (File, Edit, View, Insert, Format, Export, Help), with
+  **Save as…** and **Print…**, an **icon toolbar** for the document actions
+  and a **sidebar** with the insert tools, the math palette grouped as
+  Calculator / Evaluation / Calculus / Matrix / Graph / Greek, a region
+  outline, the selection's page and size, and the selected result's format (General, Decimal, Scientific or Engineering,
   places, exponential threshold and trailing zeros) and the selected plot's
   x/y expressions, range, line style, width, color and legend position.
   **Format > Result format…** and **Format > Plot format…** bring those cards

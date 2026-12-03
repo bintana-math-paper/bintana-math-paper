@@ -274,10 +274,16 @@ The six increments above are done.  The next plan is:
   are undoable.  `+`/`-`/`0` zoom for reading.
 - Done: `tests/page.sh` captures the sheet and `--inline=N` the in-place
   editor; the geometry round trip and its migration are pinned by the suite.
-- Remaining: Save As and Print, the toolbar groups (Calculator, Evaluation,
-  Calculus, Matrix, Graph), moving an object to another page, and a true print
-  layout for text (the in-place editor is the toolkit's, so its line breaks
-  can differ from `Pdf.wrapWidth`'s).
+- Done: **Save as…** and **Print…** in File; the print dialog uses a hidden
+  `PrintArea` whose `Paginate`/`DrawPage` call `Pdf.pageCount` and
+  `Pdf.drawPage`, the same page body as the PDF.
+- Done: the sidebar math palette is grouped as Calculator, Evaluation,
+  Calculus, Matrix, Graph and Greek; the buttons insert into the focused
+  formula and Graph inserts a plot.
+- Remaining: moving an object to another page, a true print layout for text
+  (the in-place editor is the toolkit's, so its line breaks can differ from
+  `Pdf.wrapWidth`'s), and the Boolean, Programming and Symbolic groups that
+  the guide lists beyond the minimum flow.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported

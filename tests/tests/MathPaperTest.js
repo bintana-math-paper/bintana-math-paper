@@ -2938,6 +2938,15 @@ class MathPaperTest extends Test {
         this.Eq(evaluated.root.type, "eval");
         this.Eq(MathAst.source(evaluated.root), "1 + 2 =");
 
+        const x = MathAst.parse("x");
+        this.Eq(MathEdit.wrap(x, x, "paren").root.type, "group");
+        const n = MathAst.parse("n");
+        this.Eq(MathEdit.wrap(n, n, "product").root.name, "product");
+        const square = MathAst.parse("x^2");
+        this.Eq(MathEdit.wrap(square, square, "diff").root.name, "diff");
+        const ratio = MathAst.parse("sin(x)/x");
+        this.Eq(MathEdit.wrap(ratio, ratio, "limit").root.name, "limit");
+
         let root = MathAst.parse("x + 1");
         let box = MathLayout.layoutTree(root);
         let slot = null;
@@ -3358,6 +3367,15 @@ class MathPaperTest extends Test {
                    "the styled plot writes a PDF");
         this.Check(File.Info(pdf).Size > 0, "the styled plot PDF was written");
         File.Delete(pdf);
+
+        const print = Path.Join(Application.CacheDirectory,
+                                "math-print-page-test.pdf");
+        Drawing.SavePdf(print, 400, 600, 1, (p, page) => {
+            Pdf.drawPage(p, parsed, page, 400, 600, this.engine);
+        });
+        this.Check(File.Info(print).Size > 0,
+                   "a page drawn at the printer size was written");
+        File.Delete(print);
     }
 
     testPlotMultiple() {

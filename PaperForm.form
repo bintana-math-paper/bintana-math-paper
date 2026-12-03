@@ -472,118 +472,363 @@
                   }
                 },
                 {
-                  "type": "Panel",
-                  "name": "MathRow1",
+                  "type": "ComboBox",
+                  "name": "MathGroup",
                   "properties": {
-                    "Arrangement": "Horizontal",
-                    "Spacing": 2
-                  },
-                  "children": [
-                    {
-                      "type": "Button",
-                      "name": "PaletteFraction",
-                      "properties": {
-                        "Text": "a/b",
-                        "Tooltip": "Selected term over an empty denominator",
-                        "Focusable": false,
-                        "Style": "flat",
-                        "Height": 28,
-                        "Width": 52
-                      }
-                    },
-                    {
-                      "type": "Button",
-                      "name": "PalettePower",
-                      "properties": {
-                        "Text": "x²",
-                        "Tooltip": "Raise the selected term to a power",
-                        "Focusable": false,
-                        "Style": "flat",
-                        "Height": 28,
-                        "Width": 52
-                      }
-                    },
-                    {
-                      "type": "Button",
-                      "name": "PaletteRoot",
-                      "properties": {
-                        "Text": "√",
-                        "Tooltip": "Put the selected term under a root",
-                        "Focusable": false,
-                        "Style": "flat",
-                        "Height": 28,
-                        "Width": 52
-                      }
-                    },
-                    {
-                      "type": "Button",
-                      "name": "PaletteIntegral",
-                      "properties": {
-                        "Text": "∫",
-                        "Tooltip": "Insert an integral",
-                        "Focusable": false,
-                        "Style": "flat",
-                        "Height": 28,
-                        "Width": 52
-                      }
-                    }
-                  ]
+                    "Items": [
+                      "Calculator",
+                      "Evaluation",
+                      "Calculus",
+                      "Matrix",
+                      "Graph",
+                      "Greek"
+                    ],
+                    "Index": 0,
+                    "HExpand": true,
+                    "AccessibleName": "Math toolbar group"
+                  }
                 },
                 {
                   "type": "Panel",
-                  "name": "MathRow2",
+                  "name": "MathTools",
                   "properties": {
-                    "Arrangement": "Horizontal",
-                    "Spacing": 2
+                    "Arrangement": "Vertical",
+                    "Spacing": 2,
+                    "HAlign": "Fill"
                   },
                   "children": [
                     {
-                      "type": "Button",
-                      "name": "PaletteSum",
+                      "type": "Panel",
+                      "name": "MathRowA",
                       "properties": {
-                        "Text": "Σ",
-                        "Tooltip": "Insert a sum",
-                        "Focusable": false,
-                        "Style": "flat",
-                        "Height": 28,
-                        "Width": 52
-                      }
+                        "Arrangement": "Horizontal",
+                        "Spacing": 2,
+                        "HAlign": "Fill"
+                      },
+                      "children": [
+                        {
+                          "type": "Button",
+                          "name": "PaletteFraction",
+                          "properties": {
+                            "Text": "a/b",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PalettePower",
+                          "properties": {
+                            "Text": "x²",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteRoot",
+                          "properties": {
+                            "Text": "√",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PalettePlus",
+                          "properties": {
+                            "Text": "+",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteIntegral",
+                          "properties": {
+                            "Text": "∫",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteSum",
+                          "properties": {
+                            "Text": "Σ",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteProduct",
+                          "properties": {
+                            "Text": "∏",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteDiff",
+                          "properties": {
+                            "Text": "d/dx",
+                            "Style": "flat",
+                            "Width": 60,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteMatrix",
+                          "properties": {
+                            "Text": "▦",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PalettePlot",
+                          "properties": {
+                            "Text": "Plot",
+                            "Style": "flat",
+                            "Width": 60,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteAlpha",
+                          "properties": {
+                            "Text": "α",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteBeta",
+                          "properties": {
+                            "Text": "β",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteGamma",
+                          "properties": {
+                            "Text": "γ",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteTheta",
+                          "properties": {
+                            "Text": "θ",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        }
+                      ]
                     },
                     {
-                      "type": "Button",
-                      "name": "PaletteMatrix",
+                      "type": "Panel",
+                      "name": "MathRowB",
                       "properties": {
-                        "Text": "▦",
-                        "Tooltip": "Insert a matrix",
-                        "Focusable": false,
-                        "Style": "flat",
-                        "Height": 28,
-                        "Width": 52
-                      }
+                        "Arrangement": "Horizontal",
+                        "Spacing": 2,
+                        "HAlign": "Fill"
+                      },
+                      "children": [
+                        {
+                          "type": "Button",
+                          "name": "PaletteMinus",
+                          "properties": {
+                            "Text": "−",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteMultiply",
+                          "properties": {
+                            "Text": "×",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteDivide",
+                          "properties": {
+                            "Text": "÷",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteParen",
+                          "properties": {
+                            "Text": "( )",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteLimit",
+                          "properties": {
+                            "Text": "lim",
+                            "Style": "flat",
+                            "Width": 52,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteLambda",
+                          "properties": {
+                            "Text": "λ",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PalettePi",
+                          "properties": {
+                            "Text": "π",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        }
+                      ]
                     },
                     {
-                      "type": "Button",
-                      "name": "PaletteUndo",
+                      "type": "Panel",
+                      "name": "MathRowC",
                       "properties": {
-                        "Text": "↶",
-                        "Tooltip": "Undo inside this formula",
-                        "Focusable": false,
-                        "Style": "flat",
-                        "Height": 28,
-                        "Width": 52
-                      }
-                    },
-                    {
-                      "type": "Button",
-                      "name": "PaletteRedo",
-                      "properties": {
-                        "Text": "↷",
-                        "Tooltip": "Redo inside this formula",
-                        "Focusable": false,
-                        "Style": "flat",
-                        "Height": 28,
-                        "Width": 52
-                      }
+                        "Arrangement": "Horizontal",
+                        "Spacing": 2,
+                        "HAlign": "Fill"
+                      },
+                      "children": [
+                        {
+                          "type": "Button",
+                          "name": "PaletteUndo",
+                          "properties": {
+                            "Text": "↶",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteRedo",
+                          "properties": {
+                            "Text": "↷",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteDefine",
+                          "properties": {
+                            "Text": ":=",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "PaletteEvaluate",
+                          "properties": {
+                            "Text": "=",
+                            "Style": "flat",
+                            "Width": 46,
+                            "Height": 28,
+                            "Focusable": false,
+                            "Visible": false
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -1136,6 +1381,16 @@
         "HAlign": "Fill",
         "Wrap": true
       }
+    },
+    {
+      "type": "DrawingArea",
+      "name": "PrintArea",
+      "properties": {
+        "Visible": false,
+        "Width": 1,
+        "Height": 1,
+        "Focusable": false
+      }
     }
   ],
   "menus": [
@@ -1156,11 +1411,19 @@
           "text": "Save"
         },
         {
+          "name": "MnuFileSaveAs",
+          "text": "Save as…"
+        },
+        {
           "separator": true
         },
         {
           "name": "MnuFilePdf",
           "text": "Export PDF…"
+        },
+        {
+          "name": "MnuFilePrint",
+          "text": "Print…"
         },
         {
           "separator": true

@@ -388,6 +388,8 @@ class PaperForm extends Form {
             this.revealRegion(index);
             if ((data.type === "math" || data.type === "text") && index >= 0)
                 Timer.After(0, () => this.startSheetEdit(index));
+            else if (data.type === "plot" && index >= 0)
+                Timer.After(0, () => this.showPlotCard(index));
             else
                 this.Status.Text = "Region " + (index + 1) +
                                    " · edit the " + data.type +
@@ -642,6 +644,7 @@ class PaperForm extends Form {
         Regions.Visible = !this.pageView;
         PageSurface.Visible = this.pageView;
         this.updatePalette();
+        this.showMathGroup();
         if (this.pageView) {
             this.renderPageView();
             if (!this.sheetEdit)
@@ -886,16 +889,75 @@ class PaperForm extends Form {
     }
 
     updatePalette() {
-        const on = this.sheetEdit !== null;
-        PaletteFraction.Enabled = on;
-        PalettePower.Enabled = on;
-        PaletteRoot.Enabled = on;
-        PaletteIntegral.Enabled = on;
-        PaletteSum.Enabled = on;
-        PaletteMatrix.Enabled = on;
-        PaletteUndo.Enabled = on;
-        PaletteRedo.Enabled = on;
+        const edit = this.sheetEdit !== null && this.sheetEdit.text !== true;
+        const buttons = [PaletteFraction, PalettePower, PaletteRoot,
+                         PalettePlus, PaletteMinus, PaletteMultiply,
+                         PaletteDivide, PaletteParen, PaletteUndo,
+                         PaletteRedo, PaletteDefine, PaletteEvaluate,
+                         PaletteIntegral, PaletteSum, PaletteProduct,
+                         PaletteDiff, PaletteLimit, PaletteMatrix,
+                         PaletteAlpha, PaletteBeta, PaletteGamma,
+                         PaletteTheta, PaletteLambda, PalettePi];
+        for (let i = 0; i < buttons.length; i++)
+            buttons[i].Enabled = edit;
+        PalettePlot.Enabled = true;
     }
+
+    showMathGroup() {
+        const groups = [
+            ["PaletteFraction", "PalettePower", "PaletteRoot", "PalettePlus",
+             "PaletteMinus", "PaletteMultiply", "PaletteDivide", "PaletteParen",
+             "PaletteUndo", "PaletteRedo"],
+            ["PaletteDefine", "PaletteEvaluate"],
+            ["PaletteIntegral", "PaletteSum", "PaletteProduct", "PaletteDiff",
+             "PaletteLimit"],
+            ["PaletteMatrix"],
+            ["PalettePlot"],
+            ["PaletteAlpha", "PaletteBeta", "PaletteGamma", "PaletteTheta",
+             "PaletteLambda", "PalettePi"]
+        ];
+        const all = [PaletteFraction, PalettePower, PaletteRoot, PalettePlus,
+                     PaletteMinus, PaletteMultiply, PaletteDivide, PaletteParen,
+                     PaletteUndo, PaletteRedo, PaletteDefine, PaletteEvaluate,
+                     PaletteIntegral, PaletteSum, PaletteProduct, PaletteDiff,
+                     PaletteLimit, PaletteMatrix, PalettePlot, PaletteAlpha,
+                     PaletteBeta, PaletteGamma, PaletteTheta, PaletteLambda,
+                     PalettePi];
+        const shown = groups[MathGroup.Index || 0] || groups[0];
+        for (let i = 0; i < all.length; i++)
+            all[i].Visible = shown.indexOf(all[i].Name) >= 0;
+        this.updatePalette();
+    }
+
+    MathGroup_Select() { this.showMathGroup(); }
+
+    paletteKind(kind) {
+        if (!this.sheetEdit)
+            return;
+        const view = this.sheetEdit.view;
+        if (view && view.palette)
+            view.palette(kind);
+        if (view && view.MathCanvas)
+            view.MathCanvas.SetFocus();
+    }
+
+    PalettePlus_Click()     { this.paletteKind("+"); }
+    PaletteMinus_Click()    { this.paletteKind("-"); }
+    PaletteMultiply_Click() { this.paletteKind("*"); }
+    PaletteDivide_Click()   { this.paletteKind("/"); }
+    PaletteParen_Click()    { this.paletteKind("paren"); }
+    PaletteDefine_Click()   { this.paletteKind("define"); }
+    PaletteEvaluate_Click() { this.paletteKind("evaluate"); }
+    PaletteProduct_Click()  { this.paletteKind("product"); }
+    PaletteDiff_Click()     { this.paletteKind("diff"); }
+    PaletteLimit_Click()    { this.paletteKind("limit"); }
+    PaletteAlpha_Click()    { this.paletteKind("α"); }
+    PaletteBeta_Click()     { this.paletteKind("β"); }
+    PaletteGamma_Click()    { this.paletteKind("γ"); }
+    PaletteTheta_Click()    { this.paletteKind("θ"); }
+    PaletteLambda_Click()   { this.paletteKind("λ"); }
+    PalettePi_Click()       { this.paletteKind("π"); }
+    PalettePlot_Click()     { this.addRegion("plot"); }
 
     sheetPoint(x, y) {
         if (!this.document)
@@ -1798,7 +1860,41 @@ class PaperForm extends Form {
     MnuFileNew_Click()  { this.BtnNew_Click(); }
     MnuFileOpen_Click() { this.BtnOpen_Click(); }
     MnuFileSave_Click() { this.BtnSave_Click(); }
+    MnuFileSaveAs_Click() { this.saveAs(); }
     MnuFilePdf_Click()  { this.BtnPdf_Click(); }
+
+    saveAs() {
+        const name = this.path ? Path.Name(this.path) : "paper.mpaper";
+        Dialog.SaveFile("Save the calculation paper",
+                        { Name: name,
+                          Filters: [["Math Papper", "*.mpaper"],
+                                    ["All files", "*"]] },
+                        (path) => this.save(path));
+    }
+
+    MnuFilePrint_Click() {
+        if (!this.document)
+            return;
+        this.recalculate();
+        try {
+            Printer.Send(PrintArea, null, (info) => {
+                const pages = info && info.To ? " to " + info.To : "";
+                this.Status.Text = "Printing" + pages;
+            });
+            this.Status.Text = "Printing the calculation paper";
+        } catch (error) {
+            Message.Error("Could not print: {0}", error.message);
+        }
+    }
+
+    PrintArea_Paginate(width, height) {
+        return this.document ? Pdf.pageCount(this.document) : 1;
+    }
+
+    PrintArea_DrawPage(p, page, width, height) {
+        if (this.document)
+            Pdf.drawPage(p, this.document, page, width, height, this.engine);
+    }
     MnuFileQuit_Click() { this.Close(); }
 
     MnuEditUndo_Click() { this.BtnUndo_Click(); }

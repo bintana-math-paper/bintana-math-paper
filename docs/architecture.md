@@ -147,6 +147,12 @@ whiskers and outliers of the y column.  The region's `chart` field selects one
 for the region and the PDF, and `degree`/`bins` are saved with it.  `DataRegion` keeps the CSV text and
 recomputes both.
 
+The File menu's **Save as…** asks for a path and calls the same `save`;
+**Print…** hands the hidden `PrintArea` to `Printer.Send`.  That control's
+`Paginate` answers `Pdf.pageCount` and its `DrawPage` calls `Pdf.drawPage`,
+the same sheet body `Pdf.write` uses, scaled into the paper the printer
+gives.  `Pdf.write` and the print dialog therefore draw one implementation.
+
 `Pdf.pageMap` is now the **old flow's** layout: it computes the page, y and
 `startsPage` of every region from natural heights, and `Document.placeFlow`
 uses it once to give an old document its coordinates.  The PDF itself reads
@@ -271,9 +277,11 @@ declare; the app does not ship a stylesheet or draw its own glyphs.
 the desktop and draws.
 
 The body is a `Split`: the sidebar and the sheet or flow.  The sidebar is a
-scroller with the insert commands, the math palette (enabled only while a
-formula is being edited), a `ListBox` outline of the regions and the selected
-region's type, page, size and position; `Outline_Select` selects and reveals
+scroller with the insert commands, the math palette in six groups chosen by
+`MathGroup` (Calculator, Evaluation, Calculus, Matrix, Graph, Greek; the
+buttons are enabled only while a formula is being edited, except Plot, which
+inserts a graph), a `ListBox` outline of the regions and the selected region's
+type, page, size and position; `Outline_Select` selects and reveals
 that region on the sheet, `Outline_Activate` edits it.  The split position is
 250; hiding the sidebar sets it to 0 and the toolbar's sidebar button brings
 it back.

@@ -420,6 +420,74 @@ class MathRegion extends Component {
         MathCanvas.SetFocus();
     }
 
+    /* Every button of the sidebar's math toolbars lands here. */
+    palette(kind) {
+        if (!kind)
+            return;
+        if (kind === "define") {
+            this.define();
+            return;
+        }
+        if (kind === "evaluate") {
+            this.evaluate();
+            return;
+        }
+        if (kind.length === 1 && kind.charCodeAt(0) > 127) {
+            this.typeText(kind);
+            return;
+        }
+        this.wrapSelected(kind);
+    }
+
+    define() {
+        if (!this.ast || (this.ast.type !== "sym" &&
+                          this.ast.type !== "call"))
+            return;
+        this.recordEdit();
+        const assign = { type: "assign", lhs: MathAst.source(this.ast),
+                         value: MathEdit.empty() };
+        this.ast = assign;
+        this.cursor = { node: assign, kind: "assign.value" };
+        this.anchor = this.cursor;
+        this.caret = 0;
+        this.syncFromAst();
+            MathCanvas.SetFocus();
+    }
+
+    evaluate() {
+        const multi = this.anchor && this.cursor &&
+            (this.anchor.node !== this.cursor.node ||
+             this.anchor.kind !== this.cursor.kind);
+        const target = multi ? this.selectionTarget() : this.ast;
+        if (!target)
+            return;
+        this.recordEdit();
+        const result = MathEdit.wrap(this.ast, target, "=");
+        this.ast = result.root;
+        this.cursor = { node: result.target, kind: "leaf" };
+        this.anchor = this.cursor;
+        this.caret = this.caretEnd(this.cursor);
+        this.syncFromAst();
+        MathCanvas.SetFocus();
+    }
+
+    typeText(text) {
+        if (!this.ast || !text)
+            return;
+        const target = this.selectionTarget();
+        if (!target)
+            return;
+        const at = this.cursor && this.cursor.kind === "leaf" ? this.caret : 0;
+        this.recordEdit();
+        const result = MathEdit.typeAt(this.ast, target, text, at);
+        this.ast = result.root;
+        this.cursor = { node: result.target, kind: "leaf" };
+        this.anchor = this.cursor;
+        this.caret = result.index || 0;
+        this.syncFromAst();
+        MathCanvas.SetFocus();
+    }
+
     BtnFraction_Click() { this.wrapSelected("/"); }
     BtnPower_Click()    { this.wrapSelected("^"); }
     BtnRoot_Click()     { this.wrapSelected("sqrt"); }
@@ -1269,18 +1337,9 @@ class MathRegion extends Component {
         if (text.length !== 1 || text === " ")
             return false;
 
-        /* `:` after a name starts a definition: the value is the empty slot
-         * the person types into, and the source becomes `name := value`. */
-        if (text === ":" && this.ast &&
-            (this.ast.type === "sym" || this.ast.type === "call")) {
-            this.recordEdit();
-            const assign = { type: "assign", lhs: MathAst.source(this.ast),
-                             value: MathEdit.empty() };
-            this.ast = assign;
-            this.cursor = { node: assign, kind: "assign.value" };
-            this.anchor = this.cursor;
-            this.caret = 0;
-            this.syncFromAst();
+        /* `:` after a name starts a definition. */
+        if (text === ":") {
+            this.define();
             return true;
         }
 
@@ -1303,22 +1362,9 @@ class MathRegion extends Component {
                 return true;
         }
 
-        /* `=` evaluates the whole formula, not the leaf the caret happens to
-         * be in, unless the person selected a part with Space first. */
+        /* `=` evaluates the whole formula. */
         if (text === "=") {
-            const multi = this.anchor && this.cursor &&
-                (this.anchor.node !== this.cursor.node ||
-                 this.anchor.kind !== this.cursor.kind);
-            const target = multi ? this.selectionTarget() : this.ast;
-            if (!target)
-                return true;
-            this.recordEdit();
-            const result = MathEdit.wrap(this.ast, target, "=");
-            this.ast = result.root;
-            this.cursor = { node: result.target, kind: "leaf" };
-            this.anchor = this.cursor;
-            this.caret = this.caretEnd(this.cursor);
-            this.syncFromAst();
+            this.evaluate();
             return true;
         }
 
