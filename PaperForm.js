@@ -24,7 +24,11 @@ class PaperForm extends Form {
         this.dirty     = false;
         this.pageView  = false;
         this.pageSelection = -1;
+        this.pageZoom  = 1;
+        this.pageEditing = -1;
+        this.inline    = null;
         this.startPage = false;
+        this.startInline = -1;
 
         this.undo = new UndoStack();
         this.undo.Limit = 100;
@@ -40,13 +44,17 @@ class PaperForm extends Form {
                 this.mathmlPath = argument.slice(9);
             else if (argument === "--page")
                 this.startPage = true;
+            else if (argument.indexOf("--inline=") === 0) {
+                this.startInline = Number(argument.slice(9));
+                this.startPage = true;
+            }
         }
 
         try {
             const given = Application.Arguments[0];
             if (given && File.Exists(given) && this.open(given)) {
                 if (this.startPage)
-                    Timer.After(300, () => this.setPageView(true));
+                    Timer.After(300, () => this.startPageView());
                 this.scheduleOutput();
                 return;
             }
@@ -56,8 +64,14 @@ class PaperForm extends Form {
 
         this.newDocument(Document.example(), "");
         if (this.startPage)
-            Timer.After(300, () => this.setPageView(true));
+            Timer.After(300, () => this.startPageView());
         this.scheduleOutput();
+    }
+
+    startPageView() {
+        this.setPageView(true);
+        if (this.startInline >= 0)
+            Timer.After(250, () => this.startInlineEdit(this.startInline));
     }
 
     /* Debug output: `--capture=<dir>` saves the window and each region
@@ -118,6 +132,12 @@ class PaperForm extends Form {
     }
 
     rebuild() {
+        if (this.inline) {
+            this.inline.view.Remove();
+            this.inline.host.Remove();
+            this.inline = null;
+        }
+        this.pageEditing = -1;
         this.views = [];
         this.pageSeparators = [];
         Regions.Clear();
@@ -515,11 +535,13 @@ class PaperForm extends Form {
     BtnView_Click() { this.setPageView(!this.pageView); }
 
     setPageView(on) {
+        if (!on && this.inline)
+            this.finishInlineEdit();
         this.pageView = on === true;
         BtnView.Text = this.pageView ? "Flow" : "Page";
         BtnView.Tooltip = this.pageView
             ? "Back to the editing flow"
-            : "Preview the printed pages; Ctrl+click a region to edit it in the flow";
+            : "Preview the printed pages; double-click a region to edit it in place";
         this.applyPageView();
     }
 
@@ -527,99 +549,138 @@ class PaperForm extends Form {
         if (!this.document)
             return;
         Regions.Visible = !this.pageView;
-        PageCanvas.Visible = this.pageView;
+        PageSurface.Visible = this.pageView;
         if (this.pageView)
             this.renderPageView();
         else
             this.updatePageSeparators();
     }
 
+    pageLayout() {
+        return Pdf.pageMap(this.document, this.inline
+            ? { inlineIndex: this.inline.index,
+                inlineHeight: this.inline.height }
+            : null);
+    }
+
     renderPageView() {
         if (!this.pageView || !this.document)
             return;
-        const layout = Pdf.pageMap(this.document);
-        PageCanvas.Height = layout.pages * (layout.height + 24) + 48;
+        const layout = this.pageLayout();
+        const zoom = this.pageZoom || 1;
+        const gap = 24, pad = 24;
+        const width = Math.round(layout.width * zoom) + 2 * pad;
+        const height = Math.round(layout.pages * (layout.height * zoom + gap) +
+                                  2 * pad);
+        PageSurface.Width = width;
+        PageSurface.Height = height;
+        PageCanvas.X = 0;
+        PageCanvas.Y = 0;
+        PageCanvas.Width = width;
+        PageCanvas.Height = height;
+        if (this.inline)
+            this.placeInline(this.inline, layout);
         PageCanvas.Redraw();
     }
 
     PageCanvas_Draw(p, width, height) {
         if (!this.document)
             return;
-        const layout = Pdf.pageMap(this.document);
+        const layout = this.pageLayout();
+        const zoom = this.pageZoom || 1;
         const pageW = layout.width, pageH = layout.height;
         const margin = layout.margin;
         const gap = 24, pad = 24;
-        const x0 = Math.max(pad, (width - pageW) / 2);
+        const x0 = Math.max(pad, (width - pageW * zoom) / 2);
 
         p.Color = "#e8e8e8";
         p.Rectangle(0, 0, width, height);
         p.Fill();
 
         for (let page = 1; page <= layout.pages; page++) {
-            const y0 = pad + (page - 1) * (pageH + gap);
+            const y0 = pad + (page - 1) * (pageH * zoom + gap);
+            p.Push();
+            p.Translate(x0, y0);
+            p.Scale(zoom);
             p.Color = "#ffffff";
-            p.Rectangle(x0, y0, pageW, pageH);
+            p.Rectangle(0, 0, pageW, pageH);
             p.Fill();
             p.Color = "#c0c0c0";
             p.LineWidth = 1;
-            p.Rectangle(x0, y0, pageW, pageH);
+            p.Rectangle(0, 0, pageW, pageH);
             p.Stroke();
 
             p.Font = "Cantarell Bold 16";
             p.Color = "#161616";
-            p.Text(this.document.title || "Math Papper",
-                   x0 + margin, y0 + 30);
+            p.Text(this.document.title || "Math Papper", margin, 30);
 
             p.Font = "Cantarell 8";
             p.Color = "#666666";
             const brand = "Math Papper";
-            p.Text(brand, x0 + pageW - margin - p.TextWidth(brand), y0 + 30);
+            p.Text(brand, pageW - margin - p.TextWidth(brand), 30);
 
             p.LineWidth = 1;
             p.Color = "#bbbbbb";
-            p.MoveTo(x0 + margin, y0 + 44);
-            p.LineTo(x0 + pageW - margin, y0 + 44);
+            p.MoveTo(margin, 44);
+            p.LineTo(pageW - margin, 44);
             p.Stroke();
 
             for (let i = 0; i < layout.map.length; i++) {
                 const entry = layout.map[i];
                 if (entry.page !== page || entry.pagebreak)
                     continue;
-                Pdf.draw(p, this.document.regions[i], y0 + entry.y,
-                         pageW - 2 * margin, this.engine, x0 + margin);
+                if (this.inline && this.inline.index === i) {
+                    /* The live editor covers it; leave a clean sheet. */
+                    p.Color = "#ffffff";
+                    p.Rectangle(margin - 2, entry.y - 2,
+                                pageW - 2 * margin + 4, entry.height + 4);
+                    p.Fill();
+                    continue;
+                }
+                Pdf.draw(p, this.document.regions[i], entry.y,
+                         pageW - 2 * margin, this.engine, margin);
             }
 
             p.Font = "Cantarell 8";
             p.Color = "#666666";
             const footer = "Page " + page + " of " + layout.pages;
-            p.Text(footer, x0 + pageW / 2 - p.TextWidth(footer) / 2,
-                   y0 + pageH - 20);
+            p.Text(footer, pageW / 2 - p.TextWidth(footer) / 2, pageH - 20);
+            p.Pop();
         }
 
         const selected = this.pageSelection >= 0
                        ? layout.map[this.pageSelection] : null;
-        if (selected && !selected.pagebreak) {
-            const y0 = pad + (selected.page - 1) * (pageH + gap);
+        if (selected && !selected.pagebreak &&
+            !(this.inline && this.inline.index === this.pageSelection)) {
+            const y0 = pad + (selected.page - 1) * (pageH * zoom + gap);
             p.Color = "#3584e4";
             p.LineWidth = 2;
-            p.Rectangle(x0 + margin - 4, y0 + selected.y - 4,
-                        pageW - 2 * margin + 8, selected.height + 8);
+            p.Rectangle(x0 + margin * zoom - 4,
+                        y0 + selected.y * zoom - 4,
+                        (pageW - 2 * margin) * zoom + 8,
+                        selected.height * zoom + 8);
             p.Stroke();
         }
+
+        p.Font = "Cantarell 8";
+        p.Color = "#666666";
+        const label = Math.round(zoom * 100) + "%";
+        p.Text(label, width - p.TextWidth(label) - 8, 14);
     }
 
     pageHit(x, y) {
         if (!this.document)
             return null;
-        const layout = Pdf.pageMap(this.document);
+        const layout = this.pageLayout();
+        const zoom = this.pageZoom || 1;
         const pageW = layout.width, pageH = layout.height;
         const gap = 24, pad = 24;
-        const x0 = Math.max(pad, (PageCanvas.Width - pageW) / 2);
-        const page = Math.floor((y - pad) / (pageH + gap)) + 1;
+        const x0 = Math.max(pad, (PageCanvas.Width - pageW * zoom) / 2);
+        const page = Math.floor((y - pad) / (pageH * zoom + gap)) + 1;
         if (page < 1 || page > layout.pages)
             return null;
-        const y0 = pad + (page - 1) * (pageH + gap);
-        const localX = x - x0, localY = y - y0;
+        const y0 = pad + (page - 1) * (pageH * zoom + gap);
+        const localX = (x - x0) / zoom, localY = (y - y0) / zoom;
         if (localX < layout.margin || localX > pageW - layout.margin)
             return null;
         for (let i = 0; i < layout.map.length; i++) {
@@ -633,7 +694,7 @@ class PaperForm extends Form {
     }
 
     PageCanvas_MouseDown(x, y, button, ctrl, shift) {
-        if (!this.pageView)
+        if (!this.pageView || this.inline)
             return;
         PageCanvas.SetFocus();
         const hit = this.pageHit(x, y);
@@ -647,12 +708,145 @@ class PaperForm extends Form {
         this.Status.Text = "Region " + (hit.index + 1) + " · page " +
                            hit.entry.page +
                            (ctrl ? " · editing in the flow"
-                                 : " · Ctrl+click to edit");
+                                 : " · double-click to edit in place");
         if (ctrl)
             this.editPageRegion(hit.index);
     }
 
+    PageCanvas_DblClick(x, y, button, ctrl, shift) {
+        if (!this.pageView)
+            return;
+        const hit = this.pageHit(x, y);
+        if (hit)
+            this.startInlineEdit(hit.index);
+    }
+
+    PageCanvas_KeyPress(key, ctrl, shift, alt) {
+        if (key === "Escape" && this.inline) {
+            this.finishInlineEdit();
+            return true;
+        }
+        if (key === "+" || key === "=") {
+            this.setPageZoom(this.pageZoom + 0.1);
+            return true;
+        }
+        if (key === "-") {
+            this.setPageZoom(this.pageZoom - 0.1);
+            return true;
+        }
+        if (key === "0") {
+            this.setPageZoom(1);
+            return true;
+        }
+        return false;
+    }
+
+    setPageZoom(value) {
+        this.pageZoom = Math.max(0.5, Math.min(2, Math.round(value * 10) / 10));
+        this.renderPageView();
+    }
+
+    /* Start editing a region on the sheet.  The live view leaves the flow,
+     * goes into a host over the page and is put back by `rebuild` when the
+     * edit is done, so the page and the flow never disagree about the
+     * document. */
+    startInlineEdit(index) {
+        if (!this.pageView || !this.document)
+            return;
+        if (this.inline)
+            this.finishInlineEdit();
+        const layout = this.pageLayout();
+        const entry = layout.map[index];
+        const view = this.views[index];
+        if (!entry || entry.pagebreak || !view)
+            return;
+
+        this.pageSelection = index;
+        this.pageEditing = index;
+
+        const host = new Panel();
+        host.Name = "InlineHost";
+        host.Arrangement = "Vertical";
+        host.Spacing = 4;
+        host.Margin = 6;
+        host.Background = "#ffffff";
+        host.Border = "1 solid #3584e4";
+
+        const header = new Panel();
+        header.Name = "InlineHeader";
+        header.Arrangement = "Horizontal";
+        header.Spacing = 4;
+        host.Add(header);
+
+        const label = new Label();
+        label.Text = "Editing region " + (index + 1) + " on the page";
+        label.Style = "dim-label";
+        label.HExpand = true;
+        label.HAlign = "Fill";
+        header.Add(label);
+
+        const done = new Button();
+        done.Name = "BtnInlineDone";
+        done.Text = "Done";
+        done.Tooltip = "Put the region back in the flow";
+        done.Focusable = false;
+        header.Add(done);
+
+        /* The editor keeps its own natural width, which is wider than a
+         * sheet; the scroller is what lets it sit on the page without the
+         * page growing to the editor's minimum. */
+        const scroller = new Scroller();
+        scroller.Name = "InlineScroller";
+        scroller.Scrollbars = "Both";
+        scroller.HExpand = true;
+        scroller.VExpand = true;
+        host.Add(scroller);
+
+        view.Remove();
+        view.HAlign = "Fill";
+        view.HExpand = true;
+        scroller.Add(view);
+
+        PageSurface.Add(host);
+        this.inline = { index: index, entry: entry, host: host, view: view,
+                        height: Math.max(260, Math.round(entry.height) + 160) };
+        this.renderPageView();
+        view.SetFocusHere();
+        this.Status.Text = "Editing region " + (index + 1) + " in place · " +
+                           "press Esc or Done";
+    }
+
+    placeInline(inline, layout) {
+        const zoom = this.pageZoom || 1;
+        const gap = 24, pad = 24;
+        const x0 = Math.max(pad, (PageCanvas.Width - layout.width * zoom) / 2);
+        const y0 = pad + (inline.entry.page - 1) *
+                         (layout.height * zoom + gap);
+        inline.host.X = Math.round(x0 + layout.margin * zoom) - 4;
+        inline.host.Y = Math.round(y0 + inline.entry.y * zoom);
+        inline.host.Width = Math.round((layout.width - 2 * layout.margin) *
+                                       zoom) + 8;
+        inline.host.Height = Math.round(inline.height * zoom);
+    }
+
+    BtnInlineDone_Click() { this.finishInlineEdit(); }
+
+    finishInlineEdit() {
+        if (!this.inline)
+            return;
+        const inline = this.inline;
+        this.inline = null;
+        this.pageEditing = -1;
+        inline.view.Remove();
+        inline.host.Remove();
+        this.rebuild();
+        this.Status.Text = "Region " + (inline.index + 1) +
+                           " back in the flow";
+    }
+
     editPageRegion(index) {
+        if (this.inline)
+            this.finishInlineEdit();
         this.setPageView(false);
         const region = this.document.regions[index];
         for (let i = 0; i < this.views.length; i++) {

@@ -2560,6 +2560,29 @@ class MathPaperTest extends Test {
         this.Eq(brokenLayout.map[1].page, 2);
     }
 
+    testPageMapInline() {
+        const document = this.doc();
+        document.regions.push({ type: "text", source: "First region" });
+        document.regions.push({ type: "text", source: "Second region" });
+        document.regions.push({ type: "text", source: "Third region" });
+
+        const plain = Pdf.pageMap(document);
+        const editing = Pdf.pageMap(document,
+            { inlineIndex: 1,
+              inlineHeight: plain.map[1].height + 120 });
+
+        this.Eq(editing.map[0].y, plain.map[0].y,
+                "a region above the editor does not move");
+        this.Eq(editing.map[1].height, plain.map[1].height + 120,
+                "the edited region reserves the room the editor takes");
+        this.Check(editing.map[2].y > plain.map[2].y,
+                   "the regions below the editor reflow");
+        this.Eq(Pdf.pageMap(document, { inlineIndex: 1,
+                                        inlineHeight: 0 }).map[1].height,
+                plain.map[1].height,
+                "no room is reserved when the editor is not taller");
+    }
+
     testTextHeading() {
         const document = this.doc();
         document.regions.push({ type: "text", source: "A heading",

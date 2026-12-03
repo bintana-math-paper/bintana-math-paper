@@ -77,8 +77,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **Save/open** `.mpaper` (JSON, no hidden state), **PDF export** with wrapped
   text, 2D source, solve blocks, ODE curves and plots, **LaTeX export** with
   prose, math source/results, data, matrices, solves and ODE results, and a
-  a **Page** view that previews the printed sheets and selects a region
-  (Ctrl+click edits it in the flow),
+  a **Page** view that previews the printed sheets, selects a region and
+  edits it in place (double-click; the sheet reflows around the editor;
+  `+`/`-`/`0` zoom),
   **MathML HTML export** that shows each formula's source beside its MathML,
   and **MML→** in a math region converts pasted MathML back to linear source,
   including `mstyle`, `semantics`, `mfenced`, `menclose` and namespaced tags.
@@ -462,9 +463,11 @@ library; `QALCULATE_LIB` names a non-sibling build.
 - The dependency graph covers definitions and the regions that name them.  A
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.
-- The editor has a **Page** view that previews the printed pages and selects
-  regions; editing still happens in the flow editor (Ctrl+click a page region).
-  In-place editing on the page is the next slice.
+- The **Page** view draws the same layout as the PDF and edits a region in
+  place: the live region form moves into a card over the sheet, the page map
+  reserves the card's height so the regions below reflow, and `Done` puts the
+  view back in the flow.  A text region inside the card is the flow's plain
+  `TextBox`, so a rich-text region still edits differently from its print.
 - The fixed layout metrics and the OpenType `MATH` constants in
   `MathLayout.MathConstants` are STIX Two Math's; a different family needs its
   own table.  The runtime does not expose a font's `MATH` table yet.

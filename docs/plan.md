@@ -26,11 +26,12 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (60 tests).
+- a widget-free `lib/mathpaper` with a console test suite (65 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
-the editor is not fully WYSIWYG, the numeric breadth is intentionally finite
-and interop is only beginning.
+the page editor is a prototype (the flow's own layout still differs from the
+printed page), the numeric breadth is intentionally finite and interop is only
+beginning.
 
 ## Milestones
 
@@ -241,9 +242,13 @@ The six increments above are done.  The next plan is:
   editor, and `Pg` adds an explicit break.
 - Done: a **Page** view draws the printed sheets with `Pdf.pageMap` and
   `Pdf.draw`; clicking selects a region and Ctrl+click focuses its flow editor.
-  `tests/page.sh` captures the view.
-- Remaining: editing **in place** on the page (the text and math editor over the
-  sheet), and rich text edited in place.
+- Done: double-click moves the live region view onto the sheet over a card,
+  `Pdf.pageMap` reserves the card's height so the page reflows, and `Done`
+  (or Esc) puts the view back through `rebuild`.  Zoom is `+`/`-`/`0`; a text
+  region uses the flow's plain editor, so rich text still prints differently.
+  `tests/page.sh` captures the view, and `tests/page.sh … --inline=N` the card.
+- Remaining: the card is wider than a sheet and scrolls; a true print layout
+  (the flow's own line breaks and fonts) is the next step.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported

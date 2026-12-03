@@ -263,9 +263,23 @@ and Qalculate remains the evaluator.
 region forms; the page view is a `PageCanvas` that draws each printed sheet with
 the same `Pdf.pageMap` and `Pdf.draw` calls as the PDF, including the title,
 the rules, the results and the page footer.  A click maps a page coordinate
-back to a region (the map entry) and selects it; Ctrl+click returns to the flow
-with that region's `SetFocusHere`.  The page view is a preview, not a second
-editor: the source and the 2D editor stay in the flow.
+back to a region (the map entry) and selects it; double-click edits it in place
+and Ctrl+click returns to the flow with that region's `SetFocusHere`.
+
+**In-place editing is a reparenting, not a second editor.**  The region's live
+view leaves the flow and goes into a card (`InlineHost`) on the page's `Fixed`
+surface, over a `Scroller` because the editor's natural width is wider than a
+sheet.  `Pdf.pageMap(document, { inlineIndex, inlineHeight })` reserves the
+card's height in the map, so the sheet below it reflows exactly as it would if
+the typeset region were that tall.  `Done` (or Esc, or switching to the flow)
+detaches the card and calls `rebuild`, which recreates every flow view from the
+document: the document is the only state the two views share.  The card is a
+prototype of the printed page as an editor; the page still sets text with the
+PDF's character layout rather than the flow's GTK layout.
+
+Zoom is `Painter.Push`/`Translate`/`Scale` around each sheet, so the preview,
+the hit test and the card share one factor; the page's text still comes from
+`Pdf.draw` at its own size.
 
 ### `MathLatex.js`
 

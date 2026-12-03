@@ -312,15 +312,26 @@
               }
             },
             {
-              "type": "DrawingArea",
-              "name": "PageCanvas",
+              "type": "Panel",
+              "name": "PageSurface",
               "properties": {
+                "Arrangement": "Fixed",
                 "Visible": false,
-                "Focusable": true,
-                "Height": 900,
-                "HExpand": true,
-                "Tooltip": "The printed page. Click selects; Ctrl+click edits in the flow."
-              }
+                "HAlign": "Center",
+                "Tooltip": "The printed page. Click selects; double-click edits in place."
+              },
+              "children": [
+                {
+                  "type": "DrawingArea",
+                  "name": "PageCanvas",
+                  "properties": {
+                    "Focusable": true,
+                    "Height": 900,
+                    "Width": 643,
+                    "Tooltip": "The printed page. Click selects; double-click edits in place; Ctrl+click edits in the flow."
+                  }
+                }
+              ]
             }
           ]
         }

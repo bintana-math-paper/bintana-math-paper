@@ -2,7 +2,7 @@
 # Captures the printed-page view with Widget.Capture(), on a private Xvfb
 # display.  The app closes itself when the capture is done.
 #
-#   ./tests/page.sh <document.mpaper> <out-dir>
+#   ./tests/page.sh <document.mpaper> <out-dir> [--inline=N]
 set -euo pipefail
 
 if [[ ${BINTANA_PAGE_CHILD:-} != 1 ]]; then
@@ -10,8 +10,8 @@ if [[ ${BINTANA_PAGE_CHILD:-} != 1 ]]; then
         env BINTANA_PAGE_CHILD=1 "$0" "$@"
 fi
 
-if [[ $# -ne 2 ]]; then
-    echo "usage: $0 <document.mpaper> <out-dir>" >&2
+if [[ $# -lt 2 ]]; then
+    echo "usage: $0 <document.mpaper> <out-dir> [--inline=N]" >&2
     exit 2
 fi
 
@@ -38,5 +38,6 @@ if [[ -z ${BINTANA_LIB_PATH:-} ]]; then
 fi
 
 mkdir -p "$OUT"
-"$GUI" "$ROOT" "$DOCUMENT" "--capture=$OUT" --page
+EXTRA=${3:-}
+"$GUI" "$ROOT" "$DOCUMENT" "--capture=$OUT" --page $EXTRA
 ls -1 "$OUT"
