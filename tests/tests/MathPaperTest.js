@@ -3429,6 +3429,16 @@ class MathPaperTest extends Test {
         this.Check(integralUpper.y < integralSign.y + integralSign.h / 2 &&
                    integralLower.y > integralSign.y + integralSign.h / 2,
                    "the integral's limits are at its top and bottom");
+        /* A wide lower limit stays clear of the foot instead of sliding
+         * under it, where the foot hid the minus of `−∞`. */
+        for (const source of ["integrate(x^2, x)", "integrate(x, -10, 10, x)"]) {
+            const wide = MathLayout.layout(source);
+            const wideSign = this.slot(wide, "integral.operator");
+            const wideLower = this.slot(wide, "integral.lower");
+            this.Check(wideLower.x > wideSign.x + wideSign.w * 0.3,
+                       source + ": the lower limit starts past the foot (x " +
+                       wideLower.x + ", sign width " + wideSign.w + ")");
+        }
 
         const sum = MathLayout.layout("sum(1/n^2, 1, 10, n)");
         this.Check(this.hasSlot(sum, "sum.expression"), "a sum has a body");
