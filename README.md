@@ -549,8 +549,10 @@ library; `QALCULATE_LIB` names a non-sibling build.
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.
 - The sheet edits **math and text** in place.  Text uses the region's plain
-  editor at the print size, so its line breaks can differ from the PDF's
-  `Pdf.wrapWidth`.  The block types with settings (data, matrix, solve, ODE,
+  editor at the print size; it shows the `**` markers and is always
+  left-aligned, so its line breaks can differ slightly from the sheet's.  The
+  sheet, the print preview and the PDF lay a paragraph out with one Pango
+  layout and agree with each other.  The block types with settings (data, matrix, solve, ODE,
   plot) open a settings dialog on double-click.
 - The fixed layout metrics and the OpenType `MATH` constants in
   `MathLayout.MathConstants` are STIX Two Math's; a different family needs its

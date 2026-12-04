@@ -161,18 +161,25 @@ the map.
 A `pagebreak` region is an explicit blank page and exports as `\newpage`.
 
 A region's `x` is its own (the old flow put every one at the document
-`margin`); the header, the footer and the migration use the margin.  Text is
-wrapped by `Pdf.wrapWidth`, which measures the painter's font; `Pdf.wrap` and
-`Pdf.columns` remain the pessimistic character estimate that `Pdf.height` uses
-where no painter exists.
+`margin`); the header, the footer and the migration use the margin.  A text
+region is one Pango layout per block: `Pdf.textLayout` measures it with
+`Text.Height` in the region's style font, and `Pdf.drawText` draws the same
+blocks with `Painter.Text({ Width, Markup, Align })`.  The break, the
+alignment, the bold/italic runs and the line height are Pango's in both, so
+`Pdf.height` (the sheet's geometry and the page map) reserves exactly the
+height the paragraph draws in, in the sheet, the print preview and the PDF.
+`Text`, the `Drawing` painter and a widget's painter share the desktop's font
+resolution, so the measurement holds without a painter.
 
 ### `Rich.js`
 
 `Rich.runs` parses `**bold**` and `*italic*` into `{ text, bold, italic }`
-runs; `Rich.plain` drops the markers, `Rich.markup` escapes them for Pango
-and turns `- ` into `•`, and the PDF's `richWords`/`richLines` and the LaTeX
-exporter read the same runs, with `- ` lines becoming bullets and an
-`itemize` list.  A text region's `rich` flag turns it on; the region shows the Pango
+runs; `Rich.plain` drops the markers, `Rich.pango` writes them as escaped Pango
+markup (a run both bold and italic keeps both), `Rich.markup` adds `•` for a
+label, and `Pdf.textLayout` and the LaTeX exporter read the same runs.  In the
+PDF a run of prose lines is one block and each `- ` line is a block of its
+own, indented by `Pdf.bulletIndent` with its bullet before its first
+character; LaTeX writes an `itemize` list.  A text region's `rich` flag turns it on; the region shows the Pango
 preview under the editor.
 
 ### `Mathml.js`
@@ -343,9 +350,11 @@ body moves it, the bottom-right handle resizes a plot or a text block,
 `Delete` removes it, and all three are one `UndoStack` step.  Math and text height follow their
 content after each evaluation.  Text is edited in place too: the region's plain
 text editor is moved onto the sheet at the print size, with its header and
-preview hidden, so a paragraph is typed where it prints.  Its line breaks are
-the toolkit's, not `Pdf.wrapWidth`'s, so the block can re-wrap slightly when
-the edit ends.  Data, matrix, solve, ODE and plot regions open their settings
+preview hidden, so a paragraph is typed where it prints.  The editor and the
+sheet both break with Pango in the same font, but the editor has its own
+padding, shows the `**` markers and is always left-aligned (the runtime's
+`TextEditor` has no alignment), so a block can re-wrap slightly when the edit
+ends.  Data, matrix, solve, ODE and plot regions open their settings
 in a modal dialog on double-click.  A secondary click builds the sheet's
 context menu for the selected region.
 

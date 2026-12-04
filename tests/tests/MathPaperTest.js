@@ -2634,6 +2634,8 @@ class MathPaperTest extends Test {
                    Rich.markup("a **c**"));
         this.Check(Rich.markup("- one\n- two").indexOf("• one") >= 0,
                    Rich.markup("- one\n- two"));
+        this.Eq(Rich.pango("***both***"), "<b><i>both</i></b>");
+        this.Eq(Rich.pango("- a & b"), "- a &amp; b");
 
         const document = this.doc();
         document.regions.push({ type: "text",
@@ -2661,29 +2663,39 @@ class MathPaperTest extends Test {
         this.Check(File.Info(path).Size > 0, "the rich PDF was written");
         File.Delete(path);
 
+        /* The runs are drawn in the region's own style: a rich title is
+         * the title's font, and the same text in it is taller than in body. */
+        const richTitle = { type: "text", style: "title", rich: true,
+                            source: "A **bold** and *italic* line." };
+        const titleLayout = Pdf.textLayout(richTitle, 300, document.textStyles);
+        this.Eq(titleLayout.font, "Cantarell Bold 20");
+        this.Eq(titleLayout.blocks[0].text,
+                "A <b>bold</b> and <i>italic</i> line.");
+        const richBody = { type: "text", style: "body", rich: true,
+                           source: richTitle.source };
+        this.Check(Pdf.height(richTitle, 300, null, document.textStyles) >
+                   Pdf.height(richBody, 300, null, document.textStyles),
+                   "a rich title is taller than the same text in body");
+
+        const list = { type: "text", rich: true,
+                       source: "Intro **line**.\n- one\n- two" };
+        const listLayout = Pdf.textLayout(list, 300, document.textStyles);
+        this.Eq(listLayout.blocks.length, 3);
+        this.Check(!listLayout.blocks[0].bullet, "the prose is not a bullet");
+        this.Check(listLayout.blocks[1].bullet && listLayout.blocks[2].bullet,
+                   "each item is a bullet");
+        this.Eq(listLayout.blocks[1].indent, Pdf.bulletIndent);
+        this.Eq(listLayout.blocks[2].y,
+                listLayout.blocks[1].y + listLayout.blocks[1].height);
+
         const png = Path.Join(Application.CacheDirectory,
                               "math-rich-test.png");
-        Drawing.Save(png, 320, 120, (p, width, height) => {
-            const lines = Pdf.richLines(p, document.regions[0].source,
-                                        width - 20, false);
-            Pdf.drawRich(p, lines, 10, 20, false, 14);
+        Drawing.Save(png, 320, 160, (p, width, height) => {
+            Pdf.drawText(p, Pdf.textLayout(list, width - 20,
+                                           document.textStyles), 10, 10);
         });
-        this.Check(File.Info(png).Size > 0, "the rich text drew a PNG");
+        this.Check(File.Info(png).Size > 0, "the rich list drew a PNG");
         File.Delete(png);
-
-        let bulletLines = null;
-        const listPng = Path.Join(Application.CacheDirectory,
-                                  "math-rich-list-test.png");
-        Drawing.Save(listPng, 320, 120, (p, width, height) => {
-            bulletLines = Pdf.richLines(p, "- one\n- two", width - 20, false);
-            Pdf.drawRich(p, bulletLines, 10, 20, false, 14);
-        });
-        this.Check(File.Info(listPng).Size > 0, "the rich list drew a PNG");
-        File.Delete(listPng);
-        this.Check(bulletLines !== null && bulletLines.length >= 2,
-                   "the list has two lines");
-        this.Check(bulletLines[0].bullet === true, "the first line is a bullet");
-        this.Check(bulletLines[1].bullet === true, "the second line is a bullet");
     }
 
     testPageBreak() {
@@ -3692,13 +3704,6 @@ class MathPaperTest extends Test {
     }
 
     testPdfWrap() {
-        const wrapped = Pdf.wrap("aaaa bbbb cccc", 9);
-        this.Eq(wrapped.length, 2);
-        this.Eq(wrapped[0], "aaaa bbbb");
-        this.Eq(wrapped[1], "cccc");
-        this.Eq(Pdf.wrap("a\n\nb", 20).length, 3);
-        this.Eq(Pdf.wrap("", 20).length, 1);
-
         let long = "";
         for (let i = 0; i < 12; i++)
             long += "This is a long paragraph that must wrap instead of " +
@@ -3707,6 +3712,43 @@ class MathPaperTest extends Test {
         const wide = { type: "text", source: long };
         this.Check(Pdf.height(wide, 499) > Pdf.height(short, 499) * 4,
                    "the long paragraph takes several lines");
+
+        /* The height is the laid-out paragraph's, in the style's own font:
+         * a long title is not counted at a body font's average glyph. */
+        const styles = Document.defaultTextStyles();
+        const title = { type: "text", style: "title", source: long };
+        const layout = Pdf.textLayout(title, 499, styles);
+        this.Eq(layout.font, "Cantarell Bold 20");
+        this.Eq(layout.height,
+                Text.Height(long, "Cantarell Bold 20", { Width: 499 }));
+        this.Eq(Pdf.height(title, 499, null, styles),
+                Pdf.textTop(Pdf.textSpec(styles, "title")) + layout.height);
+        this.Check(Pdf.height(title, 499, null, styles) >
+                   Pdf.height(wide, 499, null, styles),
+                   "the same paragraph is taller as a title than as body");
+
+        /* A narrower box is taller, and an empty paragraph keeps one line. */
+        this.Check(Pdf.height(wide, 250) > Pdf.height(wide, 499),
+                   "a narrower paragraph is taller");
+        this.Check(Pdf.height({ type: "text", source: "" }, 499) > 0,
+                   "an empty paragraph has a line");
+
+        /* An unknown or prototype style name is body, not a crash. */
+        this.Eq(Pdf.textSpec(styles, "toString").family, "Cantarell");
+        this.Eq(Pdf.textLayout({ type: "text", style: "constructor",
+                                 source: "x" }, 200, styles).font,
+                "Cantarell 11");
+
+        /* Alignment is the layout's: a centred line starts right of a left
+         * one, and the measured height does not change. */
+        const left = Pdf.textLayout({ type: "text", source: "- one",
+                                      rich: true }, 300, styles);
+        const centred = Pdf.textLayout({ type: "text", source: "- one",
+                                         rich: true, align: "center" },
+                                       300, styles);
+        this.Check(centred.blocks[0].first > left.blocks[0].first + 50,
+                   "a centred bullet sits before its centred text");
+        this.Eq(centred.height, left.height);
 
         const document = this.doc();
         document.regions.push({ type: "text", source: long });

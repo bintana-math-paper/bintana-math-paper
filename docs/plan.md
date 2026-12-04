@@ -178,7 +178,10 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   LaTeX export.
 - Done: the PDF's page margin is a document setting (24–96 points); the header
   and page-number footer are already there.
-- Done: text regions wrap at word boundaries in the PDF.
+- Done: text regions wrap at word boundaries in the PDF.  The wrap, the
+  alignment, the bold/italic runs and the height are one Pango layout in the
+  region's style (`Pdf.textLayout`), so a large or serif style no longer
+  outgrows its region and a rich paragraph keeps its style's font.
 - Done: `**bold**`, `*italic*` and `- ` bullets inside a text block, with a
   live preview, PDF runs and LaTeX `\textbf`/`\textit`/`itemize`.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
