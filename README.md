@@ -17,7 +17,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, Save
   as, Export ▸ LaTeX/MathML, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
-  status bar on and off, squared paper, zoom presets and *Fit the page
+  status bar on and off, squared paper, the margins, zoom presets and *Fit the page
   width*), **Insert** (every region, Function…, Unit…, a matrix of slots in a
   formula, a Greek letter, page break), **Format** (result, plot, equation and
   text styles, bold/italic/list, text alignment, *Align regions* and *Separate
@@ -52,9 +52,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   Equation format…** and **Format > Text styles…** open the style dialogs.  **File >
   Document properties…** (or the page-setup button) edits the page size and
   orientation, the four margins (in millimetres), the header and footer with
-  `{title}`, `{page}` and `{pages}`, and squared paper; **View > Squared
-  paper** toggles the grid without opening the dialog.  The grid is 5 × 5 mm
-  by default and is drawn only inside the margins.
+  `{title}`, `{page}` and `{pages}`, squared paper and the margin guides;
+  **View > Squared paper** toggles the grid without opening the dialog.  The
+  grid is 5 × 5 mm by default and is drawn only inside the margins.  **View >
+  Margins** shows the margins as a dashed frame on the sheet; like the grid
+  it is saved with the paper, but it is a guide for the screen and is never
+  printed or written to the PDF.
 - **Type on the paper**: click a blank spot, get a crosshair, and start
   typing — a math region grows there.  `:` defines (`t:10`), `=` evaluates
   with the result on the same line, Enter commits and puts the crosshair on

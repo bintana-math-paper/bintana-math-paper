@@ -2341,6 +2341,11 @@ class MathPaperTest extends Test {
         this.Eq(parsed.footer.text, "{page}/{pages}");
         this.Eq(parsed.grid.show, true);
         this.Eq(parsed.grid.size, 12);
+        this.Eq(parsed.marginGuides, false, "the margins are hidden by default");
+        document.marginGuides = true;
+        this.Eq(Document.parse(document.toJSON()).marginGuides, true);
+        this.Eq(Document.parse(JSON.stringify({ format: "bintana-mathpaper/1",
+                                                regions: [] })).marginGuides, false);
         this.Eq(Document.pageText("{title} p{page}/{pages}", parsed, 2, 5),
                 "Test p2/5");
         this.Eq(Document.pointsFromMillimeters(25.4), 72);

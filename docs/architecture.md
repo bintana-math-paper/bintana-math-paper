@@ -573,7 +573,13 @@ the result, the recorded-event lines and a curve canvas.  `TextRegion` and `Plot
 
 The sheet's furniture is the document's: `page` (size, orientation, width,
 height), `margins` (four), `header` and `footer` (enabled, text, alignment,
-with `{title}`, `{page}` and `{pages}`), `grid` (show and size in millimetres).  `Pdf.drawChrome` draws them for both the window and the PDF; the
+with `{title}`, `{page}` and `{pages}`), `grid` (show and size in millimetres)
+and `marginGuides` (a boolean).  `Pdf.drawChrome` draws the first four for
+both the window and the PDF; `marginGuides` is the sheet's alone
+(`PaperForm.drawMarginGuides`, a dashed frame), so the PDF and the printer,
+which go through `drawChrome`, never show it.  The page and margins are kept
+to a hundredth of a point (`Document.roundPoints`; the ISO sizes are their
+millimetres, A4 595.28 × 841.89); the
 title is an ordinary text region whose style is `title`, not a widget and not
 a separate document style.  The properties dialog shows page and margins in
 millimetres (`Document.pointsFromMillimeters`), while the document and every

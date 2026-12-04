@@ -1485,6 +1485,11 @@
           "check": true
         },
         {
+          "name": "MnuViewMargins",
+          "text": "Margins",
+          "check": true
+        },
+        {
           "separator": true
         },
         {

@@ -722,6 +722,7 @@ class PaperForm extends Form {
                         Document.millimetersFromPoints(margins.right) + "/" +
                         Document.millimetersFromPoints(margins.bottom) + " mm";
         this.MnuViewGrid.Value = Document.gridOf(this.document).show;
+        this.MnuViewMargins.Value = Document.marginGuidesOf(this.document);
     }
 
     /* Screen pixels per page point: the page is in points and is shown at
@@ -926,6 +927,8 @@ class PaperForm extends Form {
             p.Rectangle(0, 0, pageW, pageH);
             p.Stroke();
             Pdf.drawChrome(p, this.document, page, pages);
+            if (Document.marginGuidesOf(this.document))
+                this.drawMarginGuides(p, zoom);
 
             for (let i = 0; i < this.document.regions.length; i++) {
                 const region = this.document.regions[i];
@@ -1003,6 +1006,22 @@ class PaperForm extends Form {
         p.Color = "#666666";
         const label = Math.round((this.pageZoom || 1) * 100) + "%";
         p.Text(label, width - p.TextWidth(label) - 8, 14);
+    }
+
+    /* The margins as a dashed frame, on the sheet only: the PDF and the
+     * printer draw the page through `Pdf.drawChrome`, which knows nothing
+     * of it. */
+    drawMarginGuides(p, zoom) {
+        const page = this.pageSize();
+        const margins = this.pageMargins();
+        p.Color = "rgba(53,132,228,0.55)";
+        p.LineWidth = 1 / zoom;
+        p.LineDash = [3 / zoom, 3 / zoom];
+        p.Rectangle(margins.left, margins.top,
+                    page.width - margins.left - margins.right,
+                    page.height - margins.top - margins.bottom);
+        p.Stroke();
+        p.LineDash = [];
     }
 
     pageHit(x, y) {
@@ -2434,6 +2453,21 @@ class PaperForm extends Form {
         this.commit(grid.show ? "Show squared paper" : "Hide squared paper");
         this.Status.Text = grid.show ? "Squared paper is on"
                                      : "Squared paper is off";
+    }
+
+    MnuViewMargins_Click(on) {
+        if (!this.document)
+            return;
+        this.flushEdits();
+        const show = on === undefined ? !Document.marginGuidesOf(this.document)
+                                      : on === true;
+        this.document.marginGuides = show;
+        this.dirty = true;
+        this.renderPageView();
+        this.updatePageInfo();
+        this.commit(show ? "Show the margins" : "Hide the margins");
+        this.Status.Text = show ? "The margins are shown (they do not print)"
+                                : "The margins are hidden";
     }
 
     MnuInsertMath_Click()   { this.addRegion("math"); }

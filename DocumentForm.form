@@ -249,6 +249,14 @@
       ]
     },
     {
+      "type": "CheckButton",
+      "name": "MarginGuides",
+      "properties": {
+        "Text": "Show the margins on the sheet (not printed)",
+        "Tooltip": "Dashed lines at the margins, as View > Margins"
+      }
+    },
+    {
       "type": "Separator",
       "properties": {
         "Orientation": "Horizontal"

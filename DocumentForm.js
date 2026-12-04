@@ -57,6 +57,7 @@ export class DocumentForm extends Form {
         dlg.FooterText.Text = footer.text;
 
         dlg.GridOn.Active = grid.show;
+        dlg.MarginGuides.Active = Document.marginGuidesOf(document);
         dlg.GridSize.Value = grid.size;
 
         dlg.syncing = false;
@@ -140,6 +141,7 @@ export class DocumentForm extends Form {
             show: GridOn.Active === true,
             size: Math.round(GridSize.Value * 10) / 10
         };
+        this.document.marginGuides = MarginGuides.Active === true;
         const old = this.originalPage || {};
         const oldMargins = this.originalMargins || {};
         const newPage = this.document.page;

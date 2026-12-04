@@ -302,7 +302,10 @@ The six increments above are done.  The next plan is:
   Document properties…** has the page size and orientation (A4, Letter,
   Legal, A5, A3 or custom), the four margins in millimetres, the header and
   footer (with `{title}`, `{page}` and `{pages}`) and optional 5 mm squared
-  paper inside the margins, which **View > Squared paper** also toggles.  `tests/document.sh` opens the dialog, turns the grid on,
+  paper inside the margins, which **View > Squared paper** also toggles;
+  **View > Margins** (or the dialog) shows the margins as a dashed frame on
+  the sheet only.  `tests/document.sh` opens the dialog, turns the margins
+  and the grid on,
   chooses Letter landscape, saves and checks the JSON;
   `testDocumentProperties` pins the round trip and `Pdf.pageMap`.
 - Done: **text styles** are a table of named fonts.  Body, Heading and Title

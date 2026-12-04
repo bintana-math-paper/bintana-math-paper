@@ -65,8 +65,9 @@ fi
 xdotool mousemove 24 12 click 1; sleep 0.5
 xdotool mousemove 118 168 click 1; sleep 1.2
 
-# Squared paper.
-xdotool mousemove 29 471 click 1; sleep 0.4
+# The margins on the sheet, and squared paper.
+xdotool mousemove 29 270 click 1; sleep 0.4
+xdotool mousemove 29 508 click 1; sleep 0.4
 # Page size: Letter (second item).
 xdotool mousemove 175 61 click 1; sleep 0.4
 xdotool key Down; sleep 0.2
@@ -76,7 +77,7 @@ xdotool mousemove 423 61 click 1; sleep 0.4
 xdotool key Down; sleep 0.2
 xdotool key Return; sleep 0.4
 # OK.
-xdotool mousemove 513 544 click 1; sleep 1.2
+xdotool mousemove 513 581 click 1; sleep 1.2
 
 # The toolbar's Save button.
 xdotool mousemove 87 47 click 1; sleep 1.5
@@ -93,6 +94,7 @@ check '"orientation": "landscape"' "the orientation"
 check '"width": 792' "the landscape width"
 check '"height": 612' "the landscape height"
 check '"show": true' "the squared paper"
+check '"marginGuides": true' "the margins shown on the sheet"
 
 if [[ $fail -ne 0 ]]; then
     cat "$TMP/document.mpaper" >&2
