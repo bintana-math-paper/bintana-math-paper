@@ -6,6 +6,8 @@ The documentation is deliberately small and kept beside the code it explains.
   syntax and the user-visible limits.
 - [Architecture](architecture.md) — modules, the `.mpaper` format, evaluation
   order, the 2D layout/editor pipeline, plots and PDF.
+- [File format](format.md) — the `.mpaper` JSON field by field, flow layout,
+  math source, styles and a headless way to check a hand-written paper.
 - [Plan](plan.md) — milestones, the next increments, testing strategy and
   risks.
 - [AGENTS](../AGENTS.md) — repository rules and the commands a coding agent

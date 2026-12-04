@@ -1,0 +1,563 @@
+# The `.mpaper` file format
+
+A calculation paper is one UTF-8 JSON file, saved with the `.mpaper`
+extension by convention.  The file is the whole document: page furniture,
+styles and an ordered list of regions with their sources.  Results, 2D
+layouts, solve diagnostics, curves and PDFs are never stored; the engine
+recomputes them from the sources every time the paper is opened or printed.
+
+The reader is `Document.parse` in `lib/mathpaper/Document.js`; the writer is
+`Document.toData`/`toJSON`.  This page is the contract between them, written
+so that a program other than the application can produce a paper the
+application opens unchanged.
+
+## A smallest paper
+
+```json
+{
+  "format": "bintana-mathpaper/1",
+  "title": "A hand-written paper",
+  "regions": [
+    { "type": "text", "source": "Some prose with a **bold** word.", "rich": true },
+    { "type": "math", "source": "mass := 2 kg" },
+    { "type": "math", "source": "force := mass*3 m/s^2" },
+    { "type": "math", "source": "force =" }
+  ]
+}
+```
+
+`regions` is required; every other top-level field is optional.  A paper with
+no coordinates (`page`, `x`, `y`, `width`, `height`) is laid out top to bottom
+in region order, exactly as the old flow documents printed; see
+[Geometry](#geometry-on-the-sheet).
+
+Open it with the application:
+
+```sh
+bintana-gui /path/to/bintana-math-papper paper.mpaper
+```
+
+## Top level
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `format` | string | required | exactly `"bintana-mathpaper/1"` |
+| `title` | string | `"Untitled"` | paper metadata; the sheet's heading is a text region (see [The title](#the-title)) |
+| `precision` | number | `10` | significant digits for results, 1–15 |
+| `page` | object | A4 portrait | sheet size; see below |
+| `margins` | object | 48 pt on each side | `{ top, right, bottom, left }` in PDF points, 12–144 |
+| `margin` | number | — | legacy single margin; read as all four when `margins` is absent, always written beside `margins` |
+| `header` | object | enabled, `"Math Papper"`, right | `{ enabled, text, align }` |
+| `footer` | object | enabled, `"Page {page} of {pages}"`, center | `{ enabled, text, align }` |
+| `grid` | object | hidden, 5 mm | `{ show, size }`, `size` in millimetres 2–25 |
+| `textStyles` | object | body/heading/title | named text styles; see [Styles](#styles) |
+| `mathStyles` | object | STIX Two Math | equation fonts, colour and multiplication sign |
+| `regions` | array | required | the document, in order |
+
+`Document.parse` throws `"this is not a Math Papper document (...)"` when the
+text is not JSON, when `format` is not the string above, or when `regions` is
+not an array.  It never throws for an unknown field, a wrong region `type` or
+a missing value: those are defaulted or dropped (see
+[What the reader normalises](#what-the-reader-normalises)).
+
+### Page
+
+```json
+"page": { "size": "a4", "orientation": "portrait", "width": 595.28, "height": 841.89 }
+```
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `size` | string | `"a4"` | `a4`, `a5`, `a3`, `letter`, `legal`, `custom` |
+| `orientation` | string | `"portrait"` | `portrait` or `landscape` (swaps a preset size) |
+| `width`, `height` | number | the preset | page in PDF points, 200–2000 |
+
+The ISO presets are exact millimetres converted to points, not whole points:
+A4 is 595.28 × 841.89, A5 419.53 × 595.28, A3 841.89 × 1190.55.  Letter is
+612 × 792 and legal 612 × 1008.  Omit `width`/`height` for a preset; with
+`"custom"` they are required.  Margins are in points too (48 pt is about
+16.9 mm).
+
+### Header and footer
+
+```json
+"header": { "enabled": true, "text": "{title}", "align": "right" },
+"footer": { "enabled": true, "text": "Page {page} of {pages}", "align": "center" }
+```
+
+`text` may use `{title}`, `{page}` and `{pages}`; `align` is `left`,
+`center` or `right`.  The header sits in the top margin and the footer at the
+bottom of the page, outside the region area.  A `header` or `footer` object
+without `enabled` is enabled; `"enabled": false` hides it.
+
+## Regions
+
+A region is one JSON object.  Every region has:
+
+| field | type | meaning |
+|---|---|---|
+| `type` | string | one of the kinds below; unknown kinds are dropped |
+| `page`, `x`, `y`, `width`, `height` | numbers | optional geometry in PDF points |
+| `format` | object | optional result spelling; see [Result format](#result-format) |
+
+The region's *inputs* are the type-specific fields listed below.  Anything
+else is ignored by the reader, including computed fields such as `result`,
+`error`, `latex`, `samples`, `series`, `records` or `names`; do not try to
+write a result into the file.
+
+`Document.placeFlow` gives regions without geometry the coordinates the PDF
+flow would use.  The array order is the document order, and that is what the
+flow follows.  The title is an ordinary text region (`style: "title"`); see
+[The title](#the-title).
+
+### Geometry on the sheet
+
+Geometry is optional and is in PDF points, origin at the top-left of the
+page:
+
+```json
+{ "type": "math", "source": "x =", "page": 1, "x": 48, "y": 106, "width": 499, "height": 24 }
+```
+
+| field | constraint |
+|---|---|
+| `page` | integer, 1 or more |
+| `x`, `y` | finite numbers; `(0, 0)` is the page's top-left |
+| `width` | finite, at least 1 |
+| `height` | finite, 0 or more |
+
+**Give geometry to all regions or to none.**  If any non-`pagebreak` region
+lacks geometry, `placeFlow` lays out the regions that lack it from top to
+bottom, using the natural height of each; regions that already have geometry
+keep it, but the flow still reserves their height, so a mixture leaves gaps.
+Writing a paper without geometry is the simple path and is fully supported:
+the application computes the layout on open and writes coordinates when the
+paper is saved.
+
+With explicit geometry, pages are selected by `page`, regions may overlap,
+and the PDF draws them in array order.  A `pagebreak` region is ignored when
+every region has geometry; use `page` instead.  A math or text region's
+height is recomputed from its content after evaluation; a plot, data or
+matrix region keeps the given height.
+
+### The title
+
+`title` is metadata used by the LaTeX and MathML exports.  The heading on the
+sheet is a normal text region with `"style": "title"`:
+
+```json
+{ "type": "text", "source": "Damped oscillator", "style": "title" }
+```
+
+When a paper has `title` metadata but no such region, the application inserts
+the heading at the top margin on open and keeps `title` in step with it on
+save.  `Document.parse` defaults a missing or empty `title` to `"Untitled"`,
+so a paper with neither a title region nor a title of its own opens with an
+`Untitled` heading; include a title region with an empty `source` if it should
+have no heading.  In flow mode the simplest hand-written paper sets `title` and
+leaves the region out.  A program that renders a paper without the application
+must call `Document.ensureTitleRegion(document)` after
+`Document.placeFlow(document)` (or write the region with explicit geometry) if
+it wants the metadata title on the page.
+
+### `text`
+
+Prose.  One text region can hold paragraphs, inline bold and italic, and
+lists.
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `source` | string | `""` | the prose; `\n` separates paragraphs |
+| `style` | string | `"body"` | a name from `textStyles`, normally `body`, `heading` or `title` |
+| `align` | string | `"left"` | `left`, `center` or `right` |
+| `rich` | boolean | `false` | read the inline markers in `source` |
+
+With `rich: false` the source is literal text.  With `rich: true`:
+
+- `**bold**` and `*italic*` toggle;
+- a line that starts with `- ` is a list item (a bullet before the item);
+- `\*`, `\-` and `\\` are a literal `*`, `-` and `\`;
+- markers toggle within the prose; the application closes them at the end of
+  each paragraph, and a list item starts with no marks.
+
+Bold, italic and list items also make a region rich when edited in the
+application, so `rich` is an input, not a decoration.
+
+### `math`
+
+A formula or a definition.  Its `source` is linear Qalculate syntax and is
+what the engine evaluates.
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `source` | string | `""` | linear source; see [Math source](#math-source) |
+| `nameStyles` | object | — | optional map from a name to `"Variables"`, `"Constants"`, `"Math Text Font"` or a user style |
+| `numberStyles` | object | — | the same for a literal number's text, for example `{ "3": "Constants" }` |
+
+The 2D view and the result are derived from `source`.  A formula the
+typesetter cannot parse is drawn as text; Qalculate still evaluates what it
+can.
+
+A piecewise function is a `cases` call with a matrix argument.  Each row is
+an expression and its condition; a final row with one cell is the else:
+
+```text
+cases([x^2, x < 0; 2x + 1])
+```
+
+It is drawn with a left brace and left-aligned rows, and its cells are matrix
+cells (the matrix row/column tools edit them).  With the else row the engine
+evaluates it as nested `if`s, so the function can be used in plots, solve
+blocks and other formulas; without an else it is display-only.  MathML export
+writes the stretchy brace and the table a browser renders, and the importer
+turns that structure back into `cases([...])`.
+
+### `plot`
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `expression` | string | `"sin(x)"` | one expression per line or semicolon |
+| `xname` | string | `"x"` | independent variable substituted by the sampler |
+| `xmin`, `xmax` | number | `0`, `1` | range; equal values become `xmin + 1` |
+| `labels` | string | `""` | one comma-separated legend label per curve |
+| `xlabel`, `ylabel` | string | `""` | axis labels |
+| `style` | string | `"solid"` | `solid`, `dashed` or `dotted` |
+| `lineWidth` | number | `2` | 1–6 |
+| `color` | string | `""` | a colour name or `#rrggbb`; empty uses the palette |
+| `legend` | string | `"none"` | `top-left`, `top-right`, `bottom-left`, `bottom-right` or `none` |
+
+Each curve is a line of `expression`; they share the range.  `labels` gives
+the curves their names, falling back to the expression text.
+
+### `data`
+
+A CSV table with a statistical summary and a chart.
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `source` | string | `""` | the CSV text |
+| `xcolumn` | string | `""` | header name; a comma-separated list of names selects multiple regression |
+| `ycolumn` | string | `""` | header name; empty uses the second column |
+| `chart` | string | `"scatter"` | `scatter`, `histogram`, `box` or `residuals` |
+| `degree` | number | `1` | polynomial degree 0–5 |
+| `model` | string | `"polynomial"` | `polynomial`, `exponential`, `power` or `logistic` |
+| `palette` | string | `"default"` | `default`, `warm`, `cool` or `mono` |
+| `band` | string | `"none"` | `none`, `confidence`, `prediction` or `both` |
+| `bins` | number | `0` | histogram bins, 0 means automatic, up to 50 |
+
+The CSV reader accepts comma or semicolon separators, quoted cells (a comma,
+semicolon or newline inside quotes), and a first row that is a header unless
+every cell is numeric.  Rows with the wrong number of cells are ignored.
+Headers are matched case-insensitively.  An empty `xcolumn`/`ycolumn` means
+the first/second column; names that do not exist select nothing.  A
+comma-separated `xcolumn` selects a multiple linear regression on those
+columns and draws the first one.  `chart` selects the plot; `bins` applies to
+the histogram, `degree`/`model`/`band` to a fit, and `palette` to a scatter.
+
+### `matrix`
+
+A small matrix and one linear-algebra operation.
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `source` | string | `""` | rows separated by `;` or newlines, cells by commas; square brackets are optional |
+| `operation` | string | `"determinant"` | see below |
+| `right` | string | `""` | the right-hand side for `solve`/`residual`, or the second matrix for `multiply` |
+
+Operations: `determinant`, `inverse`, `eigenvalues`, `trace`, `rank`,
+`transpose`, `solve`, `lu`, `qr`, `svd`, `multiply`, `residual`.  For
+`solve` and `residual`, `right` is one number per row, separated by commas,
+semicolons or newlines; `multiply` reads it as another matrix in the same
+syntax as `source`.  `[1, 2; 3, 4]` and `1, 2\n3, 4` are the same matrix.
+
+### `solve`
+
+A numeric solve block.
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `equations` | string | `""` | one equation per line |
+| `variables` | string | `""` | comma-separated names; an optional `[unit]` declares one |
+| `guess` | string | `""` | one starting number per variable, comma-separated |
+| `bounds` | string | `""` | `x: -5..5, y: 0..1` |
+| `weights` | string | `""` | one non-negative number per equation |
+| `mode` | string | `"find"` | `find` (solve) or `minerr` (least squares) |
+| `constraints` | string | `""` | inequalities, one per line or semicolon, for `minerr` |
+
+The linear path is exact for a square system and weighted least squares for
+an overdetermined one.  Nonlinear equations use Newton/Gauss-Newton from
+deterministic seeds and report every distinct root.  A single equation or a
+square system without `guess`, `bounds` or `weights` may fall back to
+Qalculate's symbolic solver, which is how units are answered.  A declared
+unit is written `x [kg]`; a missing unit can be inferred when it is the only
+unknown unit in an equation.  A weight is one per equation (`weights` is not
+per variable).  Constraints use `<=`, `>=`, `<` or `>`, for example
+`x + y >= 2`.
+
+### `ode`
+
+An initial-value ODE, ODE system, higher-order equation or index-1 DAE.
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `expression` | string | `""` | the right-hand side, one per line; **not** `y' = ...` |
+| `x0`, `x1` | string | `"0"`, `"2"` | interval endpoints; may carry a unit |
+| `y0` | string | `"1"` | one initial value per equation, comma-separated; each may carry a unit |
+| `dy0` | string | `""` | initial lower derivatives for `order` > 1, grouped by derivative level |
+| `steps` | string | `"40"` | fixed step count, or plotted sample count when adaptive |
+| `tolerance` | string | `""` | empty means fixed RK4; a positive value selects adaptive Dormand-Prince 5(4) |
+| `event` | string | `""` | events, one per line or semicolon; see below |
+| `stiff` | boolean | `false` | implicit Euler (or adaptive implicit trapezoidal with a tolerance) |
+| `order` | number | `1` | 1–6; the equation is `y` with that many primes |
+| `dae` | boolean | `false` | read `expression` as full index-1 equations |
+| `reduce` | string | `"none"` | `none`, `once` or `twice` (DAE only) |
+
+For one state the name is `y`; for a system it is `y1..yn`.  `expression`
+holds the right-hand side only: `y' = -y` is stored as `"-y"`.  With
+`order: 2`, the right-hand side is the second derivative and may use `y` and
+`y'`; `dy0` lists the initial first derivatives in variable order.  In a
+system, write one right-hand side per line (`"-y1\n-2*y2"`) and one `y0` per
+line's state (`"1, 1"`).  With `dae: true`, `expression` holds complete
+equations such as `y1' = -y2` and `0 = y1 + y2 - 1`, one per line.
+
+An event line is an expression over `x` and the state names, optionally
+prefixed by a colon group: `record down: y - 0.5`.  The words are `stop` (the
+default), `record`, `up`/`rising` and `down`/`falling`, in any order.  A
+`record` event adds a line under the result and a marker on the curve and
+integration continues; the earliest stop crossing ends the run.  A unitless
+slope for a unitful state, an incompatible unit, a bad tolerance or an
+explicit/implicit mismatch is reported as that region's error.
+
+### `pagebreak`
+
+`{ "type": "pagebreak" }`.  In flow layout it starts a new page.  With
+explicit geometry it is ignored; change `page` on the regions instead.
+
+## Result format
+
+`format` is optional on any region and changes only how a numeric result is
+spelled, never its value:
+
+```json
+"format": { "mode": "decimal", "places": 4, "threshold": 3, "trailing": false }
+```
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `mode` | string | `"general"` | `general`, `decimal`, `scientific` or `engineering` |
+| `places` | number | `3` | digits after the point, 0–12 |
+| `threshold` | number | `3` | `general` switches to scientific at 10^threshold, 0–15 |
+| `trailing` | boolean | `false` | keep trailing zeros |
+
+It applies to a number followed by a unit or nothing; a fraction, a relation
+or a symbolic answer keeps its mathematical form.  A bare expression (no `=`
+and no `:=`) is notation and is displayed without a result; `:=` defines and
+shows the value of the definition, and `=` asks for the value.
+
+## Styles
+
+### `textStyles`
+
+A table of named fonts.  `body`, `heading` and `title` always exist; any
+other name is a custom style.  A text region's `style` is one of these
+names.  A style may derive from another with `base`:
+
+```json
+"textStyles": {
+  "body": { "family": "Cantarell", "size": 11, "bold": false, "italic": false },
+  "heading": { "family": "Cantarell", "size": 16, "bold": true, "italic": false },
+  "title": { "family": "Cantarell", "size": 20, "bold": true, "italic": false },
+  "quote": { "base": "body", "italic": true }
+}
+```
+
+Fields: `family` (string), `size` (points, 6–96), `bold`, `italic`
+(booleans) and `base` (another style name).  A field a style does not set
+comes from its base; an unresolved name falls back to `body`.  The three
+defaults above are used when the table omits them.  A font object inside
+`mathStyles` is clamped to 6–72 points.
+
+### `mathStyles`
+
+```json
+"mathStyles": {
+  "variables": { "family": "STIX Two Math", "size": 11, "bold": false, "italic": true },
+  "constants": { "family": "STIX Two Math", "size": 11, "bold": false, "italic": false },
+  "text": { "family": "Cantarell", "size": 8, "bold": false, "italic": false },
+  "color": "#333333",
+  "multiplication": "dot",
+  "user": {}
+}
+```
+
+`variables`, `constants` and `text` are font objects as above; `color` is
+the equation colour; `multiplication` is how an explicit `*` is drawn
+(`dot`, `times` or `space`); `user` is a table of extra style names, each a
+font object.  A math region's `nameStyles`/`numberStyles` values may name
+`Variables`, `Constants`, `Math Text Font` or any key of `user`.  Computed
+results always use the `constants` style.
+
+## Math source
+
+`source` is linear, Qalculate-style text.  The whole paper is one variable
+table per evaluation pass:
+
+- `name := expression` defines a name or a function (`f(x) := x^2`).  All
+  definitions are collected first and ordered by their dependencies, so a
+  formula may use a definition written below it.  Duplicate definitions are
+  ambiguous; a dependency cycle stops the definitions involved.
+- `expression =` asks for the value and shows the result beside it.
+- a bare expression is notation: it is drawn, but no result is requested.
+- `2 kg`, `9.81 m/s^2`, `mass*accel`, `sqrt(x)`, `root(x, 3)`,
+  `integrate(x^2, 0, 1, x)`, `[1, 2; 3, 4]`, `2 <= 3`, `5!`, `2%` are all
+  ordinary source.  `i` and `j` are the imaginary unit.
+- A definition that resolves to a finite scalar can be used as a constant in
+  a solve block.  Definitions are document-wide.
+- Names and units share a namespace: `m` is the metre and `F` the farad.
+  Prefer descriptive names such as `mass` and `force` over `m` and `F`.
+
+The 2D editor and the typesetter read the same source.  A LaTeX-looking
+source is drawn as its 2D form and converted for evaluation, but linear
+source is the portable form and the one to write.
+
+## What the reader normalises
+
+`Document.parse` is deliberately forgiving.  A hand-written file should rely
+on only these guarantees:
+
+- **Unknown region types are dropped** without an error.  If a paper opens
+  with fewer regions than the file has, check the `type` spelling.
+- **Unknown fields are ignored.**  Results can be present in the file but are
+  not read; they disappear on the next save.
+- **Missing fields take the defaults** in the tables above.
+- **Out-of-range values are normalised.**  `precision` 1–15, margins 12–144
+  pt, grid 2–25 mm, text sizes 6–96 pt (6–72 in math styles), plot width 1–6,
+  data degree 0–5, histogram bins 0–50, ODE order 1–6, result places 0–12 and
+  threshold 0–15; a page dimension outside 200–2000 pt falls back to the
+  preset.
+- **The reader does not validate semantics.**  A bad formula, matrix or solve
+  block becomes that region's `error` (the PDF prints a matrix error as
+  well), not a failure of the whole document; a malformed table produces the
+  summary its rows allow.
+- **`margin` is legacy.**  Writing `margins` is the current form; `toData`
+  writes both so old readers keep working.
+- **Saving adds geometry.**  The application places a flow paper on open and
+  writes `page`, `x`, `y`, `width` and `height` when it saves.  A later hand
+  edit may keep them, or may drop all of them to return to flow layout.
+
+## Verifying without the application
+
+The library is widget-free, so a small console project can parse, evaluate
+and print a PDF.  It needs the runtime and the qalculate library:
+
+```sh
+mkdir -p /tmp/mpcheck
+cat > /tmp/mpcheck/project.btp <<'EOF'
+{
+  "id": "local.mathpaper.check",
+  "name": "mathpaper-check",
+  "main": "Main",
+  "uses": ["mathpaper"],
+  "version": "0.1",
+  "sources": ["Main.js"]
+}
+EOF
+cat > /tmp/mpcheck/Main.js <<'EOF'
+function Main() {
+    const path = Application.Arguments[0];
+    const document = Document.parse(File.Load(path));
+    Console.WriteLine("regions: " + document.regions.length);
+
+    const engine = new Engine();
+    engine.evaluateDocument(document);
+    Document.placeFlow(document);
+    Document.ensureTitleRegion(document);
+
+    for (let i = 0; i < document.regions.length; i++) {
+        const region = document.regions[i];
+        const text = region.error || region.result || "";
+        if (text)
+            Console.WriteLine(i + " " + region.type + ": " + text);
+    }
+
+    const out = new Regex(/\.mpaper$/).Replace(path, "", 1) + ".pdf";
+    Console.WriteLine("pages: " + Pdf.write(out, document, engine) + " -> " + out);
+}
+EOF
+```
+
+From this repository, with the paper at `/tmp/mpcheck/paper.mpaper`:
+
+```sh
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
+    ../bintana/build/bintana /tmp/mpcheck /tmp/mpcheck/paper.mpaper
+```
+
+It prints the region count, every math/solve/ODE result or error, and writes
+`paper.pdf` next to the input.  Compare the region count with the file: a
+lower number means a region `type` was misspelled and dropped.  The PDF is
+the final check for data and matrix regions, whose summaries are produced
+while drawing.  `Document.ensureTitleRegion` is what puts the metadata title
+on the page in a headless render.
+
+The scripts in `tests/` cover the rest: `./tests/capture.sh paper.mpaper
+/tmp/capture` writes a window PNG, `./tests/mathml.sh paper.mpaper
+/tmp/formulas.html` writes the MathML sheet, and `./tests/run.sh` runs the
+whole suite.  Those scripts need `xvfb-run` because they open the real
+window; the console project above does not.
+
+## A longer example
+
+```json
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Damped oscillator",
+  "precision": 8,
+  "page": { "size": "a4", "orientation": "portrait" },
+  "margins": { "top": 56, "right": 48, "bottom": 48, "left": 48 },
+  "header": { "enabled": true, "text": "{title}", "align": "right" },
+  "footer": { "enabled": true, "text": "Page {page} of {pages}", "align": "center" },
+  "regions": [
+    { "type": "text", "source": "**Damped oscillator**\nA worked example written by hand.",
+      "rich": true },
+    { "type": "text", "source": "Parameters\n- mass: 2 kg\n- stiffness: 8 N/m\n- damping: 0.4 N s/m",
+      "rich": true },
+    { "type": "math", "source": "mass := 2 kg" },
+    { "type": "math", "source": "stiffness := 8 N/m" },
+    { "type": "math", "source": "omega := sqrt(stiffness/mass)" },
+    { "type": "math", "source": "omega =", "format": { "mode": "decimal", "places": 4 } },
+    { "type": "data", "source": "t, x\n0, 1.00\n0.5, 0.72\n1.0, 0.31\n1.5, 0.02",
+      "xcolumn": "t", "ycolumn": "x", "chart": "scatter", "degree": 1 },
+    { "type": "matrix", "source": "[2, 1; 1, 3]", "operation": "eigenvalues" },
+    { "type": "solve", "equations": "x + y = 3\nx - y = 1", "variables": "x, y" },
+    { "type": "plot", "expression": "sin(x)", "xmin": 0, "xmax": 6.283185307,
+      "xlabel": "x", "ylabel": "sin(x)", "legend": "bottom-right" },
+    { "type": "ode", "expression": "-y", "x0": "0", "y0": "1", "x1": "2",
+      "steps": "40", "event": "record down: y - 0.5" },
+    { "type": "pagebreak" },
+    { "type": "text", "source": "A new page, started by a page break." }
+  ]
+}
+```
+
+It evaluates, prints three pages (the regions flow onto a second page, and the
+page break starts a third), and opens in the application without geometry; the
+application places every region in order.
+
+## Authoring checklist
+
+1. Start with `"format": "bintana-mathpaper/1"` and a `regions` array.
+2. Omit `page`, `x`, `y`, `width` and `height` to get the flow layout; add
+   them only when the paper needs absolute placement.
+3. Write `expr =` where a result should appear and `name := expr` for a
+   definition; a bare expression is only drawn.
+4. In an `ode` region, put the right-hand side in `expression` (`"-y"`), not
+   `"y' = -y"`.
+5. Quote the ODE's `x0`, `y0`, `x1` and `steps`; they are strings in the
+   format.
+6. Set `rich: true` if a text region uses `**bold**`, `*italic*` or `- `
+   items; otherwise they print literally.
+7. End a page with `{ "type": "pagebreak" }` in flow mode, or give the next
+   region a higher `page` when every region has geometry.
+8. Check the region count and the printed errors with the console project
+   above, then look at the PDF.
