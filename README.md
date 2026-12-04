@@ -525,6 +525,9 @@ rows, one per line with `|` between cells.
 base64 in the `.mpaper`, and opens the image dialog.  The crop and display
 size are separate: the crop is in source pixels and the rectangle is the
 region's geometry, so the bottom-right handle and the dialog resize it.
+Right-click an image and choose **Crop…**, then drag a rectangle over it;
+Esc cancels.  The crop is mapped into the source pixels and the display
+height follows the new crop.
 
 A math region may set `evaluate: false` to be drawn without asking Qalculate
 for a value.  A formula the engine cannot read then stays as notation instead

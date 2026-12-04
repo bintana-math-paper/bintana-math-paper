@@ -35,6 +35,7 @@ class PaperForm extends Form {
         this.sheetResize = null;
         this.sheetDrag = null;
         this.sheetInsert = null;
+        this.sheetCrop = null;
         this.startPage = false;
         this.startNoSidebar = false;
         this.startInline = -1;
@@ -171,6 +172,7 @@ class PaperForm extends Form {
         this.sheetResize = null;
         this.sheetDrag = null;
         this.sheetInsert = null;
+        this.sheetCrop = null;
         this.views = [];
         Regions.Clear();
         const layout = Pdf.pageMap(this.document);
@@ -952,6 +954,23 @@ class PaperForm extends Form {
                          this.document.textStyles);
             }
 
+            if (this.sheetCrop && this.sheetCrop.active &&
+                this.sheetCrop.page === page) {
+                const crop = this.sheetCrop;
+                const left = Math.min(crop.x0, crop.x1);
+                const top = Math.min(crop.y0, crop.y1);
+                const right = Math.max(crop.x0, crop.x1);
+                const bottom = Math.max(crop.y0, crop.y1);
+                if (right - left > 1 && bottom - top > 1) {
+                    p.Color = "#e01b24";
+                    p.LineWidth = 1 / zoom;
+                    p.LineDash = [4 / zoom, 3 / zoom];
+                    p.Rectangle(left, top, right - left, bottom - top);
+                    p.Stroke();
+                    p.LineDash = [];
+                }
+            }
+
             /* The lines a moved region's edges met, across the page. */
             if (this.snapGuides && this.snapGuides.page === page) {
                 p.Color = "rgba(224,27,36,0.85)";
@@ -1320,6 +1339,30 @@ class PaperForm extends Form {
         if (this.sheetEdit)
             this.finishSheetEdit();
 
+        if (this.sheetCrop) {
+            if (button === 3) {
+                this.sheetCrop = null;
+                PageCanvas.Redraw();
+                return;
+            }
+            if (button === 1) {
+                const crop = this.sheetCrop;
+                const region = this.document.regions[crop.index];
+                const geometry = region && Document.geometryOf(region);
+                const point = geometry ? this.sheetPoint(x, y) : null;
+                if (point && point.page === geometry.page &&
+                    point.x >= geometry.x &&
+                    point.x <= geometry.x + geometry.width &&
+                    point.y >= geometry.y &&
+                    point.y <= geometry.y + geometry.height) {
+                    crop.active = true;
+                    crop.x0 = crop.x1 = point.x;
+                    crop.y0 = crop.y1 = point.y;
+                }
+                return;
+            }
+        }
+
         if (button === 3) {
             const hit = this.pageHit(x, y);
             this.pageSelection = hit ? hit.index : -1;
@@ -1408,6 +1451,25 @@ class PaperForm extends Form {
     }
 
     PageCanvas_MouseMove(x, y, button, ctrl, shift) {
+        if (this.sheetCrop && this.sheetCrop.active) {
+            const crop = this.sheetCrop;
+            const region = this.document.regions[crop.index];
+            const geometry = region && Document.geometryOf(region);
+            const point = geometry ? this.sheetPoint(x, y) : null;
+            if (point && point.page === geometry.page) {
+                crop.x1 = Math.max(geometry.x,
+                                   Math.min(geometry.x + geometry.width,
+                                            point.x));
+                crop.y1 = Math.max(geometry.y,
+                                   Math.min(geometry.y + geometry.height,
+                                            point.y));
+                PageCanvas.Redraw();
+                this.Status.Text = "Crop " +
+                    Math.round(Math.abs(crop.x1 - crop.x0)) + " × " +
+                    Math.round(Math.abs(crop.y1 - crop.y0));
+            }
+            return;
+        }
         if (this.sheetDrag) {
             const drag = this.sheetDrag;
             if (!drag.moved && Math.abs(x - drag.startX) < 4 &&
@@ -1478,6 +1540,53 @@ class PaperForm extends Form {
             this.snapGuides = null;
             PageCanvas.Redraw();
         }
+        if (this.sheetCrop && this.sheetCrop.active) {
+            const crop = this.sheetCrop;
+            crop.active = false;
+            const region = this.document.regions[crop.index];
+            const geometry = region && Document.geometryOf(region);
+            if (!geometry) {
+                this.sheetCrop = null;
+                PageCanvas.Redraw();
+                return;
+            }
+            const left = Math.max(geometry.x,
+                                  Math.min(crop.x0, crop.x1));
+            const top = Math.max(geometry.y,
+                                 Math.min(crop.y0, crop.y1));
+            const right = Math.min(geometry.x + geometry.width,
+                                   Math.max(crop.x0, crop.x1));
+            const bottom = Math.min(geometry.y + geometry.height,
+                                    Math.max(crop.y0, crop.y1));
+            this.sheetCrop = null;
+            if (right - left < 4 || bottom - top < 4) {
+                PageCanvas.Redraw();
+                this.updateStatus();
+                return;
+            }
+            const current = Raster.crop(region);
+            const x0 = (left - geometry.x) / geometry.width;
+            const x1 = (right - geometry.x) / geometry.width;
+            const y0 = (top - geometry.y) / geometry.height;
+            const y1 = (bottom - geometry.y) / geometry.height;
+            const next = {
+                x: Math.floor(current.x + x0 * current.width),
+                y: Math.floor(current.y + y0 * current.height),
+                width: Math.max(1, Math.floor((x1 - x0) * current.width)),
+                height: Math.max(1, Math.floor((y1 - y0) * current.height))
+            };
+            region.crop = next;
+            region.height = Math.max(20, geometry.width * next.height /
+                                            next.width);
+            const page = this.pageSize();
+            if (region.y + region.height > page.height - 24)
+                region.height = Math.max(20, page.height - 24 - region.y);
+            this.recalculate();
+            this.dirty = true;
+            this.commit("Crop image");
+            this.Status.Text = "Image cropped";
+            return;
+        }
         if (this.sheetDrag) {
             const drag = this.sheetDrag;
             this.sheetDrag = null;
@@ -1529,6 +1638,11 @@ class PaperForm extends Form {
 
     PageCanvas_KeyPress(key, ctrl, shift, alt) {
         if (key === "Escape") {
+            if (this.sheetCrop) {
+                this.sheetCrop = null;
+                PageCanvas.Redraw();
+                return true;
+            }
             if (this.sheetEdit) {
                 this.finishSheetEdit();
                 return true;
@@ -3121,6 +3235,8 @@ class PaperForm extends Form {
                 items.push({ name: "MnuCtxDisplay",
                              text: region.evaluate === false
                                  ? "Evaluate again" : "Display only" });
+            if (region.type === "image")
+                items.push({ name: "MnuCtxCrop", text: "Crop…" });
             if (region.type === "text") {
                 items.push({ name: "MnuCtxTextStyles",
                              text: "Text styles…" });
@@ -3153,6 +3269,22 @@ class PaperForm extends Form {
             this.openRegionSettings(this.pageSelection);
     }
     MnuCtxResult_Click() { this.MnuFormatResult_Click(); }
+    MnuCtxCrop_Click() {
+        const index = this.pageSelection;
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length)
+            return;
+        const region = this.document.regions[index];
+        const geometry = region && Document.geometryOf(region);
+        if (!geometry || region.type !== "image")
+            return;
+        this.sheetDrag = null;
+        this.sheetResize = null;
+        this.sheetCrop = { index: index, page: geometry.page,
+                           active: false, x0: 0, y0: 0, x1: 0, y1: 0 };
+        this.Status.Text = "Drag a rectangle over the image to crop; Esc cancels";
+        PageCanvas.Redraw();
+    }
     MnuCtxDisplay_Click() {
         const index = this.pageSelection;
         if (!this.document || index < 0 ||

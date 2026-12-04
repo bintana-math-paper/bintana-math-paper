@@ -626,7 +626,10 @@ the result, the recorded-event lines and a curve canvas.  `TextRegion` and `Plot
 grid with `Tabular`, and the cells are written in the region's `rows`.
 `ImageRegion` is the same kind of hidden view for `Raster`; `ImageForm` edits
 the crop, display rectangle and alternative text, and **Insert > Image…**
-stores the file as base64 and opens it.
+stores the file as base64 and opens it.  The image context menu's **Crop…**
+sets `PaperForm.sheetCrop`; `PageCanvas` draws the drag rectangle and
+`PageCanvas_MouseUp` maps it into the current source crop, then the width
+keeps and the height follows the new aspect.
 `TableForm` edits them one line per row with `|` between cells, plus header,
 alignment and style; the dialog updates the region and the paper re-measures
 it.
