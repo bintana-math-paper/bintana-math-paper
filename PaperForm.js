@@ -1439,11 +1439,15 @@ class PaperForm extends Form {
                 const region = this.document.regions[crop.index];
                 const geometry = region && Document.geometryOf(region);
                 const point = geometry ? this.sheetPoint(x, y) : null;
+                /* A handle sits on the image border, so the press can land
+                 * a pixel or two outside the geometry; accept that margin,
+                 * or the cropped-out ones would be impossible to grab. */
+                const margin = 12 / this.sheetZoom();
                 if (!point || point.page !== geometry.page ||
-                    point.x < geometry.x ||
-                    point.x > geometry.x + geometry.width ||
-                    point.y < geometry.y ||
-                    point.y > geometry.y + geometry.height)
+                    point.x < geometry.x - margin ||
+                    point.x > geometry.x + geometry.width + margin ||
+                    point.y < geometry.y - margin ||
+                    point.y > geometry.y + geometry.height + margin)
                     return;
                 const handle = this.cropHandleAt(crop, point.x, point.y);
                 if (handle) {
