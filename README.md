@@ -432,6 +432,18 @@ left-aligned rows; the cells are matrix cells, so the matrix row/column tools
 edit them.  With an `else` row Qalculate evaluates it as nested `if`s, so the
 function also works in plots, solve blocks and other formulas.
 
+A derivation with aligned equals signs is an `align` call with a two-column
+matrix: the left side and the right side.  An empty left cell continues the
+same line; a row with one cell is a full line:
+
+```text
+align([f(x), x^2 + 2x + 1; , (x+1)^2; , (x+1)(x+1)])
+```
+
+The layout right-aligns the left column, draws the `=`, and left-aligns the
+right column.  It is display-only.  Both `cases` and `align` export to the
+MathML table a browser renders and import back from it.
+
 A math region opens in 2D when its source parses.  Click a token (or inside a
 number for a character caret), type, and use:
 

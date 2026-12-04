@@ -1234,6 +1234,41 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    testAlign() {
+        const source = "align([f(x), x^2 + 2x + 1; , (x+1)^2])";
+        const parsed = MathAst.parse(source);
+        this.Check(MathAst.source(parsed).indexOf("align([f(x),") === 0,
+                   MathAst.source(parsed));
+
+        const box = MathLayout.layout(source);
+        this.Check(box !== null && box.w > 0 && box.h > 20,
+                   "an align block lays out");
+        this.Check(this.hasSlot(box, "matrix.cell"),
+                   "the align cells are matrix slots");
+        const cell = this.slot(box, "matrix.cell");
+        this.Check(MathEdit.target(cell) !== null,
+                   "an align cell has an editable target");
+
+        const document = this.doc();
+        this.math(document, source);
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+
+        const exported = Mathml.math(source);
+        this.Check(exported.indexOf("mathpaper-align") > 0 &&
+                   exported.indexOf("<mo>=</mo>") > 0,
+                   "align exports as a table with an equals column");
+        this.Check(Mathml.source(exported).indexOf("align(") === 0,
+                   "align imports from its MathML");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-align-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the align PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the align PDF was written");
+        File.Delete(path);
+    }
+
     testCorpus() {
         const cases = [
             ["2 kg * 3 m/s^2", "6 N"],

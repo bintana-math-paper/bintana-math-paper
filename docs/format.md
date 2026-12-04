@@ -212,6 +212,18 @@ blocks and other formulas; without an else it is display-only.  MathML export
 writes the stretchy brace and the table a browser renders, and the importer
 turns that structure back into `cases([...])`.
 
+An aligned derivation is an `align` call with a two-column matrix: the left
+and right sides of the equals sign.  An empty left cell continues the line,
+and a one-cell row is a full line:
+
+```text
+align([f(x), x^2 + 2x + 1; , (x+1)^2; , (x+1)(x+1)])
+```
+
+The layout right-aligns the left column, draws the `=`, and left-aligns the
+right column.  It is display-only; MathML export marks the table with
+`class="mathpaper-align"` and the importer reads it back.
+
 ### `plot`
 
 | field | type | default | meaning |

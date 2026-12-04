@@ -91,7 +91,9 @@ pass continues.
 
 A `cases([...])` source with a final single-cell row is rewritten to nested
 `if(cond, expr, else)` before Qalculate sees it; without that row it stays
-display-only.  The source keeps the `cases` syntax.
+display-only.  The source keeps the `cases` syntax.  An `align([...])` source
+is display-only: `Engine.hasAlignSource` stops evaluation and keeps the
+derivation as notation.
 
 `Engine` also owns:
 
@@ -235,7 +237,9 @@ need lines (Up/Down, Home/End) are the view's, through the layout.
 products, `mtable` for matrices, and `mo` for the operators.  A `cases` call
 is written as a stretchy `<mo>{</mo>` beside an `<mtable>`; the importer turns
 that pair back into `cases([...])` (the `si` labels of a browser cases table
-are dropped).  `Mathml.document`
+are dropped).  An `align` call is an `<mtable class="mathpaper-align">` with a
+right, center and left column; the importer detects the class and rebuilds the
+two-column source.  `Mathml.document`
 wraps the paper in an HTML file that shows each formula's source beside its
 MathML, so a browser with MathML support (Firefox or Safari) renders it
 independently of this application.  `Mathml.source` reads the same subset back: a small XML walker decodes
@@ -315,6 +319,9 @@ A small expression parser for the linear source:
 - function calls, matrices `[1,2;3,4]`, groups and assignments;
 - `cases([expr, cond; expr, cond; else])` is a call with a matrix argument,
   not a node of its own; the last single-cell row is the `else`;
+- `align([left, right; , continuation])` is a call with a two-column matrix;
+  an empty left cell continues the derivation and a one-cell row is a full
+  line;
 - `eval` for a trailing `=` and an `empty` node used by the editor.
 
 `MathAst.parse` is not Qalculate's parser.  `MathAst.source` is the inverse and
@@ -492,7 +499,9 @@ close to the radicand instead of stretching the whole glyph.
 
 `casesBox` reuses the matrix cell layout with a `braceBox` path on the left;
 its cells are `matrix.cell` slots, so the matrix row/column tools edit a
-piecewise function without a second editor.
+piecewise function without a second editor.  `alignBox` right-aligns the left
+column, draws the `=` and left-aligns the right column; a one-cell row spans
+the block as a full line.
 
 A slot is an editable place: a leaf, an empty slot, a fraction numerator or
 denominator, a power exponent, a root content/index, a call argument, a matrix
