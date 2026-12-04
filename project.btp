@@ -21,6 +21,7 @@
     "DataRegion.js",
     "MatrixRegion.js",
     "PageBreakRegion.js",
+    "TableRegion.js",
     "InsertFunctionForm.js",
     "InsertUnitForm.js",
     "PreferencesForm.js",

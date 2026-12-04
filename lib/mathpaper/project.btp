@@ -15,6 +15,7 @@
     "Plot.js",
     "Pdf.js",
     "Data.js",
+    "Tabular.js",
     "LinearAlgebra.js",
     "Latex.js",
     "Rich.js",

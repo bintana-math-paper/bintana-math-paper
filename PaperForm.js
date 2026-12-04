@@ -195,6 +195,8 @@ class PaperForm extends Form {
                 view = new SolveRegion();
             else if (data.type === "ode")
                 view = new OdeRegion();
+            else if (data.type === "table")
+                view = new TableRegion();
             else
                 continue;
 
@@ -1899,6 +1901,7 @@ class PaperForm extends Form {
         if (region.type === "plot")    return "Plot";
         if (region.type === "data")    return "Data";
         if (region.type === "matrix")  return "Matrix";
+        if (region.type === "table")   return "Table";
         if (region.type === "solve")   return "Solve";
         if (region.type === "ode")     return "ODE";
         if (region.type === "pagebreak") return "Page break";

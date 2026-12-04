@@ -11,6 +11,7 @@ PaperForm
   ├── TextRegion      plain prose
   ├── DataRegion      CSV table + summary
   ├── MatrixRegion    matrix + one operation
+  ├── TableRegion     a grid of text cells
   ├── Latex           the paper as a LaTeX document
   ├── MathRegion      linear source + 2D canvas + result
   ├── PlotRegion      expression + range + plot
@@ -48,11 +49,11 @@ The region kinds are:
 
 | type | persisted fields |
 |---|---|
-| `math` | `source` |
-| `text` | `source` |
+| `math` | `source`, `nameStyles`, `numberStyles`, `evaluate` (`false` is display-only) |
+| `text` | `source`, `style` (a name from `textStyles`), `align`, `rich` |
 | `data` | `source` (CSV text), `xcolumn`, `ycolumn`, `chart` |
 | `matrix` | `source`, `operation`, `right` |
-| `text` | `source`, `style` (`body` or `heading`), `rich` |
+| `table` | `rows` (array of string arrays), `header`, `align`, `border`, `style` |
 | document | `title`, `precision` (1–15, default 10), `margin` (24–96 pt, default 48) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
@@ -154,6 +155,16 @@ automatic), and `Data.quartiles`/`Data.drawBox` draw the median, quartiles,
 whiskers and outliers of the y column.  The region's `chart` field selects one
 for the region and the PDF, and `degree`/`bins` are saved with it.  `DataRegion` keeps the CSV text and
 recomputes both.
+
+### `Tabular.js`
+
+`Tabular.rows` validates a table region's array of string rows; `columns`
+answers the widest row.  `Tabular.height` is the flow height from the text
+style's line height, and `Tabular.draw` paints the grid lines and the cells in
+page points or canvas units.  A header row is bold, the alignment is the
+region's, and column widths grow to the region's width or shrink to fit it.
+The `table` region keeps only `rows`, `header`, `align`, `border` and `style`;
+the sheet and the PDF call the same draw.
 
 The File menu's **Save as…** asks for a path and calls the same `save`;
 **Print…** hands the hidden `PrintArea` to `Printer.Send`.  That control's
@@ -416,7 +427,10 @@ A document from the old flow format has no geometry.  `Document.placeFlow`
 gives it the coordinates `Pdf.pageMap` would have printed; the window evaluates
 first, because a result is part of the height the region below must clear.
 Saving writes the geometry, so an old paper opens where it printed and never
-needs the flow again.
+needs the flow again.  Before `pageMap`, `Document.splitFlowText` splits a
+flow text region taller than a page at paragraph boundaries (and a too-tall
+paragraph at spaces); the pieces are ordinary text regions, so the flow and
+the PDF print every line.  Explicitly placed text regions are not split.
 
 **A math region is edited where it is.**  Double-click moves its live view into
 a host over the sheet with the header, source box and preview hidden: what is
@@ -559,8 +573,10 @@ colors are chosen from the theme's dark/light ink.
 A deliberately simple vertical flow: heading, title, then regions in order,
 with a page break when the next region does not fit.  Math source is drawn with
 `MathLayout`; its result is text or LaTeX-drawn 2D on 5.12+, solve blocks show
-their equations and answer, ODEs show their curves.  The same module writes from
-the window and from a `main` project.
+their equations and answer, ODEs show their curves, and a table uses
+`Tabular.draw`.  `Document.splitFlowText` splits a flow text region that is
+taller than a page before `pageMap`, so every line prints.  The same module
+writes from the window and from a `main` project.
 
 ## Application layer
 
@@ -592,6 +608,8 @@ starts a call.
 `SolveRegion` owns equations, variables, guess, bounds, weights and the result
 label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps/tolerance/event,
 the result, the recorded-event lines and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
+`TableRegion` is a header and a hidden view; the sheet and the PDF draw the
+grid with `Tabular`, and the cells are written in the region's `rows`.
 
 The sheet's furniture is the document's: `page` (size, orientation, width,
 height), `margins` (four), `header` and `footer` (enabled, text, alignment,

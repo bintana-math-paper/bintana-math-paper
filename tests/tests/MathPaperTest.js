@@ -1269,6 +1269,84 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    testDisplayOnly() {
+        const document = this.doc();
+        this.math(document, "\\frac{1}{2} + \\frac{1}{3} =");
+        document.regions.push({ type: "math", source: "misplaced =",
+                                evaluate: false });
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        this.Check(document.regions[0].result.indexOf("0.8333") >= 0,
+                   document.regions[0].result);
+        this.Eq(document.regions[1].error, "");
+        this.Eq(document.regions[1].result, "");
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[1].evaluate, false);
+        this.Eq(parsed.regions[0].evaluate, undefined);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-display-only-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the display-only PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the display-only PDF was written");
+        File.Delete(path);
+    }
+
+    testTable() {
+        const document = this.doc();
+        document.regions.push({
+            type: "table",
+            rows: [["x", "f(x)"], ["-2", "0"], ["0", "1"]],
+            header: true, align: "center"
+        });
+        this.engine.evaluateDocument(document);
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].rows.length, 3);
+        this.Eq(parsed.regions[0].rows[2][1], "1");
+        this.Eq(parsed.regions[0].header, true);
+        this.Eq(parsed.regions[0].align, "center");
+
+        this.Check(Pdf.height(parsed.regions[0], 400,
+                              parsed.mathStyles, parsed.textStyles) > 20,
+                   "the table has a height");
+        const html = Mathml.document(parsed);
+        this.Check(html.indexOf("<table") > 0 &&
+                   html.indexOf("<th") > 0, "the table is HTML");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-table-test.pdf");
+        const pages = Pdf.write(path, parsed, this.engine);
+        this.Check(pages >= 1, "the table PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the table PDF was written");
+        File.Delete(path);
+    }
+
+    testFlowSplit() {
+        const document = this.doc();
+        const lines = [];
+        for (let i = 1; i <= 150; i++)
+            lines.push("Línea " + i +
+                       ": texto de prueba para partir la región.");
+        document.regions.push({ type: "text",
+                                source: lines.join("\n"), rich: false });
+        Document.placeFlow(document);
+        this.Check(document.regions.length > 1,
+                   "a long flow text region is split");
+        const text = document.regions.map((region) => region.source)
+                           .join("\n");
+        this.Check(text.indexOf("Línea 1:") >= 0 &&
+                   text.indexOf("Línea 150:") >= 0,
+                   "every line survives the split");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-flow-split-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages > 1, "the split text has more than one page");
+        this.Check(File.Info(path).Size > 0, "the split PDF was written");
+        File.Delete(path);
+    }
+
     testCorpus() {
         const cases = [
             ["2 kg * 3 m/s^2", "6 N"],

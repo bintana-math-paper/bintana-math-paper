@@ -509,11 +509,24 @@ under the header and its rule.  `margin` is still written beside `margins` for a
 reader of the old format; `margin` on a `Document` reads the left margin and
 sets all four.
 
-Regions are `math`, `text`, `data`, `matrix`, `plot`, `solve` and `ode`.  Only source
-fields are saved; results are recomputed on open.  The **Pick** checkbox is runtime
-selection only.  `Copy` stores a versioned region payload; `Copy picked` or
-`Copy all` stores a page payload.  PDF export uses the same 2D typesetter and
-plot code as the screen.
+Regions are `math`, `text`, `data`, `matrix`, `table`, `plot`, `solve` and
+`ode`.  Only source fields are saved; results are recomputed on open.  The
+**Pick** checkbox is runtime selection only.  `Copy` stores a versioned region
+payload; `Copy picked` or `Copy all` stores a page payload.  PDF export uses
+the same 2D typesetter and plot code as the screen.
+
+A `table` region stores `rows` (an array of arrays of strings), a `header`
+flag, an alignment and a text style.  The sheet and the PDF draw the same
+grid; a cell is plain text, so symbols that are not math notation can be
+written directly.
+
+A math region may set `evaluate: false` to be drawn without asking Qalculate
+for a value.  A formula the engine cannot read then stays as notation instead
+of turning red.
+
+In flow layout, a text region taller than a page is split at paragraph
+boundaries when the paper is placed; a single too-tall paragraph is split at
+word boundaries.  Explicitly placed regions keep their coordinates.
 
 ## Layout
 

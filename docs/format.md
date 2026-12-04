@@ -132,7 +132,11 @@ bottom, using the natural height of each; regions that already have geometry
 keep it, but the flow still reserves their height, so a mixture leaves gaps.
 Writing a paper without geometry is the simple path and is fully supported:
 the application computes the layout on open and writes coordinates when the
-paper is saved.
+paper is saved.  A text region taller than a page is split at paragraph
+boundaries when the flow is placed; a single paragraph that is still too tall
+is split at word boundaries.  The pieces become ordinary text regions, so
+the sheet and the PDF show every line.  Explicitly placed text regions keep
+their coordinates and are not split.
 
 With explicit geometry, pages are selected by `page`, regions may overlap,
 and the PDF draws them in array order.  A `pagebreak` region is ignored when
@@ -193,10 +197,12 @@ what the engine evaluates.
 | `source` | string | `""` | linear source; see [Math source](#math-source) |
 | `nameStyles` | object | — | optional map from a name to `"Variables"`, `"Constants"`, `"Math Text Font"` or a user style |
 | `numberStyles` | object | — | the same for a literal number's text, for example `{ "3": "Constants" }` |
+| `evaluate` | boolean | `true` | `false` draws the source without asking Qalculate for a value |
 
 The 2D view and the result are derived from `source`.  A formula the
 typesetter cannot parse is drawn as text; Qalculate still evaluates what it
-can.
+can.  Set `evaluate` to `false` for a display equation the engine cannot read,
+so it stays as notation instead of turning red.
 
 A piecewise function is a `cases` call with a matrix argument.  Each row is
 an expression and its condition; a final row with one cell is the else:
@@ -281,6 +287,22 @@ Operations: `determinant`, `inverse`, `eigenvalues`, `trace`, `rank`,
 `solve` and `residual`, `right` is one number per row, separated by commas,
 semicolons or newlines; `multiply` reads it as another matrix in the same
 syntax as `source`.  `[1, 2; 3, 4]` and `1, 2\n3, 4` are the same matrix.
+
+### `table`
+
+A grid of plain text cells.
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `rows` | array | `[]` | array of rows; each row is an array of strings |
+| `header` | boolean | `false` | draw the first row as a header |
+| `align` | string | `"left"` | `left`, `center` or `right` |
+| `border` | boolean | `true` | draw the grid lines |
+| `style` | string | `"body"` | a name from `textStyles` |
+
+Cells are plain text; numbers are stored as strings too.  A cell may contain
+Unicode symbols (`₂`, `∞`, `≥`, ...), but not a typeset formula: use an
+`align` block or a math region when the table must contain live math.
 
 ### `solve`
 
