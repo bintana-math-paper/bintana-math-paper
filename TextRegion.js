@@ -14,6 +14,7 @@ class TextRegion extends Component {
         /* Keep `this.data` null while Input raises Change. */
         this.data = null;
         this.styleName = Document.textStyleName(data.style) || "body";
+        this.align = Document.textAlign(data.align);
         this.syncingStyle = true;
         const names = Document.textStyleNames(this.textStyles);
         TextStyle.Items = names;
@@ -22,11 +23,15 @@ class TextRegion extends Component {
             this.styleName = "body";
             TextStyle.Index = 0;
         }
+        TextAlign.Index = ["left", "center", "right"].indexOf(this.align);
+        if (TextAlign.Index < 0)
+            TextAlign.Index = 0;
         this.syncingStyle = false;
         Input.Text = data.source || "";
         RichText.Active = data.rich === true;
         this.applyStyle();
         this.applyRich();
+        this.applyAlign();
         this.data = data;
     }
 
@@ -43,6 +48,19 @@ class TextRegion extends Component {
         Preview.Text = RichText.Active ? Rich.markup(Input.Text) : "";
     }
 
+    applyAlign() {
+        const spell = this.align === "center" ? "Center"
+                    : this.align === "right" ? "Right" : "Left";
+        Preview.Alignment = spell;
+        /* The plain text editor does not expose justification in this
+         * runtime; assigning it is harmless if it ever does. */
+        try {
+            Input.Alignment = spell;
+        } catch (error) {
+            /* the editor stays left-aligned while editing */
+        }
+    }
+
     TextStyle_Select() {
         if (this.syncingStyle || !this.data)
             return;
@@ -50,6 +68,16 @@ class TextRegion extends Component {
         this.styleName = names[TextStyle.Index || 0] || "body";
         this.data.style = this.styleName;
         this.applyStyle();
+        if (this.onChange)
+            this.onChange();
+    }
+
+    TextAlign_Select() {
+        if (this.syncingStyle || !this.data)
+            return;
+        this.align = ["left", "center", "right"][TextAlign.Index || 0] || "left";
+        this.data.align = this.align;
+        this.applyAlign();
         if (this.onChange)
             this.onChange();
     }

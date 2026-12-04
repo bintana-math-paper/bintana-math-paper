@@ -295,8 +295,8 @@ substitutes that variable (not a fixed `x`), so a plot of `d(t)` samples `t`.
 from `Plot.regionOptions`, draws the x name at the bottom and the first y
 expression at the left (the axis placeholders), finds the y limits from the
 samples, and draws the legend in the chosen corner.  The sheet and the PDF share it.  The sidebar's Plot card and the Format menu edit the
-selected plot; double-clicking the graph (or one of its axis labels) shows the
-card.
+selected plot; double-clicking the graph (or one of its axis labels) opens
+the plot settings dialog.
 
 ### Result format
 
@@ -345,8 +345,9 @@ content after each evaluation.  Text is edited in place too: the region's plain
 text editor is moved onto the sheet at the print size, with its header and
 preview hidden, so a paragraph is typed where it prints.  Its line breaks are
 the toolkit's, not `Pdf.wrapWidth`'s, so the block can re-wrap slightly when
-the edit ends.  Data, matrix, solve and ODE regions open their settings in a
-modal dialog on double-click; plot settings stay in the sidebar.
+the edit ends.  Data, matrix, solve, ODE and plot regions open their settings
+in a modal dialog on double-click.  A secondary click builds the sheet's
+context menu for the selected region.
 
 ### `MathLatex.js`
 
@@ -492,9 +493,9 @@ defaults, and any other name is a style the person made.  A style may name a
 `base`; the fields it does not set are taken from that base, so a made style
 derives from another.  A text region stores only the style name;
 `Document.textStylesResolved` turns the raw table into concrete fonts for the
-editor, the PDF and both dialogs.  The text region header and the sidebar list
-every name, and `Format > Text styles…` edits the defaults, creates styles and
-reassigns regions when a style is deleted.
+editor, the PDF and both dialogs.  The sidebar and the sheet's context menu
+list every name, and `Format > Text styles…` edits the defaults, creates
+styles and reassigns regions when a style is deleted.
 
 The app's undo has two layers:
 

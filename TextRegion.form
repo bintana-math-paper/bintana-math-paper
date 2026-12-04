@@ -44,6 +44,21 @@
           }
         },
         {
+          "type": "ComboBox",
+          "name": "TextAlign",
+          "properties": {
+            "Items": [
+              "Left",
+              "Center",
+              "Right"
+            ],
+            "Index": 0,
+            "Width": 100,
+            "Tooltip": "Text alignment",
+            "AccessibleName": "Text alignment"
+          }
+        },
+        {
           "type": "CheckButton",
           "name": "RichText",
           "properties": {

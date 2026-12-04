@@ -21,8 +21,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   outline, the selection's page and size, and the selected result's format (General, Decimal, Scientific or Engineering,
   places, exponential threshold and trailing zeros) and the selected plot's
   x/y expressions, range, line style, width, color and legend position.
-  **Format > Result format…** and **Format > Plot format…** bring those cards
-  into view; **Format > Equation format…** opens the styles dialog.  **File >
+  **Format > Result format…** brings the result card into view;
+  **Format > Plot format…** opens the plot settings dialog; **Format >
+  Equation format…** and **Format > Text styles…** open the style dialogs.  **File >
   Document properties…** (or the page-setup button) edits the page size and
   orientation, the four margins (in millimetres), the header and footer with
   `{title}`, `{page}` and `{pages}`, and squared paper; **View > Squared
@@ -54,9 +55,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
   **Region settings…** button does the same.  A **Pg** region starts an
   explicit page.
-  A text region wears a **text style** chosen in its header or in the
-  sidebar: **Body**, **Heading**, **Title**, or any style made in **Format >
-  Text styles…**.  That dialog edits the three defaults and creates styles
+  A text region wears a **text style** chosen in the sidebar or the context
+  menu: **Body**, **Heading**, **Title**, or any style made in **Format >
+  Text styles…**; its **alignment** (Left, Center, Right) is in the sidebar
+  and in the context menu's Align submenu.  That dialog edits the three defaults and creates styles
   derived from an existing one (change the base or the font); deleting a style
   returns its regions to its base.  A heading is a `\section*` in the LaTeX
   export.  **Rich** reads `**bold**`, `*italic*` and `- ` bullet lines, with a
@@ -547,8 +549,8 @@ library; `QALCULATE_LIB` names a non-sibling build.
   definition cycle is still reported per region.
 - The sheet edits **math and text** in place.  Text uses the region's plain
   editor at the print size, so its line breaks can differ from the PDF's
-  `Pdf.wrapWidth`.  The block types with settings (data, matrix, solve, ODE)
-  open a settings dialog on double-click; plot settings stay in the sidebar.
+  `Pdf.wrapWidth`.  The block types with settings (data, matrix, solve, ODE,
+  plot) open a settings dialog on double-click.
 - The fixed layout metrics and the OpenType `MATH` constants in
   `MathLayout.MathConstants` are STIX Two Math's; a different family needs its
   own table.  The runtime does not expose a font's `MATH` table yet.

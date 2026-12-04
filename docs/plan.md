@@ -269,7 +269,8 @@ The six increments above are done.  The next plan is:
 - Done: **X-Y plots**: x and y expressions drawn at the axes, an independent
   variable, a range, automatic y limits, line style/width/color and a legend
   in the chosen corner.  Double-click or the axis labels reveal the Plot card;
-  the Format menu has Plot format.  `Engine.sample` takes the variable name.
+  the Format menu opens the plot settings dialog, and so does a double-click
+  on the graph.  `Engine.sample` takes the variable name.
 - Done: a math region is edited **where it is**: double-click puts the live 2D
   editor over the formula with no panel, the global `MathPalette` acts on it,
   and Esc/click-away returns to the sheet.  A fraction bar and a binary
@@ -291,8 +292,13 @@ The six increments above are done.  The next plan is:
 - Done: **text styles** are a table of named fonts.  Body, Heading and Title
   are the defaults; **Format > Text styles…** edits them and creates any
   number of styles derived from an existing one (with its own base and font).
-  A text region picks its style in the region header or in the sidebar, and
-  deleting a style sends its regions back to its base.  `tests/textstyle.sh`
+  A text region picks its style in the sidebar or in the context menu;
+  deleting a style sends its regions back to its base.  Text regions also
+  choose Left, Center or Right alignment, and the sheet's right-click menu has
+  the actions for the selected region (edit, settings, result/plot format,
+  text style, alignment, copy, duplicate and delete).  Plot double-click and
+  Format > Plot format open a settings dialog with the expression, range,
+  labels, line style, width, color and legend.  `tests/textstyle.sh`
   makes a style in the dialog and checks the saved document.
 - Done: **Save as…** and **Print…** in File; the print dialog uses a hidden
   `PrintArea` whose `Paginate`/`DrawPage` call `Pdf.pageCount` and

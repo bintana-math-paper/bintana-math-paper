@@ -2373,6 +2373,14 @@ class MathPaperTest extends Test {
         this.Check(Pdf.height(title, 499, undefined, parsed.textStyles) >
                    Pdf.height(body, 499, undefined, parsed.textStyles),
                    "the title style takes more room");
+
+        const centered = { type: "text", source: "Centered", style: "body",
+                           align: "center" };
+        document.regions.push(centered);
+        const aligned = Document.parse(document.toJSON());
+        this.Eq(aligned.regions[0].align, "center");
+        this.Eq(Document.textAlign("right"), "right");
+        this.Eq(Document.textAlign("nonsense"), "left");
     }
 
     testTitleRegion() {

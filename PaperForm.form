@@ -930,6 +930,41 @@
                   ]
                 },
                 {
+                  "type": "Panel",
+                  "name": "TextAlignRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 4,
+                    "Visible": false
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblTextAlign",
+                      "properties": {
+                        "Text": "Align",
+                        "Style": "dim-label",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "RegionTextAlign",
+                      "properties": {
+                        "Items": [
+                          "Left",
+                          "Center",
+                          "Right"
+                        ],
+                        "Index": 0,
+                        "HExpand": true,
+                        "Enabled": false,
+                        "AccessibleName": "Text alignment"
+                      }
+                    }
+                  ]
+                },
+                {
                   "type": "Button",
                   "name": "BtnRegionSettings",
                   "properties": {

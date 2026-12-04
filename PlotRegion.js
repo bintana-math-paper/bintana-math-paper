@@ -29,6 +29,20 @@ class PlotRegion extends Component {
         YLabel.Text = data.ylabel || "";
         Min.Text = String(data.xmin);
         Max.Text = String(data.xmax);
+        LineStyle.Index = ["solid", "dashed", "dotted"]
+                          .indexOf(data.style || "solid");
+        if (LineStyle.Index < 0)
+            LineStyle.Index = 0;
+        LineWidth.Value = data.lineWidth || 2;
+        const color = ["#3584e4", "#e5a50a", "#2ec27e",
+                       "#c64600", "#813d9c", "#1a1a1a"]
+                      .indexOf(data.color);
+        LineColor.Index = color >= 0 ? color : 0;
+        LegendPos.Index = ["top-left", "top-right", "bottom-left",
+                           "bottom-right", "none"]
+                          .indexOf(data.legend || "none");
+        if (LegendPos.Index < 0)
+            LegendPos.Index = 4;
         this.data = data;
     }
 
@@ -46,6 +60,27 @@ class PlotRegion extends Component {
     }
 
     Expression_Change()  { this.changed(); }
+    LineStyle_Select()   { this.styleChanged(); }
+    LineWidth_Change()   { this.styleChanged(); }
+    LineColor_Select()   { this.styleChanged(); }
+    LegendPos_Select()   { this.styleChanged(); }
+
+    styleChanged() {
+        if (!this.data)
+            return;
+        this.data.style = ["solid", "dashed", "dotted"]
+                          [LineStyle.Index || 0] || "solid";
+        this.data.lineWidth = LineWidth.Value;
+        this.data.color = ["#3584e4", "#e5a50a", "#2ec27e",
+                           "#c64600", "#813d9c", "#1a1a1a"]
+                          [LineColor.Index || 0] || "";
+        this.data.legend = ["top-left", "top-right", "bottom-left",
+                            "bottom-right", "none"]
+                           [LegendPos.Index || 0] || "none";
+        Canvas.Redraw();
+        if (this.onChange)
+            this.onChange();
+    }
     Labels_Change()      { this.changed(); }
     XLabel_Change()      { this.changed(); }
     YLabel_Change()      { this.changed(); }

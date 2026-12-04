@@ -333,7 +333,7 @@ class PaperForm extends Form {
         if ((data.type === "math" || data.type === "text") && index >= 0)
             Timer.After(0, () => this.startSheetEdit(index));
         else if (data.type === "plot" && index >= 0)
-            Timer.After(0, () => this.showPlotCard(index));
+            Timer.After(0, () => this.openRegionSettings(index));
         else if (index >= 0)
             Timer.After(0, () => this.openRegionSettings(index));
     }
@@ -956,6 +956,15 @@ class PaperForm extends Form {
         if (this.sheetEdit)
             this.finishSheetEdit();
 
+        if (button === 3) {
+            const hit = this.pageHit(x, y);
+            this.pageSelection = hit ? hit.index : -1;
+            this.updateSelectionInfo();
+            this.renderPageView();
+            this.buildPageMenu();
+            return;
+        }
+
         if (this.sheetHandle(x, y)) {
             const region = this.document.regions[this.pageSelection];
             const geometry = Document.geometryOf(region);
@@ -991,11 +1000,11 @@ class PaperForm extends Form {
         if (hit.geometry && this.document.regions[hit.index].type === "plot") {
             const rect = this.sheetRect(hit.index);
             if (rect && y > rect.y + rect.height - 30) {
-                this.showPlotCard(hit.index, "x");
+                this.openRegionSettings(hit.index);
                 return;
             }
             if (rect && x < rect.x + 64) {
-                this.showPlotCard(hit.index, "y");
+                this.openRegionSettings(hit.index);
                 return;
             }
         }
@@ -1021,8 +1030,6 @@ class PaperForm extends Form {
         const region = this.document.regions[hit.index];
         if (region.type === "math" || region.type === "text") {
             this.startSheetEdit(hit.index);
-        } else if (region.type === "plot") {
-            this.showPlotCard(hit.index);
         } else {
             this.pageSelection = hit.index;
             this.updateSelectionInfo();
@@ -1553,7 +1560,9 @@ class PaperForm extends Form {
             PropPos.Text = "";
             BtnRegionSettings.Enabled = false;
             TextStyleRow.Visible = false;
+            TextAlignRow.Visible = false;
             RegionTextStyle.Enabled = false;
+            RegionTextAlign.Enabled = false;
             this.updateFormatControls(null);
             this.updatePlotControls(null);
             return;
@@ -1571,12 +1580,18 @@ class PaperForm extends Form {
         BtnRegionSettings.Enabled = true;
         const text = region.type === "text";
         TextStyleRow.Visible = text;
+        TextAlignRow.Visible = text;
         RegionTextStyle.Enabled = text;
+        RegionTextAlign.Enabled = text;
         if (text) {
             const names = Document.textStyleNames(this.document.textStyles);
             this.syncingTextStyle = true;
             RegionTextStyle.Items = names;
             RegionTextStyle.Index = Math.max(0, names.indexOf(region.style));
+            RegionTextAlign.Index = ["left", "center", "right"]
+                                    .indexOf(Document.textAlign(region.align));
+            if (RegionTextAlign.Index < 0)
+                RegionTextAlign.Index = 0;
             this.syncingTextStyle = false;
         }
         this.updateFormatControls(region);
@@ -1787,7 +1802,7 @@ class PaperForm extends Form {
             this.Status.Text = "Select a plot to format it";
             return;
         }
-        this.showPlotCard(index);
+        this.openRegionSettings(index);
     }
 
     applyResultFormat() {
@@ -1826,6 +1841,25 @@ class PaperForm extends Form {
             }
             return;
         }
+    }
+
+    RegionTextAlign_Select() {
+        if (this.syncingTextStyle || !this.document)
+            return;
+        const index = this.pageSelection;
+        if (index < 0 || index >= this.document.regions.length)
+            return;
+        const region = this.document.regions[index];
+        if (region.type !== "text")
+            return;
+        region.align = ["left", "center", "right"][RegionTextAlign.Index || 0] ||
+                       "left";
+        const view = this.views[index];
+        if (view && view.Load)
+            view.Load(region);
+        this.dirty = true;
+        this.renderPageView();
+        this.updateStatus();
     }
 
     RegionTextStyle_Select() {
@@ -2038,6 +2072,92 @@ class PaperForm extends Form {
                      "GPL-2.0-or-later.\nQalculate " + version);
     }
 
+    buildPageMenu() {
+        const index = this.pageSelection;
+        const region = index >= 0 && index < this.document.regions.length
+                     ? this.document.regions[index] : null;
+        const items = [];
+        if (!region) {
+            items.push({ name: "MnuCtxPaste", text: "Paste a region" });
+            items.push({ separator: true });
+            items.push({ name: "MnuCtxDoc",
+                         text: "Document properties…" });
+        } else {
+            if (region.type === "math" || region.type === "text")
+                items.push({ name: "MnuCtxEdit", text: "Edit in place" });
+            else if (region.type === "plot")
+                items.push({ name: "MnuCtxPlot", text: "Plot settings…" });
+            else
+                items.push({ name: "MnuCtxSettings", text: "Settings…" });
+            if (region.type === "math")
+                items.push({ name: "MnuCtxResult",
+                             text: "Result format…" });
+            if (region.type === "text") {
+                items.push({ name: "MnuCtxTextStyles",
+                             text: "Text styles…" });
+                items.push({ name: "MnuCtxAlign", text: "Align", children: [
+                    { name: "MnuCtxAlignLeft", text: "Left" },
+                    { name: "MnuCtxAlignCenter", text: "Center" },
+                    { name: "MnuCtxAlignRight", text: "Right" }
+                ] });
+            }
+            items.push({ separator: true });
+            items.push({ name: "MnuCtxCopy", text: "Copy this region" });
+            items.push({ name: "MnuCtxDuplicate", text: "Duplicate" });
+            items.push({ name: "MnuCtxDelete", text: "Delete" });
+        }
+        PageCanvas.Menu = items;
+    }
+
+    MnuCtxPaste_Click() { this.pasteRegion(); }
+    MnuCtxDoc_Click() { this.openDocumentProperties(); }
+    MnuCtxEdit_Click() {
+        if (this.pageSelection >= 0)
+            this.openRegionSettings(this.pageSelection);
+    }
+    MnuCtxSettings_Click() {
+        if (this.pageSelection >= 0)
+            this.openRegionSettings(this.pageSelection);
+    }
+    MnuCtxPlot_Click() {
+        if (this.pageSelection >= 0)
+            this.openRegionSettings(this.pageSelection);
+    }
+    MnuCtxResult_Click() { this.MnuFormatResult_Click(); }
+    MnuCtxTextStyles_Click() { this.MnuFormatText_Click(); }
+    MnuCtxAlignLeft_Click() { this.setTextAlign("left"); }
+    MnuCtxAlignCenter_Click() { this.setTextAlign("center"); }
+    MnuCtxAlignRight_Click() { this.setTextAlign("right"); }
+    MnuCtxCopy_Click() {
+        if (this.pageSelection >= 0 &&
+            this.pageSelection < this.views.length)
+            this.copyRegion(this.views[this.pageSelection]);
+    }
+    MnuCtxDuplicate_Click() {
+        if (this.pageSelection >= 0 &&
+            this.pageSelection < this.views.length)
+            this.duplicateRegion(this.views[this.pageSelection]);
+    }
+    MnuCtxDelete_Click() { this.deleteSelected(); }
+
+    setTextAlign(align) {
+        const index = this.pageSelection;
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length)
+            return;
+        const region = this.document.regions[index];
+        if (region.type !== "text")
+            return;
+        region.align = Document.textAlign(align);
+        const view = this.views[index];
+        if (view && view.Load)
+            view.Load(region);
+        this.dirty = true;
+        this.renderPageView();
+        this.updateSelectionInfo();
+        this.updateStatus();
+    }
+
     openRegionSettings(index) {
         if (!this.document || index < 0 ||
             index >= this.document.regions.length)
@@ -2049,11 +2169,6 @@ class PaperForm extends Form {
             this.startSheetEdit(index);
             return;
         }
-        if (region.type === "plot") {
-            this.showPlotCard(index);
-            return;
-        }
-
         let view = null;
         if (region.type === "data")
             view = new DataRegion();
@@ -2063,6 +2178,8 @@ class PaperForm extends Form {
             view = new SolveRegion();
         else if (region.type === "ode")
             view = new OdeRegion();
+        else if (region.type === "plot")
+            view = new PlotRegion();
         if (!view)
             return;
 
@@ -2095,6 +2212,7 @@ class PaperForm extends Form {
         scroller.Scrollbars = "Vertical";
         scroller.HExpand = true;
         scroller.VExpand = true;
+        view.Width = 632;
         view.HExpand = true;
         scroller.Add(view);
         host.Add(scroller);

@@ -218,6 +218,111 @@
       ]
     },
     {
+      "type": "Panel",
+      "name": "StyleRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 6,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LineLabel",
+          "properties": {
+            "Text": "line",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "LineStyle",
+          "properties": {
+            "Items": [
+              "Solid",
+              "Dashed",
+              "Dotted"
+            ],
+            "Index": 0,
+            "Width": 110,
+            "AccessibleName": "Plot line style"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LineWidthLabel",
+          "properties": {
+            "Text": "width",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "LineWidth",
+          "properties": {
+            "Min": 1,
+            "Max": 6,
+            "Value": 2,
+            "Width": 58,
+            "AccessibleName": "Plot line width"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LineColorLabel",
+          "properties": {
+            "Text": "color",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "LineColor",
+          "properties": {
+            "Items": [
+              "Blue",
+              "Orange",
+              "Green",
+              "Red",
+              "Purple",
+              "Black"
+            ],
+            "Index": 0,
+            "HExpand": true,
+            "AccessibleName": "Plot line color"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LegendLabel",
+          "properties": {
+            "Text": "legend",
+            "Style": "dim-label",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "LegendPos",
+          "properties": {
+            "Items": [
+              "Top left",
+              "Top right",
+              "Bottom left",
+              "Bottom right",
+              "None"
+            ],
+            "Index": 0,
+            "HExpand": true,
+            "AccessibleName": "Plot legend position"
+          }
+        }
+      ]
+    },
+    {
       "type": "DrawingArea",
       "name": "Canvas",
       "properties": {
