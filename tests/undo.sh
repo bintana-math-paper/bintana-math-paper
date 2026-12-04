@@ -121,7 +121,7 @@ if [[ $y0 != none ]]; then
         fail=1
     fi
 
-    xdotool mousemove 420 262 click 1; sleep 0.5
+    xdotool mousemove 420 236 click 1; sleep 0.5
     xdotool key Delete; sleep 0.8
     save
     if grep -q '"style": "title"' "$PAPER"; then
