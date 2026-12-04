@@ -774,6 +774,63 @@ class PaperForm extends Form {
         }
     }
 
+    /* What a region being moved or resized is drawn to: the page, its
+     * margins and first line, the other regions on the page as they are
+     * shown, the squared paper when it is on, and six screen pixels of
+     * reach at the present zoom. */
+    snapContext(index) {
+        const region = this.document.regions[index];
+        const page = Document.geometryOf(region).page;
+        const others = [];
+        for (let i = 0; i < this.document.regions.length; i++) {
+            if (i === index || this.document.regions[i].type === "pagebreak")
+                continue;
+            const rect = this.regionRect(i);
+            if (rect && rect.page === page)
+                others.push(rect);
+        }
+        const grid = Document.gridOf(this.document);
+        return {
+            page: this.pageSize(),
+            margins: this.pageMargins(),
+            contentTop: Document.contentTop(this.document),
+            threshold: 6 / this.sheetZoom(),
+            gap: 8,
+            grid: grid.show ? Document.pointsFromMillimeters(grid.size) : 0,
+            others: others
+        };
+    }
+
+    /* The arrows move the selected region a point at a time, ten with
+     * Shift; a run of presses is one undo step. */
+    nudgeSelected(dx, dy) {
+        const index = this.pageSelection;
+        const region = this.document.regions[index];
+        const geometry = region ? Document.geometryOf(region) : null;
+        if (!geometry || region.type === "pagebreak")
+            return false;
+        if (!this.nudging) {
+            this.flushEdits();
+            this.nudging = true;
+        }
+        Document.moveRegion(region, geometry, dx, dy, this.pageSize(),
+                            this.regionLeastWidth(region, geometry.width));
+        this.dirty = true;
+        this.renderPageView();
+        this.updateSelectionInfo();
+        this.Status.Text = "Region " + (index + 1) + " · " +
+                           Math.round(region.x * 10) / 10 + ", " +
+                           Math.round(region.y * 10) / 10;
+        if (this.nudgeTimer)
+            this.nudgeTimer.Stop();
+        this.nudgeTimer = Timer.After(700, () => {
+            this.nudgeTimer = null;
+            this.nudging = false;
+            this.commit("Move a region");
+        });
+        return true;
+    }
+
     /* The width a region cannot do without while it is moved: a formula's
      * drawn width, a paragraph's longest line; a plot or a table all of it. */
     regionLeastWidth(region, width) {
@@ -881,6 +938,24 @@ class PaperForm extends Form {
                 Pdf.draw(p, region, geometry.y, geometry.width, this.engine,
                          geometry.x, this.document.mathStyles,
                          this.document.textStyles);
+            }
+
+            /* The lines a moved region's edges met, across the page. */
+            if (this.snapGuides && this.snapGuides.page === page) {
+                p.Color = "rgba(224,27,36,0.85)";
+                p.LineWidth = 1 / zoom;
+                p.LineDash = [4 / zoom, 3 / zoom];
+                for (const guide of this.snapGuides.guides) {
+                    if (guide.axis === "x") {
+                        p.MoveTo(guide.at, 0);
+                        p.LineTo(guide.at, pageH);
+                    } else {
+                        p.MoveTo(0, guide.at);
+                        p.LineTo(pageW, guide.at);
+                    }
+                }
+                p.Stroke();
+                p.LineDash = [];
             }
 
             p.Pop();
@@ -1314,7 +1389,23 @@ class PaperForm extends Form {
             const dx = (x - drag.startX) / zoom;
             const dy = (y - drag.startY) / zoom;
             const width = region.width;
-            Document.moveRegion(region, drag, dx, dy, this.pageSize(), drag.least);
+            const page = this.pageSize();
+            Document.moveRegion(region, drag, dx, dy, page, drag.least);
+            /* Edges draw to the margins and to the other regions; Shift
+             * moves freely. */
+            this.snapGuides = null;
+            if (!shift) {
+                const shown = this.regionRect(drag.index);
+                const snap = Document.snapMove(
+                    { x: region.x, y: region.y,
+                      width: shown ? shown.width : drag.least,
+                      height: Document.geometryOf(region).height },
+                    drag.snap || (drag.snap = this.snapContext(drag.index)));
+                Document.moveRegion(region, drag, snap.x - drag.x, snap.y - drag.y,
+                                    page, drag.least);
+                this.snapGuides = { page: Document.geometryOf(region).page,
+                                    guides: snap.guides };
+            }
             /* A paragraph given a narrower width re-measures its height. */
             if (region.type === "text" && region.width !== width)
                 this.fitSheetGeometry();
@@ -1333,6 +1424,18 @@ class PaperForm extends Form {
         const dx = (x - resize.startX) / zoom;
         const dy = (y - resize.startY) / zoom;
         region.width = Math.max(80, Math.round(resize.width + dx));
+        this.snapGuides = null;
+        if (!shift) {
+            const geometry = Document.geometryOf(region);
+            if (!resize.snap)
+                resize.snap = this.snapContext(resize.index);
+            const snap = Document.snapRight(geometry.x + region.width, resize.snap);
+            if (snap.guide !== null) {
+                region.width = Math.max(80, snap.right - geometry.x);
+                this.snapGuides = { page: geometry.page,
+                                    guides: [{ axis: "x", at: snap.guide }] };
+            }
+        }
         if (region.type !== "text")
             region.height = Math.max(60, Math.round(resize.height + dy));
         this.renderPageView();
@@ -1342,6 +1445,10 @@ class PaperForm extends Form {
     }
 
     PageCanvas_MouseUp(x, y, button, ctrl, shift) {
+        if (this.snapGuides) {
+            this.snapGuides = null;
+            PageCanvas.Redraw();
+        }
         if (this.sheetDrag) {
             const drag = this.sheetDrag;
             this.sheetDrag = null;
@@ -1418,6 +1525,13 @@ class PaperForm extends Form {
                 this.createAtCursor(text, false);
                 return true;
             }
+        }
+        if (this.pageSelection >= 0 && !this.sheetEdit && !this.sheetInsert &&
+            (key === "Left" || key === "Right" || key === "Up" || key === "Down")) {
+            const step = shift ? 10 : 1;
+            const dx = key === "Left" ? -step : key === "Right" ? step : 0;
+            const dy = key === "Up" ? -step : key === "Down" ? step : 0;
+            return this.nudgeSelected(dx, dy);
         }
         if (key === "Delete" || key === "BackSpace") {
             if (this.pageSelection >= 0) {

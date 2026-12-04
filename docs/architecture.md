@@ -63,7 +63,9 @@ missing fields get defaults and a non-document throws a sentence.  `toData`
 writes only the persisted fields.  `cloneRegion` is the single constructor for
 copies used by duplicate, region clipboard and page clipboard.  Result fields
 (`result`, `error`, `latex`, `approximate`, `samples`, `series`, `names`,
-`xmin`, `xmax`) are never serialised.
+`xmin`, `xmax`) are never serialised.  The complete field reference, including
+the flow layout used when coordinates are omitted and a headless way to check
+a hand-written paper, is [File format](format.md).
 
 The example paper and the notation sheet are `Document` constructors, so the
 "New" document and the demo use the same shape as an opened file.
@@ -418,7 +420,13 @@ body moves it (`Document.moveRegion`: the region stays on the page, and a
 formula or a paragraph, created as wide as the margin allows, keeps only the
 width it draws in -- the formula's ink, the paragraph's longest line,
 `Pdf.textNaturalWidth` -- when the page's edge comes close, so it can go
-right), the bottom-right handle resizes a plot or a text block,
+right; then `Document.snapMove` draws its edges to the margins, the first
+line, the other regions and the squared paper within six screen pixels,
+twice that for a margin, unless Shift is held, and `snapGuides` draws the
+lines met; `snapContext` is computed once per drag), the bottom-right
+handle resizes a plot or a text block (its right edge meets the margin and
+the other right edges, `Document.snapRight`), the arrows nudge it
+(`nudgeSelected`, one undo step per run of presses),
 `Delete` removes it, and all three are one `UndoStack` step.  Math and text height follow their
 content after each evaluation.  Text is edited in place too, and on its own
 drawing: `TextRegion` is a `DrawingArea` the size of the region at the sheet's

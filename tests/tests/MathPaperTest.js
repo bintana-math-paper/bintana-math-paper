@@ -2299,8 +2299,21 @@ class MathPaperTest extends Test {
 
     testDocumentProperties() {
         const document = this.doc();
-        this.Eq(document.page.width, 595);
-        this.Eq(document.page.height, 842);
+        this.Eq(document.page.width, 595.28);
+        this.Eq(document.page.height, 841.89);
+        this.Eq(Document.millimetersFromPoints(document.page.width), 210);
+        this.Eq(Document.millimetersFromPoints(document.page.height), 297);
+        /* A paper saved with whole points reads as the exact A4, a custom
+         * size keeps its own, and a margin in millimetres comes back as
+         * written. */
+        this.Eq(Document.pageValue({ size: "a4", width: 595, height: 842 }).width, 595.28);
+        this.Eq(Document.pageValue({ size: "a4", orientation: "landscape",
+                                     width: 842, height: 595 }).height, 595.28);
+        this.Eq(Document.pageValue({ size: "custom", width: 500, height: 700 }).width, 500);
+        this.Eq(Document.millimetersFromPoints(Document.marginsValue(
+            { top: Document.pointsFromMillimeters(15) }).top), 15);
+        this.Eq(Document.pageSize("a3").width, 841.89);
+        this.Eq(Document.pageSize("a5").width, 419.53);
         this.Eq(document.margin, 48, "the old single margin reads as the left one");
 
         document.margin = 72;
@@ -2332,7 +2345,7 @@ class MathPaperTest extends Test {
                 "Test p2/5");
         this.Eq(Document.pointsFromMillimeters(25.4), 72);
         this.Eq(Document.millimetersFromPoints(72), 25.4);
-        this.Eq(Document.pointsFromMillimeters(5), 14);
+        this.Eq(Document.pointsFromMillimeters(5), 14.17);
 
         const map = Pdf.pageMap(parsed);
         this.Eq(map.width, 792);
@@ -2784,6 +2797,59 @@ class MathPaperTest extends Test {
         this.Check(Pdf.textNaturalWidth({ type: "text", rich: true, source: "- Hello",
                                           style: "body" }, styles) >= short + Pdf.bulletIndent,
                    "a list item's indent counts");
+    }
+
+    /* A region moved near a margin or another region's edge settles on it. */
+    testSnapMove() {
+        const context = {
+            page: { width: 595.28, height: 841.89 },
+            margins: { top: 48, right: 48, bottom: 48, left: 48 },
+            contentTop: 58, threshold: 6, gap: 8, grid: 0,
+            others: [{ x: 120, y: 200, width: 100, height: 30 }]
+        };
+        const box = (x, y) => ({ x: x, y: y, width: 80, height: 20 });
+        /* The left margin reaches twice as far as an edge: it resists. */
+        let s = Document.snapMove(box(58, 400), context);
+        this.Eq(s.x, 48);
+        this.Eq(s.guides[0].axis, "x");
+        this.Eq(s.guides[0].at, 48);
+        s = Document.snapMove(box(62, 400), context);
+        this.Eq(s.x, 62, "beyond the margin's reach the region is free");
+        /* The right margin takes the right edge. */
+        s = Document.snapMove(box(595.28 - 48 - 80 - 9, 400), context);
+        this.Eq(s.x, 595.28 - 48 - 80);
+        /* Another region's left edge, and in its column the places just
+         * below and above it -- never its top, which would overlap. */
+        s = Document.snapMove(box(123, 241), context);
+        this.Eq(s.x, 120);
+        this.Eq(s.y, 238, "just below it, a gap apart");
+        this.Eq(s.guides.length, 2);
+        s = Document.snapMove(box(124, 168), context);
+        this.Eq(s.y, 172, "just above it");
+        s = Document.snapMove(box(124, 198), context);
+        this.Check(s.y !== 200, "a region in its column does not take its top");
+        /* Beside it, the tops line up. */
+        s = Document.snapMove(box(330, 197), context);
+        this.Eq(s.y, 200);
+        /* The right edges line up. */
+        s = Document.snapMove(box(143, 400), context);
+        this.Eq(s.x, 140);
+        /* The first line of content. */
+        s = Document.snapMove(box(300, 64), context);
+        this.Eq(s.y, 58);
+        /* Nothing near: where the drag put it, no guide. */
+        s = Document.snapMove(box(300, 500), context);
+        this.Eq(s.x, 300);
+        this.Eq(s.y, 500);
+        this.Eq(s.guides.length, 0);
+        /* Squared paper: the nearest line, without a guide. */
+        context.grid = 14.17;
+        s = Document.snapMove(box(302, 500), context);
+        this.Check(Math.abs(s.x - (48 + 18 * 14.17)) < 1e-9, String(s.x));
+        this.Eq(s.guides.length, 0);
+        /* A resized region's right edge meets the margin. */
+        this.Eq(Document.snapRight(540, context).right, 595.28 - 48);
+        this.Eq(Document.snapRight(400, context).guide, null);
     }
 
     testSeparateRegions() {

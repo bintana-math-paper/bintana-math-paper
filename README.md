@@ -80,7 +80,14 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   sheet.  The sheet is the editor: click selects, drag moves (anywhere on the
   page: a formula or a paragraph laid out to the margin gives up the width
   it does not draw in as it nears the right edge), the handle resizes a plot
-  or a text block, and `Delete` removes.  Double-click a data,
+  or a text block, and `Delete` removes.  A moved region is **drawn to the
+  margins** (which hold it twice as far as anything else), to the first line
+  of content, to the other regions' left and right edges, to the tops of
+  those beside it and to the places just above or below those in its
+  column, and to the squared paper's lines; a dashed guide shows the line it
+  met, and **Shift** moves freely.  A resized region's right edge meets the
+  margin the same way.  The **arrows** move the selected region a point at a
+  time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
   **Region settings…** button does the same.  A **Pg** region starts an
   explicit page.
@@ -441,7 +448,7 @@ A `.mpaper` document is JSON:
   "format": "bintana-mathpaper/1",
   "title": "A calculation paper",
   "page": { "size": "a4", "orientation": "portrait",
-            "width": 595, "height": 842 },
+            "width": 595.28, "height": 841.89 },
   "margins": { "top": 48, "right": 48, "bottom": 48, "left": 48 },
   "header": { "enabled": true, "text": "Math Papper", "align": "right" },
   "footer": { "enabled": true, "text": "Page {page} of {pages}",
@@ -464,6 +471,12 @@ A `.mpaper` document is JSON:
 
 The title on the sheet is that ordinary text region; the `title` field is the
 metadata the LaTeX and MathML exports use and follows the region's text.
+
+The complete field-by-field reference — every region type, the flow layout
+used when coordinates are omitted, the math source, the styles and a headless
+way to check a hand-written paper — is
+[`docs/format.md`](docs/format.md).  The JSON is deliberately all there is, so
+another tool can write a paper the application opens unchanged.
 
 The dialog presents page dimensions and margins in millimetres; the document
 itself stores the sheet in PDF points, like every region coordinate, and the
@@ -542,7 +555,9 @@ check the saved document; `tests/undo.sh` checks that text typed in place
 survives Undo/Redo and that a move is undone after a snapshot restore;
 `tests/textedit.sh` types a paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the
-palette at a crosshair and puts a unit after a number with Insert unit.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
+palette at a crosshair and puts a unit after a number with Insert unit;
+`tests/snap.sh` drags a paragraph onto the margin, moves it with Shift and
+nudges it with the arrows.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 sheet and saves the window through the runtime's `Widget.Capture()`, without a
 screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real

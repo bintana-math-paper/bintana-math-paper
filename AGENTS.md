@@ -93,6 +93,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # The palette at a crosshair and Insert unit (runs with the sidebar)
 ./tests/palette.sh
 
+# Regions drawn to the margin, Shift moving freely, the arrows nudging
+./tests/snap.sh
+
 # The sheet undo history (text typed in place survives Undo/Redo; a move is
 # undone after a snapshot restore)
 ./tests/undo.sh

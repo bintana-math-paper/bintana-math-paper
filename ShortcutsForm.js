@@ -24,6 +24,8 @@ export class ShortcutsForm extends Form {
                 ["\"", "Start a text region at the crosshair"],
                 ["Double-click", "Edit a region where it is"],
                 ["Drag", "Move a region; the corner handle resizes a plot or text"],
+                ["Shift+drag", "Move without being drawn to margins and regions"],
+                ["Arrows / Shift+arrows", "Move the selected region 1 / 10 points"],
                 ["Delete", "Delete the selected region"],
                 ["Ctrl+M / Ctrl+T", "Insert math / text"],
                 ["F2 or Ctrl+Shift+F", "Insert a function"],
