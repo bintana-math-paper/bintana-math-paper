@@ -1022,15 +1022,29 @@ class PaperForm extends Form {
             p.Stroke();
             const region = this.document.regions[this.pageSelection];
             if (this.sheetResizable(region)) {
-                p.Color = "#ffffff";
-                p.Rectangle(selected.x + selected.width - 4,
-                            selected.y + selected.height - 4, 9, 9);
-                p.Fill();
-                p.Color = "#3584e4";
-                p.LineWidth = 1.5;
-                p.Rectangle(selected.x + selected.width - 4,
-                            selected.y + selected.height - 4, 9, 9);
-                p.Stroke();
+                const midX = selected.x + selected.width / 2;
+                const midY = selected.y + selected.height / 2;
+                const grips = region.type === "image"
+                    ? [[selected.x, selected.y], [midX, selected.y],
+                       [selected.x + selected.width, selected.y],
+                       [selected.x + selected.width, midY],
+                       [selected.x + selected.width,
+                        selected.y + selected.height],
+                       [midX, selected.y + selected.height],
+                       [selected.x, selected.y + selected.height],
+                       [selected.x, midY]]
+                    : [[selected.x + selected.width,
+                        selected.y + selected.height]];
+                for (let g = 0; g < grips.length; g++) {
+                    const gx = grips[g][0] - 4, gy = grips[g][1] - 4;
+                    p.Color = "#ffffff";
+                    p.Rectangle(gx, gy, 9, 9);
+                    p.Fill();
+                    p.Color = "#3584e4";
+                    p.LineWidth = 1.5;
+                    p.Rectangle(gx, gy, 9, 9);
+                    p.Stroke();
+                }
             }
         }
 
@@ -1338,17 +1352,46 @@ class PaperForm extends Form {
                           region.type === "image");
     }
 
-    sheetHandle(x, y) {
+    /* The resize grips of the selected region: an image gets the eight
+     * that let either side or corner move; the rest keep the bottom-right
+     * one until they have a meaning for a free top and left edge. */
+    sheetHandleAt(x, y) {
         if (this.pageSelection < 0)
-            return false;
+            return null;
         const region = this.document.regions[this.pageSelection];
         if (!this.sheetResizable(region))
-            return false;
+            return null;
         const rect = this.sheetRect(this.pageSelection);
         if (!rect)
-            return false;
-        return Math.abs(x - (rect.x + rect.width - 1)) <= 8 &&
-               Math.abs(y - (rect.y + rect.height - 1)) <= 8;
+            return null;
+        const tolerance = 8;
+        if (region.type !== "image") {
+            return Math.abs(x - (rect.x + rect.width - 1)) <= tolerance &&
+                   Math.abs(y - (rect.y + rect.height - 1)) <= tolerance
+                   ? "se" : null;
+        }
+        const midX = rect.x + rect.width / 2;
+        const midY = rect.y + rect.height / 2;
+        const handles = [
+            { name: "nw", x: rect.x, y: rect.y },
+            { name: "n",  x: midX,   y: rect.y },
+            { name: "ne", x: rect.x + rect.width, y: rect.y },
+            { name: "e",  x: rect.x + rect.width, y: midY },
+            { name: "se", x: rect.x + rect.width,
+                          y: rect.y + rect.height },
+            { name: "s",  x: midX,   y: rect.y + rect.height },
+            { name: "sw", x: rect.x, y: rect.y + rect.height },
+            { name: "w",  x: rect.x, y: midY }
+        ];
+        for (let i = 0; i < handles.length; i++)
+            if (Math.abs(x - handles[i].x) <= tolerance &&
+                Math.abs(y - handles[i].y) <= tolerance)
+                return handles[i].name;
+        return null;
+    }
+
+    sheetHandle(x, y) {
+        return this.sheetHandleAt(x, y) !== null;
     }
 
     cropHandleAt(crop, x, y) {
@@ -1474,12 +1517,17 @@ class PaperForm extends Form {
             return;
         }
 
-        if (this.sheetHandle(x, y)) {
+        const handle = this.sheetHandleAt(x, y);
+        if (handle) {
             const region = this.document.regions[this.pageSelection];
             const geometry = Document.geometryOf(region);
             this.flushEdits();
             this.sheetResize = {
                 index: this.pageSelection,
+                handle: handle,
+                page: geometry.page,
+                x: geometry.x,
+                y: geometry.y,
                 width: geometry.width,
                 height: geometry.height,
                 startX: x,
@@ -1653,25 +1701,40 @@ class PaperForm extends Form {
         const zoom = this.sheetZoom();
         const dx = (x - resize.startX) / zoom;
         const dy = (y - resize.startY) / zoom;
-        region.width = Math.max(80, Math.round(resize.width + dx));
+        const handle = resize.handle || "se";
+        let left = resize.x, top = resize.y;
+        let right = resize.x + resize.width;
+        let bottom = resize.y + resize.height;
         this.snapGuides = null;
-        if (!shift) {
-            const geometry = Document.geometryOf(region);
+        if (handle.indexOf("w") >= 0)
+            left = Math.min(right - 80, resize.x + dx);
+        if (handle.indexOf("e") >= 0)
+            right = Math.max(left + 80, resize.x + resize.width + dx);
+        if (handle.indexOf("n") >= 0)
+            top = Math.min(bottom - 60, resize.y + dy);
+        if (handle.indexOf("s") >= 0)
+            bottom = Math.max(top + 60, resize.y + resize.height + dy);
+        if (!shift && handle.indexOf("e") >= 0) {
             if (!resize.snap)
                 resize.snap = this.snapContext(resize.index);
-            const snap = Document.snapRight(geometry.x + region.width, resize.snap);
+            const snap = Document.snapRight(right, resize.snap);
             if (snap.guide !== null) {
-                region.width = Math.max(80, snap.right - geometry.x);
-                this.snapGuides = { page: geometry.page,
+                right = Math.max(left + 80, snap.right);
+                this.snapGuides = { page: resize.page,
                                     guides: [{ axis: "x", at: snap.guide }] };
             }
         }
-        if (region.type !== "text")
-            region.height = Math.max(60, Math.round(resize.height + dy));
+        const nextLeft = Math.round(left), nextRight = Math.round(right);
+        const nextTop = Math.round(top), nextBottom = Math.round(bottom);
+        region.x = nextLeft;
+        region.width = Math.max(1, nextRight - nextLeft);
+        if (region.type !== "text") {
+            region.y = nextTop;
+            region.height = Math.max(1, nextBottom - nextTop);
+        }
         this.renderPageView();
         this.Status.Text = "Region " + (resize.index + 1) + " · " +
-                           Math.round(region.width) + " × " +
-                           Math.round(region.height);
+                           region.width + " × " + region.height;
     }
 
     PageCanvas_MouseUp(x, y, button, ctrl, shift) {
@@ -1702,7 +1765,8 @@ class PaperForm extends Form {
         this.sheetResize = null;
         const region = this.document.regions[resize.index];
         const width = region.width, height = region.height;
-        if (width === resize.width && height === resize.height)
+        if (width === resize.width && height === resize.height &&
+            region.x === resize.x && region.y === resize.y)
             return;
         this.fitSheetGeometry();
         this.renderPageView();

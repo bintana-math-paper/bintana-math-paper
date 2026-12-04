@@ -524,8 +524,9 @@ rows, one per line with `|` between cells.
 **Insert > Image…** reads a PNG, JPEG, WebP, BMP or TIFF, stores its bytes as
 base64 in the `.mpaper`, and opens the image dialog.  The crop and display
 size are separate: the crop is in source pixels and the rectangle is the
-region's geometry, so the bottom-right handle and the dialog resize it.
-Select an image and use **Format > Crop image…** (or press **C**), or
+region's geometry.  A selected image shows eight handles, on its four edges
+and four corners; drag one to resize, or use the dialog.  Select an image
+and use **Format > Crop image…** (or press **C**), or
 right-click it and choose **Crop…**.  A crop box appears with handles on its
 four edges and four corners; drag a handle (or the box itself) and press
 **Enter** to apply; Esc cancels.  The crop is mapped into the source pixels

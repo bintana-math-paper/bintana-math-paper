@@ -458,9 +458,11 @@ width it draws in -- the formula's ink, the paragraph's longest line,
 right; then `Document.snapMove` draws its edges to the margins, the first
 line, the other regions and the squared paper within six screen pixels,
 twice that for a margin, unless Shift is held, and `snapGuides` draws the
-lines met; `snapContext` is computed once per drag), the bottom-right
-handle resizes a plot or a text block (its right edge meets the margin and
-the other right edges, `Document.snapRight`), the arrows nudge it
+lines met; `snapContext` is computed once per drag), the handles resize the
+selection: a plot or a text block keeps the bottom-right one (its right edge
+meets the margin and the other right edges, `Document.snapRight`), while an
+image shows eight, on its edges and corners, and either side or corner
+moves (`sheetHandleAt` returns which), the arrows nudge it
 (`nudgeSelected`, one undo step per run of presses),
 `Delete` removes it, and all three are one `UndoStack` step.  Math and text height follow their
 content after each evaluation.  Text is edited in place too, and on its own
