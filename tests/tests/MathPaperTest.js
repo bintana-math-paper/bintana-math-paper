@@ -2753,6 +2753,39 @@ class MathPaperTest extends Test {
         this.Eq(placed.cursor, placed.root.rows[0][0]);
     }
 
+    /* A formula or a paragraph laid out to the right margin still moves
+     * right: it gives up the width it does not draw in. */
+    testMoveRegion() {
+        const page = { width: 595, height: 842 };
+        const region = { type: "math", source: "x", page: 1,
+                         x: 64, y: 100, width: 467, height: 30 };
+        const from = { x: 64, y: 100, width: 467 };
+        Document.moveRegion(region, from, 300, 20, page, 80);
+        this.Eq(region.x, 364);
+        this.Eq(region.y, 120);
+        this.Eq(region.width, 231);            // to the page's edge
+        Document.moveRegion(region, from, 1000, 0, page, 80);
+        this.Eq(region.x, 515);                // its ink still on the page
+        this.Eq(region.width, 80);
+        Document.moveRegion(region, from, -10, 0, page, 80);
+        this.Eq(region.width, 467);            // all of it back with room
+        /* A plot keeps its width and stops at the edge. */
+        const plot = { type: "plot", page: 1, x: 64, y: 100, width: 300, height: 200 };
+        Document.moveRegion(plot, { x: 64, y: 100, width: 300 }, 1000, 1000, page, 300);
+        this.Eq(plot.x, 295);
+        this.Eq(plot.y, 642);
+        this.Eq(plot.width, 300);
+
+        const styles = Document.defaultTextStyles();
+        const short = Pdf.textNaturalWidth({ type: "text", source: "Hello", style: "body" }, styles);
+        const two = Pdf.textNaturalWidth({ type: "text", source: "Hello\nHello, world", style: "body" }, styles);
+        this.Check(short > 10 && short < 60, String(short));
+        this.Check(two > short, two + " > " + short);
+        this.Check(Pdf.textNaturalWidth({ type: "text", rich: true, source: "- Hello",
+                                          style: "body" }, styles) >= short + Pdf.bulletIndent,
+                   "a list item's indent counts");
+    }
+
     testSeparateRegions() {
         const document = this.doc();
         const at = (y, x, height) => ({ type: "math", source: "1", page: 1,

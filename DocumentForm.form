@@ -3,145 +3,134 @@
   "class": "DocumentForm",
   "properties": {
     "Text": "Document properties",
-    "Width": 560,
-    "Height": 526,
-    "Resizable": false
+    "Width": 580,
+    "Resizable": false,
+    "Arrangement": "Vertical",
+    "Spacing": 10,
+    "Padding": 16
   },
   "children": [
     {
       "type": "Label",
       "name": "LblPage",
       "properties": {
-        "X": 14,
-        "Y": 12,
-        "Width": 532,
-        "Height": 20,
         "Text": "Page",
         "Font": "Bold 10",
-        "HAlign": "Fill"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblSize",
-      "properties": {
-        "X": 24,
-        "Y": 38,
-        "Width": 72,
-        "Height": 24,
-        "Text": "Size",
+        "HAlign": "Fill",
+        "Style": "heading",
         "VAlign": "Center"
       }
     },
     {
-      "type": "ComboBox",
-      "name": "PageSize",
+      "type": "Grid",
+      "name": "PageGrid",
       "properties": {
-        "X": 104,
-        "Y": 34,
-        "Width": 150,
-        "Height": 34,
-        "Items": [
-          "A4",
-          "Letter",
-          "Legal",
-          "A5",
-          "A3",
-          "Custom"
-        ],
-        "Index": 0,
-        "AccessibleName": "Page size"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblOrientation",
-      "properties": {
-        "X": 278,
-        "Y": 38,
-        "Width": 88,
-        "Height": 24,
-        "Text": "Orientation",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "Orientation",
-      "properties": {
-        "X": 374,
-        "Y": 34,
-        "Width": 150,
-        "Height": 34,
-        "Items": [
-          "Portrait",
-          "Landscape"
-        ],
-        "Index": 0,
-        "AccessibleName": "Page orientation"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblWidth",
-      "properties": {
-        "X": 24,
-        "Y": 78,
-        "Width": 90,
-        "Height": 24,
-        "Text": "Width (mm)",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "SpinBox",
-      "name": "PageWidth",
-      "properties": {
-        "X": 104,
-        "Y": 74,
-        "Width": 110,
-        "Min": 70,
-        "Max": 700,
-        "Step": 1,
-        "Decimals": 1,
-        "Value": 210,
-        "AccessibleName": "Page width in millimetres"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblHeight",
-      "properties": {
-        "X": 250,
-        "Y": 78,
-        "Width": 90,
-        "Height": 24,
-        "Text": "Height (mm)",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "SpinBox",
-      "name": "PageHeight",
-      "properties": {
-        "X": 330,
-        "Y": 74,
-        "Width": 110,
-        "Min": 70,
-        "Max": 700,
-        "Step": 1,
-        "Decimals": 1,
-        "Value": 297,
-        "AccessibleName": "Page height in millimetres"
-      }
+        "Columns": 4,
+        "ColumnSpacing": 10,
+        "RowSpacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblSize",
+          "properties": {
+            "Text": "Size",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "PageSize"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "PageSize",
+          "properties": {
+            "Width": 150,
+            "Items": [
+              "A4",
+              "Letter",
+              "Legal",
+              "A5",
+              "A3",
+              "Custom"
+            ],
+            "Index": 0,
+            "AccessibleName": "Page size"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblOrientation",
+          "properties": {
+            "Text": "Orientation",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "Orientation"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "Orientation",
+          "properties": {
+            "Width": 150,
+            "Items": [
+              "Portrait",
+              "Landscape"
+            ],
+            "Index": 0,
+            "AccessibleName": "Page orientation"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblWidth",
+          "properties": {
+            "Text": "Width (mm)",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "PageWidth"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "PageWidth",
+          "properties": {
+            "Width": 130,
+            "Min": 70,
+            "Max": 700,
+            "Step": 1,
+            "Decimals": 1,
+            "Value": 210,
+            "AccessibleName": "Page width in millimetres"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblHeight",
+          "properties": {
+            "Text": "Height (mm)",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "PageHeight"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "PageHeight",
+          "properties": {
+            "Width": 130,
+            "Min": 70,
+            "Max": 700,
+            "Step": 1,
+            "Decimals": 1,
+            "Value": 297,
+            "AccessibleName": "Page height in millimetres"
+          }
+        }
+      ]
     },
     {
       "type": "Separator",
       "properties": {
-        "X": 14,
-        "Y": 118,
-        "Width": 532,
-        "Height": 8,
         "Orientation": "Horizontal"
       }
     },
@@ -149,281 +138,296 @@
       "type": "Label",
       "name": "LblMargins",
       "properties": {
-        "X": 14,
-        "Y": 132,
-        "Width": 532,
-        "Height": 20,
         "Text": "Margins (mm)",
         "Font": "Bold 10",
-        "HAlign": "Fill"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblTop",
-      "properties": {
-        "X": 24,
-        "Y": 158,
-        "Width": 56,
-        "Height": 24,
-        "Text": "Top",
+        "HAlign": "Fill",
+        "Style": "heading",
         "VAlign": "Center"
       }
     },
     {
-      "type": "SpinBox",
-      "name": "MarginTop",
+      "type": "Grid",
+      "name": "MarginGrid",
       "properties": {
-        "X": 84,
-        "Y": 154,
-        "Width": 96,
-        "Min": 5,
-        "Max": 50,
-        "Step": 0.5,
-        "Decimals": 1,
-        "Value": 17,
-        "AccessibleName": "Top margin in millimetres"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblRight",
-      "properties": {
-        "X": 210,
-        "Y": 158,
-        "Width": 56,
-        "Height": 24,
-        "Text": "Right",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "SpinBox",
-      "name": "MarginRight",
-      "properties": {
-        "X": 270,
-        "Y": 154,
-        "Width": 96,
-        "Min": 5,
-        "Max": 50,
-        "Step": 0.5,
-        "Decimals": 1,
-        "Value": 17,
-        "AccessibleName": "Right margin in millimetres"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblBottom",
-      "properties": {
-        "X": 24,
-        "Y": 198,
-        "Width": 56,
-        "Height": 24,
-        "Text": "Bottom",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "SpinBox",
-      "name": "MarginBottom",
-      "properties": {
-        "X": 84,
-        "Y": 194,
-        "Width": 96,
-        "Min": 5,
-        "Max": 50,
-        "Step": 0.5,
-        "Decimals": 1,
-        "Value": 17,
-        "AccessibleName": "Bottom margin in millimetres"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblLeft",
-      "properties": {
-        "X": 210,
-        "Y": 198,
-        "Width": 56,
-        "Height": 24,
-        "Text": "Left",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "SpinBox",
-      "name": "MarginLeft",
-      "properties": {
-        "X": 270,
-        "Y": 194,
-        "Width": 96,
-        "Min": 5,
-        "Max": 50,
-        "Step": 0.5,
-        "Decimals": 1,
-        "Value": 17,
-        "AccessibleName": "Left margin in millimetres"
-      }
+        "Columns": 4,
+        "ColumnSpacing": 10,
+        "RowSpacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblTop",
+          "properties": {
+            "Text": "Top",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "MarginTop"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "MarginTop",
+          "properties": {
+            "Width": 130,
+            "Min": 5,
+            "Max": 50,
+            "Step": 0.5,
+            "Decimals": 1,
+            "Value": 17,
+            "AccessibleName": "Top margin in millimetres"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblRight",
+          "properties": {
+            "Text": "Right",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "MarginRight"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "MarginRight",
+          "properties": {
+            "Width": 130,
+            "Min": 5,
+            "Max": 50,
+            "Step": 0.5,
+            "Decimals": 1,
+            "Value": 17,
+            "AccessibleName": "Right margin in millimetres"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblBottom",
+          "properties": {
+            "Text": "Bottom",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "MarginBottom"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "MarginBottom",
+          "properties": {
+            "Width": 130,
+            "Min": 5,
+            "Max": 50,
+            "Step": 0.5,
+            "Decimals": 1,
+            "Value": 17,
+            "AccessibleName": "Bottom margin in millimetres"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblLeft",
+          "properties": {
+            "Text": "Left",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "MarginLeft"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "MarginLeft",
+          "properties": {
+            "Width": 130,
+            "Min": 5,
+            "Max": 50,
+            "Step": 0.5,
+            "Decimals": 1,
+            "Value": 17,
+            "AccessibleName": "Left margin in millimetres"
+          }
+        }
+      ]
     },
     {
       "type": "Separator",
       "properties": {
-        "X": 14,
-        "Y": 238,
-        "Width": 532,
-        "Height": 8,
         "Orientation": "Horizontal"
       }
     },
     {
-      "type": "CheckButton",
-      "name": "HeaderOn",
+      "type": "Panel",
+      "name": "HeaderRow",
       "properties": {
-        "X": 24,
-        "Y": 252,
-        "Width": 120,
-        "Height": 30,
-        "Text": "Header",
-        "Active": true
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "HeaderAlign",
-      "properties": {
-        "X": 160,
-        "Y": 250,
-        "Width": 140,
-        "Height": 34,
-        "Items": [
-          "Left",
-          "Center",
-          "Right"
-        ],
-        "Index": 2,
-        "AccessibleName": "Header alignment"
-      }
+        "Arrangement": "Horizontal",
+        "Spacing": 10
+      },
+      "children": [
+        {
+          "type": "CheckButton",
+          "name": "HeaderOn",
+          "properties": {
+            "Text": "Header",
+            "Active": true,
+            "VAlign": "Center",
+            "Width": 110
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "HeaderAlign",
+          "properties": {
+            "Width": 150,
+            "Items": [
+              "Left",
+              "Center",
+              "Right"
+            ],
+            "Index": 2,
+            "AccessibleName": "Header alignment"
+          }
+        }
+      ]
     },
     {
       "type": "TextBox",
       "name": "HeaderText",
       "properties": {
-        "X": 24,
-        "Y": 290,
-        "Width": 512,
-        "Height": 34,
         "Text": "Math Papper",
         "Placeholder": "{title}, {page}, {pages}",
         "Tooltip": "Use {title}, {page} and {pages}",
-        "AccessibleName": "Header text"
+        "AccessibleName": "Header text",
+        "HExpand": true
       }
     },
     {
-      "type": "CheckButton",
-      "name": "FooterOn",
+      "type": "Panel",
+      "name": "FooterRow",
       "properties": {
-        "X": 24,
-        "Y": 336,
-        "Width": 120,
-        "Height": 30,
-        "Text": "Footer",
-        "Active": true
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "FooterAlign",
-      "properties": {
-        "X": 160,
-        "Y": 334,
-        "Width": 140,
-        "Height": 34,
-        "Items": [
-          "Left",
-          "Center",
-          "Right"
-        ],
-        "Index": 1,
-        "AccessibleName": "Footer alignment"
-      }
+        "Arrangement": "Horizontal",
+        "Spacing": 10
+      },
+      "children": [
+        {
+          "type": "CheckButton",
+          "name": "FooterOn",
+          "properties": {
+            "Text": "Footer",
+            "Active": true,
+            "VAlign": "Center",
+            "Width": 110
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "FooterAlign",
+          "properties": {
+            "Width": 150,
+            "Items": [
+              "Left",
+              "Center",
+              "Right"
+            ],
+            "Index": 1,
+            "AccessibleName": "Footer alignment"
+          }
+        }
+      ]
     },
     {
       "type": "TextBox",
       "name": "FooterText",
       "properties": {
-        "X": 24,
-        "Y": 374,
-        "Width": 512,
-        "Height": 34,
         "Text": "Page {page} of {pages}",
         "Placeholder": "{title}, {page}, {pages}",
         "Tooltip": "Use {title}, {page} and {pages}",
-        "AccessibleName": "Footer text"
+        "AccessibleName": "Footer text",
+        "HExpand": true
       }
     },
     {
-      "type": "CheckButton",
-      "name": "GridOn",
+      "type": "Separator",
       "properties": {
-        "X": 24,
-        "Y": 420,
-        "Width": 180,
-        "Height": 30,
-        "Text": "Squared paper"
+        "Orientation": "Horizontal"
       }
+    },
+    {
+      "type": "Panel",
+      "name": "SquaredRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 10
+      },
+      "children": [
+        {
+          "type": "CheckButton",
+          "name": "GridOn",
+          "properties": {
+            "Text": "Squared paper",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblGrid",
+          "properties": {
+            "Text": "Grid (mm)",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "GridSize"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "GridSize",
+          "properties": {
+            "Width": 130,
+            "Min": 2,
+            "Max": 25,
+            "Step": 0.5,
+            "Decimals": 1,
+            "Value": 5,
+            "AccessibleName": "Grid size in millimetres"
+          }
+        }
+      ]
     },
     {
       "type": "Label",
-      "name": "LblGrid",
+      "name": "Spacer",
       "properties": {
-        "X": 220,
-        "Y": 424,
-        "Width": 80,
-        "Height": 24,
-        "Text": "Grid (mm)",
-        "VAlign": "Center"
+        "Text": "",
+        "VExpand": true
       }
     },
     {
-      "type": "SpinBox",
-      "name": "GridSize",
+      "type": "Panel",
+      "name": "Buttons",
       "properties": {
-        "X": 300,
-        "Y": 420,
-        "Width": 96,
-        "Min": 2,
-        "Max": 25,
-        "Step": 0.5,
-        "Decimals": 1,
-        "Value": 5,
-        "AccessibleName": "Grid size in millimetres"
-      }
-    },
-    {
-      "type": "Button",
-      "name": "BtnCancel",
-      "properties": {
-        "X": 330,
-        "Y": 476,
-        "Width": 90,
-        "Height": 36,
-        "Text": "Cancel",
-        "Cancel": true
-      }
-    },
-    {
-      "type": "Button",
-      "name": "BtnOk",
-      "properties": {
-        "X": 430,
-        "Y": 476,
-        "Width": 106,
-        "Height": 36,
-        "Text": "OK",
-        "Style": "suggested-action",
-        "Default": true
-      }
+        "Arrangement": "Horizontal",
+        "Spacing": 10,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnCancel",
+          "properties": {
+            "Width": 100,
+            "Text": "Cancel",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnOk",
+          "properties": {
+            "Width": 100,
+            "Text": "OK",
+            "Style": "suggested-action",
+            "Default": true
+          }
+        }
+      ]
     }
   ]
 }

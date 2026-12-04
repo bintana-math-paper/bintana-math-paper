@@ -62,8 +62,8 @@ if ! xdotool search --name "^Math Papper$" >/dev/null 2>&1; then
 fi
 
 # Format > Text styles...
-xdotool mousemove 222 24 click 1; sleep 0.5
-xdotool mousemove 250 165 click 1; sleep 1.0
+xdotool mousemove 210 12 click 1; sleep 0.5
+xdotool mousemove 238 153 click 1; sleep 1.0
 
 # New style, then rename it to Code.
 xdotool mousemove 354 29 click 1; sleep 0.6
@@ -74,7 +74,7 @@ xdotool key Return; sleep 0.4
 xdotool mousemove 493 426 click 1; sleep 1.2
 
 # The toolbar's Save button.
-xdotool mousemove 95 55 click 1; sleep 1.5
+xdotool mousemove 87 47 click 1; sleep 1.5
 
 fail=0
 check() {

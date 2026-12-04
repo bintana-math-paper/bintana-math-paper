@@ -67,7 +67,7 @@ if ! xdotool search --name "^Math Papper$" >/dev/null 2>&1; then
     exit 1
 fi
 
-save() { xdotool mousemove 104 55 click 1; sleep 1.5; }
+save() { xdotool mousemove 96 47 click 1; sleep 1.5; }
 
 sources() {
     python3 -I - "$PAPER" <<'PY2'
@@ -79,13 +79,13 @@ PY2
 }
 
 # The square root from the palette's Calculator group, at a crosshair.
-xdotool mousemove 900 480 click 1; sleep 0.5
-xdotool mousemove 164 220 click 1; sleep 0.8
+xdotool mousemove 900 468 click 1; sleep 0.5
+xdotool mousemove 152 208 click 1; sleep 0.8
 xdotool type --delay 80 '16'; sleep 0.3
 xdotool key Escape; sleep 0.6
 
 # A number at another crosshair, then Insert unit and "kg".
-xdotool mousemove 900 620 click 1; sleep 0.5
+xdotool mousemove 900 608 click 1; sleep 0.5
 xdotool type --delay 80 '3'; sleep 0.6
 xdotool key ctrl+u; sleep 1.2
 xdotool type --delay 80 'kg'; sleep 0.4

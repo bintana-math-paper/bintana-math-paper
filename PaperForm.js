@@ -774,6 +774,24 @@ class PaperForm extends Form {
         }
     }
 
+    /* The width a region cannot do without while it is moved: a formula's
+     * drawn width, a paragraph's longest line; a plot or a table all of it. */
+    regionLeastWidth(region, width) {
+        if (region.type === "math") {
+            const content = this.regionContentWidth(region);
+            return content ? Math.min(width, Math.max(60, content)) : width;
+        }
+        if (region.type === "text") {
+            try {
+                return Math.min(width, Math.max(40,
+                    Pdf.textNaturalWidth(region, this.document.textStyles) + 2));
+            } catch (error) {
+                return width;
+            }
+        }
+        return width;
+    }
+
     regionRect(index) {
         const region = this.document.regions[index];
         const geometry = Document.geometryOf(region);
@@ -1263,6 +1281,9 @@ class PaperForm extends Form {
             startY: y,
             x: hit.geometry.x,
             y: hit.geometry.y,
+            width: hit.geometry.width,
+            least: this.regionLeastWidth(this.document.regions[hit.index],
+                                         hit.geometry.width),
             moved: false
         };
     }
@@ -1289,15 +1310,14 @@ class PaperForm extends Form {
                 Math.abs(y - drag.startY) < 4)
                 return;
             const region = this.document.regions[drag.index];
-            const geometry = Document.geometryOf(region);
             const zoom = this.sheetZoom();
             const dx = (x - drag.startX) / zoom;
             const dy = (y - drag.startY) / zoom;
-            const page = this.pageSize();
-            region.x = Math.max(0, Math.min(page.width - geometry.width,
-                                             drag.x + dx));
-            region.y = Math.max(0, Math.min(page.height - geometry.height,
-                                             drag.y + dy));
+            const width = region.width;
+            Document.moveRegion(region, drag, dx, dy, this.pageSize(), drag.least);
+            /* A paragraph given a narrower width re-measures its height. */
+            if (region.type === "text" && region.width !== width)
+                this.fitSheetGeometry();
             drag.moved = true;
             this.renderPageView();
             this.Status.Text = "Region " + (drag.index + 1) + " · " +

@@ -67,7 +67,7 @@ if ! xdotool search --name "^Math Papper$" >/dev/null 2>&1; then
     exit 1
 fi
 
-save() { xdotool mousemove 104 55 click 1; sleep 1.5; }
+save() { xdotool mousemove 96 47 click 1; sleep 1.5; }
 
 paragraph() {
     python3 -I - "$PAPER" "$1" <<'PY2'
@@ -92,8 +92,8 @@ expect() {
     fi
 }
 
-xdotool mousemove 700 320 click 1; sleep 0.4
-xdotool mousemove 700 320 click 1; sleep 0.5
+xdotool mousemove 700 308 click 1; sleep 0.4
+xdotool mousemove 700 308 click 1; sleep 0.5
 xdotool type --delay 80 '"Hola mundo'; sleep 0.4
 xdotool key ctrl+Left; sleep 0.2
 xdotool key ctrl+shift+Right; sleep 0.2
@@ -115,7 +115,7 @@ expect source '"Hola **mundo**\n- uno\n- dos\nacción 2\\*3"' \
 
 # Ctrl+Z inside the open editor takes back the last burst of typing and
 # leaves the editor open: what is typed next still lands in the paragraph.
-xdotool mousemove 700 330 click --repeat 2 --delay 80 1; sleep 0.8
+xdotool mousemove 700 318 click --repeat 2 --delay 80 1; sleep 0.8
 xdotool key ctrl+End; sleep 0.2
 xdotool type --delay 60 ' extra'; sleep 1.8
 xdotool key ctrl+z; sleep 0.6

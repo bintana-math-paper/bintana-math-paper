@@ -77,8 +77,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   that name or number, and the paper draws the name in its own font while
   computed results stay in Constants.
 - **Text, math, data, matrix, plot, solve and ODE regions** placed on a
-  sheet.  The sheet is the editor: click selects, drag moves, the handle
-  resizes a plot or a text block, and `Delete` removes.  Double-click a data,
+  sheet.  The sheet is the editor: click selects, drag moves (anywhere on the
+  page: a formula or a paragraph laid out to the margin gives up the width
+  it does not draw in as it nears the right edge), the handle resizes a plot
+  or a text block, and `Delete` removes.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
   **Region settings…** button does the same.  A **Pg** region starts an
   explicit page.

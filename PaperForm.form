@@ -5,8 +5,8 @@
     "Text": "Math Papper",
     "Icon": "accessories-calculator",
     "Arrangement": "Vertical",
-    "Spacing": 8,
-    "Padding": 12,
+    "Spacing": 0,
+    "Padding": 0,
     "Width": 1440,
     "Height": 760
   },
@@ -18,7 +18,8 @@
         "Arrangement": "Horizontal",
         "Spacing": 2,
         "HAlign": "Fill",
-        "Height": 38
+        "Height": 38,
+        "Margin": 4
       },
       "children": [
         {
@@ -401,7 +402,8 @@
         "Arrangement": "Horizontal",
         "Spacing": 8,
         "HAlign": "Fill",
-        "Height": 44
+        "Height": 44,
+        "Margin": 4
       },
       "children": [
         {
@@ -1280,7 +1282,8 @@
       "properties": {
         "Style": "dim-label",
         "HAlign": "Fill",
-        "Wrap": true
+        "Wrap": true,
+        "Margin": 4
       }
     },
     {

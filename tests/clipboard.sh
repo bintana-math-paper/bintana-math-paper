@@ -53,9 +53,9 @@ fi
 
 # First region: open it on the sheet, put the caret on the "1" in
 # "a := 1 + 2", extend to the "2", copy.
-xdotool mousemove 419 316 click --repeat 2 --delay 120 1
+xdotool mousemove 419 304 click --repeat 2 --delay 120 1
 sleep 0.9
-xdotool mousemove 429 316 click 1
+xdotool mousemove 429 304 click 1
 sleep 0.4
 xdotool key --clearmodifiers shift+Right
 sleep 0.3
@@ -63,11 +63,11 @@ xdotool key --clearmodifiers ctrl+c
 sleep 0.3
 
 # Second region: open the "0" on the sheet, paste, then save.
-xdotool mousemove 391 381 click --repeat 2 --delay 120 1
+xdotool mousemove 391 369 click --repeat 2 --delay 120 1
 sleep 0.9
 xdotool key --clearmodifiers ctrl+v
 sleep 0.8
-xdotool mousemove 95 55 click 1
+xdotool mousemove 87 47 click 1
 sleep 1.5
 
 if ! grep -q '"source": "a := 1 + 2"' "$TMP/clip.mpaper"; then

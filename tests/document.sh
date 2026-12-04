@@ -62,24 +62,24 @@ if ! xdotool search --name "^Math Papper$" >/dev/null 2>&1; then
 fi
 
 # File > Document properties...
-xdotool mousemove 36 24 click 1; sleep 0.5
-xdotool mousemove 130 180 click 1; sleep 1.2
+xdotool mousemove 24 12 click 1; sleep 0.5
+xdotool mousemove 118 168 click 1; sleep 1.2
 
 # Squared paper.
-xdotool mousemove 38 435 click 1; sleep 0.4
+xdotool mousemove 29 471 click 1; sleep 0.4
 # Page size: Letter (second item).
-xdotool mousemove 170 56 click 1; sleep 0.4
+xdotool mousemove 175 61 click 1; sleep 0.4
 xdotool key Down; sleep 0.2
 xdotool key Return; sleep 0.4
 # Orientation: Landscape (second item).
-xdotool mousemove 485 51 click 1; sleep 0.4
+xdotool mousemove 423 61 click 1; sleep 0.4
 xdotool key Down; sleep 0.2
 xdotool key Return; sleep 0.4
 # OK.
-xdotool mousemove 483 494 click 1; sleep 1.2
+xdotool mousemove 513 544 click 1; sleep 1.2
 
 # The toolbar's Save button.
-xdotool mousemove 95 55 click 1; sleep 1.5
+xdotool mousemove 87 47 click 1; sleep 1.5
 
 fail=0
 check() {

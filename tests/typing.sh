@@ -65,9 +65,9 @@ fi
 
 # The first click focuses the window on this X server; the second puts the
 # crosshair on the blank sheet.
-xdotool mousemove 700 300 click 1
+xdotool mousemove 700 288 click 1
 sleep 0.4
-xdotool mousemove 700 300 click 1
+xdotool mousemove 700 288 click 1
 sleep 0.5
 
 type() { xdotool type --delay 70 "$1"; sleep 0.5; }

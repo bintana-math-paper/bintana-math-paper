@@ -68,13 +68,13 @@ if ! xdotool search --name "^Math Papper$" >/dev/null 2>&1; then
 fi
 
 # Edit the first region and put the caret on the name x.
-xdotool mousemove 533 340 click --repeat 2 --delay 120 1; sleep 0.9
+xdotool mousemove 533 328 click --repeat 2 --delay 120 1; sleep 0.9
 xdotool key Home; sleep 0.3
 xdotool key Right; sleep 0.3
 
 # Format > Equation format...
-xdotool mousemove 222 24 click 1; sleep 0.5
-xdotool mousemove 300 131 click 1; sleep 1.2
+xdotool mousemove 210 12 click 1; sleep 0.5
+xdotool mousemove 288 119 click 1; sleep 1.2
 
 # New style, then rename it to Vectors.
 xdotool mousemove 362 28 click 1; sleep 0.7
@@ -84,7 +84,7 @@ xdotool key Return; sleep 0.5
 xdotool mousemove 475 448 click 1; sleep 0.8
 
 # The toolbar's Save button.
-xdotool mousemove 95 55 click 1; sleep 1.5
+xdotool mousemove 87 47 click 1; sleep 1.5
 
 fail=0
 check() {

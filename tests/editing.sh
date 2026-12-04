@@ -71,7 +71,7 @@ place() {
 }
 
 # a^x [Space] + y =  -> the plus takes the whole power
-place 700 300
+place 700 288
 xdotool key a; sleep 0.6
 xdotool type --delay 70 '^x'; sleep 0.5
 xdotool key space; sleep 0.3
@@ -79,20 +79,20 @@ xdotool type --delay 70 '+y='; sleep 0.6
 xdotool key Return; sleep 0.7
 
 # t:-5  -> the minus at the left is negation
-place 700 430
+place 700 418
 xdotool key t; sleep 0.6
 xdotool type --delay 70 ':-5'; sleep 0.6
 xdotool key Return; sleep 0.7
 
 # x [Space] turns the math region into text; then type yz
-place 700 560
+place 700 548
 xdotool key x; sleep 0.6
 xdotool key space; sleep 0.8
 xdotool type --delay 70 'yz'; sleep 0.6
 xdotool key Escape; sleep 0.7
 
 # 1+2, move left, Backspace selects the operator, * replaces it
-place 900 500
+place 900 488
 xdotool type --delay 70 '1+2'; sleep 0.6
 xdotool key Left; sleep 0.2
 xdotool key BackSpace; sleep 0.3
@@ -100,27 +100,27 @@ xdotool key asterisk; sleep 0.5
 xdotool key Escape; sleep 0.5
 
 # a+b [Space] ' -> parentheses around the whole sum
-place 900 620
+place 900 608
 xdotool type --delay 70 'a+b'; sleep 0.5
 xdotool key space; sleep 0.3
 xdotool key apostrophe; sleep 0.5
 xdotool key Escape; sleep 0.5
 
 # x [Backslash] -> sqrt(x)
-place 900 700
+place 900 688
 xdotool key x; sleep 0.5
 xdotool key backslash; sleep 0.5
 xdotool key Escape; sleep 0.5
 
 # In prose: f [Ctrl+G] -> phi
-place 600 560
+place 600 548
 xdotool key quotedbl; sleep 0.7
 xdotool key f; sleep 0.4
 xdotool key ctrl+g; sleep 0.5
 xdotool key Escape; sleep 0.5
 
 # f [Ctrl+G] + [Ctrl+Shift+P] -> phi + pi
-place 600 700
+place 600 688
 xdotool key f; sleep 0.5
 xdotool key ctrl+g; sleep 0.5
 xdotool key plus; sleep 0.4

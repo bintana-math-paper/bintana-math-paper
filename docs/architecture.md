@@ -414,7 +414,11 @@ another replaces the sign (`/` becomes `*` without touching either side);
 Backspace on it keeps the left side, Delete keeps the right, and Backspace in
 the empty right side of a trailing `=` removes the `=` and leaves the
 expression.  A click selects an object (thin outline, no chrome); dragging its
-body moves it, the bottom-right handle resizes a plot or a text block,
+body moves it (`Document.moveRegion`: the region stays on the page, and a
+formula or a paragraph, created as wide as the margin allows, keeps only the
+width it draws in -- the formula's ink, the paragraph's longest line,
+`Pdf.textNaturalWidth` -- when the page's edge comes close, so it can go
+right), the bottom-right handle resizes a plot or a text block,
 `Delete` removes it, and all three are one `UndoStack` step.  Math and text height follow their
 content after each evaluation.  Text is edited in place too, and on its own
 drawing: `TextRegion` is a `DrawingArea` the size of the region at the sheet's
