@@ -113,6 +113,18 @@ expect rich true "Ctrl+B did not make the region rich"
 expect source '"Hola **mundo**\n- uno\n- dos\nacción 2\\*3"' \
     "the typed paragraph is not what was typed"
 
+# Ctrl+Z inside the open editor takes back the last burst of typing and
+# leaves the editor open: what is typed next still lands in the paragraph.
+xdotool mousemove 700 330 click --repeat 2 --delay 80 1; sleep 0.8
+xdotool key ctrl+End; sleep 0.2
+xdotool type --delay 60 ' extra'; sleep 1.8
+xdotool key ctrl+z; sleep 0.6
+xdotool type --delay 60 '!'; sleep 0.4
+xdotool key Escape; sleep 0.8
+save
+expect source '"Hola **mundo**\n- uno\n- dos\nacción 2\\*3!"' \
+    "Ctrl+Z in the editor did not take back only the last burst"
+
 if [[ $fail -ne 0 ]]; then
     python3 -c "import json,sys; [print(r) for r in json.load(open(sys.argv[1]))[\"regions\"]]" "$PAPER" >&2
     cat "$TMP/app.log" >&2 || true
