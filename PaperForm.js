@@ -41,6 +41,8 @@ class PaperForm extends Form {
 
         this.undo = new UndoStack();
         this.undo.Limit = 100;
+        /* The document as the last undo step left it; see `commit`. */
+        this.committed = "";
         this.undo.OnChange = () => this.updateUndo();
 
         this.captureDirectory = "";
@@ -131,6 +133,7 @@ class PaperForm extends Form {
 
         this.undo.Clear();
         this.undo.MarkClean();
+        this.committed = this.snapshot();
         this.updateUndo();
         if (this.startNoSidebar)
             this.setSidebar(false);
@@ -185,14 +188,8 @@ class PaperForm extends Form {
             view.Load(data);
             view.onChange = () => this.edited();
             view.onEdit = (before, after) => this.recordFormulaEdit(view, before, after);
-            view.onUndo = () => {
-                if (this.undo.Undo())
-                    this.dirty = true;
-            };
-            view.onRedo = () => {
-                if (this.undo.Redo())
-                    this.dirty = true;
-            };
+            view.onUndo = () => this.undoStep();
+            view.onRedo = () => this.redoStep();
             view.onPick = (pickedView, active) => this.pickRegion(pickedView, active);
             view.onCopyRegion = () => this.copyRegion(view);
             view.onDuplicate = () => this.duplicateRegion(view);
@@ -220,8 +217,14 @@ class PaperForm extends Form {
             this.timer = null;
         }
 
+        /* A formula and a paragraph take their height from the evaluation;
+         * when nothing was pending, that derived change is not an edit and
+         * must not become an undo step of its own. */
+        const clean = this.snapshot() === this.committed;
         this.engine.evaluateDocument(this.document);
         this.fitSheetGeometry();
+        if (clean)
+            this.committed = this.snapshot();
 
         for (let i = 0; i < this.views.length; i++) {
             const view = this.views[i];
@@ -260,14 +263,53 @@ class PaperForm extends Form {
         this.document = Document.parse(text);
         this.rebuild();
         this.recalculate();
+        this.committed = this.snapshot();
         this.dirty = true;
         this.updateUndo();
+    }
+
+    /* One undo step, from the document as the last step left it
+     * (`committed`) to the document as it is.  The step's "before" is never
+     * a fresh snapshot: a change that recorded no step of its own -- a
+     * settings dialog, a sidebar field, text typed in place -- is folded into
+     * the next step instead of being dropped by a later Undo/Redo that
+     * restores a snapshot taken without it. */
+    commit(text) {
+        const after = this.snapshot();
+        if (after === this.committed)
+            return false;
+        const before = this.committed;
+        this.committed = after;
+        this.undo.Add(text, () => this.restore(after),
+                            () => this.restore(before));
+        this.updateUndo();
+        return true;
+    }
+
+    /* Whatever changed since the last step becomes a step of its own, so the
+     * action about to be recorded or undone starts from the document as it
+     * is.  Called before every step and before Undo/Redo. */
+    flushEdits() {
+        if (this.document)
+            this.commit("Edit the paper");
+    }
+
+    undoStep() {
+        this.flushEdits();
+        if (this.undo.Undo())
+            this.dirty = true;
+    }
+
+    redoStep() {
+        this.flushEdits();
+        if (this.undo.Redo())
+            this.dirty = true;
     }
 
     /* ------------------------------------------------------------- regions */
 
     addRegion(type) {
-        const before = this.snapshot();
+        this.flushEdits();
         let data = null;
 
         if (type === "math")
@@ -320,11 +362,7 @@ class PaperForm extends Form {
         this.recalculate();
         this.dirty = true;
 
-        const after = this.snapshot();
-        this.undo.Add("Add a region",
-                      () => this.restore(after),
-                      () => this.restore(before));
-        this.updateUndo();
+        this.commit("Add a region");
 
         const index = this.document.regions.indexOf(data);
         this.pageSelection = index;
@@ -394,7 +432,7 @@ class PaperForm extends Form {
                 return;
             }
 
-            const before = this.snapshot();
+            this.flushEdits();
             for (let i = 0; i < regions.length; i++) {
                 const page = this.pageSize();
                 Document.nudgeGeometry(regions[i], 12, 12,
@@ -405,11 +443,7 @@ class PaperForm extends Form {
             this.recalculate();
             this.dirty = true;
 
-            const after = this.snapshot();
-            this.undo.Add(regions.length === 1 ? "Paste a region" : "Paste a page",
-                          () => this.restore(after),
-                          () => this.restore(before));
-            this.updateUndo();
+            this.commit(regions.length === 1 ? "Paste a region" : "Paste a page");
 
             this.pageSelection = this.document.regions.length - 1;
             this.renderPageView();
@@ -423,7 +457,7 @@ class PaperForm extends Form {
         if (at < 0)
             return;
 
-        const before = this.snapshot();
+        this.flushEdits();
         const copy = Document.cloneRegion(view.data);
         if (!copy)
             return;
@@ -435,11 +469,7 @@ class PaperForm extends Form {
         this.recalculate();
         this.dirty = true;
 
-        const after = this.snapshot();
-        this.undo.Add("Duplicate a region",
-                      () => this.restore(after),
-                      () => this.restore(before));
-        this.updateUndo();
+        this.commit("Duplicate a region");
 
         this.pageSelection = at + 1;
         this.renderPageView();
@@ -450,7 +480,7 @@ class PaperForm extends Form {
         if (at < 0)
             return;
 
-        const before = this.snapshot();
+        this.flushEdits();
         const removed = this.document.regions[at];
         if (removed && removed.type === "text" && removed.style === "title")
             this.document.title = "";
@@ -459,11 +489,7 @@ class PaperForm extends Form {
         this.recalculate();
         this.dirty = true;
 
-        const after = this.snapshot();
-        this.undo.Add("Remove a region",
-                      () => this.restore(after),
-                      () => this.restore(before));
-        this.updateUndo();
+        this.commit("Remove a region");
     }
 
     /* --------------------------------------------------------------- files */
@@ -482,6 +508,7 @@ class PaperForm extends Form {
 
     save(path) {
         try {
+            this.flushEdits();
             this.recalculate();
             const title = Document.titleRegion(this.document);
             this.document.title = title ? (title.source || "") : "";
@@ -518,12 +545,19 @@ class PaperForm extends Form {
     recordFormulaEdit(view, before, after) {
         if (before === after)
             return;
-        const index = this.document.regions.indexOf(view.data);
+        const region = view.data;
+        const index = this.document.regions.indexOf(region);
         if (index < 0)
             return;
+        /* Anything else that changed since the last step is its own step,
+         * measured with this formula still at `before`. */
+        region.source = before;
+        this.flushEdits();
+        region.source = after;
         this.undo.Add("Edit a formula",
                       () => this.applyRegionSource(index, after),
                       () => this.applyRegionSource(index, before));
+        this.committed = this.snapshot();
         this.updateUndo();
     }
 
@@ -550,6 +584,7 @@ class PaperForm extends Form {
             return;
         view.applySource(source);
         this.recalculate();
+        this.committed = this.snapshot();
         this.dirty = true;
         this.updateUndo();
     }
@@ -915,7 +950,7 @@ class PaperForm extends Form {
         const index = this.pageSelection;
         if (index < 0 || index >= this.document.regions.length)
             return;
-        const before = this.snapshot();
+        this.flushEdits();
         const removed = this.document.regions[index];
         if (removed && removed.type === "text" && removed.style === "title")
             this.document.title = "";
@@ -924,11 +959,7 @@ class PaperForm extends Form {
         this.rebuild();
         this.recalculate();
         this.dirty = true;
-        const after = this.snapshot();
-        this.undo.Add("Remove a region",
-                      () => this.restore(after),
-                      () => this.restore(before));
-        this.updateUndo();
+        this.commit("Remove a region");
         this.Status.Text = "Removed a region";
     }
 
@@ -968,6 +999,7 @@ class PaperForm extends Form {
         if (this.sheetHandle(x, y)) {
             const region = this.document.regions[this.pageSelection];
             const geometry = Document.geometryOf(region);
+            this.flushEdits();
             this.sheetResize = {
                 index: this.pageSelection,
                 width: geometry.width,
@@ -1013,6 +1045,7 @@ class PaperForm extends Form {
             this.openRegionSettings(hit.index);
             return;
         }
+        this.flushEdits();
         this.sheetDrag = {
             index: hit.index,
             startX: x,
@@ -1083,16 +1116,7 @@ class PaperForm extends Form {
             this.sheetDrag = null;
             if (!drag.moved)
                 return;
-            const region = this.document.regions[drag.index];
-            const x = region.x, y = region.y;
-            const apply = (applyX, applyY) => {
-                region.x = applyX;
-                region.y = applyY;
-                this.renderPageView();
-            };
-            this.undo.Add("Move a region",
-                          () => apply(x, y),
-                          () => apply(drag.x, drag.y));
+            this.commit("Move a region");
             this.dirty = true;
             this.updateStatus();
             return;
@@ -1105,15 +1129,9 @@ class PaperForm extends Form {
         const width = region.width, height = region.height;
         if (width === resize.width && height === resize.height)
             return;
-        const apply = (applyWidth, applyHeight) => {
-            region.width = applyWidth;
-            region.height = applyHeight;
-            this.fitSheetGeometry();
-            this.renderPageView();
-        };
-        this.undo.Add("Resize a region",
-                      () => apply(width, height),
-                      () => apply(resize.width, resize.height));
+        this.fitSheetGeometry();
+        this.renderPageView();
+        this.commit("Resize a region");
         this.dirty = true;
         this.updateStatus();
     }
@@ -1235,16 +1253,12 @@ class PaperForm extends Form {
                                               this.document.mathStyles,
                                               this.document.textStyles));
 
-        const before = this.snapshot();
+        this.flushEdits();
         this.document.regions.push(data);
         this.rebuild();
         this.recalculate();
         this.dirty = true;
-        const after = this.snapshot();
-        this.undo.Add("Add a region",
-                      () => this.restore(after),
-                      () => this.restore(before));
-        this.updateUndo();
+        this.commit("Add a region");
         const index = this.document.regions.indexOf(data);
         this.pageSelection = index;
         this.renderPageView();
@@ -1259,17 +1273,13 @@ class PaperForm extends Form {
         const region = this.document.regions[index];
         if (!region || region.type !== "math")
             return;
-        const before = this.snapshot();
+        this.flushEdits();
         region.type = "text";
         region.style = "body";
         region.rich = false;
         delete region.format;
         this.finishSheetEdit();
-        const after = this.snapshot();
-        this.undo.Add("Turn math into text",
-                      () => this.restore(after),
-                      () => this.restore(before));
-        this.updateUndo();
+        this.commit("Turn math into text");
         this.dirty = true;
         this.pageSelection = index;
         this.startSheetEdit(index);
@@ -1491,6 +1501,8 @@ class PaperForm extends Form {
         edit.host.Remove();
         this.rebuild();
         this.recalculate();
+        this.commit(edit.view.data && edit.view.data.type === "text"
+                    ? "Edit text" : "Edit a region");
         this.Status.Text = "Region " + (edit.index + 1) + " back on the sheet";
     }
 
@@ -1742,7 +1754,7 @@ class PaperForm extends Form {
                 this.document.regions[index].type === "math")
                 region = this.document.regions[index];
         }
-        const before = this.snapshot();
+        this.flushEdits();
         let closed = false;
         EquationForm.edit(this.document,
                           { region: region, names: names, numbers: numbers,
@@ -1761,13 +1773,7 @@ class PaperForm extends Form {
                               if (closed)
                                   return;
                               closed = true;
-                              const after = this.snapshot();
-                              if (after !== before) {
-                                  this.undo.Add("Format equations",
-                                      () => this.restore(after),
-                                      () => this.restore(before));
-                                  this.updateUndo();
-                              }
+                              this.commit("Format equations");
                           });
         this.Status.Text = region
                          ? "Equation format for the selection"
@@ -1777,19 +1783,15 @@ class PaperForm extends Form {
     MnuFormatText_Click() {
         if (!this.document)
             return;
-        const before = this.snapshot();
+        this.flushEdits();
         TextStyleForm.edit(this.document, () => {
-            const after = this.snapshot();
-            if (after === before)
+            if (this.snapshot() === this.committed)
                 return;
             this.dirty = true;
             this.rebuild();
             this.recalculate();
             this.renderPageView();
-            this.undo.Add("Text styles",
-                          () => this.restore(after),
-                          () => this.restore(before));
-            this.updateUndo();
+            this.commit("Text styles");
             this.Status.Text = "Text styles changed";
         });
     }
@@ -1859,6 +1861,7 @@ class PaperForm extends Form {
             view.Load(region);
         this.dirty = true;
         this.renderPageView();
+        this.commit("Align text");
         this.updateStatus();
     }
 
@@ -1878,6 +1881,7 @@ class PaperForm extends Form {
             view.Load(region);
         this.dirty = true;
         this.renderPageView();
+        this.commit("Text style");
         this.updateStatus();
     }
 
@@ -1898,6 +1902,7 @@ class PaperForm extends Form {
         this.dirty = true;
         this.updateFormatControls(region);
         this.refreshRegion(region);
+        this.commit("Reset the result format");
         this.renderPageView();
         this.updateStatus();
     }
@@ -1969,10 +1974,9 @@ class PaperForm extends Form {
     openDocumentProperties() {
         if (!this.document)
             return;
-        const before = this.snapshot();
+        this.flushEdits();
         DocumentForm.edit(this.document, () => {
-            const after = this.snapshot();
-            if (after === before) {
+            if (this.snapshot() === this.committed) {
                 this.renderPageView();
                 return;
             }
@@ -1980,10 +1984,7 @@ class PaperForm extends Form {
             this.rebuild();
             this.recalculate();
             this.renderPageView();
-            this.undo.Add("Document properties",
-                          () => this.restore(after),
-                          () => this.restore(before));
-            this.updateUndo();
+            this.commit("Document properties");
             this.Status.Text = "Document properties changed";
         });
     }
@@ -2037,19 +2038,14 @@ class PaperForm extends Form {
     MnuViewGrid_Click(on) {
         if (!this.document)
             return;
-        const before = this.snapshot();
+        this.flushEdits();
         const grid = Document.gridOf(this.document);
         grid.show = on === undefined ? !grid.show : on === true;
         this.document.grid = grid;
         this.dirty = true;
         this.renderPageView();
         this.updatePageInfo();
-        const after = this.snapshot();
-        this.undo.Add(grid.show ? "Show squared paper"
-                                : "Hide squared paper",
-                      () => this.restore(after),
-                      () => this.restore(before));
-        this.updateUndo();
+        this.commit(grid.show ? "Show squared paper" : "Hide squared paper");
         this.Status.Text = grid.show ? "Squared paper is on"
                                      : "Squared paper is off";
     }
@@ -2154,6 +2150,7 @@ class PaperForm extends Form {
             view.Load(region);
         this.dirty = true;
         this.renderPageView();
+        this.commit("Align text");
         this.updateSelectionInfo();
         this.updateStatus();
     }
@@ -2183,6 +2180,7 @@ class PaperForm extends Form {
         if (!view)
             return;
 
+        this.flushEdits();
         view.data = region;
         view.mathStyles = this.document.mathStyles;
         view.textStyles = this.document.textStyles;
@@ -2235,6 +2233,7 @@ class PaperForm extends Form {
             this.rebuild();
             this.recalculate();
             this.renderPageView();
+            this.commit(this.regionLabel(region) + " settings");
         });
         dlg.Show();
     }
@@ -2277,9 +2276,11 @@ class PaperForm extends Form {
         const precision = Document.precisionValue(Precision.Value);
         if (this.document.precision === precision)
             return;
+        this.flushEdits();
         this.document.precision = precision;
         this.dirty = true;
         this.recalculate();
+        this.commit("Precision");
     }
 
     BtnNew_Click() {
@@ -2338,15 +2339,8 @@ class PaperForm extends Form {
 
     BtnCalculate_Click() { this.recalculate(); }
 
-    BtnUndo_Click() {
-        if (this.undo.Undo())
-            this.dirty = true;
-    }
-
-    BtnRedo_Click() {
-        if (this.undo.Redo())
-            this.dirty = true;
-    }
+    BtnUndo_Click() { this.undoStep(); }
+    BtnRedo_Click() { this.redoStep(); }
 
     Form_Close() {
         if (this.timer)

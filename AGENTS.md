@@ -84,6 +84,10 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # The text styles dialog (a style derived from Body)
 ./tests/textstyle.sh
 
+# The sheet undo history (text typed in place survives Undo/Redo; a move is
+# undone after a snapshot restore)
+./tests/undo.sh
+
 # Which declared icons this desktop has
 BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
 

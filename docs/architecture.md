@@ -499,8 +499,18 @@ styles and reassigns regions when a style is deleted.
 
 The app's undo has two layers:
 
-- the sheet's `UndoStack` records whole-document before/after snapshots for
-  region add/remove/duplicate/paste and one entry per 2D formula edit;
+- the sheet's `UndoStack` records whole-document snapshots for region
+  add/remove/duplicate/paste, move and resize, the dialogs (document
+  properties, text styles, equation format, a region's settings), text typed
+  in place, a paragraph's style and alignment, the result format reset and
+  the precision, plus one index-based entry per 2D formula edit.  A step's
+  "before" is `PaperForm.committed`, the document as the last step left it,
+  never a fresh snapshot: a change that recorded no step of its own (a
+  sidebar field, the linear source) is folded into the next step by
+  `flushEdits`, which also runs before Undo and Redo, so a later restore
+  cannot drop it.  A recalculation that only changes derived heights moves
+  `committed` along and records nothing.  A step never holds a region object:
+  a restore replaces them all;
 - a math region keeps its own source history and header arrows for the local
   2D edits.  A 2D edit records both.
 

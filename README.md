@@ -493,7 +493,8 @@ pastes it into another math region and saves; `tests/typing.sh`,
 `tests/editing.sh`, `tests/equation.sh`, `tests/document.sh` and
 `tests/textstyle.sh` type the Chapter 2 flow, the Chapter 4 editing rules, a
 math style, the document properties and a text style into the real window and
-check the saved document.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
+check the saved document; `tests/undo.sh` checks that text typed in place
+survives Undo/Redo and that a move is undone after a snapshot restore.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 sheet and saves the window through the runtime's `Widget.Capture()`, without a
 screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real

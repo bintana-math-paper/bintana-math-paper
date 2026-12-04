@@ -278,7 +278,9 @@ The six increments above are done.  The next plan is:
   side of a binary and the trailing `=` can be deleted with Backspace/Delete.  Text is edited in place the same
   way, at the print size, with the region's plain text editor.  Click selects,
   drag moves, the handle resizes a plot or text block, `Delete` removes; all
-  are undoable.  `+`/`-`/`0` zoom for reading.
+  are undoable.  Every sheet edit is in the undo history: a dialog, text typed
+  in place or a sidebar change is a step, or folds into the next one, and a
+  move is undone even after a snapshot restore.  `tests/undo.sh` pins both.  `+`/`-`/`0` zoom for reading.
 - Done: `tests/page.sh` captures the sheet and `--inline=N` the in-place
   editor; the geometry round trip and its migration are pinned by the suite.
 - Done: the **title is a text region** like any other, with the `title`
