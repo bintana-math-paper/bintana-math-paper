@@ -360,6 +360,11 @@ class PaperForm extends Form {
         else if (type === "matrix")
             data = { type: "matrix", source: "1, 2\n3, 4",
                      operation: "determinant", right: "" };
+        else if (type === "table")
+            data = { type: "table",
+                     rows: [["Columna 1", "Columna 2"], ["", ""]],
+                     header: true, align: "left", border: true,
+                     style: "body" };
         else if (type === "plot")
             data = { type: "plot", expression: "sin(x)", xmin: 0,
                      xmax: 6.283185307, labels: "" };
@@ -1866,7 +1871,8 @@ class PaperForm extends Form {
             const geometry = Document.geometryOf(region);
             if (!geometry)
                 continue;
-            if (region.type === "math" || region.type === "text") {
+            if (region.type === "math" || region.type === "text" ||
+                region.type === "table") {
                 const height = Pdf.height(region, geometry.width,
                                           this.document.mathStyles,
                                           this.document.textStyles);
@@ -2477,6 +2483,11 @@ class PaperForm extends Form {
     MnuInsertText_Click()   { this.addRegion("text"); }
     MnuInsertPlot_Click()   { this.addRegion("plot"); }
     MnuInsertData_Click()   { this.addRegion("data"); }
+    MnuInsertTable_Click() {
+        this.addRegion("table");
+        const at = this.document.regions.length - 1;
+        Timer.After(0, () => this.openRegionSettings(at));
+    }
     MnuInsertMatrix_Click() { this.addRegion("matrix"); }
     MnuInsertMatrixFormula_Click() { this.insertMatrix(); }
     MnuInsertSolve_Click()  { this.addRegion("solve"); }
@@ -3059,6 +3070,10 @@ class PaperForm extends Form {
             if (region.type === "math")
                 items.push({ name: "MnuCtxResult",
                              text: "Result format…" });
+            if (region.type === "math")
+                items.push({ name: "MnuCtxDisplay",
+                             text: region.evaluate === false
+                                 ? "Evaluate again" : "Display only" });
             if (region.type === "text") {
                 items.push({ name: "MnuCtxTextStyles",
                              text: "Text styles…" });
@@ -3091,6 +3106,26 @@ class PaperForm extends Form {
             this.openRegionSettings(this.pageSelection);
     }
     MnuCtxResult_Click() { this.MnuFormatResult_Click(); }
+    MnuCtxDisplay_Click() {
+        const index = this.pageSelection;
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length)
+            return;
+        const region = this.document.regions[index];
+        if (!region || region.type !== "math")
+            return;
+        this.flushEdits();
+        if (region.evaluate === false)
+            delete region.evaluate;
+        else
+            region.evaluate = false;
+        this.recalculate();
+        this.dirty = true;
+        this.commit(region.evaluate === false ? "Display only"
+                                              : "Evaluate again");
+        this.updateSelectionInfo();
+        this.updateStatus();
+    }
     MnuCtxTextStyles_Click() { this.MnuFormatText_Click(); }
     MnuCtxAlignLeft_Click() { this.setTextAlign("left"); }
     MnuCtxAlignCenter_Click() { this.setTextAlign("center"); }
@@ -3135,6 +3170,17 @@ class PaperForm extends Form {
             return;
         if (region.type === "math" || region.type === "text") {
             this.startSheetEdit(index);
+            return;
+        }
+        if (region.type === "table") {
+            this.flushEdits();
+            TableForm.edit(region, this.document.textStyles, () => {
+                this.recalculate();
+                this.dirty = true;
+                this.commit("Table settings");
+                this.updateSelectionInfo();
+                this.updateStatus();
+            });
             return;
         }
         let view = null;

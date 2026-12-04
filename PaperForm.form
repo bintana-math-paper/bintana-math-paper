@@ -1540,6 +1540,10 @@
           "text": "Data table"
         },
         {
+          "name": "MnuInsertTable",
+          "text": "Table"
+        },
+        {
           "name": "MnuInsertMatrix",
           "text": "Matrix block"
         },

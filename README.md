@@ -518,15 +518,17 @@ the same 2D typesetter and plot code as the screen.
 A `table` region stores `rows` (an array of arrays of strings), a `header`
 flag, an alignment and a text style.  The sheet and the PDF draw the same
 grid; a cell is plain text, so symbols that are not math notation can be
-written directly.
+written directly.  Double-click a table (or use **Settings…**) to edit its
+rows, one per line with `|` between cells.
 
 A math region may set `evaluate: false` to be drawn without asking Qalculate
 for a value.  A formula the engine cannot read then stays as notation instead
-of turning red.
+of turning red.  Right-click a math region for **Display only** or **Evaluate
+again**.
 
 In flow layout, a text region taller than a page is split at paragraph
 boundaries when the paper is placed; a single too-tall paragraph is split at
-word boundaries.  Explicitly placed regions keep their coordinates.
+word boundaries, and a too-tall word at characters.  Explicitly placed regions keep their coordinates.
 
 ## Layout
 

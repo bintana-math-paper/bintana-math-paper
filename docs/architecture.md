@@ -12,6 +12,7 @@ PaperForm
   ├── DataRegion      CSV table + summary
   ├── MatrixRegion    matrix + one operation
   ├── TableRegion     a grid of text cells
+  ├── TableForm       edit a table's rows, header, alignment and style
   ├── Latex           the paper as a LaTeX document
   ├── MathRegion      linear source + 2D canvas + result
   ├── PlotRegion      expression + range + plot
@@ -428,8 +429,9 @@ gives it the coordinates `Pdf.pageMap` would have printed; the window evaluates
 first, because a result is part of the height the region below must clear.
 Saving writes the geometry, so an old paper opens where it printed and never
 needs the flow again.  Before `pageMap`, `Document.splitFlowText` splits a
-flow text region taller than a page at paragraph boundaries (and a too-tall
-paragraph at spaces); the pieces are ordinary text regions, so the flow and
+flow text region taller than a page at paragraph boundaries (a too-tall
+paragraph at spaces, and a too-tall word at characters); the pieces are
+ordinary text regions, so the flow and
 the PDF print every line.  Explicitly placed text regions are not split.
 
 **A math region is edited where it is.**  Double-click moves its live view into
@@ -610,6 +612,9 @@ label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps/tolerance/event,
 the result, the recorded-event lines and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
 `TableRegion` is a header and a hidden view; the sheet and the PDF draw the
 grid with `Tabular`, and the cells are written in the region's `rows`.
+`TableForm` edits them one line per row with `|` between cells, plus header,
+alignment and style; the dialog updates the region and the paper re-measures
+it.
 
 The sheet's furniture is the document's: `page` (size, orientation, width,
 height), `margins` (four), `header` and `footer` (enabled, text, alignment,

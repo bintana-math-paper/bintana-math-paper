@@ -134,7 +134,8 @@ Writing a paper without geometry is the simple path and is fully supported:
 the application computes the layout on open and writes coordinates when the
 paper is saved.  A text region taller than a page is split at paragraph
 boundaries when the flow is placed; a single paragraph that is still too tall
-is split at word boundaries.  The pieces become ordinary text regions, so
+is split at word boundaries, and a word that is still too tall at characters.
+The pieces become ordinary text regions, so
 the sheet and the PDF show every line.  Explicitly placed text regions keep
 their coordinates and are not split.
 
