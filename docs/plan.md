@@ -26,7 +26,7 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (75 tests).
+- a widget-free `lib/mathpaper` with a console test suite (76 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -176,6 +176,15 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   and `MathEdit.nodeAt`.
 - Done: headings are a text-region style, drawn in the region, the PDF and the
   LaTeX export.
+- Done: **real points**: an N pt style prints at N pt.  The page is in points
+  and its faces are absolute (`Document.pageFont`); a formula, a plot and a
+  data chart are laid out in canvas units (96 per inch, absolute faces too)
+  and the page draws them scaled by 72/96.  The sheet shows the page at its
+  physical size at 100 % (4/3 pixel per point), so a face looks the size it
+  prints, and the PDF no longer depends on the desktop's text scale.  The
+  title sits at the top margin, under the header and its rule, which are
+  placed from the margin; a paper with the old title at y 10 is moved on
+  load.
 - Done: the PDF's page margin is a document setting (24–96 points); the header
   and page-number footer are already there.
 - Done: text regions wrap at word boundaries in the PDF.  The wrap, the
@@ -375,8 +384,10 @@ a PDF test reads the file back where the build has poppler.
 - **Qalculate versions.** 5.9 and 5.12 are both supported today, but 5.12
   changes LaTeX results.  A feature must state its floor and test both when it
   touches the boundary.
-- **Fixed metrics.** STIX is assumed by the fixed table; a missing font or a
-  different DPI changes appearance.  Keep the Painter path exercised.
+- **Fixed metrics.** STIX is assumed by the fixed table; a missing font
+  changes appearance.  The desktop's resolution and text scale no longer do:
+  every face on the page and the canvases is an absolute size.  Keep the
+  Painter path exercised.
 - **Local nonlinear roots.** Seeds and bounds are deterministic; they can miss
   a root.  Report that, do not call it a complete solve.
 - **DAE index reduction.** Differentiating a constraint can change the

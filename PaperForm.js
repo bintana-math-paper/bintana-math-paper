@@ -646,6 +646,13 @@ class PaperForm extends Form {
         this.MnuViewGrid.Value = Document.gridOf(this.document).show;
     }
 
+    /* Screen pixels per page point: the page is in points and is shown at
+     * its physical size on a 96 dpi screen at 100 %, so a face looks the
+     * size it prints. */
+    sheetZoom() {
+        return (this.pageZoom || 1) * Document.CanvasUnits;
+    }
+
     sheetSize() {
         const page = this.pageSize();
         return { width: page.width, height: page.height, gap: 24, pad: 24 };
@@ -653,14 +660,14 @@ class PaperForm extends Form {
 
     sheetX0() {
         const size = this.sheetSize();
-        const zoom = this.pageZoom || 1;
+        const zoom = this.sheetZoom();
         return Math.max(size.pad,
                         (PageCanvas.Width - size.width * zoom) / 2);
     }
 
     sheetPageY(page) {
         const size = this.sheetSize();
-        const zoom = this.pageZoom || 1;
+        const zoom = this.sheetZoom();
         return size.pad + (page - 1) * (size.height * zoom + size.gap);
     }
 
@@ -674,16 +681,12 @@ class PaperForm extends Form {
             const style = Document.mathStyleFor(region,
                                                 this.document.mathStyles);
             const resultStyle = Document.resultStyle(this.document.mathStyles);
-            const source = MathLayout.layout(region.source || "", undefined,
-                                             style);
+            const source = Pdf.mathBox(region.source || "", style);
             if (source)
                 width = source.w;
             const result = Pdf.result(region);
             if (result) {
-                const box = region.latex
-                          ? MathLayout.layout(region.latex, undefined,
-                                              resultStyle)
-                          : MathLayout.layout(result, undefined, resultStyle);
+                const box = Pdf.mathBox(region.latex || result, resultStyle);
                 if (box)
                     width = Math.max(width, 12 + box.w);
             }
@@ -711,7 +714,7 @@ class PaperForm extends Form {
         const rect = this.regionRect(index);
         if (!rect)
             return null;
-        const zoom = this.pageZoom || 1;
+        const zoom = this.sheetZoom();
         return {
             x: this.sheetX0() + rect.x * zoom,
             y: this.sheetPageY(rect.page) + rect.y * zoom,
@@ -724,7 +727,7 @@ class PaperForm extends Form {
         if (!this.document)
             return;
         const size = this.sheetSize();
-        const zoom = this.pageZoom || 1;
+        const zoom = this.sheetZoom();
         const pages = this.sheetPages();
         const width = Math.round(size.width * zoom) + 2 * size.pad;
         const height = Math.round(pages * (size.height * zoom + size.gap) +
@@ -744,7 +747,7 @@ class PaperForm extends Form {
         if (!this.document)
             return;
         const size = this.sheetSize();
-        const zoom = this.pageZoom || 1;
+        const zoom = this.sheetZoom();
         const pageW = size.width, pageH = size.height;
         const gap = size.gap, pad = size.pad;
         const pages = this.sheetPages();
@@ -824,7 +827,7 @@ class PaperForm extends Form {
 
         p.Font = "Cantarell 8";
         p.Color = "#666666";
-        const label = Math.round(zoom * 100) + "%";
+        const label = Math.round((this.pageZoom || 1) * 100) + "%";
         p.Text(label, width - p.TextWidth(label) - 8, 14);
     }
 
@@ -832,7 +835,7 @@ class PaperForm extends Form {
         if (!this.document)
             return null;
         const size = this.sheetSize();
-        const zoom = this.pageZoom || 1;
+        const zoom = this.sheetZoom();
         const pageW = size.width, pageH = size.height;
         const gap = size.gap, pad = size.pad;
         const pages = this.sheetPages();
@@ -931,7 +934,7 @@ class PaperForm extends Form {
         if (!this.document)
             return null;
         const size = this.sheetSize();
-        const zoom = this.pageZoom || 1;
+        const zoom = this.sheetZoom();
         const pages = this.sheetPages();
         const x0 = Math.max(size.pad,
                             (PageCanvas.Width - size.width * zoom) / 2);
@@ -1079,7 +1082,7 @@ class PaperForm extends Form {
                 return;
             const region = this.document.regions[drag.index];
             const geometry = Document.geometryOf(region);
-            const zoom = this.pageZoom || 1;
+            const zoom = this.sheetZoom();
             const dx = (x - drag.startX) / zoom;
             const dy = (y - drag.startY) / zoom;
             const page = this.pageSize();
@@ -1098,7 +1101,7 @@ class PaperForm extends Form {
             return;
         const resize = this.sheetResize;
         const region = this.document.regions[resize.index];
-        const zoom = this.pageZoom || 1;
+        const zoom = this.sheetZoom();
         const dx = (x - resize.startX) / zoom;
         const dy = (y - resize.startY) / zoom;
         region.width = Math.max(80, Math.round(resize.width + dx));
@@ -1240,7 +1243,8 @@ class PaperForm extends Form {
         const margins = this.pageMargins();
         const x = Math.max(0, Math.min(page.width - margins.right - 120,
                                        point.x));
-        const y = Math.max(58, Math.min(page.height - 80, point.y));
+        const y = Math.max(Document.contentTop(this.document),
+                           Math.min(page.height - 80, point.y));
         const width = Math.max(120, page.width - x - margins.right);
         const data = textRegion
             ? { type: "text", source: "", style: "body", rich: false }
@@ -1301,7 +1305,7 @@ class PaperForm extends Form {
         let y = geometry.y + geometry.height + 8;
         if (y > pageSize.height - 80) {
             page++;
-            y = 58;
+            y = Document.contentTop(this.document);
         }
         this.sheetInsert = { page: page, x: geometry.x, y: y };
         this.pageSelection = -1;
@@ -1351,8 +1355,6 @@ class PaperForm extends Form {
             /* The form asks for 84 pixels; on the sheet `placeSheetEditor`
              * makes the block as tall as what it shows. */
             view.Input.VExpand = true;
-            view.Input.Font = Document.fontValue(
-                Document.textStyleOf(this.document, region.style));
         } else {
             /* Keep the result line under the formula: it is part of the
              * object's height, and hiding it leaves a silent gap. */
@@ -1395,7 +1397,7 @@ class PaperForm extends Form {
             this.document.regions[this.sheetEdit.index]);
         if (!geometry)
             return;
-        const zoom = this.pageZoom || 1;
+        const zoom = this.sheetZoom();
         const size = this.sheetSize();
         const x0 = Math.max(size.pad,
                             (PageCanvas.Width - size.width * zoom) / 2);
@@ -1412,15 +1414,20 @@ class PaperForm extends Form {
             /* The editor shows the source with its `**` markers, which can
              * take more lines than the drawn paragraph: measure what it
              * shows, so the last line is never cut off. */
+            const font = Document.fontValue(spec);
             const shown = Text.Height(String(region.source || ""),
-                                      Document.fontValue(spec),
+                                      Document.pageFont(font),
                                       { Width: Math.max(1, Math.floor(geometry.width)) });
             const tall = Math.max(32, geometry.height - top, shown) + 8;
-            edit.view.Input.Height = Math.round(tall);
+            /* The face at the sheet's scale, in pixels: the same size the
+             * paragraph is drawn at, on any desktop, so the lines break where
+             * they print. */
+            edit.view.Input.Font = Document.absoluteFont(font, zoom);
+            edit.view.Input.Height = Math.round(tall * zoom);
             edit.host.X = Math.round(x0 + geometry.x * zoom - 6);
             edit.host.Y = Math.round(y0 + (geometry.y + top) * zoom - 8);
             edit.host.Width = Math.round(geometry.width * zoom + 12);
-            edit.host.Height = Math.round((tall + 8) * zoom);
+            edit.host.Height = Math.round(tall * zoom + 8);
         } else {
             edit.host.X = Math.round(x0 + geometry.x * zoom - 4);
             edit.host.Y = Math.round(y0 + geometry.y * zoom - 1);
@@ -1447,7 +1454,7 @@ class PaperForm extends Form {
             }
             region.page = page + 1;
             region.x = margins.left;
-            region.y = 58;
+            region.y = Document.contentTop(this.document);
             region.width = width;
             region.height = 0;
             return region;
@@ -1455,7 +1462,7 @@ class PaperForm extends Form {
         const height = Math.max(30, Pdf.height(region, width,
                                                this.document.mathStyles,
                                                this.document.textStyles));
-        let page = 1, y = 58, found = false;
+        let page = 1, y = Document.contentTop(this.document), found = false;
         for (let i = 0; i < this.document.regions.length; i++) {
             const other = this.document.regions[i];
             if (other === region)
@@ -1468,10 +1475,10 @@ class PaperForm extends Form {
             found = true;
         }
         if (!found)
-            y = margins.top + 58;
+            y = Document.contentTop(this.document);
         if (y + height > pageSize.height - 36) {
             page++;
-            y = 58;
+            y = Document.contentTop(this.document);
         }
         region.page = page;
         region.x = margins.left;

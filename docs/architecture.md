@@ -337,8 +337,8 @@ a host over the sheet with the header, source box and preview hidden: what is
 left is the 2D editor, drawing the formula and its caret at the object's
 coordinates.  The window's `MathPalette` is a global toolbar that calls the
 focused view's `BtnFraction_Click` and friends.  Esc or a click elsewhere ends the edit and
-`rebuild` recreates the region views from the document.  The editor draws at 100%: a sheet point is a pixel, so the caret
-lands on the glyph; zoom is for reading, and starting an edit returns to 100%.
+`rebuild` recreates the region views from the document.  The editor draws at 100%, where a canvas unit is a screen pixel, so the
+caret lands on the glyph; zoom is for reading, and starting an edit returns to 100%.
 
 Inside a formula, the signs are editable too: a fraction bar and a binary
 operator are slots of their own, so clicking one highlights it and typing
@@ -491,7 +491,22 @@ title is an ordinary text region whose style is `title`, not a widget and not
 a separate document style.  The properties dialog shows page and margins in
 millimetres (`Document.pointsFromMillimeters`), while the document and every
 region coordinate stay in PDF points; the grid is in millimetres and is drawn
-only between the margins.  `Document.margin` is an
+only between the margins.  Every face drawn on the page is an absolute size
+in page units (`Document.pageFont`: `"Cantarell 11"` is `"Cantarell 11px"`,
+11 points in the PDF) rather than points at the desktop's resolution, which
+drew an 11 pt style at 14.7 pt and grew with the desktop's text scale.  The
+2D math, plots and data charts keep their numbers in canvas units
+(`Document.CanvasUnits`, 4/3 per point, with absolute faces from
+`Document.canvasFont`), and `Pdf.drawMath`/`Pdf.drawCanvas` draw them scaled
+by 3/4; `Pdf.mathHeight` and `Pdf.mathBox` answer their size in points.  The
+sheet shows a point as 4/3 pixel at 100 % (`PaperForm.sheetZoom`), so a canvas
+on the sheet is at its own scale and the in-place math editor matches it.
+The header's text and rule are in the top margin (18 and 4 points above
+it); the title region starts at `margins.top` and the objects at
+`Document.contentTop` (10 points lower).  `Document.placeTitle` moves the
+objects below a title that would cover them, and a title saved at the old
+default (y 10, at the left margin) is placed again when the paper opens.
+`Document.margin` is an
 accessor over the four margins, and old documents that only have `margin` are
 read into all four.  `Document.fitToPage` keeps a region on the sheet when the
 page or a margin changes.

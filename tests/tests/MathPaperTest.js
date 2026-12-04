@@ -2391,8 +2391,35 @@ class MathPaperTest extends Test {
         this.Eq(title.style, "title");
         this.Eq(title.source, "A paper");
         this.Eq(document.regions[0], title);
-        this.Eq(title.y, 10);
+        /* The title is inside the top margin's edge, not in the margin with
+         * the header and its rule. */
+        const margins = Document.marginsOf(document);
+        this.Eq(title.y, margins.top);
+        this.Eq(Document.contentTop(document), margins.top + 10);
         this.Eq(Document.titleText(document), "A paper");
+
+        /* A paper saved with the old title at y 10 moves it down, and what
+         * started under it moves just enough not to sit under it. */
+        const old = this.doc();
+        old.regions.push({ type: "text", source: "Old", style: "title",
+                           page: 1, x: margins.left, y: 10, width: 499,
+                           height: 46 });
+        old.regions.push({ type: "math", source: "a := 1", page: 1,
+                           x: margins.left, y: 58, width: 200, height: 34 });
+        old.regions.push({ type: "math", source: "b := 2", page: 1,
+                           x: margins.left, y: 120, width: 200, height: 34 });
+        old.regions.push({ type: "math", source: "c := 3", page: 2,
+                           x: margins.left, y: 58, width: 200, height: 34 });
+        Document.ensureTitleRegion(old);
+        const moved = old.regions[0];
+        this.Eq(moved.y, margins.top);
+        this.Eq(old.regions[1].y, moved.y + moved.height + 6);
+        this.Eq(old.regions[2].y - old.regions[1].y, 62,
+                "the objects below keep their spacing");
+        this.Eq(old.regions[3].y, 58, "page 2 is not touched");
+        Document.ensureTitleRegion(old);
+        this.Eq(old.regions[1].y, moved.y + moved.height + 6,
+                "a placed title is not moved twice");
 
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].style, "title");
@@ -2668,7 +2695,7 @@ class MathPaperTest extends Test {
         const richTitle = { type: "text", style: "title", rich: true,
                             source: "A **bold** and *italic* line." };
         const titleLayout = Pdf.textLayout(richTitle, 300, document.textStyles);
-        this.Eq(titleLayout.font, "Cantarell Bold 20");
+        this.Eq(titleLayout.font, "Cantarell Bold 20px");
         this.Eq(titleLayout.blocks[0].text,
                 "A <b>bold</b> and <i>italic</i> line.");
         const richBody = { type: "text", style: "body", rich: true,
@@ -3718,9 +3745,9 @@ class MathPaperTest extends Test {
         const styles = Document.defaultTextStyles();
         const title = { type: "text", style: "title", source: long };
         const layout = Pdf.textLayout(title, 499, styles);
-        this.Eq(layout.font, "Cantarell Bold 20");
+        this.Eq(layout.font, "Cantarell Bold 20px");
         this.Eq(layout.height,
-                Text.Height(long, "Cantarell Bold 20", { Width: 499 }));
+                Text.Height(long, "Cantarell Bold 20px", { Width: 499 }));
         this.Eq(Pdf.height(title, 499, null, styles),
                 Pdf.textTop(Pdf.textSpec(styles, "title")) + layout.height);
         this.Check(Pdf.height(title, 499, null, styles) >
@@ -3737,7 +3764,7 @@ class MathPaperTest extends Test {
         this.Eq(Pdf.textSpec(styles, "toString").family, "Cantarell");
         this.Eq(Pdf.textLayout({ type: "text", style: "constructor",
                                  source: "x" }, 200, styles).font,
-                "Cantarell 11");
+                "Cantarell 11px");
 
         /* Alignment is the layout's: a centred line starts right of a left
          * one, and the measured height does not change. */
@@ -3757,6 +3784,42 @@ class MathPaperTest extends Test {
         const pages = Pdf.write(path, document, this.engine);
         this.Check(pages >= 1, "the wrapped PDF has a page");
         this.Check(File.Info(path).Size > 0, "the wrapped PDF was written");
+        File.Delete(path);
+    }
+
+    /* The page is in points and its faces are absolute: an N pt style is N
+     * page units, which is N points in the PDF, on any desktop.  A formula,
+     * a plot and a chart are laid out in canvas units (96 per inch) and the
+     * page draws them scaled back to points. */
+    testPageUnits() {
+        this.Eq(Document.pageFont("Cantarell Bold 20"), "Cantarell Bold 20px");
+        this.Eq(Document.canvasFont("Cantarell 9"), "Cantarell 12px");
+        this.Eq(Document.canvasFont("STIX Two Math 14px"), "STIX Two Math 14px");
+        this.Eq(Document.absoluteFont("Sans 11", 2), "Sans 22px");
+        this.Eq(MathLayout.fontPixels("STIX Two Math 15px"), 15);
+        this.Eq(MathLayout.fontPixels("STIX Two Math 15"), 20);
+
+        /* An 11 pt paragraph line is about 11 pt tall plus its leading,
+         * not the 14.67 units of a 96 dpi face. */
+        const line = Text.Height("Ag", Document.pageFont("Cantarell 11"));
+        this.Check(line >= 11 && line < 16, "an 11 pt line is " + line + " units");
+
+        const style = Document.defaultMathStyles();
+        const source = "x^2 + 1";
+        this.Eq(Pdf.mathHeight(source, style),
+                MathLayout.height(source, style) * 72 / 96);
+        const box = MathLayout.layout(source, undefined, style);
+        this.Eq(Pdf.mathBox(source, style).w, box.w * 72 / 96);
+
+        /* A paper with an 11 pt paragraph still writes; tests/golden.sh
+         * reads the sizes back from the PDF. */
+        const document = this.doc();
+        document.regions.push({ type: "text", source: "Measured in points.",
+                                style: "body", page: 1, x: 48, y: 100,
+                                width: 400, height: 30 });
+        const path = Path.Join(Application.CacheDirectory, "math-units-test.pdf");
+        Pdf.write(path, document, this.engine);
+        this.Check(File.Info(path).Size > 0, "the unit PDF was written");
         File.Delete(path);
     }
 

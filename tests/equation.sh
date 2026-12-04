@@ -68,7 +68,7 @@ if ! xdotool search --name "^Math Papper$" >/dev/null 2>&1; then
 fi
 
 # Edit the first region and put the caret on the name x.
-xdotool mousemove 590 300 click --repeat 2 --delay 120 1; sleep 0.9
+xdotool mousemove 533 340 click --repeat 2 --delay 120 1; sleep 0.9
 xdotool key Home; sleep 0.3
 xdotool key Right; sleep 0.3
 

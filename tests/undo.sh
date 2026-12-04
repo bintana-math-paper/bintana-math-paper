@@ -121,11 +121,20 @@ if [[ $y0 != none ]]; then
         fail=1
     fi
 
-    xdotool mousemove 490 203 click 1; sleep 0.5
+    xdotool mousemove 420 262 click 1; sleep 0.5
     xdotool key Delete; sleep 0.8
+    save
+    if grep -q '"style": "title"' "$PAPER"; then
+        echo "undo: the click did not select and delete the title" >&2
+        fail=1
+    fi
     undo
     undo
     save
+    if [[ $(paragraph source) != hello ]]; then
+        echo "undo: two undos went past the move (source '$(paragraph source)')" >&2
+        fail=1
+    fi
     back=$(paragraph y)
     if [[ $back != "$y0" ]]; then
         echo "undo: the move was not undone after a restore (y $back, want $y0, moved $moved)" >&2

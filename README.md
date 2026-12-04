@@ -431,7 +431,10 @@ metadata the LaTeX and MathML exports use and follows the region's text.
 
 The dialog presents page dimensions and margins in millimetres; the document
 itself stores the sheet in PDF points, like every region coordinate, and the
-grid size in millimetres.  `margin` is still written beside `margins` for a
+grid size in millimetres.  Type sizes are real points: an 11 pt style prints
+at 11 pt whatever the desktop's resolution or text scale, and the sheet shows
+the page at its physical size at 100 %.  The title sits at the top margin,
+under the header and its rule.  `margin` is still written beside `margins` for a
 reader of the old format; `margin` on a `Document` reads the left margin and
 sets all four.
 
