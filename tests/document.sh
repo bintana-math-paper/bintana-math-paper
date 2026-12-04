@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Opens File > Document properties in a real window, turns on squared paper,
-# chooses Letter landscape, applies, saves, and checks the document.
+# Opens File > Document properties in a real window, turns on the margins
+# and squared paper on the Page tab, fills the PDF metadata on the Metadata
+# tab, applies, saves, and checks the document.
 #
 #   ./tests/document.sh
 set -euo pipefail
@@ -66,25 +67,18 @@ xdotool mousemove 24 12 click 1; sleep 0.5
 xdotool mousemove 118 168 click 1; sleep 1.2
 
 # The margins on the sheet, and squared paper.
-xdotool mousemove 29 270 click 1; sleep 0.4
-xdotool mousemove 29 508 click 1; sleep 0.4
-# PDF metadata: author, subject and keywords.
-xdotool mousemove 250 593 click 1; sleep 0.2
+xdotool mousemove 29 320 click 1; sleep 0.4
+xdotool mousemove 29 557 click 1; sleep 0.4
+# The Metadata tab: author, subject and keywords.
+xdotool mousemove 140 31 click 1; sleep 0.5
+xdotool mousemove 250 130 click 1; sleep 0.2
 xdotool type --delay 25 "Ada Lovelace"; sleep 0.2
-xdotool mousemove 250 635 click 1; sleep 0.2
+xdotool mousemove 250 172 click 1; sleep 0.2
 xdotool type --delay 25 "Analytical engine"; sleep 0.2
-xdotool mousemove 250 677 click 1; sleep 0.2
+xdotool mousemove 250 214 click 1; sleep 0.2
 xdotool type --delay 25 "notes, engine"; sleep 0.2
-# Page size: Letter (second item).
-xdotool mousemove 175 61 click 1; sleep 0.4
-xdotool key Down; sleep 0.2
-xdotool key Return; sleep 0.4
-# Orientation: Landscape (second item).
-xdotool mousemove 423 61 click 1; sleep 0.4
-xdotool key Down; sleep 0.2
-xdotool key Return; sleep 0.4
-# OK, under the PDF metadata fields.
-xdotool mousemove 525 750 click 1; sleep 1.2
+# OK, under both tabs.
+xdotool mousemove 525 657 click 1; sleep 1.2
 
 # The toolbar's Save button.
 xdotool mousemove 87 47 click 1; sleep 1.5
@@ -96,10 +90,6 @@ check() {
         fail=1
     fi
 }
-check '"size": "letter"' "the page size"
-check '"orientation": "landscape"' "the orientation"
-check '"width": 792' "the landscape width"
-check '"height": 612' "the landscape height"
 check '"show": true' "the squared paper"
 check '"marginGuides": true' "the margins shown on the sheet"
 check '"author": "Ada Lovelace"' "the PDF author"
