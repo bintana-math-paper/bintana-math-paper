@@ -1455,10 +1455,16 @@ class PaperForm extends Form {
             height: Math.max(1, Math.floor((y1 - y0) * current.height))
         };
         region.crop = next;
-        region.height = Math.max(20, geometry.width * next.height / next.width);
-        const page = this.pageSize();
-        if (region.y + region.height > page.height - 24)
-            region.height = Math.max(20, page.height - 24 - region.y);
+        /* The box is the result: the picture keeps its place and scale and
+         * only the pixels outside the box go away.  Keeping the old width
+         * while the aspect changed the height would make a side drag jump
+         * the image to a different size than the box the person drew. */
+        const nextLeft = Math.round(left), nextRight = Math.round(right);
+        const nextTop = Math.round(top), nextBottom = Math.round(bottom);
+        region.x = nextLeft;
+        region.y = nextTop;
+        region.width = Math.max(20, nextRight - nextLeft);
+        region.height = Math.max(20, nextBottom - nextTop);
         this.recalculate();
         this.dirty = true;
         this.commit("Crop image");

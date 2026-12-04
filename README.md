@@ -529,8 +529,9 @@ and four corners; drag one to resize, or use the dialog.  Select an image
 and use **Format > Crop image…** (or press **C**), or
 right-click it and choose **Crop…**.  A crop box appears with handles on its
 four edges and four corners; drag a handle (or the box itself) and press
-**Enter** to apply; Esc cancels.  The crop is mapped into the source pixels
-and the display height follows the new crop.
+**Enter** to apply; Esc cancels.  The box becomes the region's rectangle:
+the picture stays in place and only what the box encloses remains, with no
+change of scale.
 
 A math region may set `evaluate: false` to be drawn without asking Qalculate
 for a value.  A formula the engine cannot read then stays as notation instead
