@@ -36,9 +36,8 @@ class TextRegion extends Component {
     }
 
     applyStyle() {
-        const styles = Document.textStylesResolved(this.textStyles);
-        const spec = styles[this.styleName] || styles.body;
-        const font = Document.fontValue(spec);
+        const font = Document.fontValue(Pdf.textSpec(this.textStyles,
+                                                     this.styleName));
         Input.Font = font;
         Preview.Font = font;
     }
@@ -52,12 +51,12 @@ class TextRegion extends Component {
         const spell = this.align === "center" ? "Center"
                     : this.align === "right" ? "Right" : "Left";
         Preview.Alignment = spell;
-        /* The plain text editor does not expose justification in this
-         * runtime; assigning it is harmless if it ever does. */
+        /* The editor is aligned like the paragraph it edits in place.  A
+         * runtime older than `TextEditor.Alignment` refuses the property;
+         * the editor then stays left-aligned. */
         try {
             Input.Alignment = spell;
         } catch (error) {
-            /* the editor stays left-aligned while editing */
         }
     }
 

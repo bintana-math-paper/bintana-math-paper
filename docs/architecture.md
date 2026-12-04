@@ -351,10 +351,9 @@ body moves it, the bottom-right handle resizes a plot or a text block,
 content after each evaluation.  Text is edited in place too: the region's plain
 text editor is moved onto the sheet at the print size, with its header and
 preview hidden, so a paragraph is typed where it prints.  The editor and the
-sheet both break with Pango in the same font, but the editor has its own
-padding, shows the `**` markers and is always left-aligned (the runtime's
-`TextEditor` has no alignment), so a block can re-wrap slightly when the edit
-ends.  Data, matrix, solve, ODE and plot regions open their settings
+sheet both break with Pango in the same font and alignment
+(`TextEditor.Alignment`), but the editor has its own padding and shows the
+`**` markers, so a block can re-wrap slightly when the edit ends.  Data, matrix, solve, ODE and plot regions open their settings
 in a modal dialog on double-click.  A secondary click builds the sheet's
 context menu for the selected region.
 

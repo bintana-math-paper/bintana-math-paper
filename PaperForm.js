@@ -1348,9 +1348,8 @@ class PaperForm extends Form {
         if (text) {
             view.Preview.Visible = false;
             view.Input.Visible = true;
-            /* The form asks for 84 pixels; on the sheet the block is exactly
-             * as tall as it prints. */
-            view.Input.Height = Math.max(40, Math.round(geometry.height));
+            /* The form asks for 84 pixels; on the sheet `placeSheetEditor`
+             * makes the block as tall as what it shows. */
             view.Input.VExpand = true;
             view.Input.Font = Document.fontValue(
                 Document.textStyleOf(this.document, region.style));
@@ -1405,12 +1404,23 @@ class PaperForm extends Form {
         const edit = this.sheetEdit;
         if (edit.text) {
             /* The text view has a 6-pixel side margin and a 4-pixel top one;
-             * put those back so the first line lands where it prints. */
+             * put those back so the first line lands where it prints, which
+             * is the style's inset below the region's top. */
+            const region = this.document.regions[this.sheetEdit.index];
+            const spec = Pdf.textSpec(this.document.textStyles, region.style);
+            const top = Pdf.textTop(spec);
+            /* The editor shows the source with its `**` markers, which can
+             * take more lines than the drawn paragraph: measure what it
+             * shows, so the last line is never cut off. */
+            const shown = Text.Height(String(region.source || ""),
+                                      Document.fontValue(spec),
+                                      { Width: Math.max(1, Math.floor(geometry.width)) });
+            const tall = Math.max(32, geometry.height - top, shown) + 8;
+            edit.view.Input.Height = Math.round(tall);
             edit.host.X = Math.round(x0 + geometry.x * zoom - 6);
-            edit.host.Y = Math.round(y0 + geometry.y * zoom - 8);
+            edit.host.Y = Math.round(y0 + (geometry.y + top) * zoom - 8);
             edit.host.Width = Math.round(geometry.width * zoom + 12);
-            edit.host.Height = Math.round(Math.max(40, geometry.height + 8) *
-                                          zoom);
+            edit.host.Height = Math.round((tall + 8) * zoom);
         } else {
             edit.host.X = Math.round(x0 + geometry.x * zoom - 4);
             edit.host.Y = Math.round(y0 + geometry.y * zoom - 1);
