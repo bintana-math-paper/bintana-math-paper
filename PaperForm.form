@@ -1609,6 +1609,10 @@
           "text": "Plot format…"
         },
         {
+          "name": "MnuFormatCrop",
+          "text": "Crop image…"
+        },
+        {
           "separator": true
         },
         {

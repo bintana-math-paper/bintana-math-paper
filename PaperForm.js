@@ -1658,6 +1658,14 @@ class PaperForm extends Form {
                 return true;
             }
         }
+        if ((key === "c" || key === "C") && !ctrl && !alt && !shift &&
+            this.pageSelection >= 0) {
+            const region = this.document.regions[this.pageSelection];
+            if (region && region.type === "image") {
+                this.MnuCtxCrop_Click();
+                return true;
+            }
+        }
         if (this.sheetInsert && !ctrl && !alt) {
             if (key === "quotedbl") {
                 this.createAtCursor("", true);
@@ -3104,6 +3112,7 @@ class PaperForm extends Form {
         this.Status.Text = moved + " region" + (moved === 1 ? "" : "s") + " aligned";
     }
 
+    MnuFormatCrop_Click() { this.MnuCtxCrop_Click(); }
     MnuFormatRegionsLeft_Click() { this.alignRegions("left"); }
     MnuFormatRegionsTop_Click()  { this.alignRegions("top"); }
 
@@ -3235,8 +3244,6 @@ class PaperForm extends Form {
                 items.push({ name: "MnuCtxDisplay",
                              text: region.evaluate === false
                                  ? "Evaluate again" : "Display only" });
-            if (region.type === "image")
-                items.push({ name: "MnuCtxCrop", text: "Crop…" });
             if (region.type === "text") {
                 items.push({ name: "MnuCtxTextStyles",
                              text: "Text styles…" });
@@ -3247,6 +3254,8 @@ class PaperForm extends Form {
                 ] });
             }
             items.push({ separator: true });
+            if (region.type === "image")
+                items.push({ name: "MnuCtxCrop", text: "Crop…" });
             items.push({ name: "MnuCtxCopy", text: "Copy this region" });
             items.push({ name: "MnuCtxDuplicate", text: "Duplicate" });
             items.push({ name: "MnuCtxDelete", text: "Delete" });
@@ -3276,8 +3285,10 @@ class PaperForm extends Form {
             return;
         const region = this.document.regions[index];
         const geometry = region && Document.geometryOf(region);
-        if (!geometry || region.type !== "image")
+        if (!geometry || region.type !== "image") {
+            this.Status.Text = "Select an image to crop";
             return;
+        }
         this.sheetDrag = null;
         this.sheetResize = null;
         this.sheetCrop = { index: index, page: geometry.page,
