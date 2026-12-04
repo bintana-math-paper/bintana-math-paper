@@ -3199,6 +3199,30 @@ class MathPaperTest extends Test {
         this.Eq(Rich.markupRange(model, 2, 6), "<b>bold</b>");
         this.Eq(Rich.markupRange(Rich.parse("a<b", true), 0, 3, [1, 2]),
                 "a<u>&lt;</u>b");
+
+        /* A link hides its target, keeps the label, and nests parentheses in
+         * the target so a URL of its own survives. */
+        const linked = Rich.parse(
+            "Ver [el sitio](https://example.com/a(b)) y [arriba](#metodo).",
+            false);
+        this.Eq(linked.text, "Ver el sitio y arriba.");
+        this.Eq(linked.links.length, 2);
+        this.Eq(linked.links[0].target, "https://example.com/a(b)");
+        this.Eq(linked.links[0].start, 4);
+        this.Eq(linked.links[0].end, 12);
+        this.Eq(linked.links[1].target, "#metodo");
+        this.Eq(Rich.serialize(linked, false),
+                "Ver [el sitio](https://example.com/a(b)) y [arriba](#metodo).");
+        this.Eq(Rich.markupRange(linked, 4, 12).indexOf("<u>") >= 0, true);
+        this.Eq(Rich.markupRange(linked, 4, 12).indexOf(
+                Rich.LinkColor) >= 0, true);
+
+        /* A bold link keeps its marker outside the brackets. */
+        const boldLink = Rich.parse("**[sitio](https://x.test)**", true);
+        this.Eq(boldLink.text, "sitio");
+        this.Eq(boldLink.marks[0], Rich.Bold);
+        this.Eq(Rich.serialize(boldLink, true),
+                "**[sitio](https://x.test)**");
     }
 
     testTextEdit() {
@@ -3246,6 +3270,16 @@ class MathPaperTest extends Test {
         this.Check(word.active(Rich.Bold), "the selection reads as bold");
         word.toggle(Rich.Bold);
         this.Eq(word.source, "one two");
+
+        /* A link's label is edited like text; the target follows the label. */
+        const link = new TextEdit("ver [sitio](https://x.test) hoy", false);
+        this.Eq(link.model.links.length, 1);
+        link.moveTo(8);
+        link.insert("X");
+        this.Eq(link.source, "ver [sitiXo](https://x.test) hoy");
+        link.moveTo(link.text.indexOf("hoy"));
+        link.backspace(false);
+        this.Eq(link.source, "ver [sitiXo](https://x.test)hoy");
 
         /* Typing continues the run it is in. */
         const run = new TextEdit("**ab**", true);
@@ -4479,5 +4513,84 @@ class MathPaperTest extends Test {
         this.Check(File.Info(marginPath).Size > 0,
                    "the wide-margin PDF was written");
         File.Delete(marginPath);
+    }
+
+    /* A paper's own facts in the PDF: metadata, a bookmark per title/heading,
+     * and the external, bookmark and page links a paragraph carries. */
+    testPdfMetadataAndLinks() {
+        const document = this.doc();
+        document.title = "Informe de cálculo";
+        document.author = "Matías";
+        document.subject = "Examen";
+        document.keywords = "cálculo, examen";
+        document.regions.push({
+            type: "text", source: "Informe de cálculo", style: "title",
+            align: "left", rich: false, page: 1, x: 48, y: 70,
+            width: 450, height: 30
+        });
+        document.regions.push({
+            type: "text", source: "Método", style: "heading",
+            align: "left", rich: false, page: 1, x: 48, y: 120,
+            width: 450, height: 28
+        });
+        document.regions.push({
+            type: "text",
+            source: "Ver [el sitio](https://example.com) y [el método](#metodo),\n" +
+                    "la [página 2](#page:2) y [nada](#falta).",
+            style: "body", align: "left", rich: true,
+            page: 1, x: 48, y: 155, width: 450, height: 80
+        });
+        document.regions.push({
+            type: "text", source: "Segunda página", style: "heading",
+            align: "left", rich: false, page: 2, x: 48, y: 70,
+            width: 450, height: 28
+        });
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.author, "Matías");
+        this.Eq(parsed.subject, "Examen");
+        this.Eq(parsed.keywords, "cálculo, examen");
+
+        const used = {};
+        this.Eq(Pdf.anchorName("Método", used), "metodo");
+        this.Eq(Pdf.anchorName("Método", used), "metodo-2");
+
+        const options = Pdf.exportOptions(document);
+        this.Eq(options.Metadata.Title, "Informe de cálculo");
+        this.Eq(options.Metadata.Author, "Matías");
+        this.Eq(options.Metadata.Subject, "Examen");
+        this.Eq(options.Metadata.Keywords, "cálculo, examen");
+        this.Eq(options.Metadata.Creator, "Bintana Math Papper");
+        this.Eq(options.Outline.length, 3);
+        this.Eq(options.Outline[0].Title, "Informe de cálculo");
+        this.Eq(options.Outline[1].Title, "Método");
+        this.Eq(options.Outline[2].Page, 2);
+        this.Eq(options.Destinations[1].Name, "metodo");
+        this.Eq(options.Destinations[1].Page, 1);
+
+        let uri = null, dest = null, page = null;
+        for (let i = 0; i < options.Links.length; i++) {
+            const link = options.Links[i];
+            if (link.Uri)
+                uri = link;
+            else if (link.Dest)
+                dest = link;
+            else if (link.ToPage)
+                page = link;
+        }
+        this.Check(uri !== null, "the external link is an annotation");
+        this.Eq(uri.Uri, "https://example.com");
+        this.Check(dest !== null, "the bookmark link is an annotation");
+        this.Eq(dest.Dest, "metodo");
+        this.Check(page !== null, "the page link is an annotation");
+        this.Eq(page.ToPage, 2);
+        this.Eq(options.Links.length, 3);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-papper-metadata-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the paper with links has a page");
+        this.Check(File.Info(path).Size > 0, "the paper with links was written");
+        File.Delete(path);
     }
 }

@@ -59,6 +59,9 @@ export class DocumentForm extends Form {
         dlg.GridOn.Active = grid.show;
         dlg.MarginGuides.Active = Document.marginGuidesOf(document);
         dlg.GridSize.Value = grid.size;
+        dlg.Author.Text = document.author || "";
+        dlg.Subject.Text = document.subject || "";
+        dlg.Keywords.Text = document.keywords || "";
 
         dlg.syncing = false;
         dlg.Show();
@@ -142,6 +145,9 @@ export class DocumentForm extends Form {
             size: Math.round(GridSize.Value * 10) / 10
         };
         this.document.marginGuides = MarginGuides.Active === true;
+        this.document.author = String(Author.Text || "").trim();
+        this.document.subject = String(Subject.Text || "").trim();
+        this.document.keywords = String(Keywords.Text || "").trim();
         const old = this.originalPage || {};
         const oldMargins = this.originalMargins || {};
         const newPage = this.document.page;

@@ -400,6 +400,91 @@
       ]
     },
     {
+      "type": "Separator",
+      "properties": {
+        "Orientation": "Horizontal"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblMetadata",
+      "properties": {
+        "Text": "PDF metadata",
+        "Font": "Bold 10",
+        "HAlign": "Fill",
+        "Style": "heading",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "Grid",
+      "name": "MetadataGrid",
+      "properties": {
+        "Columns": 2,
+        "ColumnSpacing": 10,
+        "RowSpacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblAuthor",
+          "properties": {
+            "Text": "Author",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "Author"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Author",
+          "properties": {
+            "Placeholder": "Who wrote the paper",
+            "AccessibleName": "PDF author",
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblSubject",
+          "properties": {
+            "Text": "Subject",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "Subject"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Subject",
+          "properties": {
+            "Placeholder": "What the paper is about",
+            "AccessibleName": "PDF subject",
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblKeywords",
+          "properties": {
+            "Text": "Keywords",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "Keywords"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Keywords",
+          "properties": {
+            "Placeholder": "Comma separated",
+            "AccessibleName": "PDF keywords",
+            "HExpand": true
+          }
+        }
+      ]
+    },
+    {
       "type": "Label",
       "name": "Spacer",
       "properties": {

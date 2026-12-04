@@ -74,7 +74,7 @@ xdotool key Right; sleep 0.3
 
 # Format > Equation format...
 xdotool mousemove 210 12 click 1; sleep 0.5
-xdotool mousemove 288 119 click 1; sleep 1.2
+xdotool mousemove 288 151 click 1; sleep 1.2
 
 # New style, then rename it to Vectors.
 xdotool mousemove 362 28 click 1; sleep 0.7

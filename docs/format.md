@@ -43,6 +43,9 @@ bintana-gui /path/to/bintana-math-papper paper.mpaper
 |---|---|---|---|
 | `format` | string | required | exactly `"bintana-mathpaper/1"` |
 | `title` | string | `"Untitled"` | paper metadata; the sheet's heading is a text region (see [The title](#the-title)) |
+| `author` | string | `""` | PDF author metadata |
+| `subject` | string | `""` | PDF subject metadata |
+| `keywords` | string | `""` | PDF keywords metadata |
 | `precision` | number | `10` | significant digits for results, 1–15 |
 | `page` | object | A4 portrait | sheet size; see below |
 | `margins` | object | 48 pt on each side | `{ top, right, bottom, left }` in PDF points, 12–144 |
@@ -181,12 +184,19 @@ With `rich: false` the source is literal text.  With `rich: true`:
 
 - `**bold**` and `*italic*` toggle;
 - a line that starts with `- ` is a list item (a bullet before the item);
-- `\*`, `\-` and `\\` are a literal `*`, `-` and `\`;
+- `\*`, `\-`, `\[`, `\]` and `\\` are a literal `*`, `-`, `[`, `]` and `\`;
 - markers toggle within the prose; the application closes them at the end of
   each paragraph, and a list item starts with no marks.
 
 Bold, italic and list items also make a region rich when edited in the
 application, so `rich` is an input, not a decoration.
+
+A link is `[label](target)` in either mode; it draws the label blue and
+underlined and becomes a PDF annotation.  `target` is a full `https:` or
+`mailto:` URI, `#name` for a bookmark, or `#page:3` for a page.  A bookmark's
+`name` is the title or heading text in lower-case ASCII with hyphens (`Método`
+is `metodo`); the title and every `heading` text region become PDF bookmarks.
+A target may contain its own parentheses; `\)` and `\(` make them literal.
 
 ### `math`
 
@@ -608,7 +618,8 @@ application places every region in order.
 5. Quote the ODE's `x0`, `y0`, `x1` and `steps`; they are strings in the
    format.
 6. Set `rich: true` if a text region uses `**bold**`, `*italic*` or `- `
-   items; otherwise they print literally.
+   items; otherwise they print literally.  `[label](target)` links work in
+   either mode.
 7. End a page with `{ "type": "pagebreak" }` in flow mode, or give the next
    region a higher `page` when every region has geometry.
 8. Check the region count and the printed errors with the console project

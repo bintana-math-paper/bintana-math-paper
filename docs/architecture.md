@@ -197,16 +197,18 @@ resolution, so the measurement holds without a painter.
 ### `Rich.js`
 
 The source of a rich region is the file's: `**bold**`, `*italic*`, `- `
-items, and a backslash before `*`, `-` or another backslash for the literal
-character.  `Rich.parse(source, rich)` turns it into the **model** that is read
-and edited -- `{ text, marks, bullets }`: the visible text with its paragraphs
-joined by `\n`, a `Rich.Bold | Rich.Italic` mark per character and a flag per
-paragraph -- and `Rich.serialize(model, rich)` writes it back, closing the
-markers at each paragraph's end and escaping what would read as one.  A plain
-region's model is its source.  `Rich.markupRange(model, from, to)` is the
-Pango markup whose laid-out text is exactly that slice, so an index into a
-block is an index into the model.  `Rich.runs`/`plain`/`pango` read a source
-directly (the LaTeX exporter uses them).
+items and `[label](target)` links, and a backslash before a marker for the
+literal character.  `Rich.parse(source, rich)` turns it into the **model** that
+is read and edited -- `{ text, marks, bullets, links }`: the visible text with
+its paragraphs joined by `\n`, a `Rich.Bold | Rich.Italic` mark per character,
+a flag per paragraph and a `{ start, end, target }` per link -- and
+`Rich.serialize(model, rich)` writes it back, closing the markers at each
+paragraph's end and escaping what would read as one.  A plain region's model is
+its source, with links still read.  `Rich.markupRange(model, from, to)` is the
+Pango markup whose laid-out text is exactly that slice, with the link label
+underlined and in `Rich.LinkColor`, so an index into a block is an index into
+the model.  `Rich.runs`/`plain`/`pango` read a source directly (the LaTeX
+exporter uses them).  `TextEdit` moves and trims `links` with the text.
 
 `Pdf.textLayout(region, width, styles, [model], [underline])` builds the blocks
 from the model: a run of prose paragraphs is one block and each item a block
@@ -594,6 +596,13 @@ their equations and answer, ODEs show their curves, a table uses
 taller than a page before `pageMap`, so every line prints.  The same module
 writes from the window and from a `main` project.
 
+`Pdf.exportOptions` is what `Drawing.SavePdf` writes beside the pages: the
+title/author/subject/keywords metadata, an outline item for the title and every
+`heading` text region (each also a named destination), and one link rectangle
+per `[label](target)` in a text region.  `Pdf.anchorName` is the heading's
+bookmark name; `#name` links to it and `#page:3` to a page.  The runtime applies
+the options to cairo's PDF surface and tags each page.
+
 ## Application layer
 
 `PaperForm` owns the document, the `Engine`, the views, the current path, the
@@ -647,8 +656,9 @@ which go through `drawChrome`, never show it.  The page and margins are kept
 to a hundredth of a point (`Document.roundPoints`; the ISO sizes are their
 millimetres, A4 595.28 × 841.89); the
 title is an ordinary text region whose style is `title`, not a widget and not
-a separate document style.  The properties dialog shows page and margins in
-millimetres (`Document.pointsFromMillimeters`), while the document and every
+a separate document style.  The document also keeps `author`, `subject` and
+`keywords` for the PDF; the properties dialog edits them beside the page and
+margins, in millimetres (`Document.pointsFromMillimeters`), while the document and every
 region coordinate stay in PDF points; the grid is in millimetres and is drawn
 only between the margins.  Every face drawn on the page is an absolute size
 in page units (`Document.pageFont`: `"Cantarell 11"` is `"Cantarell 11px"`,

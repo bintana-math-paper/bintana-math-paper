@@ -25,8 +25,9 @@ The vertical slice is usable end to end:
   histogram;
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
-- save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (91 tests).
+- save/open, duplicate, region/page clipboard, undo/redo and PDF export with
+  metadata, bookmarks and external/internal links;
+- a widget-free `lib/mathpaper` with a console test suite (92 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,

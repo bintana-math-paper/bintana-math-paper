@@ -107,7 +107,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   **Italic**) make the selection bold or italic, `- ` at the start of a
   paragraph or **Ctrl+Shift+L** makes it a list item that Return continues
   and a second Return ends; the file keeps `**bold**`, `*italic*` and `- `
-  lines, with `\*` for a literal star.  A plot is an X-Y
+  lines, with `\*` for a literal star.  A paragraph can also carry links:
+  `[label](https://example.com)` opens outside, `[label](#metodo)` goes to
+  the bookmark of that title or heading and `[label](#page:3)` to a page;
+  the label is drawn blue and underlined, and the PDF annotation is the
+  same rectangle.  A plot is an X-Y
   graph with its x and y expressions drawn at the axes (click them to edit),
   automatic y limits, a line style, width, color and legend; double-click the
   graph for its card.
@@ -493,6 +497,9 @@ A `.mpaper` document is JSON:
 
 The title on the sheet is that ordinary text region; the `title` field is the
 metadata the LaTeX and MathML exports use and follows the region's text.
+**File > Document properties…** also edits `author`, `subject` and
+`keywords`.  A PDF carries all four, a bookmark for the title and for every
+`heading` text region, and the links a paragraph writes.
 
 The complete field-by-field reference — every region type, the flow layout
 used when coordinates are omitted, the math source, the styles and a headless
@@ -564,7 +571,7 @@ lib/mathpaper/       the widget-free library
   Document.js          document shape, cloning and clipboard payloads
   Engine.js            Qalculate, dependency order, solve and ODE
   Data.js              CSV parsing, statistics and the linear fit
-  Rich.js              **bold**, *italic* and `- ` items: source <-> model
+  Rich.js              **bold**, *italic*, `- ` items and links: source <-> model
   TextEdit.js          caret, selection and typing over that model
   Catalog.js           functions, units and palette buttons, with templates
   LinearAlgebra.js     determinant, inverse and symmetric eigenvalues

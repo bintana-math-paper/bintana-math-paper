@@ -63,7 +63,7 @@ fi
 
 # Format > Text styles...
 xdotool mousemove 210 12 click 1; sleep 0.5
-xdotool mousemove 238 153 click 1; sleep 1.0
+xdotool mousemove 238 181 click 1; sleep 1.0
 
 # New style, then rename it to Code.
 xdotool mousemove 354 29 click 1; sleep 0.6
