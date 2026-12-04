@@ -2637,6 +2637,20 @@ class MathPaperTest extends Test {
         File.Delete(startPath);
     }
 
+    /* A comma separates arguments on every desktop: with a decimal-comma
+     * locale the engine read `log(8, 2)` as `ln(8.2)` and `min(1.5, 2)` as
+     * 1.52, silently. */
+    testArgumentsAreLocaleFree() {
+        const document = this.doc();
+        this.math(document, "log(8, 2) =");
+        this.math(document, "min(1.5, 2) =");
+        this.math(document, "mod(7, 3) =");
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].result, "3");
+        this.Eq(document.regions[1].result, "1.5");
+        this.Eq(document.regions[2].result, "1");
+    }
+
     testFunctionDefinition() {
         const document = this.doc();
         this.math(document, "f(x) := x^2");
