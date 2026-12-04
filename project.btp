@@ -11,6 +11,7 @@
     "PaperForm.js",
     "DocumentForm.js",
     "EquationForm.js",
+    "TextStyleForm.js",
     "MathRegion.js",
     "TextRegion.js",
     "PlotRegion.js",

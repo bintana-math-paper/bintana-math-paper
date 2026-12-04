@@ -29,13 +29,18 @@
           }
         },
         {
-          "type": "CheckButton",
-          "name": "Heading",
+          "type": "ComboBox",
+          "name": "TextStyle",
           "properties": {
-            "Text": "Heading",
-            "Tooltip": "Show this text as a section heading",
-            "Focusable": false,
-            "VAlign": "Center"
+            "Items": [
+              "Body",
+              "Heading",
+              "Title"
+            ],
+            "Index": 0,
+            "Width": 160,
+            "Tooltip": "Text style: body, heading or title",
+            "AccessibleName": "Text style"
           }
         },
         {

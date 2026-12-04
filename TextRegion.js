@@ -13,9 +13,17 @@ class TextRegion extends Component {
     Load(data) {
         /* Keep `this.data` null while Input raises Change. */
         this.data = null;
-        this.isTitle = data.style === "title";
+        this.styleName = Document.textStyleName(data.style) || "body";
+        this.syncingStyle = true;
+        const names = Document.textStyleNames(this.textStyles);
+        TextStyle.Items = names;
+        TextStyle.Index = names.indexOf(this.styleName);
+        if (TextStyle.Index < 0) {
+            this.styleName = "body";
+            TextStyle.Index = 0;
+        }
+        this.syncingStyle = false;
         Input.Text = data.source || "";
-        Heading.Active = data.style === "heading";
         RichText.Active = data.rich === true;
         this.applyStyle();
         this.applyRich();
@@ -23,8 +31,9 @@ class TextRegion extends Component {
     }
 
     applyStyle() {
-        const font = this.isTitle || Heading.Active
-                   ? "Cantarell Bold 16" : "Cantarell 11";
+        const styles = Document.textStylesResolved(this.textStyles);
+        const spec = styles[this.styleName] || styles.body;
+        const font = Document.fontValue(spec);
         Input.Font = font;
         Preview.Font = font;
     }
@@ -34,11 +43,12 @@ class TextRegion extends Component {
         Preview.Text = RichText.Active ? Rich.markup(Input.Text) : "";
     }
 
-    Heading_Click() {
-        if (!this.data)
+    TextStyle_Select() {
+        if (this.syncingStyle || !this.data)
             return;
-        this.isTitle = false;
-        this.data.style = Heading.Active ? "heading" : "body";
+        const names = Document.textStyleNames(this.textStyles);
+        this.styleName = names[TextStyle.Index || 0] || "body";
+        this.data.style = this.styleName;
         this.applyStyle();
         if (this.onChange)
             this.onChange();

@@ -53,9 +53,13 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   resizes a plot or a text block, and `Delete` removes.  The Flow view still
   lists the regions for the settings the sheet has no control for; a **Pg**
   region starts an explicit page.
-  A text region may be a **Heading** (larger and bold, a `\section*` in the
-  LaTeX export) and may read `**bold**`, `*italic*` and `- ` bullet lines when
-  **Rich** is on, with a live preview under the editor.  A plot is an X-Y
+  A text region wears a **text style** chosen in its header or in the
+  sidebar: **Body**, **Heading**, **Title**, or any style made in **Format >
+  Text styles…**.  That dialog edits the three defaults and creates styles
+  derived from an existing one (change the base or the font); deleting a style
+  returns its regions to its base.  A heading is a `\section*` in the LaTeX
+  export.  **Rich** reads `**bold**`, `*italic*` and `- ` bullet lines, with a
+  live preview under the editor.  A plot is an X-Y
   graph with its x and y expressions drawn at the axes (click them to edit),
   automatic y limits, a line style, width, color and legend; double-click the
   graph for its card.
@@ -404,6 +408,14 @@ A `.mpaper` document is JSON:
   "footer": { "enabled": true, "text": "Page {page} of {pages}",
               "align": "center" },
   "grid": { "show": false, "size": 5 },
+  "textStyles": {
+    "body": { "family": "Cantarell", "size": 11,
+              "bold": false, "italic": false },
+    "heading": { "family": "Cantarell", "size": 16,
+                 "bold": true, "italic": false },
+    "title": { "family": "Cantarell", "size": 20,
+               "bold": true, "italic": false }
+  },
   "regions": [
     { "type": "text", "source": "A calculation paper",
       "style": "title", "rich": false }
@@ -431,7 +443,8 @@ plot code as the screen.
 ```text
 project.btp          the application
 PaperForm            window, toolbar, regions and undo
-DocumentForm         page, margins, title, header, footer and grid
+DocumentForm         page, margins, header, footer and grid
+TextStyleForm        the named text styles and their bases
 MathRegion           linear source, 2D canvas and result
 TextRegion           prose
 DataRegion           CSV table and its summary
@@ -474,9 +487,10 @@ a fixed paper, compares its `pdftotext` output and checks a reference PNG
 hash; it is skipped when `pdftotext` is not installed.  `tests/clipboard.sh`
 runs the real window on a private `Xvfb` display, selects `1 + 2`, copies it,
 pastes it into another math region and saves; `tests/typing.sh`,
-`tests/editing.sh` and `tests/equation.sh` type the Chapter 2 flow, the
-Chapter 4 editing rules and a math style into the real window and check the
-saved document.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
+`tests/editing.sh`, `tests/equation.sh`, `tests/document.sh` and
+`tests/textstyle.sh` type the Chapter 2 flow, the Chapter 4 editing rules, a
+math style, the document properties and a text style into the real window and
+check the saved document.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 Flow view and saves the window and each region through the runtime's
 `Widget.Capture()`, without a screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real

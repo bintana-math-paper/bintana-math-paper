@@ -81,6 +81,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # The document properties dialog (page, margins, title, header, footer, grid)
 ./tests/document.sh
 
+# The text styles dialog (a style derived from Body)
+./tests/textstyle.sh
+
 # Which declared icons this desktop has
 BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
 

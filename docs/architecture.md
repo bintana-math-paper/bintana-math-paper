@@ -490,6 +490,15 @@ accessor over the four margins, and old documents that only have `margin` are
 read into all four.  `Document.fitToPage` keeps a region on the sheet when the
 page or a margin changes.
 
+`textStyles` is a table of named fonts: `body`, `heading` and `title` are the
+defaults, and any other name is a style the person made.  A style may name a
+`base`; the fields it does not set are taken from that base, so a made style
+derives from another.  A text region stores only the style name;
+`Document.textStylesResolved` turns the raw table into concrete fonts for the
+editor, the PDF and both dialogs.  The text region header and the sidebar list
+every name, and `Format > Text styles…` edits the defaults, creates styles and
+reassigns regions when a style is deleted.
+
 The app's undo has two layers:
 
 - the sheet's `UndoStack` records whole-document before/after snapshots for

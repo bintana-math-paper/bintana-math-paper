@@ -2342,6 +2342,39 @@ class MathPaperTest extends Test {
         this.Eq(map.usable, 612 - 30 - 50);
     }
 
+    testTextStyles() {
+        const document = this.doc();
+        this.Eq(document.textStyles.body.size, 11);
+        this.Eq(document.textStyles.heading.size, 16);
+        this.Eq(document.textStyles.title.size, 20);
+
+        document.textStyles.body = { family: "Cantarell", size: 13,
+                                     bold: false, italic: false };
+        document.textStyles.heading = { family: "Cantarell", size: 18,
+                                        bold: true, italic: false };
+        document.textStyles.title = { family: "Cantarell", size: 24,
+                                      bold: true, italic: false };
+        document.textStyles.code = { base: "body", family: "Monospace",
+                                     size: 12 };
+        document.textStyles.derived = { base: "heading" };
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(Document.textStyleOf(parsed, "title").size, 24);
+        this.Eq(Document.textStyleOf(parsed, "body").size, 13);
+        this.Eq(Document.textStyleOf(parsed, "code").family, "Monospace");
+        this.Eq(Document.textStyleOf(parsed, "code").size, 12);
+        this.Eq(Document.textStyleOf(parsed, "derived").size, 18);
+        this.Eq(Document.textStyleOf(parsed, "derived").bold, true);
+        this.Check(Document.textStyleNames(parsed.textStyles)
+                   .indexOf("code") >= 0,
+                   "a made style is listed");
+
+        const body = { type: "text", source: "A line", style: "body" };
+        const title = { type: "text", source: "A line", style: "title" };
+        this.Check(Pdf.height(title, 499, undefined, parsed.textStyles) >
+                   Pdf.height(body, 499, undefined, parsed.textStyles),
+                   "the title style takes more room");
+    }
+
     testTitleRegion() {
         const document = this.doc();
         document.title = "A paper";

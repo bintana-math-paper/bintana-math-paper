@@ -1,0 +1,188 @@
+{
+  "format": "bintana-form/1",
+  "class": "TextStyleForm",
+  "properties": {
+    "Text": "Text styles",
+    "Width": 550,
+    "Height": 470,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "LblStyle",
+      "properties": {
+        "X": 14,
+        "Y": 16,
+        "Width": 56,
+        "Height": 24,
+        "Text": "Style",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "StyleList",
+      "properties": {
+        "X": 74,
+        "Y": 12,
+        "Width": 220,
+        "Height": 34,
+        "Items": [
+          "body",
+          "heading",
+          "title"
+        ],
+        "Index": 0,
+        "AccessibleName": "Text style"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnNew",
+      "properties": {
+        "X": 304,
+        "Y": 12,
+        "Width": 100,
+        "Height": 34,
+        "Text": "New style",
+        "Tooltip": "Create a style derived from the selected one"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnDelete",
+      "properties": {
+        "X": 414,
+        "Y": 12,
+        "Width": 110,
+        "Height": 34,
+        "Text": "Delete style",
+        "Tooltip": "Remove a user style; its regions fall back to its base"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblName",
+      "properties": {
+        "X": 14,
+        "Y": 58,
+        "Width": 56,
+        "Height": 24,
+        "Text": "Name",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "TxtName",
+      "properties": {
+        "X": 74,
+        "Y": 54,
+        "Width": 450,
+        "Height": 34,
+        "Text": "",
+        "AccessibleName": "Text style name"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblBase",
+      "properties": {
+        "X": 14,
+        "Y": 100,
+        "Width": 56,
+        "Height": 24,
+        "Text": "Based on",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "BaseStyle",
+      "properties": {
+        "X": 74,
+        "Y": 96,
+        "Width": 450,
+        "Height": 34,
+        "Items": [
+          "None"
+        ],
+        "Index": 0,
+        "AccessibleName": "Base text style"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblFont",
+      "properties": {
+        "X": 14,
+        "Y": 142,
+        "Width": 56,
+        "Height": 24,
+        "Text": "Font",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "FontButton",
+      "name": "FontValue",
+      "properties": {
+        "X": 74,
+        "Y": 138,
+        "Width": 450,
+        "Height": 34,
+        "Tooltip": "The font this style sets; unset fields follow its base"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblHint",
+      "properties": {
+        "X": 14,
+        "Y": 184,
+        "Width": 514,
+        "Height": 36,
+        "Text": "body, heading and title are the defaults.  A new style is derived from the selected one; change its base or its font.  Each text region picks a style in its header.",
+        "Style": "dim-label",
+        "Wrap": true
+      }
+    },
+    {
+      "type": "DrawingArea",
+      "name": "Preview",
+      "properties": {
+        "X": 14,
+        "Y": 226,
+        "Width": 514,
+        "Height": 160,
+        "Tooltip": "A sample of the selected style"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnCancel",
+      "properties": {
+        "X": 340,
+        "Y": 408,
+        "Width": 90,
+        "Height": 36,
+        "Text": "Cancel",
+        "Cancel": true
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnOk",
+      "properties": {
+        "X": 440,
+        "Y": 408,
+        "Width": 106,
+        "Height": 36,
+        "Text": "OK",
+        "Style": "suggested-action",
+        "Default": true
+      }
+    }
+  ]
+}

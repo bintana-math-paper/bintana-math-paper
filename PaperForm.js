@@ -31,6 +31,7 @@ class PaperForm extends Form {
         this.syncingOutline = false;
         this.syncingFormat = false;
         this.syncingPlot = false;
+        this.syncingTextStyle = false;
         this.pageZoom  = 1;
         this.sheetEdit = null;
         this.sheetResize = null;
@@ -205,6 +206,7 @@ class PaperForm extends Form {
 
             view.data = data;
             view.mathStyles = this.document.mathStyles;
+            view.textStyles = this.document.textStyles;
             view.picked = false;
             view.Load(data);
             view.onChange = () => this.edited();
@@ -372,7 +374,8 @@ class PaperForm extends Form {
             data.y = this.sheetInsert.y;
             data.width = Math.max(120, width);
             data.height = Math.max(30, Pdf.height(data, data.width,
-                                                  this.document.mathStyles));
+                                                  this.document.mathStyles,
+                                                  this.document.textStyles));
             this.sheetInsert = null;
         } else {
             this.placeNewRegion(data);
@@ -841,7 +844,8 @@ class PaperForm extends Form {
                 if (this.sheetEdit && this.sheetEdit.index === i)
                     continue;
                 Pdf.draw(p, region, geometry.y, geometry.width, this.engine,
-                         geometry.x, this.document.mathStyles);
+                         geometry.x, this.document.mathStyles,
+                         this.document.textStyles);
             }
 
             p.Pop();
@@ -1329,7 +1333,8 @@ class PaperForm extends Form {
         data.y = y;
         data.width = width;
         data.height = Math.max(30, Pdf.height(data, width,
-                                              this.document.mathStyles));
+                                              this.document.mathStyles,
+                                              this.document.textStyles));
 
         const before = this.snapshot();
         this.document.regions.push(data);
@@ -1438,9 +1443,8 @@ class PaperForm extends Form {
              * as tall as it prints. */
             view.Input.Height = Math.max(40, Math.round(geometry.height));
             view.Input.VExpand = true;
-            view.Input.Font = region.style === "title" ||
-                              region.style === "heading"
-                            ? "Cantarell Bold 16" : "Cantarell 10";
+            view.Input.Font = Document.fontValue(
+                Document.textStyleOf(this.document, region.style));
         } else {
             /* Keep the result line under the formula: it is part of the
              * object's height, and hiding it leaves a silent gap. */
@@ -1530,7 +1534,8 @@ class PaperForm extends Form {
             return region;
         }
         const height = Math.max(30, Pdf.height(region, width,
-                                               this.document.mathStyles));
+                                               this.document.mathStyles,
+                                               this.document.textStyles));
         let page = 1, y = 58, found = false;
         for (let i = 0; i < this.document.regions.length; i++) {
             const other = this.document.regions[i];
@@ -1569,7 +1574,8 @@ class PaperForm extends Form {
                 continue;
             if (region.type === "math" || region.type === "text") {
                 const height = Pdf.height(region, geometry.width,
-                                          this.document.mathStyles);
+                                          this.document.mathStyles,
+                                          this.document.textStyles);
                 if (height > 0 && height !== geometry.height)
                     region.height = height;
             }
@@ -1654,6 +1660,8 @@ class PaperForm extends Form {
             PropSize.Text = "";
             PropPos.Text = "";
             BtnFlowSettings.Enabled = false;
+            TextStyleRow.Visible = false;
+            RegionTextStyle.Enabled = false;
             this.updateFormatControls(null);
             this.updatePlotControls(null);
             return;
@@ -1669,6 +1677,16 @@ class PaperForm extends Form {
             ? "x " + Math.round(geometry.x) + ", y " +
               Math.round(geometry.y) : "";
         BtnFlowSettings.Enabled = true;
+        const text = region.type === "text";
+        TextStyleRow.Visible = text;
+        RegionTextStyle.Enabled = text;
+        if (text) {
+            const names = Document.textStyleNames(this.document.textStyles);
+            this.syncingTextStyle = true;
+            RegionTextStyle.Items = names;
+            RegionTextStyle.Index = Math.max(0, names.indexOf(region.style));
+            this.syncingTextStyle = false;
+        }
         this.updateFormatControls(region);
         this.updatePlotControls(region);
         if (!this.syncingOutline) {
@@ -1849,6 +1867,26 @@ class PaperForm extends Form {
                          : "Equation format for the whole paper";
     }
 
+    MnuFormatText_Click() {
+        if (!this.document)
+            return;
+        const before = this.snapshot();
+        TextStyleForm.edit(this.document, () => {
+            const after = this.snapshot();
+            if (after === before)
+                return;
+            this.dirty = true;
+            this.rebuild();
+            this.recalculate();
+            this.renderPageView();
+            this.undo.Add("Text styles",
+                          () => this.restore(after),
+                          () => this.restore(before));
+            this.updateUndo();
+            this.Status.Text = "Text styles changed";
+        });
+    }
+
     MnuFormatPlot_Click() {
         const index = this.pageSelection;
         if (!this.document || index < 0 ||
@@ -1896,6 +1934,25 @@ class PaperForm extends Form {
             }
             return;
         }
+    }
+
+    RegionTextStyle_Select() {
+        if (this.syncingTextStyle || !this.document)
+            return;
+        const index = this.pageSelection;
+        if (index < 0 || index >= this.document.regions.length)
+            return;
+        const region = this.document.regions[index];
+        if (region.type !== "text")
+            return;
+        const names = Document.textStyleNames(this.document.textStyles);
+        region.style = names[RegionTextStyle.Index || 0] || "body";
+        const view = this.views[index];
+        if (view && view.Load)
+            view.Load(region);
+        this.dirty = true;
+        this.renderPageView();
+        this.updateStatus();
     }
 
     ResultMode_Select()      { this.applyResultFormat(); }
