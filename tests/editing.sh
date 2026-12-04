@@ -140,7 +140,7 @@ check() {
 check '"source": "a \^ x + y ="' "the power selected before +"
 check '"source": "t := -5"' "the unary minus"
 check '"type": "text"' "the math-to-text conversion"
-check '"source": "yzx"' "the text typed after the conversion"
+check '"source": "x yz"' "the text typed after the conversion"
 check '"source": "1 \* 2"' "the operator replaced from the caret"
 check '"source": "(a + b)"' "the single quote around the sum"
 check '"source": "sqrt(x)"' "the backslash square root"

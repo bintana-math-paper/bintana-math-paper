@@ -26,7 +26,7 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (76 tests).
+- a widget-free `lib/mathpaper` with a console test suite (79 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -191,8 +191,9 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   alignment, the bold/italic runs and the height are one Pango layout in the
   region's style (`Pdf.textLayout`), so a large or serif style no longer
   outgrows its region and a rich paragraph keeps its style's font.
-- Done: `**bold**`, `*italic*` and `- ` bullets inside a text block, with a
-  live preview, PDF runs and LaTeX `\textbf`/`\textit`/`itemize`.
+- Done: `**bold**`, `*italic*` and `- ` bullets inside a text block, edited
+  as they print (Ctrl+B, Ctrl+I, `- `, Ctrl+Shift+L, Format menu), PDF runs
+  and LaTeX `\textbf`/`\textit`/`itemize`.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
   per-curve labels already exist.
 
@@ -287,8 +288,9 @@ The six increments above are done.  The next plan is:
   editor over the formula with no panel, the global `MathPalette` acts on it,
   and Esc/click-away returns to the sheet.  A fraction bar and a binary
   operator are clickable slots, so the sign itself can be corrected; an empty
-  side of a binary and the trailing `=` can be deleted with Backspace/Delete.  Text is edited in place the same
-  way, at the print size, with the region's plain text editor.  Click selects,
+  side of a binary and the trailing `=` can be deleted with Backspace/Delete.  Text is edited in place on the
+  page's own drawing of it (`TextRegion` + `TextEdit`), at any zoom, with
+  accents through the input method; `tests/textedit.sh` types one.  Click selects,
   drag moves, the handle resizes a plot or text block, `Delete` removes; all
   are undoable.  Every sheet edit is in the undo history: a dialog, text typed
   in place or a sidebar change is a step, or folds into the next one, and a

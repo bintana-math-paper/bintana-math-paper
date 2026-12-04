@@ -589,6 +589,45 @@ class PaperForm extends Form {
         this.updateUndo();
     }
 
+    /* Text typed in place is one Undo entry per burst of typing (the view
+     * groups it).  Like a formula edit, it records the region index and the
+     * text's state, so Undo puts the text back into the open editor. */
+    recordTextEdit(view, before, after) {
+        const region = view.data;
+        const index = this.document.regions.indexOf(region);
+        if (index < 0)
+            return;
+        /* The height follows the text; measured for each side, so the
+         * step before this one is not a height change nobody made. */
+        region.source = before.source;
+        region.rich = before.rich;
+        this.fitSheetGeometry();
+        this.flushEdits();
+        region.source = after.source;
+        region.rich = after.rich;
+        this.fitSheetGeometry();
+        this.undo.Add("Edit text",
+                      () => this.applyTextState(index, after),
+                      () => this.applyTextState(index, before));
+        this.committed = this.snapshot();
+        this.updateUndo();
+    }
+
+    applyTextState(index, state) {
+        const region = this.document.regions[index];
+        if (!region || region.type !== "text")
+            return;
+        region.source = state.source;
+        region.rich = state.rich;
+        if (this.sheetEdit && this.sheetEdit.index === index &&
+            this.sheetEdit.view.data === region)
+            this.sheetEdit.view.applyState(state);
+        this.recalculate();
+        this.committed = this.snapshot();
+        this.dirty = true;
+        this.updateUndo();
+    }
+
     /* --------------------------------------------------------------- sheet */
 
     applyPageView() {
@@ -1065,7 +1104,7 @@ class PaperForm extends Form {
             return;
         const region = this.document.regions[hit.index];
         if (region.type === "math" || region.type === "text") {
-            this.startSheetEdit(hit.index);
+            this.startSheetEdit(hit.index, false, this.sheetPoint(x, y));
         } else {
             this.pageSelection = hit.index;
             this.updateSelectionInfo();
@@ -1281,12 +1320,15 @@ class PaperForm extends Form {
         region.type = "text";
         region.style = "body";
         region.rich = false;
+        /* The Space that turned the word into text is the first space of
+         * the sentence: it stays, and typing goes on after it. */
+        region.source = String(region.source || "") + " ";
         delete region.format;
         this.finishSheetEdit();
         this.commit("Turn math into text");
         this.dirty = true;
         this.pageSelection = index;
-        this.startSheetEdit(index);
+        this.startSheetEdit(index, true);
         this.Status.Text = "The math region is text now";
     }
 
@@ -1319,7 +1361,7 @@ class PaperForm extends Form {
 
     /* Edit a math region on its own sheet, with no panel: the live editor is
      * the formula, and the palette above the sheet acts on it. */
-    startSheetEdit(index, atEnd) {
+    startSheetEdit(index, atEnd, point) {
         if (!this.document)
             return;
         if (this.sheetEdit)
@@ -1335,9 +1377,11 @@ class PaperForm extends Form {
         if (!text && !view.parseSource(region.source))
             return;
 
-        /* The editor draws at its own size; the sheet zooms.  Editing at 100%
-         * is what keeps the caret on the glyph. */
-        this.pageZoom = 1;
+        /* The formula editor draws at its own size while the sheet zooms;
+         * editing it at 100% is what keeps the caret on the glyph.  Text is
+         * drawn by the page's own code at the sheet's scale, at any zoom. */
+        if (!text)
+            this.pageZoom = 1;
         this.pageSelection = index;
 
         view.Remove();
@@ -1350,11 +1394,14 @@ class PaperForm extends Form {
         view.HExpand = true;
         view.Header.Visible = false;
         if (text) {
-            view.Preview.Visible = false;
-            view.Input.Visible = true;
             /* The form asks for 84 pixels; on the sheet `placeSheetEditor`
-             * makes the block as tall as what it shows. */
-            view.Input.VExpand = true;
+             * makes the canvas exactly the region, as tall as its text. */
+            view.TextCanvas.VExpand = true;
+            view.zoom = this.sheetZoom();
+            /* The view was loaded when the sheet was built; an undo, a style
+             * or a paste may have changed the region since. */
+            view.textStyles = this.document.textStyles;
+            view.Load(region);
         } else {
             /* Keep the result line under the formula: it is part of the
              * object's height, and hiding it leaves a silent gap. */
@@ -1378,6 +1425,9 @@ class PaperForm extends Form {
         if (!text) {
             view.onCommit = () => this.commitSheetEdit();
             view.onToText = () => this.mathToText(index);
+        } else {
+            view.onTextEdit = (before, after) => this.recordTextEdit(view, before, after);
+            view.onResize = () => this.placeSheetEditor();
         }
         this.renderPageView();
         this.revealRegion(index);
@@ -1385,6 +1435,8 @@ class PaperForm extends Form {
         view.SetFocusHere();
         if (atEnd && view.caretToEnd)
             view.caretToEnd();
+        else if (text && point && point.page === geometry.page)
+            view.caretAtPoint(point.x - geometry.x, point.y - geometry.y);
         this.Status.Text = "Editing " + (text ? "text" : "math") +
                            " region " + (index + 1) +
                            " on the sheet · Esc or click away when done";
@@ -1405,29 +1457,20 @@ class PaperForm extends Form {
                              (size.height * zoom + size.gap);
         const edit = this.sheetEdit;
         if (edit.text) {
-            /* The text view has a 6-pixel side margin and a 4-pixel top one;
-             * put those back so the first line lands where it prints, which
-             * is the style's inset below the region's top. */
-            const region = this.document.regions[this.sheetEdit.index];
-            const spec = Pdf.textSpec(this.document.textStyles, region.style);
-            const top = Pdf.textTop(spec);
-            /* The editor shows the source with its `**` markers, which can
-             * take more lines than the drawn paragraph: measure what it
-             * shows, so the last line is never cut off. */
-            const font = Document.fontValue(spec);
-            const shown = Text.Height(String(region.source || ""),
-                                      Document.pageFont(font),
-                                      { Width: Math.max(1, Math.floor(geometry.width)) });
-            const tall = Math.max(32, geometry.height - top, shown) + 8;
-            /* The face at the sheet's scale, in pixels: the same size the
-             * paragraph is drawn at, on any desktop, so the lines break where
-             * they print. */
-            edit.view.Input.Font = Document.absoluteFont(font, zoom);
-            edit.view.Input.Height = Math.round(tall * zoom);
-            edit.host.X = Math.round(x0 + geometry.x * zoom - 6);
-            edit.host.Y = Math.round(y0 + (geometry.y + top) * zoom - 8);
-            edit.host.Width = Math.round(geometry.width * zoom + 12);
-            edit.host.Height = Math.round(tall * zoom + 8);
+            /* The canvas is the region itself: it draws the paragraph with the
+             * page's code at the sheet's scale, so it sits exactly where the
+             * region prints, as tall as its text, and three pixels wider so
+             * a caret at the right edge shows. */
+            const tall = Math.max(geometry.height, edit.view.contentHeight(), 12);
+            const width = Math.round(geometry.width * zoom) + 3;
+            const height = Math.round(tall * zoom) + 2;
+            edit.view.zoom = zoom;
+            edit.view.TextCanvas.Height = height;
+            edit.host.X = Math.round(x0 + geometry.x * zoom);
+            edit.host.Y = Math.round(y0 + geometry.y * zoom);
+            edit.host.Width = width;
+            edit.host.Height = height;
+            edit.view.TextCanvas.Redraw();
         } else {
             edit.host.X = Math.round(x0 + geometry.x * zoom - 4);
             edit.host.Y = Math.round(y0 + geometry.y * zoom - 1);
@@ -1512,6 +1555,8 @@ class PaperForm extends Form {
         if (!this.sheetEdit)
             return;
         const edit = this.sheetEdit;
+        if (edit.text && edit.view.stopEditing)
+            edit.view.stopEditing();
         this.sheetEdit = null;
         edit.view.onBareEscape = null;
         edit.view.Remove();
@@ -1795,6 +1840,37 @@ class PaperForm extends Form {
         this.Status.Text = region
                          ? "Equation format for the selection"
                          : "Equation format for the whole paper";
+    }
+
+    MnuFormatBold_Click()   { this.textFormat("bold"); }
+    MnuFormatItalic_Click() { this.textFormat("italic"); }
+    MnuFormatList_Click()   { this.textFormat("list"); }
+
+    /* Bold, italic or a list item: on the selection of the text being
+     * edited, or on the whole of a selected text region. */
+    textFormat(kind) {
+        if (!this.document)
+            return;
+        if (this.sheetEdit && this.sheetEdit.text) {
+            this.sheetEdit.view.formatAction(kind);
+            this.sheetEdit.view.SetFocusHere();
+            return;
+        }
+        const region = this.document.regions[this.pageSelection];
+        if (!region || region.type !== "text") {
+            this.Status.Text = "Select a text region, or edit one, to format it";
+            return;
+        }
+        this.flushEdits();
+        const edit = new TextEdit(region.source || "", region.rich === true);
+        edit.selectAll();
+        TextRegion.applyFormat(edit, kind);
+        region.source = edit.source;
+        region.rich = edit.rich;
+        this.recalculate();
+        this.commit(kind === "bold" ? "Bold" : kind === "italic" ? "Italic"
+                                                                 : "List item");
+        this.dirty = true;
     }
 
     MnuFormatText_Click() {

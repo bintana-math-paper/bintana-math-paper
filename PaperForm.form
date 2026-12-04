@@ -1614,6 +1614,21 @@
         {
           "name": "MnuFormatText",
           "text": "Text styles…"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuFormatBold",
+          "text": "Bold (Ctrl+B)"
+        },
+        {
+          "name": "MnuFormatItalic",
+          "text": "Italic (Ctrl+I)"
+        },
+        {
+          "name": "MnuFormatList",
+          "text": "List item (Ctrl+Shift+L)"
         }
       ]
     },

@@ -173,14 +173,38 @@ resolution, so the measurement holds without a painter.
 
 ### `Rich.js`
 
-`Rich.runs` parses `**bold**` and `*italic*` into `{ text, bold, italic }`
-runs; `Rich.plain` drops the markers, `Rich.pango` writes them as escaped Pango
-markup (a run both bold and italic keeps both), `Rich.markup` adds `•` for a
-label, and `Pdf.textLayout` and the LaTeX exporter read the same runs.  In the
-PDF a run of prose lines is one block and each `- ` line is a block of its
-own, indented by `Pdf.bulletIndent` with its bullet before its first
-character; LaTeX writes an `itemize` list.  A text region's `rich` flag turns it on; the region shows the Pango
-preview under the editor.
+The source of a rich region is the file's: `**bold**`, `*italic*`, `- `
+items, and a backslash before `*`, `-` or another backslash for the literal
+character.  `Rich.parse(source, rich)` turns it into the **model** that is read
+and edited -- `{ text, marks, bullets }`: the visible text with its paragraphs
+joined by `\n`, a `Rich.Bold | Rich.Italic` mark per character and a flag per
+paragraph -- and `Rich.serialize(model, rich)` writes it back, closing the
+markers at each paragraph's end and escaping what would read as one.  A plain
+region's model is its source.  `Rich.markupRange(model, from, to)` is the
+Pango markup whose laid-out text is exactly that slice, so an index into a
+block is an index into the model.  `Rich.runs`/`plain`/`pango` read a source
+directly (the LaTeX exporter uses them).
+
+`Pdf.textLayout(region, width, styles, [model], [underline])` builds the blocks
+from the model: a run of prose paragraphs is one block and each item a block
+of its own, indented by `Pdf.bulletIndent` with its bullet before its first
+character; each block knows its `start`..`end` in the model.
+`Pdf.textCaret`, `Pdf.textIndexAt` and `Pdf.textSelection` answer the caret,
+the offset under a point and a selection's rectangles on that same layout
+(`Text.Caret`, `Text.IndexAt` and `Text.Bounds`), from the region's top-left.
+LaTeX writes an `itemize` list.
+
+### `TextEdit.js`
+
+What a text region is while it is edited: the model, a caret and an anchor,
+and the operations -- insert over the selection, BackSpace/Delete by character
+(never half a surrogate pair) or word, Return (an item continues the list; on
+an empty item it ends it), `- ` + Space as a new item, BackSpace at an item's
+start removing its bullet, bold/italic on a selection or as the style of what
+is typed next, list items on the selected paragraphs.  A typed character takes
+the marks of the one before it in its paragraph.  Bold, italic or a list turns
+a plain region rich (its literal stars are escaped, never read).  Moves that
+need lines (Up/Down, Home/End) are the view's, through the layout.
 
 ### `Mathml.js`
 
@@ -337,8 +361,8 @@ a host over the sheet with the header, source box and preview hidden: what is
 left is the 2D editor, drawing the formula and its caret at the object's
 coordinates.  The window's `MathPalette` is a global toolbar that calls the
 focused view's `BtnFraction_Click` and friends.  Esc or a click elsewhere ends the edit and
-`rebuild` recreates the region views from the document.  The editor draws at 100%, where a canvas unit is a screen pixel, so the
-caret lands on the glyph; zoom is for reading, and starting an edit returns to 100%.
+`rebuild` recreates the region views from the document.  The formula editor draws at 100%, where a canvas unit is a screen pixel, so the
+caret lands on the glyph; zoom is for reading, and starting a formula edit returns to 100%.
 
 Inside a formula, the signs are editable too: a fraction bar and a binary
 operator are slots of their own, so clicking one highlights it and typing
@@ -348,12 +372,18 @@ the empty right side of a trailing `=` removes the `=` and leaves the
 expression.  A click selects an object (thin outline, no chrome); dragging its
 body moves it, the bottom-right handle resizes a plot or a text block,
 `Delete` removes it, and all three are one `UndoStack` step.  Math and text height follow their
-content after each evaluation.  Text is edited in place too: the region's plain
-text editor is moved onto the sheet at the print size, with its header and
-preview hidden, so a paragraph is typed where it prints.  The editor and the
-sheet both break with Pango in the same font and alignment
-(`TextEditor.Alignment`), but the editor has its own padding and shows the
-`**` markers, so a block can re-wrap slightly when the edit ends.  Data, matrix, solve, ODE and plot regions open their settings
+content after each evaluation.  Text is edited in place too, and on its own
+drawing: `TextRegion` is a `DrawingArea` the size of the region at the sheet's
+scale, drawing `Pdf.textLayout`/`Pdf.drawText` -- the page's code -- with the
+selection and a blinking caret over it, so nothing re-wraps when the edit ends
+and the zoom is kept.  The canvas has `InputMethod` on: typed text arrives as
+`TextInput` (a dead key and its letter are one character) and an input
+method's composition as `Preedit`, drawn underlined at the caret; keys
+(arrows, Home/End, BackSpace, Return, Ctrl shortcuts) are `KeyPress`.  Typing
+is grouped into undo steps (a pause, a move, a format change or the end of the
+edit closes one); each is `PaperForm.recordTextEdit`, which records the
+region's `source` and `rich`, and an Undo while the region is open puts the
+state back into the editor (`applyTextState`).  Data, matrix, solve, ODE and plot regions open their settings
 in a modal dialog on double-click.  A secondary click builds the sheet's
 context menu for the selected region.
 
@@ -470,7 +500,8 @@ recalculate.
 The 2D editor follows the guide's editing model.  **Space** grows the editing
 lines one expression at a time and remembers where the cycle began; one press
 past the whole formula puts them back there, and on a lone variable or number
-it turns the region into text (`PaperForm.mathToText`, one undo step).
+it turns the region into text (`PaperForm.mathToText`, one undo step); the
+Space stays as the sentence's first space and the caret goes after it.
 **Insert** swaps the caret to the other side of a leaf.  A minus on the left
 of the leaf is a unary negation and on the right a subtraction.  `/` splits
 the leaf at the caret and moves what follows into the denominator.

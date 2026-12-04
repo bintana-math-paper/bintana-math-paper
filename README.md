@@ -35,7 +35,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   the next line, and `"` starts a text region.
 - **Edit the way Chapter 4 describes**: Space grows the selection one
   expression at a time and one more returns to where it started (on a lone
-  variable it turns the region into text), Insert moves the editing line to
+  variable it turns the region into text, keeps the space and goes on typing
+  after it), Insert moves the editing line to
   the other side, a minus there is negation, `/` moves what follows the caret
   into the denominator, Backspace just after an operator selects it so typing
   replaces it, `'` puts parentheses around the selection, and `\` inserts a
@@ -61,8 +62,14 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   and in the context menu's Align submenu.  That dialog edits the three defaults and creates styles
   derived from an existing one (change the base or the font); deleting a style
   returns its regions to its base.  A heading is a `\section*` in the LaTeX
-  export.  **Rich** reads `**bold**`, `*italic*` and `- ` bullet lines, with a
-  live preview under the editor.  A plot is an X-Y
+  export.  A paragraph is **typed where it prints**: double-click it and the
+  page's own drawing of it takes a caret, so the font, the line breaks and
+  the alignment are the printed ones at any zoom.  Accents from a dead key
+  and an input method work.  **Ctrl+B** and **Ctrl+I** (or **Format > Bold**,
+  **Italic**) make the selection bold or italic, `- ` at the start of a
+  paragraph or **Ctrl+Shift+L** makes it a list item that Return continues
+  and a second Return ends; the file keeps `**bold**`, `*italic*` and `- `
+  lines, with `\*` for a literal star.  A plot is an X-Y
   graph with its x and y expressions drawn at the axes (click them to edit),
   automatic y limits, a line style, width, color and legend; double-click the
   graph for its card.
@@ -452,7 +459,7 @@ PaperForm            window, toolbar, regions and undo
 DocumentForm         page, margins, header, footer and grid
 TextStyleForm        the named text styles and their bases
 MathRegion           linear source, 2D canvas and result
-TextRegion           prose
+TextRegion           prose, edited on its own drawing
 DataRegion           CSV table and its summary
 MatrixRegion         matrix and one linear-algebra operation
 PlotRegion           formula and range
@@ -462,7 +469,8 @@ lib/mathpaper/       the widget-free library
   Document.js          document shape, cloning and clipboard payloads
   Engine.js            Qalculate, dependency order, solve and ODE
   Data.js              CSV parsing, statistics and the linear fit
-  Rich.js              **bold** and *italic* inline runs
+  Rich.js              **bold**, *italic* and `- ` items: source <-> model
+  TextEdit.js          caret, selection and typing over that model
   LinearAlgebra.js     determinant, inverse and symmetric eigenvalues
   MathAst.js           source tree and linear round trip
   MathLatex.js         display-LaTeX reader
@@ -497,7 +505,9 @@ pastes it into another math region and saves; `tests/typing.sh`,
 `tests/textstyle.sh` type the Chapter 2 flow, the Chapter 4 editing rules, a
 math style, the document properties and a text style into the real window and
 check the saved document; `tests/undo.sh` checks that text typed in place
-survives Undo/Redo and that a move is undone after a snapshot restore.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
+survives Undo/Redo and that a move is undone after a snapshot restore;
+`tests/textedit.sh` types a paragraph with a dead-key accent, a bold word, a
+list and a literal star.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 sheet and saves the window through the runtime's `Widget.Capture()`, without a
 screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real
@@ -551,12 +561,13 @@ library; `QALCULATE_LIB` names a non-sibling build.
 - The dependency graph covers definitions and the regions that name them.  A
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.
-- The sheet edits **math and text** in place.  Text uses the region's plain
-  editor at the print size and alignment; it shows the `**` markers and has
-  its own padding, so its line breaks can differ slightly from the sheet's.  The
-  sheet, the print preview and the PDF lay a paragraph out with one Pango
-  layout and agree with each other.  The block types with settings (data, matrix, solve, ODE,
-  plot) open a settings dialog on double-click.
+- The sheet edits **math and text** in place.  Text is edited on the page's
+  own drawing of the paragraph, so the editor, the sheet, the print preview
+  and the PDF lay it out with one Pango layout.  The formula editor still
+  reads keys by name, so a dead-key accent does not reach a formula.  A
+  paragraph that is not a list item but starts with `- ` is saved as `\- `.
+  The block types with settings (data, matrix, solve, ODE, plot) open a
+  settings dialog on double-click.
 - The fixed layout metrics and the OpenType `MATH` constants in
   `MathLayout.MathConstants` are STIX Two Math's; a different family needs its
   own table.  The runtime does not expose a font's `MATH` table yet.

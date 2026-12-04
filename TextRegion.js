@@ -1,17 +1,21 @@
 /*
- * TextRegion -- prose between the calculations.
+ * TextRegion -- prose between the calculations, edited where it prints.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * The paragraph is drawn by the page's own code (`Pdf.textLayout` and
+ * `Pdf.drawText`) at the sheet's scale, so what is edited is what prints:
+ * the same font, the same breaks, bold and italic as bold and italic and the
+ * list items with their bullets.  The text is a `TextEdit`; the canvas takes
+ * typed text through the desktop's input method (`InputMethod`), so a dead
+ * key and its letter are one character.
  */
 "use strict";
 
 class TextRegion extends Component {
 
-    get Body() { return Input.Text; }
-    set Body(value) { Input.Text = String(value); }
-
     Load(data) {
-        /* Keep `this.data` null while Input raises Change. */
+        /* Keep `this.data` null while the editor is set up. */
         this.data = null;
         this.styleName = Document.textStyleName(data.style) || "body";
         this.align = Document.textAlign(data.align);
@@ -27,37 +31,502 @@ class TextRegion extends Component {
         if (TextAlign.Index < 0)
             TextAlign.Index = 0;
         this.syncingStyle = false;
-        Input.Text = data.source || "";
-        RichText.Active = data.rich === true;
-        this.applyStyle();
-        this.applyRich();
-        this.applyAlign();
+        this.edit = new TextEdit(data.source || "", data.rich === true);
+        this.zoom = this.zoom || 1;
+        this.preedit = null;
+        this.group = null;
+        this.blink = true;
+        /* An older runtime has no input method on a drawing; the canvas then
+         * hears letters as keys and `KeyPress` types them. */
+        this.typedKeys = false;
+        try {
+            TextCanvas.InputMethod = true;
+        } catch (error) {
+            this.typedKeys = true;
+        }
         this.data = data;
+        this.applyStyle();
     }
 
     applyStyle() {
-        const font = Document.fontValue(Pdf.textSpec(this.textStyles,
-                                                     this.styleName));
-        Input.Font = font;
-        Preview.Font = font;
-    }
-
-    applyRich() {
-        Preview.Visible = RichText.Active;
-        Preview.Text = RichText.Active ? Rich.markup(Input.Text) : "";
+        TextCanvas.Redraw();
     }
 
     applyAlign() {
-        const spell = this.align === "center" ? "Center"
-                    : this.align === "right" ? "Right" : "Left";
-        Preview.Alignment = spell;
-        /* The editor is aligned like the paragraph it edits in place.  A
-         * runtime older than `TextEditor.Alignment` refuses the property;
-         * the editor then stays left-aligned. */
-        try {
-            Input.Alignment = spell;
-        } catch (error) {
+        TextCanvas.Redraw();
+    }
+
+    /* ------------------------------------------------------------ layout */
+
+    regionWidth() {
+        const geometry = this.data ? Document.geometryOf(this.data) : null;
+        return geometry ? geometry.width : 499;
+    }
+
+    /* The page's layout of what is being edited; an input method's
+     * composition is shown at the caret, underlined, and not yet in the
+     * text. */
+    layout() {
+        const region = { type: "text", style: this.styleName,
+                         align: this.align, rich: this.edit.rich };
+        let model = this.edit.model;
+        let underline = null;
+        if (this.preedit && this.preedit.text) {
+            const at = this.edit.caret;
+            const text = this.preedit.text;
+            const mark = this.edit.marksAt(at);
+            const marks = model.marks.slice();
+            const added = [];
+            for (let i = 0; i < text.length; i++)
+                added.push(mark);
+            marks.splice(at, 0, ...added);
+            model = { text: model.text.slice(0, at) + text + model.text.slice(at),
+                      marks: marks, bullets: model.bullets };
+            underline = [at, at + text.length];
         }
+        return Pdf.textLayout(region, this.regionWidth(), this.textStyles,
+                              model, underline);
+    }
+
+    /* The height the paragraph takes on the page, in points. */
+    contentHeight() {
+        const layout = this.layout();
+        return layout.top + layout.height;
+    }
+
+    /* --------------------------------------------------------------- draw */
+
+    TextCanvas_Draw(p, width, height) {
+        if (!this.edit)
+            return;
+        const zoom = this.zoom || 1;
+        const layout = this.layout();
+        this.lastLayout = layout;
+
+        p.Push();
+        p.Color = "#ffffff";
+        p.Rectangle(0, 0, width, height);
+        p.Fill();
+        p.Scale(zoom);
+
+        if (this.edit.hasSelection) {
+            p.Color = "rgba(53,132,228,0.25)";
+            const boxes = Pdf.textSelection(layout, this.edit.selectionStart,
+                                            this.edit.selectionEnd);
+            for (let i = 0; i < boxes.length; i++) {
+                p.Rectangle(boxes[i].x, boxes[i].y,
+                            Math.max(1, boxes[i].width), boxes[i].height);
+                p.Fill();
+            }
+        }
+
+        p.Color = this.styleName === "body" ? "#222222" : "#111111";
+        Pdf.drawText(p, layout, 0, 0);
+
+        const at = this.edit.caret +
+                   (this.preedit && this.preedit.text ? this.preedit.cursor : 0);
+        const caret = Pdf.textCaret(layout, at);
+        this.caretPoint = caret;
+        if (this.blink && TextCanvas.Focused) {
+            p.Color = "#1c1c1c";
+            p.LineWidth = 1.2 / zoom;
+            p.MoveTo(caret.x + 0.5 / zoom, caret.y);
+            p.LineTo(caret.x + 0.5 / zoom, caret.y + caret.height);
+            p.Stroke();
+        }
+        p.Pop();
+        if (!this.typedKeys)
+            TextCanvas.SetCaret(Math.round(caret.x * zoom), Math.round(caret.y * zoom),
+                                1, Math.max(1, Math.round(caret.height * zoom)));
+    }
+
+    /* The caret blinks while the canvas has the focus, and is shown solid
+     * right after anything moves it. */
+    TextCanvas_GotFocus() {
+        this.restartBlink();
+    }
+
+    TextCanvas_LostFocus() {
+        this.stopBlink();
+        this.preedit = null;
+        this.closeGroup();
+        TextCanvas.Redraw();
+    }
+
+    stopBlink() {
+        if (this.blinkTimer) {
+            this.blinkTimer.Stop();
+            this.blinkTimer = null;
+        }
+    }
+
+    /* The sheet is done with this editor: what was typed becomes its undo
+     * step, and nothing keeps ticking. */
+    stopEditing() {
+        this.stopBlink();
+        this.preedit = null;
+        this.dragging = false;
+        this.closeGroup();
+    }
+
+    restartBlink() {
+        this.blink = true;
+        this.stopBlink();
+        TextCanvas.Redraw();
+        if (!TextCanvas.Focused)
+            return;
+        this.blinkTimer = Timer.Every(530, () => {
+            this.blink = !this.blink;
+            TextCanvas.Redraw();
+        });
+    }
+
+    /* ------------------------------------------------------------- undo */
+
+    /* Typing is grouped: one undo step for a burst of edits, closed by a
+     * pause, a move, a format change or the end of the edit. */
+    beginChange() {
+        if (!this.group)
+            this.group = this.edit.state;
+        if (this.groupTimer)
+            this.groupTimer.Stop();
+        this.groupTimer = Timer.After(1200, () => {
+            this.groupTimer = null;
+            this.closeGroup();
+        });
+    }
+
+    closeGroup() {
+        if (this.groupTimer) {
+            this.groupTimer.Stop();
+            this.groupTimer = null;
+        }
+        const before = this.group;
+        this.group = null;
+        if (!before || !this.data)
+            return;
+        const after = this.edit.state;
+        if (before.source === after.source && before.rich === after.rich)
+            return;
+        if (this.onTextEdit)
+            this.onTextEdit(before, after);
+    }
+
+    /* The model changed: the region follows, the sheet re-measures. */
+    changed() {
+        this.goalX = null;
+        if (this.data) {
+            this.data.source = this.edit.source;
+            this.data.rich = this.edit.rich;
+        }
+        this.restartBlink();
+        if (this.onChange)
+            this.onChange();
+        if (this.onResize)
+            this.onResize();
+    }
+
+    /* Put a state back, as the sheet's Undo/Redo does while this region is
+     * being edited: the editor stays open. */
+    applyState(state) {
+        this.group = null;
+        if (this.groupTimer) {
+            this.groupTimer.Stop();
+            this.groupTimer = null;
+        }
+        this.edit.load(state.source, state.rich, state.caret, state.anchor);
+        if (this.data) {
+            this.data.source = this.edit.source;
+            this.data.rich = this.edit.rich;
+        }
+        this.restartBlink();
+        if (this.onResize)
+            this.onResize();
+    }
+
+    /* ------------------------------------------------------------ typing */
+
+    TextCanvas_TextInput(text) {
+        this.type(text);
+    }
+
+    type(text) {
+        if (!text)
+            return;
+        this.beginChange();
+        this.edit.insert(text);
+        if (text === " ")
+            this.edit.autoBullet();
+        this.preedit = null;
+        this.changed();
+    }
+
+    TextCanvas_Preedit(text, cursor) {
+        this.preedit = text ? { text: text, cursor: cursor } : null;
+        TextCanvas.Redraw();
+    }
+
+    /* A single printable key, for a runtime with no input method on a
+     * drawing: the key's name is the character for a letter or a digit. */
+    static keyText(key) {
+        const named = { space: " ", period: ".", comma: ",", minus: "-",
+                        plus: "+", equal: "=", slash: "/", colon: ":",
+                        semicolon: ";", question: "?", exclam: "!",
+                        apostrophe: "'", quotedbl: "\"", parenleft: "(",
+                        parenright: ")", asterisk: "*", underscore: "_" };
+        if (Dictionary.Has(named, key))
+            return Dictionary.Get(named, key);
+        return key.length === 1 ? key : "";
+    }
+
+    TextCanvas_KeyPress(key, ctrl, shift, alt) {
+        if (!this.edit)
+            return false;
+        const edit = this.edit;
+        if (key === "Escape") {
+            this.closeGroup();
+            if (this.onBareEscape)
+                this.onBareEscape();
+            return true;
+        }
+        if (ctrl) {
+            const k = key.length === 1 ? key.toLowerCase() : key;
+            if (k === "z" && !shift) { this.closeGroup(); if (this.onUndo) this.onUndo(); return true; }
+            if ((k === "z" && shift) || k === "y") { this.closeGroup(); if (this.onRedo) this.onRedo(); return true; }
+            if (k === "a") { edit.selectAll(); this.moved(); return true; }
+            if (k === "c") { this.copy(); return true; }
+            if (k === "x") { this.cut(); return true; }
+            if (k === "v") { this.paste(); return true; }
+            if (k === "b") { this.formatAction("bold"); return true; }
+            if (k === "i") { this.formatAction("italic"); return true; }
+            if (k === "l" && shift) { this.formatAction("list"); return true; }
+            if (k === "g" && !shift) { this.greek(); return true; }
+            if (k === "p" && shift) { this.type("π"); return true; }
+        }
+        switch (key) {
+        case "Left":
+            edit.left(shift, ctrl);
+            this.moved();
+            return true;
+        case "Right":
+            edit.right(shift, ctrl);
+            this.moved();
+            return true;
+        case "Up":
+        case "Down":
+            this.vertical(key === "Up" ? -1 : 1, shift);
+            return true;
+        case "Home":
+        case "End":
+            if (ctrl)
+                edit.moveTo(key === "Home" ? 0 : edit.text.length, shift);
+            else
+                this.lineEdge(key === "End", shift);
+            this.moved();
+            return true;
+        case "BackSpace":
+            this.beginChange();
+            edit.backspace(ctrl);
+            this.changed();
+            return true;
+        case "Delete":
+        case "KP_Delete":
+            this.beginChange();
+            edit.deleteForward(ctrl);
+            this.changed();
+            return true;
+        case "Return":
+        case "KP_Enter":
+            this.beginChange();
+            edit.newline();
+            this.changed();
+            return true;
+        case "Tab":
+        case "ISO_Left_Tab":
+            return true;
+        }
+        if (this.typedKeys && !ctrl && !alt) {
+            const text = TextRegion.keyText(key);
+            if (text) {
+                this.type(text);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /* The caret moved without the text changing.  Up and Down set their
+     * column again after this. */
+    moved() {
+        this.goalX = null;
+        this.closeGroup();
+        this.restartBlink();
+    }
+
+    /* Bold, italic or a list item, as one undo step: from Ctrl+B, Ctrl+I,
+     * Ctrl+Shift+L or the Format menu. */
+    formatAction(kind) {
+        this.closeGroup();
+        this.beginChange();
+        TextRegion.applyFormat(this.edit, kind);
+        this.closeGroup();
+        this.changed();
+    }
+
+    static applyFormat(edit, kind) {
+        if (kind === "bold")
+            edit.toggle(Rich.Bold);
+        else if (kind === "italic")
+            edit.toggle(Rich.Italic);
+        else if (kind === "list")
+            edit.toggleBullets();
+    }
+
+    /* Up and Down keep the caret's x on the next line, as long as the
+     * paragraph has one. */
+    vertical(direction, extend) {
+        const layout = this.lastLayout || this.layout();
+        const caret = Pdf.textCaret(layout, this.edit.caret);
+        const goal = this.goalX === undefined || this.goalX === null
+                   ? caret.x : this.goalX;
+        const y = direction < 0 ? caret.y - caret.height / 2
+                                : caret.y + caret.height * 1.5;
+        this.edit.moveTo(Pdf.textIndexAt(layout, goal, y), extend);
+        this.moved();
+        this.goalX = goal;
+    }
+
+    /* Home and End: the start or end of the line the caret is drawn on.  An
+     * offset at a soft wrap is drawn at the start of the next line, so End
+     * stops before the break. */
+    lineEdge(end, extend) {
+        const layout = this.lastLayout || this.layout();
+        const caret = Pdf.textCaret(layout, this.edit.caret);
+        const y = caret.y + caret.height / 2;
+        let at = Pdf.textIndexAt(layout, end ? 1e6 : -1e6, y);
+        if (end && at > 0 && Pdf.textCaret(layout, at).y > caret.y + 1)
+            at--;
+        this.edit.moveTo(at, extend);
+    }
+
+    /* ------------------------------------------------------------- mouse */
+
+    pointAt(x, y) {
+        const zoom = this.zoom || 1;
+        const layout = this.lastLayout || this.layout();
+        return Pdf.textIndexAt(layout, x / zoom, y / zoom);
+    }
+
+    TextCanvas_MouseDown(x, y, button, ctrl, shift) {
+        if (!this.edit || button !== 1)
+            return;
+        TextCanvas.SetFocus();
+        this.closeGroup();
+        const offset = this.pointAt(x, y);
+        /* A third click soon after a double click takes the paragraph. */
+        if (this.doubleAt && Date.now() - this.doubleAt < 450) {
+            this.doubleAt = 0;
+            const paragraph = this.edit.paragraphAt(offset);
+            this.edit.moveTo(paragraph.start);
+            this.edit.moveTo(paragraph.end, true);
+            this.dragging = false;
+        } else {
+            this.edit.moveTo(offset, shift);
+            this.dragging = true;
+        }
+        this.goalX = null;
+        this.restartBlink();
+    }
+
+    /* A double click takes the word. */
+    TextCanvas_DblClick(x, y, button) {
+        if (!this.edit || button !== 1)
+            return;
+        this.edit.selectWord(this.pointAt(x, y));
+        this.dragging = false;
+        this.doubleAt = Date.now();
+        this.restartBlink();
+    }
+
+    TextCanvas_MouseMove(x, y) {
+        if (!this.dragging)
+            return;
+        this.edit.moveTo(this.pointAt(x, y), true);
+        this.restartBlink();
+    }
+
+    TextCanvas_MouseUp(x, y) {
+        this.dragging = false;
+    }
+
+    /* --------------------------------------------------------- clipboard */
+
+    copy() {
+        if (this.edit.hasSelection)
+            Clipboard.Copy(this.edit.selectedText);
+    }
+
+    cut() {
+        if (!this.edit.hasSelection)
+            return;
+        this.copy();
+        this.closeGroup();
+        this.beginChange();
+        this.edit.deleteSelection();
+        this.closeGroup();
+        this.changed();
+    }
+
+    paste() {
+        Clipboard.Paste((text) => {
+            if (!text || !this.edit)
+                return;
+            this.closeGroup();
+            this.beginChange();
+            this.edit.insert(text);
+            this.closeGroup();
+            this.changed();
+        });
+    }
+
+    /* Ctrl+G in prose, the same shortcut as in a formula: the selected
+     * letter, or the one before the caret, becomes its Greek letter. */
+    greek() {
+        const edit = this.edit;
+        const one = edit.hasSelection && edit.selectionEnd - edit.selectionStart === 1;
+        const at = one ? edit.selectionStart : edit.caret - 1;
+        if (at < 0 || at >= edit.text.length || edit.text[at] === "\n")
+            return false;
+        const letter = MathEdit.greekLetter(edit.text[at]);
+        if (!letter)
+            return false;
+        this.closeGroup();
+        this.beginChange();
+        edit.moveTo(at);
+        edit.moveTo(at + 1, true);
+        edit.insert(letter);
+        this.closeGroup();
+        this.changed();
+        return true;
+    }
+
+    /* ----------------------------------------------------------- the rest */
+
+    SetFocusHere() {
+        TextCanvas.SetFocus();
+    }
+
+    caretToEnd() {
+        this.edit.moveTo(this.edit.text.length);
+        TextCanvas.Redraw();
+    }
+
+    /* Put the caret under a point of the sheet, given in the region's own
+     * points, as the double click that opened the editor did. */
+    caretAtPoint(x, y) {
+        const layout = this.layout();
+        this.edit.moveTo(Pdf.textIndexAt(layout, x, y));
+        TextCanvas.Redraw();
     }
 
     TextStyle_Select() {
@@ -77,82 +546,6 @@ class TextRegion extends Component {
         this.align = ["left", "center", "right"][TextAlign.Index || 0] || "left";
         this.data.align = this.align;
         this.applyAlign();
-        if (this.onChange)
-            this.onChange();
-    }
-
-    RichText_Click() {
-        if (!this.data)
-            return;
-        this.data.rich = RichText.Active === true;
-        this.applyRich();
-        if (this.onChange)
-            this.onChange();
-    }
-
-    SetFocusHere() {
-        Input.SetFocus();
-    }
-
-    Input_KeyPress(key, ctrl, shift, alt) {
-        if (key === "Escape" && this.onBareEscape) {
-            this.onBareEscape();
-            return true;
-        }
-        if (ctrl && !shift && (key === "g" || key === "G")) {
-            this.greek();
-            return true;
-        }
-        if (ctrl && shift && (key === "p" || key === "P")) {
-            this.insertText("π");
-            return true;
-        }
-        return false;
-    }
-
-    /* Ctrl+G in prose, the same shortcut as in a formula.  The letter is
-     * the selection when there is one, otherwise the one before the caret. */
-    greek() {
-        const picked = Input.Selection || "";
-        let start, length;
-        if (picked.length === 1) {
-            start = Input.Offset - picked.length;
-            length = 1;
-        } else {
-            const text = Input.Text || "";
-            start = Input.Offset - 1;
-            length = 1;
-            if (start < 0 || start >= text.length)
-                return false;
-        }
-        const text = Input.Text || "";
-        if (start < 0 || start >= text.length)
-            return false;
-        const greek = MathEdit.greekLetter(text[start]);
-        if (!greek)
-            return false;
-        this.replaceText(start, length, greek);
-        return true;
-    }
-
-    replaceText(start, length, text) {
-        const source = Input.Text || "";
-        Input.Text = source.slice(0, start) + text +
-                     source.slice(start + length);
-        Input.Select(start + text.length, 0);
-    }
-
-    insertText(text) {
-        const picked = Input.Selection || "";
-        const start = Input.Offset - picked.length;
-        this.replaceText(Math.max(0, start), picked.length, text);
-    }
-
-    Input_Change() {
-        if (this.data)
-            this.data.source = Input.Text;
-        if (RichText.Active)
-            this.applyRich();
         if (this.onChange)
             this.onChange();
     }

@@ -2725,6 +2725,178 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
+    /* The model a text region is edited as, and its way back to the source
+     * the document keeps. */
+    testRichModel() {
+        const model = Rich.parse("A **bold** and *it*.\n- one\n- **two**", true);
+        this.Eq(model.text, "A bold and it.\none\ntwo");
+        this.Eq(model.bullets.join(","), "false,true,true");
+        this.Eq(model.marks[2], Rich.Bold);
+        this.Eq(model.marks[11], Rich.Italic);
+        this.Eq(model.marks[0], 0);
+        this.Eq(Rich.serialize(model, true),
+                "A **bold** and *it*.\n- one\n- **two**");
+
+        /* A literal star, backslash and leading dash survive the trip. */
+        const literal = { text: "2*3 \\ x\n- not an item",
+                          marks: [], bullets: [false, false] };
+        for (let i = 0; i < literal.text.length; i++)
+            literal.marks.push(0);
+        const saved = Rich.serialize(literal, true);
+        this.Eq(saved, "2\\*3 \\\\ x\n\\- not an item");
+        const back = Rich.parse(saved, true);
+        this.Eq(back.text, literal.text);
+        this.Eq(back.bullets.join(","), "false,false");
+        this.Eq(Rich.plain("a \\*b\\* c"), "a *b* c");
+        this.Eq(Rich.plain("C:\\temp"), "C:\\temp");
+
+        /* Bold and italic together, and toggles that meet. */
+        const both = Rich.parse("***x*** y", true);
+        this.Eq(both.marks[0], Rich.Bold | Rich.Italic);
+        this.Eq(Rich.serialize(both, true), "***x*** y");
+
+        /* A plain region's model is its text. */
+        const plain = Rich.parse("2*3\n- x", false);
+        this.Eq(plain.text, "2*3\n- x");
+        this.Eq(Rich.serialize(plain, false), "2*3\n- x");
+
+        /* The markup of a slice is exactly that slice laid out. */
+        this.Eq(Rich.markupRange(model, 2, 6), "<b>bold</b>");
+        this.Eq(Rich.markupRange(Rich.parse("a<b", true), 0, 3, [1, 2]),
+                "a<u>&lt;</u>b");
+    }
+
+    testTextEdit() {
+        const edit = new TextEdit("hello", false);
+        this.Eq(edit.caret, 5);
+        edit.insert(" world");
+        this.Eq(edit.source, "hello world");
+        edit.left(false, true);
+        this.Eq(edit.caret, 6);
+        edit.left(true, true);
+        this.Eq(edit.selectedText, "hello ");
+        edit.insert("Hi ");
+        this.Eq(edit.source, "Hi world");
+        edit.backspace(false);
+        this.Eq(edit.source, "Hiworld");
+        edit.deleteForward(true);
+        this.Eq(edit.source, "Hi");
+        edit.moveTo(0);
+        edit.deleteForward(false);
+        this.Eq(edit.source, "i");
+
+        /* A surrogate pair is one character to the caret. */
+        const emoji = new TextEdit("a\u{1F600}", false);
+        emoji.backspace(false);
+        this.Eq(emoji.source, "a");
+
+        /* A plain star stays a star; Ctrl+B makes the region rich and the
+         * star is escaped rather than read as a marker. */
+        const star = new TextEdit("2*3 ", false);
+        star.toggle(Rich.Bold);
+        this.Check(star.rich, "bold turns the region rich");
+        star.insert("big");
+        this.Eq(star.source, "2\\*3 **big**");
+        this.Eq(Rich.parse(star.source, true).text, "2*3 big");
+        star.toggle(Rich.Bold);
+        star.insert("!");
+        this.Eq(star.source, "2\\*3 **big**!");
+
+        /* A selection is made bold, then not. */
+        const word = new TextEdit("one two", true);
+        word.selectWord(5);
+        this.Eq(word.selectedText, "two");
+        word.toggle(Rich.Bold);
+        this.Eq(word.source, "one **two**");
+        this.Check(word.active(Rich.Bold), "the selection reads as bold");
+        word.toggle(Rich.Bold);
+        this.Eq(word.source, "one two");
+
+        /* Typing continues the run it is in. */
+        const run = new TextEdit("**ab**", true);
+        run.insert("c");
+        this.Eq(run.source, "**abc**");
+
+        /* A list: "- " starts it, Return continues it, Return on an empty
+         * item ends it, BackSpace at an item's start removes its bullet. */
+        const list = new TextEdit("", true);
+        list.insert("- ");
+        this.Check(list.autoBullet(), "a typed dash and space is an item");
+        list.insert("one");
+        list.newline();
+        list.insert("two");
+        this.Eq(list.source, "- one\n- two");
+        list.newline();
+        list.newline();
+        list.insert("after");
+        this.Eq(list.source, "- one\n- two\nafter");
+        list.moveTo(list.text.indexOf("two"));
+        list.backspace(false);
+        this.Eq(list.source, "- one\ntwo\nafter");
+        list.backspace(false);
+        this.Eq(list.source, "- onetwo\nafter");
+        list.selectAll();
+        list.toggleBullets();
+        this.Eq(list.source, "- onetwo\n- after");
+
+        /* Deleting across paragraphs keeps the first one's bullet. */
+        const across = new TextEdit("- a\nb\n- c", true);
+        across.moveTo(1);
+        across.moveTo(across.text.length, true);
+        across.deleteSelection();
+        this.Eq(across.source, "- a");
+
+        /* An undo puts a source back and keeps the caret in range. */
+        const undo = new TextEdit("long text", false);
+        undo.load("ab", false, 9);
+        this.Eq(undo.caret, 2);
+    }
+
+    /* Where the caret is drawn and which offset a point is, on the layout
+     * the page prints. */
+    testTextCaret() {
+        const styles = Document.defaultTextStyles();
+        const region = { type: "text", style: "body", rich: true,
+                         source: "Intro **line** here.\n- one\n- two" };
+        const layout = Pdf.textLayout(region, 300, styles);
+        const start = Pdf.textCaret(layout, 0);
+        this.Eq(start.x, 0);
+        this.Eq(start.y, layout.top);
+        this.Check(start.height > 8, JSON.stringify(start));
+
+        const one = region.source.length > 0 ? layout.model.text.indexOf("one") : 0;
+        const item = Pdf.textCaret(layout, one);
+        this.Eq(item.x, Pdf.bulletIndent);
+        this.Eq(item.y, layout.top + layout.blocks[1].y);
+        this.Eq(Pdf.textIndexAt(layout, item.x + 1, item.y + item.height / 2), one);
+
+        const end = layout.model.text.length;
+        const last = Pdf.textCaret(layout, end);
+        this.Check(last.y >= item.y + item.height - 1, JSON.stringify(last));
+        this.Eq(Pdf.textIndexAt(layout, 299, layout.top + layout.height + 40), end);
+        this.Eq(Pdf.textIndexAt(layout, 0, -10), 0);
+
+        /* A point in the middle of the first line lands inside it. */
+        const middle = Pdf.textIndexAt(layout, 40, start.y + 2);
+        this.Check(middle > 0 && middle < layout.model.text.indexOf("\n"),
+                   String(middle));
+        this.Check(Math.abs(Pdf.textCaret(layout, middle).x - 40) < 12,
+                   JSON.stringify(Pdf.textCaret(layout, middle)));
+
+        /* A selection across the prose and an item is a rectangle each. */
+        const boxes = Pdf.textSelection(layout, 2, one + 2);
+        this.Check(boxes.length >= 2, JSON.stringify(boxes));
+        this.Eq(boxes[boxes.length - 1].x, Pdf.bulletIndent);
+
+        /* An empty paragraph has a caret too, and a plain region one block. */
+        const empty = Pdf.textLayout({ type: "text", source: "", style: "body" },
+                                     300, styles);
+        this.Check(Pdf.textCaret(empty, 0).height > 8, "an empty region has a caret");
+        const centred = Pdf.textLayout({ type: "text", source: "x", align: "center",
+                                         style: "body" }, 300, styles);
+        this.Check(Pdf.textCaret(centred, 0).x > 100, "a centred line starts centred");
+    }
+
     testPageBreak() {
         const document = this.doc();
         document.regions.push({ type: "text", source: "Before" });

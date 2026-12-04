@@ -18,7 +18,7 @@ Read, in this order, before changing anything:
 |---|---|
 | `PaperForm.form`, `PaperForm.js` | the window: toolbar, title, scrollers and undo |
 | `MathRegion.form`, `MathRegion.js` | one math source, its 2D editor and result |
-| `TextRegion.form`, `TextRegion.js` | prose |
+| `TextRegion.form`, `TextRegion.js` | prose, edited on its own drawing of the page |
 | `DataRegion.form`, `DataRegion.js` | CSV table, summary and scatter |
 | `MatrixRegion.form`, `MatrixRegion.js` | matrix, operation and right side |
 | `PlotRegion.form`, `PlotRegion.js` | a formula plot |
@@ -83,6 +83,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 
 # The text styles dialog (a style derived from Body)
 ./tests/textstyle.sh
+
+# Text typed where it prints: a dead-key accent, a bold word, a list
+./tests/textedit.sh
 
 # The sheet undo history (text typed in place survives Undo/Redo; a move is
 # undone after a snapshot restore)

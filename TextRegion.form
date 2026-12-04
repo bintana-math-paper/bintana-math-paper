@@ -60,16 +60,6 @@
         },
         {
           "type": "CheckButton",
-          "name": "RichText",
-          "properties": {
-            "Text": "Rich",
-            "Tooltip": "Read **bold** and *italic* in this text",
-            "Focusable": false,
-            "VAlign": "Center"
-          }
-        },
-        {
-          "type": "CheckButton",
           "name": "Pick",
           "properties": {
             "Text": "Pick",
@@ -114,25 +104,14 @@
       ]
     },
     {
-      "type": "TextEditor",
-      "name": "Input",
+      "type": "DrawingArea",
+      "name": "TextCanvas",
       "properties": {
+        "Focusable": true,
         "HExpand": true,
         "Height": 84,
-        "Wrap": true,
+        "Tooltip": "Type where it prints. Ctrl+B bold, Ctrl+I italic, Ctrl+Shift+L list, \"- \" starts a list item. Esc or click away when done.",
         "AccessibleName": "Text"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "Preview",
-      "properties": {
-        "Text": "",
-        "Markup": true,
-        "HAlign": "Start",
-        "Wrap": true,
-        "Selectable": false,
-        "Visible": false
       }
     }
   ]
