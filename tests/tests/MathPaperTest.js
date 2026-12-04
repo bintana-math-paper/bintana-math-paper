@@ -1186,6 +1186,54 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    testCases() {
+        const source = "cases([x^2, x < 0; 2x + 1])";
+        this.Eq(MathAst.source(MathAst.parse(source)),
+                "cases([x ^ 2, x < 0; 2 x + 1])");
+
+        const box = MathLayout.layout(source);
+        this.Check(box !== null && box.w > 0 && box.h > 20,
+                   "a cases block lays out");
+        this.Check(this.hasSlot(box, "matrix.cell"),
+                   "the cases cells are matrix slots");
+        const cell = this.slot(box, "matrix.cell");
+        this.Check(MathEdit.target(cell) !== null,
+                   "a cases cell has an editable target");
+
+        const document = this.doc();
+        this.math(document, "f(x) := cases([x^2, x < 0; 2x + 1])");
+        this.math(document, "f(-2) =");
+        this.math(document, "f(3) =");
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        this.Eq(document.regions[1].result, "4");
+        this.Eq(document.regions[2].result, "7");
+
+        const exported = Mathml.math(source);
+        this.Check(exported.indexOf("fence=\"true\"") > 0 &&
+                   exported.indexOf("<mtable") > 0,
+                   "cases exports as a brace and a table");
+        const imported = Mathml.source(exported);
+        this.Check(imported.indexOf("cases(") === 0,
+                   "cases imports from its MathML");
+        this.Eq(Mathml.source(
+            "<math><mrow><mo>{</mo><mtable><!-- first row -->" +
+            "<mtr><mtd><mn>1</mn></mtd></mtr></mtable></mrow></math>"),
+            "cases([1])");
+
+        const display = this.doc();
+        this.math(display, "F(x) = cases([x^2, x < 0; 2x + 1, x >= 0])");
+        this.engine.evaluateDocument(display);
+        this.Eq(display.regions[0].error, "");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-cases-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the cases PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the cases PDF was written");
+        File.Delete(path);
+    }
+
     testCorpus() {
         const cases = [
             ["2 kg * 3 m/s^2", "6 N"],

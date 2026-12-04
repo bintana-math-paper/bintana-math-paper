@@ -425,6 +425,13 @@ tree, so a result can be drawn without another renderer.
 The source is always linear and is what Qalculate evaluates.  The 2D view is a
 view of it; a formula the parser cannot read is shown as text.
 
+A piecewise function is a `cases` call whose one argument is a matrix:
+`cases([x^2, x < 0; 2x + 1, x >= 0])`.  A final row with one cell is the
+`else`: `cases([x^2, x < 0; 2x + 1])`.  It is drawn with a left brace and
+left-aligned rows; the cells are matrix cells, so the matrix row/column tools
+edit them.  With an `else` row Qalculate evaluates it as nested `if`s, so the
+function also works in plots, solve blocks and other formulas.
+
 A math region opens in 2D when its source parses.  Click a token (or inside a
 number for a character caret), type, and use:
 

@@ -89,6 +89,10 @@ Expressions therefore see definitions written below them; expression results
 themselves are not a dataflow graph.  A failed region records `error` and the
 pass continues.
 
+A `cases([...])` source with a final single-cell row is rewritten to nested
+`if(cond, expr, else)` before Qalculate sees it; without that row it stays
+display-only.  The source keeps the `cases` syntax.
+
 `Engine` also owns:
 
 - the Qalculate option mapping (`Precision`, `Timeout`, `Unicode`, `Format`,
@@ -228,7 +232,10 @@ need lines (Up/Down, Home/End) are the view's, through the layout.
 
 `Mathml.node` writes presentation MathML for every `MathAst` node: `mfrac`,
 `msup`, `msqrt`, `mroot`, `msubsup`/`munderover` for integrals, sums and
-products, `mtable` for matrices, and `mo` for the operators.  `Mathml.document`
+products, `mtable` for matrices, and `mo` for the operators.  A `cases` call
+is written as a stretchy `<mo>{</mo>` beside an `<mtable>`; the importer turns
+that pair back into `cases([...])` (the `si` labels of a browser cases table
+are dropped).  `Mathml.document`
 wraps the paper in an HTML file that shows each formula's source beside its
 MathML, so a browser with MathML support (Firefox or Safari) renders it
 independently of this application.  `Mathml.source` reads the same subset back: a small XML walker decodes
@@ -306,6 +313,8 @@ A small expression parser for the linear source:
 - numbers, symbols, implicit and explicit multiplication;
 - `+ - * / ^`, comparisons, postfix `!` and `%`;
 - function calls, matrices `[1,2;3,4]`, groups and assignments;
+- `cases([expr, cond; expr, cond; else])` is a call with a matrix argument,
+  not a node of its own; the last single-cell row is the `else`;
 - `eval` for a trailing `=` and an `empty` node used by the editor.
 
 `MathAst.parse` is not Qalculate's parser.  `MathAst.source` is the inverse and
@@ -480,6 +489,10 @@ hook and the bottom of the stroke stay put, a vertical stem extends to the
 bar, and the top arm is drawn.  Its ink bbox, stem, hook top and the font
 ascent are STIX's, so the bar starts at the arm and the sign's tail stays
 close to the radicand instead of stretching the whole glyph.
+
+`casesBox` reuses the matrix cell layout with a `braceBox` path on the left;
+its cells are `matrix.cell` slots, so the matrix row/column tools edit a
+piecewise function without a second editor.
 
 A slot is an editable place: a leaf, an empty slot, a fraction numerator or
 denominator, a power exponent, a root content/index, a call argument, a matrix
