@@ -4193,6 +4193,237 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* ------------------------------------------------------------ plot3d */
+
+    plot3d(surfaces, extra) {
+        const region = { type: "plot3d", surfaces: surfaces,
+                         curve: { of: [0, 1], name: "C", orientation: "ccw" },
+                         range: { x: [-3, 3], y: [-3, 3], z: [0, 6] } };
+        if (extra)
+            for (const entry of Dictionary.Entries(extra))
+                region[entry.Key] = entry.Value;
+        return Document.plot3dValue(region);
+    }
+
+    near(a, b, tolerance) {
+        return Math.abs(a - b) <= (tolerance || 1e-6);
+    }
+
+    /* Final 16/12/2025, P2: the plane x + y + z = 5 and the elliptic cylinder
+     * x^2/4 + y^2 = 2y meet in an ellipse centred at (0, 1, 4). */
+    testPlot3DPlaneAndCylinder() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "x + y + z = 5" }, { equation: "x^2/4 + y^2 = 2y" }],
+            { range: { x: [-3, 3], y: [-1, 3], z: [0, 9] } }));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const scene = region.scene;
+        this.Check(scene !== null, "the plot has a scene");
+        this.Eq(scene.surfaces[0].kind, "z");
+        this.Eq(scene.surfaces[0].pieces[0], "5 - x - y");
+        this.Eq(scene.surfaces[1].kind, "cylinder");
+        this.Eq(scene.curves.length, 1);
+        this.Check(scene.curve.closed, "the ellipse is closed");
+        const c = scene.curve.center;
+        this.Check(this.near(c[0], 0, 1e-3) && this.near(c[1], 1, 1e-3) &&
+                   this.near(c[2], 4, 1e-3), "centre " + c.join(", "));
+        /* Every point is on both surfaces. */
+        for (const q of scene.curve.points) {
+            this.Check(this.near(q[0] + q[1] + q[2], 5, 1e-6), "on the plane");
+            this.Check(this.near(q[0] * q[0] / 4 + q[1] * q[1] - 2 * q[1], 0, 1e-6),
+                       "on the cylinder");
+        }
+        /* It starts at its rightmost point and turns counterclockwise. */
+        this.Check(this.near(scene.curve.points[0][0], 2, 1e-6), "starts at x = 2");
+        this.Check(scene.curve.points[1][1] > scene.curve.points[0][1],
+                   "counterclockwise seen from +z");
+        const labels = scene.points.map((q) => q.label);
+        this.Check(labels.indexOf("C(0) = (2, 1, 2)") >= 0, labels.join(" | "));
+        this.Check(labels.indexOf("z max ≈ 6.24") >= 0, labels.join(" | "));
+        this.Check(labels.indexOf("z min ≈ 1.76") >= 0, labels.join(" | "));
+    }
+
+    /* Final 19/05/2026, P1: the cone and the paraboloid meet in the circle
+     * x^2 + y^2 = 4 at z = 2; the cone's vertex is found, and the cut with
+     * y = 0 is simplified by Qalculate. */
+    testPlot3DConeAndParaboloid() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "z = sqrt(x^2 + y^2)", domain: "disc" },
+             { equation: "z = 6 - x^2 - y^2", domain: "disc" }],
+            { references: { extrema: true }, panel: "cut-y0" }));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const scene = region.scene;
+        const notes = scene.notes.map((n) => n.label);
+        this.Check(notes.indexOf("r = 2") >= 0, notes.join(" | "));
+        this.Check(notes.indexOf("z = 2") >= 0, notes.join(" | "));
+        const labels = scene.points.map((q) => q.label);
+        this.Check(labels.indexOf("min of S_1 = (0, 0, 0)") >= 0, labels.join(" | "));
+        this.Check(labels.indexOf("max of S_2 = (0, 0, 6)") >= 0, labels.join(" | "));
+        this.Eq(scene.cuts.length, 2);
+        this.Check(scene.cuts[0].text.indexOf("abs(x)") >= 0 ||
+                   scene.cuts[0].text.indexOf("|x|") >= 0, scene.cuts[0].text);
+        this.Eq(scene.cuts[0].points.length, 201);
+    }
+
+    /* A surface may use the paper's definitions; changing one recomputes the
+     * plot, and editing something else reuses it. */
+    testPlot3DDefinitionsAndCache() {
+        const document = this.doc();
+        this.math(document, "top := 6");
+        this.math(document, "other := 1");
+        document.regions.push(this.plot3d(
+            [{ equation: "z = top - x^2 - y^2" }, { equation: "z = 2" }]));
+        this.engine.evaluateDocument(document);
+        const plot = document.regions[2];
+        this.Eq(plot.error, "");
+        this.Check(plot.scene.notes.map((n) => n.label).indexOf("r = 2") >= 0,
+                   "the definition is used");
+        const scene = plot.scene;
+
+        document.regions[1].source = "other := 2";
+        this.engine.evaluateDocument(document);
+        this.Check(plot.scene === scene, "an unrelated edit reuses the scene");
+
+        plot.view = { rotation: [50, 40] };
+        this.engine.evaluateDocument(document);
+        this.Check(plot.scene === scene, "turning the view reuses the scene");
+
+        document.regions[0].source = "top := 3";
+        this.engine.evaluateDocument(document);
+        this.Check(plot.scene !== scene, "the definition's edit recomputes");
+        this.Check(plot.scene.notes.map((n) => n.label).indexOf("r = 1") >= 0,
+                   plot.scene.notes.map((n) => n.label).join(" | "));
+    }
+
+    /* Final 24/02/2026, P3: an open curve, from P0 to P1, with the stretch
+     * between them kept for the figure. */
+    testPlot3DOpenStretch() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "z = x - y" }, { equation: "y = 2 - x^2" }],
+            { range: { x: [-2, 2], y: [-2, 2], z: [-3, 4] },
+              curve: { of: [0, 1], name: "C", from: "0, 2, -2", to: "1, 1, 0" },
+              references: { curvePoints: [] },
+              points: [{ label: "P_0", at: "0, 2, 0 - 2" }, { label: "P_1", at: "1, 1, 0" }] }));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const scene = region.scene;
+        this.Check(!scene.curve.closed, "the curve is open");
+        const arc = scene.curve.arc;
+        this.Check(arc && arc.length > 3, "the stretch is kept");
+        this.Eq(arc[0].join(","), "0,2,-2");
+        this.Eq(arc[arc.length - 1].join(","), "1,1,0");
+        const labels = scene.points.map((q) => q.label);
+        this.Check(labels.indexOf("P_0 = (0, 2, −2)") >= 0, labels.join(" | "));
+    }
+
+    /* An equation Qalculate cannot solve for z is the region's error; the
+     * other regions are calculated as usual. */
+    testPlot3DErrorStaysInItsRegion() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "z + sin(z) = x" }, { equation: "z = 1" }]));
+        this.math(document, "2 + 2 =");
+        this.engine.evaluateDocument(document);
+        this.Check(document.regions[0].error.indexOf("S1") === 0,
+                   document.regions[0].error);
+        this.Eq(document.regions[1].result, "4");
+    }
+
+    /* The persisted shape: empty surfaces go and the curve follows the ones
+     * left, unknown values fall back, the view travels beside the region. */
+    testPlot3DDocument() {
+        const plot = Document.plot3dValue({
+            type: "plot3d", title: "Two surfaces",
+            surfaces: [{ equation: "" }, { equation: "z = x", color: "#ff0000", domain: "disc" },
+                       { equation: "z = -x", color: "red" }],
+            curve: { of: [1, 2], name: "", orientation: "sideways" },
+            range: { x: [3, -3], y: [-1, 1], z: [0, 2] },
+            panel: "elsewhere",
+            references: { planes: "half", curvePoints: ["start", "middle"] }
+        });
+        this.Eq(plot.surfaces.length, 2);
+        this.Eq(plot.surfaces[0].color, "#ff0000");
+        this.Eq(plot.surfaces[0].domain, "disc");
+        this.Eq(plot.surfaces[1].color, undefined);
+        this.Eq(plot.curve.of.join(","), "0,1");
+        this.Eq(plot.curve.name, "C");
+        this.Eq(plot.curve.orientation, "ccw");
+        this.Eq(plot.range.x.join(","), "-3,3");
+        this.Eq(plot.range.y.join(","), "-1,1");
+        this.Eq(plot.panel, "projection");
+        this.Eq(plot.references.planes, "full");
+        this.Eq(plot.references.curvePoints.join(","), "start");
+
+        const document = this.doc();
+        plot.page = 1; plot.x = 48; plot.y = 100; plot.width = 480; plot.height = 290;
+        plot.view = { rotation: [60, 400] };
+        document.regions.push(plot);
+        const parsed = Document.parse(document.toJSON());
+        const back = parsed.regions[0];
+        this.Eq(back.type, "plot3d");
+        this.Eq(back.title, "Two surfaces");
+        this.Eq(back.surfaces[1].equation, "z = -x");
+        this.Eq(back.view.rotation.join(","), "60,40");
+        this.Eq(back.height, 290);
+        this.Eq(Document.regionKey(back), Document.regionKey(plot));
+        back.view = { rotation: [10, 20] };
+        this.Eq(Document.regionKey(back), Document.regionKey(plot));
+        this.Check(Document.regionKey(back).indexOf("rotation") < 0,
+                   "the view is not part of the cache key");
+
+        const copy = Document.regionFromPayload(Document.regionPayload(back));
+        this.Eq(copy.view.rotation.join(","), "10,20");
+        this.Eq(copy.surfaces.length, 2);
+        this.Check(copy.scene === undefined, "a copy carries no scene");
+    }
+
+    /* The figure is drawn on a bitmap, into a PDF page, and described in the
+     * exports that do not draw it. */
+    testPlot3DOutputs() {
+        const document = this.doc();
+        const plot = Document.plot3dExample();
+        plot.page = 1; plot.x = 48; plot.y = 100; plot.width = 480; plot.height = 290;
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+
+        const png = Path.Join(Application.CacheDirectory, "math-plot3d-test.png");
+        Drawing.Save(png, 800, 480, (p, w, h) => Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 20000, "the figure has drawn something");
+        File.Delete(png);
+        const draft = Path.Join(Application.CacheDirectory, "math-plot3d-draft.png");
+        Drawing.Save(draft, 400, 240, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot, { draft: true }));
+        this.Check(File.Info(draft).Size > 0, "the draft draws");
+        File.Delete(draft);
+
+        const pdf = Path.Join(Application.CacheDirectory, "math-plot3d-test.pdf");
+        const pages = Pdf.write(pdf, document, this.engine);
+        this.Eq(pages, 1);
+        this.Check(File.Info(pdf).Size > 10000, "the PDF has the figure");
+        File.Delete(pdf);
+
+        const latex = Latex.document(document);
+        this.Check(latex.indexOf("3D plot") >= 0 &&
+                   latex.indexOf("z = sqrt(x\\textasciicircum{}2") >= 0, latex);
+        const html = Mathml.document(document);
+        this.Check(html.indexOf("C = S1 ∩ S2") >= 0, "the page describes the curve");
+
+        /* No scene yet: a box that says so, not an exception. */
+        const empty = Document.plot3dExample();
+        const blank = Path.Join(Application.CacheDirectory, "math-plot3d-blank.png");
+        Drawing.Save(blank, 200, 120, (p, w, h) => Plot3D.drawRegion(p, w, h, empty));
+        this.Check(File.Info(blank).Size > 0, "an uncalculated plot draws a box");
+        File.Delete(blank);
+    }
+
     testPlotSamples() {
         const values = Plot.sample(this.engine, "sin(x)", 0, Math.PI, 5);
         this.Eq(values.length, 5);

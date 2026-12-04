@@ -79,7 +79,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   and deleted.  Choosing a style with a name or number selected assigns it to
   that name or number, and the paper draws the name in its own font while
   computed results stay in Constants.
-- **Text, math, data, matrix, plot, solve and ODE regions** placed on a
+- **Text, math, data, matrix, plot, 3D plot, solve and ODE regions** placed on a
   sheet.  The sheet is the editor: click selects, drag moves (anywhere on the
   page: a formula or a paragraph laid out to the margin gives up the width
   it does not draw in as it nears the right edge), the handle resizes a plot
@@ -420,6 +420,40 @@ the two curves above.  **Drag** the canvas to pan and **scroll** over it to
 zoom around the pointer; the range fields follow and are saved with the
 document.
 
+### 3D plots
+
+**Insert > 3D plot (surfaces)** draws up to three surfaces, the curve two of
+them meet in, and the references an intersection exercise needs.  A surface
+is the equation as it is written: `x + y + z = 5`, `z = sqrt(x^2 + y^2)`,
+`x^2/4 + y^2 = 2y`.  Qalculate solves one with `z` for `z` (a sphere gives
+two pieces); one without `z` is a cylinder over the xy plane.  An explicit
+surface is sampled over the square range or, for a surface of revolution, a
+disc around the z axis; it may use the paper's definitions.
+
+The curve is found as a level curve of the xy plane (`f − g = 0` for two
+explicit surfaces, `G = 0` for a cylinder), refined on each grid edge and
+lifted with `z = f`.  A closed curve starts at its rightmost point and runs
+counterclockwise or clockwise seen from +z; an open one runs **from** one
+point **to** another, and that stretch is drawn thicker.  The figure marks
+what it can compute: the start, the centre, the radius and the height of a
+circle, the highest and lowest points, the vertices of the surfaces, and any
+points you name (`P_0: 0, 2, -2`).  An exact value is written with `=`, an
+approximate one with `≈`.
+
+The coordinate planes pass through O and the axes are numbered on
+themselves; the curve is projected onto `z = 0` with dashed drops.  The view
+is the book's (x towards the reader) unless that would see a plane or the
+curve edge on, in which case it turns about z just enough.  A side panel
+shows the projection on the xy plane or the cut with `y = 0`.  Labels are
+placed away from the numbers, the lines, the curve and each other, and the
+key's equations are typeset like a formula.
+
+Double-click the figure for its settings.  The preview builds the scene a
+moment after each change, and **dragging the preview turns the view**; the
+view is saved beside the region, so turning it never recomputes the
+geometry.  `tests/plot3d.mpaper` has the five intersection exercises of a
+set of calculus finals.
+
 ## Typesetting and 2D editing
 
 `MathAst` parses the linear source; `MathLayout` lays it out as boxes and
@@ -517,7 +551,7 @@ reader of the old format; `margin` on a `Document` reads the left margin and
 sets all four.
 
 Regions are `math`, `text`, `data`, `matrix`, `table`, `image`, `plot`,
-`solve` and `ode`.  Only source fields are saved; results are recomputed on open.  The
+`plot3d`, `solve` and `ode`.  Only source fields are saved; results are recomputed on open.  The
 **Pick** checkbox is runtime selection only.  `Copy` stores a versioned region
 payload; `Copy picked` or `Copy all` stores a page payload.  PDF export uses
 the same 2D typesetter and plot code as the screen.
@@ -565,6 +599,8 @@ TextRegion           prose, edited on its own drawing
 DataRegion           CSV table and its summary
 MatrixRegion         matrix and one linear-algebra operation
 PlotRegion           formula and range
+Plot3DRegion         a 3D plot's view in the region list
+Plot3DForm           a 3D plot's settings and the preview that turns
 SolveRegion          equations, variables and answer
 OdeRegion            ODE, range and curves
 lib/mathpaper/       the widget-free library
@@ -581,6 +617,8 @@ lib/mathpaper/       the widget-free library
   MathLayout.js        2D boxes, metrics and slots
   MathEdit.js          editor tree mutations
   Plot.js              formula and sampled-curve drawing
+  Scene3D.js           3D plot geometry: surfaces, intersection, notable points
+  Plot3D.js            3D plot drawing: projection, depth order, labels, panel
   Pdf.js               page flow and Drawing.SavePdf
 tests/                the library's main-project suite
 docs/                 architecture, plan and index
@@ -597,7 +635,7 @@ no display.  On screen and in the PDF the same layout tree is drawn.
 
 The script checks the application and test projects and runs the library
 suite: document round trip, dependency order, solver paths, ODEs, AST/LaTeX,
-layout slots, edit operations, plots and a real PDF.  A small corpus fixes
+layout slots, edit operations, plots, 3D plots and a real PDF.  A small corpus fixes
 expected results for units, integrals, sums and powers and checks that each
 formula's source survives a parse/layout round trip.  `tests/golden.sh` builds
 a fixed paper, compares its `pdftotext` output and checks a reference PNG
@@ -613,7 +651,8 @@ survives Undo/Redo and that a move is undone after a snapshot restore;
 list and a literal star; `tests/palette.sh` starts a square root from the
 palette at a crosshair and puts a unit after a number with Insert unit;
 `tests/snap.sh` drags a paragraph onto the margin, moves it with Shift and
-nudges it with the arrows.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
+nudges it with the arrows; `tests/plot3d.sh` inserts a 3D plot, turns its
+preview by dragging and checks the saved view.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 sheet and saves the window through the runtime's `Widget.Capture()`, without a
 screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real
@@ -672,8 +711,17 @@ library; `QALCULATE_LIB` names a non-sibling build.
   and the PDF lay it out with one Pango layout.  The formula editor still
   reads keys by name, so a dead-key accent does not reach a formula.  A
   paragraph that is not a list item but starts with `- ` is saved as `\- `.
-  The block types with settings (data, matrix, solve, ODE, plot) open a
-  settings dialog on double-click.
+  The block types with settings (data, matrix, solve, ODE, plot, 3D plot)
+  open a settings dialog on double-click.
+- A 3D plot finds a curve where an explicit surface meets another or a
+  cylinder; two cylinders (vertical lines) and an implicit surface Qalculate
+  cannot solve for `z` are refused with a message.  The surfaces are
+  translucent quadrilaterals painted far to near: where two cross, a sliver
+  of the farther one can be drawn in front.  The geometry takes one to two
+  seconds (some 12 000 evaluations) and is cached like any result; on the
+  sheet the figure is a bitmap at the zoom's resolution, in the PDF it is
+  vectors, where a viewer that smooths edges may show faint seams between the
+  quadrilaterals when zoomed in.
 - The fixed layout metrics and the OpenType `MATH` constants in
   `MathLayout.MathConstants` are STIX Two Math's; a different family needs its
   own table.  The runtime does not expose a font's `MATH` table yet.

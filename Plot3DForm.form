@@ -1,0 +1,812 @@
+{
+  "format": "bintana-form/1",
+  "class": "Plot3DForm",
+  "properties": {
+    "Text": "3D plot settings",
+    "Width": 1010,
+    "Height": 652,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "LblTitle",
+      "properties": {
+        "X": 14,
+        "Y": 14,
+        "Width": 90,
+        "Height": 30,
+        "Text": "Title",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "TxtTitle",
+      "properties": {
+        "X": 110,
+        "Y": 14,
+        "Width": 410,
+        "Height": 34,
+        "Placeholder": "Drawn at the top left (optional)",
+        "AccessibleName": "Title"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblSurfaces",
+      "properties": {
+        "X": 14,
+        "Y": 54,
+        "Width": 506,
+        "Height": 30,
+        "Text": "Surfaces: an equation in x, y and z; one without z is a cylinder over the xy plane",
+        "VAlign": "Center",
+        "Style": "dim-label",
+        "Wrap": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblS1",
+      "properties": {
+        "X": 14,
+        "Y": 88,
+        "Width": 30,
+        "Height": 30,
+        "Text": "S1",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "Eq1",
+      "properties": {
+        "X": 48,
+        "Y": 88,
+        "Width": 250,
+        "Height": 34,
+        "Placeholder": "x + y + z = 5",
+        "AccessibleName": "Surface 1 equation"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "Name1",
+      "properties": {
+        "X": 304,
+        "Y": 88,
+        "Width": 120,
+        "Height": 34,
+        "Placeholder": "label",
+        "AccessibleName": "Surface 1 label"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "Dom1",
+      "properties": {
+        "X": 430,
+        "Y": 88,
+        "Width": 90,
+        "Height": 34,
+        "Items": [
+          "Square",
+          "Disc"
+        ],
+        "Index": 0,
+        "Tooltip": "Sample the explicit surface over the square range, or a disc around the z axis",
+        "AccessibleName": "Surface 1 domain"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblS2",
+      "properties": {
+        "X": 14,
+        "Y": 128,
+        "Width": 30,
+        "Height": 30,
+        "Text": "S2",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "Eq2",
+      "properties": {
+        "X": 48,
+        "Y": 128,
+        "Width": 250,
+        "Height": 34,
+        "Placeholder": "x^2/4 + y^2 = 2y",
+        "AccessibleName": "Surface 2 equation"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "Name2",
+      "properties": {
+        "X": 304,
+        "Y": 128,
+        "Width": 120,
+        "Height": 34,
+        "Placeholder": "label",
+        "AccessibleName": "Surface 2 label"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "Dom2",
+      "properties": {
+        "X": 430,
+        "Y": 128,
+        "Width": 90,
+        "Height": 34,
+        "Items": [
+          "Square",
+          "Disc"
+        ],
+        "Index": 0,
+        "Tooltip": "Sample the explicit surface over the square range, or a disc around the z axis",
+        "AccessibleName": "Surface 2 domain"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblS3",
+      "properties": {
+        "X": 14,
+        "Y": 168,
+        "Width": 30,
+        "Height": 30,
+        "Text": "S3",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "Eq3",
+      "properties": {
+        "X": 48,
+        "Y": 168,
+        "Width": 250,
+        "Height": 34,
+        "Placeholder": "optional",
+        "AccessibleName": "Surface 3 equation"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "Name3",
+      "properties": {
+        "X": 304,
+        "Y": 168,
+        "Width": 120,
+        "Height": 34,
+        "Placeholder": "label",
+        "AccessibleName": "Surface 3 label"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "Dom3",
+      "properties": {
+        "X": 430,
+        "Y": 168,
+        "Width": 90,
+        "Height": 34,
+        "Items": [
+          "Square",
+          "Disc"
+        ],
+        "Index": 0,
+        "Tooltip": "Sample the explicit surface over the square range, or a disc around the z axis",
+        "AccessibleName": "Surface 3 domain"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkCurve",
+      "properties": {
+        "X": 14,
+        "Y": 212,
+        "Width": 214,
+        "Height": 34,
+        "Text": "Curve: the intersection of",
+        "AccessibleName": "Draw the intersection curve"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "CurveA",
+      "properties": {
+        "X": 230,
+        "Y": 212,
+        "Width": 70,
+        "Height": 34,
+        "Items": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "Index": 0,
+        "AccessibleName": "First surface"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblAnd",
+      "properties": {
+        "X": 304,
+        "Y": 212,
+        "Width": 32,
+        "Height": 30,
+        "Text": "and",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "CurveB",
+      "properties": {
+        "X": 338,
+        "Y": 212,
+        "Width": 70,
+        "Height": 34,
+        "Items": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "Index": 1,
+        "AccessibleName": "Second surface"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblNamed",
+      "properties": {
+        "X": 414,
+        "Y": 212,
+        "Width": 42,
+        "Height": 30,
+        "Text": "name",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "CurveName",
+      "properties": {
+        "X": 458,
+        "Y": 212,
+        "Width": 62,
+        "Height": 34,
+        "Placeholder": "C",
+        "AccessibleName": "Curve name"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblOrientation",
+      "properties": {
+        "X": 14,
+        "Y": 252,
+        "Width": 90,
+        "Height": 30,
+        "Text": "Orientation",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "Orientation",
+      "properties": {
+        "X": 110,
+        "Y": 252,
+        "Width": 410,
+        "Height": 34,
+        "Items": [
+          "Counterclockwise seen from +z",
+          "Clockwise seen from +z"
+        ],
+        "Index": 0,
+        "AccessibleName": "Orientation"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblFrom",
+      "properties": {
+        "X": 14,
+        "Y": 292,
+        "Width": 90,
+        "Height": 30,
+        "Text": "From",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "CurveFrom",
+      "properties": {
+        "X": 110,
+        "Y": 292,
+        "Width": 170,
+        "Height": 34,
+        "Placeholder": "x, y, z",
+        "AccessibleName": "Open curve start"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblTo",
+      "properties": {
+        "X": 286,
+        "Y": 292,
+        "Width": 24,
+        "Height": 30,
+        "Text": "to",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "CurveTo",
+      "properties": {
+        "X": 314,
+        "Y": 292,
+        "Width": 206,
+        "Height": 34,
+        "Placeholder": "x, y, z (an open curve)",
+        "AccessibleName": "Open curve end"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblRange",
+      "properties": {
+        "X": 14,
+        "Y": 338,
+        "Width": 90,
+        "Height": 30,
+        "Text": "Range",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblX",
+      "properties": {
+        "X": 14,
+        "Y": 370,
+        "Width": 18,
+        "Height": 30,
+        "Text": "x",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "XMin",
+      "properties": {
+        "X": 34,
+        "Y": 370,
+        "Width": 72,
+        "Height": 34,
+        "AccessibleName": "x from"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "XMax",
+      "properties": {
+        "X": 110,
+        "Y": 370,
+        "Width": 72,
+        "Height": 34,
+        "AccessibleName": "x to"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblY",
+      "properties": {
+        "X": 190,
+        "Y": 370,
+        "Width": 18,
+        "Height": 30,
+        "Text": "y",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "YMin",
+      "properties": {
+        "X": 210,
+        "Y": 370,
+        "Width": 72,
+        "Height": 34,
+        "AccessibleName": "y from"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "YMax",
+      "properties": {
+        "X": 286,
+        "Y": 370,
+        "Width": 72,
+        "Height": 34,
+        "AccessibleName": "y to"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblZ",
+      "properties": {
+        "X": 366,
+        "Y": 370,
+        "Width": 18,
+        "Height": 30,
+        "Text": "z",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "ZMin",
+      "properties": {
+        "X": 386,
+        "Y": 370,
+        "Width": 72,
+        "Height": 34,
+        "AccessibleName": "z from"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "ZMax",
+      "properties": {
+        "X": 462,
+        "Y": 370,
+        "Width": 58,
+        "Height": 34,
+        "AccessibleName": "z to"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkAxes",
+      "properties": {
+        "X": 14,
+        "Y": 414,
+        "Width": 130,
+        "Height": 34,
+        "Text": "Axes from O",
+        "AccessibleName": "Axes from the origin"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkProjection",
+      "properties": {
+        "X": 150,
+        "Y": 414,
+        "Width": 180,
+        "Height": 34,
+        "Text": "Projection on z = 0",
+        "AccessibleName": "Projection of the curve"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkExtrema",
+      "properties": {
+        "X": 332,
+        "Y": 414,
+        "Width": 188,
+        "Height": 34,
+        "Text": "Vertices of surfaces",
+        "AccessibleName": "Mark the vertices of the surfaces"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblPlanes",
+      "properties": {
+        "X": 14,
+        "Y": 452,
+        "Width": 90,
+        "Height": 30,
+        "Text": "Planes",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "Planes",
+      "properties": {
+        "X": 110,
+        "Y": 452,
+        "Width": 410,
+        "Height": 34,
+        "Items": [
+          "Coordinate planes through O",
+          "Their positive halves",
+          "No coordinate planes"
+        ],
+        "Index": 0,
+        "AccessibleName": "Coordinate planes"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblMarks",
+      "properties": {
+        "X": 14,
+        "Y": 490,
+        "Width": 50,
+        "Height": 30,
+        "Text": "Mark",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkStart",
+      "properties": {
+        "X": 64,
+        "Y": 490,
+        "Width": 72,
+        "Height": 34,
+        "Text": "start",
+        "AccessibleName": "Mark the curve's start"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkEnd",
+      "properties": {
+        "X": 138,
+        "Y": 490,
+        "Width": 60,
+        "Height": 34,
+        "Text": "end",
+        "AccessibleName": "Mark the curve's end"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkCenter",
+      "properties": {
+        "X": 200,
+        "Y": 490,
+        "Width": 84,
+        "Height": 34,
+        "Text": "centre",
+        "AccessibleName": "Mark the curve's centre"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkZmax",
+      "properties": {
+        "X": 286,
+        "Y": 490,
+        "Width": 80,
+        "Height": 34,
+        "Text": "z max",
+        "AccessibleName": "Mark the curve's z max"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkZmin",
+      "properties": {
+        "X": 368,
+        "Y": 490,
+        "Width": 80,
+        "Height": 34,
+        "Text": "z min",
+        "AccessibleName": "Mark the curve's z min"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblPanel",
+      "properties": {
+        "X": 14,
+        "Y": 528,
+        "Width": 90,
+        "Height": 30,
+        "Text": "Side panel",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "SidePanel",
+      "properties": {
+        "X": 110,
+        "Y": 528,
+        "Width": 410,
+        "Height": 34,
+        "Items": [
+          "Projection on the xy plane",
+          "Cut with the plane y = 0",
+          "No panel"
+        ],
+        "Index": 0,
+        "AccessibleName": "Side panel"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblPoints",
+      "properties": {
+        "X": 14,
+        "Y": 568,
+        "Width": 90,
+        "Height": 30,
+        "Text": "Points",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextEditor",
+      "name": "PointsText",
+      "properties": {
+        "X": 110,
+        "Y": 568,
+        "Width": 410,
+        "Height": 70,
+        "Wrap": false,
+        "Font": "Monospace 10",
+        "AccessibleName": "Points, one per line: label: x, y, z",
+        "Tooltip": "One per line: label: x, y, z (each a Qalculate expression)"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblPreview",
+      "properties": {
+        "X": 540,
+        "Y": 14,
+        "Width": 456,
+        "Height": 30,
+        "Text": "Preview: drag to turn the view",
+        "VAlign": "Center",
+        "Style": "heading"
+      }
+    },
+    {
+      "type": "DrawingArea",
+      "name": "Preview",
+      "properties": {
+        "X": 540,
+        "Y": 48,
+        "Width": 456,
+        "Height": 330,
+        "Tooltip": "Drag to turn the view",
+        "AccessibleName": "3D plot preview"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkAutoView",
+      "properties": {
+        "X": 540,
+        "Y": 388,
+        "Width": 160,
+        "Height": 34,
+        "Text": "Automatic view",
+        "AccessibleName": "Automatic view"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblRotX",
+      "properties": {
+        "X": 540,
+        "Y": 428,
+        "Width": 76,
+        "Height": 30,
+        "Text": "Elevation",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "SpinBox",
+      "name": "RotX",
+      "properties": {
+        "X": 618,
+        "Y": 428,
+        "Width": 150,
+        "Height": 34,
+        "Min": 0,
+        "Max": 180,
+        "Step": 5,
+        "Value": 64,
+        "AccessibleName": "Elevation in degrees"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblRotZ",
+      "properties": {
+        "X": 786,
+        "Y": 428,
+        "Width": 56,
+        "Height": 30,
+        "Text": "Turn",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "SpinBox",
+      "name": "RotZ",
+      "properties": {
+        "X": 846,
+        "Y": 428,
+        "Width": 150,
+        "Height": 34,
+        "Min": 0,
+        "Max": 359,
+        "Step": 5,
+        "Value": 118,
+        "Wrap": true,
+        "AccessibleName": "Turn in degrees"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "PreviewStatus",
+      "properties": {
+        "X": 540,
+        "Y": 474,
+        "Width": 456,
+        "Height": 110,
+        "Text": "",
+        "Wrap": true,
+        "VAlign": "Start",
+        "Style": "dim-label"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "X": 776,
+        "Y": 604,
+        "Width": 220,
+        "Height": 34,
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnCancel",
+          "properties": {
+            "Width": 100,
+            "Text": "Cancel",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnOk",
+          "properties": {
+            "Width": 100,
+            "Text": "OK",
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,8 @@
     "MathLayout.js",
     "MathEdit.js",
     "Plot.js",
+    "Scene3D.js",
+    "Plot3D.js",
     "Pdf.js",
     "Data.js",
     "Tabular.js",

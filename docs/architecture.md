@@ -18,6 +18,7 @@ PaperForm
   ├── Latex           the paper as a LaTeX document
   ├── MathRegion      linear source + 2D canvas + result
   ├── PlotRegion      expression + range + plot
+  ├── Plot3DForm      surfaces, curve, references + a preview that turns
   ├── SolveRegion     equations + variables + numeric answer
   └── OdeRegion       y' = f(x,y) + range + curves
 
@@ -27,6 +28,7 @@ lib/mathpaper
       ├── MathAst ── MathLatex
       ├── MathLayout ← MathEdit
       ├── Plot
+      ├── Scene3D ── Plot3D
       └── Pdf
 ```
 
@@ -60,6 +62,7 @@ The region kinds are:
 | `image` | `data` (base64), `pixelWidth`, `pixelHeight`, `crop`, `alt`; display size in the region geometry |
 | document | `title`, `precision` (1–15, default 10), `margin` (24–96 pt, default 48) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
+| `plot3d` | `title`, `surfaces`, `curve`, `range`, `points`, `references`, `panel`; `view` beside them |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
 | `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
 
@@ -88,7 +91,9 @@ Owns all evaluation.  A document pass is:
 5. Evaluate the definitions in graph order through `Qalculate.Define`.
 6. Evaluate solve regions in document order.
 7. Evaluate ODE regions in document order.
-8. Evaluate remaining math expressions in document order.
+8. Build the scene of each 3D plot (`Scene3D`), so a surface sees the
+   definitions.
+9. Evaluate remaining math expressions in document order.
 
 Expressions therefore see definitions written below them; expression results
 themselves are not a dataflow graph.  A failed region records `error` and the
@@ -272,7 +277,8 @@ best-effort importer, not a full MathML engine.
 as its source and, when Qalculate 5.12 supplied it, the result's LaTeX; data
 as a verbatim block and its summary; matrices as `bmatrix`; solves and ODEs as
 their source and result.  Curves are not reproduced, so a plot and an ODE name
-themselves and leave the drawing to the PDF.  `Latex.escape` is the one place
+themselves and leave the drawing to the PDF; a 3D plot is written as
+`Plot3D.describe` has it: its surfaces, curve, range and the points it marks.  `Latex.escape` is the one place
 special characters are quoted.
 
 ### Evaluation and the result cache
@@ -478,8 +484,8 @@ method's composition as `Preedit`, drawn underlined at the caret; keys
 is grouped into undo steps (a pause, a move, a format change or the end of the
 edit closes one); each is `PaperForm.recordTextEdit`, which records the
 region's `source` and `rich`, and an Undo while the region is open puts the
-state back into the editor (`applyTextState`).  Data, matrix, solve, ODE and plot regions open their settings
-in a modal dialog on double-click.  A secondary click builds the sheet's
+state back into the editor (`applyTextState`).  Data, matrix, solve, ODE, plot and 3D plot regions open their
+settings in a modal dialog on double-click.  A secondary click builds the sheet's
 context menu for the selected region.
 
 ### `MathLatex.js`
@@ -585,6 +591,62 @@ expression.  `Plot.draw` samples each and draws them through
 `Plot.drawSeries`, which owns the frame, grid, axes, labels and legend.  It also takes optional event markers (`{ x, values }`)
 drawn as dots.  The ODE region and PDF use the same series path.  The curve
 colors are chosen from the theme's dark/light ink.
+
+### `Scene3D.js` and `Plot3D.js`
+
+A `plot3d` region is computed by `Scene3D` during the document pass and
+drawn by `Plot3D`, which never calls Qalculate.  `Scene3D.build` classifies
+each surface with Qalculate itself: `solve(eq, z)` gives the explicit pieces
+(`5 - x - y`; a vector of two for a sphere) and an equation without `z` is a
+cylinder `G(x, y) = 0`.  An expression becomes a Qalculate function of `x, y`
+(`Qalculate.Define`, once per expression), and a row of points is evaluated
+as one vector; `Scene3D.cells` reads the answer back, including the decimal
+side of `exact = approx.` and Qalculate's `first:step:last` spelling of an
+arithmetic run.  An explicit piece is a mesh over the square range or a disc
+around the z axis; a cylinder's trace (marching squares on `G`) is raised
+over the z range.
+
+The intersection is a level curve of the xy plane: `f − g = 0` for two
+explicit pieces, `G = 0` for a piece and a cylinder.  Marching squares on a
+90 × 90 grid gives the cut edges, regula falsi refines every edge's crossing
+in three batched steps, the segments are joined into polylines and each
+point is lifted with `z = f`; points outside the z range break the curve.  A
+closed curve is turned to the requested orientation by its shoelace area and
+starts at its rightmost point; an open one runs from the smaller x, or from
+`curve.from` to `curve.to`, whose stretch is kept as `arc`.  `notable` adds
+the start, the end, the arc-length centre, a circle's radius (every point at
+the same distance from the centre), a constant height or the highest and
+lowest points; `surfaceExtrema` the interior extrema of each mesh, and `cut`
+the panel's sections with `y = 0`, already simplified by Qalculate.  The
+scene is computed state (`Engine.cacheFields("plot3d")` is `scene` and
+`error`); `Document.regionKey` does not see the `view`, so turning the
+figure reuses it.
+
+`Plot3D` projects orthographically with equal units on the three axes, in
+gnuplot's `rx, rz` convention.  `chooseView` keeps the book's view (64°,
+118°: x towards the reader) unless an explicit surface or the curve's plane
+is seen edge on, and then takes the nearest turn about z that sees them all.
+The figure is laid out in `Plot3D.Design` units and scaled to the region.
+Drawing order: the coordinate planes through O (faint), the surfaces as
+quadrilaterals clipped to the z range (Sutherland–Hodgman), shaded by their
+angle to a light beside the viewer and filled translucent from the farthest
+to the nearest, then the projection, drops, radius, axes with their numbers,
+and the curve with its orientation arrows over everything.  Labels are placed
+last: every tick number, axis letter, sampled line and curve point is an
+obstacle, and each label takes, of eight directions at five distances, the
+box that covers least, measured with `Painter.TextWidth` (Pango markup turns
+`V_{cone}` into a subscript); one pushed away gets a leader line.  The key's
+equations are `MathLayout` boxes.  The panel draws the projection or the cut
+to scale, with its own labels and key.
+
+The sheet redraws on every click, so `Pdf.draw` paints a 3D plot through
+`Plot3D.drawSheet` while `Pdf.sheetPixels` is set (by `PageCanvas_Draw`, to
+the zoom times the screen scale): a bitmap of the figure at that resolution,
+kept on the region until the scene, the view or the size changes.  The PDF
+and the printer leave `sheetPixels` at 0 and get vectors.  The settings
+dialog draws a draft (every other row of the meshes, no label layout) while
+its preview is being dragged.  `Plot3D.describe` is the figure in words for
+the LaTeX and MathML exports and the outline.
 
 ### `Pdf.js`
 

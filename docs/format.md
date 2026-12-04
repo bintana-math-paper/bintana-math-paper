@@ -258,6 +258,59 @@ right column.  It is display-only; MathML export marks the table with
 Each curve is a line of `expression`; they share the range.  `labels` gives
 the curves their names, falling back to the expression text.
 
+### `plot3d`
+
+```json
+{
+  "type": "plot3d",
+  "title": "Final 16/12/2025 – P2",
+  "surfaces": [
+    { "equation": "x + y + z = 5", "label": "plane" },
+    { "equation": "x^2/4 + y^2 = 2y", "label": "elliptic cylinder" }
+  ],
+  "curve": { "of": [0, 1], "name": "γ", "orientation": "ccw" },
+  "range": { "x": [-3, 3], "y": [-1, 3], "z": [0, 9] },
+  "panel": "projection",
+  "view": { "rotation": [64, 118] }
+}
+```
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `title` | string | `""` | drawn at the figure's top left when not empty |
+| `surfaces` | array | `[]` | up to three (more are dropped) `{ equation, label, domain, color }`; an entry with an empty `equation` is dropped |
+| `surfaces[].equation` | string | required | in `x`, `y`, `z`; with `z` it is solved for `z` by Qalculate, without `z` it is a cylinder `G(x, y) = 0` |
+| `surfaces[].label` | string | `""` | a word for the key, such as `"cone"` |
+| `surfaces[].domain` | string | `"rect"` | `rect` samples an explicit surface over the x/y range, `disc` over a disc around the z axis |
+| `surfaces[].color` | string | the palette | `#rrggbb` |
+| `curve` | object or null | `null` | `{ of, name, orientation, from, to }`: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]` |
+| `curve.name` | string | `"C"` | `_` makes a subscript, as in labels |
+| `curve.orientation` | string | `"ccw"` | `ccw` or `cw` seen from +z, for a closed curve |
+| `curve.from`, `curve.to` | string | `""` | `"x, y, z"` (each a Qalculate expression): an open curve runs from one to the other and that stretch is stressed |
+| `range` | object | x −3..3, y −3..3, z 0..6 | `{ x: [min, max], y: [...], z: [...] }`; a pair that is not two numbers with min < max takes its default |
+| `points` | array | `[]` | `{ label, at }`, `at` being `"x, y, z"` |
+| `references` | object | see below | what the figure marks |
+| `panel` | string | `"projection"` | `projection` (the curve on the xy plane), `cut-y0` (the plane y = 0) or `none` |
+| `view` | object | automatic | `{ rotation: [rx, rz] }` in degrees: `rx` from the z axis (0–180), `rz` about it |
+
+`references` holds `axes` (default `true`: axes numbered from O),
+`planes` (`full`, `positive` or `none`; default `full`), `projection`
+(default `true`: the curve on z = 0 with dashed drops), `extrema` (default
+`false`: the vertices of the explicit surfaces) and `curvePoints`, a list of
+`start`, `end`, `center`, `zmax` and `zmin` (default all of them).
+
+`curve.of` counts the surfaces that are kept: when an empty surface is
+dropped, the indexes are mapped to the ones left, and a curve that no longer
+names two different surfaces is dropped.  The `view` is saved beside the
+region, outside the fields the result cache reads, like `format`: turning
+the figure never recomputes it.  Without `view` the figure looks along the
+book's direction (x towards the reader) unless that sees a plane or the
+curve edge on.
+
+The surfaces may use the paper's definitions.  An equation that Qalculate
+cannot solve for `z`, two cylinders, or surfaces that do not meet inside the
+range become the region's `error`; the rest of the paper is calculated.
+
 ### `data`
 
 A CSV table with a statistical summary and a chart.
@@ -495,7 +548,7 @@ on only these guarantees:
 - **Out-of-range values are normalised.**  `precision` 1–15, margins 12–144
   pt, grid 2–25 mm, text sizes 6–96 pt (6–72 in math styles), plot width 1–6,
   data degree 0–5, histogram bins 0–50, ODE order 1–6, result places 0–12 and
-  threshold 0–15; a page dimension outside 200–2000 pt falls back to the
+  threshold 0–15, a 3D view's elevation 0–180° and turn modulo 360°; a page dimension outside 200–2000 pt falls back to the
   preset.
 - **The reader does not validate semantics.**  A bad formula, matrix or solve
   block becomes that region's `error` (the PDF prints a matrix error as

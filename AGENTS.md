@@ -24,6 +24,7 @@ Read, in this order, before changing anything:
 | `DataRegion.form`, `DataRegion.js` | CSV table, summary and scatter |
 | `MatrixRegion.form`, `MatrixRegion.js` | matrix, operation and right side |
 | `PlotRegion.form`, `PlotRegion.js` | a formula plot |
+| `Plot3DForm`, `Plot3DRegion` | a 3D plot's settings (with a preview that turns) and its region view; the geometry is `lib/mathpaper/Scene3D.js`, the drawing `Plot3D.js` |
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
 | `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
@@ -99,6 +100,12 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 # The sheet undo history (text typed in place survives Undo/Redo; a move is
 # undone after a snapshot restore)
 ./tests/undo.sh
+
+# Insert > 3D plot, a drag that turns its preview, the view in the saved paper
+./tests/plot3d.sh
+
+# The five intersection exercises as 3D plot regions, on the sheet
+./tests/page.sh tests/plot3d.mpaper /tmp/plot3d
 
 # Which declared icons this desktop has
 BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"

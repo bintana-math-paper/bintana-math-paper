@@ -16,6 +16,8 @@
     "MathRegion.js",
     "TextRegion.js",
     "PlotRegion.js",
+    "Plot3DRegion.js",
+    "Plot3DForm.js",
     "SolveRegion.js",
     "OdeRegion.js",
     "DataRegion.js",

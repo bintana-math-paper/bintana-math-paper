@@ -1536,6 +1536,10 @@
           "text": "X-Y plot"
         },
         {
+          "name": "MnuInsertPlot3d",
+          "text": "3D plot (surfaces)"
+        },
+        {
           "name": "MnuInsertData",
           "text": "Data table"
         },

@@ -1,0 +1,272 @@
+/*
+ * Plot3DForm -- a 3D plot's settings, with a preview that turns.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * The fields are the region's persisted shape (`Document.plot3dValue`): up
+ * to three surfaces, the curve they meet in, the range, the references and
+ * the side panel.  The preview builds a scene from the fields as they stand
+ * -- Qalculate still holds the paper's definitions from the last pass -- a
+ * moment after the last change, and draws it with the sheet's `Plot3D`.
+ * Dragging it turns the view (a draft while the button is down); the view is
+ * kept beside the region, so OK after only a turn costs no new geometry.
+ */
+"use strict";
+
+export class Plot3DForm extends Form {
+
+    static edit(region, onChanged) {
+        const dlg = new Plot3DForm();
+        dlg.region = region;
+        dlg.onChanged = onChanged;
+        dlg.Modal = true;
+        dlg.pending = 0;
+        dlg.loading = true;
+        dlg.fill(region);
+        dlg.loading = false;
+        dlg.Show();
+        dlg.Eq1.SetFocus();
+        dlg.preview();
+        return dlg;
+    }
+
+    fill(region) {
+        this.TxtTitle.Text = region.title || "";
+        const surfaces = region.surfaces || [];
+        for (let i = 0; i < 3; i++) {
+            const s = surfaces[i] || {};
+            this["Eq" + (i + 1)].Text = s.equation || "";
+            this["Name" + (i + 1)].Text = s.label || "";
+            this["Dom" + (i + 1)].Index = s.domain === "disc" ? 1 : 0;
+        }
+        const c = region.curve;
+        this.ChkCurve.Active = !!c;
+        this.CurveA.Index = c ? Math.min(2, c.of[0]) : 0;
+        this.CurveB.Index = c ? Math.min(2, c.of[1]) : 1;
+        this.CurveName.Text = c ? c.name : "C";
+        this.Orientation.Index = c && c.orientation === "cw" ? 1 : 0;
+        this.CurveFrom.Text = c ? c.from || "" : "";
+        this.CurveTo.Text = c ? c.to || "" : "";
+        const r = region.range;
+        this.XMin.Text = String(r.x[0]); this.XMax.Text = String(r.x[1]);
+        this.YMin.Text = String(r.y[0]); this.YMax.Text = String(r.y[1]);
+        this.ZMin.Text = String(r.z[0]); this.ZMax.Text = String(r.z[1]);
+        const refs = region.references;
+        this.ChkAxes.Active = refs.axes !== false;
+        this.ChkProjection.Active = refs.projection !== false;
+        this.ChkExtrema.Active = refs.extrema === true;
+        this.Planes.Index = Math.max(0, ["full", "positive", "none"].indexOf(refs.planes));
+        const marks = refs.curvePoints || [];
+        this.ChkStart.Active = marks.indexOf("start") >= 0;
+        this.ChkEnd.Active = marks.indexOf("end") >= 0;
+        this.ChkCenter.Active = marks.indexOf("center") >= 0;
+        this.ChkZmax.Active = marks.indexOf("zmax") >= 0;
+        this.ChkZmin.Active = marks.indexOf("zmin") >= 0;
+        this.SidePanel.Index = Math.max(0, ["projection", "cut-y0", "none"].indexOf(region.panel));
+        this.PointsText.Text = (region.points || [])
+            .map((q) => q.label + ": " + q.at).join("\n");
+        const view = Document.plot3dView(region.view);
+        this.ChkAutoView.Active = !view;
+        this.RotX.Value = view ? view.rotation[0] : 64;
+        this.RotZ.Value = view ? view.rotation[1] : 118;
+    }
+
+    /* The fields as a region's persisted shape, normalised. */
+    read() {
+        const surfaces = [];
+        for (let i = 1; i <= 3; i++)
+            surfaces.push({ equation: this["Eq" + i].Text,
+                            label: this["Name" + i].Text,
+                            domain: this["Dom" + i].Index === 1 ? "disc" : "rect" });
+        const points = [];
+        for (const line of String(this.PointsText.Text || "").split("\n")) {
+            const colon = line.indexOf(":");
+            if (colon < 0) {
+                if (line.trim())
+                    points.push({ label: "P", at: line.trim() });
+                continue;
+            }
+            points.push({ label: line.slice(0, colon).trim() || "P",
+                          at: line.slice(colon + 1).trim() });
+        }
+        const marks = [];
+        if (this.ChkStart.Active) marks.push("start");
+        if (this.ChkEnd.Active) marks.push("end");
+        if (this.ChkCenter.Active) marks.push("center");
+        if (this.ChkZmax.Active) marks.push("zmax");
+        if (this.ChkZmin.Active) marks.push("zmin");
+        return Document.plot3dValue({
+            type: "plot3d",
+            title: this.TxtTitle.Text,
+            surfaces: surfaces,
+            curve: this.ChkCurve.Active
+                 ? { of: [this.CurveA.Index, this.CurveB.Index],
+                     name: this.CurveName.Text,
+                     orientation: this.Orientation.Index === 1 ? "cw" : "ccw",
+                     from: this.CurveFrom.Text.trim(), to: this.CurveTo.Text.trim() }
+                 : null,
+            range: { x: [Number(this.XMin.Text), Number(this.XMax.Text)],
+                     y: [Number(this.YMin.Text), Number(this.YMax.Text)],
+                     z: [Number(this.ZMin.Text), Number(this.ZMax.Text)] },
+            points: points,
+            references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
+                          extrema: this.ChkExtrema.Active,
+                          planes: ["full", "positive", "none"][this.Planes.Index] || "full",
+                          curvePoints: marks },
+            panel: ["projection", "cut-y0", "none"][this.SidePanel.Index] || "projection"
+        });
+    }
+
+    view() {
+        return this.ChkAutoView.Active ? null
+             : { rotation: [this.RotX.Value, this.RotZ.Value] };
+    }
+
+    /* A new scene from the fields, then a redraw.  An error is the
+     * preview's, as it would be the region's on the sheet. */
+    preview() {
+        const data = this.read();
+        const started = Date.now();
+        try {
+            data.scene = new Scene3D(data).build();
+            data.error = data.scene.errors.join("; ");
+        } catch (error) {
+            data.scene = null;
+            data.error = Engine.message(error);
+        }
+        data.view = this.view();
+        this.data = data;
+        const ranges = data.range;
+        let status = data.surfaces.length + " surface" + (data.surfaces.length === 1 ? "" : "s");
+        if (data.scene && data.scene.curve)
+            status += ", a " + (data.scene.curve.closed ? "closed" : "open") + " curve";
+        status += " in x " + ranges.x.join("..") + ", y " + ranges.y.join("..") +
+                  ", z " + ranges.z.join("..") + " (" + (Date.now() - started) + " ms)";
+        if (data.error)
+            status += "\n" + data.error;
+        this.PreviewStatus.Text = status;
+        this.Preview.Redraw();
+    }
+
+    /* A field changed: the preview follows a moment after the last change,
+     * since a scene takes a second or two. */
+    changed() {
+        if (this.loading)
+            return;
+        const token = ++this.pending;
+        Timer.After(700, () => {
+            if (token === this.pending)
+                this.preview();
+        });
+    }
+
+    viewChanged() {
+        if (this.loading || this.turning || !this.data)
+            return;
+        this.data.view = this.view();
+        this.Preview.Redraw();
+    }
+
+    Preview_Draw(p, width, height) {
+        p.Color = "#ffffff";
+        p.Rectangle(0, 0, width, height);
+        p.Fill();
+        if (this.data)
+            Plot3D.drawRegion(p, width, height, this.data, { draft: !!this.drag });
+    }
+
+    Preview_MouseDown(x, y, button) {
+        if (button !== 1 || !this.data || !this.data.scene)
+            return;
+        /* Start from what is on screen, automatic or not. */
+        const rotation = this.data.view ? this.data.view.rotation
+                       : Plot3D.chooseView(this.data.scene, this.data);
+        this.drag = { x: x, y: y, rx: rotation[0], rz: rotation[1] };
+    }
+
+    Preview_MouseMove(x, y) {
+        if (!this.drag)
+            return;
+        const rx = Math.max(0, Math.min(180, this.drag.rx - (y - this.drag.y) * 0.4));
+        const rz = (((this.drag.rz - (x - this.drag.x) * 0.5) % 360) + 360) % 360;
+        this.turning = true;
+        this.ChkAutoView.Active = false;
+        this.RotX.Value = Math.round(rx);
+        this.RotZ.Value = Math.round(rz);
+        this.turning = false;
+        this.data.view = { rotation: [Math.round(rx), Math.round(rz)] };
+        this.Preview.Redraw();
+    }
+
+    Preview_MouseUp() {
+        this.drag = null;
+        this.Preview.Redraw();
+    }
+
+    Preview_MouseCancel() {
+        this.drag = null;
+        this.Preview.Redraw();
+    }
+
+    ChkAutoView_Click() { this.viewChanged(); }
+    RotX_Change()       { if (!this.turning) { this.ChkAutoView.Active = false; this.viewChanged(); } }
+    RotZ_Change()       { if (!this.turning) { this.ChkAutoView.Active = false; this.viewChanged(); } }
+
+    TxtTitle_Change()      { this.changed(); }
+    Eq1_Change()           { this.changed(); }
+    Eq2_Change()           { this.changed(); }
+    Eq3_Change()           { this.changed(); }
+    Name1_Change()         { this.changed(); }
+    Name2_Change()         { this.changed(); }
+    Name3_Change()         { this.changed(); }
+    Dom1_Select()          { this.changed(); }
+    Dom2_Select()          { this.changed(); }
+    Dom3_Select()          { this.changed(); }
+    ChkCurve_Click()       { this.changed(); }
+    CurveA_Select()        { this.changed(); }
+    CurveB_Select()        { this.changed(); }
+    CurveName_Change()     { this.changed(); }
+    Orientation_Select()   { this.changed(); }
+    CurveFrom_Change()     { this.changed(); }
+    CurveTo_Change()       { this.changed(); }
+    XMin_Change()          { this.changed(); }
+    XMax_Change()          { this.changed(); }
+    YMin_Change()          { this.changed(); }
+    YMax_Change()          { this.changed(); }
+    ZMin_Change()          { this.changed(); }
+    ZMax_Change()          { this.changed(); }
+    ChkAxes_Click()        { this.changed(); }
+    ChkProjection_Click()  { this.changed(); }
+    ChkExtrema_Click()     { this.changed(); }
+    Planes_Select()        { this.changed(); }
+    ChkStart_Click()       { this.changed(); }
+    ChkEnd_Click()         { this.changed(); }
+    ChkCenter_Click()      { this.changed(); }
+    ChkZmax_Click()        { this.changed(); }
+    ChkZmin_Click()        { this.changed(); }
+    SidePanel_Select()     { this.changed(); }
+    PointsText_Change()    { this.changed(); }
+
+    /* The fields into the region; the view beside them.  The scene is the
+     * next document pass's, so the cache decides whether it is new. */
+    BtnOk_Click() {
+        if (!this.region)
+            return;
+        const data = this.read();
+        for (const entry of Dictionary.Entries(data))
+            if (entry.Key !== "type")
+                this.region[entry.Key] = entry.Value;
+        const view = this.view();
+        if (view)
+            this.region.view = view;
+        else
+            delete this.region.view;
+        if (this.onChanged)
+            this.onChanged();
+        this.Close();
+    }
+
+    BtnCancel_Click() {
+        this.Close();
+    }
+}

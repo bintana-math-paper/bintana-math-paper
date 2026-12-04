@@ -9,8 +9,8 @@ and the PDF) is recomputed from it.
 
 The vertical slice is usable end to end:
 
-- a `.mpaper` document of math, text, data, matrix, plot, solve and ODE
-  regions;
+- a `.mpaper` document of math, text, data, matrix, plot, 3D plot, solve and
+  ODE regions;
 - Qalculate evaluation with units, a real variable table and definitions in
   dependency order;
 - a first 2D cursor editor on the same source used by the renderer;
@@ -27,7 +27,10 @@ The vertical slice is usable end to end:
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export with
   metadata, bookmarks and external/internal links;
-- a widget-free `lib/mathpaper` with a console test suite (92 tests).
+- 3D plots of up to three surfaces and their intersection curve, with the
+  references an exercise needs, drawn with the Painter on the sheet and in
+  the PDF;
+- a widget-free `lib/mathpaper` with a console test suite (99 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -218,6 +221,37 @@ clipboard work on a real window.
 
 **Acceptance:** a table can produce a documented fit and a plot whose binning
 or series selection is saved with the document.  (All hold.)
+
+### 7. 3D plots (done)
+
+**Goal:** the figure an intersection exercise asks for (two surfaces, the
+curve they meet in, its orientation) without leaving the paper.
+
+- Done: a `plot3d` region of up to three surfaces written as equations;
+  Qalculate solves each for `z` or reads it as a cylinder over the xy plane,
+  and a surface may use the paper's definitions.
+- Done: the intersection as a refined level curve, oriented, with an open
+  curve's stretch from one point to another; the start, centre, radius,
+  height, highest and lowest points and the surfaces' vertices are marked,
+  with `=` or `≈` as the value is exact or not.
+- Done: the drawing with the Painter (no external program): coordinate planes
+  and axes through O, translucent surfaces in depth order, the projection on
+  z = 0, labels placed away from everything else, a key typeset by
+  `MathLayout`, and a side panel with the projection or the cut with y = 0.
+  The view avoids seeing a plane or the curve edge on.
+- Done: a settings dialog whose preview turns by dragging; the view is kept
+  beside the region and never recomputes the geometry; the sheet paints a
+  cached bitmap and the PDF draws vectors.
+- Done: `tests/plot3d.sh` and seven library tests; `tests/plot3d.mpaper` has
+  the five intersection exercises of a set of calculus finals.  An earlier
+  proof of concept drew through gnuplot; it was dropped for the Painter,
+  which already had the projection and the labels' positions.
+- Remaining: a parametric surface or curve as input, two cylinders' vertical
+  lines, a sliver-free order where surfaces cross (splitting quads along the
+  intersection), and turning the figure on the sheet itself.
+
+**Acceptance:** the five exercises draw from their equations alone, with
+their notable values exact where they are exact.  (All hold.)
 
 ## Next plan
 
@@ -411,6 +445,9 @@ a PDF test reads the file back where the build has poppler.
 - **DAE index reduction.** Differentiating a constraint can change the
   conditioning and the consistent manifold; a reduction that cannot prove
   itself should be refused.
+- **3D plot cost.** A scene takes one to two seconds of Qalculate
+  evaluations; it must stay a cached result, and nothing on the drawing side
+  may call Qalculate, or a redraw will freeze the window.
 - **Editor scope.** A 2D editor grows without bound.  Keep the linear source,
   the Text mode and the source round trip working after every increment.
 

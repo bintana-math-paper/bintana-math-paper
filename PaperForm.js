@@ -193,6 +193,8 @@ class PaperForm extends Form {
                 view = new MatrixRegion();
             else if (data.type === "plot")
                 view = new PlotRegion();
+            else if (data.type === "plot3d")
+                view = new Plot3DRegion();
             else if (data.type === "solve")
                 view = new SolveRegion();
             else if (data.type === "ode")
@@ -372,6 +374,8 @@ class PaperForm extends Form {
         else if (type === "plot")
             data = { type: "plot", expression: "sin(x)", xmin: 0,
                      xmax: 6.283185307, labels: "" };
+        else if (type === "plot3d")
+            data = Document.plot3dExample();
         else if (type === "solve")
             data = { type: "solve", equations: "x + y = 3\nx - y = 1",
                      variables: "x, y", guess: "", bounds: "", weights: "",
@@ -941,17 +945,25 @@ class PaperForm extends Form {
             if (Document.marginGuidesOf(this.document))
                 this.drawMarginGuides(p, zoom);
 
-            for (let i = 0; i < this.document.regions.length; i++) {
-                const region = this.document.regions[i];
-                const geometry = Document.geometryOf(region);
-                if (!geometry || region.type === "pagebreak" ||
-                    geometry.page !== page)
-                    continue;
-                if (this.sheetEdit && this.sheetEdit.index === i)
-                    continue;
-                Pdf.draw(p, region, geometry.y, geometry.width, this.engine,
-                         geometry.x, this.document.mathStyles,
-                         this.document.textStyles);
+            /* A 3D plot paints a bitmap of itself at this resolution. */
+            Pdf.sheetPixels = zoom * (Screen.Scale > 0 ? Screen.Scale : 1);
+            Pdf.sheetQuick = !!this.sheetResize;
+            try {
+                for (let i = 0; i < this.document.regions.length; i++) {
+                    const region = this.document.regions[i];
+                    const geometry = Document.geometryOf(region);
+                    if (!geometry || region.type === "pagebreak" ||
+                        geometry.page !== page)
+                        continue;
+                    if (this.sheetEdit && this.sheetEdit.index === i)
+                        continue;
+                    Pdf.draw(p, region, geometry.y, geometry.width, this.engine,
+                             geometry.x, this.document.mathStyles,
+                             this.document.textStyles);
+                }
+            } finally {
+                Pdf.sheetPixels = 0;
+                Pdf.sheetQuick = false;
             }
 
             if (this.sheetCrop && this.sheetCrop.page === page) {
@@ -1349,7 +1361,7 @@ class PaperForm extends Form {
         /* Only the two whose drawing follows their rectangle; the block
          * types keep their own chart size until they get a settings card. */
         return region && (region.type === "plot" || region.type === "text" ||
-                          region.type === "image");
+                          region.type === "image" || region.type === "plot3d");
     }
 
     /* The resize grips of the selected region: an image gets the eight
@@ -2208,6 +2220,7 @@ class PaperForm extends Form {
         if (region.type === "math")    return "Math";
         if (region.type === "text")    return "Text";
         if (region.type === "plot")    return "Plot";
+        if (region.type === "plot3d")  return "3D plot";
         if (region.type === "data")    return "Data";
         if (region.type === "matrix")  return "Matrix";
         if (region.type === "table")   return "Table";
@@ -2228,7 +2241,9 @@ class PaperForm extends Form {
             const geometry = Document.geometryOf(region);
             let text = (i + 1) + ". " + this.regionLabel(region);
             const source = region.source || region.expression ||
-                           region.equations || "";
+                           region.equations ||
+                           (region.type === "plot3d" && region.surfaces && region.surfaces[0]
+                            ? region.surfaces[0].equation : "") || "";
             if (source)
                 text += "  " + (source.length > 24
                               ? source.slice(0, 24) + "…" : source);
@@ -2786,6 +2801,7 @@ class PaperForm extends Form {
     MnuInsertMath_Click()   { this.addRegion("math"); }
     MnuInsertText_Click()   { this.addRegion("text"); }
     MnuInsertPlot_Click()   { this.addRegion("plot"); }
+    MnuInsertPlot3d_Click() { this.addRegion("plot3d"); }
     MnuInsertData_Click()   { this.addRegion("data"); }
     MnuInsertTable_Click() {
         this.addRegion("table");
@@ -3555,6 +3571,18 @@ class PaperForm extends Form {
             });
             return;
         }
+        if (region.type === "plot3d") {
+            this.flushEdits();
+            Plot3DForm.edit(region, () => {
+                this.recalculate();
+                this.dirty = true;
+                this.commit("3D plot settings");
+                this.refreshOutline();
+                this.updateSelectionInfo();
+                this.updateStatus();
+            });
+            return;
+        }
         if (region.type === "table") {
             this.flushEdits();
             TableForm.edit(region, this.document.textStyles, () => {
@@ -3652,7 +3680,8 @@ class PaperForm extends Form {
         let errors = 0;
         for (let i = 0; i < this.document.regions.length; i++) {
             const type = this.document.regions[i].type;
-            if ((type === "math" || type === "solve" || type === "ode") &&
+            if ((type === "math" || type === "solve" || type === "ode" ||
+                 type === "plot3d") &&
                 this.document.regions[i].error)
                 errors++;
         }
