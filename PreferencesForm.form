@@ -1,0 +1,188 @@
+{
+  "format": "bintana-form/1",
+  "class": "PreferencesForm",
+  "properties": {
+    "Text": "Preferences",
+    "Width": 460,
+    "Height": 380,
+    "Arrangement": "Vertical",
+    "Spacing": 10,
+    "Padding": 16,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "LblCalc",
+      "properties": {
+        "Text": "Calculation",
+        "Style": "heading",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "AutoCalc",
+      "properties": {
+        "Text": "Calculate automatically after every edit"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "DelayRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblDelayRow",
+          "properties": {
+            "Text": "Wait after typing (ms)",
+            "HExpand": true,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "Delay",
+          "properties": {
+            "Step": 50,
+            "Width": 110,
+            "Min": 50,
+            "Max": 5000,
+            "Decimals": 0,
+            "AccessibleName": "Wait after typing"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "PrecisionRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblPrecisionRow",
+          "properties": {
+            "Text": "Digits for a new paper",
+            "HExpand": true,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "DefaultPrecision",
+          "properties": {
+            "Width": 110,
+            "Min": 1,
+            "Max": 15,
+            "Decimals": 0,
+            "AccessibleName": "Digits for a new paper"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Separator",
+      "properties": {}
+    },
+    {
+      "type": "Label",
+      "name": "LblWindow",
+      "properties": {
+        "Text": "Window",
+        "Style": "heading",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ShowSidebar",
+      "properties": {
+        "Text": "Show the sidebar at start"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ReopenLast",
+      "properties": {
+        "Text": "Open the last paper at start"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "RecentRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblRecentRow",
+          "properties": {
+            "Text": "Recent papers in the File menu",
+            "HExpand": true,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "RecentCount",
+          "properties": {
+            "Width": 110,
+            "Min": 0,
+            "Max": 20,
+            "Decimals": 0,
+            "AccessibleName": "Recent papers"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "Spacer",
+      "properties": {
+        "Text": "",
+        "VExpand": true
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnCancel",
+          "properties": {
+            "Text": "Cancel",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnOk",
+          "properties": {
+            "Text": "OK",
+            "Style": "suggested-action",
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}

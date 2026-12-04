@@ -1,0 +1,132 @@
+{
+  "format": "bintana-form/1",
+  "class": "InsertFunctionForm",
+  "properties": {
+    "Text": "Insert function",
+    "Width": 680,
+    "Height": 460,
+    "Arrangement": "Vertical",
+    "Spacing": 8,
+    "Padding": 12
+  },
+  "children": [
+    {
+      "type": "TextBox",
+      "name": "Search",
+      "properties": {
+        "Placeholder": "Search by name or description",
+        "HExpand": true,
+        "AccessibleName": "Search"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Lists",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "VExpand": true,
+        "HExpand": true
+      },
+      "children": [
+        {
+          "type": "Scroller",
+          "name": "CategoryScroller",
+          "properties": {
+            "Width": 200,
+            "VExpand": true,
+            "Arrangement": "Vertical"
+          },
+          "children": [
+            {
+              "type": "ListBox",
+              "name": "Categories",
+              "properties": {
+                "VExpand": true,
+                "AccessibleName": "Category",
+                "HExpand": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "Scroller",
+          "name": "FunctionScroller",
+          "properties": {
+            "HExpand": true,
+            "VExpand": true,
+            "Arrangement": "Vertical"
+          },
+          "children": [
+            {
+              "type": "ListBox",
+              "name": "Functions",
+              "properties": {
+                "VExpand": true,
+                "HExpand": true,
+                "AccessibleName": "Function"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "Signature",
+      "properties": {
+        "Text": "",
+        "Style": "heading",
+        "HAlign": "Start",
+        "Selectable": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Description",
+      "properties": {
+        "Text": "",
+        "HAlign": "Start",
+        "Wrap": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Example",
+      "properties": {
+        "Text": "",
+        "Style": "dim-label",
+        "HAlign": "Start",
+        "Selectable": true
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnCancel",
+          "properties": {
+            "Text": "Cancel",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnInsert",
+          "properties": {
+            "Text": "Insert",
+            "Style": "suggested-action",
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}

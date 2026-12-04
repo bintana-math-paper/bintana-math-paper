@@ -45,6 +45,10 @@ class PaperForm extends Form {
         this.committed = "";
         this.undo.OnChange = () => this.updateUndo();
 
+        this.loadPreferences();
+        this.buildPalette();
+        this.buildMenus();
+
         this.captureDirectory = "";
         this.mathmlPath = "";
         for (let i = 0; i < Application.Arguments.length; i++) {
@@ -75,6 +79,19 @@ class PaperForm extends Form {
             Logger.Warning("math-papper: " + error.message);
         }
 
+        /* With no paper named, the last one when the preference says so. */
+        if (this.prefs.reopen && !this.captureDirectory && !this.mathmlPath) {
+            let last = "";
+            try {
+                last = Settings.Get("lastFile", "");
+            } catch (error) {
+                last = "";
+            }
+            if (typeof last === "string" && last && File.Exists(last) && this.open(last)) {
+                this.scheduleOutput();
+                return;
+            }
+        }
         this.newDocument(Document.example(), "");
         if (this.startPage)
             Timer.After(300, () => this.startPageView());
@@ -135,7 +152,7 @@ class PaperForm extends Form {
         this.undo.MarkClean();
         this.committed = this.snapshot();
         this.updateUndo();
-        if (this.startNoSidebar)
+        if (this.startNoSidebar || (this.prefs && !this.prefs.sidebar))
             this.setSidebar(false);
         Timer.After(200, () => {
             if (!this.sheetEdit)
@@ -237,6 +254,7 @@ class PaperForm extends Form {
         }
         this.renderPageView();
         this.updateSelectionInfo();
+        this.refreshVariables();
         this.updateStatus();
     }
 
@@ -249,10 +267,24 @@ class PaperForm extends Form {
         this.dirty = true;
         if (this.timer)
             this.timer.Stop();
-        this.timer = Timer.After(250, () => {
+        /* With automatic calculation off the sheet still re-measures and
+         * redraws (a paragraph grows as it is typed); only the evaluation
+         * waits for F9. */
+        const delay = this.prefs ? this.prefs.delay : 250;
+        this.timer = Timer.After(delay, () => {
             this.timer = null;
-            this.recalculate();
+            if (this.autoCalc !== false)
+                this.recalculate();
+            else
+                this.relayout();
         });
+    }
+
+    relayout() {
+        this.fitSheetGeometry();
+        this.renderPageView();
+        this.updateSelectionInfo();
+        this.updateStatus();
     }
 
     snapshot() {
@@ -499,6 +531,7 @@ class PaperForm extends Form {
             const document = Document.parse(File.Load(path));
             this.newDocument(document, path);
             this.Status.Text = "Opened " + path;
+            this.rememberRecent(path);
             return true;
         } catch (error) {
             Message.Error("Could not open {0}: {1}", path, error.message);
@@ -518,6 +551,7 @@ class PaperForm extends Form {
             this.undo.MarkClean();
             this.updateUndo();
             this.Status.Text = "Saved " + path;
+            this.rememberRecent(path);
         } catch (error) {
             Message.Error("Could not save {0}: {1}", path, error.message);
         }
@@ -628,16 +662,21 @@ class PaperForm extends Form {
         this.updateUndo();
     }
 
+    /* The desk follows the window's width. */
+    Form_Resize() {
+        if (this.document)
+            this.renderPageView();
+    }
+
     /* --------------------------------------------------------------- sheet */
 
     applyPageView() {
         if (!this.document)
             return;
-        this.ZoomLabel.Text = Math.round((this.pageZoom || 1) * 100) + "%";
+        BtnZoomMenu.Text = Math.round((this.pageZoom || 1) * 100) + "%";
         Regions.Visible = false;
         PageSurface.Visible = true;
         this.updatePalette();
-        this.showMathGroup();
         this.renderPageView();
         if (!this.sheetEdit)
             Timer.After(0, () => {
@@ -768,7 +807,10 @@ class PaperForm extends Form {
         const size = this.sheetSize();
         const zoom = this.sheetZoom();
         const pages = this.sheetPages();
-        const width = Math.round(size.width * zoom) + 2 * size.pad;
+        /* As wide as the view at least, so the grey desk fills it and the
+         * page sits in its middle (the drawing centres it). */
+        const view = Scroll.Width > 0 ? Scroll.Width - 2 : 0;
+        const width = Math.max(Math.round(size.width * zoom) + 2 * size.pad, view);
         const height = Math.round(pages * (size.height * zoom + size.gap) +
                                   2 * size.pad);
         PageSurface.Width = width;
@@ -898,76 +940,203 @@ class PaperForm extends Form {
         return null;
     }
 
-    updatePalette() {
-        const edit = this.sheetEdit !== null && this.sheetEdit.text !== true;
-        const buttons = [PaletteFraction, PalettePower, PaletteRoot,
-                         PalettePlus, PaletteMinus, PaletteMultiply,
-                         PaletteDivide, PaletteParen, PaletteUndo,
-                         PaletteRedo, PaletteDefine, PaletteEvaluate,
-                         PaletteIntegral, PaletteSum, PaletteProduct,
-                         PaletteDiff, PaletteLimit, PaletteMatrix,
-                         PaletteAlpha, PaletteBeta, PaletteGamma,
-                         PaletteTheta, PaletteLambda, PalettePi];
-        for (let i = 0; i < buttons.length; i++)
-            buttons[i].Enabled = edit;
-        PalettePlot.Enabled = true;
+    /* The palette is built from `Catalog.palette`: a folding section per
+     * group, a flowing row of buttons in each. */
+    buildPalette() {
+        const groups = Catalog.palette;
+        const open = ["Calculator", "Evaluation", "Calculus", "Greek"];
+        for (let g = 0; g < groups.length; g++) {
+            const section = new Expander();
+            section.Text = groups[g].name;
+            section.Expanded = open.indexOf(groups[g].name) >= 0;
+            const flow = new Grid();
+            flow.ColumnSpacing = 2;
+            flow.RowSpacing = 2;
+            flow.Homogeneous = true;
+            const greek = groups[g].name === "Greek";
+            flow.Columns = greek ? 5 : 4;
+            for (let k = 0; k < groups[g].buttons.length; k++) {
+                const spec = groups[g].buttons[k];
+                const button = new Button();
+                button.Text = spec.label;
+                button.Tooltip = spec.tip;
+                button.Focusable = false;
+                button.Style = "flat";
+                button.Height = 28;
+                button.Width = greek ? 38 : 48;
+                button.On("Click", () => this.paletteInsert(spec.insert));
+                flow.Add(button);
+            }
+            section.Add(flow);
+            PaletteHost.Add(section);
+        }
     }
 
-    showMathGroup() {
-        const groups = [
-            ["PaletteFraction", "PalettePower", "PaletteRoot", "PalettePlus",
-             "PaletteMinus", "PaletteMultiply", "PaletteDivide", "PaletteParen",
-             "PaletteUndo", "PaletteRedo"],
-            ["PaletteDefine", "PaletteEvaluate"],
-            ["PaletteIntegral", "PaletteSum", "PaletteProduct", "PaletteDiff",
-             "PaletteLimit"],
-            ["PaletteMatrix"],
-            ["PalettePlot"],
-            ["PaletteAlpha", "PaletteBeta", "PaletteGamma", "PaletteTheta",
-             "PaletteLambda", "PalettePi"]
-        ];
-        const all = [PaletteFraction, PalettePower, PaletteRoot, PalettePlus,
-                     PaletteMinus, PaletteMultiply, PaletteDivide, PaletteParen,
-                     PaletteUndo, PaletteRedo, PaletteDefine, PaletteEvaluate,
-                     PaletteIntegral, PaletteSum, PaletteProduct, PaletteDiff,
-                     PaletteLimit, PaletteMatrix, PalettePlot, PaletteAlpha,
-                     PaletteBeta, PaletteGamma, PaletteTheta, PaletteLambda,
-                     PalettePi];
-        const shown = groups[MathGroup.Index || 0] || groups[0];
-        for (let i = 0; i < all.length; i++)
-            all[i].Visible = shown.indexOf(all[i].Name) >= 0;
-        this.updatePalette();
-    }
-
-    MathGroup_Select() { this.showMathGroup(); }
-
-    paletteKind(kind) {
-        if (!this.sheetEdit)
+    /* A palette button, an Insert dialog's choice or a menu's Greek letter.
+     * With a formula open it goes into the formula; with prose open a letter
+     * or a symbol goes into the prose; otherwise a new math region starts at
+     * the crosshair (or under the last region) with it, as Mathcad does. */
+    paletteInsert(insert) {
+        if (!this.document || !insert)
             return;
-        const view = this.sheetEdit.view;
-        if (view && view.palette)
-            view.palette(kind);
-        if (view && view.MathCanvas)
-            view.MathCanvas.SetFocus();
+        if (insert === "@plot") {
+            this.addRegion("plot");
+            return;
+        }
+        if (insert === "@function") {
+            this.insertFunction();
+            return;
+        }
+        if (insert === "@unit") {
+            this.insertUnit();
+            return;
+        }
+        if (insert === "@matrix") {
+            this.insertMatrix();
+            return;
+        }
+        if (this.sheetEdit) {
+            const view = this.sheetEdit.view;
+            if (view.paletteAction && view.paletteAction(insert))
+                return;
+            if (this.sheetEdit.text) {
+                this.Status.Text = "That goes in a formula, not in prose";
+                return;
+            }
+        }
+        if (!this.sheetEdit)
+            this.newMathWith(Catalog.templateOf(insert));
     }
 
-    PalettePlus_Click()     { this.paletteKind("+"); }
-    PaletteMinus_Click()    { this.paletteKind("-"); }
-    PaletteMultiply_Click() { this.paletteKind("*"); }
-    PaletteDivide_Click()   { this.paletteKind("/"); }
-    PaletteParen_Click()    { this.paletteKind("paren"); }
-    PaletteDefine_Click()   { this.paletteKind("define"); }
-    PaletteEvaluate_Click() { this.paletteKind("evaluate"); }
-    PaletteProduct_Click()  { this.paletteKind("product"); }
-    PaletteDiff_Click()     { this.paletteKind("diff"); }
-    PaletteLimit_Click()    { this.paletteKind("limit"); }
-    PaletteAlpha_Click()    { this.paletteKind("α"); }
-    PaletteBeta_Click()     { this.paletteKind("β"); }
-    PaletteGamma_Click()    { this.paletteKind("γ"); }
-    PaletteTheta_Click()    { this.paletteKind("θ"); }
-    PaletteLambda_Click()   { this.paletteKind("λ"); }
-    PalettePi_Click()       { this.paletteKind("π"); }
-    PalettePlot_Click()     { this.addRegion("plot"); }
+    /* A new math region holding `template`, at the crosshair when there is
+     * one, else under the last region, opened in the editor. */
+    newMathWith(template) {
+        if (!template)
+            return;
+        let index;
+        if (this.sheetInsert) {
+            const point = this.sheetInsert;
+            this.sheetInsert = null;
+            const page = this.pageSize();
+            const margins = this.pageMargins();
+            const x = Math.max(0, Math.min(page.width - margins.right - 120, point.x));
+            const y = Math.max(Document.contentTop(this.document),
+                               Math.min(page.height - 80, point.y));
+            const data = { type: "math", source: "", page: point.page, x: x, y: y,
+                           width: Math.max(120, page.width - x - margins.right),
+                           height: 30 };
+            this.flushEdits();
+            this.document.regions.push(data);
+            index = this.document.regions.length - 1;
+        } else {
+            this.flushEdits();
+            const data = this.placeNewRegion({ type: "math", source: "" });
+            this.document.regions.push(data);
+            index = this.document.regions.length - 1;
+        }
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        this.commit("Add a region");
+        this.pageSelection = index;
+        this.startSheetEdit(index);
+        if (this.sheetEdit && this.sheetEdit.view.insertTemplate)
+            this.sheetEdit.view.insertTemplate(template);
+    }
+
+    /* The format bar follows the selection: text style, bold, italic, list
+     * and alignment for prose; the result format for a formula. */
+    updatePalette() {
+        if (!this.document)
+            return;
+        const index = this.sheetEdit ? this.sheetEdit.index : this.pageSelection;
+        const region = index >= 0 && index < this.document.regions.length
+                     ? this.document.regions[index] : null;
+        const text = !!region && region.type === "text";
+        const math = !!region && region.type === "math";
+        this.syncingFormatBar = true;
+        FmtStyle.Enabled = text;
+        for (const button of [FmtBold, FmtItalic, FmtList, FmtAlignLeft,
+                              FmtAlignCenter, FmtAlignRight])
+            button.Enabled = text;
+        if (text) {
+            const names = Document.textStyleNames(this.document.textStyles);
+            FmtStyle.Items = names;
+            FmtStyle.Index = Math.max(0, names.indexOf(region.style || "body"));
+        }
+        FmtResult.Enabled = math;
+        if (math) {
+            const modes = ["general", "decimal", "scientific", "engineering"];
+            const format = region.format ? ResultFormat.of(region.format) : null;
+            FmtResult.Index = format ? Math.max(0, modes.indexOf(format.mode)) : 0;
+        }
+        this.syncingFormatBar = false;
+    }
+
+    FmtStyle_Select() {
+        if (this.syncingFormatBar || !this.document)
+            return;
+        const index = this.sheetEdit ? this.sheetEdit.index : this.pageSelection;
+        const region = this.document.regions[index];
+        if (!region || region.type !== "text")
+            return;
+        const names = Document.textStyleNames(this.document.textStyles);
+        const style = names[FmtStyle.Index || 0] || "body";
+        if (this.sheetEdit && this.sheetEdit.text) {
+            this.flushEdits();
+            region.style = style;
+            this.sheetEdit.view.styleName = style;
+            this.sheetEdit.view.applyStyle();
+            this.recalculate();
+            this.commit("Text style");
+            this.sheetEdit.view.SetFocusHere();
+            return;
+        }
+        this.syncingTextStyle = true;
+        RegionTextStyle.Items = names;
+        RegionTextStyle.Index = FmtStyle.Index;
+        this.syncingTextStyle = false;
+        this.RegionTextStyle_Select();
+    }
+
+    FmtBold_Click()   { this.textFormat("bold"); }
+    FmtItalic_Click() { this.textFormat("italic"); }
+    FmtList_Click()   { this.textFormat("list"); }
+    FmtAlignLeft_Click()   { this.alignFromBar("left"); }
+    FmtAlignCenter_Click() { this.alignFromBar("center"); }
+    FmtAlignRight_Click()  { this.alignFromBar("right"); }
+
+    alignFromBar(align) {
+        if (this.sheetEdit && this.sheetEdit.text) {
+            const index = this.sheetEdit.index;
+            const region = this.document.regions[index];
+            this.flushEdits();
+            region.align = align;
+            this.sheetEdit.view.align = align;
+            this.sheetEdit.view.applyAlign();
+            this.recalculate();
+            this.commit("Align text");
+            this.sheetEdit.view.SetFocusHere();
+            return;
+        }
+        this.setTextAlign(align);
+    }
+
+    FmtResult_Select() {
+        if (this.syncingFormatBar || !this.document)
+            return;
+        const index = this.pageSelection;
+        const region = this.document.regions[index];
+        if (!region || region.type !== "math")
+            return;
+        this.flushEdits();
+        this.syncingFormat = true;
+        ResultMode.Index = FmtResult.Index;
+        this.syncingFormat = false;
+        this.applyResultFormat();
+        this.updateFormatControls(region);
+        this.commit("Result format");
+    }
 
     sheetPoint(x, y) {
         if (!this.document)
@@ -1252,21 +1421,22 @@ class PaperForm extends Form {
     }
 
     setPageZoom(value) {
-        this.pageZoom = Math.max(0.5, Math.min(2, Math.round(value * 10) / 10));
-        ZoomLabel.Text = Math.round(this.pageZoom * 100) + "%";
+        this.pageZoom = Math.max(0.5, Math.min(3, Math.round(value * 100) / 100));
+        BtnZoomMenu.Text = Math.round(this.pageZoom * 100) + "%";
+        this.syncZoomMenu();
         this.renderPageView();
     }
 
     BtnZoomIn_Click()  { this.setPageZoom(this.pageZoom + 0.1); }
     BtnZoomOut_Click() { this.setPageZoom(this.pageZoom - 0.1); }
-    BtnZoomReset_Click() { this.setPageZoom(1); }
 
     BtnSidebar_Click() { this.setSidebar(!this.sidebarVisible); }
 
     setSidebar(on) {
         this.sidebarVisible = on !== false;
-        SidebarScroller.Visible = this.sidebarVisible;
-        Workspace.Position = this.sidebarVisible ? 250 : 0;
+        SideTabs.Visible = this.sidebarVisible;
+        Workspace.Position = this.sidebarVisible ? 270 : 0;
+        this.MnuViewSidebar.Value = this.sidebarVisible;
         BtnSidebar.Tooltip = this.sidebarVisible ? "Hide the sidebar"
                                                  : "Show the sidebar";
     }
@@ -1568,25 +1738,6 @@ class PaperForm extends Form {
         this.Status.Text = "Region " + (edit.index + 1) + " back on the sheet";
     }
 
-    PaletteFraction_Click() { this.paletteMath("BtnFraction_Click"); }
-    PalettePower_Click()    { this.paletteMath("BtnPower_Click"); }
-    PaletteRoot_Click()     { this.paletteMath("BtnRoot_Click"); }
-    PaletteIntegral_Click() { this.paletteMath("BtnIntegral_Click"); }
-    PaletteSum_Click()      { this.paletteMath("BtnSum_Click"); }
-    PaletteMatrix_Click()   { this.paletteMath("BtnMatrix_Click"); }
-    PaletteUndo_Click()     { this.paletteMath("BtnEditUndo_Click"); }
-    PaletteRedo_Click()     { this.paletteMath("BtnEditRedo_Click"); }
-
-    paletteMath(method) {
-        if (!this.sheetEdit)
-            return;
-        const view = this.sheetEdit.view;
-        if (typeof view[method] !== "function")
-            return;
-        view[method]();
-        view.MathCanvas.SetFocus();
-    }
-
     regionLabel(region) {
         if (!region)
             return "Region";
@@ -1639,6 +1790,7 @@ class PaperForm extends Form {
             RegionTextAlign.Enabled = false;
             this.updateFormatControls(null);
             this.updatePlotControls(null);
+            this.updatePalette();
             return;
         }
         const region = this.document.regions[index];
@@ -1670,6 +1822,7 @@ class PaperForm extends Form {
         }
         this.updateFormatControls(region);
         this.updatePlotControls(region);
+        this.updatePalette();
         if (!this.syncingOutline) {
             this.syncingOutline = true;
             if (index < Outline.Count) {
@@ -1785,12 +1938,13 @@ class PaperForm extends Form {
         this.pageSelection = index;
         this.updateSelectionInfo();
         this.setSidebar(true);
+        SideTabs.Current = 2;
         Timer.After(0, () => {
             if (focus === "y")
                 PlotExpression.SetFocus();
             else
                 PlotXName.SetFocus();
-            SidebarScroller.ScrollY = SidebarScroller.ScrollMaxY;
+            PropsScroller.ScrollY = PropsScroller.ScrollMaxY;
         });
         this.Status.Text = "Plot settings for region " + (index + 1);
     }
@@ -2009,9 +2163,14 @@ class PaperForm extends Form {
             return;
         }
         this.setSidebar(true);
+        SideTabs.Current = 2;
         Timer.After(0, () => {
             ResultMode.SetFocus();
-            SidebarScroller.ScrollY = SidebarScroller.ScrollMaxY;
+            /* Both rectangles are in the window's coordinates. */
+            const at = ResultMode.Bounds(), view = PropsScroller.Bounds();
+            if (at && view)
+                PropsScroller.ScrollY = Math.max(0, at.Y - view.Y +
+                                                    PropsScroller.ScrollY - 60);
         });
         this.Status.Text = "Result format for region " + (index + 1);
     }
@@ -2142,23 +2301,571 @@ class PaperForm extends Form {
         this.Status.Text = grid.show ? "Squared paper is on"
                                      : "Squared paper is off";
     }
-    MnuViewSidebar_Click() { this.setSidebar(!this.sidebarVisible); }
 
     MnuInsertMath_Click()   { this.addRegion("math"); }
     MnuInsertText_Click()   { this.addRegion("text"); }
     MnuInsertPlot_Click()   { this.addRegion("plot"); }
     MnuInsertData_Click()   { this.addRegion("data"); }
     MnuInsertMatrix_Click() { this.addRegion("matrix"); }
+    MnuInsertMatrixFormula_Click() { this.insertMatrix(); }
     MnuInsertSolve_Click()  { this.addRegion("solve"); }
     MnuInsertOde_Click()    { this.addRegion("ode"); }
     MnuInsertPage_Click()   { this.addRegion("pagebreak"); }
+
+    /* ------------------------------------------------------- preferences */
+
+    loadPreferences() {
+        const get = (key, fallback) => {
+            try {
+                return Settings.Get(key, fallback);
+            } catch (error) {
+                return fallback;
+            }
+        };
+        this.prefs = {
+            auto: get("autoCalculate", true) !== false,
+            delay: Math.max(50, Math.min(5000, Number(get("calculateDelay", 250)) || 250)),
+            sidebar: get("showSidebar", true) !== false,
+            reopen: get("reopenLast", false) === true,
+            recent: Math.max(0, Math.min(20, Number(get("recentCount", 8)) || 0)),
+            precision: Document.precisionValue(get("defaultPrecision", 10))
+        };
+        this.recentFiles = [];
+        const recent = get("recentFiles", []);
+        if (Array.isArray(recent))
+            for (let i = 0; i < recent.length; i++)
+                if (typeof recent[i] === "string" && recent[i])
+                    this.recentFiles.push(recent[i]);
+        this.autoCalc = this.prefs.auto;
+    }
+
+    savePreference(key, value) {
+        try {
+            Settings.Set(key, value);
+        } catch (error) {
+            Logger.Warning("math-papper: could not keep a setting: " + error.message);
+        }
+    }
+
+    /* Menu items built from data: recent files, zoom presets, Greek
+     * letters, and the check items' starting ticks. */
+    buildMenus() {
+        this.zoomPresets = [0.5, 0.75, 1, 1.25, 1.5, 2];
+        this.MnuViewZoom.Items = this.zoomPresets.map((z) => Math.round(z * 100) + "%");
+        this.greekLetters = "αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΦΨΩ".split("");
+        this.MnuInsertGreek.Items = this.greekLetters;
+        this.MnuViewToolbar.Value = true;
+        this.MnuViewFormatBar.Value = true;
+        this.MnuViewSidebar.Value = true;
+        this.MnuViewStatus.Value = true;
+        this.MnuMathAuto.Value = this.autoCalc;
+        AutoCalc.Active = this.autoCalc;
+        this.showRecent();
+        this.syncZoomMenu();
+    }
+
+    showRecent() {
+        const items = this.recentFiles.slice(0, this.prefs.recent);
+        this.MnuFileRecent.Items = items.length
+            ? items.map((path) => Path.Name(path) + "  —  " + Path.Parent(path))
+            : [];
+        this.MnuFileRecent.Enabled = items.length > 0;
+    }
+
+    rememberRecent(path) {
+        if (!path || !this.prefs || this.prefs.recent <= 0)
+            return;
+        const list = [path];
+        for (let i = 0; i < this.recentFiles.length; i++)
+            if (this.recentFiles[i] !== path)
+                list.push(this.recentFiles[i]);
+        this.recentFiles = list.slice(0, 20);
+        this.savePreference("recentFiles", this.recentFiles);
+        this.savePreference("lastFile", path);
+        this.showRecent();
+    }
+
+    MnuFileRecent_Click(index) {
+        const path = this.recentFiles[index];
+        if (!path)
+            return;
+        if (!File.Exists(path)) {
+            Message.Warning("{0} is not there any more", path);
+            this.recentFiles.splice(index, 1);
+            this.savePreference("recentFiles", this.recentFiles);
+            this.showRecent();
+            return;
+        }
+        this.whenSaved(() => this.open(path));
+    }
+
+    syncZoomMenu() {
+        if (!this.zoomPresets)
+            return;
+        const at = this.zoomPresets.indexOf(this.pageZoom || 1);
+        this.MnuViewZoom.Value = at;
+    }
+
+    /* --------------------------------------------------- unsaved changes */
+
+    /* Run `then` once the paper may be replaced: at once when it has no
+     * unsaved changes, after the person agrees to drop them otherwise. */
+    whenSaved(then) {
+        if (!this.dirty || !this.document) {
+            then();
+            return;
+        }
+        const name = this.path ? Path.Name(this.path) : "This paper";
+        Confirm.Ask(Locale.Text("{0} has changes that are not saved. Discard them?", name),
+                    () => {
+                        this.dirty = false;
+                        then();
+                    },
+                    { Title: "Unsaved changes", Accept: "Discard changes",
+                      Cancel: "Keep editing" });
+    }
+
+
+    /* ---------------------------------------------------------- File menu */
+
+    MnuFileClose_Click() {
+        this.whenSaved(() => {
+            const blank = new Document("");
+            blank.precision = this.prefs.precision;
+            this.newDocument(blank, "");
+            this.Status.Text = "A new paper";
+        });
+    }
+
+    /* ---------------------------------------------------------- Edit menu */
+
+    selectedView() {
+        const index = this.pageSelection;
+        return index >= 0 && index < this.views.length ? this.views[index] : null;
+    }
+
+    MnuEditCut_Click() {
+        const view = this.selectedView();
+        if (!view)
+            return;
+        this.copyRegion(view);
+        this.deleteSelected();
+        this.Status.Text = "The region is on the clipboard";
+    }
+
+    MnuEditCopyRegion_Click() {
+        const view = this.selectedView();
+        if (view)
+            this.copyRegion(view);
+    }
+
+    MnuEditDuplicate_Click() {
+        const view = this.selectedView();
+        if (view)
+            this.duplicateRegion(view);
+    }
+
+    MnuEditPreferences_Click() {
+        PreferencesForm.edit(this.prefs, (prefs) => {
+            this.prefs = prefs;
+            this.savePreference("autoCalculate", prefs.auto);
+            this.savePreference("calculateDelay", prefs.delay);
+            this.savePreference("showSidebar", prefs.sidebar);
+            this.savePreference("reopenLast", prefs.reopen);
+            this.savePreference("recentCount", prefs.recent);
+            this.savePreference("defaultPrecision", prefs.precision);
+            this.setAutoCalc(prefs.auto);
+            this.showRecent();
+            this.Status.Text = "Preferences saved";
+        });
+    }
+
+    /* --------------------------------------------------------------- Find */
+
+    MnuEditFind_Click() { this.openFind(); }
+    BtnFind_Click()     { this.openFind(); }
+    MnuEditFindNext_Click() { this.findNext(1); }
+
+    openFind() {
+        if (!this.findPanel) {
+            const panel = new Panel();
+            panel.Arrangement = "Horizontal";
+            panel.Spacing = 4;
+            panel.Margin = 6;
+            const box = new TextBox();
+            box.Width = 220;
+            box.Placeholder = "Find in formulas and text";
+            box.On("Activate", () => this.findNext(1));
+            box.On("Change", () => this.findNext(0));
+            const previous = new Button();
+            previous.Icon = "go-up-symbolic";
+            previous.Tooltip = "Previous match";
+            previous.On("Click", () => this.findNext(-1));
+            const next = new Button();
+            next.Icon = "go-down-symbolic";
+            next.Tooltip = "Next match (F3)";
+            next.On("Click", () => this.findNext(1));
+            const count = new Label();
+            count.Width = 70;
+            count.Style = "dim-label";
+            panel.Add(box);
+            panel.Add(previous);
+            panel.Add(next);
+            panel.Add(count);
+            this.findPanel = panel;
+            this.findBox = box;
+            this.findCount = count;
+        }
+        Popover.Show(this.findPanel, BtnFind, { Position: "Bottom" });
+        Timer.After(0, () => {
+            this.findBox.SetFocus();
+            this.findBox.SelectAll();
+        });
+    }
+
+    /* The regions whose words hold the query, in order. */
+    findMatches(query) {
+        const q = String(query || "").trim().toLowerCase();
+        const out = [];
+        if (!q || !this.document)
+            return out;
+        for (let i = 0; i < this.document.regions.length; i++) {
+            const region = this.document.regions[i];
+            const words = [region.source, region.equations, region.expression,
+                           region.label, region.result]
+                .filter((part) => typeof part === "string").join("\n");
+            const plain = region.type === "text" && region.rich
+                        ? Rich.plain(words) : words;
+            if (plain.toLowerCase().indexOf(q) >= 0)
+                out.push(i);
+        }
+        return out;
+    }
+
+    /* `direction` 1 goes to the next match after the selection, -1 to the
+     * one before, 0 stays on the first one from the selection on. */
+    findNext(direction) {
+        const query = this.findBox ? this.findBox.Text : "";
+        const matches = this.findMatches(query);
+        if (this.findCount)
+            this.findCount.Text = query ? (matches.length ? "" : "No match") : "";
+        if (!matches.length)
+            return;
+        const from = this.pageSelection;
+        let at = -1;
+        if (direction >= 0) {
+            for (let i = 0; i < matches.length; i++)
+                if (direction === 0 ? matches[i] >= from : matches[i] > from) {
+                    at = i;
+                    break;
+                }
+            if (at < 0)
+                at = 0;
+        } else {
+            for (let i = matches.length - 1; i >= 0; i--)
+                if (matches[i] < from) {
+                    at = i;
+                    break;
+                }
+            if (at < 0)
+                at = matches.length - 1;
+        }
+        const index = matches[at];
+        if (this.sheetEdit)
+            this.finishSheetEdit();
+        this.pageSelection = index;
+        this.updateSelectionInfo();
+        this.renderPageView();
+        this.revealRegion(index);
+        if (this.findCount)
+            this.findCount.Text = (at + 1) + " of " + matches.length;
+        this.Status.Text = "Region " + (index + 1) + " matches “" + query + "”";
+    }
+
+    /* ---------------------------------------------------------- View menu */
+
+    MnuViewToolbar_Click(on)   { Toolbar.Visible = on !== false; }
+    MnuViewFormatBar_Click(on) { FormatBar.Visible = on !== false; }
+    MnuViewStatus_Click(on)    { Status.Visible = on !== false; }
+    MnuViewSidebar_Click(on) {
+        this.setSidebar(on === undefined ? !this.sidebarVisible : on !== false);
+    }
+    MnuViewPalette_Click()    { this.showSideTab(0); }
+    MnuViewPaper_Click()      { this.showSideTab(1); }
+    MnuViewProperties_Click() { this.showSideTab(2); }
+
+    showSideTab(index) {
+        this.setSidebar(true);
+        SideTabs.Current = index;
+    }
+
+    MnuViewZoom_Click(index) {
+        const zoom = this.zoomPresets[index];
+        if (zoom)
+            this.setPageZoom(zoom);
+    }
+
+    MnuViewZoomWidth_Click() {
+        const size = this.sheetSize();
+        const room = Math.max(200, Scroll.Width - 2 * size.pad - 24);
+        this.setPageZoom(room / (size.width * Document.CanvasUnits));
+    }
+
+    BtnZoomMenu_Click() {
+        if (!this.zoomPanel) {
+            const panel = new Panel();
+            panel.Arrangement = "Vertical";
+            panel.Spacing = 2;
+            panel.Margin = 6;
+            const presets = this.zoomPresets.concat(["width"]);
+            for (let i = 0; i < presets.length; i++) {
+                const zoom = presets[i];
+                const button = new Button();
+                button.Text = zoom === "width" ? "Fit the page width"
+                                               : Math.round(zoom * 100) + "%";
+                button.Style = "flat";
+                button.On("Click", () => {
+                    Popover.Close(panel);
+                    if (zoom === "width")
+                        this.MnuViewZoomWidth_Click();
+                    else
+                        this.setPageZoom(zoom);
+                });
+                panel.Add(button);
+            }
+            this.zoomPanel = panel;
+        }
+        Popover.Show(this.zoomPanel, BtnZoomMenu, { Position: "Bottom" });
+    }
+
+    /* -------------------------------------------------------- Insert menu */
+
+    MnuInsertFunction_Click() { this.insertFunction(); }
+    MnuInsertUnit_Click()     { this.insertUnit(); }
+    BtnFunction_Click()       { this.insertFunction(); }
+    BtnUnit_Click()           { this.insertUnit(); }
+    MnuInsertGreek_Click(index) { this.paletteInsert(this.greekLetters[index]); }
+    MnuHelpFunctions_Click()  { this.insertFunction(); }
+
+    /* Insert > Function: the dialog answers a template, which goes where a
+     * palette button's would. */
+    insertFunction() {
+        const back = this.sheetEdit ? this.sheetEdit.index : -1;
+        InsertFunctionForm.choose((fn) => {
+            if (back >= 0 && (!this.sheetEdit || this.sheetEdit.index !== back))
+                this.startSheetEdit(back, true);
+            this.paletteInsert(fn.template);
+        });
+    }
+
+    insertUnit() {
+        const back = this.sheetEdit ? this.sheetEdit.index : -1;
+        InsertUnitForm.choose(this.engine, (unit) => {
+            if (back >= 0 && (!this.sheetEdit || this.sheetEdit.index !== back))
+                this.startSheetEdit(back, true);
+            this.paletteInsert(unit.symbol);
+        });
+    }
+
+    /* Insert > Matrix: rows and columns in a popover, then a matrix of empty
+     * slots -- in the open formula, or as a new one. */
+    insertMatrix() {
+        if (!this.matrixPanel) {
+            const panel = new Panel();
+            panel.Arrangement = "Vertical";
+            panel.Spacing = 6;
+            panel.Margin = 10;
+            const caption = new Label();
+            caption.Text = "Matrix size";
+            caption.Style = "heading";
+            const row = new Panel();
+            row.Arrangement = "Horizontal";
+            row.Spacing = 6;
+            const rows = new SpinBox();
+            rows.Min = 1;
+            rows.Max = 12;
+            rows.Decimals = 0;
+            rows.Value = 2;
+            const times = new Label();
+            times.Text = "×";
+            const columns = new SpinBox();
+            columns.Min = 1;
+            columns.Max = 12;
+            columns.Decimals = 0;
+            columns.Value = 2;
+            row.Add(rows);
+            row.Add(times);
+            row.Add(columns);
+            const insert = new Button();
+            insert.Text = "Insert";
+            insert.Style = "suggested-action";
+            insert.On("Click", () => {
+                Popover.Close(panel);
+                this.paletteInsert(Catalog.matrixTemplate(rows.Value, columns.Value));
+            });
+            panel.Add(caption);
+            panel.Add(row);
+            panel.Add(insert);
+            this.matrixPanel = panel;
+        }
+        /* Beside the palette that asked for it, or under Insert function
+         * when the sidebar is away. */
+        if (this.sidebarVisible)
+            Popover.Show(this.matrixPanel, SideTabs, { Position: "Right" });
+        else
+            Popover.Show(this.matrixPanel, BtnFunction, { Position: "Bottom" });
+    }
+
+    /* --------------------------------------------------------- Format menu */
+
+    MnuFormatAlignLeft_Click()   { this.alignFromBar("left"); }
+    MnuFormatAlignCenter_Click() { this.alignFromBar("center"); }
+    MnuFormatAlignRight_Click()  { this.alignFromBar("right"); }
+
+    /* Align regions: every region on the selection's page that overlaps it
+     * vertically (left edges) or horizontally (top edges) takes its edge. */
+    alignRegions(edge) {
+        const index = this.pageSelection;
+        const anchor = index >= 0 ? Document.geometryOf(this.document.regions[index]) : null;
+        if (!anchor) {
+            this.Status.Text = "Select the region the others line up with";
+            return;
+        }
+        this.flushEdits();
+        let moved = 0;
+        for (let i = 0; i < this.document.regions.length; i++) {
+            if (i === index)
+                continue;
+            const region = this.document.regions[i];
+            const geometry = Document.geometryOf(region);
+            if (!geometry || geometry.page !== anchor.page)
+                continue;
+            if (edge === "left") {
+                const below = geometry.y >= anchor.y + anchor.height ||
+                              geometry.y + geometry.height <= anchor.y;
+                if (below && Math.abs(geometry.x - anchor.x) < 60 && geometry.x !== anchor.x) {
+                    region.x = anchor.x;
+                    moved++;
+                }
+            } else {
+                const beside = Math.abs(geometry.y - anchor.y) < 30;
+                if (beside && geometry.y !== anchor.y) {
+                    region.y = anchor.y;
+                    moved++;
+                }
+            }
+        }
+        this.dirty = true;
+        this.renderPageView();
+        this.commit(edge === "left" ? "Align left edges" : "Align top edges");
+        this.Status.Text = moved + " region" + (moved === 1 ? "" : "s") + " aligned";
+    }
+
+    MnuFormatRegionsLeft_Click() { this.alignRegions("left"); }
+    MnuFormatRegionsTop_Click()  { this.alignRegions("top"); }
+
+    /* Separate regions: on each page, a region that overlaps one above it
+     * moves down until it clears it, keeping 6 points between them. */
+    MnuFormatSeparate_Click() {
+        if (!this.document)
+            return;
+        this.flushEdits();
+        const moved = Document.separateRegions(this.document, 6);
+        this.dirty = true;
+        this.renderPageView();
+        this.commit("Separate regions");
+        this.Status.Text = moved ? moved + " region" + (moved === 1 ? "" : "s") + " moved"
+                                 : "No region overlaps another";
+    }
+
+    /* ----------------------------------------------------------- Math menu */
+
+    MnuMathCalculate_Click() { this.recalculate(); this.Status.Text = "Calculated"; }
+    MnuMathAuto_Click(on)    { this.setAutoCalc(on !== false); }
+    AutoCalc_Click()         { this.setAutoCalc(AutoCalc.Active === true); }
+
+    setAutoCalc(on) {
+        if (this.autoCalc === on && AutoCalc.Active === on && this.MnuMathAuto.Value === on)
+            return;
+        this.autoCalc = on;
+        this.MnuMathAuto.Value = on;
+        if (AutoCalc.Active !== on)
+            AutoCalc.Active = on;
+        if (on)
+            this.recalculate();
+        this.Status.Text = on ? "Automatic calculation is on"
+                              : "Automatic calculation is off · F9 calculates";
+    }
+
+    MnuMathPrecision_Click() {
+        FormatBar.Visible = true;
+        this.MnuViewFormatBar.Value = true;
+        Precision.SetFocus();
+    }
+
+    /* ------------------------------------------------------------ variables */
+
+    /* The paper's definitions and their values, in the order evaluated. */
+    refreshVariables() {
+        if (!this.document)
+            return;
+        const items = [];
+        this.variableRegions = [];
+        for (let i = 0; i < this.document.regions.length; i++) {
+            const region = this.document.regions[i];
+            if (region.type !== "math")
+                continue;
+            let definition = null;
+            try {
+                definition = Engine.definition(String(region.source || ""));
+            } catch (error) {
+                definition = null;
+            }
+            if (!definition)
+                continue;
+            /* A function shows its definition; a variable its value. */
+            const fn = definition.name.indexOf("(") > 0;
+            const value = region.error ? "⚠ " + region.error
+                        : fn ? definition.rhs : (region.result || definition.rhs);
+            items.push(definition.name + (fn ? " := " : " = ") + value);
+            this.variableRegions.push(i);
+        }
+        Variables.Items = items;
+    }
+
+    Variables_Select() {
+        const at = Variables.Index;
+        if (!this.variableRegions || at < 0 || at >= this.variableRegions.length)
+            return;
+        const index = this.variableRegions[at];
+        this.pageSelection = index;
+        this.updateSelectionInfo();
+        this.renderPageView();
+        this.revealRegion(index);
+    }
+
+    Variables_Activate() {
+        const at = Variables.Index;
+        if (this.variableRegions && at >= 0 && at < this.variableRegions.length)
+            this.startSheetEdit(this.variableRegions[at], true);
+    }
+
+    /* ------------------------------------------------------------ Help menu */
+
+    MnuHelpShortcuts_Click() { ShortcutsForm.show(); }
 
     MnuHelpNotation_Click() { this.openNotation(); }
     MnuHelpAbout_Click() {
         const version = (typeof Qalculate !== "undefined" && Qalculate.Available)
                       ? Qalculate.Version : "not available";
-        Message.Info("Math Papper\nA calculation paper.\n" +
-                     "GPL-2.0-or-later.\nQalculate " + version);
+        AboutBox.Show({
+            Name: "Math Papper",
+            Summary: Locale.Text("A calculation paper: text, live math with units, " +
+                                   "plots, solve blocks and ODEs.\nQalculate {0}", version),
+            Copyright: "GPL-2.0-or-later",
+            Website: "https://github.com/getbintana/bintana-math-papper",
+            Icon: "accessories-calculator"
+        });
     }
 
     buildPageMenu() {
@@ -2314,6 +3021,7 @@ class PaperForm extends Form {
         row.Spacing = 6;
         const close = new Button();
         close.Text = "Close";
+        close.Cancel = true;
         close.Width = 110;
         close.Height = 34;
         close.On("Click", () => dlg.Close());
@@ -2377,14 +3085,15 @@ class PaperForm extends Form {
     }
 
     BtnNew_Click() {
-        this.newDocument(Document.example(), "");
+        this.whenSaved(() => this.newDocument(Document.example(), ""));
     }
 
     BtnOpen_Click() {
-        Dialog.OpenFile("Open a calculation paper",
-                        { Filters: [["Math Papper", "*.mpaper"],
-                                    ["All files", "*"]] },
-                        (path) => this.open(path));
+        this.whenSaved(() =>
+            Dialog.OpenFile("Open a calculation paper",
+                            { Filters: [["Math Papper", "*.mpaper"],
+                                        ["All files", "*"]] },
+                            (path) => this.open(path)));
     }
 
     BtnSave_Click() {
@@ -2435,8 +3144,19 @@ class PaperForm extends Form {
     BtnUndo_Click() { this.undoStep(); }
     BtnRedo_Click() { this.redoStep(); }
 
+    /* Returning true keeps the window open: a paper with unsaved changes
+     * asks first.  The debug flags close without asking. */
     Form_Close() {
+        if (this.dirty && !this.closeAgreed && !this.captureDirectory &&
+            !this.mathmlPath) {
+            this.whenSaved(() => {
+                this.closeAgreed = true;
+                this.Close();
+            });
+            return true;
+        }
         if (this.timer)
             this.timer.Stop();
+        return false;
     }
 }

@@ -37,6 +37,7 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/textstyle.sh"
     "$ROOT/tests/undo.sh"
     "$ROOT/tests/textedit.sh"
+    "$ROOT/tests/palette.sh"
 else
     echo "clipboard: skipped (xvfb-run or xdotool not installed)"
     echo "typing: skipped (xvfb-run or xdotool not installed)"
@@ -45,5 +46,6 @@ else
     echo "document: skipped (xvfb-run or xdotool not installed)"
     echo "textstyle: skipped (xvfb-run or xdotool not installed)"
     echo "textedit: skipped (xvfb-run or xdotool not installed)"
+    echo "palette: skipped (xvfb-run or xdotool not installed)"
     echo "undo: skipped (xvfb-run or xdotool not installed)"
 fi

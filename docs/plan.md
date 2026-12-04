@@ -26,7 +26,7 @@ The vertical slice is usable end to end:
 - matrix regions with determinant, inverse, real or complex eigenvalues,
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export;
-- a widget-free `lib/mathpaper` with a console test suite (80 tests).
+- a widget-free `lib/mathpaper` with a console test suite (83 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -285,7 +285,7 @@ The six increments above are done.  The next plan is:
   the Format menu opens the plot settings dialog, and so does a double-click
   on the graph.  `Engine.sample` takes the variable name.
 - Done: a math region is edited **where it is**: double-click puts the live 2D
-  editor over the formula with no panel, the global `MathPalette` acts on it,
+  editor over the formula with no panel, the sidebar palette acts on it,
   and Esc/click-away returns to the sheet.  A fraction bar and a binary
   operator are clickable slots, so the sign itself can be corrected; an empty
   side of a binary and the trailing `=` can be deleted with Backspace/Delete.  Text is edited in place on the
@@ -316,12 +316,24 @@ The six increments above are done.  The next plan is:
   Format > Plot format open a settings dialog with the expression, range,
   labels, line style, width, color and legend.  `tests/textstyle.sh`
   makes a style in the dialog and checks the saved document.
+- Done: the **window in the Mathcad/SMath shape**: File (recent papers,
+  Export, Close), Edit (region clipboard, Find, Preferences), View (bars on
+  and off, zoom presets, fit width), Insert (Function…, Unit…, a matrix of
+  slots, a Greek letter), Format (bold/italic/list, Align regions, Separate
+  regions), Math (Calculate now, Automatic calculation) and Help (keyboard
+  shortcuts, function reference, About); a format bar that follows the
+  selection; a sidebar of three tabs (palette, regions and variables,
+  properties); Insert Function and Insert Unit dialogs over `Catalog`;
+  Find, zoom and matrix popovers; Preferences in `Settings`; a question
+  before unsaved changes are lost.  `tests/palette.sh` drives the palette and
+  Insert unit.
 - Done: **Save as…** and **Print…** in File; the print dialog uses a hidden
   `PrintArea` whose `Paginate`/`DrawPage` call `Pdf.pageCount` and
   `Pdf.drawPage`, the same page body as the PDF.
 - Done: the sidebar math palette is grouped as Calculator, Evaluation,
-  Calculus, Matrix, Graph and Greek; the buttons insert into the focused
-  formula and Graph inserts a plot.
+  Comparison, Calculus, Matrix, Functions, Units, Greek and Graph; a button
+  goes into the open formula or starts one at the crosshair, and Graph
+  inserts a plot.
 - Done: **Math styles** (**Format > Equation**): Variables, Constants and
   Math Text Font; the default equation color; user styles created, renamed
   and deleted.  A style is assigned to a name or number (the region keeps

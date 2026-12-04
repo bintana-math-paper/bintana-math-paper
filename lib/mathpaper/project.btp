@@ -19,6 +19,7 @@
     "Latex.js",
     "Rich.js",
     "TextEdit.js",
+    "Catalog.js",
     "Mathml.js",
     "ResultFormat.js"
   ]

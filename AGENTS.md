@@ -19,6 +19,8 @@ Read, in this order, before changing anything:
 | `PaperForm.form`, `PaperForm.js` | the window: toolbar, title, scrollers and undo |
 | `MathRegion.form`, `MathRegion.js` | one math source, its 2D editor and result |
 | `TextRegion.form`, `TextRegion.js` | prose, edited on its own drawing of the page |
+| `InsertFunctionForm`, `InsertUnitForm` | Insert > Function and Unit, over `lib/mathpaper/Catalog.js` |
+| `PreferencesForm`, `ShortcutsForm` | Edit > Preferences (kept in `Settings`) and Help > Keyboard shortcuts |
 | `DataRegion.form`, `DataRegion.js` | CSV table, summary and scatter |
 | `MatrixRegion.form`, `MatrixRegion.js` | matrix, operation and right side |
 | `PlotRegion.form`, `PlotRegion.js` | a formula plot |
@@ -28,7 +30,8 @@ Read, in this order, before changing anything:
 | `tests/` | a `main` Bintana project; the library test suite |
 | `docs/` | architecture, plan and this repository's agent notes |
 
-The application project is `project.btp`; the library project is
+The application project is `project.btp`; it uses `mathpaper` and the
+runtime's `dialog` (`Confirm`, `AboutBox`).  The library project is
 `lib/mathpaper/project.btp`.  A library names its dependencies in `uses`; this
 one uses `qalculate`.
 
@@ -86,6 +89,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 
 # Text typed where it prints: a dead-key accent, a bold word, a list
 ./tests/textedit.sh
+
+# The palette at a crosshair and Insert unit (runs with the sidebar)
+./tests/palette.sh
 
 # The sheet undo history (text typed in place survives Undo/Redo; a move is
 # undone after a snapshot restore)

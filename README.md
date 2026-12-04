@@ -14,13 +14,39 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 ## What works
 
-- A **real menu bar** (File, Edit, View, Insert, Format, Export, Help), with
-  **Save as…** and **Print…**, an **icon toolbar** for the document actions
-  and a **sidebar** with the insert tools, the math palette grouped as
-  Calculator / Evaluation / Calculus / Matrix / Graph / Greek, a region
-  outline, the selection's page and size, and the selected result's format (General, Decimal, Scientific or Engineering,
+- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, Save
+  as, Export ▸ LaTeX/MathML, Print, Close), **Edit** (cut/copy/paste/duplicate
+  a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
+  status bar on and off, squared paper, zoom presets and *Fit the page
+  width*), **Insert** (every region, Function…, Unit…, a matrix of slots in a
+  formula, a Greek letter, page break), **Format** (result, plot, equation and
+  text styles, bold/italic/list, text alignment, *Align regions* and *Separate
+  overlapping regions*), **Math** (Calculate now, Automatic calculation) and
+  **Help** (keyboard shortcuts, function reference, notation sheet, About).
+  A paper with unsaved changes asks before it is closed, replaced or the
+  window goes.
+- An **icon toolbar** (document, clipboard, undo, every region type, Insert
+  function `f(x)` and unit `kg`, Find, Calculate, an *Auto* toggle for
+  automatic calculation and a zoom popover) and a **format bar** that follows
+  the selection: a paragraph's style, bold, italic, list and alignment; a
+  formula's result format; the paper's significant digits.
+- A **sidebar with three tabs**.  *Math* is the palette in folding groups
+  (Calculator, Evaluation, Comparison, Calculus, Matrix, Functions, Units,
+  Greek, Graph), built from `Catalog`; a button goes into the open formula,
+  types a letter into open prose, or **starts a new formula at the
+  crosshair** with empty slots, as in Mathcad.  *Paper* lists the regions and
+  the **variables** with their values (a function with its definition);
+  clicking one selects its region, double-clicking edits it.  *Properties* has
+  the selection's page and size, and the selected result's format (General, Decimal, Scientific or Engineering,
   places, exponential threshold and trailing zeros) and the selected plot's
   x/y expressions, range, line style, width, color and legend position.
+- **Insert function** (F2 or Ctrl+Shift+F) and **Insert unit** (F4 or Ctrl+U)
+  dialogs search by name and description, by category or quantity; every
+  function and unit they offer is evaluated by the test suite.  **Find**
+  (Ctrl+F, F3) is a popover that steps through the regions whose source or
+  result holds the words.  **Preferences** (Ctrl+,) keep automatic
+  calculation, the delay after typing, the digits of a new paper, the sidebar
+  at start, reopening the last paper and the number of recent papers.
   **Format > Result format…** brings the result card into view;
   **Format > Plot format…** opens the plot settings dialog; **Format >
   Equation format…** and **Format > Text styles…** open the style dialogs.  **File >
@@ -141,7 +167,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   **MathML HTML export** that shows each formula's source beside its MathML,
   and **MML→** in a math region converts pasted MathML back to linear source,
   including `mstyle`, `semantics`, `mfenced`, `menclose` and namespaced tags.
-- Recalculate after a pause while typing, or `F9` / **Calculate**.
+- Recalculate after a pause while typing, or `F9`/`Ctrl+R` / **Calculate**.
+  With **Math > Automatic calculation** off, the sheet still re-measures as
+  you type and evaluates only on F9.
 
 ## Requirements and run
 
@@ -169,9 +197,8 @@ bintana-gui .
 LaTeX round trip need **5.12 or newer**; without it the result is text.
 
 The app opens a small example paper.  **Notation** opens a sheet with every
-form the 2D typesetter knows.  The toolbar has New, Open, Save, PDF, Export, Copy, Paste, Math, Text, Pg,
-Data, Mat, Solve, ODE, Plot, Forms, Calc, Undo and Redo; **Export** opens
-LaTeX or MathML.
+form the 2D typesetter knows.  **Help > Keyboard shortcuts** (F1) lists every
+key of the sheet, the formula editor and the text editor.
 
 ## A calculation paper
 
@@ -455,7 +482,11 @@ plot code as the screen.
 
 ```text
 project.btp          the application
-PaperForm            window, toolbar, regions and undo
+PaperForm            window, menus, toolbar, format bar, sidebar, regions and undo
+InsertFunctionForm   Insert > Function: search, category, signature, example
+InsertUnitForm       Insert > Unit: search, quantity, value in base units
+PreferencesForm      Edit > Preferences, kept in Settings
+ShortcutsForm        Help > Keyboard shortcuts
 DocumentForm         page, margins, header, footer and grid
 TextStyleForm        the named text styles and their bases
 MathRegion           linear source, 2D canvas and result
@@ -471,6 +502,7 @@ lib/mathpaper/       the widget-free library
   Data.js              CSV parsing, statistics and the linear fit
   Rich.js              **bold**, *italic* and `- ` items: source <-> model
   TextEdit.js          caret, selection and typing over that model
+  Catalog.js           functions, units and palette buttons, with templates
   LinearAlgebra.js     determinant, inverse and symmetric eigenvalues
   MathAst.js           source tree and linear round trip
   MathLatex.js         display-LaTeX reader
@@ -507,7 +539,8 @@ math style, the document properties and a text style into the real window and
 check the saved document; `tests/undo.sh` checks that text typed in place
 survives Undo/Redo and that a move is undone after a snapshot restore;
 `tests/textedit.sh` types a paragraph with a dead-key accent, a bold word, a
-list and a literal star.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
+list and a literal star; `tests/palette.sh` starts a square root from the
+palette at a crosshair and puts a unit after a number with Insert unit.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 sheet and saves the window through the runtime's `Widget.Capture()`, without a
 screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real

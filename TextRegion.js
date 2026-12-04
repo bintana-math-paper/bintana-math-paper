@@ -510,6 +510,17 @@ class TextRegion extends Component {
         return true;
     }
 
+    /* A palette button while prose is edited: a letter or a symbol is typed
+     * at the caret; a formula template is not prose and is refused. */
+    paletteAction(insert) {
+        if (!insert || insert[0] === "@" || insert.indexOf(Catalog.Hole) >= 0 ||
+            insert.length > 3)
+            return false;
+        this.type(insert);
+        TextCanvas.SetFocus();
+        return true;
+    }
+
     /* ----------------------------------------------------------- the rest */
 
     SetFocusHere() {

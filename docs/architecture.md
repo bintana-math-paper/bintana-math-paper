@@ -194,6 +194,22 @@ the offset under a point and a selection's rectangles on that same layout
 (`Text.Caret`, `Text.IndexAt` and `Text.Bounds`), from the region's top-left.
 LaTeX writes an `itemize` list.
 
+### `Catalog.js`
+
+What can be inserted: `Catalog.functions` (name, template, signature,
+description, category, an example and its answer), `Catalog.units` (symbol,
+name, quantity), `Catalog.palette` (groups of `{ label, insert, tip }`),
+`templateOf` (the shape a palette action starts a formula with) and
+`matrixTemplate(rows, columns)`.  A template is linear source with `■` for each
+empty slot; `MathEdit.fillHoles` turns those into empty nodes and
+`MathEdit.placeTemplate` puts the result at the selection -- an empty slot is
+filled, a selection goes into the first slot (`x` and `sin(■)` is `sin(x)`),
+and a template with no slot multiplies it (`3` and `kg` is `3 kg`).
+`testCatalog` evaluates every function's example and every unit, and fails on
+an answer that comes back quoted: Qalculate quotes a name it does not know
+instead of reporting an error, which is how `kWh`, `BTU`, `trace` and
+`linspace` were found and left out.
+
 ### `TextEdit.js`
 
 What a text region is while it is edited: the model, a caret and an anchor,
@@ -306,15 +322,43 @@ declare; the app does not ship a stylesheet or draw its own glyphs.
 `tests/icons.sh` on this directory reports whether every declared icon is on
 the desktop and draws.
 
-The body is a `Split`: the sidebar and the sheet or flow.  The sidebar is a
-scroller with the insert commands, the math palette in six groups chosen by
-`MathGroup` (Calculator, Evaluation, Calculus, Matrix, Graph, Greek; the
-buttons are enabled only while a formula is being edited, except Plot, which
-inserts a graph), a `ListBox` outline of the regions and the selected region's
-type, page, size and position; `Outline_Select` selects and reveals
-that region on the sheet, `Outline_Activate` edits it.  The split position is
-250; hiding the sidebar sets it to 0 and the toolbar's sidebar button brings
-it back.
+Under the toolbar, `FormatBar` follows the selection or the open editor
+(`updatePalette`): a paragraph's style, bold, italic, list and alignment act
+on the open text editor's selection or on the whole selected region; a
+formula's result mode; the paper's precision.  Menu shortcuts are window
+accelerators, which GTK runs **before** the focused widget, so no menu item
+takes a key the editors use (Ctrl+B/I/Z/Y/C/X/V/A/G); Bold and friends show
+their keys in the label instead.  A bare function key has a modified
+alternative (F9/Ctrl+R, F2/Ctrl+Shift+F, F4/Ctrl+U, F3/Ctrl+Shift+G,
+F1/Ctrl+?), because a desktop may take the bare key.
+
+The body is a `Split`: the sidebar and the sheet.  The sidebar is a
+`Notebook` (`SideTabs`) of three pages.  **Math** is the palette, built in
+`buildPalette` from `Catalog.palette`: an `Expander` per group holding a
+`Grid` of buttons.  A button's `insert` is a template (linear source with `■`
+for each slot) or an editing action (`@fraction`, `@sum`, `@plot`,
+`@function`…); `paletteInsert` sends it to the open formula
+(`MathRegion.paletteAction`, which places a template with
+`MathEdit.placeTemplate`), to open prose (a letter or a symbol), or starts a
+new formula at the crosshair with `Catalog.templateOf(insert)`.  **Paper** is
+the outline of the regions and the **variables** (`refreshVariables`, after
+every evaluation: a definition's name and value); `Outline_Select` and
+`Variables_Select` select and reveal a region, their `Activate` edits it.
+**Properties** is the selection's type, page, size and position, the text
+style and alignment, the result format card and the plot card.  The split
+position is 270; hiding the sidebar sets it to 0.  The sheet's canvas is at
+least as wide as the view (`renderPageView`, again on `Form_Resize`), so the
+grey desk fills it and the page is centred.
+
+Dialogs are forms with a `static` entry point and `Modal`: `InsertFunctionForm`
+and `InsertUnitForm` list `Catalog` entries; `PreferencesForm` edits what
+`Settings` keeps (automatic calculation, the delay, a new paper's digits, the
+sidebar at start, reopening the last paper, the number of recent papers);
+`ShortcutsForm` lists the keys; About is `AboutBox` from `lib/dialog`.  The
+zoom presets, the matrix size and Find are popovers built in code
+(`Popover.Show`).  `whenSaved(then)` asks with `Confirm` before a paper with
+unsaved changes is closed or replaced, and `Form_Close` returns true to keep
+the window while it asks.
 
 ### Plots
 
@@ -359,8 +403,8 @@ needs the flow again.
 **A math region is edited where it is.**  Double-click moves its live view into
 a host over the sheet with the header, source box and preview hidden: what is
 left is the 2D editor, drawing the formula and its caret at the object's
-coordinates.  The window's `MathPalette` is a global toolbar that calls the
-focused view's `BtnFraction_Click` and friends.  Esc or a click elsewhere ends the edit and
+coordinates.  The sidebar's palette acts on it through
+`MathRegion.paletteAction`.  Esc or a click elsewhere ends the edit and
 `rebuild` recreates the region views from the document.  The formula editor draws at 100%, where a canvas unit is a screen pixel, so the
 caret lands on the glyph; zoom is for reading, and starting a formula edit returns to 100%.
 

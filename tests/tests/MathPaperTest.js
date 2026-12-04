@@ -2651,6 +2651,125 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[2].result, "1");
     }
 
+    /* What the palette and the Insert Function/Unit dialogs offer is what
+     * the engine knows: an unknown name comes back quoted, not as an error. */
+    testCatalog() {
+        const functions = Catalog.functions;
+        this.Check(functions.length > 50, String(functions.length));
+        const document = this.doc();
+        for (let i = 0; i < functions.length; i++)
+            this.math(document, functions[i].example + " =");
+        const units = Catalog.units;
+        for (let i = 0; i < units.length; i++)
+            this.math(document, "1 " + units[i].symbol + " =");
+        this.engine.evaluateDocument(document);
+        for (let i = 0; i < functions.length; i++) {
+            const fn = functions[i];
+            const region = document.regions[i];
+            this.Check(!region.error && region.result &&
+                       region.result.indexOf("\"") < 0,
+                       fn.name + ": " + (region.error || region.result));
+            if (fn.answer !== null)
+                this.Check(String(region.result).indexOf(fn.answer) >= 0,
+                           fn.name + ": " + region.result + ", want " + fn.answer);
+            const node = MathAst.parse(fn.template.split(Catalog.Hole).join("2"));
+            this.Check(node && node.type === "call" || fn.name === "solve",
+                       fn.name + " template " + fn.template);
+        }
+        for (let i = 0; i < units.length; i++) {
+            const region = document.regions[functions.length + i];
+            this.Check(!region.error && region.result &&
+                       region.result.indexOf("\"") < 0,
+                       units[i].symbol + ": " + (region.error || region.result));
+        }
+
+        /* Every palette template parses once its slots are filled. */
+        const groups = Catalog.palette;
+        let templates = 0;
+        for (let g = 0; g < groups.length; g++) {
+            for (let k = 0; k < groups[g].buttons.length; k++) {
+                const insert = groups[g].buttons[k].insert;
+                if (insert[0] === "@")
+                    continue;
+                templates++;
+                this.Check(MathAst.parse(insert.split(Catalog.Hole).join("2")) !== null,
+                           groups[g].name + " " + insert);
+            }
+        }
+        this.Check(templates > 40, String(templates));
+
+        /* An editing action starts a new formula in its own shape. */
+        let shapes = 0;
+        for (let g = 0; g < groups.length; g++)
+            for (let k = 0; k < groups[g].buttons.length; k++) {
+                const shape = Catalog.templateOf(groups[g].buttons[k].insert);
+                if (shape === null)
+                    continue;
+                shapes++;
+                this.Check(MathAst.parse(shape.split(Catalog.Hole).join("2")) !== null,
+                           "shape " + shape);
+            }
+        this.Check(shapes > templates, String(shapes));
+        this.Eq(Catalog.templateOf("@fraction"), "■/■");
+        this.Eq(Catalog.templateOf("@define"), null);
+
+        this.Eq(Catalog.findFunctions("logarithm").map((fn) => fn.name).join(","),
+                "ln,log,log10,log2");
+        this.Eq(Catalog.findUnits("", "Mass").length, 6);
+        this.Eq(Catalog.findUnits("pascal").length, 4);
+    }
+
+    /* A palette or Insert Function template placed in a formula. */
+    testPlaceTemplate() {
+        const hole = Catalog.Hole;
+        const empty = MathEdit.empty();
+        let placed = MathEdit.placeTemplate(empty, empty, "sin(■)", hole);
+        this.Eq(placed.root.type, "call");
+        this.Eq(placed.cursor.type, "empty");
+        this.Eq(MathAst.source(placed.root), "sin()");
+
+        /* A selection goes into the first slot. */
+        let root = MathAst.parse("x + 1");
+        placed = MathEdit.placeTemplate(root, root.left, "sin(■)", hole);
+        this.Eq(MathAst.source(placed.root), "sin(x) + 1");
+
+        /* A unit after a number multiplies it. */
+        root = MathAst.parse("3");
+        placed = MathEdit.placeTemplate(root, root, "kg", hole);
+        this.Eq(MathAst.source(placed.root), "3 kg");
+        this.Eq(placed.cursor.name, "kg");
+
+        /* Two slots: the second stays empty for the caret. */
+        root = MathAst.parse("8");
+        placed = MathEdit.placeTemplate(root, root, "log(■, ■)", hole);
+        this.Eq(MathAst.source(placed.root), "log(8, )");
+        this.Eq(placed.cursor, placed.root.args[1]);
+
+        /* A comparison and a matrix of slots. */
+        placed = MathEdit.placeTemplate(empty, empty, "■ ≤ ■", hole);
+        this.Eq(placed.root.type, "binary");
+        placed = MathEdit.placeTemplate(empty, empty, "[■, ■; ■, ■]", hole);
+        this.Eq(placed.root.type, "matrix");
+        this.Eq(placed.cursor, placed.root.rows[0][0]);
+    }
+
+    testSeparateRegions() {
+        const document = this.doc();
+        const at = (y, x, height) => ({ type: "math", source: "1", page: 1,
+                                         x: x, y: y, width: 100, height: height });
+        document.regions.push(at(100, 50, 30));   // stays
+        document.regions.push(at(110, 60, 30));   // overlaps the first
+        document.regions.push(at(120, 300, 30));  // beside, no overlap
+        document.regions.push(at(140, 55, 20));   // overlaps the moved second
+        this.Eq(Document.separateRegions(document, 6), 2);
+        this.Eq(document.regions[0].y, 100);
+        this.Eq(document.regions[1].y, 136);
+        this.Eq(document.regions[2].y, 120);
+        this.Eq(document.regions[3].y, 172);
+        this.Eq(Document.separateRegions(document, 6), 0);
+        this.Eq(Catalog.matrixTemplate(2, 3), "[■, ■, ■; ■, ■, ■]");
+    }
+
     testFunctionDefinition() {
         const document = this.doc();
         this.math(document, "f(x) := x^2");

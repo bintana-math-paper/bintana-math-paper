@@ -1,0 +1,84 @@
+/*
+ * Help > Keyboard shortcuts: every key the sheet, the formula editor and the
+ * text editor answer, by where it works.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+"use strict";
+
+export class ShortcutsForm extends Form {
+
+    static get sections() {
+        return [
+            ["Paper", [
+                ["Ctrl+N", "New paper"], ["Ctrl+O", "Open"], ["Ctrl+S", "Save"],
+                ["Ctrl+Shift+S", "Save as"], ["Ctrl+E", "Export PDF"],
+                ["Ctrl+P", "Print"], ["Ctrl+W", "Close the paper"], ["Ctrl+Q", "Quit"],
+                ["Ctrl+F", "Find"], ["F3 / Ctrl+Shift+G", "Find next"], ["F9 / Ctrl+R", "Calculate now"],
+                ["Ctrl+Plus / Ctrl+Minus / Ctrl+0", "Zoom in, out, actual size"],
+                ["Ctrl+1 / 2 / 3", "Palette, regions and variables, properties"],
+                ["Ctrl+,", "Preferences"], ["F1 / Ctrl+?", "This list"]]],
+            ["On the sheet", [
+                ["Click", "Select a region, or put the crosshair on blank paper"],
+                ["Type", "Start a math region at the crosshair"],
+                ["\"", "Start a text region at the crosshair"],
+                ["Double-click", "Edit a region where it is"],
+                ["Drag", "Move a region; the corner handle resizes a plot or text"],
+                ["Delete", "Delete the selected region"],
+                ["Ctrl+M / Ctrl+T", "Insert math / text"],
+                ["F2 or Ctrl+Shift+F", "Insert a function"],
+                ["F4 or Ctrl+U", "Insert a unit"],
+                ["+ / − / 0", "Zoom while nothing is edited"]]],
+            ["In a formula", [
+                [":", "Definition (:=)"], ["=", "Evaluate"], ["/", "Fraction"],
+                ["^", "Power"], ["\\", "Square root"], ["'", "Parentheses around the selection"],
+                ["Space", "Grow the selection; on a lone word, turn it into text"],
+                ["Insert", "Swap the caret to the other side"],
+                ["Ctrl+G", "Greek letter of the Roman one before the caret"],
+                ["Ctrl+Shift+P", "π"], ["Ctrl+C / X / V", "Copy, cut, paste"],
+                ["Ctrl+Z / Ctrl+Y", "Undo, redo"], ["Enter", "Done; crosshair on the next line"],
+                ["Esc", "Done"]]],
+            ["In text", [
+                ["Ctrl+B / Ctrl+I", "Bold / italic"], ["Ctrl+Shift+L", "List item"],
+                ["- and Space", "Start a list item"], ["Enter", "New paragraph; ends an empty item"],
+                ["Ctrl+← / Ctrl+→", "Word left / right"], ["Home / End", "Start / end of the line"],
+                ["Ctrl+Home / Ctrl+End", "Start / end of the text"],
+                ["Shift+move", "Select"], ["Double / triple click", "Select a word / paragraph"],
+                ["Ctrl+A", "Select all"], ["Ctrl+C / X / V", "Copy, cut, paste"],
+                ["Ctrl+Z / Ctrl+Y", "Undo, redo"], ["Ctrl+G", "Greek letter"],
+                ["Esc", "Done"]]]
+        ];
+    }
+
+    static show() {
+        const dlg = new ShortcutsForm();
+        const sections = ShortcutsForm.sections;
+        for (let s = 0; s < sections.length; s++) {
+            const heading = new Label();
+            heading.Text = sections[s][0];
+            heading.Style = "heading";
+            heading.HAlign = "Start";
+            dlg.Body.Add(heading);
+            const grid = new Grid();
+            grid.Columns = 2;
+            grid.ColumnSpacing = 16;
+            grid.RowSpacing = 2;
+            for (let k = 0; k < sections[s][1].length; k++) {
+                const key = new Label();
+                key.Text = sections[s][1][k][0];
+                key.HAlign = "Start";
+                key.Style = "monospace";
+                const what = new Label();
+                what.Text = sections[s][1][k][1];
+                what.HAlign = "Start";
+                grid.Add(key);
+                grid.Add(what);
+            }
+            dlg.Body.Add(grid);
+        }
+        dlg.Show();
+        return dlg;
+    }
+
+    BtnClose_Click() { this.Close(); }
+}

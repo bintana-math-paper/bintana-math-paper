@@ -1,0 +1,112 @@
+{
+  "format": "bintana-form/1",
+  "class": "InsertUnitForm",
+  "properties": {
+    "Text": "Insert unit",
+    "Width": 560,
+    "Height": 440,
+    "Arrangement": "Vertical",
+    "Spacing": 8,
+    "Padding": 12
+  },
+  "children": [
+    {
+      "type": "TextBox",
+      "name": "Search",
+      "properties": {
+        "Placeholder": "Search by symbol or name",
+        "HExpand": true,
+        "AccessibleName": "Search"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Lists",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "VExpand": true,
+        "HExpand": true
+      },
+      "children": [
+        {
+          "type": "Scroller",
+          "name": "QuantityScroller",
+          "properties": {
+            "Width": 180,
+            "VExpand": true,
+            "Arrangement": "Vertical"
+          },
+          "children": [
+            {
+              "type": "ListBox",
+              "name": "Quantities",
+              "properties": {
+                "VExpand": true,
+                "AccessibleName": "Quantity",
+                "HExpand": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "Scroller",
+          "name": "UnitScroller",
+          "properties": {
+            "HExpand": true,
+            "VExpand": true,
+            "Arrangement": "Vertical"
+          },
+          "children": [
+            {
+              "type": "ListBox",
+              "name": "Units",
+              "properties": {
+                "VExpand": true,
+                "HExpand": true,
+                "AccessibleName": "Unit"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "Detail",
+      "properties": {
+        "Text": "",
+        "HAlign": "Start",
+        "Selectable": true
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnCancel",
+          "properties": {
+            "Text": "Cancel",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnInsert",
+          "properties": {
+            "Text": "Insert",
+            "Style": "suggested-action",
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}

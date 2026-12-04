@@ -1,0 +1,55 @@
+{
+  "format": "bintana-form/1",
+  "class": "ShortcutsForm",
+  "properties": {
+    "Text": "Keyboard shortcuts",
+    "Width": 620,
+    "Height": 560,
+    "Arrangement": "Vertical",
+    "Spacing": 8,
+    "Padding": 12
+  },
+  "children": [
+    {
+      "type": "Scroller",
+      "name": "Scroll",
+      "properties": {
+        "VExpand": true,
+        "HExpand": true,
+        "Arrangement": "Vertical"
+      },
+      "children": [
+        {
+          "type": "Panel",
+          "name": "Body",
+          "properties": {
+            "Arrangement": "Vertical",
+            "Spacing": 4,
+            "Margin": 4
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnClose",
+          "properties": {
+            "Text": "Close",
+            "Style": "suggested-action",
+            "Cancel": true,
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}

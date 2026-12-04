@@ -422,6 +422,71 @@ class MathRegion extends Component {
         MathCanvas.SetFocus();
     }
 
+    /* A template from the palette or an Insert dialog (`Catalog`): linear
+     * source with `■` for each slot, placed at the selection by
+     * `MathEdit.placeTemplate`, with the caret in its first empty slot. */
+    insertTemplate(template) {
+        if (this.mode !== "2d" && !this.setMode("2d"))
+            return false;
+        if (!this.ast)
+            this.ast = MathEdit.empty();
+        let placed;
+        try {
+            placed = MathEdit.placeTemplate(this.ast, this.selectionTarget(),
+                                            template, Catalog.Hole);
+        } catch (error) {
+            return false;
+        }
+        this.recordEdit();
+        this.ast = placed.root;
+        const cursor = placed.cursor;
+        this.cursor = { node: cursor,
+                        kind: cursor.type === "empty" ? "empty" : "leaf" };
+        this.anchor = this.cursor;
+        this.caret = this.caretEnd(this.cursor);
+        this.syncFromAst();
+        MathCanvas.SetFocus();
+        return true;
+    }
+
+    /* One palette button: an editing action (`@fraction`, `@sum`…) or a
+     * template.  Answers false for what the window has to do itself
+     * (`@plot`, `@function`, `@unit`, `@matrix`). */
+    paletteAction(insert) {
+        const actions = {
+            "@fraction": () => this.wrapSelected("/"),
+            "@power": () => this.wrapSelected("^"),
+            "@sqrt": () => this.wrapSelected("sqrt"),
+            "@integral": () => this.wrapSelected("integral"),
+            "@sum": () => this.wrapSelected("sum"),
+            "@product": () => this.palette("product"),
+            "@diff": () => this.palette("diff"),
+            "@limit": () => this.palette("limit"),
+            "@paren": () => this.palette("paren"),
+            "@+": () => this.palette("+"),
+            "@-": () => this.palette("-"),
+            "@*": () => this.palette("*"),
+            "@/": () => this.palette("/"),
+            "@define": () => this.palette("define"),
+            "@evaluate": () => this.palette("evaluate"),
+            "@undo": () => this.undoEdit(),
+            "@redo": () => this.redoEdit()
+        };
+        if (Dictionary.Has(actions, insert)) {
+            Dictionary.Get(actions, insert)();
+            return true;
+        }
+        if (insert[0] === "@")
+            return false;
+        /* A Greek letter or a constant typed at the caret, as Ctrl+G does. */
+        if (insert.length === 1 && insert.charCodeAt(0) > 127 &&
+            insert !== Catalog.Hole && insert !== "°" && insert !== "∞") {
+            this.palette(insert);
+            return true;
+        }
+        return this.insertTemplate(insert);
+    }
+
     /* Every button of the sidebar's math toolbars lands here. */
     palette(kind) {
         if (!kind)

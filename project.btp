@@ -3,7 +3,8 @@
   "name": "bintana-math-papper",
   "startup": "PaperForm",
   "uses": [
-    "mathpaper"
+    "mathpaper",
+    "dialog"
   ],
   "version": "0.1",
   "description": "A Mathcad-like calculation paper: text, live math with units, 2D editing, plots, solve blocks, ODEs and a PDF",
@@ -19,6 +20,10 @@
     "OdeRegion.js",
     "DataRegion.js",
     "MatrixRegion.js",
-    "PageBreakRegion.js"
+    "PageBreakRegion.js",
+    "InsertFunctionForm.js",
+    "InsertUnitForm.js",
+    "PreferencesForm.js",
+    "ShortcutsForm.js"
   ]
 }
