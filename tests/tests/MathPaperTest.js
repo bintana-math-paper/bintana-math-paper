@@ -1354,6 +1354,36 @@ class MathPaperTest extends Test {
                    "a single wide word is split");
     }
 
+    testImage() {
+        const base64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+        const document = this.doc();
+        document.regions.push({
+            type: "image", data: base64, pixelWidth: 1, pixelHeight: 1,
+            crop: { x: 0, y: 0, width: 1, height: 1 },
+            page: 1, x: 48, y: 120, width: 20, height: 20, alt: "dot"
+        });
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].type, "image");
+        this.Eq(parsed.regions[0].data, base64);
+        this.Eq(parsed.regions[0].alt, "dot");
+        const size = Raster.pixelSize(parsed.regions[0]);
+        this.Eq(size.width, 1);
+        this.Eq(size.height, 1);
+        const crop = Raster.crop(parsed.regions[0]);
+        this.Eq(crop.width, 1);
+        this.Eq(Raster.bitmap(parsed.regions[0]).Width, 1);
+
+        const html = Mathml.document(parsed);
+        this.Check(html.indexOf("<img") > 0, "the image is HTML");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-image-test.pdf");
+        const pages = Pdf.write(path, parsed, this.engine);
+        this.Check(pages >= 1, "the image PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the image PDF was written");
+        File.Delete(path);
+    }
+
     testCorpus() {
         const cases = [
             ["2 kg * 3 m/s^2", "6 N"],

@@ -1544,6 +1544,10 @@
           "text": "Table"
         },
         {
+          "name": "MnuInsertImage",
+          "text": "Image…"
+        },
+        {
           "name": "MnuInsertMatrix",
           "text": "Matrix block"
         },

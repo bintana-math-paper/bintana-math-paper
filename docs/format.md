@@ -305,6 +305,23 @@ Cells are plain text; numbers are stored as strings too.  A cell may contain
 Unicode symbols (`₂`, `∞`, `≥`, ...), but not a typeset formula: use an
 `align` block or a math region when the table must contain live math.
 
+### `image`
+
+A picture stored in the document as base64.
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `data` | string | required | the image bytes, base64 (PNG, JPEG, WebP, BMP or TIFF) |
+| `pixelWidth`, `pixelHeight` | number | `0` | source size in pixels; used for flow height; decoded when omitted |
+| `crop` | object | the whole image | `{ x, y, width, height }` in source pixels |
+| `alt` | string | `""` | alternative text for the HTML export |
+
+The display rectangle is the region's geometry (`width` and `height` in
+points); moving the bottom-right handle or the image dialog changes it.  The
+crop is independent: the base64 keeps the whole picture.  Give the region
+explicit geometry when it must keep a particular display size; in flow it uses
+the content width and the crop's aspect ratio.
+
 ### `solve`
 
 A numeric solve block.

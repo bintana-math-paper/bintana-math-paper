@@ -1,0 +1,66 @@
+{
+  "format": "bintana-form/1",
+  "class": "ImageRegion",
+  "properties": {
+    "Arrangement": "Horizontal",
+    "Spacing": 4,
+    "Margin": 4,
+    "Style": "frame",
+    "HAlign": "Fill"
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "Kind",
+      "properties": {
+        "Text": "Image",
+        "Style": "dim-label",
+        "HExpand": true,
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "Pick",
+      "properties": {
+        "Text": "Pick",
+        "Tooltip": "Include this region in Copy picked",
+        "Focusable": false,
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnCopyRegion",
+      "properties": {
+        "Text": "⎘",
+        "Tooltip": "Copy this region",
+        "Style": "flat",
+        "Focusable": false,
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnDuplicate",
+      "properties": {
+        "Text": "⧉",
+        "Tooltip": "Duplicate this region",
+        "Style": "flat",
+        "Focusable": false,
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnRemove",
+      "properties": {
+        "Text": "×",
+        "Tooltip": "Remove this region",
+        "Style": "flat",
+        "Focusable": false,
+        "VAlign": "Center"
+      }
+    }
+  ]
+}

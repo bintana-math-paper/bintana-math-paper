@@ -13,6 +13,8 @@ PaperForm
   ├── MatrixRegion    matrix + one operation
   ├── TableRegion     a grid of text cells
   ├── TableForm       edit a table's rows, header, alignment and style
+  ├── ImageRegion     a base64 picture
+  ├── ImageForm       crop and display size of an image
   ├── Latex           the paper as a LaTeX document
   ├── MathRegion      linear source + 2D canvas + result
   ├── PlotRegion      expression + range + plot
@@ -55,6 +57,7 @@ The region kinds are:
 | `data` | `source` (CSV text), `xcolumn`, `ycolumn`, `chart` |
 | `matrix` | `source`, `operation`, `right` |
 | `table` | `rows` (array of string arrays), `header`, `align`, `border`, `style` |
+| `image` | `data` (base64), `pixelWidth`, `pixelHeight`, `crop`, `alt`; display size in the region geometry |
 | document | `title`, `precision` (1–15, default 10), `margin` (24–96 pt, default 48) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
@@ -560,6 +563,15 @@ The editor's source is always `MathAst.source(root)` after a mutation.  A
 division factor of an implicit product is parenthesised when written back, so
 `(2/3) kg` cannot turn into `2/(3 kg)`.
 
+### `Raster.js`
+
+An `image` region stores the picture bytes as base64, the source size and a
+crop in source pixels.  `Raster.baseBitmap` decodes the bytes with
+`Bitmap.FromBytes` and caches them on the region; `Raster.crop` clamps the
+geometry; `Raster.draw` gives the cropped `Bitmap` to `Painter.Image` at the
+region's display rectangle.  The decoded picture and the crop are runtime
+data and never enter `regionData`.
+
 ### `Plot.js`
 
 `Plot.sample` asks `Engine` for formula samples.  `Plot.expressions` splits a
@@ -575,8 +587,8 @@ colors are chosen from the theme's dark/light ink.
 A deliberately simple vertical flow: heading, title, then regions in order,
 with a page break when the next region does not fit.  Math source is drawn with
 `MathLayout`; its result is text or LaTeX-drawn 2D on 5.12+, solve blocks show
-their equations and answer, ODEs show their curves, and a table uses
-`Tabular.draw`.  `Document.splitFlowText` splits a flow text region that is
+their equations and answer, ODEs show their curves, a table uses
+`Tabular.draw`, and an image uses `Raster.draw`.  `Document.splitFlowText` splits a flow text region that is
 taller than a page before `pageMap`, so every line prints.  The same module
 writes from the window and from a `main` project.
 
@@ -612,6 +624,9 @@ label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps/tolerance/event,
 the result, the recorded-event lines and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
 `TableRegion` is a header and a hidden view; the sheet and the PDF draw the
 grid with `Tabular`, and the cells are written in the region's `rows`.
+`ImageRegion` is the same kind of hidden view for `Raster`; `ImageForm` edits
+the crop, display rectangle and alternative text, and **Insert > Image…**
+stores the file as base64 and opens it.
 `TableForm` edits them one line per row with `|` between cells, plus header,
 alignment and style; the dialog updates the region and the paper re-measures
 it.

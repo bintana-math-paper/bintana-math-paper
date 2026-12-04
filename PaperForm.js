@@ -197,6 +197,8 @@ class PaperForm extends Form {
                 view = new OdeRegion();
             else if (data.type === "table")
                 view = new TableRegion();
+            else if (data.type === "image")
+                view = new ImageRegion();
             else
                 continue;
 
@@ -1296,7 +1298,8 @@ class PaperForm extends Form {
     sheetResizable(region) {
         /* Only the two whose drawing follows their rectangle; the block
          * types keep their own chart size until they get a settings card. */
-        return region && (region.type === "plot" || region.type === "text");
+        return region && (region.type === "plot" || region.type === "text" ||
+                          region.type === "image");
     }
 
     sheetHandle(x, y) {
@@ -1908,6 +1911,7 @@ class PaperForm extends Form {
         if (region.type === "data")    return "Data";
         if (region.type === "matrix")  return "Matrix";
         if (region.type === "table")   return "Table";
+        if (region.type === "image")   return "Image";
         if (region.type === "solve")   return "Solve";
         if (region.type === "ode")     return "ODE";
         if (region.type === "pagebreak") return "Page break";
@@ -2487,6 +2491,49 @@ class PaperForm extends Form {
         this.addRegion("table");
         const at = this.document.regions.length - 1;
         Timer.After(0, () => this.openRegionSettings(at));
+    }
+    MnuInsertImage_Click() {
+        Dialog.OpenFile("Insert an image",
+                        { Filters: [["Images",
+                                     "*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff"],
+                                    ["Every file", "*"]] },
+                        (path) => this.insertImage(path));
+    }
+    insertImage(path) {
+        try {
+            const bytes = File.LoadBytes(path);
+            const bitmap = Bitmap.FromBytes(bytes);
+            if (!bitmap || !(bitmap.Width > 0) || !(bitmap.Height > 0))
+                throw new Error("the file has no image");
+            const page = this.pageSize();
+            const margins = this.pageMargins();
+            const content = page.width - margins.left - margins.right;
+            const width = Math.min(bitmap.Width, content);
+            const height = width * bitmap.Height / bitmap.Width;
+            const data = {
+                type: "image",
+                data: bytes.ToBase64(),
+                pixelWidth: bitmap.Width,
+                pixelHeight: bitmap.Height,
+                crop: { x: 0, y: 0, width: bitmap.Width, height: bitmap.Height },
+                alt: Path.Name(path)
+            };
+            this.document.regions.push(data);
+            this.placeNewRegion(data);
+            data.width = width;
+            data.height = height;
+            this.rebuild();
+            this.recalculate();
+            this.dirty = true;
+            this.commit("Insert image");
+            const at = this.document.regions.indexOf(data);
+            this.pageSelection = at;
+            this.renderPageView();
+            this.revealRegion(at);
+            Timer.After(0, () => this.openRegionSettings(at));
+        } catch (error) {
+            Message.Error("Could not insert {0}: {1}", path, error.message);
+        }
     }
     MnuInsertMatrix_Click() { this.addRegion("matrix"); }
     MnuInsertMatrixFormula_Click() { this.insertMatrix(); }
@@ -3170,6 +3217,17 @@ class PaperForm extends Form {
             return;
         if (region.type === "math" || region.type === "text") {
             this.startSheetEdit(index);
+            return;
+        }
+        if (region.type === "image") {
+            this.flushEdits();
+            ImageForm.edit(region, () => {
+                this.recalculate();
+                this.dirty = true;
+                this.commit("Image settings");
+                this.updateSelectionInfo();
+                this.updateStatus();
+            });
             return;
         }
         if (region.type === "table") {

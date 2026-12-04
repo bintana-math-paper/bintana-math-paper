@@ -509,8 +509,8 @@ under the header and its rule.  `margin` is still written beside `margins` for a
 reader of the old format; `margin` on a `Document` reads the left margin and
 sets all four.
 
-Regions are `math`, `text`, `data`, `matrix`, `table`, `plot`, `solve` and
-`ode`.  Only source fields are saved; results are recomputed on open.  The
+Regions are `math`, `text`, `data`, `matrix`, `table`, `image`, `plot`,
+`solve` and `ode`.  Only source fields are saved; results are recomputed on open.  The
 **Pick** checkbox is runtime selection only.  `Copy` stores a versioned region
 payload; `Copy picked` or `Copy all` stores a page payload.  PDF export uses
 the same 2D typesetter and plot code as the screen.
@@ -520,6 +520,11 @@ flag, an alignment and a text style.  The sheet and the PDF draw the same
 grid; a cell is plain text, so symbols that are not math notation can be
 written directly.  Double-click a table (or use **Settings…**) to edit its
 rows, one per line with `|` between cells.
+
+**Insert > Image…** reads a PNG, JPEG, WebP, BMP or TIFF, stores its bytes as
+base64 in the `.mpaper`, and opens the image dialog.  The crop and display
+size are separate: the crop is in source pixels and the rectangle is the
+region's geometry, so the bottom-right handle and the dialog resize it.
 
 A math region may set `evaluate: false` to be drawn without asking Qalculate
 for a value.  A formula the engine cannot read then stays as notation instead
