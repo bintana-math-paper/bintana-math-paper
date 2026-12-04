@@ -96,12 +96,10 @@ HarfBuzz and returns its outline, and `MathLayout` fills it with `Painter`.
 Build it when the real STIX radical variants are wanted; without the `.so` the
 internal path is the fallback.
 
-The app opens on the sheet; `--flow` opens the region list instead, and
-`--no-sidebar` hides the sidebar.  `tests/clipboard.sh` uses both, so its
-click coordinates are the flow's without the sidebar.  `--inline=N` opens the
+The app opens on the sheet; `--no-sidebar` hides the sidebar.
+`tests/clipboard.sh` uses it, so its click coordinates are on the sheet.  `--inline=N` opens the
 in-place math editor on region N.  `--capture=<dir>` and `--mathml=<file>`
-are the app's debug flags: the first
-saves `window.png` and `Region1.png`, `Region2.png`, ... through
+are the app's debug flags: the first saves `window.png` through
 `Form.Control(name).Capture()`, the second writes the MathML HTML, and both
 close.  No screen capture, crop or window manager; use `tests/capture.sh` and
 `tests/mathml.sh` rather than `import`/`xdotool` for a region or a formula.

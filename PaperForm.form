@@ -217,18 +217,6 @@
         },
         {
           "type": "Button",
-          "name": "BtnView",
-          "properties": {
-            "Icon": "view-list-symbolic",
-            "Tooltip": "Back to the region list",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32
-          }
-        },
-        {
-          "type": "Button",
           "name": "BtnSidebar",
           "properties": {
             "Icon": "sidebar-show-symbolic",
@@ -943,10 +931,10 @@
                 },
                 {
                   "type": "Button",
-                  "name": "BtnFlowSettings",
+                  "name": "BtnRegionSettings",
                   "properties": {
-                    "Text": "Open in Flow",
-                    "Tooltip": "Edit this region's settings in the region list",
+                    "Text": "Region settings…",
+                    "Tooltip": "Edit this region in a dialog",
                     "Focusable": false,
                     "Style": "flat",
                     "Height": 28,
@@ -1390,7 +1378,7 @@
                         "Focusable": true,
                         "Height": 900,
                         "Width": 643,
-                        "Tooltip": "The printed page. Click selects; double-click edits in place; Ctrl+click edits in the flow."
+                        "Tooltip": "The printed page. Click selects; double-click edits; Ctrl+click opens settings."
                       }
                     }
                   ]
@@ -1499,14 +1487,6 @@
       "name": "MnuView",
       "text": "_View",
       "children": [
-        {
-          "name": "MnuViewSheet",
-          "text": "Sheet"
-        },
-        {
-          "name": "MnuViewFlow",
-          "text": "Flow"
-        },
         {
           "name": "MnuViewGrid",
           "text": "Squared paper",

@@ -50,9 +50,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   computed results stay in Constants.
 - **Text, math, data, matrix, plot, solve and ODE regions** placed on a
   sheet.  The sheet is the editor: click selects, drag moves, the handle
-  resizes a plot or a text block, and `Delete` removes.  The Flow view still
-  lists the regions for the settings the sheet has no control for; a **Pg**
-  region starts an explicit page.
+  resizes a plot or a text block, and `Delete` removes.  Double-click a data,
+  matrix, solve or ODE block to open its settings in a dialog; the sidebar's
+  **Region settings…** button does the same.  A **Pg** region starts an
+  explicit page.
   A text region wears a **text style** chosen in its header or in the
   sidebar: **Body**, **Heading**, **Title**, or any style made in **Format >
   Text styles…**.  That dialog edits the three defaults and creates styles
@@ -491,8 +492,8 @@ pastes it into another math region and saves; `tests/typing.sh`,
 `tests/textstyle.sh` type the Chapter 2 flow, the Chapter 4 editing rules, a
 math style, the document properties and a text style into the real window and
 check the saved document.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
-Flow view and saves the window and each region through the runtime's
-`Widget.Capture()`, without a screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
+sheet and saves the window through the runtime's `Widget.Capture()`, without a
+screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real
 outline with `Painter`, so a tall radical is the font's own variant rather
 than an approximation.  `tests/page.sh tests/mathml.mpaper /tmp/page` captures the sheet
@@ -544,11 +545,10 @@ library; `QALCULATE_LIB` names a non-sibling build.
 - The dependency graph covers definitions and the regions that name them.  A
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.
-- The sheet edits **math and text** in place.  Text uses the flow's plain
+- The sheet edits **math and text** in place.  Text uses the region's plain
   editor at the print size, so its line breaks can differ from the PDF's
-  `Pdf.wrapWidth`.  The block types with settings (data, matrix, solve, ODE,
-  plot) are configured in the Flow view; on the sheet they can be moved and
-  resized.
+  `Pdf.wrapWidth`.  The block types with settings (data, matrix, solve, ODE)
+  open a settings dialog on double-click; plot settings stay in the sidebar.
 - The fixed layout metrics and the OpenType `MATH` constants in
   `MathLayout.MathConstants` are STIX Two Math's; a different family needs its
   own table.  The runtime does not expose a font's `MATH` table yet.

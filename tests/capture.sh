@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Captures a document's window and each region with Widget.Capture(), on a
-# private Xvfb display.  The app closes itself when the capture is done.
+# Captures a document's window with Widget.Capture(), on a private Xvfb
+# display.  The app closes itself when the capture is done.
 #
 #   ./tests/capture.sh <document.mpaper> <out-dir>
 set -euo pipefail
@@ -38,5 +38,5 @@ if [[ -z ${BINTANA_LIB_PATH:-} ]]; then
 fi
 
 mkdir -p "$OUT"
-"$GUI" "$ROOT" "$DOCUMENT" "--capture=$OUT" --flow
+"$GUI" "$ROOT" "$DOCUMENT" "--capture=$OUT"
 ls -1 "$OUT"

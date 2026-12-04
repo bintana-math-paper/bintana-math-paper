@@ -8,8 +8,8 @@
  * sheet and draws the same objects at the same coordinates as `Pdf.write`, so
  * the preview and the PDF agree by construction.  A math region is edited
  * where it is, with the live editor over the formula and no panel around it;
- * plots and text blocks are dragged and resized on the sheet.  The flow is
- * still there as a region list for the settings the sheet has no control for.
+ * plots and text blocks are dragged and resized on the sheet.  Data,
+ * matrix, solve and ODE regions open their settings in a dialog.
  * Every math region is evaluated in order after a short pause, so a definition
  * above an expression is what the expression sees.
  */
@@ -20,12 +20,10 @@ class PaperForm extends Form {
     Form_Open() {
         this.engine    = new Engine();
         this.views     = [];
-        this.pageSeparators = [];
         this.document  = null;
         this.path      = "";
         this.timer     = null;
         this.dirty     = false;
-        this.pageView  = true;
         this.pageSelection = -1;
         this.sidebarVisible = true;
         this.syncingOutline = false;
@@ -38,7 +36,6 @@ class PaperForm extends Form {
         this.sheetDrag = null;
         this.sheetInsert = null;
         this.startPage = false;
-        this.startFlow = false;
         this.startNoSidebar = false;
         this.startInline = -1;
 
@@ -56,8 +53,6 @@ class PaperForm extends Form {
                 this.mathmlPath = argument.slice(9);
             else if (argument === "--page")
                 this.startPage = true;
-            else if (argument === "--flow")
-                this.startFlow = true;
             else if (argument === "--no-sidebar")
                 this.startNoSidebar = true;
             else if (argument.indexOf("--inline=") === 0) {
@@ -65,9 +60,6 @@ class PaperForm extends Form {
                 this.startPage = true;
             }
         }
-
-        if (this.startFlow)
-            this.pageView = false;
 
         try {
             const given = Application.Arguments[0];
@@ -88,14 +80,13 @@ class PaperForm extends Form {
     }
 
     startPageView() {
-        this.setPageView(true);
         if (this.startInline >= 0)
             Timer.After(250, () => this.startSheetEdit(this.startInline));
     }
 
-    /* Debug output: `--capture=<dir>` saves the window and each region
-     * through Widget.Capture(); `--mathml=<file>` writes the MathML HTML.
-     * Both wait for layout and then close. */
+    /* Debug output: `--capture=<dir>` saves the window through
+     * Widget.Capture(); `--mathml=<file>` writes the MathML HTML.  Both wait
+     * for layout and then close. */
     scheduleOutput() {
         if (!this.captureDirectory && !this.mathmlPath)
             return;
@@ -105,20 +96,6 @@ class PaperForm extends Form {
                     File.SaveBytes(
                         Path.Join(this.captureDirectory, "window.png"),
                         this.Capture());
-                    for (let i = 0; i < this.views.length; i++) {
-                        const view = this.views[i];
-                        if (!view.Name)
-                            continue;
-                        try {
-                            File.SaveBytes(
-                                Path.Join(this.captureDirectory,
-                                          view.Name + ".png"),
-                                view.Capture());
-                        } catch (error) {
-                            Logger.Warning("math-papper capture " +
-                                           view.Name + ": " + error.message);
-                        }
-                    }
                 } catch (error) {
                     Logger.Warning("math-papper capture: " + error.message);
                 }
@@ -158,7 +135,7 @@ class PaperForm extends Form {
         if (this.startNoSidebar)
             this.setSidebar(false);
         Timer.After(200, () => {
-            if (this.pageView && !this.sheetEdit)
+            if (!this.sheetEdit)
                 PageCanvas.SetFocus();
         });
     }
@@ -175,14 +152,11 @@ class PaperForm extends Form {
         this.sheetDrag = null;
         this.sheetInsert = null;
         this.views = [];
-        this.pageSeparators = [];
         Regions.Clear();
         const layout = Pdf.pageMap(this.document);
 
         for (let i = 0; i < this.document.regions.length; i++) {
             const data = this.document.regions[i];
-            if (i > 0 && data.type !== "pagebreak")
-                this.addPageSeparator(i);
             let view = null;
 
             if (data.type === "math")
@@ -234,47 +208,10 @@ class PaperForm extends Form {
 
         Precision.Value = Document.precisionValue(this.document.precision);
         this.updatePageInfo();
-        this.updatePageSeparators();
         this.updatePickButton();
         this.pageSelection = -1;
         this.applyPageView();
         this.refreshOutline();
-    }
-
-    addPageSeparator(index) {
-        const label = new Label();
-        label.Text = "";
-        label.Style = "dim-label";
-        label.HAlign = "Fill";
-        label.Margin = 4;
-        label.Visible = false;
-        Regions.Add(label);
-        this.pageSeparators.push({ label: label, index: index });
-    }
-
-    updatePageSeparators() {
-        if (!this.document || !this.pageSeparators)
-            return;
-        const layout = Pdf.pageMap(this.document);
-        for (let i = 0; i < this.pageSeparators.length; i++) {
-            const separator = this.pageSeparators[i];
-            const region = this.document.regions[separator.index];
-            const geometry = Document.geometryOf(region);
-            let page = 0, starts = false;
-            if (geometry) {
-                page = geometry.page;
-                const previous = this.document.regions[separator.index - 1];
-                const before = previous && Document.geometryOf(previous);
-                starts = !before || before.page !== page;
-            } else {
-                const entry = layout.map[separator.index];
-                page = entry ? entry.page : 0;
-                starts = entry && entry.startsPage;
-            }
-            const visible = starts && page > 1;
-            separator.label.Text = visible ? "Page " + page : "";
-            separator.label.Visible = visible;
-        }
     }
 
     recalculate() {
@@ -295,7 +232,6 @@ class PaperForm extends Form {
             else if (view.data.type === "plot")
                 view.Redraw();
         }
-        this.updatePageSeparators();
         this.renderPageView();
         this.updateSelectionInfo();
         this.updateStatus();
@@ -390,24 +326,16 @@ class PaperForm extends Form {
                       () => this.restore(before));
         this.updateUndo();
 
-        if (this.pageView) {
-            const index = this.document.regions.indexOf(data);
-            this.pageSelection = index;
-            this.renderPageView();
-            this.revealRegion(index);
-            if ((data.type === "math" || data.type === "text") && index >= 0)
-                Timer.After(0, () => this.startSheetEdit(index));
-            else if (data.type === "plot" && index >= 0)
-                Timer.After(0, () => this.showPlotCard(index));
-            else
-                this.Status.Text = "Region " + (index + 1) +
-                                   " · edit the " + data.type +
-                                   " in the Flow view";
-        } else {
-            const last = this.views[this.views.length - 1];
-            if (last && typeof last.SetFocusHere === "function")
-                Timer.After(0, () => last.SetFocusHere());
-        }
+        const index = this.document.regions.indexOf(data);
+        this.pageSelection = index;
+        this.renderPageView();
+        this.revealRegion(index);
+        if ((data.type === "math" || data.type === "text") && index >= 0)
+            Timer.After(0, () => this.startSheetEdit(index));
+        else if (data.type === "plot" && index >= 0)
+            Timer.After(0, () => this.showPlotCard(index));
+        else if (index >= 0)
+            Timer.After(0, () => this.openRegionSettings(index));
     }
 
     copyRegion(view) {
@@ -483,14 +411,8 @@ class PaperForm extends Form {
                           () => this.restore(before));
             this.updateUndo();
 
-            if (this.pageView) {
-                this.pageSelection = this.document.regions.length - 1;
-                this.renderPageView();
-            } else {
-                const last = this.views[this.views.length - 1];
-                if (last && typeof last.SetFocusHere === "function")
-                    Timer.After(0, () => last.SetFocusHere());
-            }
+            this.pageSelection = this.document.regions.length - 1;
+            this.renderPageView();
             this.Status.Text = regions.length === 1
                              ? "Pasted a region" : "Pasted " + regions.length + " regions";
         });
@@ -519,14 +441,8 @@ class PaperForm extends Form {
                       () => this.restore(before));
         this.updateUndo();
 
-        if (this.pageView) {
-            this.pageSelection = at + 1;
-            this.renderPageView();
-        } else {
-            const duplicate = this.views[at + 1];
-            if (duplicate && typeof duplicate.SetFocusHere === "function")
-                Timer.After(0, () => duplicate.SetFocusHere());
-        }
+        this.pageSelection = at + 1;
+        this.renderPageView();
     }
 
     removeRegion(view) {
@@ -640,38 +556,20 @@ class PaperForm extends Form {
 
     /* --------------------------------------------------------------- sheet */
 
-    BtnView_Click() { this.setPageView(!this.pageView); }
-
-    setPageView(on) {
-        if (!on && this.sheetEdit)
-            this.finishSheetEdit();
-        this.pageView = on === true;
-        this.applyPageView();
-    }
-
     applyPageView() {
         if (!this.document)
             return;
-        BtnView.Icon = this.pageView ? "view-list-symbolic"
-                                     : "x-office-document";
-        BtnView.Tooltip = this.pageView
-            ? "Back to the region list (settings no sheet control has yet)"
-            : "Back to the sheet";
         this.ZoomLabel.Text = Math.round((this.pageZoom || 1) * 100) + "%";
-        Regions.Visible = !this.pageView;
-        PageSurface.Visible = this.pageView;
+        Regions.Visible = false;
+        PageSurface.Visible = true;
         this.updatePalette();
         this.showMathGroup();
-        if (this.pageView) {
-            this.renderPageView();
-            if (!this.sheetEdit)
-                Timer.After(0, () => {
-                    if (!this.sheetEdit)
-                        PageCanvas.SetFocus();
-                });
-        } else {
-            this.updatePageSeparators();
-        }
+        this.renderPageView();
+        if (!this.sheetEdit)
+            Timer.After(0, () => {
+                if (!this.sheetEdit)
+                    PageCanvas.SetFocus();
+            });
     }
 
     /* A paper is a stack of sheets of the document's page size; the document
@@ -788,7 +686,7 @@ class PaperForm extends Form {
     }
 
     renderPageView() {
-        if (!this.pageView || !this.document)
+        if (!this.document)
             return;
         const size = this.sheetSize();
         const zoom = this.pageZoom || 1;
@@ -1054,8 +952,6 @@ class PaperForm extends Form {
     }
 
     PageCanvas_MouseDown(x, y, button, ctrl, shift) {
-        if (!this.pageView)
-            return;
         PageCanvas.SetFocus();
         if (this.sheetEdit)
             this.finishSheetEdit();
@@ -1087,7 +983,7 @@ class PaperForm extends Form {
         PageCanvas.Redraw();
         this.Status.Text = "Region " + (hit.index + 1) + " · page " +
                            hit.geometry.page +
-                           (ctrl ? " · editing in the flow"
+                           (ctrl ? " · opening settings"
                                  : hit.geometry ? " · double-click to edit" : "");
 
         /* A plot is edited by its axis placeholders: the x name at the
@@ -1105,7 +1001,7 @@ class PaperForm extends Form {
         }
 
         if (ctrl) {
-            this.editPageRegion(hit.index);
+            this.openRegionSettings(hit.index);
             return;
         }
         this.sheetDrag = {
@@ -1119,8 +1015,6 @@ class PaperForm extends Form {
     }
 
     PageCanvas_DblClick(x, y, button, ctrl, shift) {
-        if (!this.pageView)
-            return;
         const hit = this.pageHit(x, y);
         if (!hit)
             return;
@@ -1133,9 +1027,7 @@ class PaperForm extends Form {
             this.pageSelection = hit.index;
             this.updateSelectionInfo();
             PageCanvas.Redraw();
-            this.Status.Text = "Region " + (hit.index + 1) +
-                               " · edit the " + region.type +
-                               " in the Flow view";
+            this.openRegionSettings(hit.index);
         }
     }
 
@@ -1407,7 +1299,7 @@ class PaperForm extends Form {
     /* Edit a math region on its own sheet, with no panel: the live editor is
      * the formula, and the palette above the sheet acts on it. */
     startSheetEdit(index, atEnd) {
-        if (!this.pageView || !this.document)
+        if (!this.document)
             return;
         if (this.sheetEdit)
             this.finishSheetEdit();
@@ -1512,7 +1404,7 @@ class PaperForm extends Form {
     }
 
     /* A region added from the toolbar starts under the last one on the
-     * sheet, not at the end of a flow that no longer exists. */
+     * sheet. */
     placeNewRegion(region) {
         const pageSize = this.pageSize();
         const margins = this.pageMargins();
@@ -1659,7 +1551,7 @@ class PaperForm extends Form {
             PropPage.Text = "";
             PropSize.Text = "";
             PropPos.Text = "";
-            BtnFlowSettings.Enabled = false;
+            BtnRegionSettings.Enabled = false;
             TextStyleRow.Visible = false;
             RegionTextStyle.Enabled = false;
             this.updateFormatControls(null);
@@ -1676,7 +1568,7 @@ class PaperForm extends Form {
         PropPos.Text = geometry
             ? "x " + Math.round(geometry.x) + ", y " +
               Math.round(geometry.y) : "";
-        BtnFlowSettings.Enabled = true;
+        BtnRegionSettings.Enabled = true;
         const text = region.type === "text";
         TextStyleRow.Visible = text;
         RegionTextStyle.Enabled = text;
@@ -1993,7 +1885,7 @@ class PaperForm extends Form {
     }
 
     revealRegion(index) {
-        if (!this.pageView || !this.document)
+        if (!this.document)
             return;
         const geometry = Document.geometryOf(this.document.regions[index]);
         if (!geometry)
@@ -2010,8 +1902,6 @@ class PaperForm extends Form {
             index >= this.document.regions.length)
             return;
         this.pageSelection = index;
-        if (!this.pageView)
-            this.setPageView(true);
         this.updateSelectionInfo();
         this.renderPageView();
         this.revealRegion(index);
@@ -2025,17 +1915,15 @@ class PaperForm extends Form {
             index >= this.document.regions.length)
             return;
         const region = this.document.regions[index];
-        if (!this.pageView)
-            this.setPageView(true);
         if (region.type === "math" || region.type === "text")
             this.startSheetEdit(index);
         else
-            this.editPageRegion(index);
+            this.openRegionSettings(index);
     }
 
-    BtnFlowSettings_Click() {
+    BtnRegionSettings_Click() {
         if (this.pageSelection >= 0)
-            this.editPageRegion(this.pageSelection);
+            this.openRegionSettings(this.pageSelection);
     }
 
     MnuFileNew_Click()  { this.BtnNew_Click(); }
@@ -2108,8 +1996,6 @@ class PaperForm extends Form {
     MnuEditPaste_Click() { this.pasteRegion(); }
     MnuEditDelete_Click() { this.deleteSelected(); }
 
-    MnuViewSheet_Click() { this.setPageView(true); }
-    MnuViewFlow_Click()  { this.setPageView(false); }
     MnuViewZoomIn_Click() { this.setPageZoom(this.pageZoom + 0.1); }
     MnuViewZoomOut_Click() { this.setPageZoom(this.pageZoom - 0.1); }
     MnuViewZoomReset_Click() { this.setPageZoom(1); }
@@ -2152,17 +2038,87 @@ class PaperForm extends Form {
                      "GPL-2.0-or-later.\nQalculate " + version);
     }
 
-    editPageRegion(index) {
-        if (this.sheetEdit)
-            this.finishSheetEdit();
-        this.setPageView(false);
+    openRegionSettings(index) {
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length)
+            return;
         const region = this.document.regions[index];
-        for (let i = 0; i < this.views.length; i++) {
-            if (this.views[i].data === region) {
-                this.views[i].SetFocusHere();
-                break;
-            }
+        if (!region)
+            return;
+        if (region.type === "math" || region.type === "text") {
+            this.startSheetEdit(index);
+            return;
         }
+        if (region.type === "plot") {
+            this.showPlotCard(index);
+            return;
+        }
+
+        let view = null;
+        if (region.type === "data")
+            view = new DataRegion();
+        else if (region.type === "matrix")
+            view = new MatrixRegion();
+        else if (region.type === "solve")
+            view = new SolveRegion();
+        else if (region.type === "ode")
+            view = new OdeRegion();
+        if (!view)
+            return;
+
+        view.data = region;
+        view.mathStyles = this.document.mathStyles;
+        view.textStyles = this.document.textStyles;
+        view.Load(region);
+        view.onChange = () => this.edited();
+        if (view.setEngine)
+            view.setEngine(this.engine);
+
+        const dlg = new Form();
+        dlg.Text = this.regionLabel(region) + " settings";
+        dlg.Modal = true;
+        dlg.Width = 660;
+        dlg.Height = 620;
+
+        const host = new Panel();
+        host.X = 0;
+        host.Y = 0;
+        host.Width = 660;
+        host.Height = 620;
+        host.Arrangement = "Vertical";
+        host.Spacing = 6;
+        host.Margin = 8;
+        host.HAlign = "Fill";
+        host.VExpand = true;
+
+        const scroller = new Scroller();
+        scroller.Scrollbars = "Vertical";
+        scroller.HExpand = true;
+        scroller.VExpand = true;
+        view.HExpand = true;
+        scroller.Add(view);
+        host.Add(scroller);
+
+        const row = new Panel();
+        row.Arrangement = "Horizontal";
+        row.HAlign = "End";
+        row.Spacing = 6;
+        const close = new Button();
+        close.Text = "Close";
+        close.Width = 110;
+        close.Height = 34;
+        close.On("Click", () => dlg.Close());
+        row.Add(close);
+        host.Add(row);
+
+        dlg.Add(host);
+        dlg.On("Close", () => {
+            this.dirty = true;
+            this.rebuild();
+            this.recalculate();
+            this.renderPageView();
+        });
+        dlg.Show();
     }
 
     /* -------------------------------------------------------------- status */

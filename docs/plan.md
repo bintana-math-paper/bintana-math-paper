@@ -29,9 +29,8 @@ The vertical slice is usable end to end:
 - a widget-free `lib/mathpaper` with a console test suite (75 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
-the page editor is a prototype (the flow's own layout still differs from the
-printed page), the numeric breadth is intentionally finite and interop is only
-beginning.
+the page editor keeps absolute geometry rather than a reflowing print layout,
+the numeric breadth is intentionally finite and interop is only beginning.
 
 ## Milestones
 
@@ -243,7 +242,9 @@ The six increments above are done.  The next plan is:
   the region outline and the selection's page and size.  The toolbar and
   sidebar icons are checked by `tests/icons.sh`.
 - Done: the outline selects and reveals a region on the sheet; double-click
-  edits it.  The sidebar hides and returns from the toolbar.
+  edits it.  The sidebar hides and returns from the toolbar.  The old Flow
+  region-list view is gone: data, matrix, solve and ODE settings open in a
+  dialog, and the sheet is the only view.
 
 - Done: the PDF's automatic page breaks appear as `Page N` separators in the
   flow, and `Pg` adds an explicit break.
@@ -274,7 +275,7 @@ The six increments above are done.  The next plan is:
   and Esc/click-away returns to the sheet.  A fraction bar and a binary
   operator are clickable slots, so the sign itself can be corrected; an empty
   side of a binary and the trailing `=` can be deleted with Backspace/Delete.  Text is edited in place the same
-  way, at the print size, with the flow's plain text editor.  Click selects,
+  way, at the print size, with the region's plain text editor.  Click selects,
   drag moves, the handle resizes a plot or text block, `Delete` removes; all
   are undoable.  `+`/`-`/`0` zoom for reading.
 - Done: `tests/page.sh` captures the sheet and `--inline=N` the in-place

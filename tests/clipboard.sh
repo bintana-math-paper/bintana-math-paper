@@ -40,7 +40,7 @@ cleanup() {
 trap cleanup EXIT
 
 cp "$ROOT/tests/clipboard.mpaper" "$TMP/clip.mpaper"
-"$GUI" "$ROOT" "$TMP/clip.mpaper" --flow --no-sidebar > "$TMP/app.log" 2>&1 &
+"$GUI" "$ROOT" "$TMP/clip.mpaper" --no-sidebar > "$TMP/app.log" 2>&1 &
 PID=$!
 sleep 4
 
@@ -51,20 +51,23 @@ if [[ -z $WID ]]; then
     exit 1
 fi
 
-# First region: click the "1" in "a := 1 + 2", extend to the "2", copy.
-xdotool mousemove 63 344 click 1
-sleep 0.3
+# First region: open it on the sheet, put the caret on the "1" in
+# "a := 1 + 2", extend to the "2", copy.
+xdotool mousemove 500 280 click --repeat 2 --delay 120 1
+sleep 0.9
+xdotool mousemove 510 280 click 1
+sleep 0.4
 xdotool key --clearmodifiers shift+Right
 sleep 0.3
 xdotool key --clearmodifiers ctrl+c
 sleep 0.3
 
-# Second region: click the "0", paste, save through the form shortcut.
-xdotool mousemove 31 473 click 1
-sleep 0.3
+# Second region: open the "0" on the sheet, paste, then save.
+xdotool mousemove 472 328 click --repeat 2 --delay 120 1
+sleep 0.9
 xdotool key --clearmodifiers ctrl+v
 sleep 0.8
-xdotool key --window "$WID" --clearmodifiers ctrl+s
+xdotool mousemove 95 55 click 1
 sleep 1.5
 
 if ! grep -q '"source": "a := 1 + 2"' "$TMP/clip.mpaper"; then

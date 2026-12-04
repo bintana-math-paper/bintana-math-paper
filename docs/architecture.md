@@ -157,8 +157,7 @@ gives.  `Pdf.write` and the print dialog therefore draw one implementation.
 `startsPage` of every region from natural heights, and `Document.placeFlow`
 uses it once to give an old document its coordinates.  The PDF itself reads
 the geometry, so the sheet and `Pdf.write` share the coordinates rather than
-the map.  `PaperForm` still keeps a hidden `Page N` label before every region
-in the Flow view, shown when the region's `page` differs from the one before.
+the map.
 A `pagebreak` region is an explicit blank page and exports as `\newpage`.
 
 A region's `x` is its own (the old flow put every one at the document
@@ -295,8 +294,7 @@ substitutes that variable (not a fixed `x`), so a plot of `d(t)` samples `t`.
 `Plot.draw` takes the same `{ variable, color, width, dash, legend }` options
 from `Plot.regionOptions`, draws the x name at the bottom and the first y
 expression at the left (the axis placeholders), finds the y limits from the
-samples, and draws the legend in the chosen corner.  The sheet, the PDF and
-the Flow plot share it.  The sidebar's Plot card and the Format menu edit the
+samples, and draws the legend in the chosen corner.  The sheet and the PDF share it.  The sidebar's Plot card and the Format menu edit the
 selected plot; double-clicking the graph (or one of its axis labels) shows the
 card.
 
@@ -331,9 +329,8 @@ needs the flow again.
 a host over the sheet with the header, source box and preview hidden: what is
 left is the 2D editor, drawing the formula and its caret at the object's
 coordinates.  The window's `MathPalette` is a global toolbar that calls the
-focused view's `BtnFraction_Click` and friends.  Esc, a click elsewhere or
-switching views ends the edit and `rebuild` recreates the flow views from the
-document.  The editor draws at 100%: a sheet point is a pixel, so the caret
+focused view's `BtnFraction_Click` and friends.  Esc or a click elsewhere ends the edit and
+`rebuild` recreates the region views from the document.  The editor draws at 100%: a sheet point is a pixel, so the caret
 lands on the glyph; zoom is for reading, and starting an edit returns to 100%.
 
 Inside a formula, the signs are editable too: a fraction bar and a binary
@@ -344,12 +341,12 @@ the empty right side of a trailing `=` removes the `=` and leaves the
 expression.  A click selects an object (thin outline, no chrome); dragging its
 body moves it, the bottom-right handle resizes a plot or a text block,
 `Delete` removes it, and all three are one `UndoStack` step.  Math and text height follow their
-content after each evaluation.  Text is edited in place too: the flow's plain
+content after each evaluation.  Text is edited in place too: the region's plain
 text editor is moved onto the sheet at the print size, with its header and
 preview hidden, so a paragraph is typed where it prints.  Its line breaks are
 the toolkit's, not `Pdf.wrapWidth`'s, so the block can re-wrap slightly when
-the edit ends; the block types with a settings form (data, matrix, solve, ODE,
-plot) are still configured in the Flow view.
+the edit ends.  Data, matrix, solve and ODE regions open their settings in a
+modal dialog on double-click; plot settings stay in the sidebar.
 
 ### `MathLatex.js`
 
