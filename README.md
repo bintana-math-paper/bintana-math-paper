@@ -526,9 +526,10 @@ base64 in the `.mpaper`, and opens the image dialog.  The crop and display
 size are separate: the crop is in source pixels and the rectangle is the
 region's geometry, so the bottom-right handle and the dialog resize it.
 Select an image and use **Format > Crop image…** (or press **C**), or
-right-click it and choose **Crop…**, then drag a rectangle over it; Esc
-cancels.  The crop is mapped into the source pixels and the display height
-follows the new crop.
+right-click it and choose **Crop…**.  A crop box appears with handles on its
+four edges and four corners; drag a handle (or the box itself) and press
+**Enter** to apply; Esc cancels.  The crop is mapped into the source pixels
+and the display height follows the new crop.
 
 A math region may set `evaluate: false` to be drawn without asking Qalculate
 for a value.  A formula the engine cannot read then stays as notation instead

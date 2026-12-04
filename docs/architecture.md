@@ -627,9 +627,10 @@ grid with `Tabular`, and the cells are written in the region's `rows`.
 `ImageRegion` is the same kind of hidden view for `Raster`; `ImageForm` edits
 the crop, display rectangle and alternative text, and **Insert > Image…**
 stores the file as base64 and opens it.  The image context menu's **Crop…**, **Format > Crop image…** or the `C`
-key sets `PaperForm.sheetCrop`; `PageCanvas` draws the drag rectangle and
-`PageCanvas_MouseUp` maps it into the current source crop, then the width
-keeps and the height follows the new aspect.
+key sets `PaperForm.sheetCrop`; `PageCanvas` draws the box with eight handles and
+`PageCanvas_MouseMove` resizes or moves it.  **Enter** maps it into the current
+source crop; the width keeps and the height follows the new aspect.  Esc
+cancels.
 `TableForm` edits them one line per row with `|` between cells, plus header,
 alignment and style; the dialog updates the region and the paper re-measures
 it.
