@@ -1826,8 +1826,12 @@ class PaperForm extends Form {
                 return true;
             }
         }
+        /* With the crop box open the sheet keys belong to it: an arrow or
+         * a typing key must not nudge or scribble on the region below. */
+        if (this.sheetCrop)
+            return true;
         if ((key === "c" || key === "C") && !ctrl && !alt && !shift &&
-            this.pageSelection >= 0) {
+            !this.sheetCrop && this.pageSelection >= 0) {
             const region = this.document.regions[this.pageSelection];
             if (region && region.type === "image") {
                 this.MnuCtxCrop_Click();
