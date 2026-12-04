@@ -1345,6 +1345,13 @@ class MathPaperTest extends Test {
         this.Check(pages > 1, "the split text has more than one page");
         this.Check(File.Info(path).Size > 0, "the split PDF was written");
         File.Delete(path);
+
+        const wide = this.doc();
+        wide.regions.push({ type: "text", source: "a".repeat(1500),
+                            rich: false });
+        Document.placeFlow(wide);
+        this.Check(wide.regions.length > 1,
+                   "a single wide word is split");
     }
 
     testCorpus() {
