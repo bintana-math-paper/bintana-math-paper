@@ -705,7 +705,9 @@ polygon whose vertices give one both signs is split along its linear zero, each 
 other surface; the painter's order is by a polygon's centre, and a quad
 sorted whole across a crossing poked through the other surface in teeth
 along the curve), shaded by their
-angle to a light beside the viewer and filled translucent from the farthest
+angle to a light beside the viewer (`Plot3D.lit`: the normal turned
+towards the viewer, Lambert's cosine, none on a side turned from the
+light) and filled translucent from the farthest
 to the nearest, opaque (`Plot3D.opaque`, each polygon pushed out 1.2
 design pixels, about 0.6 pt, so neighbours overlap by more than a screen
 pixel: a PDF viewer antialiases every edge alone and left a hair of paper

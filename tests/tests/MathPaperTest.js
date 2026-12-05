@@ -4794,6 +4794,18 @@ class MathPaperTest extends Test {
         this.Eq(runs.map((r) => (r.hidden ? "h" : "s") + r.points.length).join(" "), "s5 h3");
     }
 
+    /* The side of a surface the viewer sees is lit by its own normal:
+     * turned towards the viewer, and dark where it faces away from the
+     * light, not lit by the cosine's absolute value. */
+    testPlot3DTwoSidedLight() {
+        const light = [0, 0, 1];
+        this.Eq(Plot3D.lit([0, 0, 1], 1, light), 32);
+        this.Eq(Plot3D.lit([0, 0, -1], -1, light), 32, "a normal seen from behind is turned");
+        this.Eq(Plot3D.lit([0, 0, -1], 1, light), 0, "facing the viewer, away from the light");
+        this.Eq(Plot3D.lit([0, 0, 2], 1, light, 2), 32, "an unnormalised normal and its length");
+        this.Eq(Plot3D.lit([0.6, 0, 0.8], 1, light), 26);
+    }
+
     /* A polygon is cut where another surface crosses it, so the painter's
      * order, by a polygon's centre, sorts each side of a crossing apart. */
     testPlot3DCrossCut() {
