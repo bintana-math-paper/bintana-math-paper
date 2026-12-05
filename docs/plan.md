@@ -242,7 +242,7 @@ curve they meet in, its orientation) without leaving the paper.
 - Done: a settings dialog whose preview turns by dragging; the view is kept
   beside the region and never recomputes the geometry; the sheet paints a
   cached bitmap and the PDF draws vectors.
-- Done: `tests/plot3d.sh` and twenty-seven library tests; `tests/plot3d.mpaper` has
+- Done: `tests/plot3d.sh` and twenty-eight library tests; `tests/plot3d.mpaper` has
   the five intersection exercises of a set of calculus finals.  An earlier
   proof of concept drew through gnuplot; it was dropped for the Painter,
   which already had the projection and the labels' positions.
@@ -255,6 +255,9 @@ curve they meet in, its orientation) without leaving the paper.
   a profile showed where the drawing spent it.
 - Done: the stretches of the curve behind a surface are drawn dashed and
   lighter, tested against the drawn mesh, with a row in the key.
+- Done: every 3D polyline simplified in screen space (Douglas–Peucker)
+  before it is stroked; the drawing is the same, the example PDFs 1–3 %
+  smaller, the surfaces being most of them.
 - Done: implicit surfaces `F(x, y, z) = 0`, meshed by marching tetrahedra
   in the box, chosen in the dialog or automatically when `z` has two
   branches or no solution; their curve, shading by the gradient, a coarse

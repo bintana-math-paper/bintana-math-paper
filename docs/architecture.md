@@ -813,7 +813,10 @@ in the same ramp, lightened (a disc's staircase edge covered by a white
 ring), writes each level's value on its longest piece where it covers no
 other value, and places the critical points and the gradient as labels.
 The curve is solid where it is seen and dashed, thinner and lighter, where a
-drawn surface is in front of it: `drawSurfaces` keeps every projected quad
+drawn surface is in front of it; every polyline is simplified in screen
+space before it is stroked (`Plot3D.simplify`, Douglas–Peucker at
+`Plot3D.curveTolerance`, half a design pixel), so a straight stretch costs
+two points and a bend keeps the points that make it.  `drawSurfaces` keeps every projected quad
 with its vertices' depths in 24-pixel screen cells (`Plot3D.cover`), and a
 curve point is hidden when one of its cell's fan triangles holds its pixel
 and is nearer the viewer by more than the mesh's own error (1.5 % of the

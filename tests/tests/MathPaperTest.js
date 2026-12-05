@@ -5160,6 +5160,30 @@ class MathPaperTest extends Test {
         this.Eq(kept.surfaces[0].normal + " " + kept.surfaces[1].normal, "-n undefined");
     }
 
+    /* A polyline is simplified in screen space before it is stroked: a
+     * straight run costs two points, a bend keeps the point that makes it. */
+    testPlot3DSimplifiedCurves() {
+        const line = [];
+        for (let i = 0; i <= 100; i++)
+            line.push({ x: i * 8, y: 50 });
+        this.Eq(Plot3D.simplify(line, 0.5).length, 2);
+        const bend = [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 50 }];
+        this.Eq(Plot3D.simplify(bend, 0.5).length, 3);
+        const bump = [{ x: 0, y: 0 }, { x: 50, y: 20 }, { x: 100, y: 0 }];
+        this.Eq(Plot3D.simplify(bump, 0.5).length, 3);
+        const flat = [{ x: 0, y: 0 }, { x: 50, y: 0.2 }, { x: 100, y: 0 }];
+        this.Eq(Plot3D.simplify(flat, 0.5).length, 2);
+        this.Check(Math.abs(Plot3D.segmentDistance({ x: 50, y: 3 }, { x: 0, y: 0 },
+                                                   { x: 100, y: 0 }) - 3) < 1e-12,
+                   "distance to a segment");
+        /* a circle of 400 points keeps its shape with far fewer */
+        const circle = [];
+        for (let i = 0; i <= 400; i++)
+            circle.push({ x: 300 * Math.cos(2 * Math.PI * i / 400), y: 300 * Math.sin(2 * Math.PI * i / 400) });
+        const kept = Plot3D.simplify(circle, 0.5);
+        this.Check(kept.length > 24 && kept.length < 200, kept.length + " of 401 points");
+    }
+
     /* The side of a surface the viewer sees is lit by its own normal:
      * turned towards the viewer, and dark where it faces away from the
      * light, not lit by the cosine's absolute value. */
