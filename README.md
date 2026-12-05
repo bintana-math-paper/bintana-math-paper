@@ -483,9 +483,10 @@ gradient and a colour bar.
 Double-click the figure for its settings.  The preview builds the scene a
 moment after each change, and **dragging the preview turns the view**; the
 view is saved beside the region, so turning it never recomputes the
-geometry.  `examples/3d-plots.mpaper` has five intersection exercises
-from calculus finals, each statement in English followed by its figure,
-and a page of level curves with the gradient and the critical points;
+geometry.  `examples/3d-plots.mpaper` explains how such a figure is made,
+then has five intersection exercises from calculus finals, each statement
+in English followed by its figure, what the figure shows and a solution
+sketch, and pages of level curves with the gradient and the critical points;
 `tests/plot3d.mpaper` has the same five figures for the tests.
 
 ## Typesetting and 2D editing

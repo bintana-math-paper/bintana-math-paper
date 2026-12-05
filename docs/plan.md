@@ -267,9 +267,10 @@ curve they meet in, its orientation) without leaving the paper.
   panel.  A piece Qalculate also wrote approximately (`… = aprox. …`) had
   never compiled and went through Qalculate point by point; it is cut to its
   exact side.
-- Done: `examples/3d-plots.mpaper`, the five exercises with their
-  statements in English and a page of level curves; a library test
-  calculates it.
+- Done: `examples/3d-plots.mpaper`: how a figure is made, the five
+  exercises with their statements in English, what each figure shows and a
+  solution sketch (each result checked by a numerical line integral), and
+  level curves; a library test calculates it.
 - Remaining: a parametric surface or curve as input, critical points on
   the boundary (Lagrange) and a gradient field, a sliver-free order where surfaces cross (splitting quads
   along the intersection), and turning the figure on the sheet itself.

@@ -4557,23 +4557,33 @@ class MathPaperTest extends Test {
         for (const plot of plots)
             this.Eq(plot.error, "");
         const headings = document.regions.filter((r) => r.type === "text" && r.style === "heading");
-        this.Eq(headings.length, 6);
-        /* each figure right after its statement, each exercise on its page */
-        for (let i = 0; i < document.regions.length; i++)
-            if (document.regions[i].type === "plot3d")
-                this.Eq(document.regions[i - 1].type, "text");
-        this.Eq(document.regions.filter((r) => r.type === "pagebreak").length, 6);
+        this.Eq(headings.length, 7);
+        /* each figure right after its text, each exercise on a page of its
+         * own, followed by what the figure shows and a solution sketch */
+        for (const plot of plots)
+            this.Eq(document.regions[document.regions.indexOf(plot) - 1].type, "text");
+        this.Eq(document.regions.filter((r) => r.type === "pagebreak").length, 7);
+        for (const plot of plots.slice(0, 5)) {
+            const at = document.regions.indexOf(plot);
+            this.Check(document.regions[at + 1].source.indexOf("The figure:") === 0 &&
+                       document.regions[at + 2].source.indexOf("Solution sketch:") === 0,
+                       "explained: " + document.regions[at + 1].source.slice(0, 30));
+        }
         this.Eq(plots[2].scene.curve.radius, undefined);
         this.Check(plots[4].scene.curve.closed, "the circle of the paraboloid and the plane");
         /* placed by the flow, a paragraph has the room it takes a tenth
          * narrower: the sheet's hinted fonts set lines wider than the PDF */
         Document.placeFlow(document);
-        const statement = document.regions[3];
-        this.Check(statement.height >= Pdf.height(statement, statement.width * 0.9,
-                                                  document.mathStyles, document.textStyles) &&
-                   statement.height > Pdf.height(statement, statement.width,
-                                                 document.mathStyles, document.textStyles),
-                   "room for one more line: " + statement.height);
+        let gaining = 0;
+        for (const text of document.regions.filter((r) => r.type === "text")) {
+            const full = Pdf.height(text, text.width, document.mathStyles, document.textStyles);
+            const narrow = Pdf.height(text, text.width * 0.9, document.mathStyles,
+                                      document.textStyles);
+            this.Check(text.height >= narrow, "room for the sheet's lines: " + text.source.slice(0, 30));
+            if (narrow > full)
+                gaining++;
+        }
+        this.Check(gaining > 0, "some paragraph gains a line a tenth narrower");
     }
 
     /* A compiled surface is sampled finely; its outline is drawn where it

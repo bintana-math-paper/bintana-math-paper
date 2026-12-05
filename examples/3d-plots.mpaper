@@ -13,6 +13,30 @@
     },
     {
       "type": "text",
+      "source": "How the figures are made",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Insert > 3D plot (surfaces) adds a figure to the paper, and a double-click opens its settings. A surface is its equation in x, y and z, as it is written in the exercise: one with z is solved for z by Qalculate, or meshed as an implicit surface F(x, y, z) = 0 when z has two branches or no solution; one without z is a cylinder over the xy plane. Up to three surfaces may be drawn, and they may use the paper's definitions."
+    },
+    {
+      "type": "text",
+      "source": "Curve: the intersection of S1 and S2 draws the curve two surfaces meet in, with arrows for its orientation, counterclockwise or clockwise seen from +z. With From and To it is an open curve, and only that stretch is drawn thicker. The curve is found on a fine mesh of one surface and moved onto both by Newton's method, so its marked values are exact to about 10⁻¹³."
+    },
+    {
+      "type": "text",
+      "source": "The references mark the start of the curve, its centre, its highest and lowest points, its radius when it is a circle and its projection on z = 0; Points adds any point you name. An exact value is written with =, an approximate one with ≈. Where a surface is in front of the curve, the curve is dashed. The side panel shows the projection on the xy plane, the cut with the plane y = 0, or the level curves."
+    },
+    {
+      "type": "text",
+      "source": "The preview in the dialog turns when it is dragged, and the view is saved with the paper; Automatic view lets the program choose one that sees no plane edge on. Surfaces are opaque; Translucent surfaces lets you see through them. A figure prints as vectors in the PDF and is described in words in the LaTeX and HTML exports."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
       "source": "Final exam, 16 December 2025 — P2",
       "style": "heading"
     },
@@ -55,6 +79,14 @@
         ]
       },
       "panel": "projection"
+    },
+    {
+      "type": "text",
+      "source": "The figure: the plane cuts the elliptic cylinder in an ellipse γ. Its projection on the xy plane is the ellipse x²/4 + (y − 1)² = 1, with centre (0, 1) and semi-axes 2 and 1, shown in the side panel. γ is oriented counterclockwise seen from +z and starts at γ(0) = (2, 1, 2); its centre is (0, 1, 4), and its highest and lowest points are at z = 4 ± √5, about 6.24 and 1.76. The half of γ behind the cylinder is dashed."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: parametrize γ(t) = (2 cos t, 1 + sin t, 4 − 2 cos t − sin t), 0 ≤ t ≤ 2π, or use Stokes' theorem on the piece of the plane inside the cylinder. There rot f = (5 − y, −z, −2x), and with the normal (1, 1, 1) and z = 5 − x − y the integrand is −x over the ellipse, whose integral is 0 by symmetry. The circulation is 0."
     },
     {
       "type": "pagebreak"
@@ -119,6 +151,14 @@
       "panel": "projection"
     },
     {
+      "type": "text",
+      "source": "The figure: the parabolic cylinder y = 2 − x² and the plane z = x − y meet in a curve C. The stretch asked for, from P₀ = (0, 2, −2) to P₁ = (1, 1, 0), is drawn thicker, and the side panel shows its projection, an arc of the parabola y = 2 − x². P₀ and P₁ are written in the From, To and Points fields as 0, 2, 0 − 2 and 1, 1, 1 − 1: the third coordinate is the plane's z = x − y."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: F = ∇φ with φ(x, y, z) = xyz + z², so F is conservative and the integral depends only on the ends: φ(P₁) − φ(P₀) = 0 − 4 = −4. The curve matters only to find z₀ = −2 and z₁ = 0."
+    },
+    {
       "type": "pagebreak"
     },
     {
@@ -165,6 +205,14 @@
         ]
       },
       "panel": "projection"
+    },
+    {
+      "type": "text",
+      "source": "The figure: the plane z = y + 3 cuts the cylinder x² + y² = 4 in an ellipse C with centre (0, 0, 3), oriented counterclockwise seen from +z from C(0) = (2, 0, 3). It rises from z = 1 at (0, −2, 1) to z = 5 at (0, 2, 5); the part of C behind the cylinder is dashed, and the side panel shows its projection, the circle of radius 2."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: the curl needs only the entries of Df off its diagonal: rot f = (R′y − Q′z, P′z − R′x, Q′x − P′y) = (−z, 1, −2). By Stokes' theorem on the piece of the plane inside the cylinder, with the upward normal (0, −1, 1) that matches the orientation, rot f · n = −3, so the circulation is −3 times the area of the disc of radius 2: −12π."
     },
     {
       "type": "pagebreak"
@@ -220,6 +268,14 @@
       "panel": "cut-y0"
     },
     {
+      "type": "text",
+      "source": "The figure: the cone z = √(x² + y²) and the paraboloid z = 6 − x² − y² meet where r = 6 − r², that is r = 2: the circle C of radius 2 at height z = 2, oriented counterclockwise seen from +z. The side panel shows the cut with the plane y = 0, where the cone is z = |x| and the paraboloid z = 6 − x², meeting at (±2, 2); the vertices of both surfaces are marked (Vertices of surfaces)."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: by Stokes' theorem on the disc z = 2, x² + y² ≤ 4, with the normal (0, 0, 1), only the third component of rot g counts: Q′x − P′y = 2z² − z = 6 at z = 2. The circulation is 6 times the area 4π: 24π."
+    },
+    {
       "type": "pagebreak"
     },
     {
@@ -273,6 +329,14 @@
       "panel": "cut-y0"
     },
     {
+      "type": "text",
+      "source": "The figure: the plane z = 3 cuts the paraboloid x² + y² + z = 9 in the circle C of radius √6, about 2.45, at height 3, oriented counterclockwise seen from +z. The side panel shows the cut with y = 0, where the paraboloid is z = 9 − x² and the plane the line z = 3."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: by Stokes' theorem on the disc z = 3, x² + y² ≤ 6, with the normal (0, 0, 1): Q′x − P′y = 2z − z = z = 3, so the circulation is 3 times the area 6π: 18π."
+    },
+    {
       "type": "pagebreak"
     },
     {
@@ -282,11 +346,7 @@
     },
     {
       "type": "text",
-      "source": "A surface z = f(x, y) may carry its level curves f = c, drawn on the surface and dashed on the base plane, with the surface coloured by height in the same scale; the gradient at a point; and the critical points, named max, min or saddle by the Hessian. The side panel shows the level curves on the xy plane."
-    },
-    {
-      "type": "text",
-      "source": "Two Gaussian bumps: a peak and a pit. The levels are chosen automatically and the gradient is drawn at (0, −1)."
+      "source": "A surface z = f(x, y) may carry its level curves f = c, drawn on it and dashed on the base plane, the surface coloured by height in the same scale; the gradient at a point; and the critical points, named max, min or saddle by the Hessian. In the dialog: Level curves of S1 at c = … (empty for five to eleven round values), Gradient at x, y and Critical points; the side panel Level curves on the xy plane paints that plane by f."
     },
     {
       "type": "plot3d",
@@ -320,11 +380,15 @@
       "panel": "levels"
     },
     {
+      "type": "text",
+      "source": "The figure: the peak at about (1.01, 0, 2.99) and the pit at about (−1.02, 1.01, −1.98) are the critical points found in the range. The gradient at (0, −1) points up the slope towards the peak and is perpendicular to the level curve through that point; the level curve c = 0 runs between the two bumps."
+    },
+    {
       "type": "pagebreak"
     },
     {
       "type": "text",
-      "source": "f(x, y) = x³ − 3x + y²: a minimum at (1, 0) and a saddle at (−1, 0), the levels c = −2, …, 2 and the gradient at (1, 1)."
+      "source": "f(x, y) = x³ − 3x + y²: a minimum at (1, 0) and a saddle at (−1, 0)."
     },
     {
       "type": "plot3d",
@@ -354,6 +418,10 @@
         "critical": true
       },
       "panel": "levels"
+    },
+    {
+      "type": "text",
+      "source": "The figure: ∇f = (3x² − 3, 2y) is zero at (±1, 0). The Hessian's determinant is 12x: at (1, 0) it is positive and fxx = 6 > 0, a minimum with f = −2; at (−1, 0) it is negative, a saddle with f = 2, where the level curve c = 2 crosses itself. The gradient at (1, 1) is (0, 2), perpendicular to the level curve c = −1 through that point."
     }
   ]
 }
