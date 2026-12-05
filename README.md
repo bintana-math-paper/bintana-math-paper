@@ -422,7 +422,21 @@ count in adaptive mode).  It is the stable choice for an equation such as
 ### Plots
 
 A plot region has one expression per line (or semicolon) and its x range; each
-line is a curve with its own color and legend entry.  The optional **labels**
+line is a curve with its own color and legend entry.  A line is read by its
+shape, as an exercise writes it: `sin(x)` or `y = x^2/4` (a graph),
+`x = y^2 - 1` (a graph in y), `(cos(t), sin(2t)), 0 <= t <= 2pi` (a
+parametric curve with arrows the way t runs; `1 >= t >= 0` runs it
+backwards), `r = 1 + cos(θ), 0 <= θ <= 2pi` (polar), `x^2 + 4y^2 = 4`
+(implicit), `x^2 + 4y^2 = C, C = 1, 2, 4` (a family), `x^2 + y^2 <= 4,
+y >= x` (a region, shaded where every inequality holds, its edge dashed where
+one is strict, as the natural domain of a function or an integration region
+is drawn), and `field (2y - x, x) through (1, 0), (0, 1)` (a direction field
+and its field lines through those points, oriented by the field).  Beside the
+x range a plot takes a **y range** (empty fits the curves) and **equal
+units**, so a circle is round.  Every line but a graph is plain arithmetic
+with the paper's constants.  `examples/plane.mpaper` has six exercises drawn
+this way: a natural domain, orthogonal families, two areas by Green's
+theorem, field lines and a circulation along a half circle.  The optional **labels**
 field takes one comma-separated label per curve, so `velocity, position` names
 the two curves above.  **Drag** the canvas to pan and **scroll** over it to
 zoom around the pointer; the range fields follow and are saved with the
@@ -708,6 +722,7 @@ lib/mathpaper/       the widget-free library
   MathLayout.js        2D boxes, metrics and slots
   MathEdit.js          editor tree mutations
   Plot.js              formula and sampled-curve drawing
+  Plane.js             the 2D plane: parametric, polar, implicit curves, families, regions, fields
   Compiled.js          a plain-arithmetic expression as a JavaScript function
   Scene3D.js           3D plot geometry: surfaces, intersection, notable points
   Plot3D.js            3D plot drawing: projection, depth order, labels, panel

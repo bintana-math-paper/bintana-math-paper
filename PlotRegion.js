@@ -29,6 +29,9 @@ class PlotRegion extends Component {
         YLabel.Text = data.ylabel || "";
         Min.Text = String(data.xmin);
         Max.Text = String(data.xmax);
+        YMin.Text = Engine.finite(data.ymin) ? String(data.ymin) : "";
+        YMax.Text = Engine.finite(data.ymax) ? String(data.ymax) : "";
+        Equal.Active = data.equal === true;
         LineStyle.Index = ["solid", "dashed", "dotted"]
                           .indexOf(data.style || "solid");
         if (LineStyle.Index < 0)
@@ -86,6 +89,9 @@ class PlotRegion extends Component {
     YLabel_Change()      { this.changed(); }
     Min_Change()         { this.changed(); }
     Max_Change()         { this.changed(); }
+    YMin_Change()        { this.changed(); }
+    YMax_Change()        { this.changed(); }
+    Equal_Click()        { this.changed(); }
 
     changed() {
         if (!this.data || this.adjusting)
@@ -96,6 +102,19 @@ class PlotRegion extends Component {
         this.data.ylabel = YLabel.Text;
         this.data.xmin = Number(Min.Text);
         this.data.xmax = Number(Max.Text);
+        /* the y range only when both ends are numbers, lower first */
+        const ylo = Number(YMin.Text), yhi = Number(YMax.Text);
+        if (YMin.Text.trim() && YMax.Text.trim() && Engine.finite(ylo) && Engine.finite(yhi) && yhi > ylo) {
+            this.data.ymin = ylo;
+            this.data.ymax = yhi;
+        } else {
+            delete this.data.ymin;
+            delete this.data.ymax;
+        }
+        if (Equal.Active)
+            this.data.equal = true;
+        else
+            delete this.data.equal;
         Canvas.Redraw();
         if (this.onChange)
             this.onChange();

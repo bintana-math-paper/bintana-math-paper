@@ -115,6 +115,105 @@ class MathPaperTest extends Test {
         });
     }
 
+    /* The 2D plane: each line of a plot read by its shape, as the guide's
+     * exercises write it, and its geometry inside the box. */
+    testPlotPlane() {
+        const kind = (line) => Plane.classify(line).kind;
+        this.Eq(["sin(x)", "y = x^2", "x = y^2 - 1", "(cos(t), sin(t)), 0 <= t <= pi",
+                 "r = 1 + cos(θ), 0 <= θ <= 2pi", "x^2 + 4y^2 = 4", "x^2 + 4y^2 = C, C = 1, 2",
+                 "(x+1)*(y-2x) > 0", "field (2y - x, x) through (1, 0)"].map(kind).join(" "),
+                "explicit graph graph parametric polar implicit implicit region field");
+        this.Check(!Plane.needed(["sin(x)", "x^2"]) && Plane.needed(["sin(x)", "x^2 + y^2 = 1"]),
+                   "only a plane line needs the plane");
+        const box = { x: [-3, 3], y: [-3, 3] };
+        const off = (lines, f) => {
+            let worst = 0;
+            for (const line of lines)
+                for (const q of line.points)
+                    if (q)
+                        worst = Math.max(worst, Math.abs(f(q)));
+            return worst;
+        };
+        /* a family: one closed ellipse per value, on its curve */
+        const family = Plane.geometry(Plane.classify("x^2 + 4y^2 = C, C = 1, 4"), box, null);
+        this.Eq(family.lines.length, 2);
+        this.Check(off(family.lines.filter((l) => l.value === "1"), (q) => q[0] * q[0] + 4 * q[1] * q[1] - 1) < 1e-6,
+                   "on x^2 + 4y^2 = 1");
+        /* polar: the cardioid starts at (2, 0) */
+        const cardioid = Plane.geometry(Plane.classify("r = 1 + cos(θ), 0 <= θ <= 2pi"), box, null);
+        const first = cardioid.lines[0].points[0];
+        this.Check(this.near(first[0], 2, 1e-12) && this.near(first[1], 0, 1e-12), first.join(", "));
+        /* TP2 05a: the natural domain of ln((x + 1)(y - 2x)), strict, so
+         * its edges are dashed; every filled point is inside */
+        const domain = Plane.geometry(Plane.classify("(x+1)*(y-2x) > 0"), box, null);
+        let worst = 0, count = 0;
+        for (const poly of domain.fills)
+            for (const q of poly) {
+                count++;
+                worst = Math.min(worst, (q[0] + 1) * (q[1] - 2 * q[0]));
+            }
+        this.Check(count > 1000 && worst > -1e-9, count + " points, worst " + worst);
+        this.Check(domain.lines.length > 0 && domain.lines.every((l) => l.dash), "dashed edges");
+        /* a disc cut by y >= x: closed edges, filled half */
+        const half = Plane.geometry(Plane.classify("x^2 + y^2 <= 4, y >= x"), box, null);
+        let area = 0;
+        for (const poly of half.fills)
+            for (let i = 0; i < poly.length; i++) {
+                const a = poly[i], b = poly[(i + 1) % poly.length];
+                area += (a[0] * b[1] - b[0] * a[1]) / 2;
+            }
+        this.Check(this.near(area, 2 * Math.PI, 0.02), "half the disc: " + area);
+        /* a field line of (-y, x) through (1, 0) is the unit circle */
+        const swirl = Plane.geometry(Plane.classify("field (-y, x) through (1, 0)"), box, null);
+        this.Check(swirl.arrows.length > 200, swirl.arrows.length + " arrows");
+        this.Check(off(swirl.lines, (q) => Math.hypot(q[0], q[1]) - 1) < 1e-6, "on the unit circle");
+        /* what it cannot read says so */
+        let message = "";
+        try { Plane.classify("field (x)"); } catch (e) { message = e.message; }
+        this.Check(message.indexOf("field (P(x, y), Q(x, y))") >= 0, message);
+        /* the region keeps a y range and equal units only when given */
+        const plot = Document.parse(JSON.stringify({ format: "bintana-mathpaper/1", regions: [
+            { type: "plot", expression: "x^2 + y^2 = 1", xmin: -2, xmax: 2, ymin: -1, ymax: 1, equal: true },
+            { type: "plot", expression: "sin(x)", xmin: 0, xmax: 1, ymin: 2, ymax: 1 }] })).regions;
+        this.Check(plot[0].ymin === -1 && plot[0].ymax === 1 && plot[0].equal === true, JSON.stringify(plot[0]));
+        this.Check(plot[1].ymin === undefined && plot[1].equal === undefined, JSON.stringify(plot[1]));
+        const png = Drawing.ToPng(400, 300, (p, w, h) =>
+            Plot.draw(p, w, h, this.engine, "x^2 + y^2 <= 4, y >= x\nfield (-y, x) through (1, 0)", -3, 3,
+                      240, "", "x", "", Plot.regionOptions(plot[0])));
+        this.Check(png.Length > 3000, "drawn: " + png.Length);
+    }
+
+    /* examples/plane.mpaper: six exercises, each followed by what its
+     * figure shows and a solution sketch; every line of every plot is read
+     * and drawn without an error, and TP12 13a's field lines lie on the
+     * family the solution finds. */
+    testPlotPlaneExample() {
+        const path = Path.Join(Application.Directory, "..", "examples", "plane.mpaper");
+        const document = Document.parse(File.Load(path));
+        this.engine.evaluateDocument(document);
+        const plots = document.regions.filter((r) => r.type === "plot");
+        this.Eq(plots.length, 6);
+        for (const plot of plots) {
+            const at = document.regions.indexOf(plot);
+            this.Eq(document.regions[at - 1].type, "text");
+            this.Check(document.regions[at + 1].source.indexOf("The figure:") === 0 &&
+                       document.regions[at + 2].source.indexOf("Solution sketch:") === 0,
+                       "explained: " + plot.expression);
+            const box = { x: [plot.xmin, plot.xmax], y: [plot.ymin, plot.ymax] };
+            for (const line of Plot.expressions(plot.expression))
+                Plane.geometry(Plane.classify(line), box, this.engine);
+        }
+        const field = Plane.geometry(Plane.classify(Plot.expressions(plots[4].expression)[0]),
+                                     { x: [-3, 3], y: [-3, 3] }, this.engine);
+        const K = [1, -4, -2, 2];
+        field.lines.forEach((line, k) => {
+            let worst = 0;
+            for (const q of line.points)
+                worst = Math.max(worst, Math.abs((q[0] - q[1]) * (q[0] + 2 * q[1]) ** 2 - K[k]));
+            this.Check(worst < 1e-5, "the line through " + line.seed.join(", ") + " off K by " + worst);
+        });
+    }
+
     /* A plotted value whose exact form is a surd is its decimal, not a
      * hole: sqrt(4 - x^2) at x = ±1 is √3. */
     testPlotSampleSurds() {

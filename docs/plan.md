@@ -507,7 +507,7 @@ gap blocks:
   a name the paper uses as an unknown but Qalculate knows as a unit or a
   constant is reported in the region, with the way out.
 
-### B. A richer 2D plot (about 75 items together)
+### B. A richer 2D plot (about 75 items together) (done, but the bounds)
 
 One plot region, a line per item, beside today's y = f(x):
 
@@ -520,7 +520,7 @@ One plot region, a line per item, beside today's y = f(x):
 - **B3. Regions from inequalities**, shaded where all hold, with their
   boundary: the natural domain of a function, an integration region, a
   Green region.  (About 42 items, 14 asking for the drawing: TP2, TP8, TP9,
-  TP11.)  Later: the iterated integral's bounds read off the region.
+  TP11.)  Remaining: the iterated integral's bounds read off the region.
 - **B4. Fields**: a direction or vector field `field (2y - x, x)` and field
   lines through chosen points, oriented, by the ODE code.  (TP12 13, TP1.)
 - The plot keeps equal units on demand (a circle is round) and a y range.

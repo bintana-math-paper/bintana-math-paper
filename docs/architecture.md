@@ -615,7 +615,34 @@ pairs those with the region's comma-separated labels, falling back to the
 expression.  `Plot.draw` samples each and draws them through
 `Plot.drawSeries`, which owns the frame, grid, axes, labels and legend.  It also takes optional event markers (`{ x, values }`)
 drawn as dots.  The ODE region and PDF use the same series path.  The curve
-colors are chosen from the theme's dark/light ink.
+colors are chosen from the theme's dark/light ink.  A plot with any line
+that is not y = f(x) (`Plane.needed`) is drawn by `Plane.draw` instead.
+
+### `Plane.js`
+
+The 2D plane: `Plane.classify` reads a plot's line by its shape (in this
+order): `field (P, Q) through (x0, y0), …`; a vector with one range,
+`(x(t), y(t)), a <= t <= b` (`Scene3D.vectorAndRanges`, two components);
+`r = f(θ), a <= θ <= b` (`Scene3D.rangeOf`); a line with `<`, `>`, `≤` or
+`≥`, a region (`Scene3D.bodyConstraints`, which keeps whether each is
+strict); an equation at one `=` outside brackets (`Plane.sides`), a family
+when a part `C = 1, 2, 4` follows, a graph when one side is `y` (or `x`) and
+the other does not use it, implicit otherwise; anything else y = f(x).
+`Plane.geometry` gives each item's polylines, polygons and arrows in plane
+coordinates, compiled (`Scene3D.compiled`; a parameter renamed to x on the
+tree, so θ is as t; a y = f(x) that does not compile keeps `Engine.sample`):
+a curve in `Plane.samples` (400) steps, twice that for a parametric one; an
+implicit curve or a family member `Scene3D.levelSet` on 160 cells; a region
+a 120 × 120 grid whose cells are each cut to g <= 0 for every inequality,
+linearly, and its edges each g = 0 where the others hold, dashed when
+strict; a field an arrow of unit direction at each of 17 × 17 points and,
+through each seed, both halves of the line by RK4 on the unit field (h a
+300th of the box, stopping out of the box or back at the seed).
+`Plane.draw` fits the y range to the curves when none is given (2 % to 98 %
+of their values, padded), widens the shorter span for equal units, draws a
+grid at round steps (`Plane.step`), the axes through O, and the items
+clipped to the frame, a region at 0.28, a parametric curve or a field line
+with three arrows the way it runs.
 
 ### `Compiled.js`
 

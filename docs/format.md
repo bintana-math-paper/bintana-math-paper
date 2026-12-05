@@ -248,6 +248,8 @@ right column.  It is display-only; MathML export marks the table with
 | `expression` | string | `"sin(x)"` | one expression per line or semicolon |
 | `xname` | string | `"x"` | independent variable substituted by the sampler |
 | `xmin`, `xmax` | number | `0`, `1` | range; equal values become `xmin + 1` |
+| `ymin`, `ymax` | number | absent | the y range, kept only as two numbers, lower first; absent fits the curves |
+| `equal` | boolean | absent | `true`: the same scale on both axes |
 | `labels` | string | `""` | one comma-separated legend label per curve |
 | `xlabel`, `ylabel` | string | `""` | axis labels |
 | `style` | string | `"solid"` | `solid`, `dashed` or `dotted` |
@@ -256,7 +258,11 @@ right column.  It is display-only; MathML export marks the table with
 | `legend` | string | `"none"` | `top-left`, `top-right`, `bottom-left`, `bottom-right` or `none` |
 
 Each curve is a line of `expression`; they share the range.  `labels` gives
-the curves their names, falling back to the expression text.
+the curves their names, falling back to the expression text.  A line is read
+by its shape: a graph `y = f(x)` or `x = g(y)`, a parametric curve
+`(x(t), y(t)), a <= t <= b`, a polar curve `r = f(θ), a <= θ <= b`, an implicit
+curve `F(x, y) = G(x, y)`, a family `F(x, y) = C, C = 1, 2, 4`, a region given
+by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
 
 ### `plot3d`
 

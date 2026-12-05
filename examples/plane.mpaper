@@ -1,0 +1,214 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Plane curves, regions and fields",
+  "regions": [
+    {
+      "type": "text",
+      "source": "Plane curves, regions and fields",
+      "style": "title"
+    },
+    {
+      "type": "text",
+      "source": "A plot region draws more than y = f(x): each line is read by its shape. Six exercises of an Análisis Matemático II (Mathematical Analysis II) exercise guide and one of its finals, each statement translated and followed by its figure, what the figure shows and a solution sketch."
+    },
+    {
+      "type": "text",
+      "source": "How a plot's lines are written",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "One line per curve, as the exercise writes it: sin(x) or y = x^2/4 (a graph), x = y^2 - 1 (a graph in y), (cos(t), sin(2t)), 0 <= t <= 2pi (a parametric curve, arrows the way t runs; 1 >= t >= 0 runs it backwards), r = 1 + cos(θ), 0 <= θ <= 2pi (polar), x^2 + 4y^2 = 4 (implicit), x^2 + 4y^2 = C, C = 1, 2, 4 (a family), x^2 + y^2 <= 4, y >= x (a region, shaded where every inequality holds, its edge dashed where the inequality is strict), and field (2y - x, x) through (1, 0), (0, 1) (a direction field and its field lines through those points, oriented by the field)."
+    },
+    {
+      "type": "text",
+      "source": "Beside the x range, a plot takes a y range (empty fits the curves) and equal units, so a circle is round. Every line but a graph is written in plain arithmetic, with the paper's constants."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 2, exercise 5a",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find and draw the natural domain D of f(x, y) = ln((x + 1)(y − 2x))."
+    },
+    {
+      "type": "plot",
+      "expression": "(x+1)*(y-2x) > 0",
+      "xmin": -3,
+      "xmax": 3,
+      "ymin": -3,
+      "ymax": 3,
+      "labels": "",
+      "legend": "none",
+      "equal": true
+    },
+    {
+      "type": "text",
+      "source": "The figure: the region where (x + 1)(y − 2x) > 0, shaded, its edges x = −1 and y = 2x dashed: the inequality is strict, and they are not in D."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: the logarithm needs (x + 1)(y − 2x) > 0, both factors positive (x > −1 and y > 2x) or both negative (x < −1 and y < 2x). D is the union of those two open wedges, which touch at (−1, −2)."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 1, exercise 19a",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Verify that the families of curves x² + 4y² = C₁ and y = C₂ x⁴ are orthogonal."
+    },
+    {
+      "type": "plot",
+      "expression": "x^2 + 4y^2 = C, C = 1, 2, 4, 8\ny = C*x^4, C = -2, -0.5, 0.5, 2",
+      "xmin": -3,
+      "xmax": 3,
+      "ymin": -2,
+      "ymax": 2,
+      "labels": "x² + 4y² = C₁, y = C₂ x⁴",
+      "legend": "top-left",
+      "equal": true
+    },
+    {
+      "type": "text",
+      "source": "The figure: four ellipses of the first family and four curves of the second, crossing at right angles."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: on x² + 4y² = C₁, 2x + 8y y′ = 0 gives y′ = −x/(4y); on y = C₂ x⁴, y′ = 4C₂ x³ = 4y/x. The product of the two slopes is −1 wherever both are defined: the families are orthogonal."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 11, exercise 1c",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Propose a formula for the area of a plane region by a line integral, and use it for the region defined by x² + y² ≤ 4, x² + y² ≥ 2x, x ≥ 0."
+    },
+    {
+      "type": "plot",
+      "expression": "x^2 + y^2 <= 4, x^2 + y^2 >= 2x, x >= 0",
+      "xmin": -2.5,
+      "xmax": 2.5,
+      "ymin": -2.5,
+      "ymax": 2.5,
+      "labels": "",
+      "legend": "none",
+      "equal": true
+    },
+    {
+      "type": "text",
+      "source": "The figure: the right half of the disc of radius 2 without the disc of radius 1 centred at (1, 0), which lies inside it."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: Green's theorem with P = 0 and Q = x gives Area(D) = ∮ x dy along the boundary, counterclockwise. Here it is the half disc's 2π less the small disc's π: Area(D) = π."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 11, exercise 2",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Compute the area of the plane region D whose boundary C has the vector equation X = (u − u², u − u⁴), 0 ≤ u ≤ 1."
+    },
+    {
+      "type": "plot",
+      "expression": "(u - u^2, u - u^4), 0 <= u <= 1",
+      "xmin": -0.05,
+      "xmax": 0.3,
+      "ymin": -0.05,
+      "ymax": 0.55,
+      "labels": "",
+      "legend": "none",
+      "equal": true
+    },
+    {
+      "type": "text",
+      "source": "The figure: C, a loop from O and back, with arrows the way u grows: counterclockwise, D on its left."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: Area(D) = ½ ∮ (x dy − y dx). With x = u − u² and y = u − u⁴, x y′ − y x′ = u² − 3u⁴ + 2u⁵, whose integral from 0 to 1 is 1/3 − 3/5 + 1/3 = 1/15. C runs counterclockwise, so Area(D) = 1/30."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 12, exercise 13a",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find and draw the family of field lines of f(x, y) = (2y − x, x), orienting the lines by the field at each point."
+    },
+    {
+      "type": "plot",
+      "expression": "field (2y - x, x) through (1, 0), (0, 1), (-1, 1), (1, -1)\n(x - y)*(x + 2y)^2 = K, K = 1, -4, -2, 2",
+      "xmin": -3,
+      "xmax": 3,
+      "ymin": -3,
+      "ymax": 3,
+      "labels": "field lines, (x − y)(x + 2y)² = K",
+      "legend": "bottom-right",
+      "equal": true
+    },
+    {
+      "type": "text",
+      "source": "The figure: the direction field, the field lines through four points followed numerically with arrows the way the field runs, and the members of the family found below through the same points, on top of them."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: a field line has dy/dx = x/(2y − x), a homogeneous equation. With y = v x, (2v − 1) dv / ((2v + 1)(v − 1)) = −dx/x; partial fractions give (4/3)/(2v + 1) + (1/3)/(v − 1), and integrating, (x − y)(x + 2y)² = K. Through (1, 0), (0, 1), (−1, 1) and (1, −1), K is 1, −4, −2 and 2."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Final exam, 10 February 2026, T2b",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Is the circulation of f(x, y) = (y, −x) along the half circle centred at the origin, of radius 3, with y ≥ 0, equal to 24π?"
+    },
+    {
+      "type": "plot",
+      "expression": "(3cos(t), 3sin(t)), 0 <= t <= pi\nfield (y, -x)",
+      "xmin": -4,
+      "xmax": 4,
+      "ymin": -1,
+      "ymax": 4,
+      "labels": "",
+      "legend": "none",
+      "equal": true
+    },
+    {
+      "type": "text",
+      "source": "The figure: the half circle, counterclockwise as t grows, and the field, which turns clockwise about O: against the curve at every point."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: X = (3 cos t, 3 sin t), 0 ≤ t ≤ π, X′ = (−3 sin t, 3 cos t), and f · X′ = −9 sin² t − 9 cos² t = −9. The circulation is −9π counterclockwise, 9π the other way: not 24π."
+    }
+  ]
+}

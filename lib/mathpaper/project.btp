@@ -16,6 +16,7 @@
     "Compiled.js",
     "Scene3D.js",
     "Plot3D.js",
+    "Plane.js",
     "Pdf.js",
     "Data.js",
     "Tabular.js",
