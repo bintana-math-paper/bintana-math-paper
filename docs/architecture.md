@@ -99,6 +99,20 @@ Expressions therefore see definitions written below them; expression results
 themselves are not a dataflow graph.  A failed region records `error` and the
 pass continues.
 
+Before Qalculate sees a math source, `Engine.calculusSource` rewrites its
+tree: a limit goes in Qalculate's order, `limit(f, a, x)`, whichever order it
+was written in (`MathAst.limitParts`: the variable is the bare symbol, or the
+one the body uses; the palette and LaTeX write `limit(f, x, a)`, and the
+layout and MathML draw "lim x→a" from either); the variable of `diff`,
+`integrate`, `limit`, `sum` and `product` becomes an unknown of that call
+(`\t`, its own letter when free), since written plainly t is the tonne, θ
+Heaviside's step and m the metre; `integrate(f, x)` with a bare symbol is
+the antiderivative, `integrate(f, undefined, undefined, x)`; and a function
+definition's parameters become Qalculate's argument unknowns `\x`, `\y`,
+`\z`, `\a`, … (named, `q(a) := a * 2` read `a ` as the are).  The result
+gives each renamed unknown its name back (`Engine.unrename`: Qalculate writes
+`\t` as `'t'`).
+
 A `cases([...])` source with a final single-cell row is rewritten to nested
 `if(cond, expr, else)` before Qalculate sees it; without that row it stays
 display-only.  The source keeps the `cases` syntax.  An `align([...])` source

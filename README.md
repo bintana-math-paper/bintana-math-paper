@@ -115,6 +115,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   graph with its x and y expressions drawn at the axes (click them to edit),
   automatic y limits, a line style, width, color and legend; double-click the
   graph for its card.
+- **Calculus as it is typed**: a limit from the palette or LaTeX
+  (`limit(f, x, a)`, "lim x→a") or in Qalculate's order (`limit(f, a, x)`);
+  any letter as the variable of a derivative, an integral, a limit, a sum
+  or a product (`diff(t^2, t)`, `integrate(cos(θ), 0, pi/2, θ)`, though t
+  is a tonne and θ a step function to Qalculate elsewhere); and
+  `integrate(f, x)` for the antiderivative.
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
   evaluated lines ending in `=`, whose result is drawn after the sign and can
   be formatted per region (display only; the value is unchanged).  A

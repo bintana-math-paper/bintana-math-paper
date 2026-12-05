@@ -480,7 +480,7 @@ gap blocks:
 
 ### A. Silent wrong answers (bugs)
 
-- **A1. The limit as it is typed.**  The palette, the LaTeX reader, the
+- **A1. The limit as it is typed.** (done)  The palette, the LaTeX reader, the
   layout and MathML build `limit(f, x, a)`; Qalculate and the Catalog read
   `limit(f, a, x)`, so a limit typed with the palette comes back unevaluated
   (about 50 items).  `MathAst.limitParts` tells the variable from the point
@@ -488,7 +488,10 @@ gap blocks:
   order), the Engine sends Qalculate's order, the layout and MathML draw
   "lim x→a" from either; papers need no migration.  The palette keeps
   building `limit(f, x, a)`.
-- **A2. A bound variable that is a unit or a constant.**  `diff(t^2, t)`
+- **A2. A bound variable that is a unit or a constant.** (done; the same
+  pass makes a function's parameters Qalculate's \x, \y, …, since
+  `q(a) := (1 + a / 2) ^ 2` gave q(2) = 1: `a ` followed by a space was the
+  are.)  `diff(t^2, t)`
   reads t as the tonne, `integrate(u^2, 0, 1, u)` and θ, φ, ρ fail (about 60
   items: every curve in t, surface in u, v, polar and spherical angle).  The
   variable of `diff`, `integrate`, `limit`, `sum` and `product` that the

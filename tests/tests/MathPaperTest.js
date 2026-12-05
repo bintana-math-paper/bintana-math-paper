@@ -42,6 +42,54 @@ class MathPaperTest extends Test {
         this.Check(document.regions[3].error === "", document.regions[3].error);
     }
 
+    /* Calculus as it is typed: a limit in either order (the palette
+     * writes limit(f, x, a), Qalculate reads limit(f, a, x)); a bound
+     * variable that is a unit or a constant to Qalculate (t the tonne, θ
+     * Heaviside's step, m the metre); the antiderivative integrate(f, x);
+     * a function whose parameter is followed by a space (`a ` was the are). */
+    testCalculusAsTyped() {
+        const document = this.doc();
+        const sources = [
+            ["limit(sin(x)/x, x, 0) =", "1"],
+            ["limit(sin(x)/x, 0, x) =", "1"],
+            ["limit(1/x, x, 0, 1) =", "+∞"],
+            ["diff(t^2, t) =", "2t"],
+            ["diff(w^2 + t, w) =", "2w"],
+            ["integrate(cos(θ), 0, pi/2, θ) =", "1"],
+            ["integrate(x^3, x) =", "x⁴ ∕ 4 + C"],
+            ["sum(k^2, 1, 10, k) =", "385"],
+            ["integrate(integrate(x*y, 0, x, y), 0, 1, x) =", "1 ∕ 8 = 0.125"],
+            ["q(a) := (1 + a / 2) ^ 2", null],
+            ["q(2) =", "4"],
+            ["g(a) := limit((1 + a/m)^m, m, infinity)", null],
+            ["g(2) =", "e² ≈ 7.389056099"],
+            ["F(t) := integrate(t*s, 0, 1, s)", null],
+            ["F(4) =", "2"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        /* TP8 13: the work along X = (t − 1, t², 2t), 1 <= t <= 3, written in t */
+        this.math(document, "integrate(3*(t-1)*1 - (t-1)*(2t)*(2t) + t^2*(2t)*2, 1, 3, t) =");
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            const region = document.regions[k];
+            this.Eq(region.error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Eq(region.result, entry[1], entry[0]);
+        });
+        this.Check(document.regions[sources.length].result.indexOf("122 ∕ 3") === 0,
+                   document.regions[sources.length].result);
+        /* "lim x→a" drawn from either order */
+        const qalc = MathAst.limitParts(MathAst.parse("limit(sin(x)/x, 0, x)").args);
+        const palette = MathAst.limitParts(MathAst.parse("limit(sin(x)/x, x, 0)").args);
+        this.Eq(qalc.variable.name + " " + palette.variable.name, "x x");
+        this.Eq(MathAst.source(qalc.point) + " " + MathAst.source(palette.point), "0 0");
+        const both = MathAst.limitParts(MathAst.parse("limit(x*a, a, x)").args);
+        this.Eq(both.variable.name, "x", "both bare: the one the body uses, Qalculate's order");
+        const html = Mathml.node(MathAst.parse("limit(sin(x)/x, 0, x)"));
+        this.Check(html.indexOf("<mi>x</mi><mo>&#x2192;</mo><mn>0</mn>") >= 0, html);
+    }
+
     testReadsUnits() {
         const document = this.doc();
         this.math(document, "1 m + 1 ft");
