@@ -468,6 +468,96 @@ The six increments above are done.  The next plan is:
 - Remaining: a full MathML importer, Flatpak, DOCX or Mathcad import; LaTeX
   remains the interchange format.
 
+## Plan: the Análisis Matemático II exercise guide
+
+A pass over a university exercise guide of Análisis Matemático II (twelve
+units, about 330 items) and one of its finals, each kind of exercise tried
+in the app, found what a student cannot do on the paper yet.  About 70 items
+are theory and need nothing; the 3D figures and the iterated integrals (with
+variable bounds, polar, cylindrical and spherical) are covered.  The rest,
+ordered by what gives wrong answers silently first and then by the items a
+gap blocks:
+
+### A. Silent wrong answers (bugs)
+
+- **A1. The limit as it is typed.**  The palette, the LaTeX reader, the
+  layout and MathML build `limit(f, x, a)`; Qalculate and the Catalog read
+  `limit(f, a, x)`, so a limit typed with the palette comes back unevaluated
+  (about 50 items).  `MathAst.limitParts` tells the variable from the point
+  (the bare symbol; when both are, the one in the body; else Qalculate's
+  order), the Engine sends Qalculate's order, the layout and MathML draw
+  "lim x→a" from either; papers need no migration.  The palette keeps
+  building `limit(f, x, a)`.
+- **A2. A bound variable that is a unit or a constant.**  `diff(t^2, t)`
+  reads t as the tonne, `integrate(u^2, 0, 1, u)` and θ, φ, ρ fail (about 60
+  items: every curve in t, surface in u, v, polar and spherical angle).  The
+  variable of `diff`, `integrate`, `limit`, `sum` and `product` that the
+  paper does not define is renamed to a free single-letter unknown (`\t`)
+  inside that call, and back in the result.  `integrate(f, x)` with a bare
+  symbol is the antiderivative, not a lower bound.  Unknowns are shown
+  without Qalculate's quotes ('t').
+- **A3. Holes in 2D plots.**  A sample whose exact value is a surd
+  (`√(3) ≈ 1.73`) becomes null; take its decimal.
+- **A4. Free symbolic constants** (a, h, R in an answer "in terms of R"):
+  a name the paper uses as an unknown but Qalculate knows as a unit or a
+  constant is reported in the region, with the way out.
+
+### B. A richer 2D plot (about 75 items together)
+
+One plot region, a line per item, beside today's y = f(x):
+
+- **B1. Parametric and polar curves**: `(x(t), y(t)), a <= t <= b` with
+  arrows the way t runs; `r = f(θ), a <= θ <= b`.  (TP2, TP3, TP8, TP11; the
+  final's semicircle.)
+- **B2. Implicit curves and families**: `F(x, y) = G(x, y)`, and a family
+  `x^2 + 4y^2 = C, C = 1, 2, 4`; `x = g(y)`.  Level sets as in `Scene3D`.
+  (Orthogonal trajectories, families of curves: TP1, TP12.)
+- **B3. Regions from inequalities**, shaded where all hold, with their
+  boundary: the natural domain of a function, an integration region, a
+  Green region.  (About 42 items, 14 asking for the drawing: TP2, TP8, TP9,
+  TP11.)  Later: the iterated integral's bounds read off the region.
+- **B4. Fields**: a direction or vector field `field (2y - x, x)` and field
+  lines through chosen points, oriented, by the ODE code.  (TP12 13, TP1.)
+- The plot keeps equal units on demand (a circle is round) and a y range.
+
+### C. Vector calculus in math regions (about 40 items)
+
+- **C1.** `diff` and `integrate` on a vector, component by component.
+- **C2.** A function defined by a derivative, `fx(x, y) := diff(f(x, y),
+  x)`, evaluates at a point (today `fx(1, 3)` differentiates by 3).
+- **C3.** Catalog functions: gradient, Jacobian, Hessian, divergence, curl,
+  a two- and three-variable Taylor polynomial, the derivative at a point,
+  the antiderivative; `dsolve` with its real argument order (y0, x0).
+
+### D. ODEs solved in closed form (about 41 items; TP1 and TP12)
+
+Qalculate's `dsolve` does first order only, and answers some wrongly
+without a word (TP1 07b gives 0).
+
+- **D1.** Every closed-form answer checked by substituting it back; one that
+  fails is reported, not shown.
+- **D2.** Linear with constant coefficients, any order: characteristic
+  roots, undetermined coefficients for polynomial · exponential · sine and
+  cosine right-hand sides, variation of parameters otherwise; initial
+  values.
+- **D3.** First order: linear by an integrating factor, exact, homogeneous,
+  Bernoulli; the family's ODE and orthogonal trajectories as a check.
+- **D4.** Linear systems by the matrix exponential.
+
+### E. Solve blocks for Lagrange (5–6 items)
+
+More seeds (or continuation) so every constrained extremum is found, `pi`
+and `e` accepted, seeds where the equations are undefined skipped.
+
+### F. Smaller
+
+A piecewise 3D surface; critical points of a surface with `abs`; a radial
+surface's critical points (a circle of them, not hundreds).
+
+**Order:** A, then B (B1, B2, B3, B4), C, D, E, F.  Each step brings its
+tests, its README and docs lines, and a page of exercises to
+`examples/` that shows it.
+
 ## Testing strategy
 
 Three layers:
