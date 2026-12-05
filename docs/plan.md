@@ -525,7 +525,7 @@ One plot region, a line per item, beside today's y = f(x):
   lines through chosen points, oriented, by the ODE code.  (TP12 13, TP1.)
 - The plot keeps equal units on demand (a circle is round) and a y range.
 
-### C. Vector calculus in math regions (about 40 items)
+### C. Vector calculus in math regions (about 40 items) (done)
 
 - **C1.** `diff` and `integrate` on a vector, component by component.
 - **C2.** A function defined by a derivative, `fx(x, y) := diff(f(x, y),

@@ -114,7 +114,17 @@ calculus call, a single letter the paper does not define (but e, i, π) is
 an unknown too, a symbolic constant of the answer, unless the call writes a
 number with a unit (`Engine.writesQuantity`), which keeps its units.  The result
 gives each renamed unknown its name back (`Engine.unrename`: Qalculate writes
-`\t` as `'t'`).
+`\t` as `'t'`).  Before that, `Engine.expandCalculus` writes out what
+Qalculate lacks, in `diff`: `grad`, `div`, `curl`, `jacobian`, `hessian`,
+`laplacian`, `taylor` (each multi-index's derivative at the point by
+`diff`'s fourth argument, one variable after another, a variable of order 0
+put in; the polynomial's variables made unknowns of their own), and `diff` or
+`integrate` of a vector, or of a function the paper defines as a vector
+(`Engine.vectors`, from the pass's definitions), component by component.
+`dsolve` is left alone, its y and x its own.  A function definition whose
+right side has calculus is worked out once with its parameters as unknowns
+and defined as the result (`'x'` back to `\x`), since a definition as written
+would differentiate each call's numbers.
 
 A `cases([...])` source with a final single-cell row is rewritten to nested
 `if(cond, expr, else)` before Qalculate sees it; without that row it stays

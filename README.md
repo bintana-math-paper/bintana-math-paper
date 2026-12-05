@@ -123,6 +123,16 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   `integrate(f, x)` for the antiderivative; and a letter the paper does not
   define is a symbolic constant there (`integrate(R^2 sin(φ), 0, pi, φ)` is
   `2R²`), unless the call writes a quantity such as `2 m`.
+- **Vector calculus**: `grad(f, [x, y, z])`, `div([P, Q, R], [x, y, z])`,
+  `curl` (of a plane field, `Q'x − P'y`), `jacobian`, `hessian`, `laplacian`,
+  `taylor(f, [x, y], [a, b], n)` (one variable: `taylor(f, x, a, n)`), the
+  derivative at a point `diff(f, x, n, a)`, and `diff`/`integrate` of a vector
+  component by component, a function the paper defines as one included
+  (`r(t) := [cos(t), sin(t), t]`, then `diff(r(t), t)`).  A function defined
+  by a derivative, `fx(x, y) := diff(f(x, y), x)`, is worked out once, so
+  `fx(1, 3)` is the derivative there.  Insert > Function lists them, with
+  `dsolve`, whose initial value comes first: `dsolve(diff(y, x) = 2x, 4, 1)`
+  is the solution with y(1) = 4.
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
   evaluated lines ending in `=`, whose result is drawn after the sign and can
   be formatted per region (display only; the value is unchanged).  A

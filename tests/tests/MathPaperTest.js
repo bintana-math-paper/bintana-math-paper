@@ -90,6 +90,39 @@ class MathPaperTest extends Test {
         this.Check(html.indexOf("<mi>x</mi><mo>&#x2192;</mo><mn>0</mn>") >= 0, html);
     }
 
+    /* Vector calculus written out in diff: grad, div, curl, jacobian,
+     * hessian, laplacian, a Taylor polynomial in one or two variables, the
+     * derivative of a vector or of a function the paper defines as one;
+     * a function defined by a derivative is worked out once (fx(1, 3) was
+     * 0); dsolve keeps its own y and x. */
+    testVectorCalculus() {
+        const document = this.doc();
+        const sources = [
+            ["f(x, y) := x^2*y^3", null],
+            ["fx(x, y) := diff(f(x, y), x)", null],
+            ["fx(1, 3) =", "54"],
+            ["curl([x - y, x + y], [x, y]) =", "2"],
+            ["taylor(e^(x*y), [x, y], [1, 0], 2) =", "x ⋅ y + y² ∕ 2 + 1"],
+            ["r(t) := [cos(t), sin(t), t]", null],
+            ["diff(r(t), t) =", "[−sin(t)  cos(t)  1]"],
+            ["diff([t^2, sin(t), t], t) =", "[2t  cos(t)  1]"],
+            ["g(x, y) := grad(x^2 + y^2, [x, y])", null],
+            ["g(1, 2) =", "[2  4]"],
+            ["dsolve(diff(y, x) = 2x, 4, 1) =", "x² + 3"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.math(document, "grad(x^2, 3) =");
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            this.Eq(document.regions[k].error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Eq(document.regions[k].result, entry[1], entry[0]);
+        });
+        this.Check(document.regions[sources.length].error.indexOf("a vector of names") >= 0,
+                   document.regions[sources.length].error);
+    }
+
     /* A single letter the paper does not define is a symbolic constant
      * inside a calculus call, as an answer "in terms of R" asks: R is not
      * the roentgen there, nor a the are.  A call that writes a quantity
