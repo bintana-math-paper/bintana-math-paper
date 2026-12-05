@@ -501,7 +501,9 @@ gap blocks:
   without Qalculate's quotes ('t').
 - **A3. Holes in 2D plots.** (done)  A sample whose exact value is a surd
   (`√(3) ≈ 1.73`) becomes null; take its decimal.
-- **A4. Free symbolic constants** (a, h, R in an answer "in terms of R"):
+- **A4. Free symbolic constants** (done, as symbols rather than a
+  report: inside a calculus call a single letter the paper does not define
+  is an unknown, unless the call writes a number with a unit) (a, h, R in an answer "in terms of R"):
   a name the paper uses as an unknown but Qalculate knows as a unit or a
   constant is reported in the region, with the way out.
 

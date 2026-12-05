@@ -90,6 +90,31 @@ class MathPaperTest extends Test {
         this.Check(html.indexOf("<mi>x</mi><mo>&#x2192;</mo><mn>0</mn>") >= 0, html);
     }
 
+    /* A single letter the paper does not define is a symbolic constant
+     * inside a calculus call, as an answer "in terms of R" asks: R is not
+     * the roentgen there, nor a the are.  A call that writes a quantity
+     * (2 m) keeps its units, and a defined name its value. */
+    testCalculusSymbolicConstants() {
+        const document = this.doc();
+        const sources = [
+            ["integrate(integrate(integrate(ρ^2*sin(φ), 0, R, ρ), 0, pi, φ), 0, 2pi, θ) =",
+             "(4 ∕ 3) ⋅ π ⋅ R³ ≈ 4.188790205R³"],
+            ["integrate(R^2*sin(φ), 0, pi, φ) =", "2R²"],
+            ["diff(m*g*h, h) =", "g ⋅ m"],
+            ["integrate(2 m * x, 0, 1, x) =", "1 m"],
+            ["integrate(b*x, 0, 2, x) =", "6"],
+            ["b := 3", null]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            this.Eq(document.regions[k].error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Eq(document.regions[k].result, entry[1], entry[0]);
+        });
+    }
+
     /* A plotted value whose exact form is a surd is its decimal, not a
      * hole: sqrt(4 - x^2) at x = ±1 is √3. */
     testPlotSampleSurds() {
