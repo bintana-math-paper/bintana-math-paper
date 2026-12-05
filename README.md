@@ -130,9 +130,26 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   component by component, a function the paper defines as one included
   (`r(t) := [cos(t), sin(t), t]`, then `diff(r(t), t)`).  A function defined
   by a derivative, `fx(x, y) := diff(f(x, y), x)`, is worked out once, so
-  `fx(1, 3)` is the derivative there.  Insert > Function lists them, with
-  `dsolve`, whose initial value comes first: `dsolve(diff(y, x) = 2x, 4, 1)`
-  is the solution with y(1) = 4.
+  `fx(1, 3)` is the derivative there.  Insert > Function lists them.
+- **Differential equations in closed form**: `dsolve(equation)` is the
+  general solution, in constants C1, C2, …; `dsolve(diff(y, x) = 2x, 4, 1)`
+  the one with y(1) = 4 (the value first), and an equation of order n takes
+  `[y(x0), y'(x0), …], x0`.  Any letters serve (`diff(T, t) = -k (T - A)`,
+  k a constant of the answer unless the paper defines it).  Linear equations
+  with constant coefficients are solved at any order (characteristic roots,
+  undetermined coefficients for p(x) e^(ax) cos bx terms, variation of
+  parameters otherwise); first-order ones as linear (integrating factor),
+  Bernoulli, exact (also with an integrating factor of x or of y alone, which
+  covers the separable ones), homogeneous, or by Qalculate's own `dsolve`; a
+  linear system with constant coefficients, `dsolve([diff(x, t) = -y;
+  diff(y, t) = x], [1, 0], 0)`, through e^(tA), its answer a column.  Every
+  answer is put back into the equation first, and one that does not satisfy
+  it is an error; an exact or homogeneous equation that cannot be solved for
+  y answers implicitly, `C1 = x² + x y + y²`.  The answer is shown without
+  its decimal side.  `examples/odes.mpaper` has nine exercises solved this
+  way.  Still out: equations of higher order with variable coefficients and
+  nonlinear ones above first order (the ODE region integrates those
+  numerically).
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
   evaluated lines ending in `=`, whose result is drawn after the sign and can
   be formatted per region (display only; the value is unchanged).  A
@@ -733,6 +750,7 @@ lib/mathpaper/       the widget-free library
   MathEdit.js          editor tree mutations
   Plot.js              formula and sampled-curve drawing
   Plane.js             the 2D plane: parametric, polar, implicit curves, families, regions, fields
+  OdeSolve.js          dsolve in closed form: linear, Bernoulli, exact, homogeneous, systems
   Compiled.js          a plain-arithmetic expression as a JavaScript function
   Scene3D.js           3D plot geometry: surfaces, intersection, notable points
   Plot3D.js            3D plot drawing: projection, depth order, labels, panel
@@ -805,6 +823,13 @@ library; `QALCULATE_LIB` names a non-sibling build.
   seconds.  Fixed stiff steps are implicit Euler; with a tolerance they are
   adaptive implicit trapezoidal.  A very tight tolerance on a very stiff
   equation can exhaust the adaptive attempts.
+- `dsolve` in closed form does not solve equations of higher order with
+  variable coefficients, nonlinear ones above first order, or one whose
+  solution needs an integral Qalculate cannot do; it says so, and the ODE
+  region integrates them numerically.  A decimal in the equation is read as
+  its fraction.  `t` written outside a calculus call is still the tonne, so a
+  solution defined as `X(t) := dsolve(…)` is drawn by a plot whose variable
+  is t, and shown by its `dsolve(…) =` line.
 - The DAE path is backward Euler with events on states; with a tolerance it
   adapts by step doubling.  Units follow the same explicit derivative-unit
   rule as the other ODE paths.  The initial state is projected onto the

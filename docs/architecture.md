@@ -27,7 +27,8 @@ lib/mathpaper
       │
       ├── MathAst ── MathLatex
       ├── MathLayout ← MathEdit
-      ├── Plot
+      ├── OdeSolve
+      ├── Plot ── Plane
       ├── Scene3D ── Plot3D
       └── Pdf
 ```
@@ -121,7 +122,8 @@ Qalculate lacks, in `diff`: `grad`, `div`, `curl`, `jacobian`, `hessian`,
 put in; the polynomial's variables made unknowns of their own), and `diff` or
 `integrate` of a vector, or of a function the paper defines as a vector
 (`Engine.vectors`, from the pass's definitions), component by component.
-`dsolve` is left alone, its y and x its own.  A function definition whose
+A source that is a `dsolve` call is solved by `OdeSolve` instead, which
+answers the solution with its own unknowns and their names.  A function definition whose
 right side has calculus is worked out once with its parameters as unknowns
 and defined as the result (`'x'` back to `\x`), since a definition as written
 would differentiate each call's numbers.
@@ -592,7 +594,13 @@ the no-display path used by tests and by preview sizing.
 coordinates; `MathRegion` uses it for the caret and hit-testing.
 
 Single-glyph symbols are drawn in italic through Pango markup.  Delimiters,
-brackets and radicals are drawn as paths where a glyph would not stretch.
+brackets and radicals are drawn as paths where a glyph would not stretch;
+with the glyph plugin a fence is the font's variant up to its largest (3.82
+times the body size), and a drawn path above that, so a column of fractions
+or a system of equations stays inside its brackets.  `integrate(f, x)` is
+drawn as ∫ f dx with no limits, the antiderivative `Engine.calculusSource`
+reads it as.  A result Qalculate writes with bars, `ln(|x|)`, is read as
+`abs` (`Scene3D.bars`) when it does not parse, and drawn with bars again.
 
 ### `MathEdit.js`
 
@@ -653,6 +661,46 @@ of their values, padded), widens the shorter span for equal units, draws a
 grid at round steps (`Plane.step`), the axes through O, and the items
 clipped to the frame, a region at 0.28, a parametric curve or a field line
 with three arrows the way it runs.
+
+### `OdeSolve.js`
+
+`dsolve` in closed form.  `OdeSolve.read` takes a source that is one
+`dsolve` call; `OdeSolve.solve` reads the equation on its tree, the function
+and the variable from its `diff` calls, and puts y and each derivative as
+Qalculate unknowns (`\a`, `\b`, …), the variable as `\x`, a lone or
+subscripted letter the paper does not define as one more unknown, a decimal
+as its fraction (4.35 would make every answer approximate).  The
+coefficients are `diff(L, y⁽ᵏ⁾)` of L = left − right; the equation is linear
+when none has y in it.  Linear with constant coefficients: the
+characteristic polynomial's roots (Qalculate's `solve`, the roots found
+divided out and the rest solved again, a multiplicity from the derivatives
+at the root, a complex pair as e^(αx) cos βx and sin βx, a root with a
+parameter whose sign is unknown kept as e^(root x)); the right-hand side by
+undetermined coefficients when each term is p(x) e^(αx) cos or sin βx (the
+trial's coefficients from the residual's derivatives at 0, exact numbers,
+by normal equations), by variation of parameters otherwise (Wronskian,
+Cramer, an antiderivative per term).  First order linear: e^(−∫p), each
+c·ln u of the exponent taken out as u^c (`OdeSolve.exponential`), since
+Qalculate leaves e^(2 ln x) as it is.  First order not linear, M + N y' = 0,
+in this order: Bernoulli for each candidate n (the powers of y written, 2,
+−1, 3, 1/2, −2), linear in y¹⁻ⁿ; exact, as written and multiplied by each
+denominator of the equation, with μ(x) or μ(y) when (M_y − N_x)/N or
+(N_x − M_y)/M depends on one variable; homogeneous, y = u x, separable; last
+Qalculate's own `dsolve`.  An exact or homogeneous answer Φ(x, y) = C is
+solved for y when it has one root (Qalculate's integer n at 0), or one
+through the initial value, and stays implicit otherwise.  Initial values
+fix the constants by Cramer on the values of the solutions and their
+derivatives at x0.  A linear system with constant coefficients (a vector of
+equations, B X' = A' X + g) is X' = A X + f with A = −B⁻¹A'; e^(tA) is
+Σ x_k(t) A^(k−1) (Leonard), the x_k the scalar solutions of A's
+characteristic polynomial with x_k^(j)(0) = δ(j, k − 1); X = e^(tA)(C +
+∫e^(−sA) f(s) ds), C from the initial values.  Every explicit answer is put
+back into the equation (exactly, or at three points with the constants and
+parameters at sample values) and refused when it fails; an implicit one is
+checked by Φ_x N − Φ_y M = 0.  The queries ask Qalculate for fractions and
+write e^u as exp(u), or it answers 0.05 and 20.08553692^x and what follows
+turns approximate.  `Engine.evaluate` shows a solved equation's exact side
+only (`Engine.exactPart`).
 
 ### `Compiled.js`
 

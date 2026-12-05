@@ -19,6 +19,9 @@ The vertical slice is usable end to end:
   residual, covariance, condition number and iteration diagnostics;
 - ODEs of order 1–6, scalar or several variables, with RK4, adaptive
   Dormand-Prince, fixed/adaptive stiff methods, units, events and records;
+- `dsolve` in closed form: linear with constant coefficients at any order,
+  first order linear, Bernoulli, exact, homogeneous, linear systems, each
+  answer checked in the equation;
 - index-1 DAEs, fixed or adaptive, with units and state events, consistent
   initialization by projection and index-2 constraints carried implicitly;
 - data regions with CSV statistics, column choice, scatter, linear fit and
@@ -30,7 +33,7 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
-- a widget-free `lib/mathpaper` with a console test suite (112 tests).
+- a widget-free `lib/mathpaper` with a console test suite (127 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -534,20 +537,27 @@ One plot region, a line per item, beside today's y = f(x):
   a two- and three-variable Taylor polynomial, the derivative at a point,
   the antiderivative; `dsolve` with its real argument order (y0, x0).
 
-### D. ODEs solved in closed form (about 41 items; TP1 and TP12)
+### D. ODEs solved in closed form (about 41 items; TP1 and TP12) (done, but the family's ODE)
 
 Qalculate's `dsolve` does first order only, and answers some wrongly
-without a word (TP1 07b gives 0).
+without a word (TP1 07b gives 0).  `OdeSolve` solves it on the tree;
+`examples/odes.mpaper` has nine of the guide's exercises.
 
-- **D1.** Every closed-form answer checked by substituting it back; one that
-  fails is reported, not shown.
-- **D2.** Linear with constant coefficients, any order: characteristic
+- **D1.** (done) Every closed-form answer checked by substituting it back;
+  one that fails is reported, not shown.
+- **D2.** (done) Linear with constant coefficients, any order: characteristic
   roots, undetermined coefficients for polynomial · exponential · sine and
   cosine right-hand sides, variation of parameters otherwise; initial
   values.
-- **D3.** First order: linear by an integrating factor, exact, homogeneous,
-  Bernoulli; the family's ODE and orthogonal trajectories as a check.
-- **D4.** Linear systems by the matrix exponential.
+- **D3.** (done, but the family) First order: linear by an integrating
+  factor, exact (μ(x), μ(y)), homogeneous, Bernoulli, separable.
+  Remaining: the family's ODE (eliminating C) and its orthogonal
+  trajectories in one call; today they are written as an equation.
+- **D4.** (done) Linear systems with constant coefficients by the matrix
+  exponential (Leonard's theorem), with a mass matrix B X' = A X + g.
+- Out: higher order with variable coefficients (x y'' − 2y' = 0 by w = y'
+  is written by hand), nonlinear above first order, an integral Qalculate
+  cannot do (TP1 13b's ∫e^(sin x) sin x cos x dx).
 
 ### E. Solve blocks for Lagrange (5–6 items)
 

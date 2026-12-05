@@ -123,6 +123,63 @@ class MathPaperTest extends Test {
                    document.regions[sources.length].error);
     }
 
+    /* dsolve in closed form, on the guide's equations (TP1, TP12): linear
+     * of any order with constant coefficients (variation of parameters,
+     * undetermined coefficients), first order linear, Bernoulli, exact
+     * (with μ(x) or μ(y)) and homogeneous, linear systems with constant
+     * coefficients; each answer checked in the equation and shown without
+     * its decimal side.  Qalculate's own said 0 to x y' − y = 2x² y. */
+    testOdeClosedForm() {
+        const document = this.doc();
+        const sources = [
+            ["dsolve(diff(y, x, 2) + y = sec(x)) =",
+             "cos(x) ⋅ C1 + (C2 + x) ⋅ sin(x) + cos(x) ⋅ ln(|cos(x)|)"],
+            ["dsolve(x*diff(y, x) - y = 2x^2*y) =",
+             "e^(x^2) ⋅ C1 ⋅ x"],
+            ["dsolve(diff(y, x, 4) - y = 0) =",
+             "sin(x) ⋅ C4 + cos(x) ⋅ C3 + e^x ⋅ C1 + C2 ∕ e^x"],
+            ["dsolve(diff(y, x, 2) + 2diff(y, x) + 2y = sin(2x) + cos(2x), [0, 1], 0) =",
+             "sin(2x) ∕ 10 − (3 ∕ 10) ⋅ cos(2x) + (3 ⋅ cos(x) + 11 ⋅ sin(x)) ∕ (10e^x)"],
+            ["dsolve(diff(y, x) - 2y/x = x^2*sin(3x)) =", "C1 ⋅ x² − (cos(3x) ⋅ x²) ∕ 3"],
+            ["dsolve((x^2 - 1)*diff(y, x) + x*y*(1 - y) = 0) =", "1 ∕ (√(x² − 1) ⋅ C1 + 1)"],
+            ["dsolve(diff(y, x) = (x*y^2 - 1)/(1 - x^2*y), 1, -1) =", "2y − y² ⋅ x² = −2x − 1"],
+            ["dsolve(diff(y, x) = (y + x*cos(y/x)^2)/x, pi/4, 1) =", "arctan(1 + ln(x)) ⋅ x"],
+            ["dsolve(y^2*cos(x) + (4 + 5y*sin(x))*diff(y, x) = 0) =", "C1 = sin(x) ⋅ y⁵ + y⁴"],
+            ["dsolve(diff(y, t, 2) + 4diff(y, t) + 5y = 0, [1, 0], 0) =",
+             "(cos(t) + 2 ⋅ sin(t)) ∕ e^(2t)"],
+            ["dsolve(diff(y, x, 2) + w^2*y = 0) =", "sin(|w| ⋅ x) ⋅ C2 + cos(|w| ⋅ x) ⋅ C1"],
+            ["k := 4", null],
+            ["dsolve(diff(y, x, 2) + k*y = 0) =", "sin(2x) ⋅ C2 + cos(2x) ⋅ C1"],
+            ["Y(t) := dsolve(diff(y, t, 2) + y = 0, [1, 0], 0)", null],
+            ["Y(pi) =", "−1"],
+            /* systems, by e^(tA): TP12 15e (a mass matrix) and 15f */
+            ["dsolve([diff(a, t) + 2diff(b, t) = -a - b - c; diff(a, t) + diff(b, t) = -a - c; " +
+             "-2diff(b, t) + diff(c, t) = b], [1, 1, -2], 0) =",
+             "[(3 − 2 ∕ e^t); (1 ∕ e^t); (1 ∕ e^t − 3)]"],
+            ["dsolve([diff(x, t) = 3x - y/2 - 3t^2 - t/2 + 3/2; diff(y, t) = 2y - 2t - 1], [2, 3], 0) =",
+             "[(t^2 + t + e^(3t) + e^(2t)); (t + 2e^(2t) + 1)]"],
+            ["dsolve([diff(x, t) = -y; diff(y, t) = x], [1, 0], 0) =", "[cos(t); sin(t)]"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.math(document, "dsolve(diff(y, x, 2) + x*y = 0) =");
+        this.math(document, "dsolve(diff(y, x, 2) - y = 0, 1, 0) =");
+        this.math(document, "dsolve([diff(x, t) = x*y; diff(y, t) = x]) =");
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            this.Eq(document.regions[k].error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Eq(document.regions[k].result, entry[1], entry[0]);
+        });
+        const n = sources.length;
+        this.Check(document.regions[n].error.indexOf("constant coefficients") >= 0,
+                   document.regions[n].error);
+        this.Check(document.regions[n + 1].error.indexOf("2 initial values") >= 0,
+                   document.regions[n + 1].error);
+        this.Check(document.regions[n + 2].error.indexOf("constant coefficients") >= 0,
+                   document.regions[n + 2].error);
+    }
+
     /* A single letter the paper does not define is a symbolic constant
      * inside a calculus call, as an answer "in terms of R" asks: R is not
      * the roentgen there, nor a the are.  A call that writes a quantity
@@ -1319,9 +1376,10 @@ class MathPaperTest extends Test {
         this.Check(Mathml.math("sum(1/n^2, 1, 10, n)").indexOf(
                    "<mo>=</mo>") > 0,
                    Mathml.math("sum(1/n^2, 1, 10, n)"));
-        const improper = Mathml.math("integrate(x^2, x)");
-        this.Check(improper.indexOf("&#x2212;&#x221E;") > 0 &&
-                   improper.indexOf("&#x221E;") > 0, improper);
+        /* integrate(f, x) is the antiderivative: a sign with no limits */
+        const antiderivative = Mathml.math("integrate(x^2, x)");
+        this.Check(antiderivative.indexOf("&#x221E;") < 0 &&
+                   antiderivative.indexOf("<msubsup>") < 0, antiderivative);
         this.Check(Mathml.math("\\frac{1}{2}").indexOf("<mfrac>") > 0,
                    Mathml.math("\\frac{1}{2}"));
 
@@ -4265,6 +4323,11 @@ class MathPaperTest extends Test {
 
         const matrix = MathLayout.layout("[1,2;3,4]");
         this.Eq(this.countSlot(matrix, "matrix.cell"), 4);
+        /* a fence taller than the font's largest variant is drawn to size:
+         * a column of fractions, a system of equations, stays inside it */
+        for (const fence of ["[", "]", "(", ")"])
+            this.Check(MathLayout.delimiter(fence, 200, 0).h >= 200,
+                       fence + " is " + MathLayout.delimiter(fence, 200, 0).h + " high for 200");
         this.Check(this.hasSlot(matrix, "matrix.cell"), "a matrix has cells");
 
         const integral = MathLayout.layout("integrate(x^2, 0, 1, x)");
@@ -4289,7 +4352,7 @@ class MathPaperTest extends Test {
                    "the integral's limits are at its top and bottom");
         /* A wide lower limit stays clear of the foot instead of sliding
          * under it, where the foot hid the minus of `−∞`. */
-        for (const source of ["integrate(x^2, x)", "integrate(x, -10, 10, x)"]) {
+        for (const source of ["integrate(x^2, -1000, 1, x)", "integrate(x, -10, 10, x)"]) {
             const wide = MathLayout.layout(source);
             const wideSign = this.slot(wide, "integral.operator");
             const wideLower = this.slot(wide, "integral.lower");
