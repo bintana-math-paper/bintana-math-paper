@@ -693,7 +693,9 @@ The figure is laid out in `Plot3D.Design` units and scaled to the region.
 Drawing order: the coordinate planes through O (faint), the surfaces as
 quadrilaterals clipped to the z range (Sutherland–Hodgman), shaded by their
 angle to a light beside the viewer and filled translucent from the farthest
-to the nearest, the side seen from below fainter (0.15 against 0.34: an
+to the nearest (an explicit surface's quads on every eighth row and column
+stroke that edge right after their fill, faintly, as mesh lines, except on
+the side seen from below), the side seen from below fainter (0.15 against 0.34: an
 explicit mesh's normals point up, an implicit one's along the gradient; a
 cylinder's way is its trace's, so it is not told apart), then each
 surface's outline (the mesh edges between quads, or triangles, that face

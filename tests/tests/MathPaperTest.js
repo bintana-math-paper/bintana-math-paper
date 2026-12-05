@@ -4553,13 +4553,17 @@ class MathPaperTest extends Test {
         Drawing.ToPng(800, 480, (p, w, h) => plot.draw(p, w, h));
         this.Check(plot.silhouettes.length > 20, plot.silhouettes.length + " outline edges");
         /* the far slope, seen from below through the near one, is fainter */
-        let under = 0, over = 0;
+        let under = 0, over = 0, lined = 0, linedUnder = 0;
         for (const bin of plot.cover.values())
             for (const quad of bin) {
                 if (quad.color.indexOf(",0.15)") > 0) under++;
                 if (quad.color.indexOf(",0.34)") > 0) over++;
+                if (quad.lines) lined++;
+                if (quad.lines && quad.color.indexOf(",0.15)") > 0) linedUnder++;
             }
         this.Check(under > 0 && over > under, under + " fainter, " + over + " seen from above");
+        /* mesh lines on the side seen from above only */
+        this.Check(lined > 0 && linedUnder === 0, lined + " lined, " + linedUnder + " below");
         for (const e of plot.silhouettes) {
             const m = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
             const n = [2 * m[0], 2 * m[1], 1], len = Math.hypot(n[0], n[1], n[2]);
