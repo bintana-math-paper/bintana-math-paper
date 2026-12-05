@@ -438,6 +438,10 @@ moving a plot is a geometry change that never invalidates a result
 A document from the old flow format has no geometry.  `Document.placeFlow`
 gives it the coordinates `Pdf.pageMap` would have printed; the window evaluates
 first, because a result is part of the height the region below must clear.
+A text region's height is measured a tenth narrower there (`textSlack`):
+the sheet's hinted screen fonts set a line up to some 8 % wider than the
+PDF, and a paragraph that gained a line on the sheet was cut by the region
+below it.
 Saving writes the geometry, so an old paper opens where it printed and never
 needs the flow again.  Before `pageMap`, `Document.splitFlowText` splits a
 flow text region taller than a page at paragraph boundaries (a too-tall

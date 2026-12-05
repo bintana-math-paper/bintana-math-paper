@@ -4565,6 +4565,15 @@ class MathPaperTest extends Test {
         this.Eq(document.regions.filter((r) => r.type === "pagebreak").length, 6);
         this.Eq(plots[2].scene.curve.radius, undefined);
         this.Check(plots[4].scene.curve.closed, "the circle of the paraboloid and the plane");
+        /* placed by the flow, a paragraph has the room it takes a tenth
+         * narrower: the sheet's hinted fonts set lines wider than the PDF */
+        Document.placeFlow(document);
+        const statement = document.regions[3];
+        this.Check(statement.height >= Pdf.height(statement, statement.width * 0.9,
+                                                  document.mathStyles, document.textStyles) &&
+                   statement.height > Pdf.height(statement, statement.width,
+                                                 document.mathStyles, document.textStyles),
+                   "room for one more line: " + statement.height);
     }
 
     /* A compiled surface is sampled finely; its outline is drawn where it
