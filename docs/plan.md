@@ -30,7 +30,7 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
-- a widget-free `lib/mathpaper` with a console test suite (103 tests).
+- a widget-free `lib/mathpaper` with a console test suite (107 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -242,7 +242,7 @@ curve they meet in, its orientation) without leaving the paper.
 - Done: a settings dialog whose preview turns by dragging; the view is kept
   beside the region and never recomputes the geometry; the sheet paints a
   cached bitmap and the PDF draws vectors.
-- Done: `tests/plot3d.sh` and eleven library tests; `tests/plot3d.mpaper` has
+- Done: `tests/plot3d.sh` and fifteen library tests; `tests/plot3d.mpaper` has
   the five intersection exercises of a set of calculus finals.  An earlier
   proof of concept drew through gnuplot; it was dropped for the Painter,
   which already had the projection and the labels' positions.
@@ -255,8 +255,13 @@ curve they meet in, its orientation) without leaving the paper.
   a profile showed where the drawing spent it.
 - Done: the stretches of the curve behind a surface are drawn dashed and
   lighter, tested against the drawn mesh, with a row in the key.
-- Remaining: implicit surfaces (marching tetrahedra; a prototype meshes a
-  torus in 0.6 s), level curves with the gradient and critical points, a parametric surface or
+- Done: implicit surfaces `F(x, y, z) = 0`, meshed by marching tetrahedra
+  in the box, chosen in the dialog or automatically when `z` has two
+  branches or no solution; their curve, shading by the gradient, a coarse
+  draft mesh for dragging, and their section with `y = 0`.  A sphere's two
+  branches had never been read (`component` is not a Qalculate function;
+  `element` is), and a curve on a sphere was called a circle; both fixed.
+- Remaining: level curves with the gradient and critical points, a parametric surface or
   curve as input, a sliver-free order where surfaces cross (splitting quads
   along the intersection), and turning the figure on the sheet itself.
 

@@ -92,10 +92,11 @@
         "Height": 34,
         "Items": [
           "Square",
-          "Disc"
+          "Disc",
+          "Implicit"
         ],
         "Index": 0,
-        "Tooltip": "Sample the explicit surface over the square range, or a disc around the z axis",
+        "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
         "AccessibleName": "Surface 1 domain"
       }
     },
@@ -145,10 +146,11 @@
         "Height": 34,
         "Items": [
           "Square",
-          "Disc"
+          "Disc",
+          "Implicit"
         ],
         "Index": 0,
-        "Tooltip": "Sample the explicit surface over the square range, or a disc around the z axis",
+        "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
         "AccessibleName": "Surface 2 domain"
       }
     },
@@ -198,10 +200,11 @@
         "Height": 34,
         "Items": [
           "Square",
-          "Disc"
+          "Disc",
+          "Implicit"
         ],
         "Index": 0,
-        "Tooltip": "Sample the explicit surface over the square range, or a disc around the z axis",
+        "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
         "AccessibleName": "Surface 3 domain"
       }
     },

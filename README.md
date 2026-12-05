@@ -425,10 +425,15 @@ document.
 **Insert > 3D plot (surfaces)** draws up to three surfaces, the curve two of
 them meet in, and the references an intersection exercise needs.  A surface
 is the equation as it is written: `x + y + z = 5`, `z = sqrt(x^2 + y^2)`,
-`x^2/4 + y^2 = 2y`.  Qalculate solves one with `z` for `z` (a sphere gives
-two pieces); one without `z` is a cylinder over the xy plane.  An explicit
-surface is sampled over the square range or, for a surface of revolution, a
-disc around the z axis; it may use the paper's definitions.
+`x^2/4 + y^2 = 2y`.  Qalculate solves one with `z` for `z`; one without `z`
+is a cylinder over the xy plane.  An explicit surface is sampled over the
+square range or, for a surface of revolution, a disc around the z axis; it
+may use the paper's definitions.  A surface with no single explicit piece is
+**implicit**: `F(x, y, z) = 0` meshed in the whole box (marching
+tetrahedra).  That is automatic when `z` comes in two branches (a sphere, a
+torus, `x^4 + y^4 + z^4 = 16`) or cannot be solved for (`z^3 + z = x`,
+`sin(x) + sin(y) + sin(z) = 0`), and the **Implicit** domain asks for it; it
+needs plain arithmetic, without units or functions the paper defines.
 
 Every surface is read as `G(x, y, z) = 0` (`z − f` for an explicit one) and
 compiled to a JavaScript function when it is plain arithmetic, which is
@@ -721,9 +726,11 @@ library; `QALCULATE_LIB` names a non-sibling build.
   paragraph that is not a list item but starts with `- ` is saved as `\- `.
   The block types with settings (data, matrix, solve, ODE, plot, 3D plot)
   open a settings dialog on double-click.
-- A 3D plot refuses an implicit surface Qalculate cannot solve for `z`
-  (`x^2 + y^2 + z^2 + sin(z) = 4`), and two cylinders written with units or
-  defined functions.  The surfaces are translucent quadrilaterals painted far
+- A 3D plot refuses a surface it can neither solve for `z` nor compile (one
+  written with units or a function the paper defines that `z` cannot be
+  isolated in), and two cylinders written with units or defined functions.
+  An implicit surface is meshed with cubes of a 26th of the box, so a
+  feature much smaller than that is lost.  The surfaces are translucent quadrilaterals painted far
   to near: where two cross, a sliver of the farther one can be drawn in
   front.  The geometry takes a few hundred milliseconds when it compiles and
   one to two seconds through Qalculate, and is cached like any result; on the

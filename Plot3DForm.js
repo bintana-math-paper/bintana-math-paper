@@ -37,7 +37,7 @@ export class Plot3DForm extends Form {
             const s = surfaces[i] || {};
             this["Eq" + (i + 1)].Text = s.equation || "";
             this["Name" + (i + 1)].Text = s.label || "";
-            this["Dom" + (i + 1)].Index = s.domain === "disc" ? 1 : 0;
+            this["Dom" + (i + 1)].Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(s.domain));
         }
         const c = region.curve;
         this.ChkCurve.Active = !!c;
@@ -77,7 +77,7 @@ export class Plot3DForm extends Form {
         for (let i = 1; i <= 3; i++)
             surfaces.push({ equation: this["Eq" + i].Text,
                             label: this["Name" + i].Text,
-                            domain: this["Dom" + i].Index === 1 ? "disc" : "rect" });
+                            domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect" });
         const points = [];
         for (const line of String(this.PointsText.Text || "").split("\n")) {
             const colon = line.indexOf(":");

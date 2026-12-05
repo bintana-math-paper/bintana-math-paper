@@ -4265,8 +4265,8 @@ class MathPaperTest extends Test {
         this.Check(labels.indexOf("min of S_1 = (0, 0, 0)") >= 0, labels.join(" | "));
         this.Check(labels.indexOf("max of S_2 = (0, 0, 6)") >= 0, labels.join(" | "));
         this.Eq(scene.cuts.length, 2);
-        this.Check(scene.cuts[0].text.indexOf("abs(x)") >= 0 ||
-                   scene.cuts[0].text.indexOf("|x|") >= 0, scene.cuts[0].text);
+        /* Qalculate's |x| is written abs(x), which the key can typeset */
+        this.Check(scene.cuts[0].text.indexOf("abs(x)") >= 0, scene.cuts[0].text);
         this.Eq(scene.cuts[0].points.length, 201);
     }
 
@@ -4323,12 +4323,13 @@ class MathPaperTest extends Test {
         this.Check(labels.indexOf("P_0 = (0, 2, −2)") >= 0, labels.join(" | "));
     }
 
-    /* An equation Qalculate cannot solve for z is the region's error; the
-     * other regions are calculated as usual. */
+    /* An equation neither Qalculate can solve for z nor the compiler can
+     * read (a function nobody defined) is the region's error; the other
+     * regions are calculated as usual. */
     testPlot3DErrorStaysInItsRegion() {
         const document = this.doc();
         document.regions.push(this.plot3d(
-            [{ equation: "z + sin(z) = x" }, { equation: "z = 1" }]));
+            [{ equation: "z + sin(z) = nosuch(x)" }, { equation: "z = 1" }]));
         this.math(document, "2 + 2 =");
         this.engine.evaluateDocument(document);
         this.Check(document.regions[0].error.indexOf("S1") === 0,
@@ -4399,6 +4400,104 @@ class MathPaperTest extends Test {
                        "vertical");
             this.Check(Math.abs(last[2] - first[2]) > 3.9, "from the bottom of the range to its top");
         }
+    }
+
+    /* A sphere solves for z in two branches: it is meshed as F = 0 instead,
+     * so its equator has no seam, and the circle where z = 1 cuts it is whole. */
+    testPlot3DTwoBranches() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "x^2 + y^2 + z^2 = 4" }, { equation: "z = 1" }],
+            { range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] } }));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const scene = region.scene;
+        this.Eq(scene.surfaces[0].kind, "implicit");
+        this.Check(scene.surfaces[0].meshes[0].triangles.length > 1000, "a closed mesh");
+        this.Check(scene.curve.closed, "the circle is one closed curve");
+        this.Check(this.near(scene.curve.radius, Math.sqrt(3), 1e-6), String(scene.curve.radius));
+        const notes = scene.notes.map((n) => n.label);
+        this.Check(notes.indexOf("z = 1") >= 0, notes.join(" | "));
+        for (const q of scene.curve.points)
+            this.Check(this.near(q[0] * q[0] + q[1] * q[1] + q[2] * q[2], 4, 1e-9) &&
+                       this.near(q[2], 1, 1e-9), "on both: " + q.join(", "));
+    }
+
+    /* z^3 + z = x cannot be solved for z: it is implicit by itself, and its
+     * curve with a cylinder closes across the cylinder's seam. */
+    testPlot3DImplicit() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "z^3 + z = x" }, { equation: "x^2 + y^2 = 4" }],
+            { range: { x: [-3, 3], y: [-3, 3], z: [-2, 2] } }));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const scene = region.scene;
+        this.Eq(scene.surfaces[0].kind, "implicit");
+        this.Eq(scene.curves.length, 1);
+        this.Check(scene.curve.closed, "closed around the cylinder");
+        const labels = scene.points.map((q) => q.label);
+        this.Check(labels.indexOf("C(0) = (2, 0, 1)") >= 0, labels.join(" | "));
+        /* chosen in the dialog, an implicit surface needs plain arithmetic */
+        const other = this.doc();
+        this.math(other, "bowl(u, v) := u^2 + v^2");
+        other.regions.push(this.plot3d(
+            [{ equation: "z = bowl(x, y)", domain: "implicit" }, { equation: "z = 1" }]));
+        this.engine.evaluateDocument(other);
+        this.Check(other.regions[1].error.indexOf("plain arithmetic") >= 0, other.regions[1].error);
+    }
+
+    /* A closed curve on a sphere has every point at one distance from its
+     * centre, and is still no circle: no centre and no radius unless the
+     * curve is planar. */
+    testPlot3DCurveNotPlanar() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "x^2 + y^2 + z^2 = 4" }, { equation: "z = x^2 - y^2" }],
+            { range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] } }));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const scene = region.scene;
+        this.Check(scene.curve.closed, "closed");
+        this.Eq(scene.curve.radius, undefined);
+        this.Eq(scene.notes.filter((n) => n.kind === "radius").length, 0);
+        this.Check(!scene.points.some((q) => q.label.indexOf("centre") === 0),
+                   scene.points.map((q) => q.label).join(" | "));
+    }
+
+    /* The cut with y = 0 of an implicit surface is its level set there, the
+     * two circles of a torus, and its equation is written F = 0. */
+    testPlot3DImplicitCut() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "(sqrt(x^2 + y^2) - 2)^2 + z^2 = 1", label: "torus" },
+             { equation: "z = x / 3 + 0.2" }],
+            { range: { x: [-3.5, 3.5], y: [-3.5, 3.5], z: [-2, 2] }, panel: "cut-y0" }));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const scene = region.scene;
+        this.Eq(scene.curves.length, 2);
+        const cut = scene.cuts.filter((c) => c.surface === 0)[0];
+        this.Check(!!cut && cut.math.indexOf("= 0") > 0 && cut.math.indexOf("|") < 0,
+                   cut ? cut.math : "no cut");
+        this.Eq(cut.points.filter((q) => q[1] === null).length, 1);
+        for (const q of cut.points)
+            if (q[1] !== null)
+                this.Check(this.near(Math.pow(Math.abs(q[0]) - 2, 2) + q[1] * q[1], 1, 1e-6),
+                           "on a circle: " + q.join(", "));
+        this.Eq(Document.plot3dValue({ type: "plot3d",
+            surfaces: [{ equation: "z = x", domain: "implicit" }, { equation: "z = y", domain: "box" }]
+        }).surfaces.map((s) => s.domain).join(" "), "implicit rect");
+        const png = Path.Join(Application.CacheDirectory, "math-plot3d-implicit.png");
+        Drawing.Save(png, 800, 480, (p, w, h) => Plot3D.drawRegion(p, w, h, region));
+        this.Check(File.Info(png).Size > 20000, "the torus draws");
+        Drawing.Save(png, 400, 240, (p, w, h) => Plot3D.drawRegion(p, w, h, region, { draft: true }));
+        this.Check(File.Info(png).Size > 0, "and its draft");
+        File.Delete(png);
     }
 
     /* The circle where the cone meets the paraboloid: its far side is behind

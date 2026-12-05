@@ -614,35 +614,57 @@ A `plot3d` region is computed by `Scene3D` during the document pass and
 drawn by `Plot3D`, which never calls Qalculate.  `Scene3D.build` classifies
 each surface with Qalculate itself: `solve(eq, z)` gives the explicit pieces
 (`5 - x - y`; a vector of two for a sphere) and an equation without `z` is a
-cylinder `G(x, y) = 0`.  An expression is evaluated by `Compiled` when it
+cylinder `G(x, y) = 0`.  The branches of a vector are read with
+`element(vector, i)`.  An equation with no single explicit piece (two
+branches, or no solution Qalculate finds) is implicit when its `F = lhs −
+rhs` compiles, and so is one whose domain is `implicit`.  An expression is evaluated by `Compiled` when it
 is plain arithmetic (see below); otherwise it becomes a Qalculate function of
 `x, y` (`Qalculate.Define`, once per expression), and a row of points is
 evaluated as one vector; `Scene3D.cells` reads the answer back, including the decimal
 side of `exact = approx.` and Qalculate's `first:step:last` spelling of an
 arithmetic run.  An explicit piece is a mesh over the square range or a disc
 around the z axis; a cylinder's trace (marching squares on `G`) is raised
-over the z range.
+over the z range.  An implicit surface is meshed by marching tetrahedra
+(`implicitMesh`): the box in cubes, 26 along its longest side
+(`Scene3D.implicitCells`), each cube in six tetrahedra around its main
+diagonal, one or two triangles where `F` changes sign; a vertex on a grid
+edge or diagonal is shared through its key, so the mesh is connected.  Each
+vertex is moved onto `F = 0` by one Newton step along the gradient (kept
+only inside the box and within a cell) and keeps the unit gradient as its
+normal, which `Plot3D` shades by, so the facets do not show.  A second mesh
+of 14 cubes (`draftCells`) is drawn while a preview is dragged.
 
 Each piece is also `G(x, y, z) = 0`: `z − f` for an explicit piece, `G(x, y)`
-for a cylinder (`Scene3D.pieces`).  When both compile, the intersection is
-the zero of one on a mesh of the other (`meshCurve`): an explicit piece over a
-90 × 90 xy grid, or a cylinder's trace raised over 60 z levels, as triangles
+for a cylinder, `F` for an implicit surface (`Scene3D.pieces`).  When both
+compile, the intersection is the zero of one on a mesh of the other
+(`meshCurve`), the mesh being an explicit piece's when there is one, a
+cylinder's next and an implicit surface's last: an explicit piece over a
+90 × 90 xy grid, a cylinder's trace raised over 60 z levels, or the implicit
+surface again with 64 cubes (`curveCells`), as triangles
 with shared vertices; a segment per triangle the other `G` changes sign on,
 joined through the mesh edges; every point moved onto both surfaces by
 Newton's minimal-norm step for `[G_a, G_b]` with numerical gradients (it stays
 put where the normals are parallel, at a point where the surfaces touch); and
 `keep` drops points off either surface or out of the range and splits a
-chain at a step far longer than the typical one.  Two cylinders meet in
+chain at a step far longer than the typical one; a chain that comes back to
+its start (across a cylinder's seam, where the first column is repeated) is
+closed.  Two cylinders meet in
 vertical lines this way.  A piece that needs Qalculate keeps the earlier
 path: marching squares for `f − g = 0` or `G = 0` on the same grid, regula
 falsi on each cut edge in three batched steps, and each point lifted with
 `z = f`.  A closed curve is turned to the requested orientation by its shoelace area and
 starts at its rightmost point; an open one runs from the smaller x, or from
 `curve.from` to `curve.to`, whose stretch is kept as `arc`.  `notable` adds
-the start, the end, the arc-length centre, a circle's radius (every point at
-the same distance from the centre), a constant height or the highest and
-lowest points; `surfaceExtrema` the interior extrema of each mesh, and `cut`
-the panel's sections with `y = 0`, already simplified by Qalculate.  The
+the start, the end, and for a planar closed curve (`Scene3D.planar`: every
+point within a thousandth of its size of the plane through its centroid
+with Newell's normal) the arc-length centre and a circle's radius (every
+point at the same distance from the centre: a curve on a sphere is that
+too, and no circle), a constant height or the highest and lowest points;
+`surfaceExtrema` the interior extrema of each mesh, and `cut` the panel's
+sections with `y = 0`, already simplified by Qalculate (`|x|` written back
+as `abs(x)`, which `MathLayout` reads); an implicit surface's section is its
+level set `F(x, 0, z) = 0` (`Scene3D.levelSet`, marching squares on a
+compiled function with each crossing bisected).  The
 scene is computed state (`Engine.cacheFields("plot3d")` is `scene` and
 `error`); `Document.regionKey` does not see the `view`, so turning the
 figure reuses it.

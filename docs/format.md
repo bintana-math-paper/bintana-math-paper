@@ -279,9 +279,9 @@ the curves their names, falling back to the expression text.
 |---|---|---|---|
 | `title` | string | `""` | drawn at the figure's top left when not empty |
 | `surfaces` | array | `[]` | up to three (more are dropped) `{ equation, label, domain, color }`; an entry with an empty `equation` is dropped |
-| `surfaces[].equation` | string | required | in `x`, `y`, `z`; with `z` it is solved for `z` by Qalculate, without `z` it is a cylinder `G(x, y) = 0` |
+| `surfaces[].equation` | string | required | in `x`, `y`, `z`; with `z` it is solved for `z` by Qalculate, without `z` it is a cylinder `G(x, y) = 0`; with two branches of `z`, or none Qalculate finds, it is implicit when it compiles |
 | `surfaces[].label` | string | `""` | a word for the key, such as `"cone"` |
-| `surfaces[].domain` | string | `"rect"` | `rect` samples an explicit surface over the x/y range, `disc` over a disc around the z axis |
+| `surfaces[].domain` | string | `"rect"` | `rect` samples an explicit surface over the x/y range, `disc` over a disc around the z axis, `implicit` meshes `F(x, y, z) = 0` in the whole range box; another value is `rect` |
 | `surfaces[].color` | string | the palette | `#rrggbb` |
 | `curve` | object or null | `null` | `{ of, name, orientation, from, to }`: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]` |
 | `curve.name` | string | `"C"` | `_` makes a subscript, as in labels |
@@ -308,7 +308,8 @@ book's direction (x towards the reader) unless that sees a plane or the
 curve edge on.
 
 The surfaces may use the paper's definitions.  An equation that Qalculate
-cannot solve for `z`, two cylinders written with units or defined functions,
+cannot solve for `z` and that does not compile (a unit, a function the paper
+defines), an `implicit` one that does not compile, two cylinders written with units or defined functions,
 or surfaces that do not meet inside the range become the region's `error`;
 the rest of the paper is calculated.  Two plain cylinders meet in vertical
 lines, which are drawn.
