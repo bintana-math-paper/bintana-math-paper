@@ -504,13 +504,16 @@ range of u is two numbers and the range of v may depend on u, so a domain
 like `0 <= v <= u` or `0 <= v <= 9 - u^2` is drawn all the same.  The surface
 carries its coordinate lines, is cut where a surface given by an equation
 crosses it, may be seen through, and is clipped to the range box; the key
-writes it out with its domain.  This is a first version: the components must
-be plain arithmetic, and the curve where a parametric surface meets another
-is not drawn yet (the region says so).  A closed curve seen edge on from +z,
+writes it out with its domain.  The curve where it meets a surface given by
+an equation is found on its own u, v grid, each point on it exactly and on
+the other surface to about 10⁻¹³; a closed curve cut by a periodic domain's
+seam (u = 0 and u = 2π) is joined.  This is a first version: the components
+must be plain arithmetic, and two parametric surfaces have no curve drawn
+yet (the region says so).  A closed curve seen edge on from +z,
 such as the circle where a cone along x meets a sphere, is oriented seen
 from +x or +y instead, and the key says which.
 `examples/parametric-surfaces.mpaper` has five exercises (a tangent plane,
-two areas, the curl theorem with the disc that spans a curve, and a flux
+two areas, one with the circle where a cone meets a sphere, the curl theorem with the disc that spans a curve, and a flux
 through a piece whose range of v depends on u), each with its figure and a
 solution sketch.
 

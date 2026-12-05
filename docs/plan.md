@@ -287,10 +287,11 @@ curve they meet in, its orientation) without leaving the paper.
   clipped to the box, cut by equation surfaces; a closed curve seen edge on
   from +z is oriented from +x or +y.  `examples/parametric-surfaces.mpaper`
   has five exercises from an Análisis Matemático II guide and a final.
+- Done: the curve where a parametric surface meets a surface given by an
+  equation, on its u, v grid (marching squares on the other's `G` along
+  X(u, v), each crossing bisected on X), joined across a periodic seam.
 - Remaining for parametric surfaces, from reading that guide (about twenty
-  surface exercises): the curve where one meets another surface (on the
-  u, v grid, each crossing found along an edge of it, so it stays on the
-  surface exactly); a `G` for one that also has an equation, to cut the
+  surface exercises): the curve of two parametric surfaces; a `G` for one that also has an equation, to cut the
   surfaces it crosses; the normal drawn as an arrow with a flip, since
   eight exercises say "show the orientation chosen for the normal"; closed
   surfaces in pieces (nine "boundary of the body" exercises, with two to six

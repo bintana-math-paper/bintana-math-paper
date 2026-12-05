@@ -658,8 +658,17 @@ steps of u, each row v's steps between its bounds at that u.  The rows take
 the explicit path in `Plot3D` (corner normals, outline, coordinate lines
 every eighth row and column) except that its quads are clipped to the whole
 range box (`clipBox`, Sutherland–Hodgman on six planes), as nothing keeps
-it inside.  It has no `G`: it is cut by the others but cuts none, and a
-curve that names it is an error ("not drawn yet").
+it inside.  It has no `G`: it is cut by the others but cuts none.  The
+mesh keeps `at(s, t)`, the domain on the unit square (s runs u, t runs v
+between its bounds at that u), and `paramIntersection` finds a curve with
+a surface given by an equation as `Scene3D.levelSet` of the other's `G`
+composed with `at` on a 120 × 120 grid (`paramCurveCells`): marching
+squares in the parameter plane, each crossing bisected along its grid edge
+on X itself, so a point is on the parametric surface exactly and on the
+other to the bisection's precision.  Lifted to space, the pieces a periodic
+domain's seam cut are joined end to end (`joinEnds`) and go through `keep`
+like every curve.  Two parametric surfaces are an error ("not drawn
+yet").
 
 Each piece is also `G(x, y, z) = 0`: `z − f` for an explicit piece, `G(x, y)`
 for a cylinder, `F` for an implicit surface (`Scene3D.pieces`).  When both
@@ -717,7 +726,8 @@ gnuplot's `rx, rz` convention.  `chooseView` keeps the book's view (64°,
 118°: x towards the reader) unless an explicit surface or the curve's plane
 is seen edge on, and then takes the nearest turn about z that sees them all.
 The figure is laid out in `Plot3D.Design` units and scaled to the region.
-Drawing order: the coordinate planes through O (faint), the surfaces as
+The key is an obstacle for the labels (without a side panel it lies in
+the figure's area).  Drawing order: the coordinate planes through O (faint), the surfaces as
 quadrilaterals clipped to the z range (Sutherland–Hodgman) and cut where
 another surface crosses them (`crossCut`: every surface whose `F = lhs −
 rhs` compiles keeps it as `G`, `Scene3D.crossValues` stores each mesh's

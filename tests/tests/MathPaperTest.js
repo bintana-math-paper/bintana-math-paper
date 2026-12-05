@@ -4923,6 +4923,42 @@ class MathPaperTest extends Test {
                    near(Scene3D.along(c.points, 0.5).at, [2, -2, 0]), "counterclockwise from +x");
         this.Check(Plot3D.describe(ring).some((l) => l.indexOf("seen from +x") >= 0), "described");
 
+        /* The curve where a parametric surface meets an equation: the zero
+         * of the equation's G on X(u, v), bisected on X, so it is on both.
+         * The cone's circle crosses the seam u = 0 = 2π and is joined;
+         * Viviani's figure eight is closed; the final's cylinder cut by
+         * z = 4 is open, from (−√5, 5, 4) to (√5, 5, 4). */
+        const meet = (surfaces, range) => {
+            const d = this.doc();
+            const r = this.plot3d(surfaces, { range: range });
+            d.regions.push(r);
+            this.engine.evaluateDocument(d);
+            this.Eq(r.error, "");
+            return r.scene;
+        };
+        const cone = meet([{ equation: "X = (v cos(u), v sin(u), sqrt(2) v), 0 <= u <= 2pi, 0 <= v <= 8" },
+                           { equation: "x^2 + y^2 + z^2 = 144" }],
+                          { x: [-12, 12], y: [-12, 12], z: [0, 12] });
+        this.Eq(cone.curves.length, 1);
+        this.Check(cone.curve.closed, "the circle is closed across the seam");
+        let worst = 0;
+        for (const q of cone.curve.points)
+            worst = Math.max(worst, Math.abs(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] - 144),
+                             Math.abs(q[2] - Math.SQRT2 * Math.hypot(q[0], q[1])));
+        this.Check(worst < 1e-9, "on the sphere and the cone: " + worst);
+        this.Check(this.near(cone.curve.radius, 4 * Math.sqrt(3), 1e-6), "r = 4√3: " + cone.curve.radius);
+        const viviani = meet([{ equation: "X = (1 + cos(u), sin(u), v), 0 <= u <= 2pi, -2.5 <= v <= 2.5" },
+                              { equation: "x^2 + y^2 + z^2 = 4" }],
+                             { x: [-2.5, 2.5], y: [-2.5, 2.5], z: [-2.5, 2.5] });
+        this.Check(viviani.curves.length === 1 && viviani.curve.closed, "Viviani's curve, whole");
+        const cut = meet([{ equation: "X = (u, u^2, v), -3 <= u <= 3, 0 <= v <= 9 - u^2" },
+                          { equation: "z = 4" }], { x: [-3, 3], y: [0, 9], z: [0, 9] });
+        const ends = cut.curve.points;
+        this.Check(!cut.curve.closed && this.near(ends[0][0], -Math.sqrt(5), 1e-9) &&
+                   this.near(ends[ends.length - 1][0], Math.sqrt(5), 1e-9) &&
+                   this.near(ends[0][1], 5, 1e-9) && this.near(ends[0][2], 4, 1e-12),
+                   "from (−√5, 5, 4) to (√5, 5, 4): " + ends[0].join(", "));
+
         /* What it cannot do yet, said in the region. */
         const errors = (surfaces, extra) => {
             const d = this.doc();
@@ -4932,7 +4968,8 @@ class MathPaperTest extends Test {
             return r.error;
         };
         this.Check(errors([{ equation: "X = (u, v, 0), 0 <= u <= 1, 0 <= v <= 1" },
-                           { equation: "z = 1" }]).indexOf("not drawn yet") >= 0, "no curve yet");
+                           { equation: "X = (u, 0, v), 0 <= u <= 1, 0 <= v <= 1" }])
+                       .indexOf("two parametric") >= 0, "no curve of two parametric surfaces yet");
         this.Check(errors([{ equation: "X = (u, v, u), 0 <= u <= v, 0 <= v <= 1" }], { curve: null })
                        .indexOf("two numbers") >= 0, "u between numbers");
         this.Check(errors([{ equation: "X = (u, v, 2 m), 0 <= u <= 1, 0 <= v <= 1" }], { curve: null })
