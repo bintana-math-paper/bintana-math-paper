@@ -762,6 +762,72 @@
     },
     {
       "type": "Label",
+      "name": "LblNormals",
+      "properties": {
+        "X": 708,
+        "Y": 388,
+        "Width": 62,
+        "Height": 34,
+        "Text": "Normals",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "Normal1",
+      "properties": {
+        "X": 772,
+        "Y": 388,
+        "Width": 72,
+        "Height": 34,
+        "Items": [
+          "S1 —",
+          "S1 n",
+          "S1 −n"
+        ],
+        "Index": 0,
+        "Tooltip": "Arrows of S1's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them",
+        "AccessibleName": "Surface 1 normals"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "Normal2",
+      "properties": {
+        "X": 848,
+        "Y": 388,
+        "Width": 72,
+        "Height": 34,
+        "Items": [
+          "S2 —",
+          "S2 n",
+          "S2 −n"
+        ],
+        "Index": 0,
+        "Tooltip": "Arrows of S2's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them",
+        "AccessibleName": "Surface 2 normals"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "Normal3",
+      "properties": {
+        "X": 924,
+        "Y": 388,
+        "Width": 72,
+        "Height": 34,
+        "Items": [
+          "S3 —",
+          "S3 n",
+          "S3 −n"
+        ],
+        "Index": 0,
+        "Tooltip": "Arrows of S3's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them",
+        "AccessibleName": "Surface 3 normals"
+      }
+    },
+    {
+      "type": "Label",
       "name": "LblRotX",
       "properties": {
         "X": 540,

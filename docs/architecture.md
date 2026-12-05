@@ -670,6 +670,16 @@ domain's seam cut are joined end to end (`joinEnds`) and go through `keep`
 like every curve.  Two parametric surfaces are an error ("not drawn
 yet").
 
+A surface whose entry has `normal` (`"n"` or `"-n"`) gets `normals` from
+`normalArrows`: nine points per mesh (a grid's rows and columns at a sixth,
+a half and five sixths; an implicit mesh's vertices by farthest-point
+sampling from the highest) inside the box, each with its unit normal, the
+gradient of the compiled `G` (∇ of left side − right side) for an equation
+and the grid's own cross product for a parametric surface, whose t runs v
+the same way at every u, so it is X_u × X_v; turned for `-n`.  `Plot3D`
+draws them as arrows a tenth of the box long, faint where an opaque surface
+covers the foot, with a row in the key.
+
 Each piece is also `G(x, y, z) = 0`: `z − f` for an explicit piece, `G(x, y)`
 for a cylinder, `F` for an implicit surface (`Scene3D.pieces`).  When both
 compile, the intersection is the zero of one on a mesh of the other

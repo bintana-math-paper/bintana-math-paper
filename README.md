@@ -507,7 +507,12 @@ crosses it, may be seen through, and is clipped to the range box; the key
 writes it out with its domain.  The curve where it meets a surface given by
 an equation is found on its own u, v grid, each point on it exactly and on
 the other surface to about 10⁻¹³; a closed curve cut by a periodic domain's
-seam (u = 0 and u = 2π) is joined.  This is a first version: the components
+seam (u = 0 and u = 2π) is joined.  **Normals** (S1 n, S1 −n, … beside
+Automatic view) draws a surface's normal as nine arrows spread over it, as
+an exercise asks to "show the orientation chosen for the normal": X_u × X_v
+for a parametric surface, ∇(left side − right side) for an equation (out of
+a sphere written x² + y² + z² = 4, up from z = f), or the opposite one; the
+key says which.  This is a first version: the components
 must be plain arithmetic, and two parametric surfaces have no curve drawn
 yet (the region says so).  A closed curve seen edge on from +z,
 such as the circle where a cone along x meets a sphere, is oriented seen

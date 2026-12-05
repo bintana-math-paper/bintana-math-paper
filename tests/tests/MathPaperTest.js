@@ -4976,6 +4976,51 @@ class MathPaperTest extends Test {
                        .indexOf("plain arithmetic") >= 0, "a unit");
     }
 
+    /* A surface's normals drawn as arrows, as the guides ask ("show the
+     * orientation chosen for the normal"): X_u × X_v for a parametric
+     * surface, ∇(left side − right side) for an equation, −n turned. */
+    testPlot3DNormals() {
+        const scene = (surfaces, range) => {
+            const d = this.doc();
+            const r = this.plot3d(surfaces, { range: range, curve: null });
+            d.regions.push(r);
+            this.engine.evaluateDocument(d);
+            this.Eq(r.error, "");
+            return r;
+        };
+        /* The final's P2: X = (u, u², v) gives (2u, −1, 0), whose second
+         * component is negative, as the exercise asks. */
+        const p2 = scene([{ equation: "X = (u, u^2, v), -3 <= u <= 3, 0 <= v <= 9 - u^2", normal: "n" }],
+                         { x: [-3, 3], y: [0, 9], z: [0, 9] });
+        const arrows = p2.scene.surfaces[0].normals;
+        this.Check(arrows.length >= 6, arrows.length + " arrows");
+        for (const a of arrows) {
+            const u = a.at[0], len = Math.hypot(2 * u, 1);
+            this.Check(this.near(a.n[0], 2 * u / len, 1e-6) && this.near(a.n[1], -1 / len, 1e-6) &&
+                       this.near(a.n[2], 0, 1e-9), "(2u, −1, 0) at u = " + u + ": " + a.n.join(", "));
+        }
+        const turned = scene([{ equation: "X = (u, u^2, v), -3 <= u <= 3, 0 <= v <= 9 - u^2", normal: "-n" }],
+                             { x: [-3, 3], y: [0, 9], z: [0, 9] });
+        this.Check(turned.scene.surfaces[0].normals.every((a) => a.n[1] > 0), "−n");
+        /* A sphere's points out, nine of them; a plane z = 1 turned, down. */
+        const ball = scene([{ equation: "x^2 + y^2 + z^2 = 4", normal: "n" }, { equation: "z = 1", normal: "-n" }],
+                           { x: [-2.5, 2.5], y: [-2.5, 2.5], z: [-2.5, 2.5] });
+        const out = ball.scene.surfaces[0].normals;
+        this.Eq(out.length, 9);
+        for (const a of out)
+            this.Check(this.near(a.n[0] * a.at[0] + a.n[1] * a.at[1] + a.n[2] * a.at[2], 2, 1e-3),
+                       "outward: " + a.at.join(", "));
+        this.Check(ball.scene.surfaces[1].normals.every((a) => a.n[2] === -1), "z = 1, down");
+        const plot = new Plot3D(ball.scene, ball, {});
+        Drawing.ToPng(800, 480, (p, w, h) => plot.draw(p, w, h));
+        this.Eq(plot.keyRows().filter((r) => r.swatch === "arrow").map((r) => r.note).join(" | "),
+                "∇(left side − right side) | −∇(left side − right side)");
+        /* Only "n" and "-n" are kept. */
+        const kept = Document.plot3dValue({ type: "plot3d", surfaces: [{ equation: "z = x", normal: "-n" },
+                                                                      { equation: "z = y", normal: "up" }] });
+        this.Eq(kept.surfaces[0].normal + " " + kept.surfaces[1].normal, "-n undefined");
+    }
+
     /* The side of a surface the viewer sees is lit by its own normal:
      * turned towards the viewer, and dark where it faces away from the
      * light, not lit by the cosine's absolute value. */

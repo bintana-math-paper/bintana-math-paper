@@ -40,6 +40,7 @@ export class Plot3DForm extends Form {
             this["Name" + (i + 1)].Text = s.label || "";
             this["Dom" + (i + 1)].Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(s.domain));
             this["See" + (i + 1)].Active = s.translucent === true;
+            this["Normal" + (i + 1)].Index = s.normal === "n" ? 1 : s.normal === "-n" ? 2 : 0;
         }
         const c = region.curve;
         this.ChkCurve.Active = !!c;
@@ -86,7 +87,8 @@ export class Plot3DForm extends Form {
             surfaces.push({ equation: this["Eq" + i].Text,
                             label: this["Name" + i].Text,
                             domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect",
-                            translucent: this["See" + i].Active });
+                            translucent: this["See" + i].Active,
+                            normal: ["", "n", "-n"][this["Normal" + i].Index] || "" });
         const points = [];
         for (const line of String(this.PointsText.Text || "").split("\n")) {
             const colon = line.indexOf(":");
@@ -251,6 +253,9 @@ export class Plot3DForm extends Form {
     ChkAxes_Click()        { this.changed(); }
     ChkProjection_Click()  { this.changed(); }
     ChkExtrema_Click()     { this.changed(); }
+    Normal1_Select()       { this.changed(); }
+    Normal2_Select()       { this.changed(); }
+    Normal3_Select()       { this.changed(); }
     See1_Click()           { this.changed(); }
     See2_Click()           { this.changed(); }
     See3_Click()           { this.changed(); }

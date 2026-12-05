@@ -242,7 +242,7 @@ curve they meet in, its orientation) without leaving the paper.
 - Done: a settings dialog whose preview turns by dragging; the view is kept
   beside the region and never recomputes the geometry; the sheet paints a
   cached bitmap and the PDF draws vectors.
-- Done: `tests/plot3d.sh` and twenty-four library tests; `tests/plot3d.mpaper` has
+- Done: `tests/plot3d.sh` and twenty-five library tests; `tests/plot3d.mpaper` has
   the five intersection exercises of a set of calculus finals.  An earlier
   proof of concept drew through gnuplot; it was dropped for the Painter,
   which already had the projection and the labels' positions.
@@ -290,10 +290,11 @@ curve they meet in, its orientation) without leaving the paper.
 - Done: the curve where a parametric surface meets a surface given by an
   equation, on its u, v grid (marching squares on the other's `G` along
   X(u, v), each crossing bisected on X), joined across a periodic seam.
+- Done: a surface's normal as arrows, n or −n, since eight exercises say
+  "show the orientation chosen for the normal".
 - Remaining for parametric surfaces, from reading that guide (about twenty
-  surface exercises): the curve of two parametric surfaces; a `G` for one that also has an equation, to cut the
-  surfaces it crosses; the normal drawn as an arrow with a flip, since
-  eight exercises say "show the orientation chosen for the normal"; closed
+  surface exercises): the curve of two parametric surfaces; a `G` for one
+  that also has an equation, to cut the surfaces it crosses; closed
   surfaces in pieces (nine "boundary of the body" exercises, with two to six
   pieces, more than three surfaces); a parametric curve r(t), with T, N, B
   at a point; components through Qalculate.

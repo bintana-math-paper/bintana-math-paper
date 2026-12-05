@@ -70,8 +70,10 @@ if ! xdotool search --name "^3D plot settings$" >/dev/null 2>&1; then
     exit 1
 fi
 
-# S2 (the paraboloid) seen through.
+# S2 (the paraboloid) seen through, with its normals.
 xdotool mousemove 502 144 click 1; sleep 0.5
+xdotool mousemove 884 405 click 1; sleep 0.6
+xdotool key Down Return; sleep 0.6
 
 # Drag the preview (540..996, 48..378) to turn the view, then OK.
 xdotool mousemove 770 220 mousedown 1; sleep 0.2
@@ -95,6 +97,7 @@ check '"equation": "z = sqrt(x^2 + y^2)"' "the first surface"
 check '"panel": "cut-y0"' "the side panel"
 check '"rotation"' "the view the drag left"
 check '"translucent": true' "S2 seen through"
+check '"normal": "n"' "S2's normals"
 
 # The region is selected: Ctrl+Right three times turns it 15° about z, as
 # dragging right would; Ctrl+Home goes back to the automatic view.

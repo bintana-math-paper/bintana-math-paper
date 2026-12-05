@@ -22,7 +22,7 @@
     },
     {
       "type": "text",
-      "source": "A parametric surface is drawn with the others: cut where a surface given by an equation crosses it, opaque or seen through with the see-through box beside it, and clipped to the range box. Curve: the intersection draws where it meets a surface given by an equation, found on its own u, v grid. It is a first version: its components must be plain arithmetic (no units or functions the paper defines), and two parametric surfaces have no curve drawn yet."
+      "source": "A parametric surface is drawn with the others: cut where a surface given by an equation crosses it, opaque or seen through with the see-through box beside it, and clipped to the range box. Curve: the intersection draws where it meets a surface given by an equation, found on its own u, v grid. Normals draws a surface's normal as arrows: X_u × X_v for a parametric surface, ∇(left side − right side) for an equation, or the opposite one, as an exercise asks to show the orientation chosen. It is a first version: its components must be plain arithmetic (no units or functions the paper defines), and two parametric surfaces have no curve drawn yet."
     },
     {
       "type": "pagebreak"
@@ -216,7 +216,8 @@
         },
         {
           "equation": "X = (2, v cos(u), v sin(u)), 0 <= u <= 2pi, 0 <= v <= 2",
-          "label": "disc"
+          "label": "disc",
+          "normal": "-n"
         }
       ],
       "curve": {
@@ -248,7 +249,7 @@
     },
     {
       "type": "text",
-      "source": "The figure: the sphere seen through, the cone along the x axis and the disc in the plane x = 2 that the curl theorem integrates over. C is the circle the three share; it stands in a plane seen edge on from +z, so it is oriented seen from +x, counterclockwise, from (2, 2, 0)."
+      "source": "The figure: the sphere seen through, the cone along the x axis and the disc in the plane x = 2 that the curl theorem integrates over, with its normal +x: −(X_u × X_v), since X_u × X_v points to −x. C is the circle the three share; it stands in a plane seen edge on from +z, so it is oriented seen from +x, counterclockwise, from (2, 2, 0)."
     },
     {
       "type": "text",
@@ -271,7 +272,8 @@
       "surfaces": [
         {
           "equation": "X = (u, u^2, v), -3 <= u <= 3, 0 <= v <= 9 - u^2",
-          "label": "S"
+          "label": "S",
+          "normal": "n"
         }
       ],
       "curve": null,
@@ -299,7 +301,7 @@
     },
     {
       "type": "text",
-      "source": "The figure: the piece of the parabolic cylinder y = x² between the floor and z = 9 − x². Its top edge lies on the plane y + z = 9; the range of v depends on u."
+      "source": "The figure: the piece of the parabolic cylinder y = x² between the floor and z = 9 − x², with its normal X_u × X_v = (2u, −1, 0), whose second component is negative. Its top edge lies on the plane y + z = 9; the range of v depends on u."
     },
     {
       "type": "text",
