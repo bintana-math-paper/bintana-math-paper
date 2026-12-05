@@ -680,6 +680,25 @@ draws it with the curve's hidden test, in `Scene3D.pathColor`, arrows the
 way t runs and a row in the key.  The dialog sends a line of its points box
 whose value is a vector with a range to `paths`.
 
+A body (`Scene3D.bodyConstraints` reads a list of inequalities, chains
+split into pairs, each as lhs − rhs <= 0) is `kind: "body"`:
+`bodySurface` builds each inequality's surface lhs = rhs with
+`equationSurface`, the same path as an equation's (one that misses the
+range adds nothing), and gives its meshes `keep`, the other inequalities'
+compiled g, and `G`, its own; `crossValues` stores `inside`, their values at
+the mesh's points.  `Plot3D` trims a polygon to g <= 0 for each (`keepSide`,
+the crossing cut keeping one side; a quad whose corners are all inside is
+kept whole, one with all outside on one of them dropped), keeps only the
+outline edges whose midpoint is inside (`keepOutline`), and shades a piece
+seen from the inside, the side its outward ∇g points away from
+(`outwardSign`), as the side seen from below.  The edges are each pair of
+pieces' intersection curve (`equationIntersection`, its curves and errors
+kept apart) where the other inequalities hold, drawn dark with the curve's
+hidden test (`drawEdges`).  Its normals (`bodyNormals`) are four per
+piece, ∇g, at points at least a quarter of the piece's largest distance
+from the other inequalities (−g/|∇g|), the most inside first, then the
+farthest apart: an arrow at a corner belongs to no face.
+
 A surface whose entry has `normal` (`"n"` or `"-n"`) gets `normals` from
 `normalArrows`: nine points per mesh (a grid's rows and columns at a sixth,
 a half and five sixths; an implicit mesh's vertices by farthest-point

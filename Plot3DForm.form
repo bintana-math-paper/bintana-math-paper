@@ -81,7 +81,8 @@
         "Width": 250,
         "Height": 34,
         "Placeholder": "x + y + z = 5",
-        "AccessibleName": "Surface 1 equation"
+        "AccessibleName": "Surface 1 equation",
+        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn"
       }
     },
     {
@@ -147,7 +148,8 @@
         "Width": 250,
         "Height": 34,
         "Placeholder": "x^2/4 + y^2 = 2y",
-        "AccessibleName": "Surface 2 equation"
+        "AccessibleName": "Surface 2 equation",
+        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn"
       }
     },
     {
@@ -213,7 +215,8 @@
         "Width": 250,
         "Height": 34,
         "Placeholder": "optional",
-        "AccessibleName": "Surface 3 equation"
+        "AccessibleName": "Surface 3 equation",
+        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn"
       }
     },
     {

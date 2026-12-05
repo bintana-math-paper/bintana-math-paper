@@ -517,13 +517,22 @@ line beside the points: `C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi`, a helix.
 It is drawn in purple with arrows the way t runs, dashed where a surface
 covers it, clipped to the range box, and its first point is marked with the
 value of t (`C(0) = (2, 0, 0)`); written `1 >= t >= -1` it runs from 1 down,
-as a circulation "from A to B" sometimes asks.  This is a first version: the components
+as a circulation "from A to B" sometimes asks.  A **body** is its
+inequalities in a surface's field, as an exercise writes "the boundary of
+the body defined by …": `x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)` (a chain
+is two inequalities).  Each inequality's surface is drawn only where the
+others hold, so a cylinder, a cone and a disc make a closed cup; the edges
+where two pieces meet are drawn dark, and Normals draws the outward ones
+(the gradient of left side − right side of each inequality written as left
+side `<=` right side).  It must be plain arithmetic, and a body is not one
+of the two surfaces of a curve.  This is a first version: the components
 must be plain arithmetic, and two parametric surfaces have no curve drawn
 yet (the region says so).  A closed curve seen edge on from +z,
 such as the circle where a cone along x meets a sphere, is oriented seen
 from +x or +y instead, and the key says which.
-`examples/parametric-surfaces.mpaper` has seven exercises (a helix that is
-no plane curve, a circulation along a curve run backwards, a tangent plane,
+`examples/parametric-surfaces.mpaper` has nine exercises (a helix that is
+no plane curve, the area of a body's boundary, a flux by the divergence
+theorem through a paraboloid closed by a disc, a circulation along a curve run backwards, a tangent plane,
 two areas, one with the circle where a cone meets a sphere, the curl theorem with the disc that spans a curve, and a flux
 through a piece whose range of v depends on u), each with its figure and a
 solution sketch.

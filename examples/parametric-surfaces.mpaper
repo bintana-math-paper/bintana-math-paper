@@ -1,19 +1,19 @@
 {
   "format": "bintana-mathpaper/1",
-  "title": "Parametric surfaces and curves",
+  "title": "Parametric surfaces, curves and bodies",
   "regions": [
     {
       "type": "text",
-      "source": "Parametric surfaces and curves",
+      "source": "Parametric surfaces, curves and bodies",
       "style": "title"
     },
     {
       "type": "text",
-      "source": "Surfaces given as a vector function of two parameters, X = F(u, v) with (u, v) in a domain D, and curves X = g(t), the way the exercise guide of Análisis Matemático II (Mathematical Analysis II) writes them. Seven exercises, six from the guide and one from a final exam, each statement translated and followed by its figure, what the figure shows and a solution sketch."
+      "source": "Surfaces given as a vector function of two parameters, X = F(u, v) with (u, v) in a domain D, curves X = g(t), and bodies given by their inequalities, the way the exercise guide of Análisis Matemático II (Mathematical Analysis II) writes them. Nine exercises, eight from the guide and one from a final exam, each statement translated and followed by its figure, what the figure shows and a solution sketch."
     },
     {
       "type": "text",
-      "source": "How a parametric surface or curve is written",
+      "source": "How a parametric surface, a curve or a body is written",
       "style": "heading"
     },
     {
@@ -27,6 +27,10 @@
     {
       "type": "text",
       "source": "A curve X = g(t) goes in Points, curves, one per line beside the points: C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi. It is drawn with arrows the way t runs, dashed where a surface covers it, and its first point is marked; written 1 >= t >= -1, it runs from 1 down to −1."
+    },
+    {
+      "type": "text",
+      "source": "A body is its inequalities in the field of a surface, as an exercise writes \"the boundary of the body defined by …\": x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2). Each inequality's surface is drawn where the others hold, the edges where two pieces meet are drawn dark, and Normals draws the outward normals, the gradient of left side − right side of each inequality written left side <= right side."
     },
     {
       "type": "pagebreak"
@@ -331,6 +335,53 @@
     },
     {
       "type": "text",
+      "source": "Exercise guide, unit 10, exercise 5f",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find the area of the boundary of the body defined by x² + y² ≤ 1, 0 ≤ z ≤ √(x² + y²)."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)",
+          "label": "body",
+          "normal": "n",
+          "translucent": true
+        }
+      ],
+      "curve": null,
+      "range": {
+        "x": [
+          -1.5,
+          1.5
+        ],
+        "y": [
+          -1.5,
+          1.5
+        ],
+        "z": [
+          -0.25,
+          1.25
+        ]
+      },
+      "panel": "none"
+    },
+    {
+      "type": "text",
+      "source": "The figure: the body, seen through: the side of the cylinder x² + y² = 1 up to z = 1, the cone z = √(x² + y²) inside it from its vertex at O up to the rim, and the disc z = 0 under them. The three pieces meet in two circles, its edges, and the arrows are the outward normals: out of the side, down from the disc, and up and inwards from the cone."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: the side is a cylinder of radius 1 and height 1, of area 2π. The cone X = (r cos θ, r sin θ, r), 0 ≤ r ≤ 1, has |X_r × X_θ| = √2 r, so its area is ∫ from 0 to 2π ∫ from 0 to 1 of √2 r dr dθ = √2 π. The disc has area π. The boundary has area π (3 + √2)."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
       "source": "Exercise guide, unit 11, exercise 21",
       "style": "heading"
     },
@@ -390,6 +441,52 @@
     {
       "type": "text",
       "source": "Solution sketch: on the cone y² + z² = x², so the sphere gives 2x² = 8 and x = 2; C is the circle y² + z² = 4 in the plane x = 2, and rot f = (z², 0, −1 − x). The disc X = (2, v cos u, v sin u), 0 ≤ v ≤ 2, spans it; its X_u × X_v = (−v, 0, 0) points to −x, and the normal +x is chosen, which makes C run (2, 2, 0) → (2, 0, 2) → (2, −2, 0) → (2, 0, −2). The circulation is the flux of rot f through the disc with that normal: ∫ from 0 to 2π ∫ from 0 to 2 of v² sin² u · v dv du = 4π."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 11, exercise 25",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Compute the flux of f(x, y, z) = (x²z², 1 + xyz², 1 − xz³) through the piece S of the paraboloid y = x² + z² with y < 4, using the divergence theorem. Show in a figure the orientation chosen for the normal to S."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "x^2 + z^2 <= y <= 4",
+          "label": "body",
+          "normal": "n"
+        }
+      ],
+      "curve": null,
+      "range": {
+        "x": [
+          -2.5,
+          2.5
+        ],
+        "y": [
+          -0.5,
+          5
+        ],
+        "z": [
+          -2.5,
+          2.5
+        ]
+      },
+      "panel": "none"
+    },
+    {
+      "type": "text",
+      "source": "The figure: the body x² + z² ≤ y ≤ 4 that S closes with the disc y = 4, the paraboloid along the y axis. The arrows are the body's outward normals: on the disc (0, 1, 0), on S away from the y axis and towards −y."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: div f = 2xz² + xz² − 3xz² = 0, so the flux out of the body is 0 and the flux through S is minus the flux through the disc. On the disc y = 4, x² + z² ≤ 4, with the outward normal (0, 1, 0), f · n = 1 + 4xz², whose integral is 4π (the term odd in x vanishes). Out of the body, S carries −4π; with the normal chosen so that n · (0, 1, 0) > 0, the opposite of the figure's, the flux through S is 4π."
     },
     {
       "type": "pagebreak"

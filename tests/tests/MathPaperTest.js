@@ -4586,27 +4586,28 @@ class MathPaperTest extends Test {
         this.Check(gaining > 0, "some paragraph gains a line a tenth narrower");
     }
 
-    /* examples/parametric-surfaces.mpaper: seven exercises, each statement
+    /* examples/parametric-surfaces.mpaper: nine exercises, each statement
      * followed by its figure, what it shows and a solution sketch; every
-     * figure has a parametric surface or curve and is calculated without an
-     * error. */
+     * figure has a parametric surface, a curve or a body and is calculated
+     * without an error. */
     testPlot3DParametricExample() {
         const path = Path.Join(Application.Directory, "..", "examples", "parametric-surfaces.mpaper");
         const document = Document.parse(File.Load(path));
         this.engine.evaluateDocument(document);
         const plots = document.regions.filter((r) => r.type === "plot3d");
-        this.Eq(plots.length, 7);
+        this.Eq(plots.length, 9);
         for (const plot of plots) {
             this.Eq(plot.error, "");
-            this.Check(plot.scene.surfaces.some((s) => s.kind === "parametric") || plot.scene.paths.length > 0,
-                       "a parametric surface or curve");
+            this.Check(plot.scene.surfaces.some((s) => s.kind === "parametric" || s.kind === "body") ||
+                       plot.scene.paths.length > 0, "a parametric surface, a curve or a body");
             const at = document.regions.indexOf(plot);
             this.Eq(document.regions[at - 1].type, "text");
             this.Check(document.regions[at + 1].source.indexOf("The figure:") === 0 &&
                        document.regions[at + 2].source.indexOf("Solution sketch:") === 0,
                        "explained: " + document.regions[at + 1].source.slice(0, 30));
         }
-        this.Eq(plots[5].scene.curve.seenFrom, "x");
+        this.Check(plots.some((p) => p.scene.curve && p.scene.curve.seenFrom === "x"), "a curve seen from +x");
+        this.Eq(plots.filter((p) => p.scene.surfaces.some((s) => s.kind === "body")).length, 2);
     }
 
     /* A compiled surface is sampled finely; its outline is drawn where it
@@ -4976,6 +4977,83 @@ class MathPaperTest extends Test {
                        .indexOf("two numbers") >= 0, "u between numbers");
         this.Check(errors([{ equation: "X = (u, v, 2 m), 0 <= u <= 1, 0 <= v <= 1" }], { curve: null })
                        .indexOf("plain arithmetic") >= 0, "a unit");
+    }
+
+    /* The boundary of a body given by inequalities, as the guides write
+     * "the boundary of the body defined by …": each inequality's surface,
+     * trimmed to where the others hold, its edges where two pieces meet,
+     * and its normals pointing out. */
+    testPlot3DBody() {
+        const c = Scene3D.bodyConstraints("x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)");
+        this.Eq(c.map((k) => k.lhs + " | " + k.rhs).join("; "),
+                "x^2 + y^2 | 1; 0 | z; z | sqrt(x^2 + y^2)");
+        this.Eq(Scene3D.bodyConstraints("z >= 1").map((k) => k.lhs + " | " + k.rhs).join(""), "1 | z");
+        this.Eq(Scene3D.bodyConstraints("x + y + z = 5"), null);
+        let message = "";
+        try { Scene3D.bodyConstraints("x <= 1, z = 2"); } catch (e) { message = e.message; }
+        this.Check(message.indexOf("list of inequalities") >= 0, message);
+
+        const body = (equation, range, extra) => {
+            const d = this.doc();
+            const surface = { equation: equation, normal: "n" };
+            const r = this.plot3d([surface], { range: range, curve: null });
+            d.regions.push(r);
+            this.engine.evaluateDocument(d);
+            return r;
+        };
+        /* TP10-05f: a cylinder, a cone and a disc */
+        const cup = body("x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)",
+                         { x: [-1.5, 1.5], y: [-1.5, 1.5], z: [-0.5, 1.5] });
+        this.Eq(cup.error, "");
+        const surface = cup.scene.surfaces[0];
+        this.Eq(surface.kind + " " + surface.parts.length, "body 3");
+        /* its edges: the circles of radius 1 at z = 1 and z = 0 */
+        let rim = 0, foot = 0, off = 0;
+        for (const edge of surface.edges)
+            for (const q of edge) {
+                off = Math.max(off, Math.abs(Math.hypot(q[0], q[1]) - 1));
+                if (Math.abs(q[2] - 1) < 1e-6) rim++;
+                else if (Math.abs(q[2]) < 1e-6) foot++;
+                else off = Infinity;
+            }
+        this.Check(rim > 20 && foot > 20 && off < 1e-6, rim + " at the rim, " + foot + " at the foot, " + off);
+        /* drawn only where the body is */
+        const plot = new Plot3D(cup.scene, cup, {});
+        Drawing.ToPng(800, 480, (p, w, h) => plot.draw(p, w, h));
+        let outside = 0, count = 0;
+        for (const bin of plot.cover.values())
+            for (const q of bin)
+                for (const v of q.poly) {
+                    count++;
+                    if (v[0] * v[0] + v[1] * v[1] > 1.01 || v[2] < -1e-9 || v[2] > Math.hypot(v[0], v[1]) + 0.01)
+                        outside++;
+                }
+        this.Check(count > 1000 && outside === 0, outside + " of " + count + " outside the body");
+        this.Check(plot.keyRows()[0].name.indexOf("the boundary of x^2 + y^2 ≤ 1, 0 ≤ z ≤ √(x^2 + y^2)") > 0,
+                   plot.keyRows()[0].name);
+        /* the tetrahedron of TP11-24: four faces, normals pointing out */
+        const tetra = body("2x + 3y + 4z <= 12, x >= 0, y >= 0, z >= 0",
+                           { x: [-0.5, 6.5], y: [-0.5, 4.5], z: [-0.5, 3.5] });
+        this.Eq(tetra.error, "");
+        const arrows = tetra.scene.surfaces[0].normals;
+        this.Check(arrows.length >= 12 && arrows.length <= 16, arrows.length + " arrows");
+        const centre = [1.5, 1, 0.75];
+        for (const a of arrows)
+            this.Check((a.at[0] - centre[0]) * a.n[0] + (a.at[1] - centre[1]) * a.n[1] +
+                       (a.at[2] - centre[2]) * a.n[2] > 0, "out of the body at " + a.at.join(", "));
+        /* a box whose faces lie on the range's own */
+        const box = body("0 <= x <= 1, 0 <= y <= 2, 0 <= z <= 3", { x: [0, 1], y: [0, 2], z: [0, 3] });
+        this.Check(box.error === "" && box.scene.surfaces[0].parts.length === 6 &&
+                   box.scene.surfaces[0].edges.length >= 12, "six faces, twelve edges: " +
+                   box.scene.surfaces[0].edges.length);
+        /* what a body cannot be */
+        this.Check(body("x^2 + y^2 <= 1 m", { x: [-1, 1], y: [-1, 1], z: [0, 1] }).error
+                       .indexOf("plain arithmetic") >= 0, "a unit");
+        const d = this.doc();
+        const r = this.plot3d([{ equation: "z <= 1, z >= 0" }, { equation: "z = x" }]);
+        d.regions.push(r);
+        this.engine.evaluateDocument(d);
+        this.Check(r.error.indexOf("edges are drawn with it") >= 0, r.error);
     }
 
     /* Curves X = g(t) the paper names, beside the surfaces: sampled in t,
