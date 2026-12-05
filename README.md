@@ -456,9 +456,20 @@ surface is in front of the curve, that stretch is drawn dashed and lighter,
 and the key says so.  The view
 is the book's (x towards the reader) unless that would see a plane or the
 curve edge on, in which case it turns about z just enough.  A side panel
-shows the projection on the xy plane or the cut with `y = 0`.  Labels are
-placed away from the numbers, the lines, the curve and each other, and the
-key's equations are typeset like a formula.
+shows the projection on the xy plane, the cut with `y = 0` or the level
+curves.  Labels are placed away from the numbers, the lines, the curve and
+each other, and the key's equations are typeset like a formula.
+
+**Level curves** belong to one explicit surface `z = f(x, y)`: the values
+you list (`-2, -1, 0, 1, 2`, each may use the paper's definitions), or five
+to eleven round ones inside the z range.  They are drawn on the surface,
+coloured from violet (low) to yellow (high), with their shadow dashed on the
+base plane.  **Gradient at** `1, 1` draws ∇f there as an arrow on the base
+plane and writes its value, and **Critical points** finds where ∇f = 0 and
+names each max, min or saddle by the Hessian, exact when it is
+(`saddle = (−1, 0, 2)`).  The **Level curves** panel is the xy plane coloured
+by `f`, each level named on its own line, with the critical points, the
+gradient and a colour bar.
 
 Double-click the figure for its settings.  The preview builds the scene a
 moment after each change, and **dragging the preview turns the view**; the

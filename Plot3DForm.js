@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * The fields are the region's persisted shape (`Document.plot3dValue`): up
- * to three surfaces, the curve they meet in, the range, the references and
+ * to three surfaces, the curve they meet in, the range, the references, the
+ * level curves of one surface (with a gradient and its critical points) and
  * the side panel.  The preview builds a scene from the fields as they stand
  * -- Qalculate still holds the paper's definitions from the last pass -- a
  * moment after the last change, and draws it with the sheet's `Plot3D`.
@@ -62,7 +63,13 @@ export class Plot3DForm extends Form {
         this.ChkCenter.Active = marks.indexOf("center") >= 0;
         this.ChkZmax.Active = marks.indexOf("zmax") >= 0;
         this.ChkZmin.Active = marks.indexOf("zmin") >= 0;
-        this.SidePanel.Index = Math.max(0, ["projection", "cut-y0", "none"].indexOf(region.panel));
+        this.SidePanel.Index = Math.max(0, ["projection", "cut-y0", "levels", "none"].indexOf(region.panel));
+        const l = region.levels;
+        this.ChkLevels.Active = !!l;
+        this.LevelsOf.Index = l ? Math.min(2, l.of) : 0;
+        this.LevelValues.Text = l ? l.values : "";
+        this.GradientAt.Text = l ? l.gradient : "";
+        this.ChkCritical.Active = l ? l.critical : true;
         this.PointsText.Text = (region.points || [])
             .map((q) => q.label + ": " + q.at).join("\n");
         const view = Document.plot3dView(region.view);
@@ -113,7 +120,11 @@ export class Plot3DForm extends Form {
                           extrema: this.ChkExtrema.Active,
                           planes: ["full", "positive", "none"][this.Planes.Index] || "full",
                           curvePoints: marks },
-            panel: ["projection", "cut-y0", "none"][this.SidePanel.Index] || "projection"
+            levels: this.ChkLevels.Active
+                  ? { of: this.LevelsOf.Index, values: this.LevelValues.Text.trim(),
+                      gradient: this.GradientAt.Text.trim(), critical: this.ChkCritical.Active }
+                  : null,
+            panel: ["projection", "cut-y0", "levels", "none"][this.SidePanel.Index] || "projection"
         });
     }
 
@@ -245,6 +256,11 @@ export class Plot3DForm extends Form {
     ChkZmax_Click()        { this.changed(); }
     ChkZmin_Click()        { this.changed(); }
     SidePanel_Select()     { this.changed(); }
+    ChkLevels_Click()      { this.changed(); }
+    LevelsOf_Select()      { this.changed(); }
+    LevelValues_Change()   { this.changed(); }
+    GradientAt_Change()    { this.changed(); }
+    ChkCritical_Click()    { this.changed(); }
     PointsText_Change()    { this.changed(); }
 
     /* The fields into the region; the view beside them.  The scene is the

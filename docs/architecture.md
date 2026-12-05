@@ -669,6 +669,19 @@ scene is computed state (`Engine.cacheFields("plot3d")` is `scene` and
 `error`); `Document.regionKey` does not see the `view`, so turning the
 figure reuses it.
 
+`levelCurves` serves `levels`: an explicit surface in one piece (else an
+error), its values on a 61 × 61 grid for the panel's colours and for the
+automatic values (`niceLevels`: the largest step of 1, 2, 2.5 or 5 times a
+power of ten that gives five values strictly inside the function's range
+clipped to z), and each level as `Scene3D.levelSet` of `f − c` (the
+Qalculate contour when `f` does not compile), cut at a disc domain's edge
+and lifted to `z = c`.  The gradient is a central difference.
+`criticalPoints` seeds Newton on ∇f (numerical Hessian) from each cell of a
+48 × 48 grid where both partial derivatives change sign, takes a root at a
+nearby half-integer point when that point's gradient is as small (the exact
+one, usually), and classifies it by the Hessian's determinant and `fxx`;
+those points replace `surfaceExtrema`'s vertex for that surface.
+
 `Plot3D` projects orthographically with equal units on the three axes, in
 gnuplot's `rx, rz` convention.  `chooseView` keeps the book's view (64°,
 118°: x towards the reader) unless an explicit surface or the curve's plane
@@ -678,7 +691,13 @@ Drawing order: the coordinate planes through O (faint), the surfaces as
 quadrilaterals clipped to the z range (Sutherland–Hodgman), shaded by their
 angle to a light beside the viewer and filled translucent from the farthest
 to the nearest, then the projection, drops, radius, axes with their numbers,
-and the curve with its orientation arrows over everything, then the key.
+the level curves (each in a violet-to-yellow ramp, solid where seen and
+dashed where hidden, as the curve, and their shadow on the base plane) with
+the gradient's arrow, and the curve with its orientation arrows over
+everything, then the key.  The `levels` panel paints the xy plane by `f`
+in the same ramp, lightened (a disc's staircase edge covered by a white
+ring), writes each level's value on its longest piece where it covers no
+other value, and places the critical points and the gradient as labels.
 The curve is solid where it is seen and dashed, thinner and lighter, where a
 drawn surface is in front of it: `drawSurfaces` keeps every projected quad
 with its vertices' depths in 24-pixel screen cells (`Plot3D.cover`), and a

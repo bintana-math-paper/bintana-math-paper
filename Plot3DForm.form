@@ -640,6 +640,7 @@
         "Items": [
           "Projection on the xy plane",
           "Cut with the plane y = 0",
+          "Level curves on the xy plane",
           "No panel"
         ],
         "Index": 0,
@@ -765,13 +766,106 @@
       }
     },
     {
+      "type": "CheckButton",
+      "name": "ChkLevels",
+      "properties": {
+        "X": 540,
+        "Y": 474,
+        "Width": 150,
+        "Height": 34,
+        "Text": "Level curves of",
+        "AccessibleName": "Draw level curves"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "LevelsOf",
+      "properties": {
+        "X": 692,
+        "Y": 474,
+        "Width": 70,
+        "Height": 34,
+        "Items": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "Index": 0,
+        "Tooltip": "An explicit surface z = f(x, y)",
+        "AccessibleName": "Surface of the level curves"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblLevelsAt",
+      "properties": {
+        "X": 768,
+        "Y": 474,
+        "Width": 52,
+        "Height": 30,
+        "Text": "at c =",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "LevelValues",
+      "properties": {
+        "X": 822,
+        "Y": 474,
+        "Width": 174,
+        "Height": 34,
+        "Placeholder": "automatic",
+        "Tooltip": "Values separated by commas; empty for five to eleven round ones",
+        "AccessibleName": "Level values"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblGradient",
+      "properties": {
+        "X": 540,
+        "Y": 514,
+        "Width": 92,
+        "Height": 30,
+        "Text": "Gradient at",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "GradientAt",
+      "properties": {
+        "X": 634,
+        "Y": 514,
+        "Width": 130,
+        "Height": 34,
+        "Placeholder": "x, y",
+        "Tooltip": "A point of the xy plane where the gradient is drawn; empty for none",
+        "AccessibleName": "Gradient point"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkCritical",
+      "properties": {
+        "X": 774,
+        "Y": 514,
+        "Width": 222,
+        "Height": 34,
+        "Text": "Critical points",
+        "Tooltip": "Where the gradient is zero, as max, min or saddle by the Hessian",
+        "AccessibleName": "Mark the critical points"
+      }
+    },
+    {
       "type": "Label",
       "name": "PreviewStatus",
       "properties": {
         "X": 540,
-        "Y": 474,
+        "Y": 554,
         "Width": 456,
-        "Height": 110,
+        "Height": 44,
         "Text": "",
         "Wrap": true,
         "VAlign": "Start",

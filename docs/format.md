@@ -290,7 +290,11 @@ the curves their names, falling back to the expression text.
 | `range` | object | x −3..3, y −3..3, z 0..6 | `{ x: [min, max], y: [...], z: [...] }`; a pair that is not two numbers with min < max takes its default |
 | `points` | array | `[]` | `{ label, at }`, `at` being `"x, y, z"` |
 | `references` | object | see below | what the figure marks |
-| `panel` | string | `"projection"` | `projection` (the curve on the xy plane), `cut-y0` (the plane y = 0) or `none` |
+| `levels` | object or null | `null` | `{ of, values, gradient, critical }`: the level curves of `surfaces[of]`, which must be `z = f(x, y)` in one piece |
+| `levels.values` | string | `""` | comma-separated values of `c` (Qalculate expressions); empty for five to eleven round values inside the z range |
+| `levels.gradient` | string | `""` | `"x, y"`: where ∇f is drawn and written; empty for none |
+| `levels.critical` | boolean | `false` | mark where ∇f = 0, as `max`, `min`, `saddle` (or `critical` when the Hessian cannot tell) |
+| `panel` | string | `"projection"` | `projection` (the curve on the xy plane), `cut-y0` (the plane y = 0), `levels` (the level curves on the xy plane; only with `levels`, otherwise `projection`) or `none` |
 | `view` | object | automatic | `{ rotation: [rx, rz] }` in degrees: `rx` from the z axis (0–180), `rz` about it |
 
 `references` holds `axes` (default `true`: axes numbered from O),
@@ -301,7 +305,8 @@ the curves their names, falling back to the expression text.
 
 `curve.of` counts the surfaces that are kept: when an empty surface is
 dropped, the indexes are mapped to the ones left, and a curve that no longer
-names two different surfaces is dropped.  The `view` is saved beside the
+names two different surfaces is dropped; `levels.of` is mapped the same way,
+and dropped when its surface is.  The `view` is saved beside the
 region, outside the fields the result cache reads, like `format`: turning
 the figure never recomputes it.  Without `view` the figure looks along the
 book's direction (x towards the reader) unless that sees a plane or the

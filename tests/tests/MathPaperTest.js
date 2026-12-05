@@ -4500,6 +4500,103 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
+    /* z = x^3 - 3x + y^2: the levels asked for lie on the surface, the
+     * gradient at (1, 1) is (0, 2), and the critical points are a minimum
+     * at (1, 0) and a saddle at (−1, 0), exact. */
+    testPlot3DLevels() {
+        const document = this.doc();
+        const plot = this.plot3d([{ equation: "z = x^3 - 3x + y^2" }],
+            { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] }, panel: "levels",
+              levels: { of: 0, values: "-2, -1, 0, 1, 2", gradient: "1, 1", critical: true } });
+        plot.curve = null;
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        this.Eq(plot.panel, "levels");
+        const L = plot.scene.levels;
+        this.Eq(L.levels.map((l) => l.value).join(" "), "-2 -1 0 1 2");
+        let checked = 0;
+        for (const level of L.levels)
+            for (const chain of level.chains)
+                for (const q of chain.points) {
+                    checked++;
+                    this.Check(this.near(q[0] * q[0] * q[0] - 3 * q[0] + q[1] * q[1], level.value, 1e-9) &&
+                               q[2] === level.value, "on f = " + level.value + ": " + q.join(", "));
+                }
+        this.Check(checked > 200, checked + " points");
+        this.Eq(Plot3D.gradientLabel(L.gradient), "∇f(1, 1) = (0, 2)");
+        const kinds = L.criticalPoints.map((c) => c.kind + " " + c.at.join(",")).sort();
+        this.Eq(kinds.join(" | "), "min 1,0,-2 | saddle -1,0,2");
+        const labels = plot.scene.points.map((q) => q.label);
+        this.Check(labels.indexOf("saddle = (−1, 0, 2)") >= 0, labels.join(" | "));
+        const png = Path.Join(Application.CacheDirectory, "math-plot3d-levels.png");
+        Drawing.Save(png, 800, 480, (p, w, h) => Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 20000, "the levels draw");
+        File.Delete(png);
+        this.Check(Plot3D.describe(plot).some((line) => line.indexOf("level curves of S1") === 0),
+                   Plot3D.describe(plot).join(" | "));
+    }
+
+    /* Automatic levels are round and inside the z range; a disc keeps its
+     * levels inside it; the critical maximum replaces the mesh's vertex. */
+    testPlot3DLevelsAutomatic() {
+        this.Eq(Scene3D.niceLevels(0, 6).join(" "), "1 2 3 4 5");
+        this.Eq(Scene3D.niceLevels(-1.98, 2.99).join(" "), "-1.5 -1 -0.5 0 0.5 1 1.5 2 2.5");
+        this.Eq(Scene3D.exactSide("3e^(2x) - 1 = aprox. 1.1 * 7.38^x - 1"), "3e^(2x) - 1");
+        this.Eq(Scene3D.exactSide("solve(x = z^3 + z, z)"), "solve(x = z^3 + z, z)");
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "z = sqrt(x^2 + y^2)", domain: "disc" },
+             { equation: "z = 6 - x^2 - y^2", domain: "disc" }],
+            { references: { extrema: true }, levels: { of: 1, critical: true } }));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const L = region.scene.levels;
+        this.Eq(L.levels.map((l) => l.value).join(" "), "1 2 3 4 5");
+        for (const level of L.levels) {
+            this.Eq(level.chains.length, 1);
+            this.Check(level.chains[0].closed, "a whole circle at c = " + level.value);
+        }
+        const labels = region.scene.points.map((q) => q.label);
+        this.Check(labels.indexOf("max = (0, 0, 6)") >= 0, labels.join(" | "));
+        this.Check(labels.indexOf("max of S_2 = (0, 0, 6)") < 0, "not twice");
+        this.Check(labels.indexOf("min of S_1 = (0, 0, 0)") >= 0, labels.join(" | "));
+        /* a piece Qalculate also writes approximately still compiles */
+        const bumps = this.doc();
+        bumps.regions.push(this.plot3d(
+            [{ equation: "z = 3 exp(-((x - 1)^2 + y^2)) - 2 exp(-((x + 1)^2 + (y - 1)^2))" }],
+            { range: { x: [-3, 3], y: [-3, 3], z: [-2, 3] }, levels: { of: 0, critical: true } }));
+        bumps.regions[0].curve = null;
+        this.engine.evaluateDocument(bumps);
+        this.Eq(bumps.regions[0].error, "");
+        this.Check(Compiled.of(bumps.regions[0].scene.surfaces[0].pieces[0]) !== null,
+                   bumps.regions[0].scene.surfaces[0].pieces[0]);
+        this.Eq(bumps.regions[0].scene.levels.criticalPoints.map((c) => c.kind).sort().join(" "),
+                "max min");
+    }
+
+    /* Level curves name one explicit surface, mapped like the curve's;
+     * the level panel needs them; an implicit surface has none. */
+    testPlot3DLevelsDocument() {
+        const plot = Document.plot3dValue({ type: "plot3d", panel: "levels",
+            surfaces: [{ equation: "" }, { equation: "z = x y" }],
+            levels: { of: 1, values: " 1, 2 ", gradient: "1, 0", critical: 1 } });
+        this.Eq(JSON.stringify(plot.levels), "{\"of\":0,\"values\":\"1, 2\",\"gradient\":\"1, 0\",\"critical\":false}");
+        this.Eq(plot.panel, "levels");
+        const bare = Document.plot3dValue({ type: "plot3d", panel: "levels",
+                                            surfaces: [{ equation: "z = x" }] });
+        this.Eq(bare.levels, null);
+        this.Eq(bare.panel, "projection");
+        const document = this.doc();
+        const region = this.plot3d([{ equation: "x^2 + y^2 + z^2 = 4" }],
+            { range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] }, levels: { of: 0 } });
+        region.curve = null;
+        document.regions.push(region);
+        this.engine.evaluateDocument(document);
+        this.Check(region.error.indexOf("level curves need a surface z = f(x, y)") >= 0, region.error);
+    }
+
     /* The circle where the cone meets the paraboloid: its far side is behind
      * the paraboloid's cap and is drawn dashed, its near side is seen.  The
      * cap's outline falls inside the circle's near its ends, and there the

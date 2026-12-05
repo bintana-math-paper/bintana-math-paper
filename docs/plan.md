@@ -30,7 +30,7 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
-- a widget-free `lib/mathpaper` with a console test suite (107 tests).
+- a widget-free `lib/mathpaper` with a console test suite (110 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -242,7 +242,7 @@ curve they meet in, its orientation) without leaving the paper.
 - Done: a settings dialog whose preview turns by dragging; the view is kept
   beside the region and never recomputes the geometry; the sheet paints a
   cached bitmap and the PDF draws vectors.
-- Done: `tests/plot3d.sh` and fifteen library tests; `tests/plot3d.mpaper` has
+- Done: `tests/plot3d.sh` and eighteen library tests; `tests/plot3d.mpaper` has
   the five intersection exercises of a set of calculus finals.  An earlier
   proof of concept drew through gnuplot; it was dropped for the Painter,
   which already had the projection and the labels' positions.
@@ -261,8 +261,14 @@ curve they meet in, its orientation) without leaving the paper.
   draft mesh for dragging, and their section with `y = 0`.  A sphere's two
   branches had never been read (`component` is not a Qalculate function;
   `element` is), and a curve on a sphere was called a circle; both fixed.
-- Remaining: level curves with the gradient and critical points, a parametric surface or
-  curve as input, a sliver-free order where surfaces cross (splitting quads
+- Done: level curves of an explicit surface, listed or automatic, on the
+  surface and on the base plane; the gradient at a point; the critical
+  points, exact where they are and classified by the Hessian; a level-curve
+  panel.  A piece Qalculate also wrote approximately (`… = aprox. …`) had
+  never compiled and went through Qalculate point by point; it is cut to its
+  exact side.
+- Remaining: a parametric surface or curve as input, critical points on
+  the boundary (Lagrange) and a gradient field, a sliver-free order where surfaces cross (splitting quads
   along the intersection), and turning the figure on the sheet itself.
 
 **Acceptance:** the five exercises draw from their equations alone, with
