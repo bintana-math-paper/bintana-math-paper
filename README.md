@@ -446,7 +446,9 @@ points you name (`P_0: 0, 2, -2`).  An exact value is written with `=`, an
 approximate one with `≈`.
 
 The coordinate planes pass through O and the axes are numbered on
-themselves; the curve is projected onto `z = 0` with dashed drops.  The view
+themselves; the curve is projected onto `z = 0` with dashed drops.  Where a
+surface is in front of the curve, that stretch is drawn dashed and lighter,
+and the key says so.  The view
 is the book's (x towards the reader) unless that would see a plane or the
 curve edge on, in which case it turns about z just enough.  A side panel
 shows the projection on the xy plane or the cut with `y = 0`.  Labels are

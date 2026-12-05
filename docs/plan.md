@@ -30,7 +30,7 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
-- a widget-free `lib/mathpaper` with a console test suite (102 tests).
+- a widget-free `lib/mathpaper` with a console test suite (103 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -242,7 +242,7 @@ curve they meet in, its orientation) without leaving the paper.
 - Done: a settings dialog whose preview turns by dragging; the view is kept
   beside the region and never recomputes the geometry; the sheet paints a
   cached bitmap and the PDF draws vectors.
-- Done: `tests/plot3d.sh` and ten library tests; `tests/plot3d.mpaper` has
+- Done: `tests/plot3d.sh` and eleven library tests; `tests/plot3d.mpaper` has
   the five intersection exercises of a set of calculus finals.  An earlier
   proof of concept drew through gnuplot; it was dropped for the Painter,
   which already had the projection and the labels' positions.
@@ -253,9 +253,10 @@ curve they meet in, its orientation) without leaving the paper.
   keeps the Qalculate path.  A round of the five exercises (scenes, five
   PNGs and a PDF) went from 1.2 s to 0.67 s on an optimised runtime, after
   a profile showed where the drawing spent it.
+- Done: the stretches of the curve behind a surface are drawn dashed and
+  lighter, tested against the drawn mesh, with a row in the key.
 - Remaining: implicit surfaces (marching tetrahedra; a prototype meshes a
-  torus in 0.6 s), curve stretches hidden behind a surface drawn dashed,
-  level curves with the gradient and critical points, a parametric surface or
+  torus in 0.6 s), level curves with the gradient and critical points, a parametric surface or
   curve as input, a sliver-free order where surfaces cross (splitting quads
   along the intersection), and turning the figure on the sheet itself.
 

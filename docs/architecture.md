@@ -656,7 +656,17 @@ Drawing order: the coordinate planes through O (faint), the surfaces as
 quadrilaterals clipped to the z range (Sutherland–Hodgman), shaded by their
 angle to a light beside the viewer and filled translucent from the farthest
 to the nearest, then the projection, drops, radius, axes with their numbers,
-and the curve with its orientation arrows over everything.  Labels are placed
+and the curve with its orientation arrows over everything, then the key.
+The curve is solid where it is seen and dashed, thinner and lighter, where a
+drawn surface is in front of it: `drawSurfaces` keeps every projected quad
+with its vertices' depths in 24-pixel screen cells (`Plot3D.cover`), and a
+curve point is hidden when one of its cell's fan triangles holds its pixel
+and is nearer the viewer by more than the mesh's own error (1.5 % of the
+range plus a quarter of the quad's depth spread, as the curve lies on two of
+the surfaces and an edge-on quad is far from flat in depth).  Testing the
+drawn mesh, not the equations, keeps a surface clipped by the z range from
+hiding anything, and works for a surface only Qalculate can evaluate; a lone
+point that disagrees with both neighbours takes theirs.  Labels are placed
 last: every tick number, axis letter, sampled line and curve point is an
 obstacle, and each label takes, of eight directions at five distances, the
 box that covers least, measured with `Painter.TextWidth` (Pango markup turns

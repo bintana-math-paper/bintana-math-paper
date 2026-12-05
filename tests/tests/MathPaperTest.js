@@ -4401,6 +4401,41 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* The circle where the cone meets the paraboloid: its far side is behind
+     * the paraboloid's cap and is drawn dashed, its near side is seen.  The
+     * cap's outline falls inside the circle's near its ends, and there the
+     * cone's funnel, rising at 45°, is crossed again a little in front of
+     * the curve; so only the points well behind (depth below -1.2, of a span
+     * of -2.2 to 1.4) must be hidden and well in front (above 0.8) seen. */
+    testPlot3DHiddenCurve() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "z = sqrt(x^2 + y^2)", domain: "disc" },
+             { equation: "z = 6 - x^2 - y^2", domain: "disc" }]));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const plot = new Plot3D(region.scene, region, {});
+        Drawing.ToPng(800, 480, (p, w, h) => plot.draw(p, w, h));
+        this.Check(plot.anyHidden === true, "a stretch is hidden");
+        let far = 0, near = 0;
+        for (const q of region.scene.curve.points) {
+            const d = plot.model(q).d;
+            if (d < -1.2) {
+                far++;
+                this.Check(plot.hidden(q), "behind the cap: " + q.join(", "));
+            } else if (d > 0.8) {
+                near++;
+                this.Check(!plot.hidden(q), "in front: " + q.join(", "));
+            }
+        }
+        this.Check(far > 10 && near > 10, far + " far, " + near + " near");
+        /* A lone point that disagrees with both neighbours takes theirs. */
+        const runs = Plot3D.runs([[0], [1], [2], [3], [4], [5]],
+                                 [false, false, true, false, true, true]);
+        this.Eq(runs.map((r) => (r.hidden ? "h" : "s") + r.points.length).join(" "), "s5 h3");
+    }
+
     /* A surface written with a function the paper defines cannot be
      * compiled; the curve is found through Qalculate as before. */
     testPlot3DQalculatePath() {
