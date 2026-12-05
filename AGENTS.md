@@ -28,7 +28,7 @@ Read, in this order, before changing anything:
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
 | `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
-| `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves |
+| `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, five exercises on surfaces given as X = F(u, v) |
 | `tests/` | a `main` Bintana project; the library test suite |
 | `docs/` | architecture, plan and this repository's agent notes |
 

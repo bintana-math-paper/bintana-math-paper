@@ -30,7 +30,7 @@
     },
     {
       "type": "text",
-      "source": "The preview in the dialog turns when it is dragged, and the view is saved with the paper; Automatic view lets the program choose one that sees no plane edge on. Surfaces are opaque; Translucent surfaces lets you see through them. A figure prints as vectors in the PDF and is described in words in the LaTeX and HTML exports."
+      "source": "The preview in the dialog turns when it is dragged, and the view is saved with the paper; Automatic view lets the program choose one that sees no plane edge on. Surfaces are opaque; the see-through box beside a surface lets you see through it. On the sheet, Ctrl+arrows turn a selected figure and Ctrl+Home gives it back its automatic view. A figure prints as vectors in the PDF and is described in words in the LaTeX and HTML exports."
     },
     {
       "type": "pagebreak"

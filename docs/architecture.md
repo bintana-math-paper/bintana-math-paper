@@ -647,6 +647,20 @@ only inside the box and within a cell) and keeps the unit gradient as its
 normal, which `Plot3D` shades by, so the facets do not show.  A second mesh
 of 14 cubes (`draftCells`) is drawn while a preview is dragged.
 
+A parametric surface (`Scene3D.parametric` reads `X = (x(u, v), y(u, v),
+z(u, v)), a <= u <= b, c(u) <= v <= d(u)`: a bracketed triple, split at
+commas outside every bracket, then each range a chain of `<`, `<=` or `≤`
+around `u` or `v`; anything else is an equation) is `kind: "parametric"`:
+its components and the bounds of v compiled with u and v put in the places
+of x and y by `Engine.substitute` (so `u`, a unit to Qalculate, is never
+asked of it), and `parametricMesh` a grid of `Scene3D.paramCells` (48)
+steps of u, each row v's steps between its bounds at that u.  The rows take
+the explicit path in `Plot3D` (corner normals, outline, coordinate lines
+every eighth row and column) except that its quads are clipped to the whole
+range box (`clipBox`, Sutherland–Hodgman on six planes), as nothing keeps
+it inside.  It has no `G`: it is cut by the others but cuts none, and a
+curve that names it is an error ("not drawn yet").
+
 Each piece is also `G(x, y, z) = 0`: `z − f` for an explicit piece, `G(x, y)`
 for a cylinder, `F` for an implicit surface (`Scene3D.pieces`).  When both
 compile, the intersection is the zero of one on a mesh of the other
@@ -666,7 +680,10 @@ vertical lines this way.  A piece that needs Qalculate keeps the earlier
 path: marching squares for `f − g = 0` or `G = 0` on the same grid, regula
 falsi on each cut edge in three batched steps, and each point lifted with
 `z = f`.  A closed curve is turned to the requested orientation by its shoelace area and
-starts at its rightmost point; an open one runs from the smaller x, or from
+starts at its rightmost point (when its xy area is under a tenth of its
+vector area, by Newell's sums, it is seen from +x or +y, whichever sees it
+best: its area in (y, z) or (z, x), and it starts where y or z is largest;
+`curve.seenFrom` keeps which, for the key and `describe`); an open one runs from the smaller x, or from
 `curve.from` to `curve.to`, whose stretch is kept as `arc`.  `notable` adds
 the start, the end, and for a planar closed curve (`Scene3D.planar`: every
 point within a thousandth of its size of the plane through its centroid

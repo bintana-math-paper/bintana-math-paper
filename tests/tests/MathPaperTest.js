@@ -4586,6 +4586,27 @@ class MathPaperTest extends Test {
         this.Check(gaining > 0, "some paragraph gains a line a tenth narrower");
     }
 
+    /* examples/parametric-surfaces.mpaper: five exercises, each statement
+     * followed by its figure, what it shows and a solution sketch; every
+     * figure has a parametric surface and is calculated without an error. */
+    testPlot3DParametricExample() {
+        const path = Path.Join(Application.Directory, "..", "examples", "parametric-surfaces.mpaper");
+        const document = Document.parse(File.Load(path));
+        this.engine.evaluateDocument(document);
+        const plots = document.regions.filter((r) => r.type === "plot3d");
+        this.Eq(plots.length, 5);
+        for (const plot of plots) {
+            this.Eq(plot.error, "");
+            this.Check(plot.scene.surfaces.some((s) => s.kind === "parametric"), "a parametric surface");
+            const at = document.regions.indexOf(plot);
+            this.Eq(document.regions[at - 1].type, "text");
+            this.Check(document.regions[at + 1].source.indexOf("The figure:") === 0 &&
+                       document.regions[at + 2].source.indexOf("Solution sketch:") === 0,
+                       "explained: " + document.regions[at + 1].source.slice(0, 30));
+        }
+        this.Eq(plots[3].scene.curve.seenFrom, "x");
+    }
+
     /* A compiled surface is sampled finely; its outline is drawn where it
      * turns from the viewer: on the paraboloid, where the true normal is
      * square to the line of sight. */
@@ -4815,6 +4836,107 @@ class MathPaperTest extends Test {
         const runs = Plot3D.runs([[0], [1], [2], [3], [4], [5]],
                                  [false, false, true, false, true, true]);
         this.Eq(runs.map((r) => (r.hidden ? "h" : "s") + r.points.length).join(" "), "s5 h3");
+    }
+
+    /* A surface written as the guides write it, X = F(u, v) with (u, v)
+     * in D: the range of v may depend on u, and the mesh is a grid of u
+     * and v all the same. */
+    testPlot3DParametric() {
+        const P = Scene3D.parametric("X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))");
+        this.Eq(P.x + " | " + P.y + " | " + P.z, "1 + cos(u) | sin(u) | v");
+        this.Eq(P.u.join(" .. ") + "; " + P.v.join(" .. "), "0 .. pi; 0 .. sqrt(2 - 2cos(u))");
+        this.Eq(Scene3D.parametric("(u, v, u*v), -1 ≤ u ≤ 1, 0 < v < 2").v.join(" "), "0 2");
+        this.Eq(Scene3D.parametric("x + y + z = 5"), null);
+        this.Eq(Scene3D.parametric("(x - 1)^2 + y^2 = 4"), null);
+        this.Eq(Scene3D.parametric("z = (x + y)"), null);
+        let message = "";
+        try { Scene3D.parametric("X = (u, v, u + v)"); } catch (e) { message = e.message; }
+        this.Check(message.indexOf("both ranges") >= 0, message);
+
+        /* TP10-05e: the piece of x^2 + y^2 = 2x inside the sphere of radius
+         * 2, first octant; its top edge lies on the sphere. */
+        const document = this.doc();
+        const region = this.plot3d(
+            [{ equation: "X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))" },
+             { equation: "x^2 + y^2 + z^2 = 4", translucent: true }],
+            { range: { x: [0, 2.2], y: [0, 2.2], z: [0, 2.2] } });
+        region.curve = null;
+        document.regions.push(region);
+        this.engine.evaluateDocument(document);
+        this.Eq(region.error, "");
+        const surface = region.scene.surfaces[0];
+        this.Eq(surface.kind, "parametric");
+        const rows = surface.meshes[0].rows;
+        this.Eq(rows.length + " × " + rows[0].length, "49 × 49");
+        let off = 0;
+        for (const row of rows) {
+            for (const q of row)
+                off = Math.max(off, Math.abs((q[0] - 1) * (q[0] - 1) + q[1] * q[1] - 1));
+            const top = row[row.length - 1];
+            off = Math.max(off, Math.abs(top[0] * top[0] + top[1] * top[1] + top[2] * top[2] - 4));
+        }
+        this.Check(off < 1e-9, "on the cylinder, the top edge on the sphere: " + off);
+        const plot = new Plot3D(region.scene, region, {});
+        Drawing.ToPng(800, 480, (p, w, h) => plot.draw(p, w, h));
+        const key = plot.keyRows();
+        this.Check(key[0].name.indexOf("X(u, v) = (1 + cos(u), sin(u), v)") >= 0, key[0].name);
+        this.Eq(key[1].note, "0 ≤ u ≤ π,  0 ≤ v ≤ √(2 - 2cos(u))");
+
+        /* Not sampled over the range: clipped to the box. */
+        const wide = this.doc();
+        const sheet = this.plot3d([{ equation: "X = (u, v, 1 + u/4), -5 <= u <= 5, -5 <= v <= 5" }],
+                                  { range: { x: [-3, 3], y: [-3, 3], z: [0, 6] } });
+        sheet.curve = null;
+        wide.regions.push(sheet);
+        this.engine.evaluateDocument(wide);
+        this.Eq(sheet.error, "");
+        const flat = new Plot3D(sheet.scene, sheet, {});
+        Drawing.ToPng(800, 480, (p, w, h) => flat.draw(p, w, h));
+        let outside = 0, count = 0;
+        for (const bin of flat.cover.values())
+            for (const q of bin)
+                for (const v of q.poly) {
+                    count++;
+                    if (!flat.inBox(v))
+                        outside++;
+                }
+        this.Check(count > 1000 && outside === 0, outside + " of " + count + " outside");
+
+        /* TP11-21: the circle where the cone x = √(y² + z²) meets the
+         * sphere stands in the plane x = 2, edge on from +z: oriented seen
+         * from +x, it runs (2, 2, 0) → (2, 0, 2) → (2, −2, 0), as the
+         * guide's answer, and the disc that spans it is a parametric
+         * surface beside the two equations. */
+        const stokes = this.doc();
+        const ring = this.plot3d(
+            [{ equation: "x^2 + y^2 + z^2 = 8" }, { equation: "x = sqrt(y^2 + z^2)" },
+             { equation: "X = (2, v cos(u), v sin(u)), 0 <= u <= 2pi, 0 <= v <= 2" }],
+            { range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] } });
+        stokes.regions.push(ring);
+        this.engine.evaluateDocument(stokes);
+        this.Eq(ring.error, "");
+        const c = ring.scene.curve;
+        this.Eq(c.seenFrom, "x");
+        const near = (q, to) => Math.hypot(q[0] - to[0], q[1] - to[1], q[2] - to[2]) < 0.05;
+        this.Check(near(c.points[0], [2, 2, 0]), "starts at " + c.points[0].join(", "));
+        this.Check(near(Scene3D.along(c.points, 0.25).at, [2, 0, 2]) &&
+                   near(Scene3D.along(c.points, 0.5).at, [2, -2, 0]), "counterclockwise from +x");
+        this.Check(Plot3D.describe(ring).some((l) => l.indexOf("seen from +x") >= 0), "described");
+
+        /* What it cannot do yet, said in the region. */
+        const errors = (surfaces, extra) => {
+            const d = this.doc();
+            const r = this.plot3d(surfaces, extra);
+            d.regions.push(r);
+            this.engine.evaluateDocument(d);
+            return r.error;
+        };
+        this.Check(errors([{ equation: "X = (u, v, 0), 0 <= u <= 1, 0 <= v <= 1" },
+                           { equation: "z = 1" }]).indexOf("not drawn yet") >= 0, "no curve yet");
+        this.Check(errors([{ equation: "X = (u, v, u), 0 <= u <= v, 0 <= v <= 1" }], { curve: null })
+                       .indexOf("two numbers") >= 0, "u between numbers");
+        this.Check(errors([{ equation: "X = (u, v, 2 m), 0 <= u <= 1, 0 <= v <= 1" }], { curve: null })
+                       .indexOf("plain arithmetic") >= 0, "a unit");
     }
 
     /* The side of a surface the viewer sees is lit by its own normal:

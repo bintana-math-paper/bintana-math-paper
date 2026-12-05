@@ -496,6 +496,24 @@ in English followed by its figure, what the figure shows and a solution
 sketch, and pages of level curves with the gradient and the critical points;
 `tests/plot3d.mpaper` has the same five figures for the tests.
 
+**Parametric surfaces** are written as the exercise guides write
+X = F(u, v) with (u, v) in D: the vector and the ranges of its parameters,
+`X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))`,
+in the same field as an equation (the name before `=` is optional).  The
+range of u is two numbers and the range of v may depend on u, so a domain
+like `0 <= v <= u` or `0 <= v <= 9 - u^2` is drawn all the same.  The surface
+carries its coordinate lines, is cut where a surface given by an equation
+crosses it, may be seen through, and is clipped to the range box; the key
+writes it out with its domain.  This is a first version: the components must
+be plain arithmetic, and the curve where a parametric surface meets another
+is not drawn yet (the region says so).  A closed curve seen edge on from +z,
+such as the circle where a cone along x meets a sphere, is oriented seen
+from +x or +y instead, and the key says which.
+`examples/parametric-surfaces.mpaper` has five exercises (a tangent plane,
+two areas, the curl theorem with the disc that spans a curve, and a flux
+through a piece whose range of v depends on u), each with its figure and a
+solution sketch.
+
 ## Typesetting and 2D editing
 
 `MathAst` parses the linear source; `MathLayout` lays it out as boxes and
@@ -763,8 +781,9 @@ library; `QALCULATE_LIB` names a non-sibling build.
   An implicit surface is meshed with cubes of a 26th of the box, so a
   feature much smaller than that is lost.  The surfaces are quadrilaterals painted far
   to near, each cut where another surface crosses it; a surface that needs
-  Qalculate (a unit, a function the paper defines) cuts nothing, and where
-  it crosses another a sliver of the farther one can be drawn in front.  The geometry takes a few hundred milliseconds when it compiles and
+  Qalculate (a unit, a function the paper defines) cuts nothing, nor does a
+  parametric surface, which has no equation to cut by; where such a surface
+  crosses another a sliver of the farther one can be drawn in front.  The geometry takes a few hundred milliseconds when it compiles and
   one to two seconds through Qalculate, and is cached like any result; on the
   sheet the figure is a bitmap at the zoom's resolution, in the PDF it is
   vectors, where a viewer that smooths edges may show faint seams between the

@@ -242,7 +242,7 @@ curve they meet in, its orientation) without leaving the paper.
 - Done: a settings dialog whose preview turns by dragging; the view is kept
   beside the region and never recomputes the geometry; the sheet paints a
   cached bitmap and the PDF draws vectors.
-- Done: `tests/plot3d.sh` and twenty-two library tests; `tests/plot3d.mpaper` has
+- Done: `tests/plot3d.sh` and twenty-four library tests; `tests/plot3d.mpaper` has
   the five intersection exercises of a set of calculus finals.  An earlier
   proof of concept drew through gnuplot; it was dropped for the Painter,
   which already had the projection and the labels' positions.
@@ -281,9 +281,23 @@ curve they meet in, its orientation) without leaving the paper.
 - Done, as a proof of concept: Ctrl+arrows turn the selected figure on
   the sheet (a draft while the keys repeat), Ctrl+Home gives back the
   automatic view.  A drag on the sheet still moves the region.
-- Remaining: a parametric surface or curve as input, critical points on
-  the boundary (Lagrange) and a gradient field, and turning the figure on
-  the sheet with the mouse.
+- Done, a first version: parametric surfaces, written as the exercise
+  guides write them (`X = (…), 0 <= u <= …, … <= v <= …`, the range of v an
+  expression in u), meshed on a u, v grid with their coordinate lines,
+  clipped to the box, cut by equation surfaces; a closed curve seen edge on
+  from +z is oriented from +x or +y.  `examples/parametric-surfaces.mpaper`
+  has five exercises from an Análisis Matemático II guide and a final.
+- Remaining for parametric surfaces, from reading that guide (about twenty
+  surface exercises): the curve where one meets another surface (on the
+  u, v grid, each crossing found along an edge of it, so it stays on the
+  surface exactly); a `G` for one that also has an equation, to cut the
+  surfaces it crosses; the normal drawn as an arrow with a flip, since
+  eight exercises say "show the orientation chosen for the normal"; closed
+  surfaces in pieces (nine "boundary of the body" exercises, with two to six
+  pieces, more than three surfaces); a parametric curve r(t), with T, N, B
+  at a point; components through Qalculate.
+- Remaining: critical points on the boundary (Lagrange) and a gradient
+  field, and turning the figure on the sheet with the mouse.
 
 **Acceptance:** the five exercises draw from their equations alone, with
 their notable values exact where they are exact.  (All hold.)

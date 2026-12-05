@@ -1,0 +1,299 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Parametric surfaces",
+  "regions": [
+    {
+      "type": "text",
+      "source": "Parametric surfaces",
+      "style": "title"
+    },
+    {
+      "type": "text",
+      "source": "A surface given as a vector function of two parameters, X = F(u, v) with (u, v) in a domain D, the way the exercise guide of Análisis Matemático II (Mathematical Analysis II) writes it. Five exercises, four from the guide and one from a final exam, each statement translated and followed by its figure, what the figure shows and a solution sketch."
+    },
+    {
+      "type": "text",
+      "source": "How a parametric surface is written",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "In a 3D plot's settings, a surface written as a vector and the ranges of its parameters is parametric: X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u)). The name before the = is optional. The range of u is two numbers, and the range of v may depend on u, so a domain such as 0 <= v <= u is drawn all the same. The faint lines on the surface are its coordinate lines, where u or v is constant."
+    },
+    {
+      "type": "text",
+      "source": "A parametric surface is drawn with the others: cut where a surface given by an equation crosses it, opaque or seen through with the see-through box beside it, and clipped to the range box. It is a first version: its components must be plain arithmetic (no units or functions the paper defines), and the curve where it meets another surface is not drawn yet."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 5, exercise 10",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Let S be the surface X = (u − v², v²/u, u/v) with (u, v) ∈ R², uv ≠ 0. Verify that A = (−2, 2, 1) is a regular point of S, and find the tangent plane and the normal line to S at A in Cartesian form."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "X = (u - v^2, v^2/u, u/v), 1.5 <= u <= 2.5, 1.5 <= v <= 2.5",
+          "label": "S"
+        },
+        {
+          "equation": "x + 3y + 4z = 8",
+          "label": "tangent plane at A",
+          "translucent": true
+        }
+      ],
+      "curve": null,
+      "range": {
+        "x": [
+          -5,
+          1
+        ],
+        "y": [
+          0,
+          5
+        ],
+        "z": [
+          0,
+          2
+        ]
+      },
+      "panel": "none",
+      "points": [
+        {
+          "label": "A",
+          "at": "-2, 2, 1"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "source": "The figure: the patch of S where u and v run from 1.5 to 2.5, with its coordinate lines, and the tangent plane at A seen through; the plane touches S at A."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: at A, u − v² = −2, v²/u = 2 and u/v = 1 give u = v = 2. There X_u = (1, −v²/u², 1/v) = (1, −1, 1/2) and X_v = (−2v, 2v/u, −u/v²) = (−4, 2, −1/2), and X_u × X_v = (−1/2, −3/2, −2) is not zero, so A is a regular point and the normal is parallel to (1, 3, 4). The tangent plane is x + 3y + 4z = 8 and the normal line X = (−2, 2, 1) + t (1, 3, 4)."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 10, exercise 5e",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find the area of the piece of the cylindrical surface x² + y² = 2x with x² + y² + z² ≤ 4, in the first octant."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))",
+          "label": "cylinder piece"
+        },
+        {
+          "equation": "x^2 + y^2 + z^2 = 4",
+          "label": "sphere",
+          "translucent": true
+        }
+      ],
+      "curve": null,
+      "range": {
+        "x": [
+          0,
+          2.2
+        ],
+        "y": [
+          0,
+          2.2
+        ],
+        "z": [
+          0,
+          2.2
+        ]
+      },
+      "panel": "none"
+    },
+    {
+      "type": "text",
+      "source": "The figure: the piece of the cylinder x² + y² = 2x inside the sphere of radius 2, seen through. Its top edge lies on the sphere, from (0, 0, 2) down to the floor at (2, 0, 0)."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: X = (1 + cos u, sin u, v) gives X_u × X_v = (cos u, sin u, 0), of norm 1. Inside the sphere (1 + cos u)² + sin² u + v² ≤ 4, that is v ≤ √(2 − 2 cos u) = 2 sin(u/2), and the first octant asks for 0 ≤ u ≤ π. The area is ∫ from 0 to π of 2 sin(u/2) du = 4."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 10, exercise 5b",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find the area of the piece of the conical surface z = √(2x² + 2y²) inside the sphere of radius 12 centred at the origin."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "X = (v cos(u), v sin(u), sqrt(2) v), 0 <= u <= 2pi, 0 <= v <= 4sqrt(3)",
+          "label": "cone"
+        },
+        {
+          "equation": "x^2 + y^2 + z^2 = 144",
+          "label": "sphere",
+          "translucent": true
+        }
+      ],
+      "curve": null,
+      "range": {
+        "x": [
+          -12,
+          12
+        ],
+        "y": [
+          -12,
+          12
+        ],
+        "z": [
+          0,
+          12
+        ]
+      },
+      "panel": "none"
+    },
+    {
+      "type": "text",
+      "source": "The figure: the cone inside the upper half of the sphere, seen through; they meet where r = 4√3 and z = 4√6 ≈ 9.8."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: X = (v cos u, v sin u, √2 v) gives X_u × X_v = (√2 v cos u, √2 v sin u, −v), of norm √3 v. Inside the sphere v² + 2v² ≤ 144, so 0 ≤ v ≤ 4√3. The area is ∫ from 0 to 2π ∫ from 0 to 4√3 of √3 v dv du = 48√3 π."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 11, exercise 21",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Compute the circulation of f(x, y, z) = (xy, y − x, yz²) along the curve where x² + y² + z² = 8 meets x = √(y² + z²), using the curl theorem. Show in a figure the orientation chosen for the curve."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "x^2 + y^2 + z^2 = 8",
+          "label": "sphere",
+          "translucent": true
+        },
+        {
+          "equation": "x = sqrt(y^2 + z^2)",
+          "label": "cone"
+        },
+        {
+          "equation": "X = (2, v cos(u), v sin(u)), 0 <= u <= 2pi, 0 <= v <= 2",
+          "label": "disc"
+        }
+      ],
+      "curve": {
+        "of": [
+          0,
+          1
+        ],
+        "name": "C",
+        "orientation": "ccw"
+      },
+      "range": {
+        "x": [
+          -3,
+          3
+        ],
+        "y": [
+          -3,
+          3
+        ],
+        "z": [
+          -3,
+          3
+        ]
+      },
+      "panel": "none",
+      "references": {
+        "projection": false
+      }
+    },
+    {
+      "type": "text",
+      "source": "The figure: the sphere seen through, the cone along the x axis and the disc in the plane x = 2 that the curl theorem integrates over. C is the circle the three share; it stands in a plane seen edge on from +z, so it is oriented seen from +x, counterclockwise, from (2, 2, 0)."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: on the cone y² + z² = x², so the sphere gives 2x² = 8 and x = 2; C is the circle y² + z² = 4 in the plane x = 2, and rot f = (z², 0, −1 − x). The disc X = (2, v cos u, v sin u), 0 ≤ v ≤ 2, spans it; its X_u × X_v = (−v, 0, 0) points to −x, and the normal +x is chosen, which makes C run (2, 2, 0) → (2, 0, 2) → (2, −2, 0) → (2, 0, −2). The circulation is the flux of rot f through the disc with that normal: ∫ from 0 to 2π ∫ from 0 to 2 of v² sin² u · v dv du = 4π."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Final exam, 10 February 2026, P2",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Compute the flux of the vector field F(x, y, z) = (x, y, x + 2y + xz) through the piece of surface S given by y = x² with 0 ≤ z ≤ 9 − x², oriented by normals with a negative second component."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "X = (u, u^2, v), -3 <= u <= 3, 0 <= v <= 9 - u^2",
+          "label": "S"
+        }
+      ],
+      "curve": null,
+      "range": {
+        "x": [
+          -3,
+          3
+        ],
+        "y": [
+          0,
+          9
+        ],
+        "z": [
+          0,
+          9
+        ]
+      },
+      "panel": "none",
+      "view": {
+        "rotation": [
+          64,
+          40
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "source": "The figure: the piece of the parabolic cylinder y = x² between the floor and z = 9 − x². Its top edge lies on the plane y + z = 9; the range of v depends on u."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: X = (u, u², v) with −3 ≤ u ≤ 3 and 0 ≤ v ≤ 9 − u² gives X_u × X_v = (2u, −1, 0), whose second component is negative, as asked. On S, F = (u, u², u + 2u² + uv), and F · (2u, −1, 0) = 2u² − u² = u². The flux is ∫ from −3 to 3 of u² (9 − u²) du = 324/5."
+    }
+  ]
+}
