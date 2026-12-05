@@ -433,7 +433,7 @@ An initial-value ODE, ODE system, higher-order equation or index-1 DAE.
 | field | type | default | meaning |
 |---|---|---|---|
 | `expression` | string | `""` | the right-hand side, one per line; **not** `y' = ...` |
-| `x0`, `x1` | string | `"0"`, `"2"` | interval endpoints; may carry a unit |
+| `x0`, `x1` | string | `"0"`, `"2"` | interval endpoints; may carry a unit.  `x1` may be two ends `"a, b"` with a < x0 < b: the run goes from x0 to each |
 | `y0` | string | `"1"` | one initial value per equation, comma-separated; each may carry a unit |
 | `dy0` | string | `""` | initial lower derivatives for `order` > 1, grouped by derivative level |
 | `steps` | string | `"40"` | fixed step count, or plotted sample count when adaptive |

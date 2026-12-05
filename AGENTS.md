@@ -28,7 +28,7 @@ Read, in this order, before changing anything:
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
 | `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
-| `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, exercises on surfaces given as X = F(u, v), curves and bodies; `plane.mpaper`, plane curves, regions and fields; `odes.mpaper`, differential equations in closed form |
+| `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, exercises on surfaces given as X = F(u, v), curves and bodies; `plane.mpaper`, plane curves, regions and fields; `odes.mpaper`, differential equations in closed form; `guide-examples.mpaper`, the guide's worked examples as exercises |
 | `tests/` | a `main` Bintana project; the library test suite |
 | `docs/` | architecture, plan and this repository's agent notes |
 
@@ -199,8 +199,9 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   and time states are kept in seconds.
 - `dsolve` is solved by `OdeSolve`, not Qalculate: linear with constant
   coefficients at any order, first order linear, Bernoulli, exact (μ(x),
-  μ(y)), homogeneous, linear systems with constant coefficients.  Every
-  explicit answer is substituted back and refused when it fails.
+  μ(y)), homogeneous, linear systems with constant coefficients; `diffeq`
+  and `orthogonal` take a family of curves.  Every explicit answer is
+  substituted back and refused when it fails.
 - An error belongs to its region; one bad region must not stop the others,
   except a failed `Qalculate.Reset`, which fails the whole pass.
 

@@ -156,7 +156,8 @@
         {
           "type": "TextBox",
           "name": "X1",
-          "properties": { "Text": "2", "Width": 70, "Alignment": "Right" }
+          "properties": { "Text": "2", "Width": 70, "Alignment": "Right",
+                          "Tooltip": "The end of the run; two ends a, b around x0 run both ways" }
         },
         {
           "type": "Label",

@@ -1,0 +1,446 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Worked examples of the exercise guide",
+  "regions": [
+    {
+      "type": "text",
+      "source": "Worked examples of the exercise guide",
+      "style": "title"
+    },
+    {
+      "type": "text",
+      "source": "Beside its units, the Análisis Matemático II (Mathematical Analysis II) exercise guide works a few examples with Mathematica, a computer algebra system: level curves, surfaces and curves, derivatives, integrals and differential equations. Here they are exercises, as the guide states them, each solved with this paper's regions, and with what the answer says."
+    },
+    {
+      "type": "text",
+      "source": "How they are written here",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "- A **family of level curves** is a plot line F(x, y) = C, C = 1, 2, 4; a function the paper defines, also by cases, can be used in it.\n- A **surface** z = f(x, y) is a 3D plot; a **parametric curve** a plot line (x(t), y(t)), a <= t <= b.\n- **Derivatives** are diff(f, x), diff(f, x, 2), and diff(f, x, 1, a) at a point.\n- **Integrals** are integrate(f, x) and integrate(f, a, b, x), an iterated integral one inside another, ∞ from the palette; the decimal value is beside the exact one.\n- **Differential equations**: dsolve(equation, values, x0); diffeq(family, C) gives a family's equation and orthogonal(family, C) its orthogonal trajectories; an ODE region integrates numerically, to both sides of x0 when x1 is two ends.",
+      "rich": true
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise 1. Level curves of a polynomial",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Draw level curves of f(x, y) = 2y − x² in [−2, 2] × [−3, 3], eight of them, with the axes through the origin."
+    },
+    {
+      "type": "plot",
+      "expression": "2y - x^2 = C, C = -8, -6, -4, -2, 0, 2, 4, 6",
+      "xmin": -2,
+      "xmax": 2,
+      "labels": "",
+      "legend": "none",
+      "ymin": -3,
+      "ymax": 3
+    },
+    {
+      "type": "text",
+      "source": "Each level C is the parabola y = (x² + C)/2: the same parabola moved up as C grows, opening upwards."
+    },
+    {
+      "type": "text",
+      "source": "Exercise 2. Level curves of a function defined by cases",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Draw 15 level curves of f(x, y) = x² + y² if x ≥ 0, −x² + y² if x < 0, in [−5, 5] × [−25, 25]."
+    },
+    {
+      "type": "math",
+      "source": "h(x, y) := cases([x^2 + y^2, x >= 0; -x^2 + y^2])"
+    },
+    {
+      "type": "plot",
+      "expression": "h(x, y) = C, C = -20, -10, 0, 25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600",
+      "xmin": -5,
+      "xmax": 5,
+      "labels": "",
+      "legend": "none",
+      "ymin": -25,
+      "ymax": 25
+    },
+    {
+      "type": "text",
+      "source": "Right of the y axis the levels are circles x² + y² = C, left of it hyperbolas y² − x² = C (and for C = 0 the lines y = ±x); each level's two pieces meet on the y axis, where both formulas give y² = C."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise 3. A saddle",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Draw the surface z = y² − x² over [−8, 8] × [−8, 8]."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "z = y^2 - x^2",
+          "label": "z = y² − x²"
+        }
+      ],
+      "range": {
+        "x": [
+          -8,
+          8
+        ],
+        "y": [
+          -8,
+          8
+        ],
+        "z": [
+          -64,
+          64
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "source": "Along the x axis the surface is the parabola z = −x², a maximum at O; along the y axis z = y², a minimum: the origin is a saddle point."
+    },
+    {
+      "type": "text",
+      "source": "Exercise 4. The image of a vector function",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Draw the image of g(t) = (t, t²) for t in [−1, 2]."
+    },
+    {
+      "type": "plot",
+      "expression": "(t, t^2), -1 <= t <= 2",
+      "xmin": -1,
+      "xmax": 2,
+      "labels": "",
+      "legend": "none",
+      "ymin": -0.2,
+      "ymax": 4.2
+    },
+    {
+      "type": "text",
+      "source": "The arc of the parabola y = x² from (−1, 1) to (2, 4), with arrows the way t runs."
+    },
+    {
+      "type": "text",
+      "source": "Exercise 5. A cylindrical surface",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Draw f(x, y) = sin(x)/x over [−6, 6] × [−4, 4]."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "z = sin(x)/x",
+          "label": "z = sin(x)/x"
+        }
+      ],
+      "range": {
+        "x": [
+          -6,
+          6
+        ],
+        "y": [
+          -4,
+          4
+        ],
+        "z": [
+          -0.5,
+          1.2
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "source": "y does not appear in the formula: the curve z = sin(x)/x is repeated for every y, a cylindrical surface. f is not defined on the line x = 0, where the drawing leaves its grid line out; defined there as 1, its limit, it is continuous."
+    },
+    {
+      "type": "math",
+      "source": "limit(sin(x)/x, x, 0) ="
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise 6. Partial derivatives",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "For f(x, y) = x³ + x y find f'x, f'y, f''xx and f'''xxy."
+    },
+    {
+      "type": "math",
+      "source": "f(x, y) := x^3 + x*y"
+    },
+    {
+      "type": "math",
+      "source": "diff(f(x, y), x) ="
+    },
+    {
+      "type": "math",
+      "source": "diff(f(x, y), y) ="
+    },
+    {
+      "type": "math",
+      "source": "diff(f(x, y), x, 2) ="
+    },
+    {
+      "type": "math",
+      "source": "diff(diff(diff(f(x, y), x), x), y) ="
+    },
+    {
+      "type": "text",
+      "source": "f''xx = 6x does not depend on y, so f'''xxy = 0."
+    },
+    {
+      "type": "text",
+      "source": "Exercise 7. The derivative of a vector function",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find g'(u) for g(u) = (u², sin u)."
+    },
+    {
+      "type": "math",
+      "source": "g(u) := [u^2, sin(u)]"
+    },
+    {
+      "type": "math",
+      "source": "diff(g(u), u) ="
+    },
+    {
+      "type": "text",
+      "source": "Exercise 8. A directional derivative",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find the derivative of f(x, y) = x³ + x y at (2, 1) along the vector (3, 4), as h'(0) with h(t) = f(2 + 3t, 1 + 4t)."
+    },
+    {
+      "type": "math",
+      "source": "diff(f(2 + 3t, 1 + 4t), t, 1, 0) ="
+    },
+    {
+      "type": "text",
+      "source": "The same through the gradient, since f is differentiable: ∇f(2, 1) · (3, 4)."
+    },
+    {
+      "type": "math",
+      "source": "G(x, y) := grad(f(x, y), [x, y])"
+    },
+    {
+      "type": "math",
+      "source": "G(2, 1) ="
+    },
+    {
+      "type": "math",
+      "source": "dot(G(2, 1), [3, 4]) ="
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise 9. An antiderivative and a definite integral",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find a primitive of x cos x, its integral on [0, π/2], and its decimal value."
+    },
+    {
+      "type": "math",
+      "source": "integrate(x*cos(x), x) ="
+    },
+    {
+      "type": "math",
+      "source": "integrate(x*cos(x), 0, pi/2, x) ="
+    },
+    {
+      "type": "text",
+      "source": "Exercise 10. An integral with a parameter",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find ∫₀^(π/2) x cos(a x) dx."
+    },
+    {
+      "type": "math",
+      "source": "integrate(x*cos(a*x), 0, pi/2, x) ="
+    },
+    {
+      "type": "text",
+      "source": "a is not defined on the paper, so it stays a symbol: the answer is a function of a, with no decimal value until a has one."
+    },
+    {
+      "type": "text",
+      "source": "Exercise 11. The Gaussian integral",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find ∫ e^(−x²) dx over the whole line (unit 9, items 08a and b)."
+    },
+    {
+      "type": "math",
+      "source": "integrate(e^(-x^2), -∞, ∞, x) ="
+    },
+    {
+      "type": "text",
+      "source": "Exercise 12. Iterated integrals",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find ∫₁² dx ∫ₓ²ˣ (x² − y) dy."
+    },
+    {
+      "type": "math",
+      "source": "integrate(integrate(x^2 - y, x, 2x, y), 1, 2, x) ="
+    },
+    {
+      "type": "text",
+      "source": "Find ∫₀¹ dx ∫₀ˣ dy ∫ from x + y to 2 of x y dz."
+    },
+    {
+      "type": "math",
+      "source": "integrate(integrate(integrate(x*y, x + y, 2, z), 0, x, y), 0, 1, x) ="
+    },
+    {
+      "type": "text",
+      "source": "Find the area of unit 9's item 01f, ∫ from −√3 to √3 dy ∫ from −√(4 − y²) to 2 − y² dx."
+    },
+    {
+      "type": "math",
+      "source": "integrate(integrate(1, -sqrt(4 - y^2), 2 - y^2, x), -sqrt(3), sqrt(3), y) ="
+    },
+    {
+      "type": "text",
+      "source": "(9√3 + 4π)/3: the inner integral is 2 − y² + √(4 − y²), and the outer one of √(4 − y²) is a sector and two triangles of the circle of radius 2."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise 13. A linear equation with initial values",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Solve y'' − y' − 2y = 4x² with y(0) = 1, y'(0) = 4 (unit 12, item 8a), and use the solution as a function."
+    },
+    {
+      "type": "math",
+      "source": "dsolve(diff(y, x, 2) - diff(y, x) - 2y = 4x^2, [1, 4], 0) ="
+    },
+    {
+      "type": "math",
+      "source": "Y(x) := dsolve(diff(y, x, 2) - diff(y, x) - 2y = 4x^2, [1, 4], 0)"
+    },
+    {
+      "type": "math",
+      "source": "Y(1) ="
+    },
+    {
+      "type": "text",
+      "source": "The roots of r² − r − 2 are 2 and −1; the trial A x² + B x + C gives −2x² + 2x − 3, and the initial values the coefficients 2 and 2 of e^(2x) and e^(−x)."
+    },
+    {
+      "type": "text",
+      "source": "Exercise 14. Orthogonal trajectories",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find the orthogonal trajectories of the family y = C eˣ (unit 1, item 12b), and draw both families."
+    },
+    {
+      "type": "math",
+      "source": "diffeq(y = C*e^x, C) ="
+    },
+    {
+      "type": "text",
+      "source": "The family's differential equation: C = y e^(−x) is constant along each curve, so y' = y. The orthogonal curves have slope −1/y' at each point, y' = −1/y:"
+    },
+    {
+      "type": "math",
+      "source": "orthogonal(y = C*e^x, C) ="
+    },
+    {
+      "type": "text",
+      "source": "y²/2 + x = C1, that is y² = 2(k − x): parabolas opening to the left, both branches y = ±√(2(k − x)) at once."
+    },
+    {
+      "type": "plot",
+      "expression": "y = C*e^x, C = -2, -1.6, -1.2, -0.8, -0.4, -0.2, -0.12, -0.04, 0.04, 0.12, 0.2, 0.4, 0.8, 1.2, 1.6, 2\ny^2 = 2(k - x), k = -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4",
+      "xmin": -1,
+      "xmax": 4,
+      "labels": "y = C eˣ, y² = 2(k − x)",
+      "legend": "top-right",
+      "ymin": -2,
+      "ymax": 2,
+      "equal": true
+    },
+    {
+      "type": "text",
+      "source": "Exercise 15. A numeric solution",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Solve y' = 2x with y(0) = 2 numerically on [−1, 1], draw it, and find y(0.5)."
+    },
+    {
+      "type": "ode",
+      "expression": "2x",
+      "x0": "0",
+      "y0": "2",
+      "x1": "-1, 1",
+      "steps": "40"
+    },
+    {
+      "type": "text",
+      "source": "x1 is the two ends, −1 and 1: the region integrates from x0 = 0 to each. To read y(0.5), a run that ends there:"
+    },
+    {
+      "type": "ode",
+      "expression": "2x",
+      "x0": "0",
+      "y0": "2",
+      "x1": "0.5",
+      "steps": "10"
+    },
+    {
+      "type": "text",
+      "source": "2.25, as the exact solution says:"
+    },
+    {
+      "type": "math",
+      "source": "dsolve(diff(y, x) = 2x, 2, 0) ="
+    }
+  ]
+}

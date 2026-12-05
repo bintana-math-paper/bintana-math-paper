@@ -180,6 +180,57 @@ class MathPaperTest extends Test {
                    document.regions[n + 2].error);
     }
 
+    /* The guide's worked examples (examples/guide-examples.mpaper): ∞ from
+     * the palette, a double integral Qalculate answers with complex
+     * logarithms, a family's equation and its orthogonal trajectories, an
+     * ODE run to both sides of x0, a cases function in a plot, a 3D box
+     * whose z is scaled. */
+    testGuideExamples() {
+        const document = this.doc();
+        const sources = [
+            ["integrate(e^(-x^2), -∞, ∞, x) =", "√(π) ≈ 1.772453851"],
+            ["integrate(integrate(1, -sqrt(4 - y^2), 2 - y^2, x), -sqrt(3), sqrt(3), y) =",
+             "(4 ∕ 3) ⋅ π + 3 ⋅ √(3) ≈ 9.384942627"],
+            ["diffeq(y = C*e^x, C) =", "diff(y, x) = y"],
+            ["orthogonal(y = C*e^x, C) =", "C1 = y² ∕ 2 + x"],
+            ["diffeq(x^2 + 4y^2 = C) =", "diff(y, x) = −x ∕ (4y)"],
+            ["orthogonal(x^2 + y^2 = 2a*x, a) =", "C1 = −y − x² ∕ y"],
+            ["orthogonal(y*(C*x + 1) = x) =", "cbrt(3C1 − x³)"],
+            ["dsolve(diff(y, x) = -1/y) =", "C1 = y² ∕ 2 + x"],
+            ["dsolve(diff(y, x) = -1/y, 1, 0) =", "√(1 − 2x)"],
+            ["h(x, y) := cases([x^2 + y^2, x >= 0; -x^2 + y^2])", null]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        document.regions.push({ type: "ode", expression: "2x", x0: "0", y0: "2",
+                                x1: "-1, 1", steps: "20" });
+        document.regions.push({ type: "ode", expression: "2x", x0: "0", y0: "2",
+                                x1: "1, 2", steps: "20" });
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            this.Eq(document.regions[k].error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Eq(document.regions[k].result, entry[1], entry[0]);
+        });
+        const both = document.regions[sources.length];
+        this.Eq(both.result, "y(-1) = 3; y(1) = 3");
+        this.Eq(both.xmin, -1);
+        this.Eq(both.xmax, 1);
+        this.Eq(both.samples.length, 21);
+        this.Check(this.near(both.samples[10], 2, 1e-12), "y(0) in the middle: " + both.samples[10]);
+        this.Check(document.regions[sources.length + 1].error.indexOf("each side of x0") >= 0,
+                   document.regions[sources.length + 1].error);
+        /* the paper's cases function, compiled for a plot */
+        const h = Compiled.of("h(x, y)");
+        this.Eq(h(-2, 3), 5);
+        this.Eq(h(2, 3), 13);
+        this.Eq(Compiled.of("if(x > 0, 1, 2)")(-1, 0), 2);
+        /* z drawn to a box: 1:8 for z from −64 to 64 over 16, ×3 for a ribbon */
+        this.Eq(Plot3D.zScale({ x: [-8, 8], y: [-8, 8], z: [-64, 64] }), 1 / 8);
+        this.Eq(Plot3D.zScale({ x: [-6, 6], y: [-4, 4], z: [-0.5, 1.2] }), 3);
+        this.Eq(Plot3D.zScale({ x: [-3, 3], y: [-3, 3], z: [0, 6] }), 1);
+    }
+
     /* A single letter the paper does not define is a symbolic constant
      * inside a calculus call, as an answer "in terms of R" asks: R is not
      * the roentgen there, nor a the are.  A call that writes a quantity
@@ -4720,13 +4771,17 @@ class MathPaperTest extends Test {
         this.Check(scene.curve.closed, "closed around the cylinder");
         const labels = scene.points.map((q) => q.label);
         this.Check(labels.indexOf("C(0) = (2, 0, 1)") >= 0, labels.join(" | "));
-        /* chosen in the dialog, an implicit surface needs plain arithmetic */
+        /* chosen in the dialog, an implicit surface needs plain arithmetic,
+         * which a function the paper defines is, written out */
         const other = this.doc();
         this.math(other, "bowl(u, v) := u^2 + v^2");
         other.regions.push(this.plot3d(
             [{ equation: "z = bowl(x, y)", domain: "implicit" }, { equation: "z = 1" }]));
+        other.regions.push(this.plot3d(
+            [{ equation: "z = erf(x)", domain: "implicit" }, { equation: "z = 1" }]));
         this.engine.evaluateDocument(other);
-        this.Check(other.regions[1].error.indexOf("plain arithmetic") >= 0, other.regions[1].error);
+        this.Eq(other.regions[1].error, "");
+        this.Check(other.regions[2].error.indexOf("plain arithmetic") >= 0, other.regions[2].error);
     }
 
     /* A closed curve on a sphere has every point at one distance from its
@@ -5536,8 +5591,8 @@ class MathPaperTest extends Test {
         this.Check(cut > 20, cut + " polygons cut");
     }
 
-    /* A function the paper defines is expanded by Qalculate's solve, and
-     * compiles; erf has no compiled form, so this surface (numerically
+    /* A function the paper defines compiles, written out with its
+     * arguments; erf has no compiled form, so this surface (numerically
      * x^2 + y^2) keeps Qalculate, and its curve is a level curve, lifted. */
     testPlot3DQalculatePath() {
         const document = this.doc();
@@ -5548,7 +5603,7 @@ class MathPaperTest extends Test {
         const plot = document.regions[1];
         this.Eq(plot.error, "");
         this.Eq(Compiled.of(plot.scene.surfaces[0].pieces[0]), null);
-        this.Eq(Compiled.of("bowl(x, y)"), null);
+        this.Eq(Compiled.of("bowl(x, y)")(1, 2), 5);
         /* on the curve Qalculate answers an interval, read as its centre */
         this.Eq(Scene3D.numberOf("erf(10) - 1 = aprox. -7.2E-43±7.2E-43"), -7.2e-43);
         this.Check(plot.scene.curve.closed && plot.scene.curves.length === 1,

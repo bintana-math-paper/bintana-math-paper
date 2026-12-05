@@ -120,7 +120,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   any letter as the variable of a derivative, an integral, a limit, a sum
   or a product (`diff(t^2, t)`, `integrate(cos(θ), 0, pi/2, θ)`, though t
   is a tonne and θ a step function to Qalculate elsewhere);
-  `integrate(f, x)` for the antiderivative; and a letter the paper does not
+  `integrate(f, x)` for the antiderivative; ∞ from the palette as a bound
+  (`integrate(e^(-x^2), -∞, ∞, x)` is √π); a real answer Qalculate leaves
+  with logarithms of complex numbers rewritten with ln|z| + i arg z, so the
+  area under √(4 − y²) is (4/3)π + 3√3; and a letter the paper does not
   define is a symbolic constant there (`integrate(R^2 sin(φ), 0, pi, φ)` is
   `2R²`), unless the call writes a quantity such as `2 m`.
 - **Vector calculus**: `grad(f, [x, y, z])`, `div([P, Q, R], [x, y, z])`,
@@ -145,9 +148,16 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   diff(y, t) = x], [1, 0], 0)`, through e^(tA), its answer a column.  Every
   answer is put back into the equation first, and one that does not satisfy
   it is an error; an exact or homogeneous equation that cannot be solved for
-  y answers implicitly, `C1 = x² + x y + y²`.  The answer is shown without
-  its decimal side.  `examples/odes.mpaper` has nine exercises solved this
-  way.  Still out: equations of higher order with variable coefficients and
+  y answers implicitly, `C1 = x² + x y + y²`, and so does one whose explicit
+  form would keep one branch of two (`y' = −1/y` is `C1 = y²/2 + x`, not
+  `√(C1 − 2x)`) unless an initial value chooses it.  `diffeq(y = C*e^x, C)`
+  is a family's differential equation, `dy/dx = y`, and
+  `orthogonal(y = C*e^x, C)` its orthogonal trajectories, solved; the
+  constant may be left out when it is the family's only free letter.  The
+  answer is shown without its decimal side.  `examples/odes.mpaper` has
+  nine exercises solved this way, and `examples/guide-examples.mpaper` the
+  guide's fifteen worked examples: level curves, surfaces, derivatives,
+  integrals and differential equations.  Still out: equations of higher order with variable coefficients and
   nonlinear ones above first order (the ODE region integrates those
   numerically).
 - `name := expression` definitions, functions such as `f(x) := x^2`, and
@@ -352,7 +362,10 @@ x1 = 2
 steps = 40
 ```
 
-answers `y(2) = 0.1353352979` and draws the solution curve.  Filling
+answers `y(2) = 0.1353352979` and draws the solution curve.  `x1` may be
+two ends around x0, `x1 = -1, 1`: the region integrates from x0 to each and
+draws the solution on the whole interval (`y(-1) = 3; y(1) = 3` for
+y' = 2x, y(0) = 2).  Filling
 `tolerance` (for example `1e-8`) switches to an adaptive Dormand-Prince 5(4)
 method: it chooses its own internal steps and `steps` becomes the number of
 points in the drawn curve.  A system uses one equation per line and one
@@ -482,7 +495,15 @@ may use the paper's definitions.  A surface with no single explicit piece is
 tetrahedra).  That is automatic when `z` comes in two branches (a sphere, a
 torus, `x^4 + y^4 + z^4 = 16`) or cannot be solved for (`z^3 + z = x`,
 `sin(x) + sin(y) + sin(z) = 0`), and the **Implicit** domain asks for it; it
-needs plain arithmetic, without units or functions the paper defines.
+needs plain arithmetic, without units.  A function the paper defines, also
+by cases (`h(x, y) := cases([x^2 + y^2, x >= 0; -x^2 + y^2])`), is
+written out with its arguments, so it is plain arithmetic too, in a 3D plot
+and in a 2D plot's implicit curves and families (`h(x, y) = C, C = 0, 25,
+100`).  The three axes have equal units unless the z range is more than
+twice the wider of x and y, or under a quarter of it: then z is drawn
+shorter or longer by a whole ratio, written beside the axis, `z (1:8)` for
+z = y² − x² on [−8, 8]², `z (×3)` for sin(x)/x; the numbers on the axis
+stay z's own.
 
 Every surface is read as `G(x, y, z) = 0` (`z − f` for an explicit one) and
 compiled to a JavaScript function when it is plain arithmetic, which is
@@ -490,7 +511,7 @@ hundreds of times faster than asking Qalculate point by point.  The curve is whe
 the second surface's `G` changes sign on a fine mesh of the first, and each
 point is moved onto both surfaces by Newton's method, so it is exact to
 about 10⁻¹³; two cylinders meet in vertical lines this way.  A surface
-written with a unit or a function the paper defines keeps Qalculate, and
+written with a unit or a function with no compiled form (`erf`) keeps Qalculate, and
 then the curve is a level curve of the xy plane, lifted.  A closed curve starts at its rightmost point and runs
 counterclockwise or clockwise seen from +z; an open one runs **from** one
 point **to** another, and that stretch is drawn thicker.  The figure marks

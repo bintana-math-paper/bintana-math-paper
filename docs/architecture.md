@@ -157,7 +157,9 @@ derivation as notation.
   residual at each accepted root.  Unit/symbolic roots are skipped;
 - `Engine.evaluateOde`: RK4 for one equation or a vector system, or adaptive
   Dormand-Prince 5(4) when `tolerance` is set, with an optional event that
-  stops at its first crossing;
+  stops at its first crossing; an `x1` of two ends `a, b` around x0 is two
+  runs from x0 (`evaluateOdeFrom`), the steps shared in proportion, joined
+  into one curve from a to b;
 - `Engine.sample`: numeric plot samples, with only the plot variable `x`
   substituted.
 
@@ -587,7 +589,11 @@ makes results always display in Constants.  `activeStyle.multiplication`
 chooses how an explicit `*` is drawn, and `Document.mathStyles.multiplication`
 persists that choice.  `Ctrl+G` is a Roman-to-Greek table in `MathEdit`;
 `Engine.imaginaryJ` turns a numeric `j` suffix into Qalculate's `i` before
-evaluation.  A `Painter` measures each token while
+evaluation, and the palette's ∞ is written `infinity`, which Qalculate
+reads.  A real answer Qalculate leaves with logarithms of complex constants
+(the area under √(4 − y²) as −2i ln(1 + i√3) + …) is asked again with each
+ln z written ln|z| + i arg z (`Engine.realLogs`), and taken when that is
+free of i.  A `Painter` measures each token while
 drawing, so a proportional face stays aligned.  The fixed `metrics` table is
 the no-display path used by tests and by preview sizing.
 `drawBox` exposes the transform used to map a pointer back into box
@@ -700,7 +706,13 @@ parameters at sample values) and refused when it fails; an implicit one is
 checked by Φ_x N − Φ_y M = 0.  The queries ask Qalculate for fractions and
 write e^u as exp(u), or it answers 0.05 and 20.08553692^x and what follows
 turns approximate.  `Engine.evaluate` shows a solved equation's exact side
-only (`Engine.exactPart`).
+only (`Engine.exactPart`).  `diffeq(family, C)` and `orthogonal(family,
+C)` (`OdeSolve.family`) solve the family for C = c(x, y); along a curve c
+does not change, so y' = −c_x / c_y, the family's equation (shown with
+"diff(y, x) = " before it, the result's `prefix`), and the orthogonal one,
+y' = c_y / c_x, is solved as dsolve solves it.  A Bernoulli answer with a
+root (y = √(C1 − 2x)) keeps one branch: without an initial value a level
+curve Φ = C goes first, and the root is the fallback.
 
 ### `Compiled.js`
 
@@ -714,8 +726,14 @@ functions mean what they mean to Qalculate (`log(x)` is natural, `log(x, b)`
 has a base, `round` goes half away from zero, radians), and a value
 Qalculate would answer as complex is null here as there.  Any other name is
 asked of Qalculate once and becomes a constant when it is a plain number, so
-a paper's `a := 2` works; a unit, a defined function, `!`, a matrix or `sign`
-(which Qalculate does not know) answer null and the caller keeps Qalculate.
+a paper's `a := 2` works.  A function the paper defines is written out with
+its arguments in place of its parameters (`Compiled.functions`, set by each
+`Engine.evaluateDocument` pass, a `cases` already as `if`), `if(c, a, b)`
+and the comparisons compile (a condition is 1 or 0), so a cases function's
+level curves are drawn by the plane and a surface z = f(x, y) by the 3D
+plot without Qalculate.  A unit, `!`, a matrix, `sign` (which Qalculate does
+not know) or a function with no compiled form answer null and the caller
+keeps Qalculate.
 `testCompiledMatchesQalculate` compares the two on a corpus.
 
 ### `Scene3D.js` and `Plot3D.js`
@@ -863,7 +881,12 @@ one, usually), and classifies it by the Hessian's determinant and `fxx`;
 those points replace `surfaceExtrema`'s vertex for that surface.
 
 `Plot3D` projects orthographically with equal units on the three axes, in
-gnuplot's `rx, rz` convention.  `chooseView` keeps the book's view (64°,
+gnuplot's `rx, rz` convention, unless the z range is lopsided
+(`Plot3D.zScale`: over twice the wider of x and y, or under a quarter):
+then z is drawn `zs` times its length, a whole ratio written beside the z
+axis, with its own tick step.  The projection scales z in `model`; a normal
+of the scene faces the viewer by n · (vx, vy, vz / zs), which is `this.v`,
+while `this.vp` is the projection's own.  `chooseView` keeps the book's view (64°,
 118°: x towards the reader) unless an explicit surface or the curve's plane
 is seen edge on, and then takes the nearest turn about z that sees them all.
 The figure is laid out in `Plot3D.Design` units and scaled to the region.
