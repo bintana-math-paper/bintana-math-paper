@@ -75,6 +75,10 @@ xdotool mousemove 502 144 click 1; sleep 0.5
 xdotool mousemove 884 405 click 1; sleep 0.6
 xdotool key Down Return; sleep 0.6
 
+# A helix in the points box, a curve X = g(t).
+xdotool mousemove 300 600 click 1; sleep 0.3
+xdotool type --delay 20 'H: (2cos(t), 2sin(t), t/2), 0 <= t <= 2pi'; sleep 0.8
+
 # Drag the preview (540..996, 48..378) to turn the view, then OK.
 xdotool mousemove 770 220 mousedown 1; sleep 0.2
 xdotool mousemove 750 205; sleep 0.2
@@ -98,6 +102,7 @@ check '"panel": "cut-y0"' "the side panel"
 check '"rotation"' "the view the drag left"
 check '"translucent": true' "S2 seen through"
 check '"normal": "n"' "S2's normals"
+check '"paths"' "the helix"
 
 # The region is selected: Ctrl+Right three times turns it 15° about z, as
 # dragging right would; Ctrl+Home goes back to the automatic view.

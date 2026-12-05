@@ -291,6 +291,7 @@ the curves their names, falling back to the expression text.
 | `curve.from`, `curve.to` | string | `""` | `"x, y, z"` (each a Qalculate expression): an open curve runs from one to the other and that stretch is stressed |
 | `range` | object | x −3..3, y −3..3, z 0..6 | `{ x: [min, max], y: [...], z: [...] }`; a pair that is not two numbers with min < max takes its default |
 | `points` | array | `[]` | `{ label, at }`, `at` being `"x, y, z"` |
+| `paths` | array | absent | curves `{ label, at }`, `at` being `"(x(t), y(t), z(t)), a <= t <= b"` (the name before `=` optional; `b >= t >= a` runs t from b down); written only when there is one |
 | `references` | object | see below | what the figure marks |
 | `levels` | object or null | `null` | `{ of, values, gradient, critical }`: the level curves of `surfaces[of]`, which must be `z = f(x, y)` in one piece |
 | `levels.values` | string | `""` | comma-separated values of `c` (Qalculate expressions); empty for five to eleven round values inside the z range |

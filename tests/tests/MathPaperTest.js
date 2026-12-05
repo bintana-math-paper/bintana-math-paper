@@ -4586,25 +4586,27 @@ class MathPaperTest extends Test {
         this.Check(gaining > 0, "some paragraph gains a line a tenth narrower");
     }
 
-    /* examples/parametric-surfaces.mpaper: five exercises, each statement
+    /* examples/parametric-surfaces.mpaper: seven exercises, each statement
      * followed by its figure, what it shows and a solution sketch; every
-     * figure has a parametric surface and is calculated without an error. */
+     * figure has a parametric surface or curve and is calculated without an
+     * error. */
     testPlot3DParametricExample() {
         const path = Path.Join(Application.Directory, "..", "examples", "parametric-surfaces.mpaper");
         const document = Document.parse(File.Load(path));
         this.engine.evaluateDocument(document);
         const plots = document.regions.filter((r) => r.type === "plot3d");
-        this.Eq(plots.length, 5);
+        this.Eq(plots.length, 7);
         for (const plot of plots) {
             this.Eq(plot.error, "");
-            this.Check(plot.scene.surfaces.some((s) => s.kind === "parametric"), "a parametric surface");
+            this.Check(plot.scene.surfaces.some((s) => s.kind === "parametric") || plot.scene.paths.length > 0,
+                       "a parametric surface or curve");
             const at = document.regions.indexOf(plot);
             this.Eq(document.regions[at - 1].type, "text");
             this.Check(document.regions[at + 1].source.indexOf("The figure:") === 0 &&
                        document.regions[at + 2].source.indexOf("Solution sketch:") === 0,
                        "explained: " + document.regions[at + 1].source.slice(0, 30));
         }
-        this.Eq(plots[3].scene.curve.seenFrom, "x");
+        this.Eq(plots[5].scene.curve.seenFrom, "x");
     }
 
     /* A compiled surface is sampled finely; its outline is drawn where it
@@ -4974,6 +4976,65 @@ class MathPaperTest extends Test {
                        .indexOf("two numbers") >= 0, "u between numbers");
         this.Check(errors([{ equation: "X = (u, v, 2 m), 0 <= u <= 1, 0 <= v <= 1" }], { curve: null })
                        .indexOf("plain arithmetic") >= 0, "a unit");
+    }
+
+    /* Curves X = g(t) the paper names, beside the surfaces: sampled in t,
+     * clipped to the box, closed when they come back, run from the larger
+     * end when the range is written downwards. */
+    testPlot3DPaths() {
+        const scene = (paths, range) => {
+            const d = this.doc();
+            const r = this.plot3d([{ equation: "x^2 + y^2 = 4" }], { range: range, curve: null, paths: paths });
+            d.regions.push(r);
+            this.engine.evaluateDocument(d);
+            return r;
+        };
+        /* TP4-03: the helix on its cylinder */
+        const helix = scene([{ label: "C", at: "X = (2cos(t), 2sin(t), t), 0 <= t <= 2pi" }],
+                            { x: [-2.5, 2.5], y: [-2.5, 2.5], z: [0, 7] });
+        this.Eq(helix.error, "");
+        const path = helix.scene.paths[0];
+        this.Check(path.runs.length === 1 && path.runs[0].length === Scene3D.pathSteps + 1 && !path.closed,
+                   "one stretch, open");
+        let off = 0;
+        for (const q of path.runs[0])
+            off = Math.max(off, Math.abs(q[0] * q[0] + q[1] * q[1] - 4));
+        this.Check(off < 1e-12, "on the cylinder: " + off);
+        this.Check(helix.scene.points.some((q) => q.label === "C(0) = (2, 0, 0)"), "its start, marked");
+        /* clipped to the box: a helix twice as long leaves it at z = 7 */
+        const long = scene([{ label: "C", at: "(2cos(t), 2sin(t), t), 0 <= t <= 4pi" }],
+                           { x: [-2.5, 2.5], y: [-2.5, 2.5], z: [0, 7] });
+        this.Check(long.scene.paths[0].runs[0].every((q) => q[2] <= 7 + 1e-9), "inside the box");
+        /* a circle comes back to its start */
+        const ring = scene([{ label: "K", at: "(2cos(t), 2sin(t), 1), 0 <= t <= 2pi" }],
+                           { x: [-2.5, 2.5], y: [-2.5, 2.5], z: [0, 7] });
+        this.Check(ring.scene.paths[0].closed, "closed");
+        /* TP8-12: from (1, 1, 0) to (−1, 1, −2), t running down */
+        const back = scene([{ label: "C", at: "(t, t^2, t - t^4), 1 >= t >= -1" }],
+                           { x: [-1.5, 1.5], y: [0, 2], z: [-3, 1.5] });
+        const run = back.scene.paths[0].runs[0];
+        this.Check(this.near(run[0][0], 1) && this.near(run[0][2], 0) &&
+                   this.near(run[run.length - 1][0], -1) && this.near(run[run.length - 1][2], -2),
+                   "from (1, 1, 0) to (−1, 1, −2)");
+        this.Check(back.scene.points.some((q) => q.label === "C(1) = (1, 1, 0)"), "C(1)");
+        const plot = new Plot3D(back.scene, back, {});
+        Drawing.ToPng(800, 480, (p, w, h) => plot.draw(p, w, h));
+        const row = plot.keyRows().find((r) => r.name.indexOf("X(t)") >= 0);
+        this.Eq(row.note, "t from 1 down to -1");
+        /* what is not a curve says so; a curve written as a surface too */
+        this.Check(scene([{ label: "C", at: "(t, t, t)" }], { x: [-1, 1], y: [-1, 1], z: [-1, 1] })
+                       .error.indexOf("0 <= t <= 2pi") >= 0, "no range");
+        const d = this.doc();
+        const wrong = this.plot3d([{ equation: "X = (t, t, t), 0 <= t <= 1" }], { curve: null });
+        d.regions.push(wrong);
+        this.engine.evaluateDocument(d);
+        this.Check(wrong.error.indexOf("Points and curves") >= 0, wrong.error);
+        /* kept by the document, an empty one dropped */
+        const kept = Document.plot3dValue({ type: "plot3d", surfaces: [{ equation: "z = 0" }],
+                                            paths: [{ label: "C", at: "(t, 0, 0), 0 <= t <= 1" },
+                                                    { label: "D", at: " " }] });
+        this.Eq(kept.paths.length, 1);
+        this.Eq(Document.plot3dValue({ type: "plot3d", surfaces: [] }).paths, undefined);
     }
 
     /* A surface's normals drawn as arrows, as the guides ask ("show the

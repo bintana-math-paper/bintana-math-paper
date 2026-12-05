@@ -1,19 +1,19 @@
 {
   "format": "bintana-mathpaper/1",
-  "title": "Parametric surfaces",
+  "title": "Parametric surfaces and curves",
   "regions": [
     {
       "type": "text",
-      "source": "Parametric surfaces",
+      "source": "Parametric surfaces and curves",
       "style": "title"
     },
     {
       "type": "text",
-      "source": "A surface given as a vector function of two parameters, X = F(u, v) with (u, v) in a domain D, the way the exercise guide of Análisis Matemático II (Mathematical Analysis II) writes it. Five exercises, four from the guide and one from a final exam, each statement translated and followed by its figure, what the figure shows and a solution sketch."
+      "source": "Surfaces given as a vector function of two parameters, X = F(u, v) with (u, v) in a domain D, and curves X = g(t), the way the exercise guide of Análisis Matemático II (Mathematical Analysis II) writes them. Seven exercises, six from the guide and one from a final exam, each statement translated and followed by its figure, what the figure shows and a solution sketch."
     },
     {
       "type": "text",
-      "source": "How a parametric surface is written",
+      "source": "How a parametric surface or curve is written",
       "style": "heading"
     },
     {
@@ -23,6 +23,81 @@
     {
       "type": "text",
       "source": "A parametric surface is drawn with the others: cut where a surface given by an equation crosses it, opaque or seen through with the see-through box beside it, and clipped to the range box. Curve: the intersection draws where it meets a surface given by an equation, found on its own u, v grid. Normals draws a surface's normal as arrows: X_u × X_v for a parametric surface, ∇(left side − right side) for an equation, or the opposite one, as an exercise asks to show the orientation chosen. It is a first version: its components must be plain arithmetic (no units or functions the paper defines), and two parametric surfaces have no curve drawn yet."
+    },
+    {
+      "type": "text",
+      "source": "A curve X = g(t) goes in Points, curves, one per line beside the points: C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi. It is drawn with arrows the way t runs, dashed where a surface covers it, and its first point is marked; written 1 >= t >= -1, it runs from 1 down to −1."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 4, exercise 3",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Find the equation of a plane that contains three non-collinear points of the curve C: X = (2 cos t, 2 sin t, t) with t ∈ [0, 2π]. Show that C is not a plane curve."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "x^2 + y^2 = 4",
+          "label": "cylinder",
+          "translucent": true
+        },
+        {
+          "equation": "y = 0",
+          "label": "plane",
+          "translucent": true
+        }
+      ],
+      "curve": null,
+      "range": {
+        "x": [
+          -2.5,
+          2.5
+        ],
+        "y": [
+          -2.5,
+          2.5
+        ],
+        "z": [
+          0,
+          6.5
+        ]
+      },
+      "panel": "none",
+      "points": [
+        {
+          "label": "C(π)",
+          "at": "-2, 0, pi"
+        },
+        {
+          "label": "C(2π)",
+          "at": "2, 0, 2pi"
+        },
+        {
+          "label": "C(π/2)",
+          "at": "0, 2, pi/2"
+        }
+      ],
+      "paths": [
+        {
+          "label": "C",
+          "at": "X = (2cos(t), 2sin(t), t), 0 <= t <= 2pi"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "source": "The figure: the helix C on the cylinder x² + y² = 4, with arrows the way t runs, the plane y = 0 through C(0), C(π) and C(2π), and C(π/2), the point at t = π/2, off it."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: C(0) = (2, 0, 0), C(π) = (−2, 0, π) and C(2π) = (2, 0, 2π) are not collinear and all have y = 0, so the plane y = 0 contains them. A plane curve would lie in the plane through any three non-collinear points of it, but C(π/2) = (0, 2, π/2) has y = 2: C is not a plane curve."
     },
     {
       "type": "pagebreak"
@@ -79,6 +154,67 @@
     {
       "type": "text",
       "source": "Solution sketch: at A, u − v² = −2, v²/u = 2 and u/v = 1 give u = v = 2. There X_u = (1, −v²/u², 1/v) = (1, −1, 1/2) and X_v = (−2v, 2v/u, −u/v²) = (−4, 2, −1/2), and X_u × X_v = (−1/2, −3/2, −2) is not zero, so A is a regular point and the normal is parallel to (1, 3, 4). The tangent plane is x + 3y + 4z = 8 and the normal line X = (−2, 2, 1) + t (1, 3, 4)."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 8, exercise 12",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Compute the circulation of f(x, y, z) = (x − y, x, yz) along the curve where z = x − y² meets y = x², from (1, 1, 0) to (−1, 1, −2)."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "z = x - y^2",
+          "translucent": true
+        },
+        {
+          "equation": "y = x^2",
+          "translucent": true
+        }
+      ],
+      "curve": null,
+      "range": {
+        "x": [
+          -1.5,
+          1.5
+        ],
+        "y": [
+          0,
+          2
+        ],
+        "z": [
+          -3,
+          1.5
+        ]
+      },
+      "panel": "none",
+      "points": [
+        {
+          "label": "C(−1)",
+          "at": "-1, 1, -2"
+        }
+      ],
+      "paths": [
+        {
+          "label": "C",
+          "at": "X = (t, t^2, t - t^4), 1 >= t >= -1"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "source": "The figure: both surfaces seen through and C on them, parametrized by x = t and written 1 >= t >= -1, so it runs from t = 1 down to t = −1, the way the exercise asks; its arrows show that way."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: on y = x² and z = x − y², X(t) = (t, t², t − t⁴), from t = 1 to t = −1. X′(t) = (1, 2t, 1 − 4t³) and f(X(t)) = (t − t², t, t² (t − t⁴)), so f · X′ = t + t² + t³ − 5t⁶ + 4t⁹. The circulation is its integral from 1 to −1, −(2/3 − 10/7) = 16/21."
     },
     {
       "type": "pagebreak"

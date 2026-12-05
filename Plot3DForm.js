@@ -72,7 +72,7 @@ export class Plot3DForm extends Form {
         this.LevelValues.Text = l ? l.values : "";
         this.GradientAt.Text = l ? l.gradient : "";
         this.ChkCritical.Active = l ? l.critical : true;
-        this.PointsText.Text = (region.points || [])
+        this.PointsText.Text = (region.points || []).concat(region.paths || [])
             .map((q) => q.label + ": " + q.at).join("\n");
         const view = Document.plot3dView(region.view);
         this.ChkAutoView.Active = !view;
@@ -89,16 +89,28 @@ export class Plot3DForm extends Form {
                             domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect",
                             translucent: this["See" + i].Active,
                             normal: ["", "n", "-n"][this["Normal" + i].Index] || "" });
-        const points = [];
+        /* a line whose value is a vector with its range is a curve X = g(t) */
+        const points = [], paths = [];
+        const isCurve = (at) => {
+            try {
+                return Scene3D.vectorAndRanges(at) !== null;
+            } catch (error) {
+                return true;
+            }
+        };
         for (const line of String(this.PointsText.Text || "").split("\n")) {
             const colon = line.indexOf(":");
             if (colon < 0) {
                 if (line.trim())
-                    points.push({ label: "P", at: line.trim() });
+                    (isCurve(line) ? paths : points).push({ label: isCurve(line) ? "C" : "P",
+                                                            at: line.trim() });
                 continue;
             }
-            points.push({ label: line.slice(0, colon).trim() || "P",
-                          at: line.slice(colon + 1).trim() });
+            const at = line.slice(colon + 1).trim();
+            if (isCurve(at))
+                paths.push({ label: line.slice(0, colon).trim() || "C", at: at });
+            else
+                points.push({ label: line.slice(0, colon).trim() || "P", at: at });
         }
         const marks = [];
         if (this.ChkStart.Active) marks.push("start");
@@ -120,6 +132,7 @@ export class Plot3DForm extends Form {
                      y: [Number(this.YMin.Text), Number(this.YMax.Text)],
                      z: [Number(this.ZMin.Text), Number(this.ZMax.Text)] },
             points: points,
+            paths: paths,
             references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
                           extrema: this.ChkExtrema.Active,
                           planes: ["full", "positive", "none"][this.Planes.Index] || "full",

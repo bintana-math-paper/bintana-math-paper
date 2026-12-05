@@ -512,12 +512,18 @@ Automatic view) draws a surface's normal as nine arrows spread over it, as
 an exercise asks to "show the orientation chosen for the normal": X_u × X_v
 for a parametric surface, ∇(left side − right side) for an equation (out of
 a sphere written x² + y² + z² = 4, up from z = f), or the opposite one; the
-key says which.  This is a first version: the components
+key says which.  A **curve** X = g(t) goes in **Points, curves**, one per
+line beside the points: `C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi`, a helix.
+It is drawn in purple with arrows the way t runs, dashed where a surface
+covers it, clipped to the range box, and its first point is marked with the
+value of t (`C(0) = (2, 0, 0)`); written `1 >= t >= -1` it runs from 1 down,
+as a circulation "from A to B" sometimes asks.  This is a first version: the components
 must be plain arithmetic, and two parametric surfaces have no curve drawn
 yet (the region says so).  A closed curve seen edge on from +z,
 such as the circle where a cone along x meets a sphere, is oriented seen
 from +x or +y instead, and the key says which.
-`examples/parametric-surfaces.mpaper` has five exercises (a tangent plane,
+`examples/parametric-surfaces.mpaper` has seven exercises (a helix that is
+no plane curve, a circulation along a curve run backwards, a tangent plane,
 two areas, one with the circle where a cone meets a sphere, the curl theorem with the disc that spans a curve, and a flux
 through a piece whose range of v depends on u), each with its figure and a
 solution sketch.

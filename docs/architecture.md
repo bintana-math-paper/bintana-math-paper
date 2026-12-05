@@ -670,6 +670,16 @@ domain's seam cut are joined end to end (`joinEnds`) and go through `keep`
 like every curve.  Two parametric surfaces are an error ("not drawn
 yet").
 
+A curve X = g(t) of `paths` (`Scene3D.parametricCurve`, the same reading
+of a vector and its ranges as a surface's, `vectorAndRanges`, with one range
+in t; `>`, `>=` or `≥` run it down) is sampled by `userPath` in
+`Scene3D.pathSteps` (400) steps of t, compiled with t in the place of x, cut
+into the stretches inside the box, closed when it comes back to its start,
+and its first point marked with the value of t there; `Plot3D.drawPaths`
+draws it with the curve's hidden test, in `Scene3D.pathColor`, arrows the
+way t runs and a row in the key.  The dialog sends a line of its points box
+whose value is a vector with a range to `paths`.
+
 A surface whose entry has `normal` (`"n"` or `"-n"`) gets `normals` from
 `normalArrows`: nine points per mesh (a grid's rows and columns at a sixth,
 a half and five sixths; an implicit mesh's vertices by farthest-point
