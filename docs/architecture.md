@@ -475,7 +475,11 @@ selection: a plot or a text block keeps the bottom-right one (its right edge
 meets the margin and the other right edges, `Document.snapRight`), while an
 image shows eight, on its edges and corners, and either side or corner
 moves (`sheetHandleAt` returns which), the arrows nudge it
-(`nudgeSelected`, one undo step per run of presses),
+(`nudgeSelected`, one undo step per run of presses), Ctrl+arrows turn a 3D
+plot (`turnSelected`: its `view` from `Plot3D.chooseView`, 5° or 15°, the
+figure drawn as a draft straight to the sheet while `_plot3dTurning` is set
+and the cached bitmap again half a second after the last press; one undo
+step per run; Ctrl+Home deletes the `view`),
 `Delete` removes it, and all three are one `UndoStack` step.  Math and text height follow their
 content after each evaluation.  Text is edited in place too, and on its own
 drawing: `TextRegion` is a `DrawingArea` the size of the region at the sheet's

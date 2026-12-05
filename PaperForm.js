@@ -847,6 +847,45 @@ class PaperForm extends Form {
         return true;
     }
 
+    /* Ctrl+arrows turn a selected 3D plot as dragging its preview does
+     * (Left/Right about z, Up/Down its elevation), 5° at a time, 15° with
+     * Shift; Ctrl+Home goes back to the automatic view.  While the keys
+     * repeat the figure is drawn as a draft, straight to the sheet; a run
+     * of presses is one undo step. */
+    turnSelected(drz, drx, automatic) {
+        const index = this.pageSelection;
+        const region = this.document.regions[index];
+        if (!region || region.type !== "plot3d" || !region.scene)
+            return false;
+        if (!this.turning) {
+            this.flushEdits();
+            this.turning = true;
+        }
+        if (automatic) {
+            delete region.view;
+        } else {
+            const rotation = Plot3D.chooseView(region.scene, region);
+            region.view = Document.plot3dView({ rotation: [rotation[0] + drx, rotation[1] + drz] });
+        }
+        region._plot3dTurning = !automatic;
+        this.dirty = true;
+        PageCanvas.Redraw();
+        const shown = Plot3D.chooseView(region.scene, region);
+        this.Status.Text = "3D plot " + (index + 1) + " · " +
+                           (region.view ? "view " + shown[0] + "°, " + shown[1] + "°"
+                                        : "automatic view");
+        if (this.turnTimer)
+            this.turnTimer.Stop();
+        this.turnTimer = Timer.After(automatic ? 1 : 500, () => {
+            this.turnTimer = null;
+            this.turning = false;
+            region._plot3dTurning = false;
+            PageCanvas.Redraw();
+            this.commit("Turn a 3D plot");
+        });
+        return true;
+    }
+
     /* The width a region cannot do without while it is moved: a formula's
      * drawn width, a paragraph's longest line; a plot or a table all of it. */
     regionLeastWidth(region, width) {
@@ -1866,6 +1905,13 @@ class PaperForm extends Form {
                 this.createAtCursor(text, false);
                 return true;
             }
+        }
+        if (this.pageSelection >= 0 && !this.sheetEdit && !this.sheetInsert && ctrl && !alt &&
+            (key === "Left" || key === "Right" || key === "Up" || key === "Down" || key === "Home")) {
+            const step = shift ? 15 : 5;
+            return this.turnSelected(key === "Left" ? step : key === "Right" ? -step : 0,
+                                     key === "Up" ? step : key === "Down" ? -step : 0,
+                                     key === "Home");
         }
         if (this.pageSelection >= 0 && !this.sheetEdit && !this.sheetInsert &&
             (key === "Left" || key === "Right" || key === "Up" || key === "Down")) {

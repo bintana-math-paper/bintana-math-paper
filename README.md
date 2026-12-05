@@ -483,7 +483,11 @@ by `f`, each level named on its own line, with the critical points, the
 gradient and a colour bar.
 
 Double-click the figure for its settings.  The preview builds the scene a
-moment after each change, and **dragging the preview turns the view**; the
+moment after each change, and **dragging the preview turns the view**.  On
+the sheet, **Ctrl+arrows** turn the selected figure as that drag would
+(Left/Right about z, Up/Down its elevation) 5° at a time, 15° with Shift,
+drawn as a draft while the keys repeat, and **Ctrl+Home** gives it back its
+automatic view; the
 view is saved beside the region, so turning it never recomputes the
 geometry.  `examples/3d-plots.mpaper` explains how such a figure is made,
 then has five intersection exercises from calculus finals, each statement
@@ -690,7 +694,8 @@ list and a literal star; `tests/palette.sh` starts a square root from the
 palette at a crosshair and puts a unit after a number with Insert unit;
 `tests/snap.sh` drags a paragraph onto the margin, moves it with Shift and
 nudges it with the arrows; `tests/plot3d.sh` inserts a 3D plot, turns its
-preview by dragging and checks the saved view.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
+preview by dragging, turns it on the sheet with Ctrl+arrows, gives it back
+its automatic view with Ctrl+Home and checks each saved view.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 sheet and saves the window through the runtime's `Widget.Capture()`, without a
 screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real

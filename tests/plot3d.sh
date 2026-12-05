@@ -91,6 +91,32 @@ check '"equation": "z = sqrt(x^2 + y^2)"' "the first surface"
 check '"panel": "cut-y0"' "the side panel"
 check '"rotation"' "the view the drag left"
 
+# The region is selected: Ctrl+Right three times turns it 15° about z, as
+# dragging right would; Ctrl+Home goes back to the automatic view.
+rotation() {
+    tr -d ' \n' < "$TMP/plot3d.mpaper" | grep -o '"rotation":\[[0-9.-]*,[0-9.-]*\]' | head -1
+}
+before=$(rotation)
+xdotool key ctrl+Right; sleep 0.3
+xdotool key ctrl+Right; sleep 0.3
+xdotool key ctrl+Right; sleep 1.5
+xdotool mousemove 87 47 click 1; sleep 1.5
+after=$(rotation)
+rz0=$(echo "$before" | sed 's/.*,\([0-9.-]*\)\]/\1/')
+rz1=$(echo "$after" | sed 's/.*,\([0-9.-]*\)\]/\1/')
+rx0=$(echo "$before" | sed 's/.*\[\([0-9.-]*\),.*/\1/')
+rx1=$(echo "$after" | sed 's/.*\[\([0-9.-]*\),.*/\1/')
+if [[ -z $rz0 || -z $rz1 ]] || (( (rz0 - 15 - rz1 + 720) % 360 != 0 )) || [[ $rx0 != "$rx1" ]]; then
+    echo "plot3d: Ctrl+Right did not turn the view 15° ($before, then $after)" >&2
+    fail=1
+fi
+xdotool key ctrl+Home; sleep 1.0
+xdotool mousemove 87 47 click 1; sleep 1.5
+if grep -q '"rotation"' "$TMP/plot3d.mpaper"; then
+    echo "plot3d: Ctrl+Home kept a view" >&2
+    fail=1
+fi
+
 if [[ $fail -ne 0 ]]; then
     cat "$TMP/plot3d.mpaper" >&2
     grep -v 'MESA\|DRI3\|Xorg' "$TMP/app.log" >&2 || true

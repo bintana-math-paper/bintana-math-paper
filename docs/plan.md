@@ -278,9 +278,12 @@ curve they meet in, its orientation) without leaving the paper.
   surfaces' `G` at its points in the scene, so a turn does not evaluate
   them again; the five exercises draw in about three quarters of the time,
   a figure with no cylinder about 8 % slower.
+- Done, as a proof of concept: Ctrl+arrows turn the selected figure on
+  the sheet (a draft while the keys repeat), Ctrl+Home gives back the
+  automatic view.  A drag on the sheet still moves the region.
 - Remaining: a parametric surface or curve as input, critical points on
   the boundary (Lagrange) and a gradient field, and turning the figure on
-  the sheet itself.
+  the sheet with the mouse.
 
 **Acceptance:** the five exercises draw from their equations alone, with
 their notable values exact where they are exact.  (All hold.)
