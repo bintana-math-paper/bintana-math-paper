@@ -4533,6 +4533,15 @@ class MathPaperTest extends Test {
         Drawing.Save(png, 800, 480, (p, w, h) => Plot3D.drawRegion(p, w, h, plot));
         this.Check(File.Info(png).Size > 20000, "the levels draw");
         File.Delete(png);
+        /* the surface is filled by height in the levels' ramp */
+        const drawn = new Plot3D(plot.scene, plot, {});
+        Drawing.ToPng(800, 480, (p, w, h) => drawn.draw(p, w, h));
+        const fills = new Map();
+        for (const bin of drawn.cover.values())
+            for (const quad of bin)
+                fills.set(quad.color, true);
+        this.Check(fills.size > 40, fills.size + " fills");
+        this.Check(Array.from(fills.keys()).some((c) => c.indexOf(",0.45)") > 0), "at 0.45");
         this.Check(Plot3D.describe(plot).some((line) => line.indexOf("level curves of S1") === 0),
                    Plot3D.describe(plot).join(" | "));
     }
@@ -4564,6 +4573,12 @@ class MathPaperTest extends Test {
         this.Check(under > 0 && over > under, under + " fainter, " + over + " seen from above");
         /* mesh lines on the side seen from above only */
         this.Check(lined > 0 && linedUnder === 0, lined + " lined, " + linedUnder + " below");
+        /* from straight above the z axis is a point: drawn, not a NaN */
+        region.view = { rotation: [0, 0] };
+        const top = Path.Join(Application.CacheDirectory, "math-plot3d-top.png");
+        Drawing.Save(top, 800, 480, (p, w, h) => Plot3D.drawRegion(p, w, h, region));
+        this.Check(File.Info(top).Size > 10000, "the view from above draws");
+        File.Delete(top);
         for (const e of plot.silhouettes) {
             const m = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
             const n = [2 * m[0], 2 * m[1], 1], len = Math.hypot(n[0], n[1], n[2]);

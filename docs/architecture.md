@@ -700,7 +700,9 @@ explicit mesh's normals point up, an implicit one's along the gradient; a
 cylinder's way is its trace's, so it is not told apart), then each
 surface's outline (the mesh edges between quads, or triangles, that face
 opposite ways, in a dark shade of its colour), then the projection, drops, radius, axes with their numbers,
-the level curves (each in a violet-to-yellow ramp, solid where seen and
+the level curves (the surface they belong to filled by height in 25 bands
+of their ramp at 0.45, 0.2 from below, so each ring lies on its own colour;
+each curve in that violet-to-yellow ramp, darkened, solid where seen and
 dashed where hidden, as the curve, and their shadow on the base plane) with
 the gradient's arrow, and the curve with its orientation arrows over
 everything, then the key.  The `levels` panel paints the xy plane by `f`
