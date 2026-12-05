@@ -731,7 +731,10 @@ everything, then the key.  Under opaque surfaces the reference lines -- the
 curve's projection, the drops, the radius, the height, the level curves'
 shadows -- go through the same hidden test as the curve (`refLine`): a
 covered stretch is only a faint trace, not a line painted on the surface in
-front of it.  The `levels` panel paints the xy plane by `f`
+front of it.  So does each outline edge, at its midpoint (a covered one at
+0.15, a covered suggestive contour not at all: drawn whole, the back of a
+sphere showed through the plane in front of it), and each labelled point:
+a covered one is an open circle (`ring`), and the key gets a row for it.  The `levels` panel paints the xy plane by `f`
 in the same ramp, lightened (a disc's staircase edge covered by a white
 ring), writes each level's value on its longest piece where it covers no
 other value, and places the critical points and the gradient as labels.

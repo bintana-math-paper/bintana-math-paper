@@ -456,7 +456,9 @@ surface is in front of the curve, that stretch is drawn dashed and lighter,
 and the key says so.  Surfaces are opaque and smoothly shaded, with their
 outline drawn where they turn away from you, and the side you see from
 below (the inside of a pit or a sphere) darker; what a surface covers --
-the curve, its projection, the drops -- is dashed or faint.  **Translucent
+the curve, its projection, the drops, another surface's outline -- is
+dashed or faint, and a point it covers (the centre of a circle inside a
+solid) is an open circle, with a row in the key.  **Translucent
 surfaces** in the dialog lets you see through them, the side seen from
 below then fainter.  An
 explicit surface carries faint mesh lines, so a slope shows down to where

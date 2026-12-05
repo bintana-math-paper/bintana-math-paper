@@ -4761,6 +4761,33 @@ class MathPaperTest extends Test {
             }
         }
         this.Check(far > 10 && near > 10, far + " far, " + near + " near");
+        /* The centre of the circle is inside the paraboloid's cap: an open
+         * circle, and a row in the key; the curve's start, in front, is a
+         * dot.  Seen through, no point is covered. */
+        const covered = (label) => plot.labels.find((l) => l.text.indexOf(label) === 0).covered;
+        this.Check(covered("centre of C"), "the centre is covered");
+        this.Check(!covered("C(0)"), "the start is seen");
+        this.Check(plot.keyRows().some((r) => r.swatch === "ring"), "the key says so");
+        const seeThrough = {};
+        for (const entry of Dictionary.Entries(region))
+            seeThrough[entry.Key] = entry.Value;
+        seeThrough.references = { translucent: true };
+        const through = new Plot3D(region.scene, seeThrough, {});
+        Drawing.ToPng(800, 480, (p, w, h) => through.draw(p, w, h));
+        this.Check(through.labels.every((l) => !l.covered) && !through.anyCovered, "translucent");
+        /* A sphere's outline behind an opaque plane is only a trace. */
+        const sphere = this.doc();
+        sphere.regions.push(this.plot3d(
+            [{ equation: "x^2 + y^2 + z^2 = 9" }, { equation: "z = x/2 + 1" }],
+            { range: { x: [-3.5, 3.5], y: [-3.5, 3.5], z: [-3.5, 3.5] } }));
+        this.engine.evaluateDocument(sphere);
+        this.Eq(sphere.regions[0].error, "");
+        const ball = new Plot3D(sphere.regions[0].scene, sphere.regions[0], {});
+        Drawing.ToPng(800, 480, (p, w, h) => ball.draw(p, w, h));
+        const outline = ball.silhouettes.filter((e) => !e.suggestive);
+        const hiddenEdges = outline.filter((e) => e.covered).length;
+        this.Check(hiddenEdges > 10 && hiddenEdges < outline.length - 10,
+                   hiddenEdges + " of " + outline.length + " outline edges covered");
         /* A lone point that disagrees with both neighbours takes theirs. */
         const runs = Plot3D.runs([[0], [1], [2], [3], [4], [5]],
                                  [false, false, true, false, true, true]);
