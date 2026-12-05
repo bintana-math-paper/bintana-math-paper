@@ -90,6 +90,18 @@ class MathPaperTest extends Test {
         this.Check(html.indexOf("<mi>x</mi><mo>&#x2192;</mo><mn>0</mn>") >= 0, html);
     }
 
+    /* A plotted value whose exact form is a surd is its decimal, not a
+     * hole: sqrt(4 - x^2) at x = ±1 is √3. */
+    testPlotSampleSurds() {
+        const points = Plot.sample(this.engine, "sqrt(4 - x^2)", -2, 2, 5);
+        this.Eq(points.length, 5);
+        this.Check(points.every((v) => v !== null), JSON.stringify(points));
+        this.Check(this.near(points[1], Math.sqrt(3), 1e-8) && this.near(points[2], 2, 1e-12),
+                   JSON.stringify(points));
+        this.Eq(Engine.sampleValue("1 ∕ 8 = 0.125"), 0.125);
+        this.Check(Number.isNaN(Engine.sampleValue("i")), "a complex value is no point");
+    }
+
     testReadsUnits() {
         const document = this.doc();
         this.math(document, "1 m + 1 ft");

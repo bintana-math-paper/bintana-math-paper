@@ -499,7 +499,7 @@ gap blocks:
   inside that call, and back in the result.  `integrate(f, x)` with a bare
   symbol is the antiderivative, not a lower bound.  Unknowns are shown
   without Qalculate's quotes ('t').
-- **A3. Holes in 2D plots.**  A sample whose exact value is a surd
+- **A3. Holes in 2D plots.** (done)  A sample whose exact value is a surd
   (`√(3) ≈ 1.73`) becomes null; take its decimal.
 - **A4. Free symbolic constants** (a, h, R in an answer "in terms of R"):
   a name the paper uses as an unknown but Qalculate knows as a unit or a
