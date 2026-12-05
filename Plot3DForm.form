@@ -711,6 +711,19 @@
       }
     },
     {
+      "type": "CheckButton",
+      "name": "ChkTranslucent",
+      "properties": {
+        "X": 740,
+        "Y": 388,
+        "Width": 256,
+        "Height": 34,
+        "Text": "Translucent surfaces",
+        "Tooltip": "See through the surfaces; opaque, what a surface covers is dashed",
+        "AccessibleName": "Translucent surfaces"
+      }
+    },
+    {
       "type": "Label",
       "name": "LblRotX",
       "properties": {

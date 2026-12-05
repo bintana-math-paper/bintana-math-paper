@@ -300,7 +300,9 @@ the curves their names, falling back to the expression text.
 `references` holds `axes` (default `true`: axes numbered from O),
 `planes` (`full`, `positive` or `none`; default `full`), `projection`
 (default `true`: the curve on z = 0 with dashed drops), `extrema` (default
-`false`: the vertices of the explicit surfaces) and `curvePoints`, a list of
+`false`: the vertices of the explicit surfaces), `translucent` (default
+`false`: opaque surfaces, what they cover dashed or faint; `true` to see
+through them) and `curvePoints`, a list of
 `start`, `end`, `center`, `zmax` and `zmin` (default all of them).
 
 `curve.of` counts the surfaces that are kept: when an empty surface is

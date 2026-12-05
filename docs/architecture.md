@@ -624,7 +624,9 @@ evaluated as one vector; `Scene3D.cells` reads the answer back, including the de
 side of `exact = approx.` and Qalculate's `first:step:last` spelling of an
 arithmetic run.  An explicit piece is a mesh over the square range or a disc
 around the z axis; a cylinder's trace (marching squares on `G`) is raised
-over the z range.  An explicit piece that compiles is sampled 64 × 64 (32 ×
+over the z range in 48 levels (short quads: the painter's order is by a
+quad's centre, so where an opaque surface crosses another it errs by up to
+a quad).  An explicit piece that compiles is sampled 64 × 64 (32 ×
 96 on a disc), one through Qalculate 32 × 32 (16 × 48); `Plot3D.rowNormals`
 gives each grid point a normal from its neighbours and a quad is shaded by
 its corners'.  An implicit surface is meshed by marching tetrahedra
@@ -693,9 +695,11 @@ The figure is laid out in `Plot3D.Design` units and scaled to the region.
 Drawing order: the coordinate planes through O (faint), the surfaces as
 quadrilaterals clipped to the z range (Sutherland–Hodgman), shaded by their
 angle to a light beside the viewer and filled translucent from the farthest
-to the nearest (an explicit surface's quads on every eighth row and column
+to the nearest, opaque (0.9, `Plot3D.opaque`) unless `references.translucent`
+asks for 0.34 (`Plot3D.translucent`) (an explicit surface's quads on every eighth row and column
 stroke that edge right after their fill, faintly, as mesh lines, except on
-the side seen from below), the side seen from below fainter (0.15 against 0.34: an
+the side seen from below), the side seen from below darker on an opaque
+surface (shade × 0.7) or fainter on a translucent one (0.15 against 0.34: an
 explicit mesh's normals point up, an implicit one's along the gradient; a
 cylinder's way is its trace's, so it is not told apart), then each
 surface's outline (the mesh edges between quads, or triangles, that face
@@ -709,7 +713,11 @@ of their ramp at 0.45, 0.2 from below, so each ring lies on its own colour;
 each curve in that violet-to-yellow ramp, darkened, solid where seen and
 dashed where hidden, as the curve, and their shadow on the base plane) with
 the gradient's arrow, and the curve with its orientation arrows over
-everything, then the key.  The `levels` panel paints the xy plane by `f`
+everything, then the key.  Under opaque surfaces the reference lines -- the
+curve's projection, the drops, the radius, the height, the level curves'
+shadows -- go through the same hidden test as the curve (`refLine`): a
+covered stretch is only a faint trace, not a line painted on the surface in
+front of it.  The `levels` panel paints the xy plane by `f`
 in the same ramp, lightened (a disc's staircase edge covered by a white
 ring), writes each level's value on its longest piece where it covers no
 other value, and places the critical points and the gradient as labels.

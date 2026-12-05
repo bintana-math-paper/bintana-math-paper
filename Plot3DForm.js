@@ -56,6 +56,7 @@ export class Plot3DForm extends Form {
         this.ChkAxes.Active = refs.axes !== false;
         this.ChkProjection.Active = refs.projection !== false;
         this.ChkExtrema.Active = refs.extrema === true;
+        this.ChkTranslucent.Active = refs.translucent === true;
         this.Planes.Index = Math.max(0, ["full", "positive", "none"].indexOf(refs.planes));
         const marks = refs.curvePoints || [];
         this.ChkStart.Active = marks.indexOf("start") >= 0;
@@ -118,6 +119,7 @@ export class Plot3DForm extends Form {
             points: points,
             references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
                           extrema: this.ChkExtrema.Active,
+                          translucent: this.ChkTranslucent.Active,
                           planes: ["full", "positive", "none"][this.Planes.Index] || "full",
                           curvePoints: marks },
             levels: this.ChkLevels.Active
@@ -249,6 +251,7 @@ export class Plot3DForm extends Form {
     ChkAxes_Click()        { this.changed(); }
     ChkProjection_Click()  { this.changed(); }
     ChkExtrema_Click()     { this.changed(); }
+    ChkTranslucent_Click() { this.changed(); }
     Planes_Select()        { this.changed(); }
     ChkStart_Click()       { this.changed(); }
     ChkEnd_Click()         { this.changed(); }

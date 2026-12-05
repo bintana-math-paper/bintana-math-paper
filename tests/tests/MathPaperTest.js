@@ -4541,7 +4541,7 @@ class MathPaperTest extends Test {
             for (const quad of bin)
                 fills.set(quad.color, true);
         this.Check(fills.size > 40, fills.size + " fills");
-        this.Check(Array.from(fills.keys()).some((c) => c.indexOf(",0.45)") > 0), "at 0.45");
+        this.Check(Array.from(fills.keys()).some((c) => c.indexOf(",0.9)") > 0), "opaque, at 0.9");
         this.Check(Plot3D.describe(plot).some((line) => line.indexOf("level curves of S1") === 0),
                    Plot3D.describe(plot).join(" | "));
     }
@@ -4552,7 +4552,8 @@ class MathPaperTest extends Test {
     testPlot3DOutline() {
         const document = this.doc();
         const region = this.plot3d([{ equation: "z = 6 - x^2 - y^2" }],
-                                   { range: { x: [-2, 2], y: [-2, 2], z: [-3, 7] } });
+                                   { range: { x: [-2, 2], y: [-2, 2], z: [-3, 7] },
+                                     references: { translucent: true } });
         region.curve = null;
         document.regions.push(region);
         this.engine.evaluateDocument(document);
@@ -4573,6 +4574,21 @@ class MathPaperTest extends Test {
         this.Check(under > 0 && over > under, under + " fainter, " + over + " seen from above");
         /* mesh lines on the side seen from above only */
         this.Check(lined > 0 && linedUnder === 0, lined + " lined, " + linedUnder + " below");
+        /* opaque by default: one opacity, the side seen from below darker */
+        region.references.translucent = false;
+        const opaque = new Plot3D(region.scene, region, {});
+        Drawing.ToPng(800, 480, (p, w, h) => opaque.draw(p, w, h));
+        let thin = 0, solid = 0;
+        for (const bin of opaque.cover.values())
+            for (const quad of bin) {
+                if (quad.color.indexOf(",0.9)") > 0) solid++;
+                else thin++;
+            }
+        this.Check(solid > 0 && thin === 0, solid + " opaque, " + thin + " not");
+        this.Eq(Document.plot3dValue({ type: "plot3d", surfaces: [{ equation: "z = x" }],
+                                       references: { translucent: true } }).references.translucent, true);
+        this.Eq(Document.plot3dValue({ type: "plot3d", surfaces: [{ equation: "z = x" }] })
+                    .references.translucent, false);
         /* a plane seen nearly edge on has no outline at all, suggestive or
          * not: its n·v is constant */
         const flat = this.doc();

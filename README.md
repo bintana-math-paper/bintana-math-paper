@@ -453,9 +453,12 @@ approximate one with `≈`.
 The coordinate planes pass through O and the axes are numbered on
 themselves; the curve is projected onto `z = 0` with dashed drops.  Where a
 surface is in front of the curve, that stretch is drawn dashed and lighter,
-and the key says so.  A surface is translucent and smoothly shaded, with
-its outline drawn where it turns away from you; the side you see from
-below (the far slope of a peak, the inside of a sphere) is fainter.  An
+and the key says so.  Surfaces are opaque and smoothly shaded, with their
+outline drawn where they turn away from you, and the side you see from
+below (the inside of a pit or a sphere) darker; what a surface covers --
+the curve, its projection, the drops -- is dashed or faint.  **Translucent
+surfaces** in the dialog lets you see through them, the side seen from
+below then fainter.  An
 explicit surface carries faint mesh lines, so a slope shows down to where
 it meets a flat part, and its outline goes on past the point where it
 would stop, fading as the surface flattens, as you would draw it by hand.  The view
