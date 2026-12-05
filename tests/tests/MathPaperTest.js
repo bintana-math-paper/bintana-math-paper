@@ -4537,6 +4537,42 @@ class MathPaperTest extends Test {
                    Plot3D.describe(plot).join(" | "));
     }
 
+    /* A compiled surface is sampled finely; its outline is drawn where it
+     * turns from the viewer: on the paraboloid, where the true normal is
+     * square to the line of sight. */
+    testPlot3DOutline() {
+        const document = this.doc();
+        const region = this.plot3d([{ equation: "z = 6 - x^2 - y^2" }],
+                                   { range: { x: [-2, 2], y: [-2, 2], z: [-3, 7] } });
+        region.curve = null;
+        document.regions.push(region);
+        this.engine.evaluateDocument(document);
+        this.Eq(region.error, "");
+        this.Eq(region.scene.surfaces[0].meshes[0].rows.length, 65);
+        const plot = new Plot3D(region.scene, region, {});
+        Drawing.ToPng(800, 480, (p, w, h) => plot.draw(p, w, h));
+        this.Check(plot.silhouettes.length > 20, plot.silhouettes.length + " outline edges");
+        /* the far slope, seen from below through the near one, is fainter */
+        let under = 0, over = 0;
+        for (const bin of plot.cover.values())
+            for (const quad of bin) {
+                if (quad.color.indexOf(",0.15)") > 0) under++;
+                if (quad.color.indexOf(",0.34)") > 0) over++;
+            }
+        this.Check(under > 0 && over > under, under + " fainter, " + over + " seen from above");
+        for (const e of plot.silhouettes) {
+            const m = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
+            const n = [2 * m[0], 2 * m[1], 1], len = Math.hypot(n[0], n[1], n[2]);
+            this.Check(Math.abs(Plot3D.dot(n, plot.v)) / len < 0.1,
+                       "square to the view at " + m.join(", "));
+        }
+        /* through Qalculate (erf has no compiled form) it stays coarse */
+        const other = this.doc();
+        other.regions.push(this.plot3d([{ equation: "z = (x^2 + y^2) * erf(10)" }, { equation: "z = 1" }]));
+        this.engine.evaluateDocument(other);
+        this.Eq(other.regions[0].scene.surfaces[0].meshes[0].rows.length, 33);
+    }
+
     /* Automatic levels are round and inside the z range; a disc keeps its
      * levels inside it; the critical maximum replaces the mesh's vertex. */
     testPlot3DLevelsAutomatic() {
@@ -4632,17 +4668,23 @@ class MathPaperTest extends Test {
         this.Eq(runs.map((r) => (r.hidden ? "h" : "s") + r.points.length).join(" "), "s5 h3");
     }
 
-    /* A surface written with a function the paper defines cannot be
-     * compiled; the curve is found through Qalculate as before. */
+    /* A function the paper defines is expanded by Qalculate's solve, and
+     * compiles; erf has no compiled form, so this surface (numerically
+     * x^2 + y^2) keeps Qalculate, and its curve is a level curve, lifted. */
     testPlot3DQalculatePath() {
         const document = this.doc();
         this.math(document, "bowl(u, v) := u^2 + v^2");
         document.regions.push(this.plot3d(
-            [{ equation: "z = bowl(x, y)" }, { equation: "z = 1" }]));
+            [{ equation: "z = (x^2 + y^2) * erf(10)" }, { equation: "z = 1" }]));
         this.engine.evaluateDocument(document);
         const plot = document.regions[1];
         this.Eq(plot.error, "");
+        this.Eq(Compiled.of(plot.scene.surfaces[0].pieces[0]), null);
         this.Eq(Compiled.of("bowl(x, y)"), null);
+        /* on the curve Qalculate answers an interval, read as its centre */
+        this.Eq(Scene3D.numberOf("erf(10) - 1 = aprox. -7.2E-43±7.2E-43"), -7.2e-43);
+        this.Check(plot.scene.curve.closed && plot.scene.curves.length === 1,
+                   plot.scene.curves.length + " pieces");
         this.Check(plot.scene.notes.map((n) => n.label).indexOf("r = 1") >= 0,
                    plot.scene.notes.map((n) => n.label).join(" | "));
     }

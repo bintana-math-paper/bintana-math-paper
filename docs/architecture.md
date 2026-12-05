@@ -624,7 +624,10 @@ evaluated as one vector; `Scene3D.cells` reads the answer back, including the de
 side of `exact = approx.` and Qalculate's `first:step:last` spelling of an
 arithmetic run.  An explicit piece is a mesh over the square range or a disc
 around the z axis; a cylinder's trace (marching squares on `G`) is raised
-over the z range.  An implicit surface is meshed by marching tetrahedra
+over the z range.  An explicit piece that compiles is sampled 64 × 64 (32 ×
+96 on a disc), one through Qalculate 32 × 32 (16 × 48); `Plot3D.rowNormals`
+gives each grid point a normal from its neighbours and a quad is shaded by
+its corners'.  An implicit surface is meshed by marching tetrahedra
 (`implicitMesh`): the box in cubes, 26 along its longest side
 (`Scene3D.implicitCells`), each cube in six tetrahedra around its main
 diagonal, one or two triangles where `F` changes sign; a vertex on a grid
@@ -690,7 +693,11 @@ The figure is laid out in `Plot3D.Design` units and scaled to the region.
 Drawing order: the coordinate planes through O (faint), the surfaces as
 quadrilaterals clipped to the z range (Sutherland–Hodgman), shaded by their
 angle to a light beside the viewer and filled translucent from the farthest
-to the nearest, then the projection, drops, radius, axes with their numbers,
+to the nearest, the side seen from below fainter (0.15 against 0.34: an
+explicit mesh's normals point up, an implicit one's along the gradient; a
+cylinder's way is its trace's, so it is not told apart), then each
+surface's outline (the mesh edges between quads, or triangles, that face
+opposite ways, in a dark shade of its colour), then the projection, drops, radius, axes with their numbers,
 the level curves (each in a violet-to-yellow ramp, solid where seen and
 dashed where hidden, as the curve, and their shadow on the base plane) with
 the gradient's arrow, and the curve with its orientation arrows over

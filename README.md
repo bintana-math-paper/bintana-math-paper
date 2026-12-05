@@ -453,7 +453,9 @@ approximate one with `≈`.
 The coordinate planes pass through O and the axes are numbered on
 themselves; the curve is projected onto `z = 0` with dashed drops.  Where a
 surface is in front of the curve, that stretch is drawn dashed and lighter,
-and the key says so.  The view
+and the key says so.  A surface is translucent and smoothly shaded, with
+its outline drawn where it turns away from you; the side you see from
+below (the far slope of a peak, the inside of a sphere) is fainter.  The view
 is the book's (x towards the reader) unless that would see a plane or the
 curve edge on, in which case it turns about z just enough.  A side panel
 shows the projection on the xy plane, the cut with `y = 0` or the level
