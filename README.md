@@ -457,7 +457,8 @@ and the key says so.  A surface is translucent and smoothly shaded, with
 its outline drawn where it turns away from you; the side you see from
 below (the far slope of a peak, the inside of a sphere) is fainter.  An
 explicit surface carries faint mesh lines, so a slope shows down to where
-it meets a flat part.  The view
+it meets a flat part, and its outline goes on past the point where it
+would stop, fading as the surface flattens, as you would draw it by hand.  The view
 is the book's (x towards the reader) unless that would see a plane or the
 curve edge on, in which case it turns about z just enough.  A side panel
 shows the projection on the xy plane, the cut with `y = 0` or the level

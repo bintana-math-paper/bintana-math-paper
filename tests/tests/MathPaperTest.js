@@ -4573,6 +4573,30 @@ class MathPaperTest extends Test {
         this.Check(under > 0 && over > under, under + " fainter, " + over + " seen from above");
         /* mesh lines on the side seen from above only */
         this.Check(lined > 0 && linedUnder === 0, lined + " lined, " + linedUnder + " below");
+        /* a plane seen nearly edge on has no outline at all, suggestive or
+         * not: its n·v is constant */
+        const flat = this.doc();
+        const plane = this.plot3d([{ equation: "z = 1" }], { range: { x: [-2, 2], y: [-2, 2], z: [0, 2] } });
+        plane.curve = null;
+        plane.view = { rotation: [80, 118] };
+        flat.regions.push(plane);
+        this.engine.evaluateDocument(flat);
+        const edgeOn = new Plot3D(plane.scene, plane, {});
+        Drawing.ToPng(800, 480, (p, w, h) => edgeOn.draw(p, w, h));
+        this.Eq(edgeOn.silhouettes.length, 0);
+        /* a bump's outline goes on past its cusp, fading */
+        const bump = this.doc();
+        const peak = this.plot3d([{ equation: "z = 3 exp(-(x^2 + y^2))" }],
+                                 { range: { x: [-3, 3], y: [-3, 3], z: [0, 3] } });
+        peak.curve = null;
+        bump.regions.push(peak);
+        this.engine.evaluateDocument(bump);
+        const drawnPeak = new Plot3D(peak.scene, peak, {});
+        Drawing.ToPng(800, 480, (p, w, h) => drawnPeak.draw(p, w, h));
+        const fading = drawnPeak.silhouettes.filter((e) => e.color.indexOf(",0.85)") < 0);
+        this.Check(fading.length > 10, fading.length + " suggestive edges");
+        for (const e of fading)
+            this.Check(Math.hypot(e.a[0], e.a[1]) > 0.5, "on the foot, not the top: " + e.a.join(", "));
         /* from straight above the z axis is a point: drawn, not a NaN */
         region.view = { rotation: [0, 0] };
         const top = Path.Join(Application.CacheDirectory, "math-plot3d-top.png");

@@ -699,8 +699,12 @@ the side seen from below), the side seen from below fainter (0.15 against 0.34: 
 explicit mesh's normals point up, an implicit one's along the gradient; a
 cylinder's way is its trace's, so it is not told apart), then each
 surface's outline (the mesh edges between quads, or triangles, that face
-opposite ways, in a dark shade of its colour), then the projection, drops, radius, axes with their numbers,
-the level curves (the surface they belong to filled by height in 25 bands
+opposite ways, in a dark shade of its colour; on an explicit mesh also its
+suggestive contours, after DeCarlo et al.: on the side facing the viewer,
+where n·v is below 0.45 and has a minimum along the view's direction on
+the surface, turning back up by at least `Plot3D.suggestCurve`, fading
+with n·v, so an outline that ends in a cusp goes on and flattens), then the projection, drops, radius, axes with their numbers,
+the level curves (the surface they belong to filled by height in 97 bands
 of their ramp at 0.45, 0.2 from below, so each ring lies on its own colour;
 each curve in that violet-to-yellow ramp, darkened, solid where seen and
 dashed where hidden, as the curve, and their shadow on the base plane) with
