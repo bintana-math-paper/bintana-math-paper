@@ -715,8 +715,10 @@ light) and filled translucent from the farthest
 to the nearest, opaque (`Plot3D.opaque`, each polygon pushed out 1.2
 design pixels, about 0.6 pt, so neighbours overlap by more than a screen
 pixel: a PDF viewer antialiases every edge alone and left a hair of paper
-along each seam) unless `references.translucent`
-asks for 0.34 (`Plot3D.translucent`) (an explicit surface's quads on every eighth row and column
+along each seam) unless the surface's entry has `translucent`, which
+asks for 0.34 (`Plot3D.translucent`, `Plot3D.lookOf`; its quads keep
+`translucent`, are not pushed out, and the hidden tests of the reference
+lines, outlines and points pass through them) (an explicit surface's quads on every eighth row and column
 stroke that edge right after their fill, faintly, as mesh lines, except on
 the side seen from below), the side seen from below darker on an opaque
 surface (shade × 0.7) or fainter on a translucent one (0.15 against 0.34: an

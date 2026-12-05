@@ -4615,7 +4615,7 @@ class MathPaperTest extends Test {
         /* mesh lines on the side seen from above only */
         this.Check(lined > 0 && linedUnder === 0, lined + " lined, " + linedUnder + " below");
         /* opaque by default: one opacity, the side seen from below darker */
-        region.references.translucent = false;
+        region.surfaces[0].translucent = false;
         const opaque = new Plot3D(region.scene, region, {});
         Drawing.ToPng(800, 480, (p, w, h) => opaque.draw(p, w, h));
         let thin = 0, solid = 0;
@@ -4625,10 +4625,16 @@ class MathPaperTest extends Test {
                 else thin++;
             }
         this.Check(solid > 0 && thin === 0, solid + " opaque, " + thin + " not");
-        this.Eq(Document.plot3dValue({ type: "plot3d", surfaces: [{ equation: "z = x" }],
-                                       references: { translucent: true } }).references.translucent, true);
+        /* each surface says; the old `references.translucent` is every
+         * surface's that does not, and is not written back */
+        const read = Document.plot3dValue({ type: "plot3d", references: { translucent: true },
+                                            surfaces: [{ equation: "z = x" },
+                                                       { equation: "z = y", translucent: false }] });
+        this.Eq(read.surfaces[0].translucent, true);
+        this.Eq(read.surfaces[1].translucent, undefined);
+        this.Eq(read.references.translucent, undefined);
         this.Eq(Document.plot3dValue({ type: "plot3d", surfaces: [{ equation: "z = x" }] })
-                    .references.translucent, false);
+                    .surfaces[0].translucent, undefined);
         /* a plane seen nearly edge on has no outline at all, suggestive or
          * not: its n·v is constant */
         const flat = this.doc();
@@ -4768,13 +4774,30 @@ class MathPaperTest extends Test {
         this.Check(covered("centre of C"), "the centre is covered");
         this.Check(!covered("C(0)"), "the start is seen");
         this.Check(plot.keyRows().some((r) => r.swatch === "ring"), "the key says so");
-        const seeThrough = {};
-        for (const entry of Dictionary.Entries(region))
-            seeThrough[entry.Key] = entry.Value;
-        seeThrough.references = { translucent: true };
-        const through = new Plot3D(region.scene, seeThrough, {});
-        Drawing.ToPng(800, 480, (p, w, h) => through.draw(p, w, h));
+        const seen = (which) => {
+            const spec = {};
+            for (const entry of Dictionary.Entries(region))
+                spec[entry.Key] = entry.Value;
+            spec.surfaces = region.surfaces.map((s, i) => ({ equation: s.equation, domain: s.domain,
+                                                             translucent: which.indexOf(i) >= 0 }));
+            const drawn = new Plot3D(region.scene, spec, {});
+            Drawing.ToPng(800, 480, (p, w, h) => drawn.draw(p, w, h));
+            return drawn;
+        };
+        const through = seen([0, 1]);
         this.Check(through.labels.every((l) => !l.covered) && !through.anyCovered, "translucent");
+        /* The paraboloid seen through, the cone opaque: the centre is in
+         * view again; the paraboloid's quads are faint, the cone's solid. */
+        const mixed = seen([1]);
+        this.Check(!mixed.labels.find((l) => l.text.indexOf("centre of C") === 0).covered,
+                   "seen through the paraboloid");
+        let faint = 0, solid = 0;
+        for (const bin of mixed.cover.values())
+            for (const quad of bin) {
+                if (quad.translucent) faint++;
+                else if (quad.color.indexOf(",1)") > 0) solid++;
+            }
+        this.Check(faint > 100 && solid > 100, faint + " translucent, " + solid + " opaque");
         /* A sphere's outline behind an opaque plane is only a trace. */
         const sphere = this.doc();
         sphere.regions.push(this.plot3d(

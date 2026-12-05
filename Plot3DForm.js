@@ -39,6 +39,7 @@ export class Plot3DForm extends Form {
             this["Eq" + (i + 1)].Text = s.equation || "";
             this["Name" + (i + 1)].Text = s.label || "";
             this["Dom" + (i + 1)].Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(s.domain));
+            this["See" + (i + 1)].Active = s.translucent === true;
         }
         const c = region.curve;
         this.ChkCurve.Active = !!c;
@@ -56,7 +57,6 @@ export class Plot3DForm extends Form {
         this.ChkAxes.Active = refs.axes !== false;
         this.ChkProjection.Active = refs.projection !== false;
         this.ChkExtrema.Active = refs.extrema === true;
-        this.ChkTranslucent.Active = refs.translucent === true;
         this.Planes.Index = Math.max(0, ["full", "positive", "none"].indexOf(refs.planes));
         const marks = refs.curvePoints || [];
         this.ChkStart.Active = marks.indexOf("start") >= 0;
@@ -85,7 +85,8 @@ export class Plot3DForm extends Form {
         for (let i = 1; i <= 3; i++)
             surfaces.push({ equation: this["Eq" + i].Text,
                             label: this["Name" + i].Text,
-                            domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect" });
+                            domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect",
+                            translucent: this["See" + i].Active });
         const points = [];
         for (const line of String(this.PointsText.Text || "").split("\n")) {
             const colon = line.indexOf(":");
@@ -119,7 +120,6 @@ export class Plot3DForm extends Form {
             points: points,
             references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
                           extrema: this.ChkExtrema.Active,
-                          translucent: this.ChkTranslucent.Active,
                           planes: ["full", "positive", "none"][this.Planes.Index] || "full",
                           curvePoints: marks },
             levels: this.ChkLevels.Active
@@ -251,7 +251,9 @@ export class Plot3DForm extends Form {
     ChkAxes_Click()        { this.changed(); }
     ChkProjection_Click()  { this.changed(); }
     ChkExtrema_Click()     { this.changed(); }
-    ChkTranslucent_Click() { this.changed(); }
+    See1_Click()           { this.changed(); }
+    See2_Click()           { this.changed(); }
+    See3_Click()           { this.changed(); }
     Planes_Select()        { this.changed(); }
     ChkStart_Click()       { this.changed(); }
     ChkEnd_Click()         { this.changed(); }

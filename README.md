@@ -458,9 +458,10 @@ outline drawn where they turn away from you, and the side you see from
 below (the inside of a pit or a sphere) darker; what a surface covers --
 the curve, its projection, the drops, another surface's outline -- is
 dashed or faint, and a point it covers (the centre of a circle inside a
-solid) is an open circle, with a row in the key.  **Translucent
-surfaces** in the dialog lets you see through them, the side seen from
-below then fainter.  An
+solid) is an open circle, with a row in the key.  The **see-through**
+box beside a surface in the dialog makes that one translucent, the side
+seen from below then fainter: a sphere seen through with the plane that
+cuts it opaque, or the other way round.  An
 explicit surface carries faint mesh lines, so a slope shows down to where
 it meets a flat part, and its outline goes on past the point where it
 would stop, fading as the surface flattens, as you would draw it by hand.  The view
@@ -760,9 +761,10 @@ library; `QALCULATE_LIB` names a non-sibling build.
   written with units or a function the paper defines that `z` cannot be
   isolated in), and two cylinders written with units or defined functions.
   An implicit surface is meshed with cubes of a 26th of the box, so a
-  feature much smaller than that is lost.  The surfaces are translucent quadrilaterals painted far
-  to near: where two cross, a sliver of the farther one can be drawn in
-  front.  The geometry takes a few hundred milliseconds when it compiles and
+  feature much smaller than that is lost.  The surfaces are quadrilaterals painted far
+  to near, each cut where another surface crosses it; a surface that needs
+  Qalculate (a unit, a function the paper defines) cuts nothing, and where
+  it crosses another a sliver of the farther one can be drawn in front.  The geometry takes a few hundred milliseconds when it compiles and
   one to two seconds through Qalculate, and is cached like any result; on the
   sheet the figure is a bitmap at the zoom's resolution, in the PDF it is
   vectors, where a viewer that smooths edges may show faint seams between the

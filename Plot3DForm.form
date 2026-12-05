@@ -38,12 +38,26 @@
       "properties": {
         "X": 14,
         "Y": 54,
-        "Width": 506,
+        "Width": 420,
         "Height": 30,
         "Text": "Surfaces: an equation in x, y and z; one without z is a cylinder over the xy plane",
         "VAlign": "Center",
         "Style": "dim-label",
         "Wrap": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblSeeThrough",
+      "properties": {
+        "X": 440,
+        "Y": 54,
+        "Width": 90,
+        "Height": 30,
+        "Text": "see-through",
+        "VAlign": "Center",
+        "Alignment": "Right",
+        "Style": "dim-label"
       }
     },
     {
@@ -76,7 +90,7 @@
       "properties": {
         "X": 304,
         "Y": 88,
-        "Width": 120,
+        "Width": 90,
         "Height": 34,
         "Placeholder": "label",
         "AccessibleName": "Surface 1 label"
@@ -86,9 +100,9 @@
       "type": "ComboBox",
       "name": "Dom1",
       "properties": {
-        "X": 430,
+        "X": 400,
         "Y": 88,
-        "Width": 90,
+        "Width": 88,
         "Height": 34,
         "Items": [
           "Square",
@@ -98,6 +112,18 @@
         "Index": 0,
         "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
         "AccessibleName": "Surface 1 domain"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "See1",
+      "properties": {
+        "X": 494,
+        "Y": 88,
+        "Width": 30,
+        "Height": 34,
+        "Tooltip": "See through S1: translucent; opaque, what it covers is dashed or faint",
+        "AccessibleName": "Surface 1 translucent"
       }
     },
     {
@@ -130,7 +156,7 @@
       "properties": {
         "X": 304,
         "Y": 128,
-        "Width": 120,
+        "Width": 90,
         "Height": 34,
         "Placeholder": "label",
         "AccessibleName": "Surface 2 label"
@@ -140,9 +166,9 @@
       "type": "ComboBox",
       "name": "Dom2",
       "properties": {
-        "X": 430,
+        "X": 400,
         "Y": 128,
-        "Width": 90,
+        "Width": 88,
         "Height": 34,
         "Items": [
           "Square",
@@ -152,6 +178,18 @@
         "Index": 0,
         "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
         "AccessibleName": "Surface 2 domain"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "See2",
+      "properties": {
+        "X": 494,
+        "Y": 128,
+        "Width": 30,
+        "Height": 34,
+        "Tooltip": "See through S2: translucent; opaque, what it covers is dashed or faint",
+        "AccessibleName": "Surface 2 translucent"
       }
     },
     {
@@ -184,7 +222,7 @@
       "properties": {
         "X": 304,
         "Y": 168,
-        "Width": 120,
+        "Width": 90,
         "Height": 34,
         "Placeholder": "label",
         "AccessibleName": "Surface 3 label"
@@ -194,9 +232,9 @@
       "type": "ComboBox",
       "name": "Dom3",
       "properties": {
-        "X": 430,
+        "X": 400,
         "Y": 168,
-        "Width": 90,
+        "Width": 88,
         "Height": 34,
         "Items": [
           "Square",
@@ -206,6 +244,18 @@
         "Index": 0,
         "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
         "AccessibleName": "Surface 3 domain"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "See3",
+      "properties": {
+        "X": 494,
+        "Y": 168,
+        "Width": 30,
+        "Height": 34,
+        "Tooltip": "See through S3: translucent; opaque, what it covers is dashed or faint",
+        "AccessibleName": "Surface 3 translucent"
       }
     },
     {
@@ -708,19 +758,6 @@
         "Height": 34,
         "Text": "Automatic view",
         "AccessibleName": "Automatic view"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkTranslucent",
-      "properties": {
-        "X": 740,
-        "Y": 388,
-        "Width": 256,
-        "Height": 34,
-        "Text": "Translucent surfaces",
-        "Tooltip": "See through the surfaces; opaque, what a surface covers is dashed",
-        "AccessibleName": "Translucent surfaces"
       }
     },
     {

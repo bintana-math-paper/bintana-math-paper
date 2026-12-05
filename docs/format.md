@@ -283,6 +283,7 @@ the curves their names, falling back to the expression text.
 | `surfaces[].label` | string | `""` | a word for the key, such as `"cone"` |
 | `surfaces[].domain` | string | `"rect"` | `rect` samples an explicit surface over the x/y range, `disc` over a disc around the z axis, `implicit` meshes `F(x, y, z) = 0` in the whole range box; another value is `rect` |
 | `surfaces[].color` | string | the palette | `#rrggbb` |
+| `surfaces[].translucent` | boolean | `false` | `true` to see through this surface; opaque, what it covers is dashed or faint.  An older paper's `references.translucent: true` is read as every surface's that does not say, and is not written back |
 | `curve` | object or null | `null` | `{ of, name, orientation, from, to }`: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]` |
 | `curve.name` | string | `"C"` | `_` makes a subscript, as in labels |
 | `curve.orientation` | string | `"ccw"` | `ccw` or `cw` seen from +z, for a closed curve |
@@ -300,9 +301,7 @@ the curves their names, falling back to the expression text.
 `references` holds `axes` (default `true`: axes numbered from O),
 `planes` (`full`, `positive` or `none`; default `full`), `projection`
 (default `true`: the curve on z = 0 with dashed drops), `extrema` (default
-`false`: the vertices of the explicit surfaces), `translucent` (default
-`false`: opaque surfaces, what they cover dashed or faint; `true` to see
-through them) and `curvePoints`, a list of
+`false`: the vertices of the explicit surfaces) and `curvePoints`, a list of
 `start`, `end`, `center`, `zmax` and `zmin` (default all of them).
 
 `curve.of` counts the surfaces that are kept: when an empty surface is

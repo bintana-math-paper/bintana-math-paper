@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Insert > 3D plot, turn the preview by dragging it, OK, save: the saved
-# paper has the region and the view the drag left.  Runs on a private Xvfb.
+# Insert > 3D plot, see S2 through, turn the preview by dragging it, OK,
+# save: the saved paper has the region, S2 translucent and the view the
+# drag left.  Runs on a private Xvfb.
 #
 #   ./tests/plot3d.sh
 set -euo pipefail
@@ -69,6 +70,9 @@ if ! xdotool search --name "^3D plot settings$" >/dev/null 2>&1; then
     exit 1
 fi
 
+# S2 (the paraboloid) seen through.
+xdotool mousemove 502 144 click 1; sleep 0.5
+
 # Drag the preview (540..996, 48..378) to turn the view, then OK.
 xdotool mousemove 770 220 mousedown 1; sleep 0.2
 xdotool mousemove 750 205; sleep 0.2
@@ -90,6 +94,7 @@ check '"type": "plot3d"' "the 3D plot region"
 check '"equation": "z = sqrt(x^2 + y^2)"' "the first surface"
 check '"panel": "cut-y0"' "the side panel"
 check '"rotation"' "the view the drag left"
+check '"translucent": true' "S2 seen through"
 
 # The region is selected: Ctrl+Right three times turns it 15° about z, as
 # dragging right would; Ctrl+Home goes back to the automatic view.
