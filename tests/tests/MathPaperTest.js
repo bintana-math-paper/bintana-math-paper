@@ -4541,7 +4541,7 @@ class MathPaperTest extends Test {
             for (const quad of bin)
                 fills.set(quad.color, true);
         this.Check(fills.size > 40, fills.size + " fills");
-        this.Check(Array.from(fills.keys()).some((c) => c.indexOf(",0.9)") > 0), "opaque, at 0.9");
+        this.Check(Array.from(fills.keys()).some((c) => c.indexOf(",1)") > 0), "opaque");
         this.Check(Plot3D.describe(plot).some((line) => line.indexOf("level curves of S1") === 0),
                    Plot3D.describe(plot).join(" | "));
     }
@@ -4581,7 +4581,7 @@ class MathPaperTest extends Test {
         let thin = 0, solid = 0;
         for (const bin of opaque.cover.values())
             for (const quad of bin) {
-                if (quad.color.indexOf(",0.9)") > 0) solid++;
+                if (quad.color.indexOf(",1)") > 0) solid++;
                 else thin++;
             }
         this.Check(solid > 0 && thin === 0, solid + " opaque, " + thin + " not");
