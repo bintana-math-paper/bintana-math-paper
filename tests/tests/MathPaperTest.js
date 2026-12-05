@@ -4546,6 +4546,27 @@ class MathPaperTest extends Test {
                    Plot3D.describe(plot).join(" | "));
     }
 
+    /* examples/3d-plots.mpaper: every statement is followed by its figure,
+     * and the seven figures are calculated without an error. */
+    testPlot3DExample() {
+        const path = Path.Join(Application.Directory, "..", "examples", "3d-plots.mpaper");
+        const document = Document.parse(File.Load(path));
+        this.engine.evaluateDocument(document);
+        const plots = document.regions.filter((r) => r.type === "plot3d");
+        this.Eq(plots.length, 7);
+        for (const plot of plots)
+            this.Eq(plot.error, "");
+        const headings = document.regions.filter((r) => r.type === "text" && r.style === "heading");
+        this.Eq(headings.length, 6);
+        /* each figure right after its statement, each exercise on its page */
+        for (let i = 0; i < document.regions.length; i++)
+            if (document.regions[i].type === "plot3d")
+                this.Eq(document.regions[i - 1].type, "text");
+        this.Eq(document.regions.filter((r) => r.type === "pagebreak").length, 6);
+        this.Eq(plots[2].scene.curve.radius, undefined);
+        this.Check(plots[4].scene.curve.closed, "the circle of the paraboloid and the plane");
+    }
+
     /* A compiled surface is sampled finely; its outline is drawn where it
      * turns from the viewer: on the paraboloid, where the true normal is
      * square to the line of sight. */
