@@ -308,8 +308,10 @@ book's direction (x towards the reader) unless that sees a plane or the
 curve edge on.
 
 The surfaces may use the paper's definitions.  An equation that Qalculate
-cannot solve for `z`, two cylinders, or surfaces that do not meet inside the
-range become the region's `error`; the rest of the paper is calculated.
+cannot solve for `z`, two cylinders written with units or defined functions,
+or surfaces that do not meet inside the range become the region's `error`;
+the rest of the paper is calculated.  Two plain cylinders meet in vertical
+lines, which are drawn.
 
 ### `data`
 

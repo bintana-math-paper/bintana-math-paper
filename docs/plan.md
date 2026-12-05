@@ -30,7 +30,7 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
-- a widget-free `lib/mathpaper` with a console test suite (99 tests).
+- a widget-free `lib/mathpaper` with a console test suite (102 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -242,13 +242,22 @@ curve they meet in, its orientation) without leaving the paper.
 - Done: a settings dialog whose preview turns by dragging; the view is kept
   beside the region and never recomputes the geometry; the sheet paints a
   cached bitmap and the PDF draws vectors.
-- Done: `tests/plot3d.sh` and seven library tests; `tests/plot3d.mpaper` has
+- Done: `tests/plot3d.sh` and ten library tests; `tests/plot3d.mpaper` has
   the five intersection exercises of a set of calculus finals.  An earlier
   proof of concept drew through gnuplot; it was dropped for the Painter,
   which already had the projection and the labels' positions.
-- Remaining: a parametric surface or curve as input, two cylinders' vertical
-  lines, a sliver-free order where surfaces cross (splitting quads along the
-  intersection), and turning the figure on the sheet itself.
+- Done: plain-arithmetic surfaces are compiled to JavaScript (`Compiled`),
+  checked against Qalculate on a corpus, and the curve is the zero of one
+  surface on a mesh of the other, refined by Newton on both; two cylinders
+  give their vertical lines.  A surface with a unit or a defined function
+  keeps the Qalculate path.  A round of the five exercises (scenes, five
+  PNGs and a PDF) went from 1.2 s to 0.67 s on an optimised runtime, after
+  a profile showed where the drawing spent it.
+- Remaining: implicit surfaces (marching tetrahedra; a prototype meshes a
+  torus in 0.6 s), curve stretches hidden behind a surface drawn dashed,
+  level curves with the gradient and critical points, a parametric surface or
+  curve as input, a sliver-free order where surfaces cross (splitting quads
+  along the intersection), and turning the figure on the sheet itself.
 
 **Acceptance:** the five exercises draw from their equations alone, with
 their notable values exact where they are exact.  (All hold.)
@@ -445,9 +454,11 @@ a PDF test reads the file back where the build has poppler.
 - **DAE index reduction.** Differentiating a constraint can change the
   conditioning and the consistent manifold; a reduction that cannot prove
   itself should be refused.
-- **3D plot cost.** A scene takes one to two seconds of Qalculate
-  evaluations; it must stay a cached result, and nothing on the drawing side
-  may call Qalculate, or a redraw will freeze the window.
+- **3D plot cost.** A scene takes a few hundred milliseconds compiled and
+  one to two seconds through Qalculate; it must stay a cached result, and
+  nothing on the drawing side may call Qalculate, or a redraw will freeze the
+  window.  `Compiled` must keep Qalculate's meaning of every function it
+  accepts; the corpus test is the guard.
 - **Editor scope.** A 2D editor grows without bound.  Keep the linear source,
   the Text mode and the source round trip working after every increment.
 

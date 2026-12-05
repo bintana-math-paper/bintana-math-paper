@@ -4336,6 +4336,86 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[1].result, "4");
     }
 
+    /* The compiled closures answer what Qalculate answers, or null where it
+     * has no real value; what they cannot read is left to Qalculate. */
+    testCompiledMatchesQalculate() {
+        const corpus = ["6 - x^2 - y^2", "sqrt(x^2 + y^2)", "x*exp(-(x^2 + y^2)/2)",
+                        "sin(x)*cos(y) + tan(z/4)", "(sqrt(x^2+y^2) - 2)^2 + z^2 - 0.49",
+                        "x^3 - 3x + y^2", "abs(x) + 2y", "x^2/4 + y^2 - 2y", "root(x, 3) + y",
+                        "log(x^2 + 1) + log(y^2 + 2, 2) + log10(z^2 + 3)", "ln(abs(x) + 1)",
+                        "asin(x/4) + acos(y/4) + atan(z)", "sinh(x/2) - cosh(y/3) + tanh(z)",
+                        "sec(x/3) + csc(y/3 + 2) + cot(z/5 + 1)", "round(x) + floor(y) + ceil(z)",
+                        "cbrt(x) - sinc(y) + pi*e", "x^(1/3)", "(-x)^2.5", "2x y + 3(x - y)"];
+        const points = [];
+        for (let k = 0; k < 17; k++)
+            points.push([-2.7 + 0.33 * k, 1.9 - 0.27 * k, 0.6 - 0.11 * k]);
+        let compared = 0;
+        for (const source of corpus) {
+            const f = Compiled.of(source);
+            this.Check(f !== null, "compiles: " + source);
+            for (const q of points) {
+                const text = Engine.substitute(source, { x: String(q[0]), y: String(q[1]),
+                                                         z: String(q[2]) }, "");
+                const answer = Qalculate.Eval(text, Scene3D.options());
+                const expected = answer.Error ? null : Scene3D.numberOf(answer.Text);
+                const got = f(q[0], q[1], q[2]);
+                if (expected === null) {
+                    this.Eq(got, null, source + " at " + q.join(", ") + ": " + answer.Text);
+                    continue;
+                }
+                compared++;
+                this.Check(got !== null && Math.abs(got - expected) <= 1e-9 * Math.max(1, Math.abs(expected)),
+                           source + " at " + q.join(", ") + ": " + got + " vs " + answer.Text);
+            }
+        }
+        this.Check(compared > 250, "compared " + compared + " values");
+        for (const source of ["2 kg * x", "x!", "f(x)", "sign(x)", "x + unknown_name",
+                              "cases([1, x > 0; 0])", "[x, y]"])
+            this.Eq(Compiled.of(source), null, source + " is left to Qalculate");
+        /* A paper's numeric definition becomes a constant in the closure. */
+        Qalculate.Reset();
+        Qalculate.Define("height", "2.5");
+        this.Eq(Compiled.of("height - x")(1, 0, 0), 1.5);
+        Qalculate.Define("weight", "2 kg");
+        this.Eq(Compiled.of("weight * x"), null, "a quantity with a unit is Qalculate's");
+    }
+
+    /* Two cylinders meet in vertical lines, found on one's mesh. */
+    testPlot3DTwoCylinders() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "x^2 + y^2 = 4" }, { equation: "y = x" }],
+            { range: { x: [-3, 3], y: [-3, 3], z: [0, 4] } }));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const scene = region.scene;
+        this.Eq(scene.curves.length, 2);
+        for (const c of scene.curves) {
+            const first = c.points[0], last = c.points[c.points.length - 1];
+            this.Check(this.near(Math.abs(first[0]), Math.SQRT2, 1e-9) &&
+                       this.near(first[0], first[1], 1e-9), "on x = y, at radius 2: " + first.join(", "));
+            this.Check(this.near(first[0], last[0], 1e-9) && this.near(first[1], last[1], 1e-9),
+                       "vertical");
+            this.Check(Math.abs(last[2] - first[2]) > 3.9, "from the bottom of the range to its top");
+        }
+    }
+
+    /* A surface written with a function the paper defines cannot be
+     * compiled; the curve is found through Qalculate as before. */
+    testPlot3DQalculatePath() {
+        const document = this.doc();
+        this.math(document, "bowl(u, v) := u^2 + v^2");
+        document.regions.push(this.plot3d(
+            [{ equation: "z = bowl(x, y)" }, { equation: "z = 1" }]));
+        this.engine.evaluateDocument(document);
+        const plot = document.regions[1];
+        this.Eq(plot.error, "");
+        this.Eq(Compiled.of("bowl(x, y)"), null);
+        this.Check(plot.scene.notes.map((n) => n.label).indexOf("r = 1") >= 0,
+                   plot.scene.notes.map((n) => n.label).join(" | "));
+    }
+
     /* The persisted shape: empty surfaces go and the curve follows the ones
      * left, unknown values fall back, the view travels beside the region. */
     testPlot3DDocument() {

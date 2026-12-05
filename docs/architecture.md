@@ -592,26 +592,51 @@ expression.  `Plot.draw` samples each and draws them through
 drawn as dots.  The ODE region and PDF use the same series path.  The curve
 colors are chosen from the theme's dark/light ink.
 
+### `Compiled.js`
+
+`Compiled.of(source)` turns an expression of `x`, `y` and `z` into a
+JavaScript closure from its `MathAst` tree: numbers, the three variables,
+`pi`/`π`/`e`, `+ − · / ^` and the elementary functions.  A point costs
+about 0.07 µs against 40–70 µs in Qalculate, which parses the text, works
+in exact rationals, tries an exact root and approximates with MPFR for
+every point, even 120 points to a call.  The
+functions mean what they mean to Qalculate (`log(x)` is natural, `log(x, b)`
+has a base, `round` goes half away from zero, radians), and a value
+Qalculate would answer as complex is null here as there.  Any other name is
+asked of Qalculate once and becomes a constant when it is a plain number, so
+a paper's `a := 2` works; a unit, a defined function, `!`, a matrix or `sign`
+(which Qalculate does not know) answer null and the caller keeps Qalculate.
+`testCompiledMatchesQalculate` compares the two on a corpus.
+
 ### `Scene3D.js` and `Plot3D.js`
 
 A `plot3d` region is computed by `Scene3D` during the document pass and
 drawn by `Plot3D`, which never calls Qalculate.  `Scene3D.build` classifies
 each surface with Qalculate itself: `solve(eq, z)` gives the explicit pieces
 (`5 - x - y`; a vector of two for a sphere) and an equation without `z` is a
-cylinder `G(x, y) = 0`.  An expression becomes a Qalculate function of `x, y`
-(`Qalculate.Define`, once per expression), and a row of points is evaluated
-as one vector; `Scene3D.cells` reads the answer back, including the decimal
+cylinder `G(x, y) = 0`.  An expression is evaluated by `Compiled` when it
+is plain arithmetic (see below); otherwise it becomes a Qalculate function of
+`x, y` (`Qalculate.Define`, once per expression), and a row of points is
+evaluated as one vector; `Scene3D.cells` reads the answer back, including the decimal
 side of `exact = approx.` and Qalculate's `first:step:last` spelling of an
 arithmetic run.  An explicit piece is a mesh over the square range or a disc
 around the z axis; a cylinder's trace (marching squares on `G`) is raised
 over the z range.
 
-The intersection is a level curve of the xy plane: `f − g = 0` for two
-explicit pieces, `G = 0` for a piece and a cylinder.  Marching squares on a
-90 × 90 grid gives the cut edges, regula falsi refines every edge's crossing
-in three batched steps, the segments are joined into polylines and each
-point is lifted with `z = f`; points outside the z range break the curve.  A
-closed curve is turned to the requested orientation by its shoelace area and
+Each piece is also `G(x, y, z) = 0`: `z − f` for an explicit piece, `G(x, y)`
+for a cylinder (`Scene3D.pieces`).  When both compile, the intersection is
+the zero of one on a mesh of the other (`meshCurve`): an explicit piece over a
+90 × 90 xy grid, or a cylinder's trace raised over 60 z levels, as triangles
+with shared vertices; a segment per triangle the other `G` changes sign on,
+joined through the mesh edges; every point moved onto both surfaces by
+Newton's minimal-norm step for `[G_a, G_b]` with numerical gradients (it stays
+put where the normals are parallel, at a point where the surfaces touch); and
+`keep` drops points off either surface or out of the range and splits a
+chain at a step far longer than the typical one.  Two cylinders meet in
+vertical lines this way.  A piece that needs Qalculate keeps the earlier
+path: marching squares for `f − g = 0` or `G = 0` on the same grid, regula
+falsi on each cut edge in three batched steps, and each point lifted with
+`z = f`.  A closed curve is turned to the requested orientation by its shoelace area and
 starts at its rightmost point; an open one runs from the smaller x, or from
 `curve.from` to `curve.to`, whose stretch is kept as `arc`.  `notable` adds
 the start, the end, the arc-length centre, a circle's radius (every point at

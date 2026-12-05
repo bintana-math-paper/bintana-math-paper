@@ -430,9 +430,14 @@ two pieces); one without `z` is a cylinder over the xy plane.  An explicit
 surface is sampled over the square range or, for a surface of revolution, a
 disc around the z axis; it may use the paper's definitions.
 
-The curve is found as a level curve of the xy plane (`f − g = 0` for two
-explicit surfaces, `G = 0` for a cylinder), refined on each grid edge and
-lifted with `z = f`.  A closed curve starts at its rightmost point and runs
+Every surface is read as `G(x, y, z) = 0` (`z − f` for an explicit one) and
+compiled to a JavaScript function when it is plain arithmetic, which is
+hundreds of times faster than asking Qalculate point by point.  The curve is where
+the second surface's `G` changes sign on a fine mesh of the first, and each
+point is moved onto both surfaces by Newton's method, so it is exact to
+about 10⁻¹³; two cylinders meet in vertical lines this way.  A surface
+written with a unit or a function the paper defines keeps Qalculate, and
+then the curve is a level curve of the xy plane, lifted.  A closed curve starts at its rightmost point and runs
 counterclockwise or clockwise seen from +z; an open one runs **from** one
 point **to** another, and that stretch is drawn thicker.  The figure marks
 what it can compute: the start, the centre, the radius and the height of a
@@ -617,6 +622,7 @@ lib/mathpaper/       the widget-free library
   MathLayout.js        2D boxes, metrics and slots
   MathEdit.js          editor tree mutations
   Plot.js              formula and sampled-curve drawing
+  Compiled.js          a plain-arithmetic expression as a JavaScript function
   Scene3D.js           3D plot geometry: surfaces, intersection, notable points
   Plot3D.js            3D plot drawing: projection, depth order, labels, panel
   Pdf.js               page flow and Drawing.SavePdf
@@ -713,12 +719,12 @@ library; `QALCULATE_LIB` names a non-sibling build.
   paragraph that is not a list item but starts with `- ` is saved as `\- `.
   The block types with settings (data, matrix, solve, ODE, plot, 3D plot)
   open a settings dialog on double-click.
-- A 3D plot finds a curve where an explicit surface meets another or a
-  cylinder; two cylinders (vertical lines) and an implicit surface Qalculate
-  cannot solve for `z` are refused with a message.  The surfaces are
-  translucent quadrilaterals painted far to near: where two cross, a sliver
-  of the farther one can be drawn in front.  The geometry takes one to two
-  seconds (some 12 000 evaluations) and is cached like any result; on the
+- A 3D plot refuses an implicit surface Qalculate cannot solve for `z`
+  (`x^2 + y^2 + z^2 + sin(z) = 4`), and two cylinders written with units or
+  defined functions.  The surfaces are translucent quadrilaterals painted far
+  to near: where two cross, a sliver of the farther one can be drawn in
+  front.  The geometry takes a few hundred milliseconds when it compiles and
+  one to two seconds through Qalculate, and is cached like any result; on the
   sheet the figure is a bitmap at the zoom's resolution, in the PDF it is
   vectors, where a viewer that smooths edges may show faint seams between the
   quadrilaterals when zoomed in.
