@@ -242,7 +242,7 @@ curve they meet in, its orientation) without leaving the paper.
 - Done: a settings dialog whose preview turns by dragging; the view is kept
   beside the region and never recomputes the geometry; the sheet paints a
   cached bitmap and the PDF draws vectors.
-- Done: `tests/plot3d.sh` and twenty library tests; `tests/plot3d.mpaper` has
+- Done: `tests/plot3d.sh` and twenty-one library tests; `tests/plot3d.mpaper` has
   the five intersection exercises of a set of calculus finals.  An earlier
   proof of concept drew through gnuplot; it was dropped for the Painter,
   which already had the projection and the labels' positions.
@@ -271,9 +271,16 @@ curve they meet in, its orientation) without leaving the paper.
   exercises with their statements in English, what each figure shows and a
   solution sketch (each result checked by a numerical line integral), and
   level curves; a library test calculates it.
+- Done: where surfaces cross, each polygon is cut along the other
+  surface's zero (its compiled `lhs − rhs`), so the painter's order sorts
+  the two sides apart and no quad pokes through in teeth along the curve; a
+  cylinder needs 8 levels again, not 48.  Each mesh keeps the other
+  surfaces' `G` at its points in the scene, so a turn does not evaluate
+  them again; the five exercises draw in about three quarters of the time,
+  a figure with no cylinder about 8 % slower.
 - Remaining: a parametric surface or curve as input, critical points on
-  the boundary (Lagrange) and a gradient field, a sliver-free order where surfaces cross (splitting quads
-  along the intersection), and turning the figure on the sheet itself.
+  the boundary (Lagrange) and a gradient field, and turning the figure on
+  the sheet itself.
 
 **Acceptance:** the five exercises draw from their equations alone, with
 their notable values exact where they are exact.  (All hold.)

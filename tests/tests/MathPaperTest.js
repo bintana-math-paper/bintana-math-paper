@@ -4767,6 +4767,66 @@ class MathPaperTest extends Test {
         this.Eq(runs.map((r) => (r.hidden ? "h" : "s") + r.points.length).join(" "), "s5 h3");
     }
 
+    /* A polygon is cut where another surface crosses it, so the painter's
+     * order, by a polygon's centre, sorts each side of a crossing apart. */
+    testPlot3DCrossCut() {
+        const square = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]];
+        const area = (poly) => {
+            let a = 0;
+            for (let i = 0; i < poly.length; i++) {
+                const p = poly[i], q = poly[(i + 1) % poly.length];
+                a += p[0] * q[1] - q[0] * p[1];
+            }
+            return Math.abs(a) / 2;
+        };
+        const one = Plot3D.crossCut(square, [(x) => x - 0.25]);
+        this.Eq(one.map((piece) => piece.key).join(" "), "+ -");
+        this.Check(this.near(area(one[0].poly), 0.75, 1e-12) && this.near(area(one[1].poly), 0.25, 1e-12),
+                   "the pieces cover the square");
+        for (const piece of one)
+            this.Check(piece.poly.every((q) => q[0] >= 0.25 - 1e-12) ||
+                       piece.poly.every((q) => q[0] <= 0.25 + 1e-12), "each on one side");
+        const four = Plot3D.crossCut(square, [(x) => x - 0.5, (x, y) => y - 0.5]);
+        this.Eq(four.map((piece) => piece.key).sort().join(" "), "++ +- -+ --");
+        const whole = Plot3D.crossCut(square, [(x) => x + 5]);
+        this.Check(whole.length === 1 && whole[0].poly === square && whole[0].key === "+", "not crossed");
+        this.Eq(Plot3D.crossCut(square, [() => NaN])[0].key, "?");
+        const stretches = Plot3D.crossCutSegment([0, 0, 0], [1, 0, 0], [(x) => x - 0.75]);
+        this.Eq(stretches.map((s) => s.key + s.b[0]).join(" "), "-0.75 +1");
+
+        /* Two planes: every drawn polygon of one lies on one side of the
+         * other, and some were cut. */
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "z = x + 3" }, { equation: "z = 3 - y" }]));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const surfaces = region.scene.surfaces;
+        this.Check(typeof surfaces[0].G === "function" && typeof surfaces[1].G === "function",
+                   "both planes keep their G");
+        const plot = new Plot3D(region.scene, region, {});
+        Drawing.ToPng(800, 480, (p, w, h) => plot.draw(p, w, h));
+        const seen = new Set();
+        let straddle = 0, cut = 0;
+        for (const bin of plot.cover.values())
+            for (const q of bin) {
+                if (seen.has(q))
+                    continue;
+                seen.add(q);
+                if (q.poly.length !== 4)
+                    cut++;
+                for (const s of surfaces) {
+                    const g = q.poly.map((v) => s.G(v[0], v[1], v[2]));
+                    if (g.some((v) => v > 1e-9) && g.some((v) => v < -1e-9))
+                        straddle++;
+                }
+            }
+        this.Check(seen.size > 4000, seen.size + " polygons");
+        this.Eq(straddle, 0);
+        this.Check(cut > 20, cut + " polygons cut");
+    }
+
     /* A function the paper defines is expanded by Qalculate's solve, and
      * compiles; erf has no compiled form, so this surface (numerically
      * x^2 + y^2) keeps Qalculate, and its curve is a level curve, lifted. */

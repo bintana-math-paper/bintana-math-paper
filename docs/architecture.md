@@ -615,7 +615,8 @@ a paper's `a := 2` works; a unit, a defined function, `!`, a matrix or `sign`
 ### `Scene3D.js` and `Plot3D.js`
 
 A `plot3d` region is computed by `Scene3D` during the document pass and
-drawn by `Plot3D`, which never calls Qalculate.  `Scene3D.build` classifies
+drawn by `Plot3D`, which never calls Qalculate (it calls a surface's
+compiled `G`, plain JavaScript, to cut where surfaces cross).  `Scene3D.build` classifies
 each surface with Qalculate itself: `solve(eq, z)` gives the explicit pieces
 (`5 - x - y`; a vector of two for a sphere) and an equation without `z` is a
 cylinder `G(x, y) = 0`.  The branches of a vector are read with
@@ -628,9 +629,8 @@ evaluated as one vector; `Scene3D.cells` reads the answer back, including the de
 side of `exact = approx.` and Qalculate's `first:step:last` spelling of an
 arithmetic run.  An explicit piece is a mesh over the square range or a disc
 around the z axis; a cylinder's trace (marching squares on `G`) is raised
-over the z range in 48 levels (short quads: the painter's order is by a
-quad's centre, so where an opaque surface crosses another it errs by up to
-a quad).  An explicit piece that compiles is sampled 64 × 64 (32 ×
+over the z range in 8 levels (tall quads are enough: `Plot3D` cuts a quad
+where another surface crosses it).  An explicit piece that compiles is sampled 64 × 64 (32 ×
 96 on a disc), one through Qalculate 32 × 32 (16 × 48); `Plot3D.rowNormals`
 gives each grid point a normal from its neighbours and a quad is shaded by
 its corners'.  An implicit surface is meshed by marching tetrahedra
@@ -697,7 +697,14 @@ gnuplot's `rx, rz` convention.  `chooseView` keeps the book's view (64°,
 is seen edge on, and then takes the nearest turn about z that sees them all.
 The figure is laid out in `Plot3D.Design` units and scaled to the region.
 Drawing order: the coordinate planes through O (faint), the surfaces as
-quadrilaterals clipped to the z range (Sutherland–Hodgman), shaded by their
+quadrilaterals clipped to the z range (Sutherland–Hodgman) and cut where
+another surface crosses them (`crossCut`: every surface whose `F = lhs −
+rhs` compiles keeps it as `G`, `Scene3D.crossValues` stores each mesh's
+points' values of the other surfaces' `G` in the cached scene, and a
+polygon whose vertices give one both signs is split along its linear zero, each piece then on one side of every
+other surface; the painter's order is by a polygon's centre, and a quad
+sorted whole across a crossing poked through the other surface in teeth
+along the curve), shaded by their
 angle to a light beside the viewer and filled translucent from the farthest
 to the nearest, opaque (`Plot3D.opaque`, each polygon pushed out 1.2
 design pixels, about 0.6 pt, so neighbours overlap by more than a screen
