@@ -567,8 +567,8 @@ needed: ∞ as a bound, complex logarithms of a real area written out, a
 paper function (also by cases) in a plot's level curves, a 3D box whose z
 is scaled when its range is lopsided, the family's equation and its
 orthogonal trajectories, both branches of y² = 2(k − x), and an ODE region
-run to both sides of x0.  Each exercise says how it is solved: the method
-the region or function follows.  An answer in a free symbol (the integral
+run to both sides of x0.  Each exercise says how it is solved on the paper:
+the menus, dialogs, fields and palette buttons that build it.  An answer in a free symbol (the integral
 with the parameter a) is exact only, and a 3D plot draws a side panel only
 when it has something for it: a projection needs the curve.
 
