@@ -837,6 +837,12 @@ formula corpus twice, once through `MathLayout` and once as MathML in Firefox,
 and puts both in one sheet to compare row by row.  Both need the qalculate
 library; `QALCULATE_LIB` names a non-sibling build.
 
+`tests/perf.sh` is the other half of the tests: it measures the library with
+no display -- `Compiled.of` against the same arithmetic written inline, a
+paper's pass and its `Scene3D` builds, `Plot3D` over a painter that draws
+nothing (the figure's JavaScript without cairo) and `Pdf.write`.  It is not
+part of `run.sh`; its numbers compare a change on the same machine and build.
+
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md) — repository rules and commands.

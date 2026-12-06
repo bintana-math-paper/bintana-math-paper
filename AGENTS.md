@@ -54,6 +54,11 @@ cd ../bintana-math-papper
 BINTANA=/path/to/bintana ./tests/run.sh
 QALCULATE_LIB=/path/to/lib ./tests/run.sh
 
+# The library's costs with no display (not part of run.sh): compiled closures,
+# a paper's pass and Scene3D builds, Plot3D over a silent painter, the PDF
+./tests/perf.sh
+BINTANA=/usr/bin/bintana ./tests/perf.sh
+
 # A project check with no window
 BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
     ../bintana/build/bintana check .

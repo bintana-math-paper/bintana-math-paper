@@ -1,0 +1,9 @@
+{
+  "id": "io.github.getbintana.MathPapper.Perf",
+  "name": "math-papper-perf",
+  "main": "Main",
+  "uses": ["mathpaper"],
+  "version": "0.1",
+  "description": "The calculation paper's measurable costs: compiled closures, 3D scenes, Plot3D's JavaScript and the PDF",
+  "sources": ["Main.js"]
+}
