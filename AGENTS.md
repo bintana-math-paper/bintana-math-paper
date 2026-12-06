@@ -179,8 +179,9 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - The pass runs in a worker and the window stays alive; while it runs the
   window does not use Qalculate (`Engine.passing`), since there is one
   calculator for the process.  A 3D plot's scene is built in the window after
-  the answer (`Engine.buildScenes`).  An answer whose inputs changed meanwhile
-  is dropped for another pass.
+  the answer, one per turn of the main loop (`Engine.sceneWork`,
+  `PaperForm.nextScene`), and a new pass cancels those not built yet.  An
+  answer whose inputs changed meanwhile is dropped for another pass.
 - `Engine.definition` recognises a name or a function signature; function
   parameters are local names and are excluded from dependency edges.
 - Solve blocks are numeric by default.  Linear square systems use Gaussian

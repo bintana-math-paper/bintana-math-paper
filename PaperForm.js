@@ -45,6 +45,10 @@ class PaperForm extends Form {
         this.passAgain = false;
         this.passWaiters = [];
         this.passHere = false;
+        /* The 3D scenes still to build after the last pass, one at a time
+         * (`nextScene`), and the timer that builds the next. */
+        this.sceneWork = [];
+        this.sceneTimer = null;
         this.sheetEdit = null;
         this.sheetResize = null;
         this.sheetDrag = null;
@@ -124,7 +128,9 @@ class PaperForm extends Form {
     scheduleOutput() {
         if (!this.captureDirectory && !this.mathmlPath)
             return;
-        Timer.After(1200, () => this.whenCalculated(() => {
+        /* the results, and then a frame: the sheet changes size when they
+         * are applied, and a control is captured once GTK has laid it out */
+        Timer.After(1200, () => this.whenCalculated(() => Timer.After(100, () => {
             if (this.captureDirectory) {
                 try {
                     File.SaveBytes(
@@ -143,7 +149,7 @@ class PaperForm extends Form {
                 }
             }
             this.Close();
-        }));
+        })));
     }
 
     /* ------------------------------------------------------------ document */
@@ -274,6 +280,8 @@ class PaperForm extends Form {
          * when nothing was pending, that derived change is not an edit and
          * must not become an undo step of its own. */
         const clean = this.snapshot() === this.committed;
+        /* the reset below takes the definitions the scenes would read */
+        this.cancelScenes();
         let message;
         try {
             message = Engine.passMessage(this.document);
@@ -333,12 +341,13 @@ class PaperForm extends Form {
         }
         Engine.forget();
         Engine.applyPass(this.document, answer);
-        this.engine.buildScenes(this.document);
+        this.queueScenes(this.engine.sceneWork(this.document));
         this.calculated(job.clean);
     }
 
     /* The pass on this thread, for where a worker cannot do it. */
     recalculateHere() {
+        this.cancelScenes();
         const clean = this.snapshot() === this.committed;
         this.engine.evaluateDocument(this.document);
         this.calculated(clean);
@@ -348,7 +357,7 @@ class PaperForm extends Form {
      * under way, or the one pending, is applied.  Printing and the PDF read
      * results, and so do the debug captures. */
     whenCalculated(fn) {
-        if (!this.passJob) {
+        if (!this.passJob && !this.sceneWork.length) {
             fn();
             return;
         }
@@ -387,10 +396,69 @@ class PaperForm extends Form {
         this.refreshVariables();
         this.updateStatus();
 
+        if (!this.sceneWork.length)
+            this.runWaiters();
+    }
+
+    runWaiters() {
         const waiters = this.passWaiters || [];
         this.passWaiters = [];
         for (const fn of waiters)
             fn();
+    }
+
+    /* A 3D scene takes from a few tenths of a second to one, and a paper may
+     * have several: they are built one per turn of the main loop, those near
+     * the view first, with the sheet drawn between two, so the window answers
+     * between them.  A plot waiting for its scene says so (`scenePending`).
+     * The gap is a frame and not 0 ms: a timer is at the main loop's default
+     * priority and GTK paints below it, so a chain of 0 ms timers would hold
+     * the sheet unpainted until the last scene. */
+    queueScenes(work) {
+        this.sceneWork = work;
+        for (const job of work)
+            job.region.scenePending = true;
+        this.nextScene();
+    }
+
+    nextScene() {
+        if (this.sceneTimer || !this.sceneWork.length)
+            return;
+        this.sceneTimer = Timer.After(20, () => {
+            this.sceneTimer = null;
+            if (!this.sceneWork.length || this.closing)
+                return;
+            const shown = this.sheetShown();
+            let at = this.sceneWork.findIndex((job) => {
+                const geometry = Document.geometryOf(job.region);
+                return geometry && geometry.page >= shown.first &&
+                       geometry.page <= shown.last;
+            });
+            if (at < 0)
+                at = 0;
+            const job = this.sceneWork.splice(at, 1)[0];
+            job.region.scenePending = false;
+            Engine.buildScene(job.region, job.dependencyKey);
+            PageCanvas.Redraw();
+            if (this.sceneWork.length) {
+                this.nextScene();
+                return;
+            }
+            this.updateStatus();
+            this.runWaiters();
+        });
+    }
+
+    /* A new pass is about to reset the calculator: the scenes not built yet
+     * are left for the pass after it, which finds them uncached. */
+    cancelScenes() {
+        if (this.sceneTimer) {
+            this.sceneTimer.Stop();
+            this.sceneTimer = null;
+        }
+        for (const job of this.sceneWork)
+            job.region.scenePending = false;
+        this.sceneWork = [];
     }
 
     edited() {
@@ -1313,7 +1381,10 @@ class PaperForm extends Form {
         };
         task.Done = (answer) => finish(answer && answer.layout ? answer.layout : null);
         task.Error = (message) => {
-            Logger.Warning("math-papper plane worker: " + message);
+            /* a stop of ours -- a newer pass, or the window closing -- is no
+             * failure to report */
+            if (!task.Cancelled)
+                Logger.Warning("math-papper plane worker: " + message);
             finish(null);
         };
         try {
@@ -3972,7 +4043,7 @@ class PaperForm extends Form {
                    " · Qalculate " + version;
         if (errors)
             text += " · " + errors + " error" + (errors === 1 ? "" : "s");
-        if (this.passJob)
+        if (this.passJob || this.sceneWork.length)
             text += " · calculating…";
         if (this.dirty)
             text += " · modified";
@@ -4073,6 +4144,7 @@ class PaperForm extends Form {
         this.planeJobs.forEach((job) => job.task.Stop({ KillAfter: 0 }));
         if (this.passJob)
             this.passJob.task.Stop({ KillAfter: 0 });
+        this.cancelScenes();
         return false;
     }
 }

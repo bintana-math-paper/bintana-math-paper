@@ -5793,6 +5793,8 @@ class MathPaperTest extends Test {
         this.Eq(fields(worked), fields(window));
         this.Check(worked.regions.some((r) => r.type === "plot3d" && r.scene),
                    "the scenes are built in the window");
+        this.Eq(engine.sceneWork(worked).length, 0,
+                "a scene built once is reused, not queued again");
 
         Qalculate.Reset();
         const again = crossed(Engine.workPass(crossed(Engine.passMessage(worked))));

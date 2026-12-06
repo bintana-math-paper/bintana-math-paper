@@ -187,7 +187,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   pass runs; the status bar says *calculating…*, and the PDF and printing wait
   for the answer.  It needs a runtime whose tasks can load plugins and a
   `qalculate.so` built against it; otherwise the paper is evaluated in the
-  window, as before.  A 3D plot's scene is still built in the window.
+  window, as before.  A 3D plot's scene is built in the window afterwards,
+  one plot at a time and those in view first, so the window answers between
+  two; a plot waiting for its turn says *calculating…*.
 - **A 2D typesetter**: fractions, powers, roots, calls, parentheses, integrals,
   sums, products, derivatives, limits, matrices and comparisons.  It is STIX
   math type and carries editable **slots**.

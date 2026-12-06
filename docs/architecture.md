@@ -345,18 +345,26 @@ The answer is applied (`Engine.applyPass`) only when the inputs it was asked
 about (`passInputs`: every `Document.regionKey` and the precision; a move is
 not an input) are still the paper's; otherwise another pass starts.  A
 `recalculate` during a pass asks for that instead of starting a second one.
-After the answer the window forgets what drawings remembered, builds the 3D
-scenes (`Engine.buildScenes`: a scene keeps compiled functions and is drawn
-where it is built; a reused one is restored as the pass would have), and
-finishes as a pass on its own thread does (`calculated`).  `prepare` is the
+After the answer the window forgets what drawings remembered, restores the 3D
+scenes the pass would have reused and queues the others (`Engine.sceneWork`:
+a scene keeps compiled functions and is drawn where it is built), and finishes
+as a pass on its own thread does (`calculated`).  The queued scenes are built
+one per turn of the main loop (`nextScene`), those near the view first, with
+the sheet drawn between two and each waiting plot saying *calculating…*
+(`scenePending`); the turns are 20 ms apart because a timer runs at the main
+loop's default priority and GTK paints below it.  A new pass cancels the
+scenes not built yet (`cancelScenes`), since its reset takes the definitions
+they read; they are uncached, so the pass after queues them again.  `prepare` is the
 part of a pass that asks Qalculate nothing -- precision, definitions and their
 graph, `Compiled.functions` -- and both halves run it.
 
 Qalculate is one calculator for the process, so while the worker evaluates the
 window does not use it: `Engine.passing` makes `Engine.sample` answer only what
 the last pass remembered (a plot it did not draws *Calculating…*) and the
-plane workers wait.  The PDF, the printer and the debug captures run
-`whenCalculated`.  Where no worker can evaluate -- a runtime whose tasks have
+plane workers wait.  The PDF, the printer, the LaTeX and MathML exports and
+the debug captures run `whenCalculated`, which waits for the pass and its
+scenes; a capture then waits a frame more, for GTK to lay out the sheet the
+results resized.  Where no worker can evaluate -- a runtime whose tasks have
 no plugins, a `qalculate.so` built before it -- the first pass falls back to
 `recalculateHere`, the same pass on the window's thread, and the paper stays
 there.  The in-place editors (`views`) are hidden until one opens, so a pass
