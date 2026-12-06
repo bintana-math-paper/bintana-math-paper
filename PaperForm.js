@@ -49,6 +49,9 @@ class PaperForm extends Form {
          * (`nextScene`), and the timer that builds the next. */
         this.sceneWork = [];
         this.sceneTimer = null;
+        /* The turn that makes the next 3D plot's sheet bitmap ahead of its
+         * first draw (`warmSheet`). */
+        this.warmTimer = null;
         this.sheetEdit = null;
         this.sheetResize = null;
         this.sheetDrag = null;
@@ -420,8 +423,10 @@ class PaperForm extends Form {
         this.refreshVariables();
         this.updateStatus();
 
-        if (!this.sceneWork.length)
+        if (!this.sceneWork.length) {
             this.runWaiters();
+            this.warmSheet();
+        }
     }
 
     runWaiters() {
@@ -445,13 +450,17 @@ class PaperForm extends Form {
         this.nextScene();
     }
 
-    nextScene() {
+    nextScene(delay) {
         if (this.sceneTimer || !this.sceneWork.length)
             return;
-        this.sceneTimer = Timer.After(20, () => {
+        this.sceneTimer = Timer.After(delay || 20, () => {
             this.sceneTimer = null;
             if (!this.sceneWork.length || this.closing)
                 return;
+            if (this.scrolling()) {
+                this.nextScene(150);
+                return;
+            }
             const shown = this.sheetShown();
             let at = this.sceneWork.findIndex((job) => {
                 const geometry = Document.geometryOf(job.region);
@@ -470,7 +479,60 @@ class PaperForm extends Form {
             }
             this.updateStatus();
             this.runWaiters();
+            this.warmSheet();
         });
+    }
+
+    /* Scrolling to a 3D plot drew its bitmap then: a few tenths of a second
+     * each, a second on the debug runtime, in the middle of the scroll.  Once
+     * the pass and its scenes are done and the sheet is idle, the bitmaps of
+     * the plots not drawn yet are made one per turn, those nearest the view
+     * first, at the zoom the sheet has (`Pdf.prepareSheet`); a draw then
+     * finds its bitmap.  A pass, a zoom or a resize under way waits for its
+     * end, which starts the turns again. */
+    warmSheet(delay) {
+        if (this.warmTimer || this.closing || !this.document || !PageSurface.Visible)
+            return;
+        if (this.passJob || this.sceneWork.length || this.zoomTimer || this.sheetResize)
+            return;
+        this.warmTimer = Timer.After(delay || 20, () => {
+            this.warmTimer = null;
+            if (this.passJob || this.sceneWork.length || this.zoomTimer ||
+                this.sheetResize || this.closing)
+                return;
+            if (this.scrolling()) {
+                this.warmSheet(150);
+                return;
+            }
+            if (this.warmOne()) {
+                /* the plot may be in view, drawn as waiting for this */
+                PageCanvas.Redraw();
+                this.warmSheet();
+            }
+        });
+    }
+
+    /* The nearest plot with no bitmap at this zoom, made; false when there
+     * is none left. */
+    warmOne() {
+        const shown = this.sheetShown();
+        const middle = (shown.first + shown.last) / 2;
+        const pixels = this.sheetZoom() * (Screen.Scale > 0 ? Screen.Scale : 1);
+        const plots = [];
+        this.document.regions.forEach((region, i) => {
+            const geometry = Document.geometryOf(region);
+            if (region.type === "plot3d" && region.scene && geometry &&
+                !(this.sheetEdit && this.sheetEdit.index === i))
+                plots.push({ region: region, geometry: geometry,
+                             distance: Math.abs(geometry.page - middle) });
+        });
+        plots.sort((a, b) => a.distance - b.distance);
+        for (const plot of plots)
+            if (Pdf.prepareSheet(plot.region, plot.geometry.width,
+                                 this.document.mathStyles,
+                                 this.document.textStyles, pixels))
+                return true;
+        return false;
     }
 
     /* A new pass is about to reset the calculator: the scenes not built yet
@@ -479,6 +541,10 @@ class PaperForm extends Form {
         if (this.sceneTimer) {
             this.sceneTimer.Stop();
             this.sceneTimer = null;
+        }
+        if (this.warmTimer) {
+            this.warmTimer.Stop();
+            this.warmTimer = null;
         }
         for (const job of this.sceneWork)
             job.region.scenePending = false;
@@ -1231,6 +1297,7 @@ class PaperForm extends Form {
             /* A 3D plot paints a bitmap of itself at this resolution. */
             Pdf.sheetPixels = zoom * (Screen.Scale > 0 ? Screen.Scale : 1);
             Pdf.sheetQuick = !!this.sheetResize || !!this.zoomTimer;
+            Pdf.sheetWait = this.scrolling();
             Plane.defer = (key, request) => this.planeDefer(key, request);
             try {
                 for (let i = 0; i < this.document.regions.length; i++) {
@@ -1248,6 +1315,7 @@ class PaperForm extends Form {
             } finally {
                 Pdf.sheetPixels = 0;
                 Pdf.sheetQuick = false;
+                Pdf.sheetWait = false;
                 Plane.defer = null;
             }
 
@@ -1436,8 +1504,21 @@ class PaperForm extends Form {
         return true;
     }
 
+    /* Whether the sheet was scrolled in the last 300 ms: the scenes and the
+     * bitmaps made between two events wait while it is, since each holds the
+     * window for its length and a scroll is felt at every step.  A plot
+     * scrolled to meanwhile says *calculating…* until the scroll stops. */
+    scrolling() {
+        return !!this.scrollWatch && this.scrollWatch.Elapsed < 300;
+    }
+
     /* A page that comes near the view and was left blank is drawn now. */
     Scroll_Scroll(x, y) {
+        if (!this.scrollWatch)
+            this.scrollWatch = new Stopwatch();
+        this.scrollWatch.Reset().Start();
+        /* what this scroll left waiting is made once it stops */
+        this.warmSheet(350);
         if (!this.document || !PageSurface.Visible || !this.sheetDrawn)
             return;
         const shown = this.sheetShown();
@@ -2282,6 +2363,7 @@ class PaperForm extends Form {
         this.zoomTimer = Timer.After(250, () => {
             this.zoomTimer = null;
             PageCanvas.Redraw();
+            this.warmSheet();
         });
         this.renderPageView();
     }

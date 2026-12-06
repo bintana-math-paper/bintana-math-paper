@@ -354,7 +354,17 @@ the sheet drawn between two and each waiting plot saying *calculating…*
 (`scenePending`); the turns are 20 ms apart because a timer runs at the main
 loop's default priority and GTK paints below it.  A new pass cancels the
 scenes not built yet (`cancelScenes`), since its reset takes the definitions
-they read; they are uncached, so the pass after queues them again.  `prepare` is the
+they read; they are uncached, so the pass after queues them again.
+
+A 3D plot's sheet bitmap (`Plot3D.sheetRaster`, keyed by scene, view and size)
+was made the first time the plot was drawn: a scroll reaching it stopped for
+that long.  Once the pass and its scenes are done, `warmSheet` makes the
+bitmaps of the plots not drawn yet, one per turn and nearest the view first
+(`Pdf.prepareSheet`, with the same size the draw asks for).  While the sheet
+scrolls (`scrolling`: a scroll in the last 300 ms) the scene and bitmap turns
+wait, and a plot with no bitmap draws as *drawing…* (`Pdf.sheetWait`); the
+turns resume when the scroll stops and draw the sheet again.  Formulas are not
+measured ahead: a box measured by another painter could differ by a pixel.  `prepare` is the
 part of a pass that asks Qalculate nothing -- precision, definitions and their
 graph, `Compiled.functions` -- and both halves run it.
 
