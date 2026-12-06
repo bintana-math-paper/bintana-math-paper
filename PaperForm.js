@@ -767,6 +767,29 @@ class PaperForm extends Form {
         }
     }
 
+    /* File > Export as LaTeX and as MathML: the paper with its results, so
+     * once the pass and its scenes are done. */
+    latex(path) {
+        this.exportText(path, "LaTeX", () => Latex.document(this.document));
+    }
+
+    mathml(path) {
+        this.exportText(path, "MathML", () => Mathml.document(this.document));
+    }
+
+    exportText(path, kind, write) {
+        this.recalculate();
+        this.whenCalculated(() => {
+            try {
+                File.Save(path, write());
+                this.Status.Text = "Wrote " + kind + " to " + path;
+            } catch (error) {
+                Message.Error("Could not write the {0} file {1}: {2}", kind, path,
+                              error.message);
+            }
+        });
+    }
+
     pdf(path) {
         this.recalculate();
         this.whenCalculated(() => {
