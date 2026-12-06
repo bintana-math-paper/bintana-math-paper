@@ -236,6 +236,11 @@ class MathPaperTest extends Test {
         this.Eq(Plot3D.zScale({ x: [-8, 8], y: [-8, 8], z: [-64, 64] }), 1 / 8);
         this.Eq(Plot3D.zScale({ x: [-6, 6], y: [-4, 4], z: [-0.5, 1.2] }), 3);
         this.Eq(Plot3D.zScale({ x: [-3, 3], y: [-3, 3], z: [0, 6] }), 1);
+        /* the derivative at a point, diff(f, x, n, a), laid out for the 2D
+         * editor: its fallback was given the arguments unbuilt, and the
+         * paper did not open */
+        const atPoint = MathLayout.layoutTree(MathAst.parse("diff(f(2 + 3t, 1 + 4t), t, 1, 0) ="));
+        this.Check(atPoint !== null && atPoint.w > 0, "diff at a point");
         /* the side panel: a projection needs the curve, so without one the
          * level curves are drawn there, or no panel */
         this.Eq(Plot3D.panelKind({ curve: null, levels: null }, "projection"), "none");
