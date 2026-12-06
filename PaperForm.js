@@ -32,6 +32,7 @@ class PaperForm extends Form {
         this.syncingTextStyle = false;
         this.pageZoom  = 1;
         this.zoomTimer = null;
+        this.sheetDrawn = null;
         this.sheetEdit = null;
         this.sheetResize = null;
         this.sheetDrag = null;
@@ -964,6 +965,10 @@ class PaperForm extends Form {
         const gap = size.gap, pad = size.pad;
         const pages = this.sheetPages();
         const x0 = Math.max(pad, (width - pageW * zoom) / 2);
+        /* Every sheet is a white page, but only those near the view carry
+         * their regions; scrolling to the next draws it (`Scroll_Scroll`). */
+        const shown = this.sheetShown(pages);
+        this.sheetDrawn = shown;
 
         p.Color = "#e8e8e8";
         p.Rectangle(0, 0, width, height);
@@ -984,6 +989,11 @@ class PaperForm extends Form {
             Pdf.drawChrome(p, this.document, page, pages);
             if (Document.marginGuidesOf(this.document))
                 this.drawMarginGuides(p, zoom);
+
+            if (page < shown.first || page > shown.last) {
+                p.Pop();
+                continue;
+            }
 
             /* A 3D plot paints a bitmap of itself at this resolution. */
             Pdf.sheetPixels = zoom * (Screen.Scale > 0 ? Screen.Scale : 1);
@@ -1117,6 +1127,33 @@ class PaperForm extends Form {
         p.Color = "#666666";
         const label = Math.round((this.pageZoom || 1) * 100) + "%";
         p.Text(label, width - p.TextWidth(label) - 8, 14);
+    }
+
+    /* The sheets the view shows, and one view's height of them above and
+     * below, so a page scrolled into is already drawn.  All of them before
+     * the scroller has a height. */
+    sheetShown(pages) {
+        if (pages === undefined)
+            pages = this.sheetPages();
+        const view = Scroll.Height;
+        if (!(view > 0))
+            return { first: 1, last: pages };
+        const size = this.sheetSize();
+        const stride = size.height * this.sheetZoom() + size.gap;
+        const top = Scroll.ScrollY - view, bottom = Scroll.ScrollY + 2 * view;
+        const at = (y) => Math.max(1, Math.min(pages,
+                                   Math.floor((y - size.pad) / stride) + 1));
+        return { first: at(top), last: at(bottom) };
+    }
+
+    /* A page that comes near the view and was left blank is drawn now. */
+    Scroll_Scroll(x, y) {
+        if (!this.document || !PageSurface.Visible || !this.sheetDrawn)
+            return;
+        const shown = this.sheetShown();
+        if (shown.first < this.sheetDrawn.first ||
+            shown.last > this.sheetDrawn.last)
+            PageCanvas.Redraw();
     }
 
     /* The margins as a dashed frame, on the sheet only: the PDF and the

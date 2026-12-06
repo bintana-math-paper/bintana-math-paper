@@ -980,6 +980,12 @@ step sets `Pdf.sheetQuick` until the steps stop for 250 ms: a 3D plot
 stretches its last bitmap and a formula keeps its last box, then the sheet
 is drawn sharp at the new zoom.  Nothing of this is saved.
 
+Every sheet is drawn as a white page, but only the pages the view shows,
+and one view's height above and below, carry their regions
+(`PaperForm.sheetShown`).  `Scroll_Scroll` repaints when a page comes within
+that reach and was left blank, so opening a long paper computes the plots of
+its first pages only, and each later one the first time it is scrolled near.
+
 ### `Pdf.js`
 
 A deliberately simple vertical flow: heading, title, then regions in order,
