@@ -5757,6 +5757,39 @@ class MathPaperTest extends Test {
                    "a PDF lays out afresh");
     }
 
+    /* A worker traces a plane plot as the window does, from the request
+     * alone (the paper's functions as source, its constants resolved), and
+     * hands back one that needs Qalculate's samples. */
+    testPlaneWorker() {
+        this.engine.evaluateDocument(Document.parse(JSON.stringify({
+            format: "bintana-mathpaper/1",
+            regions: [{ type: "math", source: "a := 2" },
+                      { type: "math", source: "g(x, y) := x^2 + a*y^2" }] })));
+        const lines = ["g(x, y) = 4", "x^2 + y^2 <= a"];
+        const options = { equal: true };
+        const local = Plane.layout(600, 300, this.engine, lines, -3, 3,
+                                   "x", "y", options);
+        const request = JSON.parse(JSON.stringify(
+            Plane.request(600, 300, lines, -3, 3, "x", "y", options)));
+        const functions = Compiled.functions;
+        try {
+            const answer = Plane.work(request);
+            this.Check(!!answer.layout, JSON.stringify(answer).slice(0, 80));
+            this.Eq(JSON.stringify(answer.layout), JSON.stringify(local));
+            this.Check(local.geometry[0].lines.length > 0, "the ellipse is traced");
+            this.Eq(local.errors.length, 0);
+
+            const sampled = Plane.work(JSON.parse(JSON.stringify(
+                Plane.request(600, 300, ["x^2 + y^2 = 1", "y = gamma(x)"],
+                              -3, 3, "x", "y", {}))));
+            this.Check(sampled.window === true, "a graph Qalculate samples stays in the window");
+        } finally {
+            Compiled.functions = functions;
+            Compiled.constants = null;
+            Compiled.unresolved = false;
+        }
+    }
+
     testPlotNegativeValues() {
         const values = Plot.sample(this.engine, "sin(x)", 0, 6.283185307, 9);
         this.Check(values[6] !== null, "the trough is a number");

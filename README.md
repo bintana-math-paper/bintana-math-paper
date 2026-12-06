@@ -755,6 +755,7 @@ TextRegion           prose, edited on its own drawing
 DataRegion           CSV table and its summary
 MatrixRegion         matrix and one linear-algebra operation
 PlotRegion           formula and range
+PlaneTask            a plane plot traced in a worker for the sheet
 Plot3DRegion         a 3D plot's view in the region list
 Plot3DForm           a 3D plot's settings and the preview that turns
 SolveRegion          equations, variables and answer

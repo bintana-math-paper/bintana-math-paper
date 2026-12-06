@@ -24,6 +24,7 @@ Read, in this order, before changing anything:
 | `DataRegion.form`, `DataRegion.js` | CSV table, summary and scatter |
 | `MatrixRegion.form`, `MatrixRegion.js` | matrix, operation and right side |
 | `PlotRegion.form`, `PlotRegion.js` | a formula plot |
+| `PlaneTask.js` | a `Task` that traces a plane plot (`Plane.work`) off the window's thread |
 | `Plot3DForm`, `Plot3DRegion` | a 3D plot's settings (with a preview that turns) and its region view; the geometry is `lib/mathpaper/Scene3D.js`, the drawing `Plot3D.js` |
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |

@@ -33,6 +33,11 @@ class PaperForm extends Form {
         this.pageZoom  = 1;
         this.zoomTimer = null;
         this.sheetDrawn = null;
+        /* Plane plots being traced in a worker, by layout key, and the keys
+         * a worker sent back to the window, for the pass in `planePass`. */
+        this.planeJobs = new Map();
+        this.planeWindow = new Set();
+        this.planePass = -1;
         this.sheetEdit = null;
         this.sheetResize = null;
         this.sheetDrag = null;
@@ -998,6 +1003,7 @@ class PaperForm extends Form {
             /* A 3D plot paints a bitmap of itself at this resolution. */
             Pdf.sheetPixels = zoom * (Screen.Scale > 0 ? Screen.Scale : 1);
             Pdf.sheetQuick = !!this.sheetResize || !!this.zoomTimer;
+            Plane.defer = (key, request) => this.planeDefer(key, request);
             try {
                 for (let i = 0; i < this.document.regions.length; i++) {
                     const region = this.document.regions[i];
@@ -1014,6 +1020,7 @@ class PaperForm extends Form {
             } finally {
                 Pdf.sheetPixels = 0;
                 Pdf.sheetQuick = false;
+                Plane.defer = null;
             }
 
             if (this.sheetCrop && this.sheetCrop.page === page) {
@@ -1144,6 +1151,54 @@ class PaperForm extends Form {
         const at = (y) => Math.max(1, Math.min(pages,
                                    Math.floor((y - size.pad) / stride) + 1));
         return { first: at(top), last: at(bottom) };
+    }
+
+    /* A plane plot the pass has not traced goes to a worker (`PlaneTask`)
+     * and the sheet is drawn again when it answers.  An answer for an older
+     * pass is dropped; one the worker could not give, a failed start or an
+     * error leave the plot to the window, as the PDF always does. */
+    planeDefer(key, request) {
+        if (this.planePass !== Engine.pass) {
+            this.planePass = Engine.pass;
+            this.planeWindow.clear();
+        }
+        const text = JSON.stringify(key);
+        if (this.planeWindow.has(text))
+            return false;
+        const running = this.planeJobs.get(text);
+        if (running && running.pass === Engine.pass)
+            return true;
+        /* a trace for an earlier pass is of no use: typing would pile them up */
+        if (running)
+            running.task.Stop({ KillAfter: 0 });
+        const pass = Engine.pass;
+        const task = new PlaneTask();
+        const job = { task: task, pass: pass };
+        const finish = (layout) => {
+            if (this.planeJobs.get(text) === job)
+                this.planeJobs.delete(text);
+            if (pass !== Engine.pass || this.closing)
+                return;
+            if (layout)
+                Engine.keep(key, layout);
+            else
+                this.planeWindow.add(text);
+            PageCanvas.Redraw();
+        };
+        task.Done = (answer) => finish(answer && answer.layout ? answer.layout : null);
+        task.Error = (message) => {
+            Logger.Warning("math-papper plane worker: " + message);
+            finish(null);
+        };
+        try {
+            task.Start(request());
+        } catch (error) {
+            Logger.Warning("math-papper plane worker: " + Engine.message(error));
+            this.planeWindow.add(text);
+            return false;
+        }
+        this.planeJobs.set(text, job);
+        return true;
     }
 
     /* A page that comes near the view and was left blank is drawn now. */
@@ -3882,6 +3937,8 @@ class PaperForm extends Form {
             this.timer.Stop();
         if (this.zoomTimer)
             this.zoomTimer.Stop();
+        this.closing = true;
+        this.planeJobs.forEach((job) => job.task.Stop({ KillAfter: 0 }));
         return false;
     }
 }

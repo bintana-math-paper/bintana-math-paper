@@ -18,6 +18,7 @@ PaperForm
   ├── Latex           the paper as a LaTeX document
   ├── MathRegion      linear source + 2D canvas + result
   ├── PlotRegion      expression + range + plot
+  ├── PlaneTask       a plane plot traced in a worker (Task)
   ├── Plot3DForm      surfaces, curve, references + a preview that turns
   ├── SolveRegion     equations + variables + numeric answer
   └── OdeRegion       y' = f(x,y) + range + curves
@@ -985,6 +986,21 @@ and one view's height above and below, carry their regions
 (`PaperForm.sheetShown`).  `Scroll_Scroll` repaints when a page comes within
 that reach and was left blank, so opening a long paper computes the plots of
 its first pages only, and each later one the first time it is scrolled near.
+
+A plane plot (an implicit curve, a region, a field) can take a second or
+two to trace, so the sheet does not trace it on the window's thread.
+`Plane.draw` is `Plane.layout`, plain data with no painter, then the
+painting; while the sheet draws, `Plane.defer` is `PaperForm.planeDefer`,
+which starts a `PlaneTask` with `Plane.request` (the plot, the paper's
+functions as source, and the window's `Compiled.qalculateConstant` value for
+every name they write) and the sheet shows the plot as the last pass drew
+it, or a frame saying *Calculating…*, until the answer is kept with
+`Engine.keep` and the sheet is drawn again.  A worker has no Qalculate:
+`Plane.work` answers `{ window: true }` when a line needs Qalculate's samples
+or a name the request did not resolve, and the window traces that plot
+itself, so a worker's layout is the window's or none.  An answer for an
+earlier pass (`Engine.pass`) is dropped and its task stopped.  The PDF, the
+printer and the region list leave `Plane.defer` null and trace in place.
 
 ### `Pdf.js`
 
