@@ -182,6 +182,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   other expressions, solves and ODEs from being recalculated; a definition
   change invalidates only the regions whose names depend on it, directly or
   through another definition.
+- **Calculation in the background**: the paper is evaluated in a worker
+  (a Bintana `Task`), so the window scrolls, zooms and takes typing while a
+  pass runs; the status bar says *calculating…*, and the PDF and printing wait
+  for the answer.  It needs a runtime whose tasks can load plugins and a
+  `qalculate.so` built against it; otherwise the paper is evaluated in the
+  window, as before.  A 3D plot's scene is still built in the window.
 - **A 2D typesetter**: fractions, powers, roots, calls, parentheses, integrals,
   sums, products, derivatives, limits, matrices and comparisons.  It is STIX
   math type and carries editable **slots**.
@@ -756,6 +762,7 @@ DataRegion           CSV table and its summary
 MatrixRegion         matrix and one linear-algebra operation
 PlotRegion           formula and range
 PlaneTask            a plane plot traced in a worker for the sheet
+EvalTask             the paper evaluated in a worker
 Plot3DRegion         a 3D plot's view in the region list
 Plot3DForm           a 3D plot's settings and the preview that turns
 SolveRegion          equations, variables and answer

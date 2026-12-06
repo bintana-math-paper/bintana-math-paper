@@ -25,6 +25,7 @@ Read, in this order, before changing anything:
 | `MatrixRegion.form`, `MatrixRegion.js` | matrix, operation and right side |
 | `PlotRegion.form`, `PlotRegion.js` | a formula plot |
 | `PlaneTask.js` | a `Task` that traces a plane plot (`Plane.work`) off the window's thread |
+| `EvalTask.js` | a `Task` that evaluates the paper (`Engine.workPass`) off the window's thread |
 | `Plot3DForm`, `Plot3DRegion` | a 3D plot's settings (with a preview that turns) and its region view; the geometry is `lib/mathpaper/Scene3D.js`, the drawing `Plot3D.js` |
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
@@ -172,7 +173,14 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 ## Evaluation contracts
 
 - `Qalculate.Reset()` is called once per document pass; the Qalculate variable
-  table does not leak between papers.
+  table does not leak between papers.  The window calls it before it hands the
+  paper to the worker (`EvalTask`), never the worker: the reset builds a
+  calculator, and libqalculate's constructor sets the process's locale.
+- The pass runs in a worker and the window stays alive; while it runs the
+  window does not use Qalculate (`Engine.passing`), since there is one
+  calculator for the process.  A 3D plot's scene is built in the window after
+  the answer (`Engine.buildScenes`).  An answer whose inputs changed meanwhile
+  is dropped for another pass.
 - `Engine.definition` recognises a name or a function signature; function
   parameters are local names and are excluded from dependency edges.
 - Solve blocks are numeric by default.  Linear square systems use Gaussian

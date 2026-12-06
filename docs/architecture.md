@@ -19,6 +19,7 @@ PaperForm
   ├── MathRegion      linear source + 2D canvas + result
   ├── PlotRegion      expression + range + plot
   ├── PlaneTask       a plane plot traced in a worker (Task)
+  ├── EvalTask        the paper evaluated in a worker (Task)
   ├── Plot3DForm      surfaces, curve, references + a preview that turns
   ├── SolveRegion     equations + variables + numeric answer
   └── OdeRegion       y' = f(x,y) + range + curves
@@ -326,6 +327,41 @@ leaves the cached result alone.  An unchanged expression, solve or ODE is
 restored instead of recalculated; definitions are always defined again
 because Qalculate's table was reset.  The cache is computed state, never
 saved.  `Engine.evaluated` and `Engine.reused` count the two paths.
+
+### The pass in a worker
+
+The window does not evaluate.  `PaperForm.recalculate` resets Qalculate on
+its own thread -- the reset builds a calculator, and libqalculate's
+constructor sets the process's locale -- and starts an `EvalTask` with
+`Engine.passMessage`: the paper as it is saved and each region's cache (a 3D
+plot's stays home, since it holds the scene).  The worker runs
+`Engine.workPass`, which is `evaluateDocument` with `{ reset: false,
+scenes: false }`, and answers each region's computed fields
+(`Engine.workerFields`) and its new cache, so the next worker pass reuses
+what did not change.  A number that is not finite crosses as
+`{ $number: "NaN" }` (`plainOut`/`plainIn`), since a message refuses it.
+
+The answer is applied (`Engine.applyPass`) only when the inputs it was asked
+about (`passInputs`: every `Document.regionKey` and the precision; a move is
+not an input) are still the paper's; otherwise another pass starts.  A
+`recalculate` during a pass asks for that instead of starting a second one.
+After the answer the window forgets what drawings remembered, builds the 3D
+scenes (`Engine.buildScenes`: a scene keeps compiled functions and is drawn
+where it is built; a reused one is restored as the pass would have), and
+finishes as a pass on its own thread does (`calculated`).  `prepare` is the
+part of a pass that asks Qalculate nothing -- precision, definitions and their
+graph, `Compiled.functions` -- and both halves run it.
+
+Qalculate is one calculator for the process, so while the worker evaluates the
+window does not use it: `Engine.passing` makes `Engine.sample` answer only what
+the last pass remembered (a plot it did not draws *Calculating…*) and the
+plane workers wait.  The PDF, the printer and the debug captures run
+`whenCalculated`.  Where no worker can evaluate -- a runtime whose tasks have
+no plugins, a `qalculate.so` built before it -- the first pass falls back to
+`recalculateHere`, the same pass on the window's thread, and the paper stays
+there.  The in-place editors (`views`) are hidden until one opens, so a pass
+presents only the open one and marks the rest stale (`presentView` when one
+opens).
 
 Duplicate definitions fall back to the whole definition list, since the
 effective one is ambiguous; a cycle is reported per region and keeps its

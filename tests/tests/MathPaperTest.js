@@ -5729,8 +5729,8 @@ class MathPaperTest extends Test {
         this.Check(values[4] !== null && Math.abs(values[4]) < 1e-6, "" + values[4]);
     }
 
-    /* A repaint reuses a plot's samples and a sheet formula's box; the next
-     * pass forgets the samples, so a redefined function is drawn anew. */
+    /* A repaint reuses a plot's samples and a formula's box; the next pass
+     * forgets the samples, so a redefined function is drawn anew. */
     testDrawingRemembered() {
         const paper = (rhs) => Document.parse(JSON.stringify({
             format: "bintana-mathpaper/1",
@@ -5744,17 +5744,68 @@ class MathPaperTest extends Test {
         const cube = this.engine.sample("g(x)", 0, 2, 3);
         this.Check(Math.abs(cube[2] - 8) < 1e-9, "" + cube[2]);
 
-        Pdf.sheetPixels = 2;
-        try {
-            const box = Pdf.mathLayout("a/b + 1", null);
-            this.Check(box && box === Pdf.mathLayout("a/b + 1", null),
-                       "the sheet keeps a formula's box");
-        } finally {
-            Pdf.sheetPixels = 0;
-        }
-        this.Check(Pdf.mathLayout("a/b + 1", null) !==
-                   Pdf.mathLayout("a/b + 1", null),
-                   "a PDF lays out afresh");
+        const box = Pdf.mathLayout("a/b + 1", null);
+        this.Check(box && box === Pdf.mathLayout("a/b + 1", null),
+                   "a box measured without a painter is kept everywhere");
+        Drawing.ToPng(20, 20, (p) => {
+            Pdf.sheetPixels = 2;
+            try {
+                const drawn = Pdf.mathLayout("a/b + 1", null, p);
+                this.Check(drawn && drawn === Pdf.mathLayout("a/b + 1", null, p),
+                           "the sheet keeps a painter's box");
+            } finally {
+                Pdf.sheetPixels = 0;
+            }
+            this.Check(Pdf.mathLayout("a/b + 1", null, p) !==
+                       Pdf.mathLayout("a/b + 1", null, p),
+                       "a PDF draws with a box laid out afresh");
+        });
+    }
+
+    /* A paper evaluated the worker's way -- the message through JSON, the
+     * pass with no reset and no scenes, the answer applied, the scenes built
+     * after -- is the paper the window's pass leaves, region by region; and
+     * the caches that come back make the next worker pass reuse them. */
+    testWorkerPass() {
+        const path = Path.Join(Application.Directory, "..", "examples",
+                               "guide-examples.mpaper");
+        const text = File.Load(path);
+        const fields = (document) => JSON.stringify(document.regions.map((r) => {
+            const out = { type: r.type };
+            for (const name of Engine.workerFields(r.type))
+                out[name] = r[name];
+            if (r.type === "plot3d")
+                out.scene = !!r.scene;
+            return out;
+        }));
+
+        const window = Document.parse(text);
+        new Engine().evaluateDocument(window);
+
+        const worked = Document.parse(text);
+        const engine = new Engine();
+        Qalculate.Reset();
+        const crossed = (value) => JSON.parse(JSON.stringify(value));
+        const answer = crossed(Engine.workPass(crossed(Engine.passMessage(worked))));
+        this.Check(answer.evaluated > 0, "the worker evaluated " + answer.evaluated);
+        Engine.applyPass(worked, answer);
+        engine.buildScenes(worked);
+        this.Eq(fields(worked), fields(window));
+        this.Check(worked.regions.some((r) => r.type === "plot3d" && r.scene),
+                   "the scenes are built in the window");
+
+        Qalculate.Reset();
+        const again = crossed(Engine.workPass(crossed(Engine.passMessage(worked))));
+        this.Check(again.reused > 0 && again.evaluated < answer.evaluated,
+                   "the caches crossed: " + again.evaluated + " evaluated, " +
+                   again.reused + " reused");
+
+        this.Eq(JSON.stringify(Engine.plainIn(crossed(Engine.plainOut(
+                    { a: [1, NaN, undefined, -Infinity], b: undefined })))),
+                JSON.stringify({ a: [1, null, null, null] }));
+        const back = Engine.plainIn(crossed(Engine.plainOut([NaN, Infinity])));
+        this.Check(Number.isNaN(back[0]) && back[1] === Infinity,
+                   "a number that is not finite crosses as itself");
     }
 
     /* A worker traces a plane plot as the window does, from the request

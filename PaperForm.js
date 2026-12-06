@@ -38,6 +38,13 @@ class PaperForm extends Form {
         this.planeJobs = new Map();
         this.planeWindow = new Set();
         this.planePass = -1;
+        /* The pass a worker is evaluating, whether another was asked for
+         * meanwhile, what waits for its results, and whether this machine
+         * evaluates in the window instead (see `recalculate`). */
+        this.passJob = null;
+        this.passAgain = false;
+        this.passWaiters = [];
+        this.passHere = false;
         this.sheetEdit = null;
         this.sheetResize = null;
         this.sheetDrag = null;
@@ -117,7 +124,7 @@ class PaperForm extends Form {
     scheduleOutput() {
         if (!this.captureDirectory && !this.mathmlPath)
             return;
-        Timer.After(1200, () => {
+        Timer.After(1200, () => this.whenCalculated(() => {
             if (this.captureDirectory) {
                 try {
                     File.SaveBytes(
@@ -136,7 +143,7 @@ class PaperForm extends Form {
                 }
             }
             this.Close();
-        });
+        }));
     }
 
     /* ------------------------------------------------------------ document */
@@ -243,34 +250,147 @@ class PaperForm extends Form {
         this.refreshOutline();
     }
 
+    /* A pass is a worker's (`EvalTask`): the window resets the calculator,
+     * sends the paper, and stays alive while it is evaluated; the answer is
+     * applied only if no input changed meanwhile, and another pass is started
+     * when one did.  Where no worker can evaluate -- a runtime without plugins
+     * in tasks, a qalculate.so built before it -- the pass is the window's,
+     * as before (`recalculateHere`). */
     recalculate() {
         if (this.timer) {
             this.timer.Stop();
             this.timer = null;
+        }
+        if (this.passJob) {
+            this.passAgain = true;
+            return;
+        }
+        if (this.passHere || typeof EvalTask === "undefined") {
+            this.recalculateHere();
+            return;
         }
 
         /* A formula and a paragraph take their height from the evaluation;
          * when nothing was pending, that derived change is not an edit and
          * must not become an undo step of its own. */
         const clean = this.snapshot() === this.committed;
+        let message;
+        try {
+            message = Engine.passMessage(this.document);
+            /* on this thread: the reset builds a calculator, and its
+             * constructor sets the process's locale */
+            Qalculate.Reset();
+        } catch (error) {
+            this.recalculateHere();
+            return;
+        }
+        const task = new EvalTask();
+        const job = { task: task, inputs: this.passInputs(), clean: clean };
+        task.Done = (answer) => this.passDone(job, answer, "");
+        task.Error = (why) => this.passDone(job, null, why);
+        try {
+            task.Start(message);
+        } catch (error) {
+            Logger.Warning("math-papper: the paper is evaluated in the window: " +
+                           Engine.message(error));
+            this.passHere = true;
+            this.recalculateHere();
+            return;
+        }
+        this.passJob = job;
+        this.passAgain = false;
+        Engine.passing = true;
+        this.updateStatus();
+    }
+
+    /* What a pass reads: every region's inputs, and the precision.  A move or
+     * a resize is not among them. */
+    passInputs() {
+        return JSON.stringify([this.document.precision,
+                               this.document.regions.map(Document.regionKey)]);
+    }
+
+    /* A worker answered.  Its answer is applied when the inputs it was asked
+     * about are still the paper's; otherwise another pass starts and the
+     * waiters (`whenCalculated`) wait for that one. */
+    passDone(job, answer, why) {
+        if (this.passJob !== job)
+            return;
+        this.passJob = null;
+        Engine.passing = false;
+        if (this.closing)
+            return;
+        if (!answer || answer.unavailable) {
+            Logger.Warning("math-papper: the paper is evaluated in the window" +
+                           (why ? ": " + why : ": the worker has no Qalculate"));
+            this.passHere = true;
+            this.recalculateHere();
+            return;
+        }
+        if (this.passInputs() !== job.inputs) {
+            this.recalculate();
+            return;
+        }
+        Engine.forget();
+        Engine.applyPass(this.document, answer);
+        this.engine.buildScenes(this.document);
+        this.calculated(job.clean);
+    }
+
+    /* The pass on this thread, for where a worker cannot do it. */
+    recalculateHere() {
+        const clean = this.snapshot() === this.committed;
         this.engine.evaluateDocument(this.document);
+        this.calculated(clean);
+    }
+
+    /* `fn` once the paper's results are its inputs': now, or when the pass
+     * under way, or the one pending, is applied.  Printing and the PDF read
+     * results, and so do the debug captures. */
+    whenCalculated(fn) {
+        if (!this.passJob) {
+            fn();
+            return;
+        }
+        this.passWaiters = (this.passWaiters || []).concat([fn]);
+    }
+
+    /* A region's editor shows its region's results. */
+    presentView(view) {
+        view.stale = false;
+        const type = view.data.type;
+        if (type === "math" || type === "solve" || type === "ode" ||
+            type === "data" || type === "matrix")
+            view.Present(view.data);
+        else if (type === "plot")
+            view.Redraw();
+    }
+
+    /* What every pass ends with, wherever it ran. */
+    calculated(clean) {
         this.fitSheetGeometry();
         if (clean)
             this.committed = this.snapshot();
 
+        /* The views are the in-place editors, hidden until one is opened:
+         * the one open now shows the new result, the others when they open
+         * (`presentView`) -- presenting thirty hidden editors was a quarter
+         * of a second of every pass. */
         for (let i = 0; i < this.views.length; i++) {
             const view = this.views[i];
-            if (view.data.type === "math" || view.data.type === "solve" ||
-                view.data.type === "ode" || view.data.type === "data" ||
-                view.data.type === "matrix")
-                view.Present(view.data);
-            else if (view.data.type === "plot")
-                view.Redraw();
+            view.stale = true;
+            if (this.sheetEdit && this.sheetEdit.view === view)
+                this.presentView(view);
         }
         this.renderPageView();
         this.updateSelectionInfo();
         this.refreshVariables();
         this.updateStatus();
+
+        const waiters = this.passWaiters || [];
+        this.passWaiters = [];
+        for (const fn of waiters)
+            fn();
     }
 
     edited() {
@@ -580,14 +700,16 @@ class PaperForm extends Form {
     }
 
     pdf(path) {
-        try {
-            this.recalculate();
-            const pages = Pdf.write(path, this.document, this.engine);
-            this.Status.Text = "Wrote " + pages + " page" + (pages === 1 ? "" : "s") +
-                               " to " + path;
-        } catch (error) {
-            Message.Error("Could not write the PDF {0}: {1}", path, error.message);
-        }
+        this.recalculate();
+        this.whenCalculated(() => {
+            try {
+                const pages = Pdf.write(path, this.document, this.engine);
+                this.Status.Text = "Wrote " + pages + " page" + (pages === 1 ? "" : "s") +
+                                   " to " + path;
+            } catch (error) {
+                Message.Error("Could not write the PDF {0}: {1}", path, error.message);
+            }
+        });
     }
 
     openNotation() {
@@ -1158,6 +1280,10 @@ class PaperForm extends Form {
      * pass is dropped; one the worker could not give, a failed start or an
      * error leave the plot to the window, as the PDF always does. */
     planeDefer(key, request) {
+        /* while a worker evaluates, Qalculate is its: the request waits for
+         * the answer, which draws the sheet again */
+        if (Engine.passing)
+            return true;
         if (this.planePass !== Engine.pass) {
             this.planePass = Engine.pass;
             this.planeWindow.clear();
@@ -2165,6 +2291,8 @@ class PaperForm extends Form {
         const geometry = Document.geometryOf(region);
         if (!region || !view || !geometry)
             return;
+        if (view.stale)
+            this.presentView(view);
         const text = region.type === "text";
         if (!text && region.type !== "math")
             return;
@@ -2886,15 +3014,17 @@ class PaperForm extends Form {
         if (!this.document)
             return;
         this.recalculate();
-        try {
-            Printer.Send(PrintArea, null, (info) => {
-                const pages = info && info.To ? " to " + info.To : "";
-                this.Status.Text = "Printing" + pages;
-            });
-            this.Status.Text = "Printing the calculation paper";
-        } catch (error) {
-            Message.Error("Could not print: {0}", error.message);
-        }
+        this.whenCalculated(() => {
+            try {
+                Printer.Send(PrintArea, null, (info) => {
+                    const pages = info && info.To ? " to " + info.To : "";
+                    this.Status.Text = "Printing" + pages;
+                });
+                this.Status.Text = "Printing the calculation paper";
+            } catch (error) {
+                Message.Error("Could not print: {0}", error.message);
+            }
+        });
     }
 
     PrintArea_Paginate(width, height) {
@@ -3842,6 +3972,8 @@ class PaperForm extends Form {
                    " · Qalculate " + version;
         if (errors)
             text += " · " + errors + " error" + (errors === 1 ? "" : "s");
+        if (this.passJob)
+            text += " · calculating…";
         if (this.dirty)
             text += " · modified";
         Status.Text = text;
@@ -3939,6 +4071,8 @@ class PaperForm extends Form {
             this.zoomTimer.Stop();
         this.closing = true;
         this.planeJobs.forEach((job) => job.task.Stop({ KillAfter: 0 }));
+        if (this.passJob)
+            this.passJob.task.Stop({ KillAfter: 0 });
         return false;
     }
 }
