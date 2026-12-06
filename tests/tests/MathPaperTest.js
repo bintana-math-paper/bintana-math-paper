@@ -5729,6 +5729,34 @@ class MathPaperTest extends Test {
         this.Check(values[4] !== null && Math.abs(values[4]) < 1e-6, "" + values[4]);
     }
 
+    /* A repaint reuses a plot's samples and a sheet formula's box; the next
+     * pass forgets the samples, so a redefined function is drawn anew. */
+    testDrawingRemembered() {
+        const paper = (rhs) => Document.parse(JSON.stringify({
+            format: "bintana-mathpaper/1",
+            regions: [{ type: "math", source: "g(x) := " + rhs }] }));
+        this.engine.evaluateDocument(paper("x^2"));
+        const square = this.engine.sample("g(x)", 0, 2, 3);
+        this.Check(square === this.engine.sample("g(x)", 0, 2, 3),
+                   "the same pass answers the same samples");
+        this.Check(Math.abs(square[2] - 4) < 1e-9, "" + square[2]);
+        this.engine.evaluateDocument(paper("x^3"));
+        const cube = this.engine.sample("g(x)", 0, 2, 3);
+        this.Check(Math.abs(cube[2] - 8) < 1e-9, "" + cube[2]);
+
+        Pdf.sheetPixels = 2;
+        try {
+            const box = Pdf.mathLayout("a/b + 1", null);
+            this.Check(box && box === Pdf.mathLayout("a/b + 1", null),
+                       "the sheet keeps a formula's box");
+        } finally {
+            Pdf.sheetPixels = 0;
+        }
+        this.Check(Pdf.mathLayout("a/b + 1", null) !==
+                   Pdf.mathLayout("a/b + 1", null),
+                   "a PDF lays out afresh");
+    }
+
     testPlotNegativeValues() {
         const values = Plot.sample(this.engine, "sin(x)", 0, 6.283185307, 9);
         this.Check(values[6] !== null, "the trough is a number");

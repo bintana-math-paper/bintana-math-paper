@@ -31,6 +31,7 @@ class PaperForm extends Form {
         this.syncingPlot = false;
         this.syncingTextStyle = false;
         this.pageZoom  = 1;
+        this.zoomTimer = null;
         this.sheetEdit = null;
         this.sheetResize = null;
         this.sheetDrag = null;
@@ -986,7 +987,7 @@ class PaperForm extends Form {
 
             /* A 3D plot paints a bitmap of itself at this resolution. */
             Pdf.sheetPixels = zoom * (Screen.Scale > 0 ? Screen.Scale : 1);
-            Pdf.sheetQuick = !!this.sheetResize;
+            Pdf.sheetQuick = !!this.sheetResize || !!this.zoomTimer;
             try {
                 for (let i = 0; i < this.document.regions.length; i++) {
                     const region = this.document.regions[i];
@@ -1941,10 +1942,20 @@ class PaperForm extends Form {
         return false;
     }
 
+    /* A zoom step draws what the sheet already has at the new size (a 3D
+     * plot's last bitmap stretched, a formula's last box) and the sheet is
+     * drawn sharp at the new zoom once the steps stop, so holding Ctrl++
+     * does not paint every 3D plot again at every step. */
     setPageZoom(value) {
         this.pageZoom = Math.max(0.5, Math.min(3, Math.round(value * 100) / 100));
         BtnZoomMenu.Text = Math.round(this.pageZoom * 100) + "%";
         this.syncZoomMenu();
+        if (this.zoomTimer)
+            this.zoomTimer.Stop();
+        this.zoomTimer = Timer.After(250, () => {
+            this.zoomTimer = null;
+            PageCanvas.Redraw();
+        });
         this.renderPageView();
     }
 
@@ -3832,6 +3843,8 @@ class PaperForm extends Form {
         }
         if (this.timer)
             this.timer.Stop();
+        if (this.zoomTimer)
+            this.zoomTimer.Stop();
         return false;
     }
 }

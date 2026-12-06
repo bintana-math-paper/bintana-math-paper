@@ -967,6 +967,19 @@ dialog draws a draft (every other row of the meshes, no label layout) while
 its preview is being dragged.  `Plot3D.describe` is the figure in words for
 the LaTeX and MathML exports and the outline.
 
+The rest of the sheet is also drawn again on every repaint (a zoom step, the
+window growing, a click), and nothing a repaint draws is computed again
+until the next pass.  `Engine.remember` keeps a plot's samples
+(`Engine.sample`), a plane's geometry (an implicit curve, a region, a field:
+thousands of compiled values each) and a matrix or data summary, keyed by
+what they read; `evaluateDocument` forgets it all, since Qalculate's table
+and `Compiled.functions` are the pass's.  `Pdf.mathLayout` keeps the sheet's
+formula boxes by source, style and `sheetPixels` (a face measures a pixel or
+two apart at another zoom); the PDF and the printer lay out afresh.  A zoom
+step sets `Pdf.sheetQuick` until the steps stop for 250 ms: a 3D plot
+stretches its last bitmap and a formula keeps its last box, then the sheet
+is drawn sharp at the new zoom.  Nothing of this is saved.
+
 ### `Pdf.js`
 
 A deliberately simple vertical flow: heading, title, then regions in order,
