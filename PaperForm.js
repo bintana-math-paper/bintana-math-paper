@@ -486,8 +486,9 @@ class PaperForm extends Form {
     /* Scrolling to a 3D plot drew its bitmap then: a few tenths of a second
      * each, a second on the debug runtime, in the middle of the scroll.  Once
      * the pass and its scenes are done and the sheet is idle, the bitmaps of
-     * the plots not drawn yet are made one per turn, those nearest the view
-     * first, at the zoom the sheet has (`Pdf.prepareSheet`); a draw then
+     * the plots on the pages the view shows -- and one view above and below --
+     * are made one per turn; a plot further away waits for the scroll that
+     * brings its page near, which starts these turns again.  A draw then
      * finds its bitmap.  A pass, a zoom or a resize under way waits for its
      * end, which starts the turns again. */
     warmSheet(delay) {
@@ -512,8 +513,10 @@ class PaperForm extends Form {
         });
     }
 
-    /* The nearest plot with no bitmap at this zoom, made; false when there
-     * is none left. */
+    /* The nearest plot with no bitmap at this zoom **on a page the view
+     * shows**, and false when there is none left -- a plot further away is
+     * made when a scroll brings its page into `sheetShown`, so opening a long
+     * paper does not raster the whole of it. */
     warmOne() {
         const shown = this.sheetShown();
         const middle = (shown.first + shown.last) / 2;
@@ -522,6 +525,7 @@ class PaperForm extends Form {
         this.document.regions.forEach((region, i) => {
             const geometry = Document.geometryOf(region);
             if (region.type === "plot3d" && region.scene && geometry &&
+                geometry.page >= shown.first && geometry.page <= shown.last &&
                 !(this.sheetEdit && this.sheetEdit.index === i))
                 plots.push({ region: region, geometry: geometry,
                              distance: Math.abs(geometry.page - middle) });

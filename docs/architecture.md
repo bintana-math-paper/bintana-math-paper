@@ -359,8 +359,10 @@ they read; they are uncached, so the pass after queues them again.
 A 3D plot's sheet bitmap (`Plot3D.sheetRaster`, keyed by scene, view and size)
 was made the first time the plot was drawn: a scroll reaching it stopped for
 that long.  Once the pass and its scenes are done, `warmSheet` makes the
-bitmaps of the plots not drawn yet, one per turn and nearest the view first
-(`Pdf.prepareSheet`, with the same size the draw asks for).  While the sheet
+bitmaps of the plots on the pages the view shows -- and one view above and
+below -- one per turn, nearest first (`Pdf.prepareSheet`, with the same size
+the draw asks for); a plot further away is made when a scroll brings its page
+near, which starts the turns again.  While the sheet
 scrolls (`scrolling`: a scroll in the last 300 ms) the scene and bitmap turns
 wait, and a plot with no bitmap draws as *drawing…* (`Pdf.sheetWait`); the
 turns resume when the scroll stops and draw the sheet again.  Formulas are not
@@ -371,7 +373,11 @@ graph, `Compiled.functions` -- and both halves run it.
 Qalculate is one calculator for the process, so while the worker evaluates the
 window does not use it: `Engine.passing` makes `Engine.sample` answer only what
 the last pass remembered (a plot it did not draws *Calculating…*) and the
-plane workers wait.  The PDF, the printer, the LaTeX and MathML exports and
+plane workers wait.  A 3D plot's settings preview (`Plot3DForm`) and the unit
+dialog's SI line (`InsertUnitForm`) wait too: building a scene or converting a
+unit would hold the dialog on the calculator's lock, and a scene's helper
+definitions would mix with the pass's.  The PDF, the printer, the LaTeX and
+MathML exports and
 the debug captures run `whenCalculated`, which waits for the pass and its
 scenes; a capture then waits a frame more, for GTK to lay out the sheet the
 results resized.  Where no worker can evaluate -- a runtime whose tasks have

@@ -11,6 +11,10 @@
  * moment after the last change, and draws it with the sheet's `Plot3D`.
  * Dragging it turns the view (a draft while the button is down); the view is
  * kept beside the region, so OK after only a turn costs no new geometry.
+ *
+ * While the paper is being evaluated in its worker, the preview waits: the
+ * process has one Qalculate, the worker holds it for the pass, and a scene
+ * built here would share -- and could reset -- the pass's definitions.
  */
 "use strict";
 
@@ -22,6 +26,7 @@ export class Plot3DForm extends Form {
         dlg.onChanged = onChanged;
         dlg.Modal = true;
         dlg.pending = 0;
+        dlg.closed = false;
         dlg.loading = true;
         dlg.fill(region);
         dlg.loading = false;
@@ -151,8 +156,22 @@ export class Plot3DForm extends Form {
     }
 
     /* A new scene from the fields, then a redraw.  An error is the
-     * preview's, as it would be the region's on the sheet. */
+     * preview's, as it would be the region's on the sheet.  A pass in the
+     * worker owns Qalculate, so the scene waits for it: asking now would
+     * both block on the calculator's lock and mix definitions with the
+     * pass (see the note at the top). */
     preview() {
+        if (this.closed)
+            return;
+        if (Engine.passing) {
+            this.PreviewStatus.Text = "Waiting for the paper's calculation to finish…";
+            const token = this.pending = (this.pending || 0) + 1;
+            Timer.After(150, () => {
+                if (!this.closed && token === this.pending)
+                    this.preview();
+            });
+            return;
+        }
         const data = this.read();
         const started = Date.now();
         try {
@@ -179,7 +198,7 @@ export class Plot3DForm extends Form {
     /* A field changed: the preview follows a moment after the last change,
      * since a scene takes a second or two. */
     changed() {
-        if (this.loading)
+        if (this.loading || this.closed)
             return;
         const token = ++this.pending;
         Timer.After(700, () => {
@@ -307,5 +326,11 @@ export class Plot3DForm extends Form {
 
     BtnCancel_Click() {
         this.Close();
+    }
+
+    /* The preview's timer and a wait for the pass both end here. */
+    Form_Close() {
+        this.closed = true;
+        this.pending = (this.pending || 0) + 1;
     }
 }

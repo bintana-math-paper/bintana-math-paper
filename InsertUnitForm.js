@@ -2,6 +2,10 @@
  * Insert > Unit: units by quantity, with a search.  The detail line converts
  * the unit to SI with the engine, so what is offered is what it reads.
  *
+ * While the paper is being evaluated in its worker the conversion waits: the
+ * process has one Qalculate, and asking it now would hold the dialog on the
+ * pass's lock and share its definitions.
+ *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 "use strict";
@@ -12,6 +16,8 @@ export class InsertUnitForm extends Form {
         const dlg = new InsertUnitForm();
         dlg.onPick = onPick;
         dlg.Modal = true;
+        dlg.closed = false;
+        dlg.detailToken = 0;
         dlg.quantities = Catalog.unitQuantities();
         dlg.Quantities.Items = ["All"].concat(dlg.quantities);
         dlg.Quantities.Index = 0;
@@ -38,12 +44,28 @@ export class InsertUnitForm extends Form {
         return this.shown && at >= 0 && at < this.shown.length ? this.shown[at] : null;
     }
 
-    /* "1 lb = 0.45359237 kg", read from Qalculate in base units. */
+    /* "1 lb = 0.45359237 kg", read from Qalculate in base units.  While a
+     * pass runs in its worker the conversion waits (see the top): the line
+     * shows the unit meanwhile and asks again when the pass ends. */
     details() {
         const unit = this.selected();
         BtnInsert.Enabled = !!unit;
         if (!unit) {
             Detail.Text = "No unit matches";
+            return;
+        }
+        const token = this.detailToken = (this.detailToken || 0) + 1;
+        const show = (si) => {
+            if (this.closed || token !== this.detailToken)
+                return;
+            Detail.Text = unit.name + " · " + unit.quantity + "\n1 " + unit.symbol + si;
+        };
+        if (Engine.passing) {
+            show("  =  …");
+            Timer.After(150, () => {
+                if (!this.closed && token === this.detailToken)
+                    this.details();
+            });
             return;
         }
         let si = "";
@@ -56,7 +78,7 @@ export class InsertUnitForm extends Form {
         } catch (error) {
             si = "";
         }
-        Detail.Text = unit.name + " · " + unit.quantity + "\n1 " + unit.symbol + si;
+        show(si);
     }
 
     Search_Change()   { this.refresh(); }
@@ -76,4 +98,10 @@ export class InsertUnitForm extends Form {
     }
 
     BtnCancel_Click() { this.Close(); }
+
+    /* A pending "ask again when the pass ends" ends here. */
+    Form_Close() {
+        this.closed = true;
+        this.detailToken = (this.detailToken || 0) + 1;
+    }
 }
