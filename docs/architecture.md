@@ -348,8 +348,12 @@ not an input) are still the paper's; otherwise another pass starts.  A
 After the answer the window forgets what drawings remembered, restores the 3D
 scenes the pass would have reused and queues the others (`Engine.sceneWork`:
 a scene keeps compiled functions and is drawn where it is built), and finishes
-as a pass on its own thread does (`calculated`).  The queued scenes are built
-one per turn of the main loop (`nextScene`), those near the view first, with
+as a pass on its own thread does (`calculated`).  Only the queued scenes on
+the pages the view shows -- and one view above and below -- go to `sceneWork`
+now (`queueScenes`); the rest wait in `sceneLater` for a scroll that brings
+their page near (`resumeScenes`, from `warmSheet`) or for a print, an export
+or a capture, which need every scene (`forceScenes`, from `whenCalculated`).
+The active ones are built one per turn of the main loop (`nextScene`), with
 the sheet drawn between two and each waiting plot saying *calculating…*
 (`scenePending`); the turns are 20 ms apart because a timer runs at the main
 loop's default priority and GTK paints below it.  A new pass cancels the
@@ -358,8 +362,9 @@ they read; they are uncached, so the pass after queues them again.
 
 A 3D plot's sheet bitmap (`Plot3D.sheetRaster`, keyed by scene, view and size)
 was made the first time the plot was drawn: a scroll reaching it stopped for
-that long.  Once the pass and its scenes are done, `warmSheet` makes the
-bitmaps of the plots on the pages the view shows -- and one view above and
+that long.  Once the pass and the scenes the view shows are done, `warmSheet`
+makes the bitmaps of the plots on the pages the view shows -- and one view
+above and
 below -- one per turn, nearest first (`Pdf.prepareSheet`, with the same size
 the draw asks for); a plot further away is made when a scroll brings its page
 near, which starts the turns again.  While the sheet

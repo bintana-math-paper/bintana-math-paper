@@ -45,9 +45,11 @@ class PaperForm extends Form {
         this.passAgain = false;
         this.passWaiters = [];
         this.passHere = false;
-        /* The 3D scenes still to build after the last pass, one at a time
-         * (`nextScene`), and the timer that builds the next. */
+        /* The 3D scenes still to build after the last pass: the ones near the
+         * view (`sceneWork`) and the ones no page shows yet (`sceneLater`),
+         * one at a time (`nextScene`), and the timer that builds the next. */
         this.sceneWork = [];
+        this.sceneLater = [];
         this.sceneTimer = null;
         /* The turn that makes the next 3D plot's sheet bitmap ahead of its
          * first draw (`warmSheet`). */
@@ -382,11 +384,15 @@ class PaperForm extends Form {
      * under way, or the one pending, is applied.  Printing and the PDF read
      * results, and so do the debug captures. */
     whenCalculated(fn) {
-        if (!this.passJob && !this.sceneWork.length) {
+        if (!this.passJob && !this.sceneWork.length && !this.sceneLater.length) {
             fn();
             return;
         }
         this.passWaiters = (this.passWaiters || []).concat([fn]);
+        /* No pass to wait for: the deferred scenes are exactly what a print,
+         * an export or a capture needs, so build them now. */
+        if (!this.passJob)
+            this.forceScenes();
     }
 
     /* A region's editor shows its region's results. */
@@ -423,10 +429,8 @@ class PaperForm extends Form {
         this.refreshVariables();
         this.updateStatus();
 
-        if (!this.sceneWork.length) {
-            this.runWaiters();
-            this.warmSheet();
-        }
+        if (!this.sceneWork.length)
+            this.finishScenes();
     }
 
     runWaiters() {
@@ -442,23 +446,89 @@ class PaperForm extends Form {
      * between them.  A plot waiting for its scene says so (`scenePending`).
      * The gap is a frame and not 0 ms: a timer is at the main loop's default
      * priority and GTK paints below it, so a chain of 0 ms timers would hold
-     * the sheet unpainted until the last scene. */
+     * the sheet unpainted until the last scene.
+     *
+     * Only the scenes on the pages the view shows (and one view above and
+     * below, `sheetShown`) are queued now; the rest wait in `sceneLater` for
+     * a scroll that brings their page near, or for a print, an export or a
+     * capture, which need every scene. */
     queueScenes(work) {
-        this.sceneWork = work;
-        for (const job of work)
+        const shown = this.sheetShown();
+        this.sceneWork = [];
+        this.sceneLater = [];
+        for (const job of work) {
+            const geometry = Document.geometryOf(job.region);
+            if (geometry && geometry.page >= shown.first && geometry.page <= shown.last)
+                this.sceneWork.push(job);
+            else
+                this.sceneLater.push(job);
             job.region.scenePending = true;
+        }
         this.nextScene();
     }
 
+    /* The deferred jobs whose page the view shows move to `sceneWork`; true
+     * when any did and the next turn was started. */
+    resumeScenes() {
+        if (!this.sceneLater.length)
+            return false;
+        const shown = this.sheetShown();
+        const later = [];
+        let moved = false;
+        for (const job of this.sceneLater) {
+            const geometry = Document.geometryOf(job.region);
+            if (geometry && geometry.page >= shown.first && geometry.page <= shown.last) {
+                this.sceneWork.push(job);
+                moved = true;
+            } else {
+                later.push(job);
+            }
+        }
+        this.sceneLater = later;
+        if (moved)
+            this.nextScene();
+        return moved;
+    }
+
+    /* Printing, exporting and a capture need every scene, including the ones
+     * no page of the view shows. */
+    forceScenes() {
+        if (!this.sceneLater.length)
+            return false;
+        this.sceneWork = this.sceneWork.concat(this.sceneLater);
+        this.sceneLater = [];
+        this.nextScene();
+        return true;
+    }
+
+    /* The last active scene was built: a waiter (`whenCalculated`) needs the
+     * deferred ones too, so they are built now; otherwise the visible
+     * bitmaps are made and the deferred scenes keep waiting for a scroll. */
+    finishScenes() {
+        if (this.passWaiters.length && this.sceneLater.length) {
+            this.forceScenes();
+            return;
+        }
+        this.updateStatus();
+        this.runWaiters();
+        this.warmSheet();
+    }
+
     nextScene(delay) {
-        if (this.sceneTimer || !this.sceneWork.length)
+        if (this.sceneTimer || (!this.sceneWork.length && !this.sceneLater.length))
             return;
         this.sceneTimer = Timer.After(delay || 20, () => {
             this.sceneTimer = null;
-            if (!this.sceneWork.length || this.closing)
+            if (this.closing)
                 return;
             if (this.scrolling()) {
                 this.nextScene(150);
+                return;
+            }
+            if (!this.sceneWork.length && this.resumeScenes())
+                return;
+            if (!this.sceneWork.length) {
+                this.finishScenes();
                 return;
             }
             const shown = this.sheetShown();
@@ -473,13 +543,11 @@ class PaperForm extends Form {
             job.region.scenePending = false;
             Engine.buildScene(job.region, job.dependencyKey);
             PageCanvas.Redraw();
-            if (this.sceneWork.length) {
+            if (this.sceneWork.length || this.sceneLater.length) {
                 this.nextScene();
                 return;
             }
-            this.updateStatus();
-            this.runWaiters();
-            this.warmSheet();
+            this.finishScenes();
         });
     }
 
@@ -505,6 +573,10 @@ class PaperForm extends Form {
                 this.warmSheet(150);
                 return;
             }
+            /* a scroll brought a deferred scene's page near: build it, and
+             * the bitmaps wait for the scene turns to end */
+            if (this.resumeScenes())
+                return;
             if (this.warmOne()) {
                 /* the plot may be in view, drawn as waiting for this */
                 PageCanvas.Redraw();
@@ -552,7 +624,10 @@ class PaperForm extends Form {
         }
         for (const job of this.sceneWork)
             job.region.scenePending = false;
+        for (const job of this.sceneLater)
+            job.region.scenePending = false;
         this.sceneWork = [];
+        this.sceneLater = [];
     }
 
     edited() {
