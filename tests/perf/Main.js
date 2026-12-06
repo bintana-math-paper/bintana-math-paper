@@ -135,16 +135,24 @@ function paper(name) {
                       plots.length + " plot" + (plots.length === 1 ? "" : "s"));
 
     if (plots.length) {
-        /* the figure's JavaScript, without a painter: warm, then one timed draw */
+        /* the figure's JavaScript, without a painter: warm, then three timed
+         * draws and the best, since the machine is not quiet */
         const painter = new SilentPainter();
         Plot3D.drawRegion(painter, 540, 380, plots[0]);
-        const draw = new Stopwatch().Start();
-        for (const plot of plots)
-            Plot3D.drawRegion(painter, 540, 380, plot);
-        draw.Stop();
-        Console.WriteLine("Plot3D, silent painter: " + milliseconds(draw) +
-                          " ms over " + plots.length + " draw" +
-                          (plots.length === 1 ? "" : "s"));
+        let best = 0, runs = [];
+        for (let r = 0; r < 3; r++) {
+            const draw = new Stopwatch().Start();
+            for (const plot of plots)
+                Plot3D.drawRegion(painter, 540, 380, plot);
+            draw.Stop();
+            runs.push(draw.Elapsed);
+            if (r === 0 || draw.Elapsed < best)
+                best = draw.Elapsed;
+        }
+        Console.WriteLine("Plot3D, silent painter: " + best.toFixed(1) +
+                          " ms best of 3 over " + plots.length + " draw" +
+                          (plots.length === 1 ? "" : "s") + " (" +
+                          runs.map((v) => v.toFixed(0)).join(", ") + ")");
     }
 
     const out = Path.Join(Environment.TempDirectory, "perf-" + name + ".pdf");
