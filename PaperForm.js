@@ -181,6 +181,70 @@ class PaperForm extends Form {
         });
     }
 
+    /* The region's editor, made now if this is the first time it is asked
+     * for, loaded with the region and its last results. */
+    viewAt(index) {
+        const stub = this.views[index];
+        if (!stub || !stub.stub)
+            return stub || null;
+        const view = this.makeView(stub.data, index);
+        if (!view)
+            return null;
+        view.picked = stub.picked;
+        Regions.Add(view);
+        this.views[index] = view;
+        this.presentView(view);
+        return view;
+    }
+
+    makeView(data, index) {
+        let view = null;
+        if (data.type === "math")
+            view = new MathRegion();
+        else if (data.type === "text")
+            view = new TextRegion();
+        else if (data.type === "pagebreak")
+            view = new PageBreakRegion();
+        else if (data.type === "data")
+            view = new DataRegion();
+        else if (data.type === "matrix")
+            view = new MatrixRegion();
+        else if (data.type === "plot")
+            view = new PlotRegion();
+        else if (data.type === "plot3d")
+            view = new Plot3DRegion();
+        else if (data.type === "solve")
+            view = new SolveRegion();
+        else if (data.type === "ode")
+            view = new OdeRegion();
+        else if (data.type === "table")
+            view = new TableRegion();
+        else if (data.type === "image")
+            view = new ImageRegion();
+        else
+            return null;
+
+        view.data = data;
+        view.mathStyles = this.document.mathStyles;
+        view.textStyles = this.document.textStyles;
+        view.picked = false;
+        view.Load(data);
+        view.onChange = () => this.edited();
+        view.onEdit = (before, after) => this.recordFormulaEdit(view, before, after);
+        view.onUndo = () => this.undoStep();
+        view.onRedo = () => this.redoStep();
+        view.onPick = (pickedView, active) => this.pickRegion(pickedView, active);
+        view.onCopyRegion = () => this.copyRegion(view);
+        view.onDuplicate = () => this.duplicateRegion(view);
+        view.onRemove = () => this.removeRegion(view);
+
+        if (view.setEngine)
+            view.setEngine(this.engine);
+
+        view.Name = "Region" + (index + 1);
+        return view;
+    }
+
     rebuild() {
         if (this.document)
             Document.placeFlow(this.document);
@@ -195,57 +259,15 @@ class PaperForm extends Form {
         this.sheetCrop = null;
         this.views = [];
         Regions.Clear();
-        const layout = Pdf.pageMap(this.document);
 
+        /* An editor per region is made the first time one is needed
+         * (`viewAt`): they are hidden until a region is edited in place, and
+         * making a hundred of them was most of the second a paper took to
+         * open -- and again after every edit, which ends in a rebuild. */
         for (let i = 0; i < this.document.regions.length; i++) {
             const data = this.document.regions[i];
-            let view = null;
-
-            if (data.type === "math")
-                view = new MathRegion();
-            else if (data.type === "text")
-                view = new TextRegion();
-            else if (data.type === "pagebreak")
-                view = new PageBreakRegion();
-            else if (data.type === "data")
-                view = new DataRegion();
-            else if (data.type === "matrix")
-                view = new MatrixRegion();
-            else if (data.type === "plot")
-                view = new PlotRegion();
-            else if (data.type === "plot3d")
-                view = new Plot3DRegion();
-            else if (data.type === "solve")
-                view = new SolveRegion();
-            else if (data.type === "ode")
-                view = new OdeRegion();
-            else if (data.type === "table")
-                view = new TableRegion();
-            else if (data.type === "image")
-                view = new ImageRegion();
-            else
-                continue;
-
-            view.data = data;
-            view.mathStyles = this.document.mathStyles;
-            view.textStyles = this.document.textStyles;
-            view.picked = false;
-            view.Load(data);
-            view.onChange = () => this.edited();
-            view.onEdit = (before, after) => this.recordFormulaEdit(view, before, after);
-            view.onUndo = () => this.undoStep();
-            view.onRedo = () => this.redoStep();
-            view.onPick = (pickedView, active) => this.pickRegion(pickedView, active);
-            view.onCopyRegion = () => this.copyRegion(view);
-            view.onDuplicate = () => this.duplicateRegion(view);
-            view.onRemove = () => this.removeRegion(view);
-
-            if (view.setEngine)
-                view.setEngine(this.engine);
-
-            view.Name = "Region" + (this.views.length + 1);
-            Regions.Add(view);
-            this.views.push(view);
+            if (PaperForm.viewTypes.indexOf(data.type) >= 0)
+                this.views.push({ data: data, picked: false, stale: true, stub: true });
         }
 
         Precision.Value = Document.precisionValue(this.document.precision);
@@ -366,6 +388,8 @@ class PaperForm extends Form {
 
     /* A region's editor shows its region's results. */
     presentView(view) {
+        if (view.stub)
+            return;
         view.stale = false;
         const type = view.data.type;
         if (type === "math" || type === "solve" || type === "ode" ||
@@ -834,21 +858,12 @@ class PaperForm extends Form {
         const region = this.document.regions[index];
         if (!region || region.type !== "math")
             return;
-        let view = null;
-        for (let i = 0; i < this.views.length; i++) {
-            if (this.views[i].data === region) {
-                view = this.views[i];
-                break;
-            }
-        }
-        if (!view) {
+        let at = this.views.findIndex((v) => v.data === region);
+        if (at < 0) {
             this.rebuild();
-            for (let i = 0; i < this.views.length; i++)
-                if (this.views[i].data === region) {
-                    view = this.views[i];
-                    break;
-                }
+            at = this.views.findIndex((v) => v.data === region);
         }
+        const view = at >= 0 ? this.viewAt(at) : null;
         if (!view)
             return;
         view.applySource(source);
@@ -2381,7 +2396,7 @@ class PaperForm extends Form {
         if (this.sheetEdit)
             this.finishSheetEdit();
         const region = this.document.regions[index];
-        const view = this.views[index];
+        const view = this.viewAt(index);
         const geometry = Document.geometryOf(region);
         if (!region || !view || !geometry)
             return;
@@ -4171,3 +4186,8 @@ class PaperForm extends Form {
         return false;
     }
 }
+
+/* The region types that have an editor (`makeView`); a region of another
+ * type has no entry in `views`, as before. */
+PaperForm.viewTypes = ["math", "text", "pagebreak", "data", "matrix", "plot",
+                       "plot3d", "solve", "ode", "table", "image"];

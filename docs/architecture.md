@@ -367,9 +367,12 @@ scenes; a capture then waits a frame more, for GTK to lay out the sheet the
 results resized.  Where no worker can evaluate -- a runtime whose tasks have
 no plugins, a `qalculate.so` built before it -- the first pass falls back to
 `recalculateHere`, the same pass on the window's thread, and the paper stays
-there.  The in-place editors (`views`) are hidden until one opens, so a pass
-presents only the open one and marks the rest stale (`presentView` when one
-opens).
+there.  The in-place editors are hidden until one opens, so each is made the first
+time it is needed (`viewAt`, `makeView`): until then `views[i]` is a record of
+the region and whether it is picked.  A hundred editors were most of the
+second a paper took to open, and every edit in place ends in a `rebuild`.  A
+pass presents only the open editor and marks the rest stale (`presentView`
+when one opens).
 
 Duplicate definitions fall back to the whole definition list, since the
 effective one is ambiguous; a cycle is reported per region and keeps its
