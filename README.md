@@ -125,7 +125,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   with logarithms of complex numbers rewritten with ln|z| + i arg z, so the
   area under √(4 − y²) is (4/3)π + 3√3; and a letter the paper does not
   define is a symbolic constant there (`integrate(R^2 sin(φ), 0, pi, φ)` is
-  `2R²`), unless the call writes a quantity such as `2 m`.
+  `2R²`), unless the call writes a quantity such as `2 m`.  An answer in
+  such a symbol is exact only, with no decimal side (it would write π as
+  1.570796327 inside sin(1.570796327a)); defined as a function,
+  `I(a) := integrate(x cos(a x), 0, π/2, x)`, it takes values.
 - **Vector calculus**: `grad(f, [x, y, z])`, `div([P, Q, R], [x, y, z])`,
   `curl` (of a plane field, `Q'x − P'y`), `jacobian`, `hessian`, `laplacian`,
   `taylor(f, [x, y], [a, b], n)` (one variable: `taylor(f, x, a, n)`), the

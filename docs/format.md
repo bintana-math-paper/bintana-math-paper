@@ -303,7 +303,7 @@ by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
 | `levels.values` | string | `""` | comma-separated values of `c` (Qalculate expressions); empty for five to eleven round values inside the z range |
 | `levels.gradient` | string | `""` | `"x, y"`: where ∇f is drawn and written; empty for none |
 | `levels.critical` | boolean | `false` | mark where ∇f = 0, as `max`, `min`, `saddle` (or `critical` when the Hessian cannot tell) |
-| `panel` | string | `"projection"` | `projection` (the curve on the xy plane), `cut-y0` (the plane y = 0), `levels` (the level curves on the xy plane; only with `levels`, otherwise `projection`) or `none` |
+| `panel` | string | `"projection"` | `projection` (the curve on the xy plane), `cut-y0` (the plane y = 0), `levels` (the level curves on the xy plane; only with `levels`, otherwise `projection`) or `none`; a projection with no curve draws the level curves when there are some, otherwise no panel; the cut of surfaces z = f(x) with no y is titled as their projection on the xz plane; z in the cut is drawn at the figure's ratio |
 | `view` | object | automatic | `{ rotation: [rx, rz] }` in degrees: `rx` from the z axis (0–180), `rz` about it |
 
 `references` holds `axes` (default `true`: axes numbered from O),

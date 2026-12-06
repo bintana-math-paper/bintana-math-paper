@@ -198,7 +198,14 @@ class MathPaperTest extends Test {
             ["orthogonal(y*(C*x + 1) = x) =", "cbrt(3C1 − x³)"],
             ["dsolve(diff(y, x) = -1/y) =", "C1 = y² ∕ 2 + x"],
             ["dsolve(diff(y, x) = -1/y, 1, 0) =", "√(1 − 2x)"],
-            ["h(x, y) := cases([x^2 + y^2, x >= 0; -x^2 + y^2])", null]
+            ["h(x, y) := cases([x^2 + y^2, x >= 0; -x^2 + y^2])", null],
+            /* in a symbol the answer has no decimal side, which wrote π as
+             * 1.570796327; defined as a function it takes values */
+            ["integrate(x*cos(a*x), 0, π/2, x) =",
+             "(π ⋅ sin((π ⋅ a) ∕ 2)) ∕ (2a) + (cos((π ⋅ a) ∕ 2) − 1) ∕ a²"],
+            ["I(a) := integrate(x*cos(a*x), 0, π/2, x)", null],
+            ["I(3) =", "−π ∕ 6 − 1 ∕ 9 ≈ −0.6347098867"],
+            ["limit(I(a), a, 0) =", "π² ∕ 8 ≈ 1.233700550"]
         ];
         for (const entry of sources)
             this.math(document, entry[0]);
@@ -229,6 +236,15 @@ class MathPaperTest extends Test {
         this.Eq(Plot3D.zScale({ x: [-8, 8], y: [-8, 8], z: [-64, 64] }), 1 / 8);
         this.Eq(Plot3D.zScale({ x: [-6, 6], y: [-4, 4], z: [-0.5, 1.2] }), 3);
         this.Eq(Plot3D.zScale({ x: [-3, 3], y: [-3, 3], z: [0, 6] }), 1);
+        /* the side panel: a projection needs the curve, so without one the
+         * level curves are drawn there, or no panel */
+        this.Eq(Plot3D.panelKind({ curve: null, levels: null }, "projection"), "none");
+        this.Eq(Plot3D.panelKind({ curve: null, levels: {} }, "projection"), "levels");
+        this.Eq(Plot3D.panelKind({ curve: {}, levels: null }, "levels"), "projection");
+        this.Eq(Plot3D.panelKind({ curve: null, levels: null }, "cut-y0"), "cut-y0");
+        /* a surface with no y: its cut with y = 0 is its projection on xz */
+        this.Check(Plot3D.alongY({ curve: null, surfaces: [{ kind: "z", pieces: ["sin(x)/x"] }] }), "sin(x)/x");
+        this.Check(!Plot3D.alongY({ curve: null, surfaces: [{ kind: "z", pieces: ["y^2 - x^2"] }] }), "y^2 - x^2");
     }
 
     /* A single letter the paper does not define is a symbolic constant
@@ -239,7 +255,7 @@ class MathPaperTest extends Test {
         const document = this.doc();
         const sources = [
             ["integrate(integrate(integrate(ρ^2*sin(φ), 0, R, ρ), 0, pi, φ), 0, 2pi, θ) =",
-             "(4 ∕ 3) ⋅ π ⋅ R³ ≈ 4.188790205R³"],
+             "(4 ∕ 3) ⋅ π ⋅ R³"],
             ["integrate(R^2*sin(φ), 0, pi, φ) =", "2R²"],
             ["diff(m*g*h, h) =", "g ⋅ m"],
             ["integrate(2 m * x, 0, 1, x) =", "1 m"],

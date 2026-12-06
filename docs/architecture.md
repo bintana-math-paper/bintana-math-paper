@@ -113,7 +113,8 @@ definition's parameters become Qalculate's argument unknowns `\x`, `\y`,
 `\z`, `\a`, … (named, `q(a) := a * 2` read `a ` as the are); inside a
 calculus call, a single letter the paper does not define (but e, i, π) is
 an unknown too, a symbolic constant of the answer, unless the call writes a
-number with a unit (`Engine.writesQuantity`), which keeps its units.  The result
+number with a unit (`Engine.writesQuantity`), which keeps its units, and an
+answer that keeps one is shown without its decimal side.  The result
 gives each renamed unknown its name back (`Engine.unrename`: Qalculate writes
 `\t` as `'t'`).  Before that, `Engine.expandCalculus` writes out what
 Qalculate lacks, in `diff`: `grad`, `div`, `curl`, `jacobian`, `hessian`,
