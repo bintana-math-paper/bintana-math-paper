@@ -1474,6 +1474,33 @@ class PaperForm extends Form {
         };
     }
 
+    /* The box a selected region is drawn with -- two pixels out from its
+     * rectangle, a 1.5px stroke -- and the four bands that fill the same
+     * edge.  The page strokes the box under the region's editor; the editing
+     * ring is above the editor, where the painter cannot draw, so it fills
+     * those bands instead of stroking.  Both use this one definition. */
+    selectionBox(rect) {
+        return { x: rect.x - 2, y: rect.y - 2,
+                 width: rect.width + 4, height: rect.height + 4,
+                 lineWidth: 1.5 };
+    }
+
+    selectionBands(box) {
+        const half = box.lineWidth / 2;
+        const t = Math.ceil(box.lineWidth);
+        const left = Math.floor(box.x - half);
+        const top = Math.floor(box.y - half);
+        const right = Math.ceil(box.x + box.width + half);
+        const bottom = Math.ceil(box.y + box.height + half);
+        return [
+            { x: left, y: top, width: right - left, height: t },
+            { x: left, y: bottom - t, width: right - left, height: t },
+            { x: left, y: top + t, width: t, height: bottom - top - 2 * t },
+            { x: right - t, y: top + t,
+              width: t, height: bottom - top - 2 * t }
+        ];
+    }
+
     renderPageView() {
         if (!this.document)
             return;
@@ -1622,10 +1649,10 @@ class PaperForm extends Form {
                        ? this.sheetRect(this.pageSelection) : null;
         if (selected && !(this.sheetEdit &&
                           this.sheetEdit.index === this.pageSelection)) {
+            const box = this.selectionBox(selected);
             p.Color = "#3584e4";
-            p.LineWidth = 1.5;
-            p.Rectangle(selected.x - 2, selected.y - 2,
-                        selected.width + 4, selected.height + 4);
+            p.LineWidth = box.lineWidth;
+            p.Rectangle(box.x, box.y, box.width, box.height);
             p.Stroke();
             const region = this.document.regions[this.pageSelection];
             if (this.sheetResizable(region)) {
@@ -2896,23 +2923,14 @@ class PaperForm extends Form {
          * height. */
         if (edit.text)
             rect.height = Math.max(rect.height, edit.host.Height - 2);
-        /* The selection strokes its box at -2 with width 1.5, so its outer
-         * edge is 2.75 out; the bars cover exactly those pixels, or the
-         * green box reads as a smaller box than the blue one. */
-        const t = 2, half = 0.75;
-        const left = Math.floor(rect.x - 2 - half);
-        const top = Math.floor(rect.y - 2 - half);
-        const right = Math.ceil(rect.x + rect.width + 2 + half);
-        const bottom = Math.ceil(rect.y + rect.height + 2 + half);
+        const bands = this.selectionBands(this.selectionBox(rect));
         const bars = edit.ring;
-        bars[0].X = left;      bars[0].Y = top;
-        bars[0].Width = right - left; bars[0].Height = t;
-        bars[1].X = left;      bars[1].Y = bottom - t;
-        bars[1].Width = right - left; bars[1].Height = t;
-        bars[2].X = left;      bars[2].Y = top + t;
-        bars[2].Width = t;     bars[2].Height = bottom - top - 2 * t;
-        bars[3].X = right - t; bars[3].Y = top + t;
-        bars[3].Width = t;     bars[3].Height = bottom - top - 2 * t;
+        for (let i = 0; i < bars.length; i++) {
+            bars[i].X = bands[i].x;
+            bars[i].Y = bands[i].y;
+            bars[i].Width = bands[i].width;
+            bars[i].Height = bands[i].height;
+        }
     }
 
     /* A region added from the toolbar starts under the last one on the
