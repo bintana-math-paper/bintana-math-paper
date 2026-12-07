@@ -176,6 +176,7 @@ class PaperForm extends Form {
         Document.ensureTitleRegion(document);
 
         this.rebuild();
+        Scroll.ScrollY = 0;
         this.recalculate();
         this.dirty = false;
 
@@ -256,6 +257,7 @@ class PaperForm extends Form {
     }
 
     rebuild() {
+        const scrollY = Scroll.ScrollY;
         if (this.document)
             Document.placeFlow(this.document);
         if (this.sheetEdit) {
@@ -285,6 +287,9 @@ class PaperForm extends Form {
         this.updatePickButton();
         this.pageSelection = -1;
         this.applyPageView();
+        /* A rebuild (an editor closing, a settings dialog, formatting) must
+         * not take the sheet back to the top. */
+        Scroll.ScrollY = Math.max(0, scrollY);
         this.refreshOutline();
     }
 
@@ -2776,9 +2781,10 @@ class PaperForm extends Form {
             view.onTextEdit = (before, after) => this.recordTextEdit(view, before, after);
             view.onResize = () => this.placeSheetEditor();
         }
-        this.renderPageView();
-        this.revealRegion(index);
         this.applyPageView();
+        /* The scroller no longer follows the focus (`FollowFocus` is off), so
+         * editing in place leaves the sheet where it is: no reveal, which
+         * would take it to the top of the region's page. */
         view.SetFocusHere();
         if (atEnd && view.caretToEnd)
             view.caretToEnd();
@@ -4455,6 +4461,8 @@ class PaperForm extends Form {
             this.rebuild();
             this.recalculate();
             this.renderPageView();
+            this.pageSelection = index;
+            this.updateSelectionInfo();
             this.commit(this.regionLabel(region) + " settings");
         });
         dlg.Show();

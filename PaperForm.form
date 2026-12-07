@@ -1228,7 +1228,7 @@
             "HExpand": true,
             "VExpand": true,
             "Scrollbars": "Vertical",
-            "FollowFocus": true
+            "FollowFocus": false
           },
           "children": [
             {
