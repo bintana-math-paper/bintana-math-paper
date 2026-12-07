@@ -33,7 +33,7 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
-- a widget-free `lib/mathpaper` with a console test suite (128 tests).
+- a widget-free `lib/mathpaper` with a console test suite (137 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -90,7 +90,7 @@ the numeric breadth is intentionally finite and interop is only beginning.
 
 - CSV parsing, per-column statistics, linear fit and r².
 - Column choice, scatter and histogram.
-- Matrix determinant, inverse, symmetric eigenvalues, trace, rank, transpose,
+- Matrix determinant, inverse, eigenvalues (real or complex), trace, rank, transpose,
   LU and solve.
 - Results and choices are persisted, recomputed and exported to the PDF.
 

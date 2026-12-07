@@ -10,6 +10,8 @@ The documentation is deliberately small and kept beside the code it explains.
   math source, styles and a headless way to check a hand-written paper.
 - [Plan](plan.md) — milestones, the next increments, testing strategy and
   risks.
+- [Opportunities](opportunities.md) — usability, features, correctness and
+  process opportunities, with evidence and status.
 - [AGENTS](../AGENTS.md) — repository rules and the commands a coding agent
   should run before changing it.
 
