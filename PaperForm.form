@@ -1351,6 +1351,10 @@
             {
               "name": "MnuMathml",
               "text": "MathML (HTML)…"
+            },
+            {
+              "name": "MnuPng",
+              "text": "PNG of this page…"
             }
           ]
         },

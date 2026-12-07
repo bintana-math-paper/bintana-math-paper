@@ -1033,6 +1033,21 @@ class PaperForm extends Form {
         });
     }
 
+    /* One page as a PNG at 2x (144 dpi): the page the PDF draws, no file in
+     * between except the one asked for. */
+    png(path, page) {
+        this.recalculate();
+        this.whenCalculated(() => {
+            try {
+                const bitmap = Pdf.pageBitmap(this.document, page, 2, this.engine);
+                bitmap.Save(path);
+                this.Status.Text = "Wrote page " + page + " to " + path;
+            } catch (error) {
+                Message.Error("Could not write the PNG {0}: {1}", path, error.message);
+            }
+        });
+    }
+
     openNotation() {
         this.newDocument(Document.notation(), "");
         this.Status.Text = "Notation sheet; edit any region to see its linear source";
@@ -4367,6 +4382,23 @@ class PaperForm extends Form {
                         { Name: name,
                           Filters: [["HTML with MathML", "*.html"]] },
                         (path) => this.mathml(path));
+    }
+
+    MnuPng_Click() {
+        if (!this.document)
+            return;
+        let page = 1;
+        if (this.pageSelection >= 0) {
+            const geometry = Document.geometryOf(this.document.regions[this.pageSelection]);
+            if (geometry)
+                page = geometry.page;
+        } else {
+            page = this.sheetShown().first;
+        }
+        const name = (this.path ? Path.Stem(this.path) : "paper") + "-" + page + ".png";
+        Dialog.SaveFile("Export the page as PNG",
+                        { Name: name, Filters: [["PNG images", "*.png"]] },
+                        (path) => this.png(path, page));
     }
 
     BtnMath_Click() { this.addRegion("math"); }

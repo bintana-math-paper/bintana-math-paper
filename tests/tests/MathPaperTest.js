@@ -6184,6 +6184,23 @@ class MathPaperTest extends Test {
         File.Delete(marginPath);
     }
 
+    /* A page as a PNG: the same page the PDF draws, at 1 point per pixel,
+     * with no file in between except the one written. */
+    testPdfPageBitmap() {
+        const document = Document.example();
+        this.engine.evaluateDocument(document);
+        const bitmap = Pdf.pageBitmap(document, 1, 1, this.engine);
+        const page = Document.pageOf(document);
+        this.Eq(bitmap.Width, Math.round(page.width));
+        this.Eq(bitmap.Height, Math.round(page.height));
+        const path = Path.Join(Application.CacheDirectory, "math-page.png");
+        bitmap.Save(path);
+        const info = File.Info(path);
+        this.Check(info !== null && info.Size > 0, "the page PNG was written");
+        this.Eq(info.Type, "image/png", "and it is a PNG");
+        File.Delete(path);
+    }
+
     /* A paper's own facts in the PDF: metadata, a bookmark per title/heading,
      * and the external, bookmark and page links a paragraph carries. */
     testPdfMetadataAndLinks() {
