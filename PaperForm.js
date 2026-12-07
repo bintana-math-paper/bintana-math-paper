@@ -1487,7 +1487,7 @@ class PaperForm extends Form {
 
     selectionBands(box) {
         const half = box.lineWidth / 2;
-        const t = Math.ceil(box.lineWidth);
+        const t = Math.ceil(box.lineWidth) + 1;
         const left = Math.floor(box.x - half);
         const top = Math.floor(box.y - half);
         const right = Math.ceil(box.x + box.width + half);
@@ -2833,15 +2833,15 @@ class PaperForm extends Form {
          * so a formula's full-width editor cannot hide it. */
         const ring = [];
         for (let edge = 0; edge < 4; edge++) {
-            const bar = new Panel();
-            bar.Background = PaperForm.editingColour;
+            const bar = new DrawingArea();
             bar.Focusable = false;
+            bar.On("Draw", (p) => this.drawEditRing(p, bar));
             PageSurface.Add(bar);
             ring.push(bar);
         }
 
         this.sheetEdit = { index: index, host: host, view: view, text: text,
-                           ring: ring };
+                           ring: ring, box: null };
         this.updateSelectionInfo();
         view.onBareEscape = () => this.finishSheetEdit();
         if (!text) {
@@ -2923,14 +2923,34 @@ class PaperForm extends Form {
          * height. */
         if (edit.text)
             rect.height = Math.max(rect.height, edit.host.Height - 2);
-        const bands = this.selectionBands(this.selectionBox(rect));
+        const box = this.selectionBox(rect);
+        edit.box = box;
+        const bands = this.selectionBands(box);
         const bars = edit.ring;
         for (let i = 0; i < bars.length; i++) {
             bars[i].X = bands[i].x;
             bars[i].Y = bands[i].y;
             bars[i].Width = bands[i].width;
             bars[i].Height = bands[i].height;
+            bars[i].Redraw();
         }
+    }
+
+    /* The green box, with the same rectangle and the same 1.5px stroke the
+     * page draws in blue.  Each thin drawing paints the whole box and GTK
+     * clips it to its strip, so the line is a real stroke -- antialias and
+     * all -- rather than a filled two-pixel bar. */
+    drawEditRing(p, bar) {
+        const edit = this.sheetEdit;
+        if (!edit || !edit.box)
+            return;
+        p.Push();
+        p.Translate(-bar.X, -bar.Y);
+        p.Color = PaperForm.editingColour;
+        p.LineWidth = edit.box.lineWidth;
+        p.Rectangle(edit.box.x, edit.box.y, edit.box.width, edit.box.height);
+        p.Stroke();
+        p.Pop();
     }
 
     /* A region added from the toolbar starts under the last one on the
