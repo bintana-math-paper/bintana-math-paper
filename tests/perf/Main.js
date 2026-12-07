@@ -53,6 +53,70 @@ class SilentPainter {
     TextHeight() { return 16; }
 }
 
+/* A painter that records nothing but the shape of a draw list: how many
+ * commands and how many bytes it would take to send the figure to another
+ * context and paint it there.  It measures and draws nothing, like
+ * `SilentPainter`. */
+class ListPainter {
+    constructor() {
+        this.commands = 0;
+        this.bytes = 0;
+        this.points = 0;
+        this.texts = 0;
+        this.calls = {};
+        this._color = "";
+        this._font = "";
+        this._width = 1;
+        this._dash = [];
+        this._cap = "";
+        this._join = "";
+        this._antialias = false;
+    }
+    count(name, bytes) {
+        this.commands++;
+        this.bytes += bytes;
+        this.calls[name] = (this.calls[name] || 0) + 1;
+    }
+    set Color(value) { this._color = value; this.count("Color", 8); }
+    get Color() { return this._color; }
+    set Font(value) { this._font = value; this.count("Font", 8 + String(value).length); }
+    get Font() { return this._font; }
+    set LineWidth(value) { this._width = value; this.count("LineWidth", 8); }
+    get LineWidth() { return this._width; }
+    set LineDash(value) { this._dash = value; this.count("LineDash", 8 + (value ? value.length * 8 : 0)); }
+    get LineDash() { return this._dash; }
+    set LineCap(value) { this._cap = value; this.count("LineCap", 4); }
+    get LineCap() { return this._cap; }
+    set LineJoin(value) { this._join = value; this.count("LineJoin", 4); }
+    get LineJoin() { return this._join; }
+    set Antialias(value) { this._antialias = value; this.count("Antialias", 1); }
+    get Antialias() { return this._antialias; }
+    Push() { this.count("Push", 1); }
+    Pop() { this.count("Pop", 1); }
+    Translate() { this.count("Translate", 16); }
+    Scale() { this.count("Scale", 16); }
+    Rectangle() { this.count("Rectangle", 32); }
+    Polygon(points) {
+        this.points += points.length / 2;
+        this.count("Polygon", 16 + points.length * 8);
+    }
+    Arc() { this.count("Arc", 32); }
+    MoveTo() { this.count("MoveTo", 16); }
+    LineTo() { this.count("LineTo", 16); }
+    CurveTo() { this.count("CurveTo", 48); }
+    ClosePath() { this.count("ClosePath", 1); }
+    Fill() { this.count("Fill", 8); }
+    Stroke() { this.count("Stroke", 8); }
+    ClipRectangle() { this.count("ClipRectangle", 32); }
+    Image() { this.count("Image", 16); }
+    Text(text) {
+        this.texts += String(text).length;
+        this.count("Text", 8 + String(text).length);
+    }
+    TextWidth(text) { return String(text).length * 8; }
+    TextHeight() { return 16; }
+}
+
 function nanoseconds(watch, calls) {
     return (watch.Elapsed * 1000000 / calls).toFixed(1);
 }
@@ -153,6 +217,26 @@ function paper(name) {
                           " ms best of 3 over " + plots.length + " draw" +
                           (plots.length === 1 ? "" : "s") + " (" +
                           runs.map((v) => v.toFixed(0)).join(", ") + ")");
+
+        /* what a worker draw list would cost to send and replay */
+        const list = new ListPainter();
+        const listed = new Stopwatch().Start();
+        for (const plot of plots)
+            Plot3D.drawRegion(list, 540, 380, plot);
+        listed.Stop();
+        Console.WriteLine("Plot3D, list: " + list.commands + " commands, " +
+                          list.points.toFixed(0) + " points, " +
+                          list.texts + " text chars, " +
+                          (list.bytes / 1000000).toFixed(2) + " MB, " +
+                          milliseconds(listed) + " ms to build");
+        const names = [];
+        for (const name in list.calls)
+            names.push(name);
+        names.sort();
+        const summary = [];
+        for (const name of names)
+            summary.push(name + "=" + list.calls[name]);
+        Console.WriteLine("  " + summary.join(" "));
     }
 
     const out = Path.Join(Environment.TempDirectory, "perf-" + name + ".pdf");
