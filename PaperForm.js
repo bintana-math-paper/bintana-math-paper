@@ -3659,9 +3659,13 @@ class PaperForm extends Form {
     openFind() {
         if (!this.findPanel) {
             const panel = new Panel();
-            panel.Arrangement = "Horizontal";
+            panel.Arrangement = "Vertical";
             panel.Spacing = 4;
             panel.Margin = 6;
+
+            const findRow = new Panel();
+            findRow.Arrangement = "Horizontal";
+            findRow.Spacing = 4;
             const box = new TextBox();
             box.Width = 220;
             box.Placeholder = "Find in formulas and text";
@@ -3678,13 +3682,36 @@ class PaperForm extends Form {
             const count = new Label();
             count.Width = 70;
             count.Style = "dim-label";
-            panel.Add(box);
-            panel.Add(previous);
-            panel.Add(next);
-            panel.Add(count);
+            findRow.Add(box);
+            findRow.Add(previous);
+            findRow.Add(next);
+            findRow.Add(count);
+
+            const replaceRow = new Panel();
+            replaceRow.Arrangement = "Horizontal";
+            replaceRow.Spacing = 4;
+            const replacement = new TextBox();
+            replacement.Width = 220;
+            replacement.Placeholder = "Replace with";
+            replacement.On("Activate", () => this.replaceCurrent());
+            const replace = new Button();
+            replace.Text = "Replace";
+            replace.Tooltip = "Replace the match in the selected region";
+            replace.On("Click", () => this.replaceCurrent());
+            const all = new Button();
+            all.Text = "All";
+            all.Tooltip = "Replace every match in the paper";
+            all.On("Click", () => this.replaceAll());
+            replaceRow.Add(replacement);
+            replaceRow.Add(replace);
+            replaceRow.Add(all);
+
+            panel.Add(findRow);
+            panel.Add(replaceRow);
             this.findPanel = panel;
             this.findBox = box;
             this.findCount = count;
+            this.replaceBox = replacement;
         }
         Popover.Show(this.findPanel, BtnFind, { Position: "Bottom" });
         Timer.After(0, () => {
@@ -3750,6 +3777,56 @@ class PaperForm extends Form {
         if (this.findCount)
             this.findCount.Text = (at + 1) + " of " + matches.length;
         this.Status.Text = "Region " + (index + 1) + " matches “" + query + "”";
+    }
+
+    /* Replace in the selected region, or the next match when that one holds
+     * none; the paper is rebuilt and the change is one undo step. */
+    replaceCurrent() {
+        if (!this.findBox || !this.replaceBox || !this.document)
+            return;
+        const query = this.findBox.Text, replacement = this.replaceBox.Text;
+        const at = this.pageSelection;
+        const region = at >= 0 ? this.document.regions[at] : null;
+        if (!region) {
+            this.findNext(1);
+            return;
+        }
+        if (this.sheetEdit)
+            this.finishSheetEdit();
+        this.flushEdits();
+        const count = Document.replaceIn(region, query, replacement);
+        if (!count) {
+            this.Status.Text = "No “" + query + "” in region " + (at + 1);
+            this.findNext(1);
+            return;
+        }
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        this.commit("Replace");
+        this.Status.Text = "Replaced " + count + " in region " + (at + 1);
+        this.findNext(0);
+    }
+
+    /* Replace every match in the paper, in one undo step. */
+    replaceAll() {
+        if (!this.findBox || !this.replaceBox || !this.document)
+            return;
+        if (this.sheetEdit)
+            this.finishSheetEdit();
+        this.flushEdits();
+        const count = Document.replaceText(this.document, this.findBox.Text,
+                                           this.replaceBox.Text);
+        if (!count) {
+            this.Status.Text = "No “" + this.findBox.Text + "” to replace";
+            return;
+        }
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        this.commit("Replace all");
+        this.Status.Text = "Replaced " + count + " match" + (count === 1 ? "" : "es");
+        this.findNext(0);
     }
 
     /* ---------------------------------------------------------- View menu */

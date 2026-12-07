@@ -44,7 +44,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   dialogs search by name and description, by category or quantity; every
   function and unit they offer is evaluated by the test suite.  **Find**
   (Ctrl+F, F3) is a popover that steps through the regions whose source or
-  result holds the words.  **Preferences** (Ctrl+,) keep automatic
+  result holds the words; it also replaces in the selected region or across
+  the paper, one undo step, in the fields a person edits (never a computed
+  result).  **Preferences** (Ctrl+,) keep automatic
   calculation, the delay after typing, the digits of a new paper, the sidebar
   at start, reopening the last paper and the number of recent papers.
   **Format > Result format…** brings the result card into view;

@@ -3881,6 +3881,27 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[parsed.regions.length - 1].type, "text");
     }
 
+    /* Find & Replace: the editable fields, case-insensitively, and never a
+     * computed result. */
+    testReplaceText() {
+        const document = this.doc();
+        document.regions.push({ type: "text", source: "The mass is mass", rich: false });
+        document.regions.push({ type: "math", source: "mass := 2 kg", result: "2 kg" });
+        document.regions.push({ type: "solve", equations: "mass = 2",
+                                variables: "mass" });
+        const count = Document.replaceText(document, "MASS", "weight");
+        this.Eq(count, 4, "two in the text, one in the formula, one in the block");
+        this.Eq(document.regions[0].source, "The weight is weight");
+        this.Eq(document.regions[1].source, "weight := 2 kg");
+        this.Eq(document.regions[1].result, "2 kg", "a result is not replaced");
+        this.Eq(document.regions[2].equations, "weight = 2");
+        this.Eq(document.regions[2].variables, "mass", "a variable list is not source");
+        this.Eq(Document.replaceText(document, "weight", "mass", 1), 1,
+                "only the region asked for");
+        this.Eq(document.regions[1].source, "mass := 2 kg");
+        this.Eq(Document.replaceText(document, "", "x"), 0, "an empty query does nothing");
+    }
+
     testCloneRegion() {
         const document = Document.example();
         for (let i = 0; i < document.regions.length; i++) {
