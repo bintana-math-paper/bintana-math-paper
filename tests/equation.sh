@@ -61,7 +61,7 @@ JSON
 PID=$!
 sleep 5
 
-if ! xdotool search --name "^Math Papper$" >/dev/null 2>&1; then
+if ! xdotool search --name "Math Papper" >/dev/null 2>&1; then
     echo "equation: the app window did not appear" >&2
     cat "$TMP/app.log" >&2 || true
     exit 1

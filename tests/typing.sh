@@ -56,7 +56,7 @@ JSON
 PID=$!
 sleep 5
 
-WID=$(xdotool search --name "^Math Papper$" | head -1)
+WID=$(xdotool search --name "Math Papper" | head -1)
 if [[ -z $WID ]]; then
     echo "typing: the app window did not appear" >&2
     cat "$TMP/app.log" >&2 || true

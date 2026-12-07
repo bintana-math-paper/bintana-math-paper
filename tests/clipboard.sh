@@ -44,7 +44,7 @@ cp "$ROOT/tests/clipboard.mpaper" "$TMP/clip.mpaper"
 PID=$!
 sleep 4
 
-WID=$(xdotool search --name "^Math Papper$" | head -1)
+WID=$(xdotool search --name "Math Papper" | head -1)
 if [[ -z $WID ]]; then
     echo "clipboard: the app window did not appear" >&2
     cat "$TMP/app.log" >&2 || true

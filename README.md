@@ -23,10 +23,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   text styles, bold/italic/list, text alignment, *Align regions* and *Separate
   overlapping regions*), **Math** (Calculate now, Automatic calculation) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
-  A paper with unsaved changes asks before it is closed, replaced or the
-  window goes.  A saved paper's changes are also copied to a `.autosave`
-  beside it every half minute; opening the paper after a crash offers that
-  copy, and a clean save or close removes it.
+  **File > New paper** starts a blank sheet; the first window opens a small
+  example paper.  The window title names the paper and marks it with `•`
+  while it has unsaved changes.  A paper with unsaved changes asks before it
+  is closed, replaced or the window goes.  A saved paper's changes are also
+  copied to a `.autosave` beside it every half minute; opening the paper after
+  a crash offers that copy, and a clean save or close removes it.
 - An **icon toolbar** (document, clipboard, undo, every region type, Insert
   function `f(x)` and unit `kg`, Find, Calculate, an *Auto* toggle for
   automatic calculation and a zoom popover) and a **format bar** that follows
@@ -236,7 +238,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   multiplication or a linear solve with a residual, with the result drawn in
   the region and the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
-  or the whole page; **Edit > Copy the region as an image** puts the selected
+  or the whole page; with a region selected, **Ctrl+C**, **Ctrl+X**,
+  **Ctrl+V** and **Ctrl+D** do the same and **Ctrl+Z**/**Ctrl+Shift+Z** undo
+  and redo the sheet.  The toolbar's copy button copies the selected region,
+  or every region when nothing is selected.  **Edit > Copy the region as an
+  image** puts the selected
   graph, text, formula, table, matrix, solve/ODE block or image on the
   clipboard as a PNG (a data region is its chart, not its table).  Each is
   undoable.
@@ -787,7 +793,7 @@ lib/mathpaper/       the widget-free library
   Rich.js              **bold**, *italic*, `- ` items and links: source <-> model
   TextEdit.js          caret, selection and typing over that model
   Catalog.js           functions, units and palette buttons, with templates
-  LinearAlgebra.js     determinant, inverse and symmetric eigenvalues
+  LinearAlgebra.js     determinant, inverse and eigenvalues (real or complex)
   MathAst.js           source tree and linear round trip
   MathLatex.js         display-LaTeX reader
   Mathml.js            MathML and the HTML formula check
@@ -860,6 +866,8 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 - [`docs/architecture.md`](docs/architecture.md) — the module and format
   contracts.
 - [`docs/plan.md`](docs/plan.md) — milestones, next increments and risks.
+- [`docs/opportunities.md`](docs/opportunities.md) — usability, features,
+  correctness and process opportunities, with their status.
 - [`docs/README.md`](docs/README.md) — the index.
 
 ## Known limits

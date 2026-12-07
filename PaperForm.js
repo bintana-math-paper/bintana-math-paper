@@ -179,6 +179,7 @@ class PaperForm extends Form {
         Scroll.ScrollY = 0;
         this.recalculate();
         this.dirty = false;
+        this.updateTitle();
 
         this.undo.Clear();
         this.undo.MarkClean();
@@ -190,6 +191,19 @@ class PaperForm extends Form {
             if (!this.sheetEdit)
                 PageCanvas.SetFocus();
         });
+    }
+
+    /* The window title names the paper that is open and says when it has
+     * changes that are not saved.  The sheet's own title is a text region;
+     * this one is the window manager's. */
+    updateTitle() {
+        if (!this.document) {
+            this.Text = "Math Papper";
+            return;
+        }
+        const name = this.path ? Path.Name(this.path)
+                               : (this.document.title || "Untitled");
+        this.Text = name + (this.dirty ? " •" : "") + " — Math Papper";
     }
 
     /* The region's editor, made now if this is the first time it is asked
@@ -711,6 +725,7 @@ class PaperForm extends Form {
                 this.document.title = title.source || "";
         }
         this.dirty = true;
+        this.updateTitle();
         if (this.timer)
             this.timer.Stop();
         /* With automatic calculation off the sheet still re-measures and
@@ -916,6 +931,11 @@ class PaperForm extends Form {
     }
 
     updatePickButton() {
+        const selected = this.selectedView();
+        if (selected) {
+            BtnCopyPage.Tooltip = "Copy the selected region";
+            return;
+        }
         const count = this.pickedCount();
         BtnCopyPage.Tooltip = count
             ? "Copy the " + count + " picked region" + (count === 1 ? "" : "s")
@@ -1040,6 +1060,7 @@ class PaperForm extends Form {
             File.Save(path, this.document.toJSON());
             this.path = path;
             this.dirty = false;
+            this.updateTitle();
             Recovery.clear(path);
             this.undo.MarkClean();
             this.updateUndo();
@@ -2592,6 +2613,23 @@ class PaperForm extends Form {
          * a typing key must not nudge or scribble on the region below. */
         if (this.sheetCrop)
             return true;
+        /* The sheet's own edit keys, with no formula or paragraph open: the
+         * editors answer these themselves while they have the focus. */
+        if (ctrl && !alt) {
+            const k = key.length === 1 ? key.toLowerCase() : key;
+            if (k === "z") {
+                if (shift)
+                    this.redoStep();
+                else
+                    this.undoStep();
+                return true;
+            }
+            if (k === "y") { this.redoStep(); return true; }
+            if (k === "c") { this.MnuEditCopyRegion_Click(); return true; }
+            if (k === "x") { this.MnuEditCut_Click(); return true; }
+            if (k === "v") { this.pasteRegion(); return true; }
+            if (k === "d") { this.MnuEditDuplicate_Click(); return true; }
+        }
         if ((key === "c" || key === "C") && !ctrl && !alt && !shift &&
             !this.sheetCrop && this.pageSelection >= 0) {
             const region = this.document.regions[this.pageSelection];
@@ -3048,6 +3086,7 @@ class PaperForm extends Form {
         this.commit(edit.view.data && edit.view.data.type === "text"
                     ? "Edit text" : "Edit a region");
         this.Status.Text = "Region " + (edit.index + 1) + " back on the sheet";
+        PageCanvas.SetFocus();
     }
 
     regionLabel(region) {
@@ -3094,6 +3133,7 @@ class PaperForm extends Form {
     updateSelectionInfo() {
         if (!this.document)
             return;
+        this.updatePickButton();
         const index = this.pageSelection;
         if (index < 0 || index >= this.document.regions.length) {
             PropType.Text = "Nothing selected";
@@ -4607,6 +4647,12 @@ class PaperForm extends Form {
     }
 
     updateStatus() {
+        this.updateTitle();
+        if (!this.document) {
+            Status.Text = "No paper";
+            return;
+        }
+
         let errors = 0;
         for (let i = 0; i < this.document.regions.length; i++) {
             const type = this.document.regions[i].type;
@@ -4616,17 +4662,19 @@ class PaperForm extends Form {
                 errors++;
         }
 
-        const version = (typeof Qalculate !== "undefined" && Qalculate.Available)
-                      ? Qalculate.Version : "not available";
-        let text = this.document.regions.length + " region" +
-                   (this.document.regions.length === 1 ? "" : "s") +
-                   " · Qalculate " + version;
+        const page = this.currentPageNumber();
+        const pages = Math.max(1, Pdf.pageCount(this.document));
+        let text = "Page " + page + " of " + pages + " · " +
+                   this.document.regions.length + " region" +
+                   (this.document.regions.length === 1 ? "" : "s");
         if (errors)
             text += " · " + errors + " error" + (errors === 1 ? "" : "s");
         if (this.passJob || this.sceneWork.length)
             text += " · calculating…";
         if (this.dirty)
             text += " · modified";
+        if (typeof Qalculate === "undefined" || !Qalculate.Available)
+            text += " · Qalculate not available";
         Status.Text = text;
     }
 
@@ -4646,7 +4694,12 @@ class PaperForm extends Form {
     }
 
     BtnNew_Click() {
-        this.whenSaved(() => this.newDocument(Document.example(), ""));
+        this.whenSaved(() => {
+            const blank = new Document("");
+            blank.precision = this.prefs.precision;
+            this.newDocument(blank, "");
+            this.Status.Text = "A new paper";
+        });
     }
 
     BtnOpen_Click() {
@@ -4715,7 +4768,14 @@ class PaperForm extends Form {
     BtnSolve_Click() { this.addRegion("solve"); }
     BtnOde_Click() { this.addRegion("ode"); }
     BtnPasteRegion_Click() { this.pasteRegion(); }
-    BtnCopyPage_Click() { this.copyPage(); }
+    BtnCopyPage_Click() {
+        const view = this.selectedView();
+        if (view) {
+            this.copyRegion(view);
+            return;
+        }
+        this.copyPage();
+    }
 
     BtnCalculate_Click() { this.recalculate(); }
 

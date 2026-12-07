@@ -62,7 +62,7 @@ JSON
 PID=$!
 sleep 5
 
-if ! xdotool search --name "^Math Papper$" >/dev/null 2>&1; then
+if ! xdotool search --name "Math Papper" >/dev/null 2>&1; then
     echo "undo: the app window did not appear" >&2
     cat "$TMP/app.log" >&2 || true
     exit 1
@@ -74,8 +74,8 @@ place() {
     xdotool mousemove "$1" "$2" click 1
     sleep 0.5
 }
-undo() { xdotool mousemove 273 47 click 1; sleep 1.0; }
-redo() { xdotool mousemove 310 47 click 1; sleep 1.0; }
+undo() { xdotool key --clearmodifiers ctrl+z; sleep 1.0; }
+redo() { xdotool key --clearmodifiers ctrl+shift+z; sleep 1.0; }
 save() { xdotool mousemove 96 47 click 1; sleep 1.5; }
 
 # A field of the paper's one body paragraph (the title is the other text
