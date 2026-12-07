@@ -2896,20 +2896,23 @@ class PaperForm extends Form {
          * height. */
         if (edit.text)
             rect.height = Math.max(rect.height, edit.host.Height - 2);
-        const t = 2;
-        const x = Math.round(rect.x) - t;
-        const y = Math.round(rect.y) - t;
-        const w = Math.round(rect.width) + 2 * t;
-        const h = Math.round(rect.height) + 2 * t;
+        /* The selection strokes its box at -2 with width 1.5, so its outer
+         * edge is 2.75 out; the bars cover exactly those pixels, or the
+         * green box reads as a smaller box than the blue one. */
+        const t = 2, half = 0.75;
+        const left = Math.floor(rect.x - 2 - half);
+        const top = Math.floor(rect.y - 2 - half);
+        const right = Math.ceil(rect.x + rect.width + 2 + half);
+        const bottom = Math.ceil(rect.y + rect.height + 2 + half);
         const bars = edit.ring;
-        bars[0].X = x;         bars[0].Y = y;
-        bars[0].Width = w;     bars[0].Height = t;
-        bars[1].X = x;         bars[1].Y = y + h - t;
-        bars[1].Width = w;     bars[1].Height = t;
-        bars[2].X = x;         bars[2].Y = y + t;
-        bars[2].Width = t;     bars[2].Height = h - 2 * t;
-        bars[3].X = x + w - t; bars[3].Y = y + t;
-        bars[3].Width = t;     bars[3].Height = h - 2 * t;
+        bars[0].X = left;      bars[0].Y = top;
+        bars[0].Width = right - left; bars[0].Height = t;
+        bars[1].X = left;      bars[1].Y = bottom - t;
+        bars[1].Width = right - left; bars[1].Height = t;
+        bars[2].X = left;      bars[2].Y = top + t;
+        bars[2].Width = t;     bars[2].Height = bottom - top - 2 * t;
+        bars[3].X = right - t; bars[3].Y = top + t;
+        bars[3].Width = t;     bars[3].Height = bottom - top - 2 * t;
     }
 
     /* A region added from the toolbar starts under the last one on the
