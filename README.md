@@ -902,11 +902,12 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
   definition cycle is still reported per region.
 - The sheet edits **math and text** in place.  Text is edited on the page's
   own drawing of the paragraph, so the editor, the sheet, the print preview
-  and the PDF lay it out with one Pango layout.  The region's selection box
-  stays while the editor has the focus, drawn green instead of blue, and the
-  region is still selected when the editor closes.  The formula editor still
-  reads keys by name, so a dead-key accent does not reach a formula.  A
-  paragraph that is not a list item but starts with `- ` is saved as `\- `.
+  and the PDF lay it out with one Pango layout.  The pointer is an I-beam
+  over a text or formula region.  The region's selection box stays while the
+  editor has the focus, drawn green instead of blue, and the region is still
+  selected when the editor closes.  The formula editor still reads keys by
+  name, so a dead-key accent does not reach a formula.  A paragraph that is
+  not a list item but starts with `- ` is saved as `\- `.
   The block types with settings (data, matrix, solve, ODE, plot, 3D plot)
   open a settings dialog on double-click.
 - A 3D plot refuses a surface it can neither solve for `z` nor compile (one

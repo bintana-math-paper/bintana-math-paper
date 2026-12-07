@@ -2321,6 +2321,9 @@ class PaperForm extends Form {
     }
 
     PageCanvas_MouseMove(x, y, button, ctrl, shift) {
+        if (!this.sheetCrop && !this.sheetDrag && !this.sheetResize &&
+            !this.sheetInsert)
+            this.updateSheetCursor(x, y);
         if (this.sheetCrop && this.sheetCrop.drag) {
             const crop = this.sheetCrop;
             const region = this.document.regions[crop.index];
@@ -2453,6 +2456,20 @@ class PaperForm extends Form {
         this.renderPageView();
         this.Status.Text = "Region " + (resize.index + 1) + " · " +
                            region.width + " × " + region.height;
+    }
+
+    /* The regions edited in place take an I-beam pointer; the rest of the
+     * sheet keeps the arrow. */
+    updateSheetCursor(x, y) {
+        if (!this.document)
+            return;
+        const hit = this.pageHit(x, y);
+        const region = hit ? this.document.regions[hit.index] : null;
+        const editable = region &&
+                         (region.type === "text" || region.type === "math");
+        const want = editable ? "Text" : "Arrow";
+        if (PageCanvas.Cursor !== want)
+            PageCanvas.Cursor = want;
     }
 
     PageCanvas_MouseUp(x, y, button, ctrl, shift) {
@@ -2757,6 +2774,7 @@ class PaperForm extends Form {
         view.Spacing = 0;
         view.Border = "";
         view.Background = "#ffffff";
+        view.Cursor = "Text";
         view.HAlign = "Fill";
         view.HExpand = true;
         view.Header.Visible = false;
