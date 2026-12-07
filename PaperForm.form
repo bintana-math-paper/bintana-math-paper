@@ -1397,6 +1397,10 @@
           "text": "Copy the region"
         },
         {
+          "name": "MnuEditCopyImage",
+          "text": "Copy the region as an image"
+        },
+        {
           "name": "MnuEditPaste",
           "text": "Paste a region"
         },

@@ -221,6 +221,9 @@ that copy after a crash; `save` and a clean close remove it.
 
 `Pdf.pageBitmap` is the same page as a `Bitmap` (a PNG export in File >
 Export), drawn with `Drawing.ToBitmap` when the runtime has it.
+`Pdf.regionBitmap` is one region instead — a graph, text, formula, table,
+matrix or solve/ODE block — and `Edit > Copy the region as an image` puts
+its PNG on the clipboard; a data region is its chart, not the table above.
 
 `Pdf.pageMap` is now the **old flow's** layout: it computes the page, y and
 `startsPage` of every region from natural heights, and `Document.placeFlow`

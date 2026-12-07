@@ -236,7 +236,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   multiplication or a linear solve with a residual, with the result drawn in
   the region and the PDF.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
-  or the whole page; each is undoable.
+  or the whole page; **Edit > Copy the region as an image** puts the selected
+  graph, text, formula, table, matrix, solve/ODE block or image on the
+  clipboard as a PNG (a data region is its chart, not its table).  Each is
+  undoable.
 - **Save/open** `.mpaper` (JSON, no hidden state), with each region's page and
   rectangle saved beside its source; **PDF export** draws those same
   coordinates, with wrapped text, 2D source, solve blocks, ODE curves and

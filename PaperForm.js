@@ -861,6 +861,35 @@ class PaperForm extends Form {
         this.Status.Text = "Copied a region";
     }
 
+    /* The selected region as a PNG on the clipboard, at twice its page size:
+     * a graph, a text, a formula, a table, a matrix, a solve/ODE block or an
+     * image.  A data region is its chart, not the table and summary above it. */
+    copyRegionImage(region) {
+        if (!region || !this.document || region.type === "pagebreak")
+            return;
+        const geometry = Document.geometryOf(region);
+        let width = geometry ? geometry.width : 480;
+        let height = geometry ? geometry.height : 300;
+        if (region.type === "data")
+            height = 280;
+        else if (region.type === "ode")
+            height = 260;
+        else if (!(height > 0))
+            height = 300;
+        this.flushEdits();
+        this.recalculate();
+        this.whenCalculated(() => {
+            try {
+                const bitmap = Pdf.regionBitmap(this.document, region, width,
+                                                height, 2, this.engine);
+                Clipboard.CopyImage(bitmap.ToPng());
+                this.Status.Text = "Copied the region as an image";
+            } catch (error) {
+                Message.Error("Could not copy the region: {0}", error.message);
+            }
+        });
+    }
+
     pickRegion(view, active) {
         view.picked = active === true;
         this.updatePickButton();
@@ -895,6 +924,15 @@ class PaperForm extends Form {
         Clipboard.Copy(Document.pagePayload(regions));
         this.Status.Text = "Copied " + regions.length + " region" +
                            (regions.length === 1 ? "" : "s");
+    }
+
+    currentPageNumber() {
+        if (this.pageSelection >= 0 && this.document) {
+            const geometry = Document.geometryOf(this.document.regions[this.pageSelection]);
+            if (geometry)
+                return geometry.page;
+        }
+        return this.document ? this.sheetShown().first : 1;
     }
 
     pasteRegion() {
@@ -3669,6 +3707,17 @@ class PaperForm extends Form {
         const view = this.selectedView();
         if (view)
             this.copyRegion(view);
+    }
+
+    MnuEditCopyImage_Click() {
+        const index = this.pageSelection;
+        const region = index >= 0 && this.document
+                     ? this.document.regions[index] : null;
+        if (!region || region.type === "pagebreak") {
+            this.Status.Text = "Select a region first";
+            return;
+        }
+        this.copyRegionImage(region);
     }
 
     MnuEditDuplicate_Click() {

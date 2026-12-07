@@ -6263,6 +6263,32 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A graph region as a bitmap: white under it, at the size and scale
+     * asked for; a PNG when saved. */
+    testRegionBitmap() {
+        const document = this.doc();
+        document.regions.push({ type: "plot", expression: "sin(x)",
+                                xmin: 0, xmax: 6, ymin: -1, ymax: 1,
+                                width: 400, height: 260, xname: "x" });
+        document.regions.push({ type: "text", source: "A paragraph",
+                                width: 300, height: 40 });
+        this.engine.evaluateDocument(document);
+        const bitmap = Pdf.regionBitmap(document, document.regions[0],
+                                        400, 260, 1, this.engine);
+        this.Eq(bitmap.Width, 400, "the graph's width");
+        this.Eq(bitmap.Height, 260, "the graph's height");
+        const text = Pdf.regionBitmap(document, document.regions[1],
+                                      300, 40, 1, this.engine);
+        this.Eq(text.Width, 300, "a text region has an image too");
+        this.Eq(text.Height, 40);
+        const path = Path.Join(Application.CacheDirectory, "math-region.png");
+        bitmap.Save(path);
+        const info = File.Info(path);
+        this.Check(info !== null && info.Size > 0, "the region PNG was written");
+        this.Eq(info.Type, "image/png", "and it is a PNG");
+        File.Delete(path);
+    }
+
     /* A paper's own facts in the PDF: metadata, a bookmark per title/heading,
      * and the external, bookmark and page links a paragraph carries. */
     testPdfMetadataAndLinks() {
