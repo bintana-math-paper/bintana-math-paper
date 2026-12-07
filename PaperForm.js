@@ -2289,6 +2289,16 @@ class PaperForm extends Form {
     }
 
     PageCanvas_DblClick(x, y, button, ctrl, shift) {
+        /* The second press of the double click started a move of the region
+         * under the pointer; the modal editor or settings dialog takes the
+         * release, so without this the region would keep following the
+         * pointer after the dialog closes. */
+        this.sheetDrag = null;
+        this.sheetResize = null;
+        if (this.snapGuides) {
+            this.snapGuides = null;
+            PageCanvas.Redraw();
+        }
         if (this.sheetCrop) {
             this.applyCrop();
             return;
