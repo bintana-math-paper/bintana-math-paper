@@ -237,6 +237,28 @@ function paper(name) {
         for (const name of names)
             summary.push(name + "=" + list.calls[name]);
         Console.WriteLine("  " + summary.join(" "));
+
+        /* the sheet bitmap's two ways out: cairo's PNG decoded again, and the
+         * surface kept as a Bitmap */
+        if (typeof Drawing.ToBitmap === "function") {
+            const w = 540, h = 380;
+            const draw = (p, pw, ph) => {
+                p.Scale(pw / w);
+                Plot3D.drawRegion(p, w, h, plots[0]);
+            };
+            const viaPng = new Stopwatch().Start();
+            const bytes2 = Drawing.ToPng(w, h, draw);
+            const decoded = Bitmap.FromBytes(bytes2);
+            viaPng.Stop();            const direct = new Stopwatch().Start();
+            const kept = Drawing.ToBitmap(w, h, draw);
+            direct.Stop();
+            Console.WriteLine("bitmap: png+decode " + milliseconds(viaPng) +
+                              " ms (" + bytes2.Length + " bytes, " +
+                              decoded.Width + "x" + decoded.Height +
+                              "), tobitmap " +
+                              milliseconds(direct) + " ms (" + kept.Width + "x" +
+                              kept.Height + ")");
+        }
     }
 
     const out = Path.Join(Environment.TempDirectory, "perf-" + name + ".pdf");

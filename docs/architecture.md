@@ -372,7 +372,9 @@ after queues them again.
 
 A 3D plot's sheet bitmap (`Plot3D.sheetRaster`, keyed by scene, view and size)
 was made the first time the plot was drawn: a scroll reaching it stopped for
-that long.  Once the pass and the scenes the view shows are done, `warmSheet`
+that long.  `Drawing.ToBitmap` keeps the drawn surface as a `Bitmap` when the
+runtime has it; an older one goes through `ToPng` and `Bitmap.FromBytes`.
+Once the pass and the scenes the view shows are done, `warmSheet`
 makes the bitmaps of the plots on the pages the view shows -- and one view
 above and
 below -- one per turn, nearest first (`Pdf.prepareSheet`, with the same size
