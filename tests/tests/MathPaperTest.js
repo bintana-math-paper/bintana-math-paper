@@ -1789,6 +1789,7 @@ class MathPaperTest extends Test {
     testLatexExport() {
         this.Eq(Latex.escape("50% of $x_1$ & {y}"),
                 "50\\% of \\$x\\_1\\$ \\& \\{y\\}");
+        this.Eq(Latex.escape("a\\b"), "a\\textbackslash{}b");
 
         const document = this.doc();
         document.title = "A & B";
@@ -4100,6 +4101,12 @@ class MathPaperTest extends Test {
         this.Eq(quantity.right.name, "N");
         this.Check(MathLayout.layout("$\\qty{6}{\\N}$").w > 0,
                    "a quantity with a unit lays out");
+        this.Eq(MathLatex.unitText("\\mathrm{kg}\\cdot\\mathrm{m}"), "kg·m");
+        this.Eq(MathLatex.unitText("\\mathrm{kg}\\cdot m"), "kg·m");
+        this.Eq(MathLatex.unitText("\\frac{\\mathrm{kg}}{\\mathrm{s}^{2}}"),
+                "kg/s^2");
+        this.Eq(MathLatex.unitText("\\Omega"), "Ω");
+        this.Eq(MathLatex.unitText("\\micro\\second"), "µs");
 
         const boxes = [
             "$\\displaystyle \\frac{1}{3}$",
@@ -4148,9 +4155,16 @@ class MathPaperTest extends Test {
         const scientific = ResultFormat.of({ mode: "scientific", places: 3,
                                              trailing: false });
         this.Eq(ResultFormat.text("1234.5678", scientific), "1.235×10^3");
+        this.Eq(ResultFormat.scientific(1000, 3), "1.000×10^3");
+        this.Eq(ResultFormat.scientific(1e6, 3), "1.000×10^6");
+        this.Eq(ResultFormat.scientific(9.9999, 3), "1.000×10^1");
+        this.Eq(ResultFormat.scientific(-1000, 3), "-1.000×10^3");
         const engineering = ResultFormat.of({ mode: "engineering", places: 2,
                                               trailing: false });
         this.Eq(ResultFormat.text("1234.5678", engineering), "1.23×10^3");
+        this.Eq(ResultFormat.engineering(1000, 2), "1.00×10^3");
+        this.Eq(ResultFormat.engineering(1e6, 2), "1.00×10^6");
+        this.Eq(ResultFormat.engineering(999.9999, 2), "1.00×10^3");
 
         const region = { type: "math", source: "x =", result: "1234.5678",
                          format: decimal };
