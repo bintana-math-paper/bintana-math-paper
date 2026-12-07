@@ -24,7 +24,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   overlapping regions*), **Math** (Calculate now, Automatic calculation) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
   A paper with unsaved changes asks before it is closed, replaced or the
-  window goes.
+  window goes.  A saved paper's changes are also copied to a `.autosave`
+  beside it every half minute; opening the paper after a crash offers that
+  copy, and a clean save or close removes it.
 - An **icon toolbar** (document, clipboard, undo, every region type, Insert
   function `f(x)` and unit `kg`, Find, Calculate, an *Auto* toggle for
   automatic calculation and a zoom popover) and a **format bar** that follows

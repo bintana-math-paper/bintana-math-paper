@@ -3924,6 +3924,25 @@ class MathPaperTest extends Test {
         this.Eq(Document.replaceText(document, "", "x"), 0, "an empty query does nothing");
     }
 
+    /* The autosaved copy beside a paper: written, read back, removed, and no
+     * copy for a paper that has never been saved. */
+    testRecovery() {
+        const path = Path.Join(Application.CacheDirectory, "math-recovery-test.mpaper");
+        Recovery.clear(path);
+        const document = Document.example();
+        document.title = "Recover me";
+        this.Check(Recovery.write(document, path), "the copy is written");
+        this.Check(Recovery.exists(path), "and it is there");
+        const read = Recovery.read(path);
+        this.Check(read !== null, "and it reads back");
+        if (read)
+            this.Eq(read.title, "Recover me");
+        Recovery.clear(path);
+        this.Check(!Recovery.exists(path), "and it is removed");
+        this.Check(Recovery.write(document, "") === false,
+                   "a paper with no path has nowhere to put a copy");
+    }
+
     testCloneRegion() {
         const document = Document.example();
         for (let i = 0; i < document.regions.length; i++) {

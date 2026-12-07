@@ -215,6 +215,12 @@ The File menu's **Save as…** asks for a path and calls the same `save`;
 `Paginate` answers `Pdf.pageCount` and its `DrawPage` calls `Pdf.drawPage`,
 the same sheet body `Pdf.write` uses, scaled into the paper the printer
 gives.  `Pdf.write` and the print dialog therefore draw one implementation.
+While a saved paper is dirty, `PaperForm.autosave` writes
+`<paper>.autosave` every half minute through `Recovery`, and `open` offers
+that copy after a crash; `save` and a clean close remove it.
+
+`Pdf.pageBitmap` is the same page as a `Bitmap` (a PNG export in File >
+Export), drawn with `Drawing.ToBitmap` when the runtime has it.
 
 `Pdf.pageMap` is now the **old flow's** layout: it computes the page, y and
 `startsPage` of every region from natural heights, and `Document.placeFlow`

@@ -22,6 +22,7 @@
     "Data.js",
     "Tabular.js",
     "Raster.js",
+    "Recovery.js",
     "LinearAlgebra.js",
     "Latex.js",
     "Rich.js",

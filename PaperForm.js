@@ -23,6 +23,7 @@ class PaperForm extends Form {
         this.document  = null;
         this.path      = "";
         this.timer     = null;
+        this.recoveryTimer = null;
         this.dirty     = false;
         this.pageSelection = -1;
         this.sidebarVisible = true;
@@ -90,6 +91,10 @@ class PaperForm extends Form {
                 this.startPage = true;
             }
         }
+
+        /* A copy of the unsaved changes every half minute, beside the paper;
+         * a clean save or close removes it (`autosave`). */
+        this.recoveryTimer = Timer.Every(30000, () => this.autosave());
 
         try {
             const given = Application.Arguments[0];
@@ -972,6 +977,7 @@ class PaperForm extends Form {
             this.newDocument(document, path);
             this.Status.Text = "Opened " + path;
             this.rememberRecent(path);
+            Timer.After(150, () => this.offerRecovery());
             return true;
         } catch (error) {
             Message.Error("Could not open {0}: {1}", path, error.message);
@@ -988,6 +994,7 @@ class PaperForm extends Form {
             File.Save(path, this.document.toJSON());
             this.path = path;
             this.dirty = false;
+            Recovery.clear(path);
             this.undo.MarkClean();
             this.updateUndo();
             this.Status.Text = "Saved " + path;
@@ -995,6 +1002,40 @@ class PaperForm extends Form {
         } catch (error) {
             Message.Error("Could not save {0}: {1}", path, error.message);
         }
+    }
+
+    /* The timer's turn: the unsaved document beside the paper.  A paper with
+     * no path has nowhere to put a copy, and the editor's own commit will
+     * bring the change to the document before the next turn. */
+    autosave() {
+        if (this.closing || !this.document || !this.path || !this.dirty)
+            return;
+        Recovery.write(this.document, this.path);
+    }
+
+    /* A copy that is there when a paper opens means the last run did not
+     * save: read it, remove it, and ask.  A cancel keeps the paper as it is;
+     * the copy is gone either way, because the question was asked. */
+    offerRecovery() {
+        if (this.closing || this.captureDirectory || this.mathmlPath ||
+            !this.path || !Recovery.exists(this.path))
+            return;
+        const path = this.path;
+        const document = Recovery.read(path);
+        Recovery.clear(path);
+        if (!document)
+            return;
+        Confirm.Ask(Locale.Text("There is an autosaved copy of {0} with changes that were not saved. Recover them?",
+                                Path.Name(path)),
+                    () => {
+            if (this.closing)
+                return;
+            this.newDocument(document, path);
+            this.dirty = true;
+            this.Status.Text = "Recovered " + Path.Name(path);
+            this.updateStatus();
+        }, { Title: "Recover autosaved changes", Accept: "Recover",
+             Cancel: "Discard" });
     }
 
     /* File > Export as LaTeX and as MathML: the paper with its results, so
@@ -3589,6 +3630,7 @@ class PaperForm extends Form {
         Confirm.Ask(Locale.Text("{0} has changes that are not saved. Discard them?", name),
                     () => {
                         this.dirty = false;
+                        Recovery.clear(this.path);
                         then();
                     },
                     { Title: "Unsaved changes", Accept: "Discard changes",
@@ -4507,9 +4549,12 @@ class PaperForm extends Form {
         }
         if (this.timer)
             this.timer.Stop();
+        if (this.recoveryTimer)
+            this.recoveryTimer.Stop();
         if (this.zoomTimer)
             this.zoomTimer.Stop();
         this.closing = true;
+        Recovery.clear(this.path);
         this.planeJobs.forEach((job) => job.task.Stop({ KillAfter: 0 }));
         if (this.passJob)
             this.passJob.task.Stop({ KillAfter: 0 });
