@@ -263,6 +263,9 @@ class PaperForm extends Form {
         if (this.sheetEdit) {
             this.sheetEdit.view.Remove();
             this.sheetEdit.host.Remove();
+            if (this.sheetEdit.ring)
+                for (let i = 0; i < this.sheetEdit.ring.length; i++)
+                    this.sheetEdit.ring[i].Remove();
             this.sheetEdit = null;
         }
         this.sheetResize = null;
@@ -2741,7 +2744,9 @@ class PaperForm extends Form {
 
         /* The formula editor draws at its own size while the sheet zooms;
          * editing it at 100% is what keeps the caret on the glyph.  Text is
-         * drawn by the page's own code at the sheet's scale, at any zoom. */
+         * drawn by the page's own code at the sheet's scale, at any zoom.
+         * The sheet goes back to the zoom it had when the editor closes. */
+        const previousZoom = this.pageZoom;
         if (!text)
             this.pageZoom = 1;
         this.pageSelection = index;
@@ -2781,7 +2786,22 @@ class PaperForm extends Form {
         host.Add(view);
         PageSurface.Add(host);
 
-        this.sheetEdit = { index: index, host: host, view: view, text: text };
+        /* The page does not draw a region it is editing, so the selection
+         * box would vanish.  Four thin bars redraw the same box the page
+         * draws -- the region's selectable rectangle, not the editor's --
+         * in green rather than the selection's blue, and above the editor
+         * so a formula's full-width editor cannot hide it. */
+        const ring = [];
+        for (let edge = 0; edge < 4; edge++) {
+            const bar = new Panel();
+            bar.Background = PaperForm.editingColour;
+            bar.Focusable = false;
+            PageSurface.Add(bar);
+            ring.push(bar);
+        }
+
+        this.sheetEdit = { index: index, host: host, view: view, text: text,
+                           ring: ring, zoom: previousZoom };
         this.updateSelectionInfo();
         view.onBareEscape = () => this.finishSheetEdit();
         if (!text) {
@@ -2841,6 +2861,38 @@ class PaperForm extends Form {
             edit.host.Height = Math.round(Math.max(30, geometry.height) *
                                           zoom + 6);
         }
+        this.placeEditRing();
+    }
+
+    /* The box the page draws around a selected region, in the editing
+     * colour: the same `sheetRect` the selection uses, so a formula is
+     * boxed by its ink and a paragraph by its column. */
+    placeEditRing() {
+        const edit = this.sheetEdit;
+        if (!edit || !edit.ring)
+            return;
+        const rect = this.sheetRect(edit.index);
+        if (!rect)
+            return;
+        /* A paragraph grows as it is typed, before the sheet re-measures it:
+         * the box follows the editor, which is taller than the region's old
+         * height. */
+        if (edit.text)
+            rect.height = Math.max(rect.height, edit.host.Height - 2);
+        const t = 2;
+        const x = Math.round(rect.x) - t;
+        const y = Math.round(rect.y) - t;
+        const w = Math.round(rect.width) + 2 * t;
+        const h = Math.round(rect.height) + 2 * t;
+        const bars = edit.ring;
+        bars[0].X = x;         bars[0].Y = y;
+        bars[0].Width = w;     bars[0].Height = t;
+        bars[1].X = x;         bars[1].Y = y + h - t;
+        bars[1].Width = w;     bars[1].Height = t;
+        bars[2].X = x;         bars[2].Y = y + t;
+        bars[2].Width = t;     bars[2].Height = h - 2 * t;
+        bars[3].X = x + w - t; bars[3].Y = y + t;
+        bars[3].Width = t;     bars[3].Height = h - 2 * t;
     }
 
     /* A region added from the toolbar starts under the last one on the
@@ -2925,8 +2977,20 @@ class PaperForm extends Form {
         edit.view.onBareEscape = null;
         edit.view.Remove();
         edit.host.Remove();
+        if (edit.ring)
+            for (let i = 0; i < edit.ring.length; i++)
+                edit.ring[i].Remove();
+        /* A formula was edited at 100% for the caret's sake; the sheet goes
+         * back to the zoom the person had, unless they changed it meanwhile. */
+        if (!edit.text && this.pageZoom === 1 && edit.zoom !== 1)
+            this.pageZoom = edit.zoom;
         this.rebuild();
         this.recalculate();
+        /* The region that was edited stays selected, so the sheet shows the
+         * selection box again once the green editing box is gone. */
+        this.pageSelection = edit.index;
+        this.updateSelectionInfo();
+        PageCanvas.Redraw();
         this.commit(edit.view.data && edit.view.data.type === "text"
                     ? "Edit text" : "Edit a region");
         this.Status.Text = "Region " + (edit.index + 1) + " back on the sheet";
@@ -4473,6 +4537,7 @@ class PaperForm extends Form {
             this.renderPageView();
             this.pageSelection = index;
             this.updateSelectionInfo();
+            PageCanvas.Redraw();
             this.commit(this.regionLabel(region) + " settings");
         });
         dlg.Show();
@@ -4634,3 +4699,8 @@ class PaperForm extends Form {
  * type has no entry in `views`, as before. */
 PaperForm.viewTypes = ["math", "text", "pagebreak", "data", "matrix", "plot",
                        "plot3d", "solve", "ode", "table", "image"];
+
+/* The selection border is blue; while a region is edited in place the same
+ * box is green, so the sheet still says what is selected and that it is the
+ * editor that has the focus. */
+PaperForm.editingColour = "#2ec27e";
