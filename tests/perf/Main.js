@@ -249,7 +249,8 @@ function paper(name) {
             const viaPng = new Stopwatch().Start();
             const bytes2 = Drawing.ToPng(w, h, draw);
             const decoded = Bitmap.FromBytes(bytes2);
-            viaPng.Stop();            const direct = new Stopwatch().Start();
+            viaPng.Stop();
+            const direct = new Stopwatch().Start();
             const kept = Drawing.ToBitmap(w, h, draw);
             direct.Stop();
             Console.WriteLine("bitmap: png+decode " + milliseconds(viaPng) +
@@ -258,6 +259,16 @@ function paper(name) {
                               "), tobitmap " +
                               milliseconds(direct) + " ms (" + kept.Width + "x" +
                               kept.Height + ")");
+            /* the same figure with `ClipRectangle` shadowed by a no-op */
+            const noClip = (p, pw, ph) => {
+                p.ClipRectangle = () => {};
+                p.Scale(pw / w);
+                Plot3D.drawRegion(p, w, h, plots[0]);
+            };
+            const unclipped = new Stopwatch().Start();
+            Drawing.ToBitmap(w, h, noClip);
+            unclipped.Stop();
+            Console.WriteLine("bitmap: no clip " + milliseconds(unclipped) + " ms");
         }
     }
 
