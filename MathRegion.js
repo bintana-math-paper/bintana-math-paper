@@ -43,6 +43,8 @@ class MathRegion extends Component {
         this.dropSlot = null;
         this.dragAt = null;
         this.editBefore = null;
+        this.zoom = this.zoom || 1;
+        this.baseHeight = null;
 
         this.syncing = true;
         Input.Text = data.source || "";
@@ -784,7 +786,8 @@ class MathRegion extends Component {
             if (result)
                 height = Math.max(height, Math.ceil(result.h) + 8);
         }
-        MathCanvas.Height = Math.max(28, Math.min(160, height));
+        this.baseHeight = Math.max(28, Math.min(160, height));
+        MathCanvas.Height = Math.round(this.baseHeight * (this.zoom || 1));
     }
 
     /* ------------------------------------------------------------- cursor */
@@ -1099,7 +1102,12 @@ class MathRegion extends Component {
         const length = MathEdit.textOf(slot.node).length;
         if (!length || slot.w <= 0)
             return length;
-        const ratio = (x - slot.x) / slot.w;
+        const origin = this.editorAt;
+        /* At 100% the canvas and the layout share their pixels; at another
+         * zoom the click has to be brought into the layout's coordinates. */
+        const sx = origin && (this.zoom || 1) !== 1
+                 ? (x - origin.x) / origin.scale : x;
+        const ratio = (sx - slot.x) / slot.w;
         let at = Math.round(ratio * length);
         if (at < 0) at = 0;
         if (at > length) at = length;
@@ -1123,38 +1131,47 @@ class MathRegion extends Component {
     MathCanvas_Draw(p, width, height) {
         if (!this.ast)
             return;
+        const zoom = this.zoom || 1;
+        const viewWidth = width / zoom, viewHeight = height / zoom;
         const box = MathLayout.layoutTree(this.ast,
                                           MathLayout.painterMeasure(p),
                                           this.mathStyle());
         this.editorBox = box;
-        this.editorAt = MathLayout.drawBox(p, box, 4, 3, width - 8, height - 6);
-        if (!this.editorAt)
+
+        p.Push();
+        p.Scale(zoom);
+        const at = MathLayout.drawBox(p, box, 4, 3,
+                                      viewWidth - 8, viewHeight - 6);
+        this.editorAt = at ? { scale: at.scale * zoom,
+                               x: at.x * zoom, y: at.y * zoom } : null;
+        if (!at) {
+            p.Pop();
             return;
+        }
 
         if (this.inlineResult) {
             const result = MathLayout.layout(this.inlineResult, undefined,
                                              this.resultStyle());
             if (result) {
-                const at = this.editorAt;
                 const rx = at.x + box.w * at.scale + 10;
                 const ry = at.y + (box.axis - result.axis) * at.scale;
                 const resultStyle = this.resultStyle();
                 if (this.data && this.data.error)
                     resultStyle.color = "#a51d2d";
                 MathLayout.draw(p, rx, ry, this.inlineResult,
-                                Math.max(40, width - rx - 4),
+                                Math.max(40, viewWidth - rx - 4),
                                 result.h + 4, resultStyle);
             }
         }
 
         const focus = this.findCursorSlot(box) || this.firstSlot(box);
-        if (!focus)
+        if (!focus) {
+            p.Pop();
             return;
+        }
 
-        const at = this.editorAt;
         const selected = this.selectedSlots(box);
 
-        p.Push();
         p.Color = "rgba(53,132,228,0.12)";
         for (let i = 0; i < selected.length; i++) {
             const slot = selected[i];
@@ -1198,22 +1215,24 @@ class MathRegion extends Component {
         if (selected.length > 1) {
             const first = selected[0];
             const last = selected[selected.length - 1];
-            this.selectionHandles.push({
-                kind: "start",
-                x: at.x + first.x * at.scale,
-                y: at.y + (first.y + first.h / 2) * at.scale
-            });
-            this.selectionHandles.push({
-                kind: "end",
-                x: at.x + (last.x + last.w) * at.scale,
-                y: at.y + (last.y + last.h / 2) * at.scale
-            });
+            const handles = [
+                { kind: "start",
+                  x: at.x + first.x * at.scale,
+                  y: at.y + (first.y + first.h / 2) * at.scale },
+                { kind: "end",
+                  x: at.x + (last.x + last.w) * at.scale,
+                  y: at.y + (last.y + last.h / 2) * at.scale }
+            ];
             p.Color = "#3574e2";
-            for (let i = 0; i < this.selectionHandles.length; i++) {
-                const handle = this.selectionHandles[i];
+            for (let i = 0; i < handles.length; i++) {
+                const handle = handles[i];
                 p.Rectangle(handle.x - 4, handle.y - 4, 8, 8);
                 p.Fill();
             }
+            /* Hit-tested in the canvas' own pixels, not the layout's. */
+            this.selectionHandles = handles.map((handle) =>
+                ({ kind: handle.kind,
+                   x: handle.x * zoom, y: handle.y * zoom }));
         }
 
         if (this.moving && this.dropSlot) {
@@ -1232,8 +1251,8 @@ class MathRegion extends Component {
                                                 MathLayout.painterMeasure(p),
                                                 this.mathStyle());
             if (ghost) {
-                const gx = this.dragAt.x + 12;
-                const gy = this.dragAt.y - ghost.h / 2;
+                const gx = (this.dragAt.x + 12) / zoom;
+                const gy = this.dragAt.y / zoom - ghost.h / 2;
                 const color = this.copying ? "46,194,126" : "53,132,228";
                 p.Color = "rgba(" + color + ",0.14)";
                 p.Rectangle(gx - 4, gy - 2, ghost.w + 14, ghost.h + 6);

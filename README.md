@@ -905,7 +905,8 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
   and the PDF lay it out with one Pango layout.  The pointer is an I-beam
   over a text or formula region.  The region's selection box stays while the
   editor has the focus, drawn green instead of blue, and the region is still
-  selected when the editor closes.  The formula editor still reads keys by
+  selected when the editor closes.  A formula is edited at the sheet's zoom,
+  so it is as large as it prints.  The formula editor still reads keys by
   name, so a dead-key accent does not reach a formula.  A paragraph that is
   not a list item but starts with `- ` is saved as `\- `.
   The block types with settings (data, matrix, solve, ODE, plot, 3D plot)

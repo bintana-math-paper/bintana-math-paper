@@ -577,8 +577,10 @@ a host over the sheet with the header, source box and preview hidden: what is
 left is the 2D editor, drawing the formula and its caret at the object's
 coordinates.  The sidebar's palette acts on it through
 `MathRegion.paletteAction`.  Esc or a click elsewhere ends the edit and
-`rebuild` recreates the region views from the document.  The formula editor draws at 100%, where a canvas unit is a screen pixel, so the
-caret lands on the glyph; zoom is for reading, and starting a formula edit returns to 100%.
+`rebuild` recreates the region views from the document.  The formula editor
+draws at the sheet's zoom, and the canvas and its hit tests are scaled with
+it, so the formula is as large as it prints and a click lands on the glyph
+it points at.
 
 Inside a formula, the signs are editable too: a fraction bar and a binary
 operator are slots of their own, so clicking one highlights it and typing

@@ -2759,13 +2759,8 @@ class PaperForm extends Form {
         if (!text && !view.parseSource(region.source))
             return;
 
-        /* The formula editor draws at its own size while the sheet zooms;
-         * editing it at 100% is what keeps the caret on the glyph.  Text is
-         * drawn by the page's own code at the sheet's scale, at any zoom.
-         * The sheet goes back to the zoom it had when the editor closes. */
-        const previousZoom = this.pageZoom;
-        if (!text)
-            this.pageZoom = 1;
+        /* Text and formula editors draw at the sheet's zoom, so what is
+         * edited is what prints; the MathCanvas below scales its own draw. */
         this.pageSelection = index;
 
         view.Remove();
@@ -2819,7 +2814,7 @@ class PaperForm extends Form {
         }
 
         this.sheetEdit = { index: index, host: host, view: view, text: text,
-                           ring: ring, zoom: previousZoom };
+                           ring: ring };
         this.updateSelectionInfo();
         view.onBareEscape = () => this.finishSheetEdit();
         if (!text) {
@@ -2873,6 +2868,10 @@ class PaperForm extends Form {
             edit.host.Height = height;
             edit.view.TextCanvas.Redraw();
         } else {
+            edit.view.zoom = this.pageZoom || 1;
+            if (edit.view.baseHeight)
+                edit.view.MathCanvas.Height =
+                    Math.round(edit.view.baseHeight * (this.pageZoom || 1));
             edit.host.X = Math.round(x0 + geometry.x * zoom - 4);
             edit.host.Y = Math.round(y0 + geometry.y * zoom - 1);
             edit.host.Width = Math.round(geometry.width * zoom + 8);
@@ -2998,10 +2997,6 @@ class PaperForm extends Form {
         if (edit.ring)
             for (let i = 0; i < edit.ring.length; i++)
                 edit.ring[i].Remove();
-        /* A formula was edited at 100% for the caret's sake; the sheet goes
-         * back to the zoom the person had, unless they changed it meanwhile. */
-        if (!edit.text && this.pageZoom === 1 && edit.zoom !== 1)
-            this.pageZoom = edit.zoom;
         this.rebuild();
         this.recalculate();
         /* The region that was edited stays selected, so the sheet shows the
