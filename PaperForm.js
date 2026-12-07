@@ -541,14 +541,63 @@ class PaperForm extends Form {
                 at = 0;
             const job = this.sceneWork.splice(at, 1)[0];
             job.region.scenePending = false;
-            Engine.buildScene(job.region, job.dependencyKey);
+            this.startScene(job);
+        });
+    }
+
+    /* One scene, in a worker: `SceneTask` builds it with the paper's
+     * functions and Qalculate, and answers `Scene3D.toData`; the window
+     * compiles it again.  A worker without Qalculate, or a failed answer,
+     * builds that one here as before. */
+    startScene(job) {
+        const task = new SceneTask();
+        job.task = task;
+        job.cancelled = false;
+        job.done = false;
+        Engine.sceneTasks++;
+        const finish = (fallback, why) => {
+            if (job.done)
+                return;
+            job.done = true;
+            Engine.sceneTasks--;
+            if (job.cancelled || this.closing)
+                return;
+            job.task = null;
+            if (why)
+                Logger.Warning("math-papper scene worker: " + why);
+            if (fallback)
+                Engine.buildScene(job.region, job.dependencyKey);
             PageCanvas.Redraw();
+            this.updateStatus();
             if (this.sceneWork.length || this.sceneLater.length) {
                 this.nextScene();
                 return;
             }
             this.finishScenes();
-        });
+        };
+        task.Done = (answer) => {
+            if (answer && !answer.unavailable) {
+                try {
+                    const scene = Scene3D.fromData(answer.scene);
+                    job.region.scene = scene;
+                    job.region.error = answer.error || "";
+                    job.region.cache = Engine.makeCache(job.region, "plot3d",
+                                                        job.dependencyKey);
+                    finish(false, "");
+                    return;
+                } catch (error) {
+                    finish(true, "the scene did not come back: " + Engine.message(error));
+                    return;
+                }
+            }
+            finish(true, "the scene worker is unavailable");
+        };
+        task.Error = (why) => finish(true, why);
+        try {
+            task.Start(Engine.sceneRequest(job.region));
+        } catch (error) {
+            finish(true, Engine.message(error));
+        }
     }
 
     /* Scrolling to a 3D plot drew its bitmap then: a few tenths of a second
@@ -622,10 +671,22 @@ class PaperForm extends Form {
             this.warmTimer.Stop();
             this.warmTimer = null;
         }
-        for (const job of this.sceneWork)
+        for (const job of this.sceneWork) {
             job.region.scenePending = false;
-        for (const job of this.sceneLater)
+            job.cancelled = true;
+            if (job.task) {
+                job.task.Stop({ KillAfter: 0 });
+                job.task = null;
+            }
+        }
+        for (const job of this.sceneLater) {
             job.region.scenePending = false;
+            job.cancelled = true;
+            if (job.task) {
+                job.task.Stop({ KillAfter: 0 });
+                job.task = null;
+            }
+        }
         this.sceneWork = [];
         this.sceneLater = [];
     }

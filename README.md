@@ -187,9 +187,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   pass runs; the status bar says *calculating…*, and the PDF and printing wait
   for the answer.  It needs a runtime whose tasks can load plugins and a
   `qalculate.so` built against it; otherwise the paper is evaluated in the
-  window, as before.  A 3D plot's scene is built in the window afterwards,
-  one plot at a time and those in view first, so the window answers between
-  two; a plot waiting for its turn says *calculating…*.
+  window, as before.  A 3D plot's scene is built in another worker
+  (`SceneTask`) and comes back as plain data the window compiles again; a
+  plot waiting for its turn says *calculating…*.  A paper whose tasks cannot
+  load Qalculate builds that scene in the window instead.
 - **A 2D typesetter**: fractions, powers, roots, calls, parentheses, integrals,
   sums, products, derivatives, limits, matrices and comparisons.  It is STIX
   math type and carries editable **slots**.
@@ -765,6 +766,7 @@ MatrixRegion         matrix and one linear-algebra operation
 PlotRegion           formula and range
 PlaneTask            a plane plot traced in a worker for the sheet
 EvalTask             the paper evaluated in a worker
+SceneTask            a 3D plot's scene built in a worker
 Plot3DRegion         a 3D plot's view in the region list
 Plot3DForm           a 3D plot's settings and the preview that turns
 SolveRegion          equations, variables and answer

@@ -20,6 +20,7 @@ PaperForm
   ├── PlotRegion      expression + range + plot
   ├── PlaneTask       a plane plot traced in a worker (Task)
   ├── EvalTask        the paper evaluated in a worker (Task)
+  ├── SceneTask       a 3D scene built in a worker (Task)
   ├── Plot3DForm      surfaces, curve, references + a preview that turns
   ├── SolveRegion     equations + variables + numeric answer
   └── OdeRegion       y' = f(x,y) + range + curves
@@ -353,12 +354,21 @@ the pages the view shows -- and one view above and below -- go to `sceneWork`
 now (`queueScenes`); the rest wait in `sceneLater` for a scroll that brings
 their page near (`resumeScenes`, from `warmSheet`) or for a print, an export
 or a capture, which need every scene (`forceScenes`, from `whenCalculated`).
-The active ones are built one per turn of the main loop (`nextScene`), with
-the sheet drawn between two and each waiting plot saying *calculating…*
-(`scenePending`); the turns are 20 ms apart because a timer runs at the main
-loop's default priority and GTK paints below it.  A new pass cancels the
-scenes not built yet (`cancelScenes`), since its reset takes the definitions
-they read; they are uncached, so the pass after queues them again.
+`PaperForm.startScene` hands an active one to a `SceneTask`: the worker builds
+it with the paper's functions (`Engine.sceneRequest`) and the Qalculate the
+pass left, and answers `Scene3D.toData`, the scene as plain data -- a closure
+is its source, `contours` and `parts` are the build's and do not travel.  The
+window compiles it again (`Scene3D.fromData`, with a fresh `serial` for the
+bitmaps) and keeps it as the region's cache, so the next pass reuses an
+unchanged scene.  A worker without Qalculate, or an answer that does not
+restore, falls back to `Engine.buildScene` in the window, as before.  A plot
+waiting for its scene says *calculating…* (`scenePending`); `nextScene` starts
+one at a time and the window is free while the worker has it.  While a task
+is live (`Engine.sceneTasks`), the settings preview and the unit dialog wait
+for Qalculate, and a plot that would sample asks for a remembered value
+instead.  A new pass cancels the scenes not built yet (`cancelScenes`), since
+its reset takes the definitions they read; they are uncached, so the pass
+after queues them again.
 
 A 3D plot's sheet bitmap (`Plot3D.sheetRaster`, keyed by scene, view and size)
 was made the first time the plot was drawn: a scroll reaching it stopped for
@@ -378,10 +388,11 @@ graph, `Compiled.functions` -- and both halves run it.
 Qalculate is one calculator for the process, so while the worker evaluates the
 window does not use it: `Engine.passing` makes `Engine.sample` answer only what
 the last pass remembered (a plot it did not draws *Calculating…*) and the
-plane workers wait.  A 3D plot's settings preview (`Plot3DForm`) and the unit
-dialog's SI line (`InsertUnitForm`) wait too: building a scene or converting a
-unit would hold the dialog on the calculator's lock, and a scene's helper
-definitions would mix with the pass's.  The PDF, the printer, the LaTeX and
+plane workers wait.  A `SceneTask` has the calculator too (`Engine.sceneTasks`):
+the settings preview (`Plot3DForm`) and the unit dialog's SI line
+(`InsertUnitForm`) wait for it, and a plot asks for a remembered value;
+building a scene or converting a unit would hold the dialog on the calculator's
+lock, and a scene's helper definitions would mix with the pass's.  The PDF, the printer, the LaTeX and
 MathML exports and
 the debug captures run `whenCalculated`, which waits for the pass and its
 scenes; a capture then waits a frame more, for GTK to lay out the sheet the

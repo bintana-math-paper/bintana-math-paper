@@ -60,7 +60,7 @@ export class InsertUnitForm extends Form {
                 return;
             Detail.Text = unit.name + " · " + unit.quantity + "\n1 " + unit.symbol + si;
         };
-        if (Engine.passing) {
+        if (Engine.passing || Engine.sceneTasks > 0) {
             show("  =  …");
             Timer.After(150, () => {
                 if (!this.closed && token === this.detailToken)

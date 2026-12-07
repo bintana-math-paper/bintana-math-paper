@@ -18,6 +18,7 @@
     "PlotRegion.js",
     "PlaneTask.js",
     "EvalTask.js",
+    "SceneTask.js",
     "Plot3DRegion.js",
     "Plot3DForm.js",
     "SolveRegion.js",

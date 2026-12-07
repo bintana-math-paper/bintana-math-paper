@@ -130,6 +130,11 @@ if grep -q '"rotation"' "$TMP/plot3d.mpaper"; then
     fail=1
 fi
 
+if grep -q "math-papper scene worker" "$TMP/app.log"; then
+    echo "plot3d: a scene fell back to the window" >&2
+    grep "math-papper scene worker" "$TMP/app.log" >&2
+    fail=1
+fi
 if [[ $fail -ne 0 ]]; then
     cat "$TMP/plot3d.mpaper" >&2
     grep -v 'MESA\|DRI3\|Xorg' "$TMP/app.log" >&2 || true

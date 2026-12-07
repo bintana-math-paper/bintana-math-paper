@@ -26,6 +26,7 @@ Read, in this order, before changing anything:
 | `PlotRegion.form`, `PlotRegion.js` | a formula plot |
 | `PlaneTask.js` | a `Task` that traces a plane plot (`Plane.work`) off the window's thread |
 | `EvalTask.js` | a `Task` that evaluates the paper (`Engine.workPass`) off the window's thread |
+| `SceneTask.js` | a `Task` that builds a 3D plot's scene (`Scene3D`) off the window's thread |
 | `Plot3DForm`, `Plot3DRegion` | a 3D plot's settings (with a preview that turns) and its region view; the geometry is `lib/mathpaper/Scene3D.js`, the drawing `Plot3D.js` |
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |

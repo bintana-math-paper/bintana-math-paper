@@ -163,7 +163,7 @@ export class Plot3DForm extends Form {
     preview() {
         if (this.closed)
             return;
-        if (Engine.passing) {
+        if (Engine.passing || Engine.sceneTasks > 0) {
             this.PreviewStatus.Text = "Waiting for the paper's calculation to finish…";
             const token = this.pending = (this.pending || 0) + 1;
             Timer.After(150, () => {

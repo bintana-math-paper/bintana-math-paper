@@ -4561,6 +4561,33 @@ class MathPaperTest extends Test {
         return Math.abs(a - b) <= (tolerance || 1e-6);
     }
 
+    /* A scene travels as plain data: its closures by source, no Map and no
+     * cycle, and the window compiles it again and draws the same pixels. */
+    testSceneRoundTrip() {
+        const document = this.doc();
+        document.regions.push(this.plot3d(
+            [{ equation: "x + y + z = 5" }, { equation: "z = x^2 + y^2" }],
+            { range: { x: [-2, 2], y: [-2, 2], z: [0, 6] } }));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[0];
+        this.Eq(region.error, "");
+        const original = region.scene;
+        const data = original.toData();
+        const restored = Scene3D.fromData(JSON.parse(JSON.stringify(data)));
+        this.Eq(restored.surfaces.length, original.surfaces.length);
+        this.Check(typeof restored.surfaces[0].G === "function",
+                   "a closure is compiled again");
+        const before = Drawing.ToPng(400, 300, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, region));
+        region.scene = restored;
+        const after = Drawing.ToPng(400, 300, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, region));
+        region.scene = original;
+        this.Check(before.Equals(after),
+                   "the restored scene draws the same (" + before.Length + " / " +
+                   after.Length + " bytes)");
+    }
+
     /* Final 16/12/2025, P2: the plane x + y + z = 5 and the elliptic cylinder
      * x^2/4 + y^2 = 2y meet in an ellipse centred at (0, 1, 4). */
     testPlot3DPlaneAndCylinder() {
