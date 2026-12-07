@@ -1394,6 +1394,28 @@ class MathPaperTest extends Test {
         return true;
     }
 
+    /* A data table as an Excel sheet: an identifier with a leading zero
+     * stays text, a numeric column becomes numbers. */
+    testDataXlsx() {
+        const sheet = Data.xlsxSheet("id, x\n001, 2\nA, 3", "Rows");
+        this.Eq(sheet.Name, "Rows");
+        this.Eq(sheet.Columns[0].Kind, "text", "001 is an identifier");
+        this.Eq(sheet.Columns[1].Kind, "number", "1, 2 is a numeric column");
+        this.Eq(sheet.Rows[0][0], "001");
+        this.Eq(sheet.Rows[0][1], 2, "the numeric column keeps numbers");
+        this.Eq(sheet.Rows[1][0], "A");
+        this.Eq(Data.numericCell("0.5"), true);
+        this.Eq(Data.numericCell("-0.5"), true);
+        this.Eq(Data.numericCell("-007"), false);
+        this.Eq(Data.numericCell("1e3"), true);
+        this.Eq(Data.numericCell(""), false);
+        const path = Path.Join(Application.CacheDirectory, "math-data.xlsx");
+        this.Eq(Xlsx.Write(path, [sheet]), 1, "the workbook is written");
+        const info = File.Info(path);
+        this.Check(info !== null && info.Size > 0, "and it has bytes");
+        File.Delete(path);
+    }
+
     testLatexImport() {
         this.Eq(MathLatex.source("\\frac{1}{2}"), "1 / 2");
         this.Eq(MathLatex.source("x^{2}"), "x ^ 2");

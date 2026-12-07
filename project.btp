@@ -4,7 +4,8 @@
   "startup": "PaperForm",
   "uses": [
     "mathpaper",
-    "dialog"
+    "dialog",
+    "xlsx"
   ],
   "version": "0.1",
   "description": "A Mathcad-like calculation paper: text, live math with units, 2D editing, plots, solve blocks, ODEs and a PDF",

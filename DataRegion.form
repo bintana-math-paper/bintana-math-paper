@@ -51,6 +51,17 @@
           }
         },
         {
+          "type": "Button",
+          "name": "BtnXlsx",
+          "properties": {
+            "Text": "Excel",
+            "Tooltip": "Save this table as an Excel workbook",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
           "type": "CheckButton",
           "name": "Pick",
           "properties": {

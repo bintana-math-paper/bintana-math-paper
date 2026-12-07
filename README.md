@@ -218,7 +218,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **Data regions**: a small CSV table (quoted cells, commas or semicolons)
   with per-column count, mean, sample
   standard deviation, median, min and max; **Import** and **Export** move the
-  table to and from a `.csv` file; the `x column`/`y column` fields choose a
+  table to and from a `.csv` file, and **Excel** writes it as an `.xlsx`
+  workbook (a column stays text when a cell such as `001` would lose its
+  leading zero); the `x column`/`y column` fields choose a
   scatter with a least-squares polynomial of degree 0–5, or exponential,
   power or logistic models, with r², coefficient standard errors, 95%
   intervals and an optional 95% confidence or prediction band (or both), or

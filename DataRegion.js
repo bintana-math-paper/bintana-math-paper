@@ -225,6 +225,22 @@ class DataRegion extends Component {
         });
     }
 
+    /* A column is numeric only when every filled cell is a number; otherwise
+     * it stays text, which is what keeps a postal code or an ID with a leading
+     * zero from being turned into 1234. */
+    BtnXlsx_Click() {
+        Dialog.SaveFile("Export the table as Excel",
+                        { Name: "data.xlsx",
+                          Filters: [["Excel workbooks", "*.xlsx"]] },
+                        (path) => {
+            try {
+                Xlsx.Write(path, [Data.xlsxSheet(Input.Text)]);
+            } catch (error) {
+                Message.Error("Could not write {0}: {1}", path, error.message);
+            }
+        });
+    }
+
     BtnCopyRegion_Click() {
         if (this.onCopyRegion)
             this.onCopyRegion(this);
