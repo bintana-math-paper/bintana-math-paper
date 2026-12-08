@@ -122,10 +122,15 @@ polish because a calculation paper must not answer wrongly and quietly.
 
 ## Suggested order
 
-1. **Structure**: C1 (the region registry), C2 (split the window).
-2. **Paper and units**: B6 (a unit picker), A16 (range validation).
-3. **Discovery**: B4, B7, A17, A12.
-4. **Scale**: B1, B9, B10, C6, C8, B12.
+1. **Structure**: C2 (split the window) and C6 (a test hook that invokes a
+   command by name).
+2. **Discovery**: A17 (completion on the 2D canvas and hover help), B2 (page
+   thumbnails) and B8 (a New-from-template chooser).
+3. **Scale**: B1 (groups and z-order), B9 (`.xlsx` import), C8 (CI) and B12
+   (packaging).
+4. **Calculation**: E11 (samples outside the window's thread).
+5. **Deferred**: the Spanish catalogue (A18/B4) and a CAS for
+   `simplify`/`expand` (B7).
 
 Every item that changes what a person sees should land with its README line,
 its documentation line and the test that pins it, as the repository rules ask.
