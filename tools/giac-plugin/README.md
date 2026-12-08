@@ -23,6 +23,7 @@ Giac.Steps("integrate(x*sin(x),x)")
 //             depth: 0 }, ...],
 //   method: "", methods: 0 }
 Giac.Eval("2+2")            // "4"
+Giac.Analyze("x^3-3*x")     // { ok, lines: [{kind, text, math, sep}] }
 ```
 
 `ok: false` with no steps is the engine refusing to explain the answer; the

@@ -52,6 +52,11 @@ function; vertex, axis, roots for a parabola; ...), and the next actions.  It
 is not a step-engine feature and it is not in FlowCE; it is the one UI idea
 worth porting.
 
+`FactsForm` is the first version: the region's kind, source, result and
+quantity, and -- with the plugin's `Giac.Analyze`, FlowCE's `analyze.cc` --
+the domain, intercepts, symmetry, asymptotes and holes, monotonicity,
+extrema, concavity and inflection points.
+
 ## Units
 
 `STEPS=1 UNITS=1` fits on the calculator (DeltaCE 2.3), but `steps.cc` has no

@@ -25,6 +25,7 @@
 
 #include <giac/giacPCH.h>
 #include "steps.h"
+#include "analyze.h"
 
 #include <string>
 #include <vector>
@@ -38,6 +39,12 @@ giac::context *contextptr = 0;
  * empty disables the recurrence-sequence recognition, which this prototype
  * does not use yet. */
 char ti_seq_names[4] = {0, 0, 0, 0};
+/* analyze.cc's timing probe, the host's driver.cc. */
+double hg_now_ms()
+{
+    return 0;
+}
+
 /* steps.cc's STEPS_TT probe (tools/hostgiac/khicas_post.cc on the host). */
 double host_ms()
 {
@@ -77,6 +84,36 @@ static BtaValue eval_fn(const BtaHost *h, void *, int argc, const BtaValue *argv
     giac::context *ctx = the_context();
     giac::gen g(text ? text : "", ctx);
     return h->string(h, giac::eval(g, 1, ctx).print(ctx).c_str());
+}
+
+static BtaValue analyze_fn(const BtaHost *h, void *, int argc, const BtaValue *argv)
+{
+    if (argc < 1 || h->kind(h, argv[0]) != BTA_KIND_STRING) {
+        h->fail(h, "Giac.Analyze(expression): expected a string");
+        return h->undefined(h);
+    }
+    const char *text = h->text(h, argv[0]);
+    giac::context *ctx = the_context();
+    std::vector<an_line> lines;
+    const char *error = 0;
+    giac::gen g(text ? text : "", ctx);
+    error = analyze_of(g, lines, ctx);
+
+    BtaValue out = h->object(h);
+    h->set(h, out, "ok", h->boolean(h, error ? 0 : 1));
+    h->set(h, out, "error", h->string(h, error ? error : ""));
+    BtaValue list = h->array(h);
+    for (size_t i = 0; i < lines.size(); ++i) {
+        const an_line &line = lines[i];
+        BtaValue item = h->object(h);
+        h->set(h, item, "kind", h->number(h, line.kind));
+        h->set(h, item, "sep", h->number(h, line.sep));
+        h->set(h, item, "text", h->string(h, line.text ? line.text : ""));
+        h->set(h, item, "math", h->string(h, line.math.c_str()));
+        h->push(h, list, item);
+    }
+    h->set(h, out, "lines", list);
+    return out;
 }
 
 static BtaValue steps_fn(const BtaHost *h, void *, int argc, const BtaValue *argv)
@@ -124,6 +161,7 @@ static int giac_init(const BtaHost *h, BtaValue global)
     h->set(h, api, "Version", h->function(h, "Version", 0, version_fn, 0));
     h->set(h, api, "Steps", h->function(h, "Steps", 1, steps_fn, 0));
     h->set(h, api, "Eval", h->function(h, "Eval", 1, eval_fn, 0));
+    h->set(h, api, "Analyze", h->function(h, "Analyze", 1, analyze_fn, 0));
     h->set(h, global, "GiacNative", api);
     return 0;
 }

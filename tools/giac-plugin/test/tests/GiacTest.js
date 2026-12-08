@@ -40,6 +40,12 @@ class GiacTest extends Test {
                    r.steps[0].title);
     }
 
+    testAnalyze() {
+        const r = Giac.Analyze("x^3-3*x");
+        this.Check(r.ok, "the analysis works");
+        this.Check(r.lines.length > 0, "the analysis has lines");
+    }
+
     testEval() {
         this.Eq(Giac.Eval("2+2"), "4");
     }

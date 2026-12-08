@@ -34,7 +34,7 @@ UI_SRC := $(FLOWCE)/src/ui_gfx.c $(FLOWCE)/src/ui_font.c $(FLOWCE)/src/ui_fontda
 OBJS := $(patsubst $(T)/giac/%.cc,$(OBJ)/giac/%.o,$(GIAC_SRC)) \
         $(patsubst $(T)/ustlsrc/%.cc,$(OBJ)/ustl/%.o,$(USTL_SRC)) \
         $(patsubst $(FLOWCE)/src/tommath/%.c,$(OBJ)/tommath/%.o,$(TOM_SRC)) \
-        $(OBJ)/steps.o $(OBJ)/answer.o \
+        $(OBJ)/steps.o $(OBJ)/answer.o $(OBJ)/analyze.o \
         $(patsubst $(FLOWCE)/src/%.c,$(OBJ)/ui/%.o,$(UI_SRC)) $(OBJ)/plugin.o \
         $(OBJ)/stubs.o $(OBJ)/stubs_ui.o
 
@@ -70,6 +70,10 @@ $(OBJ)/plugin.o: giac.cpp
 	g++ $(CXXFLAGS) -I$(T) -c $< -o $@
 
 $(OBJ)/answer.o: $(FLOWCE)/src/answer.cc
+	@mkdir -p $(dir $@)
+	g++ $(CXXFLAGS) -I$(T) -c $< -o $@
+
+$(OBJ)/analyze.o: $(FLOWCE)/src/analyze.cc
 	@mkdir -p $(dir $@)
 	g++ $(CXXFLAGS) -I$(T) -c $< -o $@
 

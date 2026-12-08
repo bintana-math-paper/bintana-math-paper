@@ -24,7 +24,8 @@ PaperForm
   ├── Plot3DForm      surfaces, curve, references + a preview that turns
   ├── SolveRegion     equations + variables + numeric answer
   ├── OdeRegion       y' = f(x,y) + range + curves
-  └── StepsForm       a step engine's answer, step by step (the optional giac library)
+  ├── StepsForm       a step engine's answer, step by step (the optional giac library)
+  └── FactsForm       a region's kind, source, result and a function's analysis
 
 lib/mathpaper
   Document → Engine → Qalculate
@@ -501,6 +502,12 @@ what the paper can read, and each rule's name and formula is drawn with
 `MathLayout`; a line the parser cannot read stays as the engine's text.  The native half is FlowCE's step engine on Giac
 (`tools/giac-plugin`, GPL-3); the library is `lib/giac` and is absent, with
 `Giac.Available` false, until that half is built.
+
+**What is this?** in a region's context menu opens `FactsForm`: its kind,
+source and result, the quantity of a result, and, with the optional `giac`
+library, `Giac.Analyze` (FlowCE's `analyze.cc`) for a function's domain,
+intercepts, symmetry, asymptotes and holes, monotonicity, extrema, concavity
+and inflection points.
 
 The form carries a real menu bar: the top-level `menus` in `PaperForm.form`
 are built by the runtime as a `GtkPopoverMenuBar`, and each item names a

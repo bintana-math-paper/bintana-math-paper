@@ -1,0 +1,82 @@
+{
+  "format": "bintana-form/1",
+  "class": "FactsForm",
+  "properties": {
+    "Text": "What is this?",
+    "Width": 720,
+    "Height": 600,
+    "Arrangement": "Vertical",
+    "Spacing": 8,
+    "Padding": 12
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "Kind",
+      "properties": { "Selectable": true }
+    },
+    {
+      "type": "Label",
+      "name": "RegionSource",
+      "properties": {
+        "Selectable": true,
+        "Wrap": true,
+        "Style": "dim-label"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Result",
+      "properties": {
+        "Selectable": true,
+        "Wrap": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Quantity",
+      "properties": {
+        "Selectable": true,
+        "Wrap": true,
+        "Style": "dim-label"
+      }
+    },
+    {
+      "type": "TextEditor",
+      "name": "Analysis",
+      "properties": {
+        "ReadOnly": true,
+        "Wrap": true,
+        "VExpand": true,
+        "HExpand": true,
+        "AccessibleName": "Analysis"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnSteps",
+          "properties": { "Text": "Show steps" }
+        },
+        {
+          "type": "Button",
+          "name": "BtnClose",
+          "properties": {
+            "Text": "Close",
+            "Style": "suggested-action",
+            "Cancel": true,
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -37,6 +37,16 @@ export class Giac {
         return GiacNative.Steps(expression);
     }
 
+    /* A function's analysis (DeltaCE's analyze.cc): its domain, intercepts,
+     * symmetry, asymptotes and holes, monotonicity, extrema, concavity and
+     * inflection points, as an array of {kind, text, math, sep} lines. */
+    static Analyze(expression) {
+        Giac.require();
+        if (typeof expression !== "string")
+            throw new TypeError("Giac.Analyze(expression): expected a string");
+        return GiacNative.Analyze(expression);
+    }
+
     /* The answer alone, as Giac prints it. */
     static Eval(expression) {
         Giac.require();

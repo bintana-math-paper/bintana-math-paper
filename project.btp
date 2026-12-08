@@ -36,6 +36,7 @@
     "InsertUnitForm.js",
     "PreferencesForm.js",
     "ShortcutsForm.js",
-    "StepsForm.js"
+    "StepsForm.js",
+    "FactsForm.js"
   ]
 }

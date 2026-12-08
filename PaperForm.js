@@ -5234,6 +5234,7 @@ class PaperForm extends Form {
                     ] });
                 }
             }
+            items.push({ name: "MnuCtxFacts", text: "What is this?" });
             if (region.result || region.latex)
                 items.push({ name: "MnuCtxCopyResult", text: "Copy result" });
             if (region.latex && region.latex !== region.result)
@@ -5265,6 +5266,16 @@ class PaperForm extends Form {
     MnuCtxEdit_Click() {
         if (this.pageSelection >= 0)
             this.openRegionSettings(this.pageSelection);
+    }
+
+    MnuCtxFacts_Click() {
+        const index = this.pageSelection;
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length)
+            return;
+        const region = this.document.regions[index];
+        if (region)
+            FactsForm.show(region);
     }
 
     MnuCtxSteps_Click() {

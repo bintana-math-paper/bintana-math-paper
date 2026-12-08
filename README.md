@@ -68,6 +68,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   the engine as `x^3 + x*y`).  `lib/giac` carries the library's JavaScript; `tools/giac-plugin` builds the native half (GPL-3) as
   `lib/giac/giac.so`.  Without that half the action is absent, and the library
   answers that it is not available.
+- **What is this?** (a region's context menu): the region's kind, source and
+  result, the quantity of a result, and, with the optional `giac` library, a
+  function's analysis: domain, intercepts, symmetry, asymptotes and holes,
+  monotonicity, extrema, concavity and inflection points.
 - **Insert function** (F2 or Ctrl+Shift+F) and **Insert unit** (F4 or Ctrl+U)
   dialogs search by name and description, by category or quantity; every
   function and unit they offer is evaluated by the test suite.  **Find**
