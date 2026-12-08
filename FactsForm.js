@@ -11,10 +11,11 @@
 
 export class FactsForm extends Form {
 
-    static show(region) {
+    static show(region, actions) {
         const dlg = new FactsForm();
         dlg.Modal = true;
         dlg.region = region;
+        dlg.actions = actions || null;
         dlg.Kind.Text = FactsForm.kindOf(region.type);
         dlg.RegionSource.Text = FactsForm.sourceOf(region);
         dlg.Result.Text = region.result ? "Result: " + region.result : "";
@@ -22,8 +23,11 @@ export class FactsForm extends Form {
                        ? Engine.resultQuantity(region.result) : "";
         dlg.Quantity.Text = quantity ? "Quantity: " + quantity : "";
         dlg.Analysis.Text = FactsForm.analysis(region);
-        dlg.BtnSteps.Visible = region.type === "math" &&
-            typeof Giac !== "undefined" && Giac.Available;
+        const math = region.type === "math";
+        dlg.BtnSteps.Visible = math && typeof Giac !== "undefined" && Giac.Available;
+        dlg.BtnDerivative.Visible = math && dlg.actions && dlg.actions.derivative;
+        dlg.BtnIntegral.Visible = math && dlg.actions && dlg.actions.integral;
+        dlg.BtnPlot.Visible = math && dlg.actions && dlg.actions.plot;
         dlg.Show();
         return dlg;
     }
@@ -83,6 +87,20 @@ export class FactsForm extends Form {
         }
         return lines.join("\n") || "No analysis for this one.";
     }
+
+    static expression(region) {
+        return new Regex(/=\s*$/).Replace(region.source || "", "").trim();
+    }
+
+    next(kind) {
+        if (this.actions && this.actions[kind])
+            this.actions[kind](FactsForm.expression(this.region));
+        this.Close();
+    }
+
+    BtnDerivative_Click() { this.next("derivative"); }
+    BtnIntegral_Click()   { this.next("integral"); }
+    BtnPlot_Click()       { this.next("plot"); }
 
     BtnSteps_Click() {
         this.Close();

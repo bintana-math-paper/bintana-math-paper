@@ -63,6 +63,21 @@
       "children": [
         {
           "type": "Button",
+          "name": "BtnDerivative",
+          "properties": { "Text": "Derivative" }
+        },
+        {
+          "type": "Button",
+          "name": "BtnIntegral",
+          "properties": { "Text": "Integral" }
+        },
+        {
+          "type": "Button",
+          "name": "BtnPlot",
+          "properties": { "Text": "Plot" }
+        },
+        {
+          "type": "Button",
           "name": "BtnSteps",
           "properties": { "Text": "Show steps" }
         },

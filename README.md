@@ -71,7 +71,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **What is this?** (a region's context menu): the region's kind, source and
   result, the quantity of a result, and, with the optional `giac` library, a
   function's analysis: domain, intercepts, symmetry, asymptotes and holes,
-  monotonicity, extrema, concavity and inflection points.
+  monotonicity, extrema, concavity and inflection points; its buttons add a
+  Derivative, an Integral or a Plot of the function to the paper.
 - **Insert function** (F2 or Ctrl+Shift+F) and **Insert unit** (F4 or Ctrl+U)
   dialogs search by name and description, by category or quantity; every
   function and unit they offer is evaluated by the test suite.  **Find**

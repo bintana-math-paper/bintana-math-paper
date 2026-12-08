@@ -5275,7 +5275,47 @@ class PaperForm extends Form {
             return;
         const region = this.document.regions[index];
         if (region)
-            FactsForm.show(region);
+            FactsForm.show(region, {
+                derivative: (expr) => this.addMathFrom(
+                    "diff(" + expr + ", x) =", "Derivative"),
+                integral: (expr) => this.addMathFrom(
+                    "integrate(" + expr + ", x) =", "Integral"),
+                plot: (expr) => this.addPlotFrom(expr)
+            });
+    }
+
+    /* A facts card's next move: a new region at the end of the paper, with the
+     * source it names.  The paper's definitions stay in the document; the
+     * engine evaluates the new region like any other. */
+    addMathFrom(source, what) {
+        const data = { type: "math", source: source };
+        this.placeNewRegion(data);
+        this.document.regions.push(data);
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        this.commit(what);
+        const index = this.document.regions.indexOf(data);
+        this.pageSelection = index;
+        this.renderPageView();
+        this.revealRegion(index);
+    }
+
+    addPlotFrom(expression) {
+        const data = PaperForm.regionDefaults.get("plot")();
+        data.expression = expression;
+        data.xmin = -10;
+        data.xmax = 10;
+        this.placeNewRegion(data);
+        this.document.regions.push(data);
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        this.commit("Plot from the facts");
+        const index = this.document.regions.indexOf(data);
+        this.pageSelection = index;
+        this.renderPageView();
+        this.revealRegion(index);
     }
 
     MnuCtxSteps_Click() {
