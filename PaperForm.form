@@ -1330,6 +1330,11 @@
           "dynamic": true
         },
         {
+          "name": "MnuFileExamples",
+          "text": "Examples",
+          "dynamic": true
+        },
+        {
           "separator": true
         },
         {

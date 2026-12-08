@@ -4099,6 +4099,7 @@ class PaperForm extends Form {
         this.MnuMathAuto.Value = this.autoCalc;
         AutoCalc.Active = this.autoCalc;
         this.showRecent();
+        this.buildExamples();
         this.syncZoomMenu();
     }
 
@@ -4108,6 +4109,29 @@ class PaperForm extends Form {
             ? items.map((path) => Path.Name(path) + "  —  " + Path.Parent(path))
             : [];
         this.MnuFileRecent.Enabled = items.length > 0;
+    }
+
+    /* The papers that show what the program does, from the project's
+     * examples folder; a build without them has an empty, disabled menu. */
+    buildExamples() {
+        this.exampleFiles = [];
+        const dir = Path.Join(Application.Directory, "examples");
+        let names = [];
+        try {
+            names = Directory.List(dir, "*.mpaper");
+        } catch (error) {
+            names = [];
+        }
+        names.sort();
+        for (let i = 0; i < names.length; i++) {
+            const name = Path.Name(names[i]);
+            if (Path.Extension(name).toLowerCase() !== "mpaper")
+                continue;
+            this.exampleFiles.push(Path.Join(dir, name));
+        }
+        this.MnuFileExamples.Items = this.exampleFiles.map((path) =>
+            Path.Stem(Path.Name(path)).split("-").join(" "));
+        this.MnuFileExamples.Enabled = this.exampleFiles.length > 0;
     }
 
     rememberRecent(path) {
@@ -4135,6 +4159,12 @@ class PaperForm extends Form {
             return;
         }
         this.whenSaved(() => this.open(path));
+    }
+
+    MnuFileExamples_Click(index) {
+        const path = this.exampleFiles ? this.exampleFiles[index] : null;
+        if (path)
+            this.whenSaved(() => this.open(path));
     }
 
     syncZoomMenu() {

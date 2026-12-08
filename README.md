@@ -12,9 +12,23 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 > solve blocks and ODEs are deliberately narrow; see
 > [`docs/plan.md`](docs/plan.md) for what is next.
 
+## Contents
+
+- [What works](#what-works)
+- [Requirements and run](#requirements-and-run)
+- [A calculation paper](#a-calculation-paper) — [Solve blocks](#solve-blocks),
+  [ODE regions](#ode-regions), [Plots](#plots), [3D plots](#3d-plots)
+- [Typesetting and 2D editing](#typesetting-and-2d-editing)
+- [Documents, regions and PDF](#documents-regions-and-pdf)
+- [Layout](#layout)
+- [Tests](#tests)
+- [Documentation](#documentation)
+- [Known limits](#known-limits)
+- [License](#license)
+
 ## What works
 
-- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, Save
+- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, examples, Save
   as, Export ▸ LaTeX/MathML/PNG of this page, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page

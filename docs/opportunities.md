@@ -63,7 +63,7 @@ the rest are ordered by what they cost against what they return.
 | B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | **Done**: drops and Ctrl+V for a table or a picture. | M |
 | B6 | **A real unit-conversion flow**: a Convert action or palette button, compatible units, and `to`/`->` drawn as an operator. | Engineering work is conversions and units. | M |
 | B7 | **Symbolic helpers**: `factor` is in `Catalog` and the Functions palette now; a Math menu item is still missing. `simplify`/`expand` do not exist in Qalculate, so they need a CAS. | Mathcad users expect a symbolic line. | S to L |
-| B8 | **A template gallery** (the `examples/` papers) reachable from New or Help. | The example is the best tutorial and is only at startup. | S |
+| B8 | **A template gallery** (the `examples/` papers) reachable from New or Help. | **Done** as File > Examples (the papers as a menu); a New-from-template chooser remains. | S |
 | B9 | **XLSX import** and pasted-table import. `Xlsx` is write-only today. | Real data arrives in spreadsheets. | M |
 | B10 | **Headless export**: `--pdf=<file>` and `--check=<paper>` next to `--capture`/`--mathml`. | **`--pdf` done** (tests/pdf.sh); `--check` remains the console project. | S |
 | B11 | **3D on the sheet with the mouse**, plus the remaining guide items (Lagrange, gradient field, two parametric surfaces). | Already listed as remaining in `plan.md`; the key-only turn is the visible gap. | M |
@@ -125,7 +125,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 1. **Structure**: C1 (the region registry), C2 (split the window).
 2. **No silent wrong answers**: E9 (a matrix cell's unit).
 3. **Paper and units**: B6, A16.
-4. **Discovery**: B3, B4, B7, B8, A17, A12.
+4. **Discovery**: B3, B4, B7, A17, A12.
 5. **Scale**: B1, B9, B10, B11, C1, C2, C6, C8, B12.
 
 Every item that changes what a person sees should land with its README line,
