@@ -105,3 +105,7 @@ its operation and that its last step ends at the answer. `test_parse.py`,
 
 `python3 tools/steps/test_parse.py` runs the parser tests over `golden/`; it
 needs no engine.
+
+Stage 2's prototype is [`../giac-plugin`](../giac-plugin): FlowCE's engine as a
+Bintana plugin, with the steps already structured (`step_t`), so the parser is
+only the stage 1 fallback.

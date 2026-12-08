@@ -1,0 +1,83 @@
+# Stage 2 — the `giac` plugin
+
+The native half of the step-by-step work: FlowCE's step engine
+(`src/steps.cc`) and the pinned Giac (`tommyb3ll/ti-ce-giac`) compiled as one
+Bintana plugin.  It answers the **structured** steps the stage 1 corpus was
+parsed from, so nothing parses the `-S` text.
+
+It lives here as a prototype until the library is a repository of its own
+(`bintana-giac`); it is not part of the application and `tests/run.sh` does not
+run it.
+
+## What it installs
+
+`giac.so` installs `GiacNative`; `Giac.js` wraps it:
+
+```js
+Giac.Available              // the plugin was built and loaded
+Giac.Version                // "flowce-steps"
+Giac.Steps("integrate(x*sin(x),x)")
+// { ok: true, answer: "sin(x)-x*cos(x)",
+//   steps: [{ title: "Integration by parts", formula: "",
+//             math: "integrate(x*sin(x),x)=(-x*cos(x)+integrate(cos(x),x))",
+//             depth: 0 }, ...],
+//   method: "", methods: 0 }
+Giac.Eval("2+2")            // "4"
+```
+
+`ok: false` with no steps is the engine refusing to explain the answer; the
+answer is still there.  `math` is GiAC syntax; `lib/mathpaper/StepSource.js`
+turns it into the paper's source.  `depth` nests a part worked out inside a
+step.
+
+## Build
+
+The build needs:
+
+- a **FlowCE** checkout with `src/giac` at the pinned commit, and
+- the tree its host build prepares (pinned Giac, uSTL, `host.patch`):
+
+```sh
+cd /path/to/FlowCE
+SAN= bash tools/hostgiac/build.sh worktree     # ~/hostgiac/tree-worktree
+```
+
+- `bta_plugin.h` from the runtime (`pkg-config --cflags bintana`, or the
+  runtime's `runtime/include`).
+
+```sh
+FLOWCE=/path/to/FlowCE \
+T=/path/to/hostgiac/tree-worktree \
+BINTANA_INC=/path/to/bintana/runtime/include \
+./build.sh
+```
+
+The build compiles the pinned Giac, uSTL, tommath, `steps.cc`, `answer.cc`,
+`kdisplay.cc` (the step engine uses its `has_radical`/`ispnt`) and the UI C
+files as `-fPIC`, then links `build/lib/giac/giac.so` (about 40 MB with `-g`)
+with `Giac.js` and `project.btp` beside it.
+
+## Test
+
+```sh
+BINTANA=/path/to/bintana ./test/run.sh
+```
+
+The project links `test/lib/giac` to the built directory and runs four checks:
+an integral's steps, a factorisation, a refusal (a non-elementary integral),
+and an evaluation.
+
+## What it is not
+
+- **Not worker-safe.** Giac's context is one object and `steps.cc` writes
+  globals; the plugin has no lock.  The window asks for steps on demand (a
+  button); a `Task` would need a mutex first.
+- **No units.** The host build trades them away; the paper normalizes units
+  around the engine.
+- **GPL-3.0-or-later**, because it links FlowCE's `steps.cc` and Giac.  The
+  application is GPL-2.0-or-later, so the combined work is GPL-3 when this
+  plugin is distributed.
+- **`integrate` order**: the paper writes `integrate(f, a, b, x)` (Qalculate's);
+  GiAC wants `integrate(f, x, a, b)`.  The adapter reorders.
+- **`arctan`/`arctg`** must become `atan` (and `arcsin`/`arccos` their `a`
+  forms); the engine reads `arctan` as `a*r*c*tan`.
