@@ -4039,6 +4039,26 @@ class MathPaperTest extends Test {
                 "only the region asked for");
         this.Eq(document.regions[1].source, "mass := 2 kg");
         this.Eq(Document.replaceText(document, "", "x"), 0, "an empty query does nothing");
+
+        const caseDoc = this.doc();
+        caseDoc.regions.push({ type: "text", source: "mass Mass mass",
+                               rich: false });
+        this.Eq(Document.replaceText(caseDoc, "mass", "x", undefined,
+                                     { matchCase: true }), 2);
+        this.Eq(caseDoc.regions[0].source, "x Mass x");
+
+        const wordDoc = this.doc();
+        wordDoc.regions.push({ type: "text", source: "mass massive mass",
+                               rich: false });
+        this.Eq(Document.replaceText(wordDoc, "mass", "x", undefined,
+                                     { wholeWord: true }), 2);
+        this.Eq(wordDoc.regions[0].source, "x massive x");
+
+        this.Eq(Document.findOccurrences("hola Hola hola", "hola", {}).length, 3);
+        this.Eq(Document.findOccurrences("hola Hola hola", "hola",
+                                         { matchCase: true }).length, 2);
+        this.Eq(Document.findOccurrences("hola ola", "ola",
+                                         { wholeWord: true }).length, 1);
     }
 
     /* The autosaved copy beside a paper: written, read back, removed, and no

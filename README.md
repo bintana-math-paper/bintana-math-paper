@@ -50,8 +50,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - **Insert function** (F2 or Ctrl+Shift+F) and **Insert unit** (F4 or Ctrl+U)
   dialogs search by name and description, by category or quantity; every
   function and unit they offer is evaluated by the test suite.  **Find**
-  (Ctrl+F, F3) is a popover that steps through the regions whose source or
-  result holds the words; it also replaces in the selected region or across
+  (Ctrl+F, F3) is a popover that steps through every occurrence in a region's
+  source or result, highlighting the one in prose; **Match case** and
+  **Whole word** narrow it.  It also replaces in the selected region or across
   the paper, one undo step, in the fields a person edits (never a computed
   result).  **Preferences** (Ctrl+,) keep automatic
   calculation, the delay after typing, the digits of a new paper, the sidebar

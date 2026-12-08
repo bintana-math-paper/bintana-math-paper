@@ -31,6 +31,11 @@ class PaperForm extends Form {
         this.syncingFormat = false;
         this.syncingPlot = false;
         this.syncingTextStyle = false;
+        this.findCase = false;
+        this.findWord = false;
+        this.findAt = -1;
+        this.findKey = "";
+        this.findHit = null;
         this.pageZoom  = 1;
         this.zoomTimer = null;
         this.sheetDrawn = null;
@@ -276,6 +281,7 @@ class PaperForm extends Form {
     }
 
     rebuild() {
+        this.findHit = null;
         const scrollY = Scroll.ScrollY;
         if (this.document)
             Document.placeFlow(this.document);
@@ -735,6 +741,7 @@ class PaperForm extends Form {
     }
 
     edited() {
+        this.findHit = null;
         if (this.document) {
             const title = Document.titleRegion(this.document);
             if (title && this.document.title !== title.source)
@@ -1695,6 +1702,21 @@ class PaperForm extends Form {
                         continue;
                     if (this.sheetEdit && this.sheetEdit.index === i)
                         continue;
+                    if (this.findHit && this.findHit.index === i &&
+                        region.type === "text") {
+                        const layout = Pdf.textLayout(region, geometry.width,
+                                                      this.document.textStyles);
+                        const boxes = Pdf.textSelection(layout, this.findHit.start,
+                                                        this.findHit.end);
+                        p.Color = "rgba(255, 214, 0, 0.40)";
+                        for (let b = 0; b < boxes.length; b++) {
+                            p.Rectangle(geometry.x + boxes[b].x,
+                                        geometry.y + boxes[b].y,
+                                        Math.max(1, boxes[b].width),
+                                        boxes[b].height);
+                            p.Fill();
+                        }
+                    }
                     Pdf.draw(p, region, geometry.y, geometry.width, this.engine,
                              geometry.x, this.document.mathStyles,
                              this.document.textStyles);
@@ -2320,6 +2342,7 @@ class PaperForm extends Form {
     }
 
     PageCanvas_MouseDown(x, y, button, ctrl, shift) {
+        this.findHit = null;
         PageCanvas.SetFocus();
         if (this.sheetEdit)
             this.finishSheetEdit();
@@ -4138,12 +4161,33 @@ class PaperForm extends Form {
             replaceRow.Add(replace);
             replaceRow.Add(all);
 
+            const optionRow = new Panel();
+            optionRow.Arrangement = "Horizontal";
+            optionRow.Spacing = 12;
+            const matchCase = new CheckButton();
+            matchCase.Text = "Match case";
+            matchCase.On("Click", () => {
+                this.findCase = matchCase.Active === true;
+                this.findNext(0);
+            });
+            const wholeWord = new CheckButton();
+            wholeWord.Text = "Whole word";
+            wholeWord.On("Click", () => {
+                this.findWord = wholeWord.Active === true;
+                this.findNext(0);
+            });
+            optionRow.Add(matchCase);
+            optionRow.Add(wholeWord);
+
             panel.Add(findRow);
             panel.Add(replaceRow);
+            panel.Add(optionRow);
             this.findPanel = panel;
             this.findBox = box;
             this.findCount = count;
             this.replaceBox = replacement;
+            this.findCaseBox = matchCase;
+            this.findWordBox = wholeWord;
         }
         Popover.Show(this.findPanel, BtnFind, { Position: "Bottom" });
         Timer.After(0, () => {
@@ -4152,63 +4196,93 @@ class PaperForm extends Form {
         });
     }
 
-    /* The regions whose words hold the query, in order. */
+    /* The occurrences the paper holds, in reading order.  A text region
+     * gives its plain words and the offsets the sheet can highlight; a
+     * formula, solve, ODE or plot gives its fields, without an offset. */
+    findOptions() {
+        return { matchCase: this.findCase === true,
+                 wholeWord: this.findWord === true };
+    }
+
     findMatches(query) {
-        const q = String(query || "").trim().toLowerCase();
+        const q = String(query || "").trim();
         const out = [];
         if (!q || !this.document)
             return out;
+        const options = this.findOptions();
         for (let i = 0; i < this.document.regions.length; i++) {
             const region = this.document.regions[i];
-            const words = [region.source, region.equations, region.expression,
-                           region.label, region.result]
-                .filter((part) => typeof part === "string").join("\n");
-            const plain = region.type === "text" && region.rich
-                        ? Rich.plain(words) : words;
-            if (plain.toLowerCase().indexOf(q) >= 0)
-                out.push(i);
+            if (region.type === "text") {
+                const plain = region.rich
+                            ? Rich.plain(region.source || "")
+                            : (region.source || "");
+                const found = Document.findOccurrences(plain, q, options);
+                for (let k = 0; k < found.length; k++)
+                    out.push({ index: i, start: found[k].index,
+                               end: found[k].index + found[k].length,
+                               highlight: true });
+                continue;
+            }
+            const fields = [region.source, region.equations, region.expression,
+                            region.label, region.result];
+            for (let f = 0; f < fields.length; f++) {
+                if (typeof fields[f] !== "string")
+                    continue;
+                const found = Document.findOccurrences(fields[f], q, options);
+                for (let k = 0; k < found.length; k++)
+                    out.push({ index: i, start: -1, end: -1,
+                               highlight: false });
+            }
         }
         return out;
     }
 
-    /* `direction` 1 goes to the next match after the selection, -1 to the
-     * one before, 0 stays on the first one from the selection on. */
+    /* `direction` 1 goes to the next occurrence after the one on screen, -1
+     * to the one before, 0 stays on the first one from the selection on. */
     findNext(direction) {
         const query = this.findBox ? this.findBox.Text : "";
         const matches = this.findMatches(query);
+        const key = String(query || "") + "\u0000" +
+                    (this.findCase ? "1" : "0") + (this.findWord ? "1" : "0");
+        if (key !== this.findKey) {
+            this.findKey = key;
+            this.findAt = -1;
+        }
         if (this.findCount)
             this.findCount.Text = query ? (matches.length ? "" : "No match") : "";
-        if (!matches.length)
+        if (!matches.length) {
+            this.findHit = null;
+            this.findAt = -1;
+            if (this.document)
+                PageCanvas.Redraw();
             return;
-        const from = this.pageSelection;
-        let at = -1;
-        if (direction >= 0) {
-            for (let i = 0; i < matches.length; i++)
-                if (direction === 0 ? matches[i] >= from : matches[i] > from) {
-                    at = i;
-                    break;
-                }
-            if (at < 0)
-                at = 0;
-        } else {
-            for (let i = matches.length - 1; i >= 0; i--)
-                if (matches[i] < from) {
-                    at = i;
-                    break;
-                }
-            if (at < 0)
-                at = matches.length - 1;
         }
-        const index = matches[at];
+        let at = this.findAt;
+        if (direction === 0 || at < 0 || at >= matches.length) {
+            at = 0;
+            for (let i = 0; i < matches.length; i++)
+                if (matches[i].index >= this.pageSelection) {
+                    at = i;
+                    break;
+                }
+        } else {
+            at = (at + direction + matches.length) % matches.length;
+        }
+        this.findAt = at;
+        const hit = matches[at];
         if (this.sheetEdit)
             this.finishSheetEdit();
-        this.pageSelection = index;
+        this.pageSelection = hit.index;
+        this.findHit = hit.highlight
+                     ? { index: hit.index, start: hit.start, end: hit.end }
+                     : null;
         this.updateSelectionInfo();
         this.renderPageView();
-        this.revealRegion(index);
+        this.revealRegion(hit.index);
         if (this.findCount)
             this.findCount.Text = (at + 1) + " of " + matches.length;
-        this.Status.Text = "Region " + (index + 1) + " matches “" + query + "”";
+        this.Status.Text = "Region " + (hit.index + 1) + " · " + (at + 1) +
+                           " of " + matches.length + " for “" + query + "”";
     }
 
     /* Replace in the selected region, or the next match when that one holds
@@ -4226,7 +4300,8 @@ class PaperForm extends Form {
         if (this.sheetEdit)
             this.finishSheetEdit();
         this.flushEdits();
-        const count = Document.replaceIn(region, query, replacement);
+        const count = Document.replaceIn(region, query, replacement,
+                                         this.findOptions());
         if (!count) {
             this.Status.Text = "No “" + query + "” in region " + (at + 1);
             this.findNext(1);
@@ -4248,7 +4323,8 @@ class PaperForm extends Form {
             this.finishSheetEdit();
         this.flushEdits();
         const count = Document.replaceText(this.document, this.findBox.Text,
-                                           this.replaceBox.Text);
+                                           this.replaceBox.Text, undefined,
+                                           this.findOptions());
         if (!count) {
             this.Status.Text = "No “" + this.findBox.Text + "” to replace";
             return;
