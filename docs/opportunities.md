@@ -76,7 +76,7 @@ the rest are ordered by what they cost against what they return.
 | C1 | **A region registry**: `parse`/`toData`, the window, `Pdf` and `Latex` all switch on the type; a new kind is complete only if every switch is edited. | `Document.js`, `PaperForm.js`, `Pdf.js`, `Latex.js` | M |
 | C2 | **Split the window**: `PaperForm.js` is ~4 800 lines, `Engine.js` ~5 800 and `MathRegion.js` ~1 900. A sheet controller, an undo manager and a region registry would lower the cost of every change above. | file sizes | M |
 | C3 | **The undo stack stores two full JSON snapshots per step**, and stops at 100; with base64 images that is twice the memory it needs. | `PaperForm.js`, `commit()`/`snapshot()` | S |
-| C5 | **The status error count omits data and matrix errors.** | `PaperForm.js`, `updateStatus()` | XS |
+| C5 | **The status error count omits data and matrix errors.** Now a matrix's summary is probed once per input and counted; a data summary too if it throws. | `PaperForm.js`, `regionError()`; `LinearAlgebra.errorOf()` | XS, **done** |
 | C6 | **Tests that click pixels**: the thirteen UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
 | C7 | **Coverage**: `Tabular` has no direct test (only through the PDF); no fuzz of `Document.parse`/`MathAst` round trips. | `tests/tests/MathPaperTest.js` | S |
 | C8 | **No CI**: `tests/run.sh` is manual and there is no workflow. | repository root | S |
@@ -110,7 +110,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E10 | **`Document.parse` drops an unknown or malformed region silently**, and `toData` drops it again on save. | `Document.js` | S | **Done**: `document.dropped`, and the window names them on open |
 | E11 | **Plot samples are computed on the window's thread**, one Qalculate call per point; only plane plots can defer. | `Engine.sample`, `Plot.draw` | M | Planned |
 | E12 | **All matrix singularity/symmetry thresholds are absolute**, so a matrix scaled by `1e-9` is “singular” and one scaled by `1e9` is not. | `LinearAlgebra.js` | M | Planned |
-| E13 | **PDF link targets are not checked**: any non-`#` target becomes a URI, including `javascript:` and `file:`. | `Pdf.js`, `linkAreas` | S | Planned |
+| E13 | **PDF link targets are not checked**: any non-`#` target becomes a URI, including `javascript:` and `file:`. | `Pdf.js`, `linkAreas` | S | **Done**: only `http:`, `https:` and `mailto:` become annotations |
 | E14 | **LaTeX export repeats the title as body prose and omits images**; a data fit is exported with the default model and a solve block without its constraints. | `Latex.js` | S | Planned |
 | E15 | **MathML export writes the title twice and escapes rich prose literally** (`**bold**`, links, bullets). | `Mathml.js` | S | Planned |
 | E16 | **A solve constraint written with the palette's `≤`/`≥` is rejected**; the parser only scans `<`, `<=`, `>`, `>=`. | `Engine.js`, `constraints`; `Catalog.js` | XS | **Done** |
@@ -122,9 +122,9 @@ polish because a calculation paper must not answer wrongly and quietly.
 
 ## Suggested order
 
-1. **Safety and keys**: C3, C5, A3 (the row and parameter buttons), A11 (one
+1. **Safety and keys**: C3, A3 (the row and parameter buttons), A11 (one
    copy per user, shared by two windows).
-2. **No silent wrong answers**: E4, E5, E9, E13, E17, E18.
+2. **No silent wrong answers**: E9, E17, E18.
 3. **Paper and units**: B2, B5, B6, A16, E11.
 4. **Discovery**: B3, B4, B7, B8, A17, A12.
 5. **Scale**: B1, B9, B10, B11, C1, C2, C6, C8, B12.
