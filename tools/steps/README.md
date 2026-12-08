@@ -1,0 +1,99 @@
+# Step-by-step solutions — stage 1
+
+`tools/steps` is the prototype oracle for the step-by-step work: it runs a corpus
+of paper expressions through FlowCE's step engine and records what the engine
+answers, so a parser and a renderer can be built against real output before any
+of it is linked into the application.
+
+It is not part of the application and not part of `tests/run.sh`: it needs an
+external binary.
+
+## The oracle
+
+[FlowCE](https://github.com/tommyb3ll/FlowCE) (GPL-3.0) has a step engine on
+Giac (`src/steps.cc`): a rule table, a chain of rules per problem and a check
+before a chain is shown. Its host build compiles it for x86-64:
+
+```sh
+# in a FlowCE checkout with src/giac at the pinned commit
+SAN= bash tools/hostgiac/build.sh worktree     # $HG_BUILD/bin/hostgiac-worktree
+```
+
+`hostgiac -S -e "integrate(x*sin(x),x)"` prints the steps, one per line, then
+the answer. The prototype only *runs* that binary; nothing of FlowCE is linked
+or shipped. The engine is unitless in the host build, so `corpus/units.txt`
+records what happens to expressions with units (today: no steps): units are the
+paper's own problem to solve around the engine.
+
+## The step contract
+
+The parser turns one `-S` output into:
+
+```json
+{
+  "title": "Integration by parts",
+  "math": "integrate(x*sin(x),x)=(-x*cos(x)+integrate(cos(x),x))",
+  "depth": 0,
+  "formula": null,
+  "method": null
+}
+```
+
+- `title` is the rule's name; `null` is a line that continues the step above
+  (`= ...` in the output).
+- `depth` nests a part worked out inside a step (0 is the main line).
+- `math` is GiAC syntax; the renderer is what turns it into the paper's 2D form.
+- `formula` is `null` in stage 1. The stage 2 plugin reads `steps_formula()`
+  from `step_t`, so the contract already has the field.
+- `method` is the number of ways the problem has and the name of the one taken
+  (`F4` on the calculator), or `null`.
+
+The point of the contract is that stage 1 (the `-S` text), stage 2 (the plugin's
+`steps_of`) and stage 3 (our own engine) all produce the same objects; the
+corpus and the checker are what make them comparable.
+
+## Corpus format
+
+One problem per line: `tag<TAB>expression`. `#` starts a comment. The tags
+group the report: `derivative`, `integral`, `limit`, `series`, `sum`, `solve`,
+`factor`, `ode`, `units`.
+
+## Run
+
+```sh
+STEPS_BIN=/path/to/hostgiac-worktree \
+    python3 tools/steps/steps.py run tools/steps/corpus/core.txt
+python3 tools/steps/steps.py report tools/steps/results/core/steps.jsonl
+python3 tools/steps/check.py tools/steps/results/core/steps.jsonl
+python3 tools/steps/test_parse.py
+python3 tools/steps/test_check.py
+```
+
+`run` writes `results/<name>/raw/*.txt` (the engine's output, untouched) and
+`results/<name>/steps.jsonl`; `report` prints coverage by tag: how many problems
+have steps, the median number of steps and the median time, and the problems
+with no steps. `results/` is ignored by git; a measured report is a `RESULTS.md`
+next to this file.
+
+## What this stage is for
+
+1. Measure whether FlowCE's steps cover the paper's exercises, and how often it
+   refuses (it refuses rather than showing a wrong chain).
+2. Fix the contract and the golden format the next two stages must keep.
+3. See the engine's output language (GiAC syntax, English titles) before
+   writing the reader that turns it into `MathAst`.
+
+The port of the rules starts only after the corpus says which rules matter.
+
+## Status
+
+`RESULTS.md` is the first measured run: 48 of 54 unit-free problems get steps,
+and the six refusals are honest (non-elementary integrals, `e^x=x`, a
+three-variable factorisation); the four problems with units get none in the
+host build. `check.py` proves 165 identity clauses with no failure; the two
+**known wrong chains** in `corpus/known.txt` (`dsolve` and a quintic) pass or
+stay unproved, which is why the next checker is the chain check, not more line
+checking. `test_parse.py` and `test_check.py` run without the engine.
+
+`python3 tools/steps/test_parse.py` runs the parser tests over `golden/`; it
+needs no engine.

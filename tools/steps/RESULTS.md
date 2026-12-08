@@ -1,0 +1,116 @@
+# Stage 1 — measured coverage
+
+Engine: FlowCE `aa2c5cb` (2026-11-27), its host build of the pinned Giac
+`95bfe97` (`tools/hostgiac/build.sh worktree`). Corpus: `corpus/core.txt`
+(54 unit-free problems) and `corpus/units.txt` (4 with units). One process per
+problem; the engine's own 20 s alarm applies inside it.
+
+| tag | problems | with steps | no steps | median steps | median ms |
+|---|---|---|---|---|---|
+| derivative | 10 | 10 | 0 | 3 | 0 |
+| integral | 14 | 10 | 4 | 5 | 1 |
+| limit | 8 | 8 | 0 | 4.5 | 1 |
+| series | 4 | 4 | 0 | 2 | 1 |
+| sum | 4 | 4 | 0 | 3.5 | 0.5 |
+| solve | 7 | 6 | 1 | 4.5 | 0 |
+| factor | 7 | 6 | 1 | 2.5 | 0 |
+| **core** | **54** | **48 (89 %)** | **6** | | |
+| units | 4 | 0 | 4 | — | — |
+
+The six refusals are honest, not failures:
+
+- `integrate(x^2*exp(-x^2),x)`, `integrate(exp(-x^2),x)`,
+  `integrate(sqrt(1+x^3),x)`, `integrate(sin(x)/x,x)` — non-elementary
+  (erf, elliptic, Si); the engine leaves them to Giac's answer.
+- `solve(exp(x)=x,x)` — no real solution.
+- `factor(x^3+y^3+z^3-3x*y*z)` — three variables beyond grouping.
+
+The four unit problems have no steps because the host build is unitless: the
+engine treats `_m` as a symbol. Units are the paper's problem to solve around
+the engine (`Units` normalization), not something to expect from this build.
+
+## Known wrong chains
+
+Recorded in `corpus/known.txt`, not counted:
+
+- `dsolve(diff(y,x)=y,y,x)`: the engine does not refuse it; it takes the
+  `diff(y,x)` inside as a derivative of the variable `y` and ends at
+  `d*solve(...)=0.0`. The paper solves ODEs in `OdeSolve`.
+- `solve(x^5-x+1=0,x)`: the chain says *"No real solution from this factor"*
+  and the answer is `x=-1.1673`, a real root. The engine's own check did not
+  catch it.
+
+The second one is the important result of this stage: **"a chain is shown only
+once checked" is not a guarantee we can inherit**. Every line has to be
+verified by a second evaluator (the `factorcheck.py` pattern), or the paper
+shows a wrong derivation with confidence.
+
+## Verification
+
+`check.py` evaluates every `A=B` clause of every step with the oracle's plain
+cast: `normal((A)-(B))`, then `simplify` when that is not zero. On the core
+corpus:
+
+- **165 clauses proved**, **0 failed**, 27 unproved, 82 skipped.
+- The 82 skipped are not identities: definitions (`u=...`, `dv=...`), solutions
+  (`x=...`), parameters (`a=1`), conditions (`x<1`), roots with `±`, series
+  with `...`, units (`_m`) and lines with no `=`.
+- The 27 unproved are context, not errors: substitution lines (`u=...` puts the
+  two sides in different variables), the trig substitution of `sqrt(x^2+9)`,
+  limit values, a series' convergence condition, and equation operations
+  (`2* x+3-3=(11-3)`) that validate an equation, not an identity.
+
+The two known-wrong chains show the limit of line checking:
+
+- `dsolve`: the line `d*solve(...)=0.0` is *algebraically* 0.0, so it passes.
+  The chain still does not explain the input.
+- `solve(x^5-x+1)`: "No real solution" is a claim, not an identity, and the
+  answer is a real root.
+
+So line-level verification is necessary but not sufficient. The next checker
+has to check the chain: the first line starts at the input, the last ends at the
+answer, and a claim agrees with the answer.
+
+## What the output looks like
+
+`-S` prints one line per step, indented by `2 + 4*depth`, a titled step as
+`title:  math` and a continuation as `= math`, then `FlowCE answer:`. The
+parser turns that into the contract in `README.md`. A title can contain a
+single colon (`Two numbers: product c, sum b:  ...`); the parser had to accept
+it, and `test_parse.py` now pins it.
+
+Two quality notes for the next stage:
+
+- `integrate(1/(a^2+x^2),x)` shows `atan(x/|a|)/|a|` in the chain but the
+  answer is `atan(x/a)/a`: the assumption on `a` is not stated.
+- `diff(atan(x/a),x)` goes through `1/((1+(x/a)^2)*a)`; fine for `a≠0`, but
+  the assumption is implicit.
+
+## Reproduce
+
+```sh
+STEPS_BIN=/path/to/hostgiac-worktree \
+    python3 tools/steps/steps.py run tools/steps/corpus/core.txt
+STEPS_BIN=/path/to/hostgiac-worktree \
+    python3 tools/steps/steps.py run tools/steps/corpus/units.txt
+python3 tools/steps/steps.py report \
+    tools/steps/results/core/steps.jsonl tools/steps/results/units/steps.jsonl
+python3 tools/steps/check.py tools/steps/results/core/steps.jsonl
+python3 tools/steps/test_parse.py
+python3 tools/steps/test_check.py
+```
+
+`check.py` proves the identity clauses of the steps with the oracle's plain
+cast (`normal(A-B)`), and reports the ones it cannot (a substitution, an
+equation step, a limit value). `results/` is ignored; the goldens in
+`tools/steps/golden/` keep the parser tests independent of the engine.
+
+## Next
+
+1. The **chain check**: the first line starts at the input, the last at the
+   answer, and a claim ("no real solution", "does not factor") agrees with the
+   answer. The two known-wrong chains must fail it.
+2. The `MathAst` reader for the `math` lines (GiAC syntax): the renderer needs
+   it before a derivation region can show a step.
+3. The guide's exercises added to the corpus; the 54 here are the shape, not the
+   final set.
