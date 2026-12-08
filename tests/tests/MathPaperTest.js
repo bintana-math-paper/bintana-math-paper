@@ -1685,6 +1685,32 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A value is 0 against the scale it is read against: the tiny matrix
+     * keeps its entries, determinant, inverse and spectrum, while the same
+     * 1e-13 against a unit-scale answer is noise. */
+    testScaleAwareFormat() {
+        this.Eq(Engine.formatSolveValue(1e-13), "0",
+                "without a scale the old floor stays");
+        this.Eq(Engine.formatSolveValue(1e-13, 1e-13), "1e-13");
+        this.Eq(Engine.formatSolveValue(1e-15, 1e-13), "1e-15");
+        this.Eq(Engine.formatSolveValue(1e-15, 1), "0");
+
+        const tiny = "1e-13, 0\n0, 1e-13";
+        this.Check(LinearAlgebra.summary(tiny, "determinant").indexOf("1e-26") >= 0,
+                   LinearAlgebra.summary(tiny, "determinant"));
+        const inverse = LinearAlgebra.summary(tiny, "inverse");
+        this.Check(inverse.indexOf("10000000000000") >= 0 ||
+                   inverse.indexOf("1e13") >= 0, inverse);
+        this.Check(LinearAlgebra.summary(tiny, "eigenvalues").indexOf("1e-13") >= 0,
+                   LinearAlgebra.summary(tiny, "eigenvalues"));
+        this.Check(LinearAlgebra.summary(tiny, "trace").indexOf("2e-13") >= 0,
+                   LinearAlgebra.summary(tiny, "trace"));
+
+        const small = LinearAlgebra.summary("1, 0\n0, 1", "solve",
+                                            "1e-13, 0");
+        this.Check(small.indexOf("1e-13") >= 0, small);
+    }
+
     /* A multi-selection aligns to its primary region and distributes its
      * gaps without moving the first or the last. */
     testAlignAndDistribute() {
