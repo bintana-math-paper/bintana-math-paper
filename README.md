@@ -329,6 +329,14 @@ A paper can be written without the window, for a batch or a test:
 bintana-gui . paper.mpaper --pdf=paper.pdf
 ```
 
+`--check` evaluates the paper instead, prints one line per region error (and
+one per region dropped on open), and exits 1 when there is any; a clean paper
+prints `ok: <paper>` and exits 0.
+
+```sh
+bintana-gui . paper.mpaper --check
+```
+
 The same run writes `--capture=<dir>/window.png` or `--mathml=<file>.html`
 instead, and closes.
 
@@ -897,6 +905,7 @@ cancels; `tests/untitled.sh` seeds the cache with an unsaved paper, checks
 that Discard removes it and Recover opens it; `tests/drop.sh` drops a CSV
 onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
 picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
+`tests/check.sh` checks a clean paper and a broken one with `--check`;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the

@@ -88,6 +88,8 @@ class PaperForm extends Form {
         this.captureDirectory = "";
         this.mathmlPath = "";
         this.pdfPath = "";
+        this.checkFlag = false;
+        this.checkPath = "";
         this.dropArgs = [];
         for (let i = 0; i < Application.Arguments.length; i++) {
             const argument = String(Application.Arguments[i]);
@@ -97,6 +99,12 @@ class PaperForm extends Form {
                 this.mathmlPath = argument.slice(9);
             else if (argument.indexOf("--pdf=") === 0)
                 this.pdfPath = argument.slice(6);
+            else if (argument === "--check")
+                this.checkFlag = true;
+            else if (argument.indexOf("--check=") === 0) {
+                this.checkFlag = true;
+                this.checkPath = argument.slice(8);
+            }
             else if (argument.indexOf("--drop=") === 0)
                 this.dropArgs.push(argument.slice(7));
             else if (argument === "--page")
@@ -120,7 +128,10 @@ class PaperForm extends Form {
             });
 
         try {
-            const given = Application.Arguments[0];
+            let given = Application.Arguments[0];
+            if ((!given || !File.Exists(given)) && this.checkPath &&
+                File.Exists(this.checkPath))
+                given = this.checkPath;
             if (given && File.Exists(given) && this.open(given)) {
                 if (this.startPage)
                     Timer.After(300, () => this.startPageView());
@@ -133,7 +144,7 @@ class PaperForm extends Form {
 
         /* With no paper named, the last one when the preference says so. */
         if (this.prefs.reopen && !this.captureDirectory && !this.mathmlPath &&
-            !this.pdfPath) {
+            !this.pdfPath && !this.checkFlag) {
             let last = "";
             try {
                 last = Settings.Get("lastFile", "");
@@ -161,11 +172,33 @@ class PaperForm extends Form {
      * Widget.Capture(); `--mathml=<file>` writes the MathML HTML.  Both wait
      * for layout and then close. */
     scheduleOutput() {
-        if (!this.captureDirectory && !this.mathmlPath && !this.pdfPath)
+        if (!this.captureDirectory && !this.mathmlPath && !this.pdfPath &&
+            !this.checkFlag)
             return;
         /* the results, and then a frame: the sheet changes size when they
          * are applied, and a control is captured once GTK has laid it out */
         Timer.After(1200, () => this.whenCalculated(() => Timer.After(100, () => {
+            if (this.checkFlag) {
+                const problems = [];
+                const dropped = this.document.dropped || [];
+                if (dropped.length)
+                    problems.push(dropped.length +
+                                  " region(s) were dropped on open");
+                for (let i = 0; i < this.document.regions.length; i++) {
+                    const error = this.regionError(this.document.regions[i]);
+                    if (error)
+                        problems.push("Region " + (i + 1) + " (" +
+                                      this.regionLabel(this.document.regions[i]) +
+                                      "): " + error);
+                }
+                for (const problem of problems)
+                    Console.WriteLine(problem);
+                if (!problems.length)
+                    Console.WriteLine("ok: " +
+                                      (this.path || "the paper"));
+                Application.Quit(problems.length ? 1 : 0);
+                return;
+            }
             if (this.captureDirectory) {
                 try {
                     File.SaveBytes(
@@ -1202,7 +1235,8 @@ class PaperForm extends Form {
     /* A copy in the cache means the last run ended with an unsaved paper:
      * read it, remove it, and ask. */
     offerUntitledRecovery() {
-        if (this.captureDirectory || this.mathmlPath || this.pdfPath)
+        if (this.captureDirectory || this.mathmlPath || this.pdfPath ||
+            this.checkFlag)
             return;
         const files = Recovery.untitledFiles();
         if (!files.length)
@@ -1239,7 +1273,8 @@ class PaperForm extends Form {
      * the copy is gone either way, because the question was asked. */
     offerRecovery() {
         if (this.closing || this.captureDirectory || this.mathmlPath ||
-            this.pdfPath || !this.path || !Recovery.exists(this.path))
+            this.pdfPath || this.checkFlag || !this.path ||
+            !Recovery.exists(this.path))
             return;
         const path = this.path;
         const document = Recovery.read(path);
@@ -5669,7 +5704,7 @@ class PaperForm extends Form {
      * asks first.  The debug flags close without asking. */
     Form_Close() {
         if (this.dirty && !this.closeAgreed && !this.captureDirectory &&
-            !this.mathmlPath && !this.pdfPath) {
+            !this.mathmlPath && !this.pdfPath && !this.checkFlag) {
             this.whenSaved(() => {
                 this.closeAgreed = true;
                 this.Close();

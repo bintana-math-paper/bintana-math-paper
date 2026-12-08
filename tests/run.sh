@@ -41,6 +41,7 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/drop.sh"
     "$ROOT/tests/paste.sh"
     "$ROOT/tests/pdf.sh"
+    "$ROOT/tests/check.sh"
     "$ROOT/tests/textedit.sh"
     "$ROOT/tests/palette.sh"
     "$ROOT/tests/snap.sh"
