@@ -27,9 +27,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   example paper.  The window title names the paper and marks it with `•`
   while it has unsaved changes.  A paper with unsaved changes asks before it
   is closed, replaced or the window goes, and that question can **save** the
-  paper, discard the changes or cancel the action.  A saved paper's changes
-  are also copied to a `.autosave` beside it every half minute; opening the
-  paper after a crash offers that copy, and a clean save or close removes it.
+  paper, discard the changes or cancel the action.  A paper's changes are
+  also copied to a `.autosave` beside it every half minute, and a paper that
+  has never been saved keeps its copy in the application's cache; opening
+  the paper after a crash, or starting the application again without another
+  paper, offers that copy, and a clean save or close removes it.
 - An **icon toolbar** (document, clipboard, undo, every region type, Insert
   function `f(x)` and unit `kg`, Find, Calculate, an *Auto* toggle for
   automatic calculation and a zoom popover) and a **format bar** that follows
@@ -840,7 +842,9 @@ math style, the document properties and a text style into the real window and
 check the saved document; `tests/undo.sh` checks that text typed in place
 survives Undo/Redo and that a move is undone after a snapshot restore;
 `tests/unsaved.sh` checks that the unsaved-changes question saves, discards or
-cancels; `tests/textedit.sh` types a paragraph with a dead-key accent, a bold word, a
+cancels; `tests/untitled.sh` seeds the cache with an unsaved paper, checks
+that Discard removes it and Recover opens it; `tests/textedit.sh` types a
+paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the
 palette at a crosshair and puts a unit after a number with Insert unit;
 `tests/snap.sh` drags a paragraph onto the margin, moves it with Shift and

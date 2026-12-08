@@ -4012,6 +4012,18 @@ class MathPaperTest extends Test {
         const error = this.Throws(() => Document.parse("{}"));
         this.Check(String(error).indexOf("not a Math Papper document") >= 0,
                    String(error));
+
+        const dropped = Document.parse(JSON.stringify({
+            format: "bintana-mathpaper/1",
+            regions: [{ type: "nope" }, null,
+                      { type: "math", source: "1 + 1 =" }]
+        }));
+        this.Eq(dropped.regions.length, 1);
+        this.Eq(dropped.dropped.length, 2);
+        this.Eq(dropped.dropped[0].index, 0);
+        this.Eq(dropped.dropped[0].type, "nope");
+        this.Eq(dropped.dropped[1].index, 1);
+        this.Eq(dropped.dropped[1].type, "");
     }
 
     testNotationDocument() {
@@ -5986,6 +5998,22 @@ class MathPaperTest extends Test {
         this.Check(Math.abs(values[0] - 4) < 1e-9, "" + values[0]);
         this.Check(Math.abs(values[1]) < 1e-9, "" + values[1]);
         this.Check(Math.abs(values[2] - 4) < 1e-9, "" + values[2]);
+
+        const series = [[0, 1, 2]];
+        const fitted = Plot.yRange(series, {}, 0, 2, 100, 100);
+        this.Eq(fitted.lo, 0);
+        this.Eq(fitted.hi, 2);
+        const fixed = Plot.yRange(series, { ymin: -5, ymax: 5 }, 0, 2, 100, 100);
+        this.Eq(fixed.lo, -5);
+        this.Eq(fixed.hi, 5);
+        const equal = Plot.yRange(series, { ymin: -5, ymax: 5, equal: true },
+                                  0, 40, 200, 100);
+        this.Check(Math.abs(equal.lo + 10) < 1e-9, "" + equal.lo);
+        this.Check(Math.abs(equal.hi - 10) < 1e-9, "" + equal.hi);
+        const narrow = Plot.yRange(series, { ymin: -5, ymax: 5, equal: true },
+                                   0, 2, 200, 100);
+        this.Eq(narrow.lo, -5);
+        this.Eq(narrow.hi, 5);
     }
 
     testPlotFormat() {
@@ -5998,12 +6026,16 @@ class MathPaperTest extends Test {
         document.regions.push({
             type: "plot", expression: "t^2", xname: "t",
             xmin: 0, xmax: 2, labels: "Squared", xlabel: "", ylabel: "",
+            ymin: -1, ymax: 5, equal: true,
             style: "dashed", lineWidth: 3, color: "#c64600",
             legend: "bottom-right"
         });
         const parsed = Document.parse(document.toJSON());
         const plot = parsed.regions[0];
         this.Eq(plot.xname, "t");
+        this.Eq(plot.ymin, -1);
+        this.Eq(plot.ymax, 5);
+        this.Eq(plot.equal, true);
         this.Eq(plot.style, "dashed");
         this.Eq(plot.lineWidth, 3);
         this.Eq(plot.color, "#c64600");
@@ -6015,6 +6047,7 @@ class MathPaperTest extends Test {
             Plot.draw(p, width, height, this.engine, "t^2", 0, 2, 80,
                       "Squared", "t", "t^2",
                       { variable: "t", color: "#c64600", width: 3,
+                        ymin: -1, ymax: 5, equal: true,
                         dash: Plot.dash("dashed"), legend: "bottom-right" });
         });
         this.Check(File.Info(png).Size > 0, "the styled plot drew a PNG");
