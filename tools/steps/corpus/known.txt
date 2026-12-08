@@ -11,3 +11,12 @@ ode	dsolve(diff(y,x)=y,y,x)
 # catch; the paper must verify every line before showing it, so this stays out
 # of the coverage count.
 solve	solve(x^5-x+1=0,x)
+#
+# implicitdiff: the engine differentiates the second argument and solves for
+# the third's differential, the reverse of Giac's (F, dependent, independent),
+# and labels the reciprocal "dy/dx".  Not used until the translation is fixed.
+implicitdiff	implicitdiff(x^2+y^2=1,y,x)
+#
+# arctan: the engine reads it as a*r*c*tan, a product.  A translation must
+# write atan (and asin/acos for arcsin/arccos).
+derivative	diff(arctan(y/x),x)

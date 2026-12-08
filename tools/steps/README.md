@@ -92,16 +92,16 @@ The port of the rules starts only after the corpus says which rules matter.
 `RESULTS.md` is the first measured run: 48 of 54 unit-free problems get steps,
 and the six refusals are honest (non-elementary integrals, `e^x=x`, a
 three-variable factorisation); the four problems with units get none in the
-host build. The 113 exercises of the Análisis Matemático I guide all get steps,
-and the ambiguous ones the PDF layout hid are the interesting ones (a
-conjugate, a cube root, variable-exponent limits, improper integrals, the
-integral/ratio/alternating tests). `check.py` proves 165 identity clauses with
-no failure; the two **known wrong chains** in `corpus/known.txt` (`dsolve` and
-a quintic) slip through line checking, and `chains.py` catches them
-(`wrong-start` and `claim-vs-answer`), with 0 problems on the core and guide
-corpora. `chains.py` also checks that a chain starts at its operation and that
-its last step ends at the answer. `test_parse.py`, `test_check.py` and
-`test_chains.py` run without the engine.
+host build. The 113 exercises of the Análisis Matemático I guide and the 19 of
+the Análisis Matemático II guide (partial derivatives, gradient, iterated
+integrals) all get steps; the AM II guide also records the two input traps
+(`implicitdiff`'s reversed order, `arctan` read as a product). `check.py`
+proves 165 identity clauses with no failure; the two **known wrong chains** in
+`corpus/known.txt` (`dsolve` and a quintic) slip through line checking, and
+`chains.py` catches them (`wrong-start` and `claim-vs-answer`), with 0 problems
+on the core and guide corpora. `chains.py` also checks that a chain starts at
+its operation and that its last step ends at the answer. `test_parse.py`,
+`test_check.py` and `test_chains.py` run without the engine.
 
 `python3 tools/steps/test_parse.py` runs the parser tests over `golden/`; it
 needs no engine.

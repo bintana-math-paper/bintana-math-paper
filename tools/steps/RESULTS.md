@@ -61,6 +61,35 @@ The guide is the first corpus where every problem has a chain. Its 60
 antiderivatives are all elementary; the core corpus' refusals are the
 non-elementary integrals (erf, elliptic, Si) the guide does not ask for.
 
+## The AM II guide
+
+`corpus/guide2.txt` is 19 exercises from the Análisis Matemático II guide
+(Práctica 4: partial derivatives; 5: gradient; 9: multiple integrals). All 19
+get steps; the iterated integrals take 15 steps at the median.
+
+| tag | problems | with steps | no steps |
+|---|---|---|---|
+| derivative | 12 | 12 | 0 |
+| gradient | 2 | 2 | 0 |
+| integral | 5 | 5 | 0 |
+| **guide2** | **19** | **19** | **0** |
+
+Line check: **130 clauses proved, 0 failed**, 6 unproved, 10 skipped. Chain
+check: **0 problems**.
+
+What is supported: first, second and mixed partial derivatives; the chain rule
+in several variables; `grad` (one line, component by component); and iterated
+multiple integrals with variable bounds, where the engine works the inner
+integral and then the outer one.
+
+What is **not**: implicit differentiation, multivariable Taylor and extrema,
+line and surface integrals, Green/Gauss/Stokes, and ODEs. Two input traps are
+recorded in `corpus/known.txt`: `implicitdiff` reverses Giac's argument order
+(it differentiates the second argument, solves for the third's differential and
+labels the reciprocal "dy/dx"), and `arctan` is read as `a*r*c*tan` (write
+`atan`, `asin`, `acos`). The paper's `integrate(f, a, b, x)` order also has to
+be reordered to Giac's `integrate(f, x, a, b)`.
+
 ## Known wrong chains
 
 Recorded in `corpus/known.txt`, not counted:
@@ -71,6 +100,11 @@ Recorded in `corpus/known.txt`, not counted:
 - `solve(x^5-x+1=0,x)`: the chain says *"No real solution from this factor"*
   and the answer is `x=-1.1673`, a real root. The engine's own check did not
   catch it.
+- `implicitdiff(x^2+y^2=1,y,x)`: differentiates the second argument and solves
+  for the third's differential (the reverse of Giac's order), and labels the
+  reciprocal "dy/dx". The paper has no translation for it yet.
+- `diff(arctan(y/x),x)`: `arctan` is read as `a*r*c*tan`, a product; the answer
+  is confidently wrong. The adapter writes `atan`.
 
 The second one is the important result of this stage: **"a chain is shown only
 once checked" is not a guarantee we can inherit**. Every line has to be
