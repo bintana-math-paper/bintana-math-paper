@@ -523,7 +523,9 @@ is drawn), and `field (2y - x, x) through (1, 0), (0, 1)` (a direction field
 and its field lines through those points, oriented by the field).  Beside the
 x range a plot takes a **y range** (empty fits the curves) and **equal
 units**, so a circle is round.  Every line but a graph is plain arithmetic
-with the paper's constants.  `examples/plane.mpaper` has six exercises drawn
+with the paper's constants.  A graph written in that plain arithmetic is
+sampled by its compiled form, not one calculator call per point; a unit or
+a function with no compiled form keeps the calculator.  `examples/plane.mpaper` has six exercises drawn
 this way: a natural domain, orthogonal families, two areas by Green's
 theorem, field lines and a circulation along a half circle.  The optional **labels**
 field takes one comma-separated label per curve, so `velocity, position` names
