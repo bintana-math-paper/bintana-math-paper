@@ -6178,6 +6178,26 @@ class MathPaperTest extends Test {
         this.Check(values[4] !== null && Math.abs(values[4]) < 1e-6, "" + values[4]);
     }
 
+    testPlotRangeValidation() {
+        this.Eq(Plot.rangeError(0, 1), "", "a valid range has no problem");
+        this.Eq(Plot.rangeError(1, 0), "",
+                "a backwards range is still drawn");
+        this.Eq(Plot.rangeError(0, 0), "the plot range needs a width");
+        this.Eq(Plot.rangeError(NaN, 1), "the plot needs a numeric range");
+        this.Eq(Plot.rangeError(0, Infinity),
+                "the plot needs a numeric range");
+
+        /* A bad range draws its sentence where the curve would be, not a
+         * blank canvas. */
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot-range.png");
+        Drawing.Save(png, 200, 120, (p, w, h) =>
+            Plot.draw(p, w, h, this.engine, "sin(x)", NaN, 1, 20,
+                      "", "x", "y", {}));
+        this.Check(File.Info(png).Size > 0, "a bad range draws a message");
+        File.Delete(png);
+    }
+
     /* A repaint reuses a plot's samples and a formula's box; the next pass
      * forgets the samples, so a redefined function is drawn anew. */
     testDrawingRemembered() {

@@ -102,6 +102,14 @@ class PlotRegion extends Component {
         this.data.ylabel = YLabel.Text;
         this.data.xmin = Number(Min.Text);
         this.data.xmax = Number(Max.Text);
+        /* A range the plot cannot draw is a region error, so it reaches the
+         * Problems panel; the canvas says the same where the curve would
+         * be. */
+        const problem = Plot.rangeError(this.data.xmin, this.data.xmax);
+        if (problem)
+            this.data.error = problem;
+        else
+            delete this.data.error;
         /* the y range only when both ends are numbers, lower first */
         const ylo = Number(YMin.Text), yhi = Number(YMax.Text);
         if (YMin.Text.trim() && YMax.Text.trim() && Engine.finite(ylo) && Engine.finite(yhi) && yhi > ylo) {
