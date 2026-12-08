@@ -4107,8 +4107,20 @@ class MathPaperTest extends Test {
                        "table", "image", "plot", "plot3d", "solve", "ode"];
         this.Eq(Document.kinds.size, types.length,
                 "every region kind is registered");
+        this.Eq(Pdf.kinds.size, types.length,
+                "every region kind has a PDF writer");
+        this.Eq(Pdf.heights.size, types.length,
+                "every region kind has a PDF measure");
+        this.Eq(Latex.kinds.size, types.length,
+                "every region kind has a LaTeX writer");
+        this.Eq(Mathml.kinds.size, types.length,
+                "every region kind has a MathML writer");
         for (const type of types) {
             this.Check(Document.kinds.has(type), type + " has a normalizer");
+            this.Check(Pdf.kinds.has(type), type + " has a PDF writer");
+            this.Check(Pdf.heights.has(type), type + " has a PDF measure");
+            this.Check(Latex.kinds.has(type), type + " has a LaTeX writer");
+            this.Check(Mathml.kinds.has(type), type + " has a MathML writer");
             const document = Document.parse(JSON.stringify({
                 format: "bintana-mathpaper/1", regions: [{ type: type }]
             }));
