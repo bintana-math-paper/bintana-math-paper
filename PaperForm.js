@@ -4625,6 +4625,73 @@ class PaperForm extends Form {
         this.goToPage(at);
     }
 
+    MnuViewProblems_Click() { this.showProblems(); }
+
+    showProblems() {
+        if (!this.document)
+            return;
+        if (!this.problemsPanel) {
+            const panel = new Panel();
+            panel.Arrangement = "Vertical";
+            panel.Spacing = 4;
+            panel.Margin = 6;
+            panel.Width = 420;
+            const title = new Label();
+            title.Text = "Problems";
+            title.Style = "heading";
+            title.HAlign = "Start";
+            panel.Add(title);
+            const list = new Panel();
+            list.Arrangement = "Vertical";
+            list.Spacing = 2;
+            list.HAlign = "Fill";
+            const scroller = new Scroller();
+            scroller.Scrollbars = "Vertical";
+            scroller.Height = 300;
+            scroller.Add(list);
+            panel.Add(scroller);
+            this.problemsPanel = panel;
+            this.problemsList = list;
+        }
+        const list = this.problemsList;
+        list.Clear();
+        const problems = [];
+        for (let i = 0; i < this.document.regions.length; i++) {
+            const error = this.regionError(this.document.regions[i]);
+            if (error)
+                problems.push({ index: i, error: error });
+        }
+        if (!problems.length) {
+            const none = new Label();
+            none.Text = "No errors";
+            none.HAlign = "Start";
+            list.Add(none);
+        }
+        for (let p = 0; p < problems.length; p++) {
+            const problem = problems[p];
+            const region = this.document.regions[problem.index];
+            const button = new Button();
+            button.Text = "Region " + (problem.index + 1) + " · " +
+                          this.regionLabel(region);
+            button.Tooltip = problem.error;
+            button.Style = "flat";
+            button.HAlign = "Fill";
+            button.Ellipsize = "End";
+            button.Width = 396;
+            button.On("Click", () => {
+                this.pageSelection = problem.index;
+                this.updateSelectionInfo();
+                this.renderPageView();
+                this.revealRegion(problem.index);
+                this.Status.Text = problem.error;
+            });
+            list.Add(button);
+        }
+        Popover.Show(this.problemsPanel,
+                     Status.Visible ? Status : PageCanvas,
+                     { Position: "Top" });
+    }
+
     BtnZoomMenu_Click() {
         if (!this.zoomPanel) {
             const panel = new Panel();

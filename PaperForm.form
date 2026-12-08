@@ -1533,6 +1533,10 @@
           "text": "Go to page…"
         },
         {
+          "name": "MnuViewProblems",
+          "text": "Problems…"
+        },
+        {
           "name": "MnuViewZoom",
           "text": "Zoom",
           "dynamic": true,

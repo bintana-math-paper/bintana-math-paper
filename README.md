@@ -32,7 +32,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   as, Export ▸ LaTeX/MathML/PNG of this page, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
-  width* and *Go to page…*), **Insert** (every region, Function…, Unit…, a
+  width*, *Go to page…* and *Problems…*), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break), **Format** (result, plot, equation and
   text styles, bold/italic/list, text alignment, *Align regions* and *Separate
   overlapping regions*), **Math** (Calculate now, Automatic calculation) and
@@ -199,7 +199,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   `3 m/s^2`, `1 m + 1 ft`, results such as `6 N`.  `2 m to ft` converts, and
   `2 m -> ft` and `2 m → ft` are read as the same conversion and saved back
   as `to`; the word is drawn upright, and the value and the unit are both
-  slots of the 2D editor.
+  slots of the 2D editor.  The Units palette has a **to** button that inserts
+  the conversion with two slots.
 - **Symbolic factors**: `factor(x^2 - 1)` is `[(x + 1) (x − 1)]`; Insert >
   Function and the Functions palette list it.
 - **Definitions in dependency order**: a definition can use a value written
@@ -934,6 +935,8 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 
 ## Known limits
 
+- A matrix cell is a number or a plain-arithmetic expression (`pi`, `1/2`,
+  `sqrt(2)`); a unit in a cell is not supported, so a matrix is unitless.
 - Unit inference is a heuristic: every unknown unit must become the only
   unknown in some equation, otherwise declare it with brackets.  A square unit
   system with a guess, bounds or weights uses the same numeric unit-aware path;

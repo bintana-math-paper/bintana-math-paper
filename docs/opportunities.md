@@ -58,10 +58,10 @@ the rest are ordered by what they cost against what they return.
 |---|---|---|---|
 | B1 | **Multiple selection** with align/distribute/group, plus Bring to front / Send to back. Today there is one selection and “Align regions” is a heuristic around it. | Laying out a sheet is the main manual job. | M |
 | B2 | **Page navigation**: “Page n of m” in the status (done), Ctrl+PageUp/Down, a go-to-page dialog, thumbnails. | **Done** for the status, the keys and *Go to page…*; thumbnails remain. | M |
-| B3 | **A problems panel** listing errors with jump-to-region and next/previous; the status count does not include data/matrix errors. | Silent red text is hard to find. | M |
+| B3 | **A problems panel** listing errors with jump-to-region and next/previous; the status count does not include data/matrix errors. | **Done** as View > Problems…, with every region's error and a jump; next/previous remains. | M |
 | B4 | **Spanish catalogue** for the UI, with the runtime's `Locale` API; the examples and exercise guides are in Spanish. | The audience is Spanish-speaking; the UI is English. | L |
 | B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | **Done**: drops and Ctrl+V for a table or a picture. | M |
-| B6 | **A real unit-conversion flow**: a Convert action or palette button, compatible units, and `to`/`->` drawn as an operator. | Engineering work is conversions and units. | M |
+| B6 | **A real unit-conversion flow**: a Convert action or palette button, compatible units, and `to`/`->` drawn as an operator. | **Partial**: `to` is an operator and the Units palette has a **to** button; a unit picker with compatible units remains. | M |
 | B7 | **Symbolic helpers**: `factor` is in `Catalog` and the Functions palette now; a Math menu item is still missing. `simplify`/`expand` do not exist in Qalculate, so they need a CAS. | Mathcad users expect a symbolic line. | S to L |
 | B8 | **A template gallery** (the `examples/` papers) reachable from New or Help. | **Done** as File > Examples (the papers as a menu); a New-from-template chooser remains. | S |
 | B9 | **XLSX import** and pasted-table import. `Xlsx` is write-only today. | Real data arrives in spreadsheets. | M |
@@ -106,7 +106,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E6 | **`Latex.escape` mangled any backslash**: it wrote `\textbackslash{}` and then escaped the braces it had just produced. | `Latex.js` | XS | **Done** |
 | E7 | **`MathLatex.unitText` corrupted units with a command**: `\mathrm{kg}\cdot\mathrm{m}` became `mathrm{kg}cdot m`. | `MathLatex.js` | S | **Done** |
 | E8 | **`formatSolveValue` hides any value below `1e-12` as `0`**, so a genuine `1e-13 kg` answer or residual disappears. The exact-zero rule is worse (fit noise of `1e-15` then prints), so the real fix is a scale-aware format. | `Engine.js`, `formatSolveValue()` | S | Planned |
-| E9 | **Numeric fields written by hand use `Number()`**: decimal commas, `pi`, expressions and units are refused or read as zero, and a Spanish CSV silently yields no numeric columns. | `Data.js`, `LinearAlgebra.js`, `Engine.js` | M | **Partial**: a `;` CSV reads `1,5`; a guess, bound or matrix cell reads `pi`, `e` or an expression; a guess or bound reads a decimal comma and a unit (declared or inferred); a unit in a matrix cell remains |
+| E9 | **Numeric fields written by hand use `Number()`**: decimal commas, `pi`, expressions and units are refused or read as zero, and a Spanish CSV silently yields no numeric columns. | `Data.js`, `LinearAlgebra.js`, `Engine.js` | M | **Done** for the editable fields; a matrix cell stays unitless by design (README, Known limits) |
 | E10 | **`Document.parse` drops an unknown or malformed region silently**, and `toData` drops it again on save. | `Document.js` | S | **Done**: `document.dropped`, and the window names them on open |
 | E11 | **Plot samples are computed on the window's thread**, one Qalculate call per point; only plane plots can defer. | `Engine.sample`, `Plot.draw` | M | **Partial**: plain arithmetic is compiled once and sampled in JavaScript; a unit or a function without a compiled form still samples through Qalculate on the window's thread |
 | E12 | **All matrix singularity/symmetry thresholds are absolute**, so a matrix scaled by `1e-9` is “singular” and one scaled by `1e9` is not. | `LinearAlgebra.js` | M | Planned |
@@ -123,10 +123,9 @@ polish because a calculation paper must not answer wrongly and quietly.
 ## Suggested order
 
 1. **Structure**: C1 (the region registry), C2 (split the window).
-2. **No silent wrong answers**: E9 (a matrix cell's unit).
-3. **Paper and units**: B6, A16.
-4. **Discovery**: B3, B4, B7, A17, A12.
-5. **Scale**: B1, B9, B10, B11, C1, C2, C6, C8, B12.
+2. **Paper and units**: B6 (a unit picker), A16 (range validation).
+3. **Discovery**: B4, B7, A17, A12.
+4. **Scale**: B1, B9, B10, B11, C6, C8, B12.
 
 Every item that changes what a person sees should land with its README line,
 its documentation line and the test that pins it, as the repository rules ask.
