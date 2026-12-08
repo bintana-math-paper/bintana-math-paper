@@ -1972,6 +1972,17 @@ class MathPaperTest extends Test {
         this.Check(LinearAlgebra.summary("2, 1\n1, 3", "solve", "pi, 5").indexOf(
                    "solution = [0.8849555") === 0,
                    LinearAlgebra.summary("2, 1\n1, 3", "solve", "pi, 5"));
+        this.Check(Math.abs(LinearAlgebra.determinant(
+                       [[1e-13, 0], [0, 1e-13]]) - 1e-26) < 1e-40,
+                   "a tiny matrix has its determinant");
+        this.Eq(LinearAlgebra.rank([[1e-13, 0], [0, 1e-13]]), 2,
+                "a tiny matrix has rank 2");
+        this.Check(LinearAlgebra.isSymmetric(
+                       [[1e9, 1e-8], [1e-8, 1e9]]),
+                   "symmetry is relative to the matrix scale");
+        const tinyInverse = LinearAlgebra.inverse([[1e-13, 0], [0, 1e-13]]);
+        this.Check(Math.abs(tinyInverse[0][0] - 1e13) < 1,
+                   "a tiny matrix has its inverse");
         this.Eq(LinearAlgebra.errorOf("1, 2\n3, 4", "determinant", ""), "");
         this.Check(LinearAlgebra.errorOf("1, 2\n3", "determinant", "").indexOf(
                    "same number") >= 0,
