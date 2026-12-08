@@ -1067,6 +1067,15 @@ class MathPaperTest extends Test {
         this.Eq(crossing.regions[0].error, "");
         this.Eq(crossing.regions[0].result, "x = 0.5 m");
 
+        const withUnits = this.doc();
+        withUnits.regions.push({
+            type: "solve", equations: "x = 2 m", variables: "x [m]",
+            guess: "100 cm", bounds: "x: 0 m..500 cm"
+        });
+        this.engine.evaluateDocument(withUnits);
+        this.Eq(withUnits.regions[0].error, "");
+        this.Eq(withUnits.regions[0].result, "x = 2 m");
+
         const path = Path.Join(Application.CacheDirectory,
                                "math-solve-units-test.pdf");
         const pages = Pdf.write(path, linear, this.engine);

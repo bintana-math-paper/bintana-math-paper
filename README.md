@@ -349,7 +349,9 @@ variables: x
 answers `x = 2; x = -2`.  `guess: -3` chooses `x = -2`; `bounds: x: 0..5`
 keeps only `x = 2`.  A guess or a bound may be an expression such as
 `pi` or `2*pi`, and a one-variable guess may use a decimal comma (`3,5`);
-a unit in a bound is not supported.  Set `mode` to `minerr` to minimize the
+a guess or a bound may also carry a unit, converted to the unit the
+variable declares (`guess: 100 cm`, `bounds: x: 0 m..5 m`).  Set `mode` to
+`minerr` to minimize the
 weighted squared residuals instead of requiring zero, with optional
 inequalities in `constraints` (minerr is unitless: a declared unit is
 refused):
