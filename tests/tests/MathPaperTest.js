@@ -1606,7 +1606,13 @@ class MathPaperTest extends Test {
 
         const document = this.doc();
         document.title = "MathML paper";
+        document.regions.push({ type: "text", source: "MathML paper",
+                                style: "title" });
         document.regions.push({ type: "text", source: "A formula." });
+        document.regions.push({
+            type: "text", rich: true,
+            source: "**bold** and *italic* and [a link](https://example.com)"
+        });
         this.math(document, "1/2 + sqrt(x)");
         document.regions.push({ type: "data", source: "x, y\n1, 2\n2, 4",
                                 xcolumn: "x", ycolumn: "y" });
@@ -1624,6 +1630,14 @@ class MathPaperTest extends Test {
                    "the title is escaped");
         this.Check(html.indexOf("<mfrac>") > 0, "the formula is MathML");
         this.Check(html.indexOf("A formula.") > 0, "the prose is there");
+        this.Check(html.indexOf("<strong>bold</strong>") > 0,
+                   "rich bold is HTML");
+        this.Check(html.indexOf("<em>italic</em>") > 0,
+                   "rich italic is HTML");
+        this.Check(html.indexOf("<a href=\"https://example.com\">a link</a>") > 0,
+                   "a link is HTML");
+        this.Check(html.indexOf("<section class=\"region\">MathML paper") < 0,
+                   "the title is not body prose");
         this.Check(html.indexOf("<pre>") > 0, "the data is there");
         this.Check(html.indexOf("</html>") > 0, "the document ends");
 
@@ -1884,6 +1898,8 @@ class MathPaperTest extends Test {
 
         const document = this.doc();
         document.title = "A & B";
+        document.regions.push({ type: "text", source: "A & B",
+                                style: "title" });
         document.regions.push({ type: "text", source: "50% of $x_1$" });
         this.math(document, "mass := 2 kg");
         this.math(document, "mass*3 =");
@@ -1892,11 +1908,13 @@ class MathPaperTest extends Test {
                                 operation: "inverse" });
         document.regions.push({ type: "solve",
                                 equations: "x + y = 3\nx - y = 1",
-                                variables: "x, y" });
+                                variables: "x, y", mode: "minerr",
+                                constraints: "x <= 2" });
         document.regions.push({ type: "ode", expression: "-y", x0: "0",
                                 y0: "1", x1: "1", steps: "20" });
         document.regions.push({ type: "plot", expression: "sin(x)",
                                 xmin: 0, xmax: 6.283185307 });
+        document.regions.push({ type: "image", data: "", alt: "a picture" });
         this.engine.evaluateDocument(document);
 
         const tex = Latex.document(document);
@@ -1910,6 +1928,14 @@ class MathPaperTest extends Test {
         this.Check(tex.indexOf("x + y = 3") > 0, "the solve equations are there");
         this.Check(tex.indexOf("y' = -y") > 0, "the ODE is there");
         this.Check(tex.indexOf("sin(x) over") > 0, "the plot is named");
+        this.Check(tex.indexOf("mode: minerr") > 0, "the minerr mode is named");
+        this.Check(tex.indexOf("constraints: x <= 2") > 0,
+                   "the constraints are named");
+        this.Check(tex.indexOf("[image: a picture]") > 0,
+                   "an image is named");
+        const body = tex.slice(tex.indexOf("\\maketitle"));
+        this.Check(body.indexOf("A \\& B") < 0,
+                   "the title is not repeated as body prose");
         this.Check(tex.indexOf("\\end{document}") > 0, "the document ends");
 
         const path = Path.Join(Application.CacheDirectory,
