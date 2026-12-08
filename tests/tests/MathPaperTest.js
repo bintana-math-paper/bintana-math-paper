@@ -4154,6 +4154,70 @@ class MathPaperTest extends Test {
         this.Eq(text.source, "", "a non-string source is empty");
     }
 
+    /* A deterministic fuzz: any formula that parses must round-trip through
+     * its source, and any region object (of any kind, with fields of any
+     * type) must parse, normalize to itself and survive a second parse. */
+    testParseFuzz() {
+        let seed = 20261208;
+        const random = () => {
+            seed = (seed * 1103515245 + 12345) % 2147483648;
+            return seed / 2147483648;
+        };
+        const pick = (list) => list[Math.floor(random() * list.length)];
+
+        const atoms = ["x", "2", "3.5", "pi", "sin", "(", ")", "+", "-",
+                       "*", "/", "^", ",", "=", ":=", "<=", "sqrt", "to",
+                       "kg", " ", "−", "→", "matrix", "[", "]", "'", "!",
+                       "integrate", "0", "1e-3", "∞", "θ", "diff", "{", "}"];
+        let parsed = 0;
+        for (let n = 0; n < 500; n++) {
+            let text = "";
+            const length = 1 + Math.floor(random() * 6);
+            for (let i = 0; i < length; i++)
+                text += pick(atoms);
+            let node = null;
+            try {
+                node = MathAst.parse(text);
+            } catch (error) {
+                continue;
+            }
+            if (!node)
+                continue;
+            parsed++;
+            const once = MathAst.source(node);
+            const twice = MathAst.source(MathAst.parse(once));
+            this.Eq(twice, once, "MathAst round trip: " + text);
+        }
+        this.Check(parsed > 20, "the fuzz parsed " + parsed + " formulas");
+
+        const values = [null, 3, "text", [], {}, true, NaN, undefined,
+                        "1, 2\n3, 4", "#ff0000", { a: 1 }, ["1", "2"]];
+        const types = ["math", "text", "pagebreak", "data", "matrix",
+                       "table", "image", "plot", "plot3d", "solve", "ode",
+                       "unknown"];
+        const fields = ["source", "expression", "equations", "rows",
+                        "xmin", "xmax", "ymin", "ymax", "surfaces", "view",
+                        "crop", "pixelWidth", "pixelHeight", "order",
+                        "reduce", "operation", "style", "rich", "format",
+                        "x", "y", "width", "height", "nameStyles"];
+        for (let n = 0; n < 250; n++) {
+            const region = { type: pick(types) };
+            const count = Math.floor(random() * 6);
+            for (let i = 0; i < count; i++)
+                region[pick(fields)] = pick(values);
+            const document = Document.parse(JSON.stringify({
+                format: "bintana-mathpaper/1", regions: [region]
+            }));
+            const again = Document.parse(document.toJSON());
+            this.Eq(again.regions.length, document.regions.length,
+                    "a fuzzed region survives a second parse");
+            if (document.regions.length)
+                this.Eq(Document.regionKey(again.regions[0]),
+                        Document.regionKey(document.regions[0]),
+                        "a fuzzed region normalizes to itself");
+        }
+    }
+
     testDocumentRoundTrip() {
         const document = Document.example();
         const parsed = Document.parse(document.toJSON());
