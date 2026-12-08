@@ -16,6 +16,13 @@
 
 class MathRegion extends Component {
 
+    /* The words the linear editor offers while typing (`Input.Completion`);
+     * the 2D canvas has no completion. */
+    setCompletion(words) {
+        this.completion = Array.isArray(words) ? words : [];
+        Input.Completion = this.completion;
+    }
+
     get Formula() { return Input.Text; }
     set Formula(value) { Input.Text = String(value); }
 

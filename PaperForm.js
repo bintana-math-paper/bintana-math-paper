@@ -3201,6 +3201,8 @@ class PaperForm extends Form {
         const geometry = Document.geometryOf(region);
         if (!region || !view || !geometry)
             return;
+        if (view.setCompletion)
+            view.setCompletion(Catalog.completionWords(this.engine.defined));
         if (view.stale)
             this.presentView(view);
         const text = region.type === "text";
@@ -5649,6 +5651,8 @@ class PaperForm extends Form {
             return;
 
         this.flushEdits();
+        if (view.setCompletion)
+            view.setCompletion(Catalog.completionWords(this.engine.defined));
         /* Cancel puts the region back as it was; the dialog edits it live,
          * so a copy is the only record of the inputs. */
         const before = Document.cloneRegion(region);

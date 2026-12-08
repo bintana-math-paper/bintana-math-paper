@@ -20,7 +20,7 @@ the rest are ordered by what they cost against what they return.
 
 ## Where the project is strong
 
-- The suite is an executable contract: 146 library tests, the golden PDF, and
+- The suite is an executable contract: 147 library tests, the golden PDF, and
   eighteen scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
@@ -49,7 +49,7 @@ the rest are ordered by what they cost against what they return.
 | A14 | **Find selects the region, not the occurrence**, and has no case/whole-word option. | `PaperForm.js`, `findMatches()`/`findNext()` | S | **Done**: an occurrence count, Match case and Whole word, and the hit in prose is highlighted |
 | A15 | **The settings dialogs for data, matrix, solve, ODE and plot have only Close**, no Cancel: every change is already in the region. | `PaperForm.js`, `openRegionSettings()` | M | **Done**: Cancel puts the region back as it was; Close keeps the changes |
 | A16 | **Plot ranges are read with `Number()` and no validation**; a bad bound leaves a blank plot with no message. | `Plot.rangeError`, checked by `Plot.draw` and the region's `changed()` | S | **Done** |
-| A17 | **No inline completion or hover help** for functions, units and defined variables. | `MathRegion.form`/`MathRegion.js` | M | Planned |
+| A17 | **No inline completion or hover help** for functions, units and defined variables. | `MathRegion.form`/`MathRegion.js` | M | **Partial**: the linear editor completes functions, units, constants and the paper's definitions; the 2D canvas has no completion or hover help |
 | A18 | **The window title is translated but the rest of the UI is not**, and the default table headers are Spanish (`Columna 1`). | `PaperForm.js`, `addRegion()` | L | Planned |
 
 ## B. Features
@@ -85,7 +85,7 @@ the rest are ordered by what they cost against what they return.
 
 | ID | Opportunity | Status |
 |---|---|---|
-| D1 | The test count in `plan.md` said 128; the suite has 146. | **Done** |
+| D1 | The test count in `plan.md` said 128; the suite has 147. | **Done** |
 | D2 | The module map called the matrix eigenvalues symmetric, while non-symmetric and complex spectra are implemented. | **Done** |
 | D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | **Partial**: the contents list is there; “Getting started” and a screenshot remain. |
 | D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys. | Started |

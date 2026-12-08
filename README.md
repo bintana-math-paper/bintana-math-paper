@@ -748,7 +748,8 @@ number for a character caret), type, and use:
 - `Ctrl+C`, `Ctrl+X`, `Ctrl+V` for expressions;
 - `Ctrl+Z` / `Ctrl+Shift+Z` for the sheet undo; the header arrows are the
   local 2D history;
-- `Escape` or **Text** for the linear editor.
+- `Escape` or **Text** for the linear editor; it completes function
+  names, units, constants and the paper's definitions as you type.
 
 When the cursor is in a matrix, `row+`, `col+`, `row−` and `col−` edit its
 shape.  Clicking an assignment name edits it; a function signature exposes its

@@ -1757,6 +1757,22 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[3].warning, "");
     }
 
+    /* The linear editor completes functions, units, constants and the
+     * paper's definitions, without repeats and without signatures. */
+    testCompletionWords() {
+        const words = Catalog.completionWords(new Set(["mass", "f(x)"]));
+        this.Check(words.indexOf("factor") >= 0, "a function is offered");
+        this.Check(words.indexOf("kg") >= 0, "a unit is offered");
+        this.Check(words.indexOf("pi") >= 0, "a constant is offered");
+        this.Check(words.indexOf("mass") >= 0, "a definition is offered");
+        this.Check(words.indexOf("f") >= 0,
+                   "a function definition offers its name");
+        this.Check(words.indexOf("f(x)") < 0,
+                   "the signature is not offered");
+        this.Eq(words.indexOf("factor"), words.lastIndexOf("factor"),
+                "no word repeats");
+    }
+
     /* Math > Factor wraps an expression, an equation's left side or a
      * definition's right side, and refuses a comparison. */
     testFactorSource() {
