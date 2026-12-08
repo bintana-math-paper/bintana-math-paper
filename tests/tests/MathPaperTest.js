@@ -1983,6 +1983,28 @@ class MathPaperTest extends Test {
         const tinyInverse = LinearAlgebra.inverse([[1e-13, 0], [0, 1e-13]]);
         this.Check(Math.abs(tinyInverse[0][0] - 1e13) < 1,
                    "a tiny matrix has its inverse");
+
+        const symmetric = LinearAlgebra.spectrum([[2, 1], [1, 2]]);
+        this.Check(Math.abs(symmetric[0].re - 1) < 1e-9 &&
+                   Math.abs(symmetric[1].re - 3) < 1e-9,
+                   "a symmetric matrix has its spectrum");
+        const tinySpectrum = LinearAlgebra.spectrum(
+            [[2e-13, 1e-13], [1e-13, 2e-13]]);
+        this.Check(Math.abs(tinySpectrum[0].re - 1e-13) < 1e-22 &&
+                   Math.abs(tinySpectrum[1].re - 3e-13) < 1e-22,
+                   "a tiny symmetric matrix keeps its spectrum");
+        const rotation = LinearAlgebra.spectrum([[0, -1], [1, 0]]);
+        this.Check(Math.abs(rotation[0].im + 1) < 1e-9 &&
+                   Math.abs(rotation[1].im - 1) < 1e-9,
+                   "a rotation has its complex pair");
+        const defective = LinearAlgebra.spectrum([[1, 1], [0, 1]]);
+        this.Check(defective[0].im === 0 && defective[1].im === 0 &&
+                   Math.abs(defective[0].re - 1) < 1e-6,
+                   "a defective matrix reports its real root, not noise");
+        const clustered = LinearAlgebra.spectrum([[1, 1e6], [0, 2]]);
+        this.Check(Math.abs(clustered[0].re - 1) < 1e-6 &&
+                   Math.abs(clustered[1].re - 2) < 1e-6,
+                   "a clustered non-symmetric matrix keeps its roots");
         this.Eq(LinearAlgebra.errorOf("1, 2\n3, 4", "determinant", ""), "");
         this.Check(LinearAlgebra.errorOf("1, 2\n3", "determinant", "").indexOf(
                    "same number") >= 0,
