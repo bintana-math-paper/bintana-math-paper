@@ -786,6 +786,16 @@ class MathPaperTest extends Test {
         this.Check(bad.regions[0].error.indexOf("<=, >=, < or >") >= 0,
                    bad.regions[0].error);
 
+        const units = this.doc();
+        units.regions.push({
+            type: "solve", equations: "x = 2 kg", variables: "x [kg]",
+            mode: "minerr"
+        });
+        this.engine.evaluateDocument(units);
+        this.Check(units.regions[0].error.indexOf(
+                   "minerr does not support units") >= 0,
+                   units.regions[0].error);
+
         const parsed = Document.parse(square.toJSON());
         this.Eq(parsed.regions[0].mode, "minerr");
         this.Eq(parsed.regions[0].constraints, "");

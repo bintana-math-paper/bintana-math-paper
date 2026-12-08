@@ -351,7 +351,8 @@ keeps only `x = 2`.  A guess or a bound may be an expression such as
 `pi` or `2*pi`, and a one-variable guess may use a decimal comma (`3,5`);
 a unit in a bound is not supported.  Set `mode` to `minerr` to minimize the
 weighted squared residuals instead of requiring zero, with optional
-inequalities in `constraints`:
+inequalities in `constraints` (minerr is unitless: a declared unit is
+refused):
 
 ```text
 x = 2

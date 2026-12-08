@@ -68,6 +68,9 @@ class PaperForm extends Form {
         this.undo.Limit = 100;
         /* The document as the last undo step left it; see `commit`. */
         this.committed = "";
+        /* The state the last undo step left: one object shared with the step
+         * beside it, so an undo entry holds one snapshot and not two. */
+        this.currentState = null;
         this.undo.OnChange = () => this.updateUndo();
 
         this.loadPreferences();
@@ -185,6 +188,7 @@ class PaperForm extends Form {
         this.undo.Clear();
         this.undo.MarkClean();
         this.committed = this.snapshot();
+        this.currentState = { text: this.committed };
         this.updateUndo();
         if (this.startNoSidebar || (this.prefs && !this.prefs.sidebar))
             this.setSidebar(false);
@@ -439,8 +443,11 @@ class PaperForm extends Form {
     /* What every pass ends with, wherever it ran. */
     calculated(clean) {
         this.fitSheetGeometry();
-        if (clean)
+        if (clean) {
             this.committed = this.snapshot();
+            if (this.currentState)
+                this.currentState.text = this.committed;
+        }
 
         /* The inputs each region had when its result was made, so a later
          * edit can show that the result is old while the automatic
@@ -766,6 +773,8 @@ class PaperForm extends Form {
         this.rebuild();
         this.recalculate();
         this.committed = this.snapshot();
+        if (this.currentState)
+            this.currentState.text = this.committed;
         this.dirty = true;
         this.updateUndo();
     }
@@ -775,15 +784,24 @@ class PaperForm extends Form {
      * a fresh snapshot: a change that recorded no step of its own -- a
      * settings dialog, a sidebar field, text typed in place -- is folded into
      * the next step instead of being dropped by a later Undo/Redo that
-     * restores a snapshot taken without it. */
+     * restores a snapshot taken without it.  Each state is one object shared
+     * with the step beside it, so a step holds one snapshot and not two. */
     commit(text) {
         const after = this.snapshot();
         if (after === this.committed)
             return false;
-        const before = this.committed;
+        const before = this.currentState || { text: this.committed };
+        const next = { text: after };
         this.committed = after;
-        this.undo.Add(text, () => this.restore(after),
-                            () => this.restore(before));
+        this.currentState = next;
+        /* Add's first callback is the redo, the second the undo. */
+        this.undo.Add(text, () => {
+            this.currentState = next;
+            this.restore(next.text);
+        }, () => {
+            this.currentState = before;
+            this.restore(before.text);
+        });
         this.updateUndo();
         return true;
     }
