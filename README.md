@@ -242,7 +242,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   palette, or the `chart` selector draws a histogram
   of the x column with a chosen number of bins (0 chooses automatically) or a
   Tukey box plot of the y column.
-- **Matrix regions**: a dense matrix and determinant, inverse, eigenvalues
+- **Matrix regions**: a dense matrix (a cell may be an expression such as
+  `pi` or `1/2`) and determinant, inverse, eigenvalues
   (real or complex), trace, rank, transpose, LU, QR, SVD, matrix
   multiplication or a linear solve with a residual, with the result drawn in
   the region and the PDF.
@@ -664,7 +665,9 @@ A piecewise function is a `cases` call whose one argument is a matrix:
 `else`: `cases([x^2, x < 0; 2x + 1])`.  It is drawn with a left brace and
 left-aligned rows; the cells are matrix cells, so the matrix row/column tools
 edit them.  With an `else` row Qalculate evaluates it as nested `if`s, so the
-function also works in plots, solve blocks and other formulas.
+function also works in plots, solve blocks and other formulas.  Without the
+`else` row the block is display-only; a definition that would use it is an
+error.
 
 A derivation with aligned equals signs is an `align` call with a two-column
 matrix: the left side and the right side.  An empty left cell continues the

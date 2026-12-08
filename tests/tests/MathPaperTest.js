@@ -1048,6 +1048,15 @@ class MathPaperTest extends Test {
         this.Check(bad.regions[0].error.indexOf("do not share a unit") >= 0,
                    bad.regions[0].error);
 
+        const crossing = this.doc();
+        crossing.regions.push({
+            type: "solve", equations: "1/x = 2 / m", variables: "x [m]",
+            bounds: "x: -1..1"
+        });
+        this.engine.evaluateDocument(crossing);
+        this.Eq(crossing.regions[0].error, "");
+        this.Eq(crossing.regions[0].result, "x = 0.5 m");
+
         const path = Path.Join(Application.CacheDirectory,
                                "math-solve-units-test.pdf");
         const pages = Pdf.write(path, linear, this.engine);
@@ -1637,6 +1646,18 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(display);
         this.Eq(display.regions[0].error, "");
 
+        const displayOnly = this.doc();
+        this.math(displayOnly, "cases([x^2, x < 0]) =");
+        this.engine.evaluateDocument(displayOnly);
+        this.Eq(displayOnly.regions[0].error, "");
+        this.Eq(displayOnly.regions[0].result, "");
+
+        const noElse = this.doc();
+        this.math(noElse, "f(x) := cases([x^2, x < 0])");
+        this.engine.evaluateDocument(noElse);
+        this.Check(noElse.regions[0].error.indexOf("else") >= 0,
+                   noElse.regions[0].error);
+
         const path = Path.Join(Application.CacheDirectory,
                                "math-cases-test.pdf");
         const pages = Pdf.write(path, document, this.engine);
@@ -1892,6 +1913,11 @@ class MathPaperTest extends Test {
                 "eigenvalues = 0 - 1i, 0 + 1i");
         this.Eq(LinearAlgebra.summary("1, 1\n0, 2", "eigenvalues"),
                 "eigenvalues = 1, 2");
+        this.Eq(LinearAlgebra.summary("pi, 0\n0, 1/2", "determinant"),
+                "det = 1.570796327");
+        this.Check(LinearAlgebra.summary("2, 1\n1, 3", "solve", "pi, 5").indexOf(
+                   "solution = [0.8849555") === 0,
+                   LinearAlgebra.summary("2, 1\n1, 3", "solve", "pi, 5"));
 
         const source = [[1, 2], [3, 4]];
         const qr = LinearAlgebra.qr(source);

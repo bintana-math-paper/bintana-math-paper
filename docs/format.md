@@ -225,7 +225,8 @@ cases([x^2, x < 0; 2x + 1])
 It is drawn with a left brace and left-aligned rows, and its cells are matrix
 cells (the matrix row/column tools edit them).  With the else row the engine
 evaluates it as nested `if`s, so the function can be used in plots, solve
-blocks and other formulas; without an else it is display-only.  MathML export
+blocks and other formulas; without an else it is display-only (a definition
+that would use it is an error).  MathML export
 writes the stretchy brace and the table a browser renders, and the importer
 turns that structure back into `cases([...])`.
 
