@@ -1,0 +1,10 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Data and a fit",
+  "precision": 10,
+  "regions": [
+    { "type": "text", "style": "title", "source": "Data and a fit" },
+    { "type": "text", "source": "The first row names the columns; a semicolon or a decimal comma is read too." },
+    { "type": "data", "source": "x, y\n1, 2\n2, 4.1\n3, 5.9\n4, 8.2\n5, 9.8", "xcolumn": "x", "ycolumn": "y", "chart": "scatter", "degree": 1, "model": "polynomial" }
+  ]
+}

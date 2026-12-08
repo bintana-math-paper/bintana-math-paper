@@ -44,7 +44,7 @@ the qalculate library and starts the application.
 
 ## What works
 
-- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, examples, Save
+- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, templates, examples, Save
   as, Export ▸ LaTeX/MathML/PNG of this page, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
@@ -67,6 +67,11 @@ the qalculate library and starts the application.
   automatic calculation and a zoom popover) and a **format bar** that follows
   the selection: a paragraph's style, bold, italic, list and alignment; a
   formula's result format; the paper's significant digits.
+- **Templates and examples**, apart.  **File > Templates** opens a starting
+  point (units, a solve block, an ODE, data, a plot or a blank paper) as an
+  untitled paper that can be changed and saved.  **File > Examples** opens the
+  shipped papers read-only, with an **Edit** button in the toolbar that makes
+  an untitled copy; the example file is never written.
 - A **sidebar with four tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Matrix, Functions, Units,
   Greek, Graph), built from `Catalog`; a button goes into the open formula,
@@ -937,6 +942,7 @@ onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
 picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;
 `tests/complete.sh` types a name in the 2D editor and takes the completion;
+`tests/example.sh` opens a shipped example read-only and checks the Edit copy;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the

@@ -1,0 +1,10 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "A solve block",
+  "precision": 10,
+  "regions": [
+    { "type": "text", "style": "title", "source": "A solve block" },
+    { "type": "text", "source": "One equation per line, the unknowns comma separated.  Guess, bounds, weights and constraints are optional." },
+    { "type": "solve", "equations": "x + y = 3\nx - y = 1", "variables": "x, y", "mode": "find" }
+  ]
+}

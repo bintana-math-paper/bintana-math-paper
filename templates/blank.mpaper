@@ -1,0 +1,9 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "A new calculation paper",
+  "precision": 10,
+  "regions": [
+    { "type": "text", "style": "title", "source": "A new calculation paper" },
+    { "type": "text", "source": "Type a definition such as mass := 2 kg, a formula ending in = to see its result, or start a plot from the toolbar.  Press F1 for the keys." }
+  ]
+}

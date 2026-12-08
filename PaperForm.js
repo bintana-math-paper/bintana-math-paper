@@ -97,6 +97,7 @@ class PaperForm extends Form {
     /* Format > Group: one name for the selected regions, so a click on any
      * of them selects them all. */
     groupSelected() {
+        if (!this.canEdit()) return;
         const indices = this.selectedIndices();
         if (indices.length < 2) {
             this.Status.Text = "Select two regions to group";
@@ -119,6 +120,7 @@ class PaperForm extends Form {
     }
 
     ungroupSelected() {
+        if (!this.canEdit()) return;
         const indices = this.selectedIndices();
         this.flushEdits();
         let changed = 0;
@@ -146,6 +148,7 @@ class PaperForm extends Form {
     /* Format > Bring to front / Send to back: the document order is the
      * stacking order, so the chosen regions move to its end or its start. */
     stackSelected(front) {
+        if (!this.canEdit()) return;
         const indices = this.selectedIndices();
         if (!indices.length)
             return;
@@ -245,6 +248,9 @@ class PaperForm extends Form {
         this.mathmlPath = "";
         this.pdfPath = "";
         this.checkFlag = false;
+        this.readOnly = false;
+        this.examplePath = "";
+        this.templateFiles = [];
         this.checkPath = "";
         this.dropArgs = [];
         for (let i = 0; i < Application.Arguments.length; i++) {
@@ -388,6 +394,10 @@ class PaperForm extends Form {
     newDocument(document, path) {
         this.document = document;
         this.path = path || "";
+        this.readOnly = false;
+        this.examplePath = "";
+        if (this.BtnEditExample)
+            this.BtnEditExample.Visible = false;
         /* An old flow paper is placed after it has been evaluated: the
          * results are what make the regions tall enough. */
         if (Document.needsFlow(document)) {
@@ -425,7 +435,8 @@ class PaperForm extends Form {
         }
         const name = this.path ? Path.Name(this.path)
                                : (this.document.title || "Untitled");
-        this.Text = name + (this.dirty ? " •" : "") + " — Math Papper";
+        this.Text = name + (this.readOnly ? " (read-only)" : "") +
+                    (this.dirty ? " •" : "") + " — Math Papper";
     }
 
     /* The region's editor, made now if this is the first time it is asked
@@ -954,6 +965,8 @@ class PaperForm extends Form {
     }
 
     edited() {
+        if (this.readOnly)
+            return;
         this.findHit = null;
         if (this.document) {
             const title = Document.titleRegion(this.document);
@@ -1008,6 +1021,8 @@ class PaperForm extends Form {
      * restores a snapshot taken without it.  Each state is one object shared
      * with the step beside it, so a step holds one snapshot and not two. */
     commit(text) {
+        if (this.readOnly)
+            return false;
         const after = this.snapshot();
         if (after === this.committed)
             return false;
@@ -1051,6 +1066,7 @@ class PaperForm extends Form {
     /* ------------------------------------------------------------- regions */
 
     addRegion(type) {
+        if (!this.canEdit()) return;
         this.flushEdits();
         const make = PaperForm.regionDefaults.get(type);
         if (!make)
@@ -1194,6 +1210,7 @@ class PaperForm extends Form {
     }
 
     pasteRegion() {
+        if (!this.canEdit()) return;
         const pasteText = () => Clipboard.Paste(
             (text) => this.pasteTextPayload(text));
         try {
@@ -1218,6 +1235,7 @@ class PaperForm extends Form {
     }
 
     pasteImage(bytes) {
+        if (!this.canEdit()) return;
         try {
             this.insertImageBytes(bytes, "Pasted image", this.pastePoint(),
                                   "Paste an image", false);
@@ -1237,6 +1255,7 @@ class PaperForm extends Form {
     }
 
     pasteTextPayload(text) {
+        if (!this.canEdit()) return;
         let regions = Document.pageFromPayload(text);
         if (!regions) {
             const region = Document.regionFromPayload(text);
@@ -1333,6 +1352,8 @@ class PaperForm extends Form {
         try {
             const document = Document.parse(File.Load(path));
             this.newDocument(document, path);
+            this.setReadOnly(this.exampleFiles &&
+                             this.exampleFiles.indexOf(path) >= 0, path);
             this.Status.Text = "Opened " + path;
             this.rememberRecent(path);
             if (document.dropped && document.dropped.length)
@@ -1343,6 +1364,42 @@ class PaperForm extends Form {
             Message.Error("Could not open {0}: {1}", path, error.message);
             return false;
         }
+    }
+
+    /* An example opens read-only; Edit makes an untitled copy that can be
+     * changed and saved without touching the shipped file. */
+    setReadOnly(on, path) {
+        this.readOnly = on === true;
+        this.examplePath = this.readOnly ? (path || "") : "";
+        if (this.BtnEditExample)
+            this.BtnEditExample.Visible = this.readOnly;
+        this.updateTitle();
+        this.updateStatus();
+    }
+
+    BtnEditExample_Click() { this.editExampleCopy(); }
+
+    editExampleCopy() {
+        if (!this.readOnly || !this.document)
+            return;
+        const copy = Document.parse(this.document.toJSON());
+        this.newDocument(copy, "");
+        this.readOnly = false;
+        this.examplePath = "";
+        this.dirty = true;
+        if (this.BtnEditExample)
+            this.BtnEditExample.Visible = false;
+        this.updateTitle();
+        this.updateStatus();
+        this.Status.Text = "Editing a copy of the example";
+    }
+
+    /* Whether an action may change the paper; a read-only example says why. */
+    canEdit() {
+        if (!this.readOnly)
+            return true;
+        this.Status.Text = "This example is read-only; press Edit to make a copy";
+        return false;
     }
 
     /* A paper may hold a region kind this build does not know: it is left
@@ -1362,6 +1419,10 @@ class PaperForm extends Form {
     }
 
     save(path) {
+        if (this.readOnly && path === this.examplePath) {
+            this.Status.Text = "This example is read-only; use Edit";
+            return;
+        }
         try {
             const wasUntitled = !this.path;
             this.flushEdits();
@@ -1370,6 +1431,12 @@ class PaperForm extends Form {
             this.document.title = title ? (title.source || "") : "";
             File.Save(path, this.document.toJSON());
             this.path = path;
+            if (this.readOnly) {
+                this.readOnly = false;
+                this.examplePath = "";
+                if (this.BtnEditExample)
+                    this.BtnEditExample.Visible = false;
+            }
             this.dirty = false;
             this.updateTitle();
             Recovery.clear(path);
@@ -1388,7 +1455,7 @@ class PaperForm extends Form {
      * cache when the paper has never been saved.  A write that fails is
      * retried on the next turn, and the next save or close removes it. */
     autosave() {
-        if (this.closing || !this.document || !this.dirty)
+        if (this.closing || !this.document || !this.dirty || this.readOnly)
             return;
         if (this.path)
             Recovery.write(this.document, this.path);
@@ -1444,8 +1511,8 @@ class PaperForm extends Form {
      * save: read it, remove it, and ask.  A cancel keeps the paper as it is;
      * the copy is gone either way, because the question was asked. */
     offerRecovery() {
-        if (this.closing || this.captureDirectory || this.mathmlPath ||
-            this.pdfPath || this.checkFlag || !this.path ||
+        if (this.closing || this.readOnly || this.captureDirectory ||
+            this.mathmlPath || this.pdfPath || this.checkFlag || !this.path ||
             !Recovery.exists(this.path))
             return;
         const path = this.path;
@@ -2293,6 +2360,7 @@ class PaperForm extends Form {
      * or a symbol goes into the prose; otherwise a new math region starts at
      * the crosshair (or under the last region) with it, as Mathcad does. */
     paletteInsert(insert) {
+        if (!this.canEdit()) return;
         if (!this.document || !insert)
             return;
         if (insert === "@plot") {
@@ -2474,6 +2542,7 @@ class PaperForm extends Form {
     }
 
     deleteSelected() {
+        if (!this.canEdit()) return;
         const indices = this.selectedIndices();
         if (!indices.length)
             return;
@@ -2573,6 +2642,7 @@ class PaperForm extends Form {
     }
 
     applyCrop() {
+        if (!this.canEdit()) return;
         const crop = this.sheetCrop;
         if (!crop)
             return;
@@ -2674,6 +2744,17 @@ class PaperForm extends Form {
             this.updateSelectionInfo();
             this.renderPageView();
             this.buildPageMenu();
+            return;
+        }
+
+        if (this.readOnly && button !== 3) {
+            const hit = this.pageHit(x, y);
+            if (hit) {
+                this.pageSelection = hit.index;
+                this.updateSelectionInfo();
+                PageCanvas.Redraw();
+            }
+            this.Status.Text = "This example is read-only; press Edit to make a copy";
             return;
         }
 
@@ -2805,6 +2886,10 @@ class PaperForm extends Form {
         }
         if (this.sheetCrop) {
             this.applyCrop();
+            return;
+        }
+        if (this.readOnly) {
+            this.Status.Text = "This example is read-only; press Edit to make a copy";
             return;
         }
         const hit = this.pageHit(x, y);
@@ -3003,7 +3088,7 @@ class PaperForm extends Form {
             return;
         const hit = this.pageHit(x, y);
         const region = hit ? this.document.regions[hit.index] : null;
-        const editable = region &&
+        const editable = !this.readOnly && region &&
                          (region.type === "text" || region.type === "math");
         const want = editable ? "Text" : "Arrow";
         if (PageCanvas.Cursor !== want)
@@ -3169,7 +3254,7 @@ class PaperForm extends Form {
                 return true;
             }
         }
-        if (this.sheetInsert && !ctrl && !alt) {
+        if (this.sheetInsert && !ctrl && !alt && !this.readOnly) {
             if (key === "quotedbl") {
                 this.createAtCursor("", true);
                 return true;
@@ -3180,14 +3265,16 @@ class PaperForm extends Form {
                 return true;
             }
         }
-        if (this.pageSelection >= 0 && !this.sheetEdit && !this.sheetInsert && ctrl && !alt &&
+        if (this.pageSelection >= 0 && !this.readOnly && !this.sheetEdit &&
+            !this.sheetInsert && ctrl && !alt &&
             (key === "Left" || key === "Right" || key === "Up" || key === "Down" || key === "Home")) {
             const step = shift ? 15 : 5;
             return this.turnSelected(key === "Left" ? step : key === "Right" ? -step : 0,
                                      key === "Up" ? step : key === "Down" ? -step : 0,
                                      key === "Home");
         }
-        if (this.pageSelection >= 0 && !this.sheetEdit && !this.sheetInsert &&
+        if (this.pageSelection >= 0 && !this.readOnly && !this.sheetEdit &&
+            !this.sheetInsert &&
             (key === "Left" || key === "Right" || key === "Up" || key === "Down")) {
             const step = shift ? 10 : 1;
             const dx = key === "Left" ? -step : key === "Right" ? step : 0;
@@ -3195,7 +3282,7 @@ class PaperForm extends Form {
             return this.nudgeSelected(dx, dy);
         }
         if (key === "Delete" || key === "BackSpace") {
-            if (this.pageSelection >= 0) {
+            if (this.pageSelection >= 0 && !this.readOnly) {
                 this.deleteSelected();
                 return true;
             }
@@ -3340,6 +3427,7 @@ class PaperForm extends Form {
     /* Edit a math region on its own sheet, with no panel: the live editor is
      * the formula, and the palette above the sheet acts on it. */
     startSheetEdit(index, atEnd, point) {
+        if (!this.canEdit()) return;
         if (!this.document)
             return;
         if (this.sheetEdit)
@@ -3777,6 +3865,7 @@ class PaperForm extends Form {
     }
 
     applyPlot() {
+        if (!this.canEdit()) return;
         if (this.syncingPlot || !this.document)
             return;
         const index = this.pageSelection;
@@ -3837,6 +3926,7 @@ class PaperForm extends Form {
      * under the editing lines takes the style chosen in the dialog; with
      * nothing selected the dialog edits the document's own styles. */
     MnuFormatEquation_Click() {
+        if (!this.canEdit()) return;
         if (!this.document)
             return;
         let region = null, names = [], numbers = [];
@@ -3887,6 +3977,7 @@ class PaperForm extends Form {
     /* Bold, italic or a list item: on the selection of the text being
      * edited, or on the whole of a selected text region. */
     textFormat(kind) {
+        if (!this.canEdit()) return;
         if (!this.document)
             return;
         if (this.sheetEdit && this.sheetEdit.text) {
@@ -3912,6 +4003,7 @@ class PaperForm extends Form {
     }
 
     MnuFormatText_Click() {
+        if (!this.canEdit()) return;
         if (!this.document)
             return;
         this.flushEdits();
@@ -3939,6 +4031,7 @@ class PaperForm extends Form {
     }
 
     applyResultFormat() {
+        if (!this.canEdit()) return;
         if (this.syncingFormat || !this.document)
             return;
         const index = this.pageSelection;
@@ -3997,6 +4090,7 @@ class PaperForm extends Form {
     }
 
     RegionTextStyle_Select() {
+        if (!this.canEdit()) return;
         if (this.syncingTextStyle || !this.document)
             return;
         const index = this.pageSelection;
@@ -4108,6 +4202,7 @@ class PaperForm extends Form {
     BtnDocProperties_Click() { this.openDocumentProperties(); }
 
     openDocumentProperties() {
+        if (!this.canEdit()) return;
         if (!this.document)
             return;
         this.flushEdits();
@@ -4237,6 +4332,7 @@ class PaperForm extends Form {
     }
 
     dropFiles(paths, point) {
+        if (!this.canEdit()) return;
         if (!this.document || !Array.isArray(paths) || !paths.length)
             return;
         for (let i = 0; i < paths.length; i++) {
@@ -4264,6 +4360,7 @@ class PaperForm extends Form {
     }
 
     insertDataFile(path, point) {
+        if (!this.canEdit()) return;
         try {
             let text = File.Load(path);
             if (Path.Extension(path).toLowerCase() === "tsv")
@@ -4313,6 +4410,7 @@ class PaperForm extends Form {
     }
 
     insertImage(path, point) {
+        if (!this.canEdit()) return;
         try {
             const bytes = File.LoadBytes(path);
             this.insertImageBytes(bytes, Path.Name(path), point,
@@ -4420,6 +4518,7 @@ class PaperForm extends Form {
         this.MnuMathAuto.Value = this.autoCalc;
         AutoCalc.Active = this.autoCalc;
         this.showRecent();
+        this.buildTemplates();
         this.buildExamples();
         this.syncZoomMenu();
     }
@@ -4480,6 +4579,49 @@ class PaperForm extends Form {
             return;
         }
         this.whenSaved(() => this.open(path));
+    }
+
+    buildTemplates() {
+        this.templateFiles = [];
+        const dir = Path.Join(Application.Directory, "templates");
+        let names = [];
+        try {
+            names = Directory.List(dir, "*.mpaper");
+        } catch (error) {
+            names = [];
+        }
+        names.sort();
+        for (let i = 0; i < names.length; i++) {
+            const name = Path.Name(names[i]);
+            if (Path.Extension(name).toLowerCase() !== "mpaper")
+                continue;
+            this.templateFiles.push(Path.Join(dir, name));
+        }
+        this.MnuFileTemplates.Items = this.templateFiles.map((path) =>
+            Path.Stem(Path.Name(path)).split("-").join(" "));
+        this.MnuFileTemplates.Enabled = this.templateFiles.length > 0;
+    }
+
+    /* A template opens as an untitled paper: the file is a starting point,
+     * not the document. */
+    MnuFileTemplates_Click(index) {
+        const path = this.templateFiles ? this.templateFiles[index] : null;
+        if (!path)
+            return;
+        this.whenSaved(() => {
+            try {
+                const document = Document.parse(File.Load(path));
+                this.newDocument(document, "");
+                this.dirty = true;
+                this.updateTitle();
+                this.updateStatus();
+                this.Status.Text = "New paper from " +
+                                   Path.Stem(Path.Name(path)).split("-").join(" ");
+            } catch (error) {
+                Message.Error("Could not open the template {0}: {1}",
+                              Path.Name(path), error.message);
+            }
+        });
     }
 
     MnuFileExamples_Click(index) {
@@ -4568,6 +4710,8 @@ class PaperForm extends Form {
     /* Save, asking for a path when the paper has none, and run `then` only
      * when the file was written. */
     saveThen(then) {
+        if (!this.canEdit())
+            return;
         if (this.path) {
             this.save(this.path);
             if (then && !this.dirty)
@@ -4605,6 +4749,7 @@ class PaperForm extends Form {
     }
 
     MnuEditCut_Click() {
+        if (!this.canEdit()) return;
         const view = this.selectedView();
         if (!view)
             return;
@@ -4631,6 +4776,7 @@ class PaperForm extends Form {
     }
 
     MnuEditDuplicate_Click() {
+        if (!this.canEdit()) return;
         const view = this.selectedView();
         if (view)
             this.duplicateRegion(view);
@@ -4834,6 +4980,7 @@ class PaperForm extends Form {
     /* Replace in the selected region, or the next match when that one holds
      * none; the paper is rebuilt and the change is one undo step. */
     replaceCurrent() {
+        if (!this.canEdit()) return;
         if (!this.findBox || !this.replaceBox || !this.document)
             return;
         const query = this.findBox.Text, replacement = this.replaceBox.Text;
@@ -4863,6 +5010,7 @@ class PaperForm extends Form {
 
     /* Replace every match in the paper, in one undo step. */
     replaceAll() {
+        if (!this.canEdit()) return;
         if (!this.findBox || !this.replaceBox || !this.document)
             return;
         if (this.sheetEdit)
@@ -5195,6 +5343,7 @@ class PaperForm extends Form {
     /* Insert > Function: the dialog answers a template, which goes where a
      * palette button's would. */
     insertFunction() {
+        if (!this.canEdit()) return;
         const back = this.sheetEdit ? this.sheetEdit.index : -1;
         InsertFunctionForm.choose((fn) => {
             if (back >= 0 && (!this.sheetEdit || this.sheetEdit.index !== back))
@@ -5204,6 +5353,7 @@ class PaperForm extends Form {
     }
 
     insertUnit() {
+        if (!this.canEdit()) return;
         const back = this.sheetEdit ? this.sheetEdit.index : -1;
         InsertUnitForm.choose(this.engine, (unit) => {
             if (back >= 0 && (!this.sheetEdit || this.sheetEdit.index !== back))
@@ -5270,6 +5420,7 @@ class PaperForm extends Form {
     /* Align regions: every region on the selection's page that overlaps it
      * vertically (left edges) or horizontally (top edges) takes its edge. */
     alignRegions(edge) {
+        if (!this.canEdit()) return;
         const index = this.pageSelection;
         const anchor = index >= 0 ? Document.geometryOf(this.document.regions[index]) : null;
         if (!anchor) {
@@ -5317,6 +5468,7 @@ class PaperForm extends Form {
     /* Distribute: the first and last selected stay, the gaps between the
      * others become equal. */
     distributeRegions(axis) {
+        if (!this.canEdit()) return;
         const indices = this.selectedIndices();
         if (indices.length < 3) {
             this.Status.Text = "Select three regions to distribute";
@@ -5346,6 +5498,7 @@ class PaperForm extends Form {
     /* Separate regions: on each page, a region that overlaps one above it
      * moves down until it clears it, keeping 6 points between them. */
     MnuFormatSeparate_Click() {
+        if (!this.canEdit()) return;
         if (!this.document)
             return;
         this.flushEdits();
@@ -5566,6 +5719,7 @@ class PaperForm extends Form {
     }
     MnuCtxResult_Click() { this.MnuFormatResult_Click(); }
     MnuCtxCrop_Click() {
+        if (!this.canEdit()) return;
         const index = this.pageSelection;
         if (!this.document || index < 0 ||
             index >= this.document.regions.length)
@@ -5588,6 +5742,7 @@ class PaperForm extends Form {
         PageCanvas.Redraw();
     }
     MnuCtxDisplay_Click() {
+        if (!this.canEdit()) return;
         const index = this.pageSelection;
         if (!this.document || index < 0 ||
             index >= this.document.regions.length)
@@ -5716,6 +5871,7 @@ class PaperForm extends Form {
     }
 
     matrixTool(kind, label) {
+        if (!this.canEdit()) return;
         const index = this.pageSelection;
         const region = this.selectedRegion();
         if (!region || region.type !== "math")
@@ -5742,6 +5898,7 @@ class PaperForm extends Form {
     }
 
     parameterTool(kind, label) {
+        if (!this.canEdit()) return;
         const index = this.pageSelection;
         const region = this.selectedRegion();
         if (!region || region.type !== "math")
@@ -5808,6 +5965,7 @@ class PaperForm extends Form {
     }
 
     setMathSource(index, source, label) {
+        if (!this.canEdit()) return;
         const region = this.document && this.document.regions[index];
         const text = String(source === undefined || source === null ? ""
                                                                     : source).trim();
@@ -5827,6 +5985,7 @@ class PaperForm extends Form {
     }
 
     moveRegionToPage(index, page) {
+        if (!this.canEdit()) return;
         const region = this.document && this.document.regions[index];
         const geometry = region ? Document.geometryOf(region) : null;
         if (!geometry || geometry.page === page)
@@ -5865,6 +6024,7 @@ class PaperForm extends Form {
     MnuCtxDelete_Click() { this.deleteSelected(); }
 
     setTextAlign(align) {
+        if (!this.canEdit()) return;
         const index = this.pageSelection;
         if (!this.document || index < 0 ||
             index >= this.document.regions.length)
@@ -5884,6 +6044,7 @@ class PaperForm extends Form {
     }
 
     openRegionSettings(index) {
+        if (!this.canEdit()) return;
         if (!this.document || index < 0 ||
             index >= this.document.regions.length)
             return;
@@ -6114,6 +6275,8 @@ class PaperForm extends Form {
                     (stale === 1 ? " needs" : " need") + " Calculate";
         if (this.passJob || this.sceneWork.length)
             text += " · calculating…";
+        if (this.readOnly)
+            text += " · read-only example";
         if (this.dirty)
             text += " · modified";
         if (typeof Qalculate === "undefined" || !Qalculate.Available)
@@ -6124,6 +6287,7 @@ class PaperForm extends Form {
     /* ------------------------------------------------------------- handlers */
 
     Precision_Change() {
+        if (!this.canEdit()) return;
         if (!this.document)
             return;
         const precision = Document.precisionValue(Precision.Value);

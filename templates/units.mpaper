@@ -1,0 +1,14 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Units and conversions",
+  "precision": 10,
+  "regions": [
+    { "type": "text", "style": "title", "source": "Units and conversions" },
+    { "type": "text", "source": "Qalculate carries the units through the arithmetic.  A trailing to converts." },
+    { "type": "math", "source": "mass := 2 kg" },
+    { "type": "math", "source": "accel := 3 m/s^2" },
+    { "type": "math", "source": "force := mass*accel" },
+    { "type": "math", "source": "force =" },
+    { "type": "math", "source": "force to lbf =" }
+  ]
+}

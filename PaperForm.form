@@ -63,6 +63,20 @@
         },
         {
           "type": "Button",
+          "name": "BtnEditExample",
+          "properties": {
+            "Text": "Edit",
+            "Icon": "document-edit-symbolic",
+            "Tooltip": "Edit a copy of this read-only example",
+            "Focusable": false,
+            "Style": "flat",
+            "Width": 68,
+            "Height": 32,
+            "Visible": false
+          }
+        },
+        {
+          "type": "Button",
           "name": "BtnPdf",
           "properties": {
             "Icon": "document-print",
@@ -1349,6 +1363,11 @@
         {
           "name": "MnuFileRecent",
           "text": "Open recent",
+          "dynamic": true
+        },
+        {
+          "name": "MnuFileTemplates",
+          "text": "Templates",
           "dynamic": true
         },
         {

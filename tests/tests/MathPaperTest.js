@@ -1711,6 +1711,30 @@ class MathPaperTest extends Test {
         this.Check(small.indexOf("1e-13") >= 0, small);
     }
 
+    /* Every file under templates/ is a paper that opens and evaluates
+     * without an error; it is a starting point, not an example. */
+    testTemplates() {
+        const dir = Path.Join(Application.Directory, "..", "templates");
+        let names = [];
+        try {
+            names = Directory.List(dir, "*.mpaper");
+        } catch (error) {
+            names = [];
+        }
+        this.Check(names.length >= 4, "templates: " + names.length);
+        for (const name of names) {
+            const path = Path.Join(dir, Path.Name(name));
+            const document = Document.parse(File.Load(path));
+            this.Eq(document.dropped.length, 0,
+                    Path.Name(path) + " is a paper");
+            this.engine.evaluateDocument(document);
+            for (const region of document.regions)
+                this.Eq(region.error || "", "",
+                        Path.Name(path) + ": " +
+                        (region.source || region.expression || region.type));
+        }
+    }
+
     /* A group is saved with the region but is not part of either key;
      * bringing regions to the front or back moves them in the document. */
     testGroupsAndStacking() {
