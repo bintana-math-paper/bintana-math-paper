@@ -21,7 +21,7 @@ the rest are ordered by what they cost against what they return.
 ## Where the project is strong
 
 - The suite is an executable contract: 137 library tests, the golden PDF, and
-  twelve scripts that drive the real window.  It passes.
+  thirteen scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
   right shape; most work below builds on them rather than replacing them.
@@ -43,7 +43,7 @@ the rest are ordered by what they cost against what they return.
 | A8 | **A region cannot be moved to another page.** Dragging clamps it to its page; pasting a region from another paper keeps its `page` and can add blank pages. | `Document.js`, `moveRegion()`/`nudgeGeometry()` | S | **Done**: Move to page… in the context menu; a paste from a longer paper lands on the page on screen |
 | A9 | **Unit conversion works but is hidden and drawn wrong.** `2 m to ft =` evaluates, but `to` is typeset as an italic variable; `2 m -> ft` evaluates and does not parse, so the region cannot be edited in place. | `MathAst.js`; verified with the engine | S | Planned |
 | A10 | **A result cannot be copied** as text, LaTeX or MathML; only the whole region can. | `PaperForm.js`, region context menu | S | **Done**: Copy result, and as LaTeX on 5.12 |
-| A11 | **Autosave skips papers that were never saved**, exactly the ones a crash loses. | `Recovery.js`, `pathFor()`; `PaperForm.js`, `autosave()` | S | Planned |
+| A11 | **Autosave skips papers that were never saved**, exactly the ones a crash loses. | `Recovery.js`, `pathFor()`; `PaperForm.js`, `autosave()` | S | **Done**: a copy in the cache, offered at the next start |
 | A12 | **An unknown function name is silently read as multiplication.** `sinn(x) =` answers `"sinn" · x`; `foo(2) =` answers `2 "foo"`. | `Engine.js`/Qalculate; verified | S | Planned |
 | A13 | **With automatic calculation off, nothing marks a result as stale.** | `PaperForm.js`, `edited()` | S | Planned |
 | A14 | **Find selects the region, not the occurrence**, and has no case/whole-word option. | `PaperForm.js`, `findMatches()`/`findNext()` | S | Planned |
@@ -76,9 +76,8 @@ the rest are ordered by what they cost against what they return.
 | C1 | **A region registry**: `parse`/`toData`, the window, `Pdf` and `Latex` all switch on the type; a new kind is complete only if every switch is edited. | `Document.js`, `PaperForm.js`, `Pdf.js`, `Latex.js` | M |
 | C2 | **Split the window**: `PaperForm.js` is ~4 800 lines, `Engine.js` ~5 800 and `MathRegion.js` ~1 900. A sheet controller, an undo manager and a region registry would lower the cost of every change above. | file sizes | M |
 | C3 | **The undo stack stores two full JSON snapshots per step**, and stops at 100; with base64 images that is twice the memory it needs. | `PaperForm.js`, `commit()`/`snapshot()` | S |
-| C4 | **Report dropped regions and unknown fields on open.** `Document.parse` silently drops an unknown `type`. | `Document.js`, `parse()` | S |
 | C5 | **The status error count omits data and matrix errors.** | `PaperForm.js`, `updateStatus()` | XS |
-| C6 | **Tests that click pixels**: the twelve UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
+| C6 | **Tests that click pixels**: the thirteen UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
 | C7 | **Coverage**: `Tabular` has no direct test (only through the PDF); no fuzz of `Document.parse`/`MathAst` round trips. | `tests/tests/MathPaperTest.js` | S |
 | C8 | **No CI**: `tests/run.sh` is manual and there is no workflow. | repository root | S |
 
@@ -99,7 +98,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 
 | ID | Issue | Evidence | Effort | Status |
 |---|---|---|---|---|
-| E1 | **A plot's saved `ymin`/`ymax` and “equal units” are ignored** for every `y = f(x)` curve: the dialog saves them, `Plot.drawSeries` never reads them. | `Plot.js`, `drawSeries()` | M | Planned |
+| E1 | **A plot's saved `ymin`/`ymax` and “equal units” are ignored** for every `y = f(x)` curve: the dialog saves them, `Plot.drawSeries` never reads them. | `Plot.js`, `drawSeries()` | M | **Done**: `Plot.yRange` honours `ymin`/`ymax` and grows y to the x scale, with the curves clipped to the frame |
 | E2 | **Scientific and engineering notation is wrong at exact powers of ten.** `1000` came out as `10×10^2`, `1e6` as `1000×10^3`; a value that rounds up to 10 was not carried. | `ResultFormat.js` | XS | **Done** |
 | E3 | **The incremental cache misses definitions named only in a solve block's `constraints`**, a 3D plot's `paths` or its level `values`/`gradient`; editing one leaves the old answer. | `Engine.js`, `regionNames()` | S | **Done** |
 | E4 | **A unit-aware solve fails on the all-zero seed** even when a valid guess is given, because the probe at the seed throws instead of being skipped. | `Engine.js`, `solveUnitLeastSquares()` | S | Planned |
@@ -108,7 +107,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E7 | **`MathLatex.unitText` corrupted units with a command**: `\mathrm{kg}\cdot\mathrm{m}` became `mathrm{kg}cdot m`. | `MathLatex.js` | S | **Done** |
 | E8 | **`formatSolveValue` hides any value below `1e-12` as `0`**, so a genuine `1e-13 kg` answer or residual disappears. The exact-zero rule is worse (fit noise of `1e-15` then prints), so the real fix is a scale-aware format. | `Engine.js`, `formatSolveValue()` | S | Planned |
 | E9 | **Numeric fields written by hand use `Number()`**: decimal commas, `pi`, expressions and units are refused or read as zero, and a Spanish CSV silently yields no numeric columns. | `Data.js`, `LinearAlgebra.js`, `Engine.js` | M | Planned |
-| E10 | **`Document.parse` drops an unknown or malformed region silently**, and `toData` drops it again on save. | `Document.js` | S | Planned |
+| E10 | **`Document.parse` drops an unknown or malformed region silently**, and `toData` drops it again on save. | `Document.js` | S | **Done**: `document.dropped`, and the window names them on open |
 | E11 | **Plot samples are computed on the window's thread**, one Qalculate call per point; only plane plots can defer. | `Engine.sample`, `Plot.draw` | M | Planned |
 | E12 | **All matrix singularity/symmetry thresholds are absolute**, so a matrix scaled by `1e-9` is “singular” and one scaled by `1e9` is not. | `LinearAlgebra.js` | M | Planned |
 | E13 | **PDF link targets are not checked**: any non-`#` target becomes a URI, including `javascript:` and `file:`. | `Pdf.js`, `linkAreas` | S | Planned |
@@ -123,9 +122,10 @@ polish because a calculation paper must not answer wrongly and quietly.
 
 ## Suggested order
 
-1. **Safety and keys**: A1, A3, A8, A10, A11, C3, C5.
-2. **No silent wrong answers**: E3, E4, E5, E9, E10, E16, E13.
-3. **Paper and units**: A9, B2, B5, B6, A16, E1, E11.
+1. **Safety and keys**: C3, C5, A3 (the row and parameter buttons), A11 (one
+   copy per user, shared by two windows).
+2. **No silent wrong answers**: E4, E5, E9, E13, E17, E18.
+3. **Paper and units**: A9, B2, B5, B6, A16, E11.
 4. **Discovery**: B3, B4, B7, B8, A17, A12.
 5. **Scale**: B1, B9, B10, B11, C1, C2, C6, C8, B12.
 
