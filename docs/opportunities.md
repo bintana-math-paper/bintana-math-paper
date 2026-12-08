@@ -73,7 +73,7 @@ the rest are ordered by what they cost against what they return.
 
 | ID | Opportunity | Evidence | Effort |
 |---|---|---|---|
-| C1 | **A region registry**: `parse`/`toData`, the window, `Pdf` and `Latex` all switch on the type; a new kind is complete only if every switch is edited. | `Document.js`, `PaperForm.js`, `Pdf.js`, `Latex.js` | M |
+| C1 | **A region registry**: `parse`/`toData`, the window, `Pdf` and `Latex` all switch on the type; a new kind is complete only if every switch is edited. | **Partial**: the window's editor classes, labels and new-region defaults are one registry; `Document`, `Pdf`, `Latex` and `Mathml` still switch. | M |
 | C2 | **Split the window**: `PaperForm.js` is ~4 800 lines, `Engine.js` ~5 800 and `MathRegion.js` ~1 900. A sheet controller, an undo manager and a region registry would lower the cost of every change above. | file sizes | M |
 | C3 | **The undo stack stores two full JSON snapshots per step**, and stops at 100; with base64 images that is twice the memory it needs. Now each state is one object shared with the step beside it. | `PaperForm.js`, `commit()`/`snapshot()` | S, **done** |
 | C5 | **The status error count omits data and matrix errors.** Now a matrix's summary is probed once per input and counted; a data summary too if it throws. | `PaperForm.js`, `regionError()`; `LinearAlgebra.errorOf()` | XS, **done** |

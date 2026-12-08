@@ -18,6 +18,7 @@
 class PaperForm extends Form {
 
     Form_Open() {
+        PaperForm.buildRegistry();
         this.engine    = new Engine();
         this.views     = [];
         this.document  = null;
@@ -254,32 +255,32 @@ class PaperForm extends Form {
         return view;
     }
 
+    /* The app classes are declared after this file in `project.btp`, so the
+     * registry is built when the window opens, not when this file loads. */
+    static buildRegistry() {
+        PaperForm.viewClasses = new Map([
+            ["math", MathRegion],
+            ["text", TextRegion],
+            ["pagebreak", PageBreakRegion],
+            ["data", DataRegion],
+            ["matrix", MatrixRegion],
+            ["plot", PlotRegion],
+            ["plot3d", Plot3DRegion],
+            ["solve", SolveRegion],
+            ["ode", OdeRegion],
+            ["table", TableRegion],
+            ["image", ImageRegion]
+        ]);
+        PaperForm.viewTypes = [];
+        PaperForm.viewClasses.forEach((View, type) =>
+            PaperForm.viewTypes.push(type));
+    }
+
     makeView(data, index) {
-        let view = null;
-        if (data.type === "math")
-            view = new MathRegion();
-        else if (data.type === "text")
-            view = new TextRegion();
-        else if (data.type === "pagebreak")
-            view = new PageBreakRegion();
-        else if (data.type === "data")
-            view = new DataRegion();
-        else if (data.type === "matrix")
-            view = new MatrixRegion();
-        else if (data.type === "plot")
-            view = new PlotRegion();
-        else if (data.type === "plot3d")
-            view = new Plot3DRegion();
-        else if (data.type === "solve")
-            view = new SolveRegion();
-        else if (data.type === "ode")
-            view = new OdeRegion();
-        else if (data.type === "table")
-            view = new TableRegion();
-        else if (data.type === "image")
-            view = new ImageRegion();
-        else
+        const View = PaperForm.viewClasses.get(data.type);
+        if (!View)
             return null;
+        const view = new View();
 
         view.data = data;
         view.mathStyles = this.document.mathStyles;
@@ -859,42 +860,10 @@ class PaperForm extends Form {
 
     addRegion(type) {
         this.flushEdits();
-        let data = null;
-
-        if (type === "math")
-            data = { type: "math", source: "" };
-        else if (type === "text")
-            data = { type: "text", source: "" };
-        else if (type === "pagebreak")
-            data = { type: "pagebreak" };
-        else if (type === "data")
-            data = { type: "data", source: "x, y\n1, 2\n2, 4\n3, 5",
-                     xcolumn: "", ycolumn: "", chart: "scatter",
-                     degree: 1, bins: 0, model: "polynomial",
-                     palette: "default", band: "none" };
-        else if (type === "matrix")
-            data = { type: "matrix", source: "1, 2\n3, 4",
-                     operation: "determinant", right: "" };
-        else if (type === "table")
-            data = { type: "table",
-                     rows: [["Columna 1", "Columna 2"], ["", ""]],
-                     header: true, align: "left", border: true,
-                     style: "body" };
-        else if (type === "plot")
-            data = { type: "plot", expression: "sin(x)", xmin: 0,
-                     xmax: 6.283185307, labels: "" };
-        else if (type === "plot3d")
-            data = Document.plot3dExample();
-        else if (type === "solve")
-            data = { type: "solve", equations: "x + y = 3\nx - y = 1",
-                     variables: "x, y", guess: "", bounds: "", weights: "",
-                     mode: "find", constraints: "" };
-        else if (type === "ode")
-            data = { type: "ode", expression: "-y", x0: "0", y0: "1",
-                     x1: "2", steps: "40", tolerance: "", event: "",
-                     stiff: false, order: 1, dy0: "", dae: false };
-        else
+        const make = PaperForm.regionDefaults.get(type);
+        if (!make)
             return;
+        const data = make();
 
         this.document.regions.push(data);
         if (this.sheetInsert) {
@@ -3367,18 +3336,7 @@ class PaperForm extends Form {
     regionLabel(region) {
         if (!region)
             return "Region";
-        if (region.type === "math")    return "Math";
-        if (region.type === "text")    return "Text";
-        if (region.type === "plot")    return "Plot";
-        if (region.type === "plot3d")  return "3D plot";
-        if (region.type === "data")    return "Data";
-        if (region.type === "matrix")  return "Matrix";
-        if (region.type === "table")   return "Table";
-        if (region.type === "image")   return "Image";
-        if (region.type === "solve")   return "Solve";
-        if (region.type === "ode")     return "ODE";
-        if (region.type === "pagebreak") return "Page break";
-        return "Region";
+        return PaperForm.regionLabels.get(region.type) || "Region";
     }
 
     refreshOutline() {
@@ -5734,10 +5692,41 @@ class PaperForm extends Form {
     }
 }
 
-/* The region types that have an editor (`makeView`); a region of another
- * type has no entry in `views`, as before. */
-PaperForm.viewTypes = ["math", "text", "pagebreak", "data", "matrix", "plot",
-                       "plot3d", "solve", "ode", "table", "image"];
+/* One registry of the region kinds the window knows: its editor (built in
+ * `buildRegistry`, once every app class is loaded), the label a menu shows,
+ * and the shape a new region starts with. */
+PaperForm.viewClasses = null;
+PaperForm.viewTypes = [];
+PaperForm.regionLabels = new Map([
+    ["math", "Math"], ["text", "Text"], ["plot", "Plot"],
+    ["plot3d", "3D plot"], ["data", "Data"], ["matrix", "Matrix"],
+    ["table", "Table"], ["image", "Image"], ["solve", "Solve"],
+    ["ode", "ODE"], ["pagebreak", "Page break"]
+]);
+PaperForm.regionDefaults = new Map([
+    ["math", () => ({ type: "math", source: "" })],
+    ["text", () => ({ type: "text", source: "" })],
+    ["pagebreak", () => ({ type: "pagebreak" })],
+    ["data", () => ({ type: "data", source: "x, y\n1, 2\n2, 4\n3, 5",
+                      xcolumn: "", ycolumn: "", chart: "scatter",
+                      degree: 1, bins: 0, model: "polynomial",
+                      palette: "default", band: "none" })],
+    ["matrix", () => ({ type: "matrix", source: "1, 2\n3, 4",
+                        operation: "determinant", right: "" })],
+    ["table", () => ({ type: "table",
+                       rows: [["Columna 1", "Columna 2"], ["", ""]],
+                       header: true, align: "left", border: true,
+                       style: "body" })],
+    ["plot", () => ({ type: "plot", expression: "sin(x)", xmin: 0,
+                      xmax: 6.283185307, labels: "" })],
+    ["plot3d", () => Document.plot3dExample()],
+    ["solve", () => ({ type: "solve", equations: "x + y = 3\nx - y = 1",
+                       variables: "x, y", guess: "", bounds: "", weights: "",
+                       mode: "find", constraints: "" })],
+    ["ode", () => ({ type: "ode", expression: "-y", x0: "0", y0: "1",
+                     x1: "2", steps: "40", tolerance: "", event: "",
+                     stiff: false, order: 1, dy0: "", dae: false })]
+]);
 
 /* The selection border is blue; while a region is edited in place the same
  * box is green, so the sheet still says what is selected and that it is the
