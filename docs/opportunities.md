@@ -60,7 +60,7 @@ the rest are ordered by what they cost against what they return.
 | B2 | **Page navigation**: “Page n of m” in the status (done), Ctrl+PageUp/Down, a go-to-page dialog, thumbnails. | Long papers are scrolled, not navigated. | M |
 | B3 | **A problems panel** listing errors with jump-to-region and next/previous; the status count does not include data/matrix errors. | Silent red text is hard to find. | M |
 | B4 | **Spanish catalogue** for the UI, with the runtime's `Locale` API; the examples and exercise guides are in Spanish. | The audience is Spanish-speaking; the UI is English. | L |
-| B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | The runtime supports `AcceptFiles`/`FileDrop`; the app does not use them. | M |
+| B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | **Done for drops** (paper, CSV/TSV, image); a clipboard image and a pasted table remain. | M |
 | B6 | **A real unit-conversion flow**: a Convert action or palette button, compatible units, and `to`/`->` drawn as an operator. | Engineering work is conversions and units. | M |
 | B7 | **Symbolic helpers**: `factor` is in `Catalog` and the Functions palette now; a Math menu item is still missing. `simplify`/`expand` do not exist in Qalculate, so they need a CAS. | Mathcad users expect a symbolic line. | S to L |
 | B8 | **A template gallery** (the `examples/` papers) reachable from New or Help. | The example is the best tutorial and is only at startup. | S |
@@ -122,7 +122,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 
 ## Suggested order
 
-1. **Safety and keys**: B5 (a file dropped on the window), C1 (the region registry).
+1. **Structure**: C1 (the region registry), C2 (split the window).
 2. **No silent wrong answers**: E9 (a matrix cell's unit).
 3. **Paper and units**: B2, B5, B6, A16.
 4. **Discovery**: B3, B4, B7, B8, A17, A12.
