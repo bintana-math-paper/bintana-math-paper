@@ -186,6 +186,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   `2 m -> ft` and `2 m → ft` are read as the same conversion and saved back
   as `to`; the word is drawn upright, and the value and the unit are both
   slots of the 2D editor.
+- **Symbolic factors**: `factor(x^2 - 1)` is `[(x + 1) (x − 1)]`; Insert >
+  Function and the Functions palette list it.
 - **Definitions in dependency order**: a definition can use a value written
   below it; cycles are reported per region.
 - **Significant digits** in the strip above the sheet: results, formatted
