@@ -102,6 +102,7 @@ A region is one JSON object.  Every region has:
 | `type` | string | one of the kinds below; unknown kinds are dropped |
 | `page`, `x`, `y`, `width`, `height` | numbers | optional geometry in PDF points |
 | `format` | object | optional result spelling; see [Result format](#result-format) |
+| `group` | string | optional name shared by regions that select and move together; a click on one selects them all.  It is display-only and not part of the cache key |
 
 The region's *inputs* are the type-specific fields listed below.  Anything
 else is ignored by the reader, including computed fields such as `result`,

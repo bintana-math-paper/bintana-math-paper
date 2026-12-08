@@ -27,6 +27,7 @@ export class ShortcutsForm extends Form {
                 ["Drag", "Move a region; the corner handle resizes a plot or text"],
                 ["Shift+drag", "Move without being drawn to margins and regions"],
                 ["Shift+click", "Add a region to the selection"],
+                ["Ctrl+G / Ctrl+Shift+U", "Group / ungroup the selection"],
                 ["Arrows / Shift+arrows", "Move the selection 1 / 10 points"],
                 ["Ctrl+arrows / Ctrl+Shift+arrows", "Turn the selected 3D plot 5° / 15°"],
                 ["Ctrl+drag", "Turn the 3D plot under the pointer (Ctrl+click: settings)"],

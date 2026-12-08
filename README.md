@@ -50,7 +50,7 @@ the qalculate library and starts the application.
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break), **Format** (result, plot, equation and
-  text styles, bold/italic/list, text alignment, *Align and distribute regions* and *Separate
+  text styles, bold/italic/list, text alignment, *Align and distribute regions*, group/ungroup and *Separate
   overlapping regions*), **Math** (Calculate now, Automatic calculation, Factor) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
   **File > New paper** starts a blank sheet; the first window opens a small
@@ -131,7 +131,9 @@ the qalculate library and starts the application.
   column, and to the squared paper's lines; a dashed guide shows the line it
   met, and **Shift** moves freely.  **Shift+click** adds a region to the
   selection, so a drag, the arrows and *Align and distribute regions* act on
-  the whole set.  A resized region's right edge meets the margin the same
+  the whole set.  **Ctrl+G** groups the selection and **Ctrl+Shift+U**
+  ungroups it; a click on a member then selects the group.  *Format > Bring
+  to front* and *Send to back* change the stacking order.  A resized region's right edge meets the margin the same
   way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
   **Region settings…** button does the same.  The dialog's **Cancel** puts

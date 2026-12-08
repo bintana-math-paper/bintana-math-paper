@@ -61,6 +61,109 @@ class PaperForm extends Form {
         this.selection = list;
     }
 
+    /* The regions that move and select with this one: its group, or just
+     * itself. */
+    groupIndices(index) {
+        const out = [];
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length)
+            return out;
+        const id = this.document.regions[index].group;
+        if (!id)
+            return [index];
+        for (let i = 0; i < this.document.regions.length; i++)
+            if (this.document.regions[i].group === id)
+                out.push(i);
+        return out;
+    }
+
+    /* Shift+click on a member adds or takes out the whole group. */
+    extendGroupSelection(index) {
+        const members = this.groupIndices(index);
+        let all = members.length > 0;
+        for (const i of members)
+            if (!this.selection || this.selection.indexOf(i) < 0)
+                all = false;
+        if (all) {
+            for (const i of members)
+                this.extendSelection(i);
+        } else {
+            for (const i of members)
+                if (!this.selection || this.selection.indexOf(i) < 0)
+                    this.extendSelection(i);
+        }
+    }
+
+    /* Format > Group: one name for the selected regions, so a click on any
+     * of them selects them all. */
+    groupSelected() {
+        const indices = this.selectedIndices();
+        if (indices.length < 2) {
+            this.Status.Text = "Select two regions to group";
+            return;
+        }
+        this.flushEdits();
+        const id = "g" + Date.now().toString(36) + "-" +
+                   ((this.groupSeq = (this.groupSeq || 0) + 1));
+        for (const index of indices)
+            this.document.regions[index].group = id;
+        this.dirty = true;
+        this.rebuild();
+        this.recalculate();
+        this.selection = indices.slice();
+        this._pageSelection = indices[indices.length - 1];
+        this.renderPageView();
+        this.updateSelectionInfo();
+        this.commit("Group regions");
+        this.Status.Text = indices.length + " regions grouped";
+    }
+
+    ungroupSelected() {
+        const indices = this.selectedIndices();
+        this.flushEdits();
+        let changed = 0;
+        for (const index of indices) {
+            if (this.document.regions[index].group) {
+                delete this.document.regions[index].group;
+                changed++;
+            }
+        }
+        if (!changed) {
+            this.Status.Text = "The selection is not grouped";
+            return;
+        }
+        this.dirty = true;
+        this.rebuild();
+        this.recalculate();
+        this.selection = indices.slice();
+        this._pageSelection = indices[indices.length - 1];
+        this.renderPageView();
+        this.updateSelectionInfo();
+        this.commit("Ungroup regions");
+        this.Status.Text = changed + " regions ungrouped";
+    }
+
+    /* Format > Bring to front / Send to back: the document order is the
+     * stacking order, so the chosen regions move to its end or its start. */
+    stackSelected(front) {
+        const indices = this.selectedIndices();
+        if (!indices.length)
+            return;
+        this.flushEdits();
+        const moved = Document.reorderRegions(this.document, indices, front);
+        this.dirty = true;
+        this.rebuild();
+        this.recalculate();
+        this.selection = moved;
+        this._pageSelection = moved.length ? moved[moved.length - 1] : -1;
+        this.renderPageView();
+        this.updateSelectionInfo();
+        this.commit(front ? "Bring to front" : "Send to back");
+        this.Status.Text = moved.length + " region" +
+                           (moved.length === 1 ? "" : "s") +
+                           (front ? " brought to front" : " sent to back");
+    }
+
     Form_Open() {
         PaperForm.buildRegistry();
         this.engine    = new Engine();
@@ -2596,7 +2699,7 @@ class PaperForm extends Form {
         const hit = this.pageHit(x, y);
         if (shift && hit) {
             this.sheetInsert = null;
-            this.extendSelection(hit.index);
+            this.extendGroupSelection(hit.index);
             this.updateSelectionInfo();
             PageCanvas.Redraw();
             return;
@@ -2610,12 +2713,18 @@ class PaperForm extends Form {
         }
         this.sheetInsert = null;
         /* A press on one of several selected regions keeps the set, so the
-         * drag moves them together; any other press selects one. */
-        if (!(this.selection && this.selection.length > 1 &&
-              this.selection.indexOf(hit.index) >= 0))
-            this.pageSelection = hit.index;
-        else
+         * drag moves them together; a group selects all its members; any
+         * other press selects one. */
+        const members = this.groupIndices(hit.index);
+        if (members.length > 1) {
+            this.selection = members;
             this._pageSelection = hit.index;
+        } else if (!(this.selection && this.selection.length > 1 &&
+                     this.selection.indexOf(hit.index) >= 0)) {
+            this.pageSelection = hit.index;
+        } else {
+            this._pageSelection = hit.index;
+        }
         this.updateSelectionInfo();
         PageCanvas.Redraw();
         this.Status.Text = "Region " + (hit.index + 1) + " · page " +
@@ -3043,6 +3152,14 @@ class PaperForm extends Form {
             if (k === "x") { this.MnuEditCut_Click(); return true; }
             if (k === "v") { this.pasteRegion(); return true; }
             if (k === "d") { this.MnuEditDuplicate_Click(); return true; }
+            if (k === "g" && !shift) {
+                this.groupSelected();
+                return true;
+            }
+            if (k === "u" && shift) {
+                this.ungroupSelected();
+                return true;
+            }
         }
         if ((key === "c" || key === "C") && !ctrl && !alt && !shift &&
             !this.sheetCrop && this.pageSelection >= 0) {
@@ -5221,6 +5338,10 @@ class PaperForm extends Form {
     MnuFormatRegionsTop_Click()  { this.alignRegions("top"); }
     MnuFormatDistributeH_Click() { this.distributeRegions("x"); }
     MnuFormatDistributeV_Click() { this.distributeRegions("y"); }
+    MnuFormatGroup_Click()       { this.groupSelected(); }
+    MnuFormatUngroup_Click()     { this.ungroupSelected(); }
+    MnuFormatFront_Click()       { this.stackSelected(true); }
+    MnuFormatBack_Click()        { this.stackSelected(false); }
 
     /* Separate regions: on each page, a region that overlaps one above it
      * moves down until it clears it, keeping 6 points between them. */

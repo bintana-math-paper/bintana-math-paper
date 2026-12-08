@@ -48,6 +48,7 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/plot3d.sh"
     "$ROOT/tests/multiselect.sh"
     "$ROOT/tests/complete.sh"
+    "$ROOT/tests/group.sh"
 else
     echo "clipboard: skipped (xvfb-run or xdotool not installed)"
     echo "typing: skipped (xvfb-run or xdotool not installed)"

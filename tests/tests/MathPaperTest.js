@@ -1711,6 +1711,38 @@ class MathPaperTest extends Test {
         this.Check(small.indexOf("1e-13") >= 0, small);
     }
 
+    /* A group is saved with the region but is not part of either key;
+     * bringing regions to the front or back moves them in the document. */
+    testGroupsAndStacking() {
+        const document = this.doc();
+        for (const source of ["a", "b", "c", "d"])
+            document.regions.push({ type: "text", source: source,
+                                    x: 10, y: 10, width: 50, height: 20,
+                                    page: 1 });
+        document.regions[1].group = "g1";
+        document.regions[3].group = "g1";
+        this.Eq(Document.regionData(document.regions[1]).group, "g1");
+        this.Eq(Document.regionKey(document.regions[1]),
+                Document.regionKey({ ...document.regions[1], group: "" }),
+                "a group is not part of the cache key");
+        this.Eq(Document.resultKey(document.regions[1]),
+                Document.resultKey({ ...document.regions[1], group: "" }),
+                "a group is not part of the result key");
+        this.Eq(Document.groupValue(3), "");
+        this.Eq(Document.groupValue("x".repeat(65)), "");
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[1].group, "g1");
+        this.Eq(parsed.regions[3].group, "g1");
+
+        this.Eq(Document.reorderRegions(document, [0, 2], true).join(","),
+                "2,3");
+        this.Eq(document.regions.map((r) => r.source).join(""), "bdac");
+        this.Eq(Document.reorderRegions(document, [2, 3], false).join(","),
+                "0,1");
+        this.Eq(document.regions.map((r) => r.source).join(""), "acbd");
+    }
+
     /* A multi-selection aligns to its primary region and distributes its
      * gaps without moving the first or the last. */
     testAlignAndDistribute() {

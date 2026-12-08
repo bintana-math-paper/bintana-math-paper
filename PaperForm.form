@@ -1743,6 +1743,25 @@
         {
           "name": "MnuFormatSeparate",
           "text": "Separate overlapping regions"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuFormatGroup",
+          "text": "Group regions"
+        },
+        {
+          "name": "MnuFormatUngroup",
+          "text": "Ungroup regions"
+        },
+        {
+          "name": "MnuFormatFront",
+          "text": "Bring to front"
+        },
+        {
+          "name": "MnuFormatBack",
+          "text": "Send to back"
         }
       ]
     },
