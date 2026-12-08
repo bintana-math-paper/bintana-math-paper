@@ -20,8 +20,8 @@ the rest are ordered by what they cost against what they return.
 
 ## Where the project is strong
 
-- The suite is an executable contract: 140 library tests, the golden PDF, and
-  sixteen scripts that drive the real window.  It passes.
+- The suite is an executable contract: 141 library tests, the golden PDF, and
+  seventeen scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
   right shape; most work below builds on them rather than replacing them.
@@ -65,7 +65,7 @@ the rest are ordered by what they cost against what they return.
 | B7 | **Symbolic helpers**: `factor` is in `Catalog` and the Functions palette now; a Math menu item is still missing. `simplify`/`expand` do not exist in Qalculate, so they need a CAS. | Mathcad users expect a symbolic line. | S to L |
 | B8 | **A template gallery** (the `examples/` papers) reachable from New or Help. | **Done** as File > Examples (the papers as a menu); a New-from-template chooser remains. | S |
 | B9 | **XLSX import** and pasted-table import. `Xlsx` is write-only today. | Real data arrives in spreadsheets. | M |
-| B10 | **Headless export**: `--pdf=<file>` and `--check=<paper>` next to `--capture`/`--mathml`. | **`--pdf` done** (tests/pdf.sh); `--check` remains the console project. | S |
+| B10 | **Headless export**: `--pdf=<file>` and `--check=<paper>` next to `--capture`/`--mathml`. | **Done**: `--pdf` (tests/pdf.sh) and `--check` (tests/check.sh), which exits 1 and names every region error or dropped region. | S |
 | B11 | **3D on the sheet with the mouse**, plus the remaining guide items (Lagrange, gradient field, two parametric surfaces). | **Partial**: Ctrl+drag turns the figure; the guide items remain in `plan.md`. | M |
 | B12 | **Packaging**: a Flatpak manifest and the Windows registry entry, with the app icon. | Nobody installs a checkout. | M |
 
@@ -77,7 +77,7 @@ the rest are ordered by what they cost against what they return.
 | C2 | **Split the window**: `PaperForm.js` is ~4 800 lines, `Engine.js` ~5 800 and `MathRegion.js` ~1 900. A sheet controller, an undo manager and a region registry would lower the cost of every change above. | file sizes | M |
 | C3 | **The undo stack stores two full JSON snapshots per step**, and stops at 100; with base64 images that is twice the memory it needs. Now each state is one object shared with the step beside it. | `PaperForm.js`, `commit()`/`snapshot()` | S, **done** |
 | C5 | **The status error count omits data and matrix errors.** Now a matrix's summary is probed once per input and counted; a data summary too if it throws. | `PaperForm.js`, `regionError()`; `LinearAlgebra.errorOf()` | XS, **done** |
-| C6 | **Tests that click pixels**: the sixteen UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
+| C6 | **Tests that click pixels**: the seventeen UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
 | C7 | **Coverage**: `Tabular` has no direct test (only through the PDF); no fuzz of `Document.parse`/`MathAst` round trips. | The document round trip compares every region's key, Tabular has direct tests, and `testParseFuzz` fuzzes `MathAst` and `Document.parse` deterministically. | S, **done** |
 | C8 | **No CI**: `tests/run.sh` is manual and there is no workflow. | repository root | S |
 
@@ -85,9 +85,9 @@ the rest are ordered by what they cost against what they return.
 
 | ID | Opportunity | Status |
 |---|---|---|
-| D1 | The test count in `plan.md` said 128; the suite has 140. | **Done** |
+| D1 | The test count in `plan.md` said 128; the suite has 141. | **Done** |
 | D2 | The module map called the matrix eigenvalues symmetric, while non-symmetric and complex spectra are implemented. | **Done** |
-| D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | Planned |
+| D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | **Partial**: the contents list is there; “Getting started” and a screenshot remain. |
 | D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys. | Started |
 | D5 | A release note (version, date, what changed) is missing; `project.btp` says `0.1`. | Planned |
 

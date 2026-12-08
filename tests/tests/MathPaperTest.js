@@ -376,6 +376,43 @@ class MathPaperTest extends Test {
         });
     }
 
+    /* examples/odes.mpaper: the nine dsolve exercises evaluate without an
+     * error, the two curves sample the functions they define, and the PDF
+     * keeps the paper's pages. */
+    testOdeExample() {
+        const path = Path.Join(Application.Directory, "..", "examples",
+                               "odes.mpaper");
+        const document = Document.parse(File.Load(path));
+        this.engine.evaluateDocument(document);
+
+        const math = document.regions.filter((r) => r.type === "math");
+        this.Eq(math.length, 12);
+        for (const region of math)
+            this.Eq(region.error, "", region.source.slice(0, 40));
+        const solved = math.filter((r) => r.source.indexOf("dsolve(") === 0);
+        this.Eq(solved.length, 9);
+        for (const region of solved)
+            this.Check(region.result && region.result.length > 0,
+                       "solved: " + region.source.slice(0, 30));
+
+        const plots = document.regions.filter((r) => r.type === "plot");
+        this.Eq(plots.length, 2);
+        for (const plot of plots) {
+            const samples = this.engine.sample(plot.expression, plot.xmin,
+                                               plot.xmax, 40,
+                                               plot.xname || "x");
+            this.Check(samples.some((value) => value !== null),
+                       "drawn: " + plot.expression);
+        }
+
+        const pdf = Path.Join(Application.CacheDirectory,
+                              "math-odes-example.pdf");
+        const pages = Pdf.write(pdf, document, this.engine);
+        this.Check(pages >= 5, "the ODE paper exports " + pages + " pages");
+        this.Check(File.Info(pdf).Size > 4000, "the ODE PDF has content");
+        File.Delete(pdf);
+    }
+
     /* A plotted value whose exact form is a surd is its decimal, not a
      * hole: sqrt(4 - x^2) at x = ±1 is √3. */
     testPlotSampleSurds() {
