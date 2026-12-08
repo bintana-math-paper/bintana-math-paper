@@ -82,15 +82,14 @@ in several variables; `grad` (one line, component by component); and iterated
 multiple integrals with variable bounds, where the engine works the inner
 integral and then the outer one.
 
-What is **not**: implicit differentiation, multivariable Taylor and extrema,
-line and surface integrals, Green/Gauss/Stokes, and ODEs. Two input traps are
-recorded in `corpus/known.txt`: `implicitdiff` reverses Giac's argument order
-(it differentiates the second argument, solves for the third's differential and
-labels the reciprocal "dy/dx"), and `arctan` is read as `a*r*c*tan` (write
-`atan`, `asin`, `acos`). The paper's `integrate(f, a, b, x)` order also has to
-be reordered to Giac's `integrate(f, x, a, b)`.
+Out of the step engine's scope, not gaps: a line or surface integral, and
+Green/Gauss/Stokes, are set up by the paper (the parameterization, the region)
+and reduced to the iterated integrals the engine already explains; ODEs are
+`OdeSolve`'s. The genuine gaps are multivariable Taylor and extrema (the paper
+computes them, but no chain explains them) and implicit differentiation, which
+is the order trap listed below.
 
-## Known wrong chains
+## Known wrong chains and traps
 
 Recorded in `corpus/known.txt`, not counted:
 
@@ -105,6 +104,10 @@ Recorded in `corpus/known.txt`, not counted:
   reciprocal "dy/dx". The paper has no translation for it yet.
 - `diff(arctan(y/x),x)`: `arctan` is read as `a*r*c*tan`, a product; the answer
   is confidently wrong. The adapter writes `atan`.
+
+Besides the argument order, the paper's `integrate(f, a, b, x)` (Qalculate's)
+has to be reordered to Giac's `integrate(f, x, a, b)`; the corpus' multiple
+integrals are written in Giac's order.
 
 The second one is the important result of this stage: **"a chain is shown only
 once checked" is not a guarantee we can inherit**. Every line has to be
