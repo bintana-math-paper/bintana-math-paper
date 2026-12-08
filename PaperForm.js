@@ -1009,50 +1009,97 @@ class PaperForm extends Form {
     }
 
     pasteRegion() {
-        Clipboard.Paste((text) => {
-            let regions = Document.pageFromPayload(text);
-            if (!regions) {
-                const region = Document.regionFromPayload(text);
-                regions = region ? [region] : null;
-            }
-            if (!regions || !regions.length) {
-                this.Status.Text = "The clipboard does not hold a Math Papper region";
+        const pasteText = () => Clipboard.Paste(
+            (text) => this.pasteTextPayload(text));
+        try {
+            /* An image first: a clipboard with text answers null here, and a
+             * clipboard with a picture never calls Paste. */
+            Clipboard.PasteImage((bytes) => {
+                if (bytes)
+                    this.pasteImage(bytes);
+                else
+                    pasteText();
+            });
+        } catch (error) {
+            pasteText();
+        }
+    }
+
+    pastePoint() {
+        if (this.sheetInsert)
+            return { page: this.sheetInsert.page,
+                     x: this.sheetInsert.x, y: this.sheetInsert.y };
+        return this.dropPoint();
+    }
+
+    pasteImage(bytes) {
+        try {
+            this.insertImageBytes(bytes, "Pasted image", this.pastePoint(),
+                                  "Paste an image", false);
+            this.Status.Text = "Pasted an image";
+        } catch (error) {
+            Message.Error("Could not paste the image: {0}", error.message);
+        }
+    }
+
+    looksLikeTable(text) {
+        const source = String(text === undefined || text === null
+                              ? "" : text);
+        if (!source.trim())
+            return false;
+        const table = Data.parse(source.split("\t").join(","));
+        return table.headers.length > 1 && table.rows.length > 0;
+    }
+
+    pasteTextPayload(text) {
+        let regions = Document.pageFromPayload(text);
+        if (!regions) {
+            const region = Document.regionFromPayload(text);
+            regions = region ? [region] : null;
+        }
+        if (!regions || !regions.length) {
+            if (this.looksLikeTable(text)) {
+                this.insertDataSource(text.split("\t").join(","),
+                                      this.pastePoint(), "Paste a table");
+                this.Status.Text = "Pasted a table";
                 return;
             }
+            this.Status.Text = "The clipboard does not hold a Math Papper region";
+            return;
+        }
 
-            this.flushEdits();
-            /* A region copied from a longer paper keeps its page, which may
-             * not exist here: bring the whole payload to the page on screen
-             * instead of leaving blank sheets between it and the view. */
-            const pages = Math.max(1, Pdf.pageCount(this.document));
-            let first = Infinity;
-            for (let i = 0; i < regions.length; i++) {
-                const geometry = Document.geometryOf(regions[i]);
-                if (geometry && geometry.page < first)
-                    first = geometry.page;
-            }
-            const shift = first !== Infinity && first > pages
-                        ? this.currentPageNumber() - first : 0;
-            for (let i = 0; i < regions.length; i++) {
-                const page = this.pageSize();
-                const geometry = Document.geometryOf(regions[i]);
-                if (geometry && shift)
-                    regions[i].page = geometry.page + shift;
-                Document.nudgeGeometry(regions[i], 12, 12,
-                                       page.width, page.height);
-                this.document.regions.push(regions[i]);
-            }
-            this.rebuild();
-            this.recalculate();
-            this.dirty = true;
+        this.flushEdits();
+        /* A region copied from a longer paper keeps its page, which may
+         * not exist here: bring the whole payload to the page on screen
+         * instead of leaving blank sheets between it and the view. */
+        const pages = Math.max(1, Pdf.pageCount(this.document));
+        let first = Infinity;
+        for (let i = 0; i < regions.length; i++) {
+            const geometry = Document.geometryOf(regions[i]);
+            if (geometry && geometry.page < first)
+                first = geometry.page;
+        }
+        const shift = first !== Infinity && first > pages
+                    ? this.currentPageNumber() - first : 0;
+        for (let i = 0; i < regions.length; i++) {
+            const page = this.pageSize();
+            const geometry = Document.geometryOf(regions[i]);
+            if (geometry && shift)
+                regions[i].page = geometry.page + shift;
+            Document.nudgeGeometry(regions[i], 12, 12,
+                                   page.width, page.height);
+            this.document.regions.push(regions[i]);
+        }
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
 
-            this.commit(regions.length === 1 ? "Paste a region" : "Paste a page");
+        this.commit(regions.length === 1 ? "Paste a region" : "Paste a page");
 
-            this.pageSelection = this.document.regions.length - 1;
-            this.renderPageView();
-            this.Status.Text = regions.length === 1
-                             ? "Pasted a region" : "Pasted " + regions.length + " regions";
-        });
+        this.pageSelection = this.document.regions.length - 1;
+        this.renderPageView();
+        this.Status.Text = regions.length === 1
+                         ? "Pasted a region" : "Pasted " + regions.length + " regions";
     }
 
     duplicateRegion(view) {
@@ -3885,92 +3932,102 @@ class PaperForm extends Form {
             let text = File.Load(path);
             if (Path.Extension(path).toLowerCase() === "tsv")
                 text = text.split("\t").join(",");
-            const page = this.pageSize();
-            const margins = this.pageMargins();
-            const width = page.width - margins.left - margins.right;
-            const height = 280;
-            const table = Data.parse(text);
-            const data = {
-                type: "data", source: text, xcolumn: "", ycolumn: "",
-                chart: "scatter", degree: 1, bins: 0,
-                model: "polynomial", palette: "default", band: "none"
-            };
-            if (table.headers.length >= 2) {
-                data.xcolumn = table.headers[0];
-                data.ycolumn = table.headers[1];
-            } else if (table.headers.length) {
-                data.xcolumn = table.headers[0];
-            }
-            if (point) {
-                data.page = point.page;
-                data.x = Math.max(0, Math.min(page.width - width, point.x));
-                data.y = Math.max(0, Math.min(page.height - height, point.y));
-                data.width = width;
-                data.height = height;
-            }
-            this.document.regions.push(data);
-            if (!point)
-                this.placeNewRegion(data);
-            this.rebuild();
-            this.recalculate();
-            this.dirty = true;
-            this.commit("Drop a data file");
-            const at = this.document.regions.indexOf(data);
-            this.pageSelection = at;
-            this.renderPageView();
-            this.revealRegion(at);
+            this.insertDataSource(text, point, "Drop a data file");
             this.Status.Text = "Dropped " + Path.Name(path);
         } catch (error) {
             Message.Error("Could not insert {0}: {1}", path, error.message);
         }
     }
 
+    insertDataSource(text, point, label) {
+        const page = this.pageSize();
+        const margins = this.pageMargins();
+        const width = page.width - margins.left - margins.right;
+        const height = 280;
+        const table = Data.parse(text);
+        const data = {
+            type: "data", source: text, xcolumn: "", ycolumn: "",
+            chart: "scatter", degree: 1, bins: 0,
+            model: "polynomial", palette: "default", band: "none"
+        };
+        if (table.headers.length >= 2) {
+            data.xcolumn = table.headers[0];
+            data.ycolumn = table.headers[1];
+        } else if (table.headers.length) {
+            data.xcolumn = table.headers[0];
+        }
+        if (point) {
+            data.page = point.page;
+            data.x = Math.max(0, Math.min(page.width - width, point.x));
+            data.y = Math.max(0, Math.min(page.height - height, point.y));
+            data.width = width;
+            data.height = height;
+        }
+        this.document.regions.push(data);
+        if (!point)
+            this.placeNewRegion(data);
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        this.commit(label);
+        const at = this.document.regions.indexOf(data);
+        this.pageSelection = at;
+        this.renderPageView();
+        this.revealRegion(at);
+    }
+
     insertImage(path, point) {
         try {
             const bytes = File.LoadBytes(path);
-            const bitmap = Bitmap.FromBytes(bytes);
-            if (!bitmap || !(bitmap.Width > 0) || !(bitmap.Height > 0))
-                throw new Error("the file has no image");
-            const page = this.pageSize();
-            const margins = this.pageMargins();
-            const content = page.width - margins.left - margins.right;
-            const width = Math.min(bitmap.Width, content);
-            const height = width * bitmap.Height / bitmap.Width;
-            const data = {
-                type: "image",
-                data: bytes.ToBase64(),
-                pixelWidth: bitmap.Width,
-                pixelHeight: bitmap.Height,
-                crop: { x: 0, y: 0, width: bitmap.Width, height: bitmap.Height },
-                alt: Path.Name(path)
-            };
-            if (point) {
-                data.page = point.page;
-                data.x = Math.max(0, Math.min(page.width - width,
-                                              point.x - width / 2));
-                data.y = Math.max(0, Math.min(page.height - height, point.y));
-                data.width = width;
-                data.height = height;
-            }
-            this.document.regions.push(data);
-            if (!point) {
-                this.placeNewRegion(data);
-                data.width = width;
-                data.height = height;
-            }
-            this.rebuild();
-            this.recalculate();
-            this.dirty = true;
-            this.commit(point ? "Drop an image" : "Insert image");
-            const at = this.document.regions.indexOf(data);
-            this.pageSelection = at;
-            this.renderPageView();
-            this.revealRegion(at);
-            if (!point)
-                Timer.After(0, () => this.openRegionSettings(at));
+            this.insertImageBytes(bytes, Path.Name(path), point,
+                                  point ? "Drop an image" : "Insert image",
+                                  !point);
         } catch (error) {
             Message.Error("Could not insert {0}: {1}", path, error.message);
         }
+    }
+
+    insertImageBytes(bytes, alt, point, label, settings) {
+        const bitmap = Bitmap.FromBytes(bytes);
+        if (!bitmap || !(bitmap.Width > 0) || !(bitmap.Height > 0))
+            throw new Error("there is no image");
+        const page = this.pageSize();
+        const margins = this.pageMargins();
+        const content = page.width - margins.left - margins.right;
+        const width = Math.min(bitmap.Width, content);
+        const height = width * bitmap.Height / bitmap.Width;
+        const data = {
+            type: "image",
+            data: bytes.ToBase64(),
+            pixelWidth: bitmap.Width,
+            pixelHeight: bitmap.Height,
+            crop: { x: 0, y: 0, width: bitmap.Width, height: bitmap.Height },
+            alt: alt || "Image"
+        };
+        if (point) {
+            data.page = point.page;
+            data.x = Math.max(0, Math.min(page.width - width,
+                                          point.x - width / 2));
+            data.y = Math.max(0, Math.min(page.height - height, point.y));
+            data.width = width;
+            data.height = height;
+        }
+        this.document.regions.push(data);
+        if (!point) {
+            this.placeNewRegion(data);
+            data.width = width;
+            data.height = height;
+        }
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        this.commit(label);
+        const at = this.document.regions.indexOf(data);
+        this.pageSelection = at;
+        this.renderPageView();
+        this.revealRegion(at);
+        if (settings)
+            Timer.After(0, () => this.openRegionSettings(at));
     }
     MnuInsertMatrix_Click() { this.addRegion("matrix"); }
     MnuInsertMatrixFormula_Click() { this.insertMatrix(); }

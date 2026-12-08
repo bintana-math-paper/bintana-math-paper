@@ -39,6 +39,7 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/unsaved.sh"
     "$ROOT/tests/untitled.sh"
     "$ROOT/tests/drop.sh"
+    "$ROOT/tests/paste.sh"
     "$ROOT/tests/textedit.sh"
     "$ROOT/tests/palette.sh"
     "$ROOT/tests/snap.sh"
@@ -57,5 +58,6 @@ else
     echo "unsaved: skipped (xvfb-run or xdotool not installed)"
     echo "untitled: skipped (xvfb-run or xdotool not installed)"
     echo "drop: skipped (xvfb-run or xdotool not installed)"
+    echo "paste: skipped (xvfb-run, xdotool, xclip or ImageMagick not installed)"
     echo "plot3d: skipped (xvfb-run or xdotool not installed)"
 fi
