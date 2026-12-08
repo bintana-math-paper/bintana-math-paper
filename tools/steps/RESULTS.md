@@ -67,9 +67,14 @@ The two known-wrong chains show the limit of line checking:
 - `solve(x^5-x+1)`: "No real solution" is a claim, not an identity, and the
   answer is a real root.
 
-So line-level verification is necessary but not sufficient. The next checker
-has to check the chain: the first line starts at the input, the last ends at the
-answer, and a claim agrees with the answer.
+So line-level verification is necessary but not sufficient. `chains.py` checks
+the chain instead and **catches both**:
+
+- `dsolve`: `wrong-start` — the input's operation never appears in the chain.
+- `solve(x^5-x+1)`: `claim-vs-answer` — the claim says no real solution and the
+  answer is `x=-1.1673`.
+
+On the core corpus it reports **0** problems.
 
 ## What the output looks like
 
@@ -96,8 +101,10 @@ STEPS_BIN=/path/to/hostgiac-worktree \
 python3 tools/steps/steps.py report \
     tools/steps/results/core/steps.jsonl tools/steps/results/units/steps.jsonl
 python3 tools/steps/check.py tools/steps/results/core/steps.jsonl
+python3 tools/steps/chains.py tools/steps/results/core/steps.jsonl
 python3 tools/steps/test_parse.py
 python3 tools/steps/test_check.py
+python3 tools/steps/test_chains.py
 ```
 
 `check.py` proves the identity clauses of the steps with the oracle's plain
@@ -107,9 +114,8 @@ equation step, a limit value). `results/` is ignored; the goldens in
 
 ## Next
 
-1. The **chain check**: the first line starts at the input, the last at the
-   answer, and a claim ("no real solution", "does not factor") agrees with the
-   answer. The two known-wrong chains must fail it.
+1. More chain shapes: the first line starts at the input, the last ends at the
+   answer (the two here are the claim and the missing operation).
 2. The `MathAst` reader for the `math` lines (GiAC syntax): the renderer needs
    it before a derivation region can show a step.
 3. The guide's exercises added to the corpus; the 54 here are the shape, not the

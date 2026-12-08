@@ -65,8 +65,10 @@ STEPS_BIN=/path/to/hostgiac-worktree \
     python3 tools/steps/steps.py run tools/steps/corpus/core.txt
 python3 tools/steps/steps.py report tools/steps/results/core/steps.jsonl
 python3 tools/steps/check.py tools/steps/results/core/steps.jsonl
+python3 tools/steps/chains.py tools/steps/results/core/steps.jsonl
 python3 tools/steps/test_parse.py
 python3 tools/steps/test_check.py
+python3 tools/steps/test_chains.py
 ```
 
 `run` writes `results/<name>/raw/*.txt` (the engine's output, untouched) and
@@ -91,9 +93,10 @@ The port of the rules starts only after the corpus says which rules matter.
 and the six refusals are honest (non-elementary integrals, `e^x=x`, a
 three-variable factorisation); the four problems with units get none in the
 host build. `check.py` proves 165 identity clauses with no failure; the two
-**known wrong chains** in `corpus/known.txt` (`dsolve` and a quintic) pass or
-stay unproved, which is why the next checker is the chain check, not more line
-checking. `test_parse.py` and `test_check.py` run without the engine.
+**known wrong chains** in `corpus/known.txt` (`dsolve` and a quintic) slip
+through line checking, and `chains.py` catches them (`wrong-start` and
+`claim-vs-answer`), with 0 problems on the core corpus. `test_parse.py`,
+`test_check.py` and `test_chains.py` run without the engine.
 
 `python3 tools/steps/test_parse.py` runs the parser tests over `golden/`; it
 needs no engine.
