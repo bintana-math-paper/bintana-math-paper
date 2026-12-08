@@ -21,7 +21,7 @@ the rest are ordered by what they cost against what they return.
 ## Where the project is strong
 
 - The suite is an executable contract: 137 library tests, the golden PDF, and
-  fifteen scripts that drive the real window.  It passes.
+  sixteen scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
   right shape; most work below builds on them rather than replacing them.
@@ -77,7 +77,7 @@ the rest are ordered by what they cost against what they return.
 | C2 | **Split the window**: `PaperForm.js` is ~4 800 lines, `Engine.js` ~5 800 and `MathRegion.js` ~1 900. A sheet controller, an undo manager and a region registry would lower the cost of every change above. | file sizes | M |
 | C3 | **The undo stack stores two full JSON snapshots per step**, and stops at 100; with base64 images that is twice the memory it needs. Now each state is one object shared with the step beside it. | `PaperForm.js`, `commit()`/`snapshot()` | S, **done** |
 | C5 | **The status error count omits data and matrix errors.** Now a matrix's summary is probed once per input and counted; a data summary too if it throws. | `PaperForm.js`, `regionError()`; `LinearAlgebra.errorOf()` | XS, **done** |
-| C6 | **Tests that click pixels**: the fifteen UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
+| C6 | **Tests that click pixels**: the sixteen UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
 | C7 | **Coverage**: `Tabular` has no direct test (only through the PDF); no fuzz of `Document.parse`/`MathAst` round trips. | The document round trip now compares every region's key; Tabular and a fuzz remain. | S, **partial** |
 | C8 | **No CI**: `tests/run.sh` is manual and there is no workflow. | repository root | S |
 
