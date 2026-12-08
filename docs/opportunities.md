@@ -89,7 +89,7 @@ the rest are ordered by what they cost against what they return.
 | D2 | The module map called the matrix eigenvalues symmetric, while non-symmetric and complex spectra are implemented. | **Done** |
 | D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | **Partial**: the contents list and “Getting started” are there; a screenshot remains. |
 | D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys. | Started |
-| D5 | A release note (version, date, what changed) is missing; `project.btp` says `0.1`. | Planned |
+| D5 | A release note (version, date, what changed) is missing; `project.btp` says `0.1`. | **Done**: `CHANGELOG.md` has the 0.1 entry, linked from the README. |
 
 ## E. Correctness of the calculation layer
 

@@ -968,6 +968,7 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 - [`docs/opportunities.md`](docs/opportunities.md) — usability, features,
   correctness and process opportunities, with their status.
 - [`docs/README.md`](docs/README.md) — the index.
+- [`CHANGELOG.md`](CHANGELOG.md) — what each version changed.
 
 ## Known limits
 
