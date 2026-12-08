@@ -1685,6 +1685,31 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* Convert to replaces an earlier target, keeps a trailing `=`, and
+     * reads the quantity of a result's unit from the catalog. */
+    testConvertSource() {
+        this.Eq(Engine.convertSource("2 m", "ft"), "2 m to ft");
+        this.Eq(Engine.convertSource("2 m =", "ft"), "2 m to ft =");
+        this.Eq(Engine.convertSource("2 m to yd", "ft"), "2 m to ft");
+        this.Eq(Engine.convertSource("2 m -> yd", "ft"), "2 m to ft");
+        this.Eq(Engine.convertSource("mass := 2 kg", "lb"),
+                "mass := 2 kg to lb");
+        this.Eq(Engine.convertSource("", "ft"), "");
+
+        this.Eq(Engine.resultQuantity("6 N"), "Force");
+        this.Eq(Engine.resultQuantity("2 m/s"), "Speed");
+        this.Eq(Engine.resultQuantity("1.5e-13 kg"), "Mass");
+        this.Eq(Engine.resultQuantity("2"), "");
+        this.Eq(Engine.resultQuantity("6 N·m"), "");
+
+        const document = this.doc();
+        this.math(document, Engine.convertSource("2 m =", "ft"));
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        this.Check(document.regions[0].result.indexOf("ft") > 0,
+                   document.regions[0].result);
+    }
+
     /* An unknown `name(...)` is read by Qalculate as the variable "name"
      * times the argument; the region keeps the answer but says so. */
     testUnknownFunctionWarning() {

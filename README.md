@@ -201,7 +201,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   `2 m -> ft` and `2 m → ft` are read as the same conversion and saved back
   as `to`; the word is drawn upright, and the value and the unit are both
   slots of the 2D editor.  The Units palette has a **to** button that inserts
-  the conversion with two slots.
+  the conversion with two slots, and a math region's context menu has
+  **Convert to…**, which lists the units of the result's quantity and appends
+  `to <unit>`, replacing an earlier target.
 - **Symbolic factors**: `factor(x^2 - 1)` is `[(x + 1) (x − 1)]`; Insert >
   Function and the Functions palette list it, and **Math > Factor** wraps the
   selected formula (an equation's left side or a definition's right side).

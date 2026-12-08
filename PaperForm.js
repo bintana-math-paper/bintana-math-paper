@@ -5067,6 +5067,8 @@ class PaperForm extends Form {
                 items.push({ name: "MnuCtxSource", text: "Linear source…" });
                 items.push({ name: "MnuCtxFromLatex", text: "From LaTeX…" });
                 items.push({ name: "MnuCtxFromMathml", text: "From MathML…" });
+                if (Engine.resultQuantity(region.result))
+                    items.push({ name: "MnuCtxConvert", text: "Convert to…" });
                 const view = this.views[index];
                 items.push({ name: "MnuCtxPick",
                              text: view && view.picked
@@ -5215,6 +5217,25 @@ class PaperForm extends Form {
             }
         }, { Title: "From MathML" });
     }
+    /* Convert to: the region's value with `to <unit>`, over the units of
+     * the quantity its result already has. */
+    MnuCtxConvert_Click() {
+        const index = this.pageSelection;
+        const region = this.selectedRegion();
+        if (!region || region.type !== "math")
+            return;
+        const quantity = Engine.resultQuantity(region.result);
+        if (!quantity) {
+            this.Status.Text = "The result has no unit to convert";
+            return;
+        }
+        InsertUnitForm.choose(this.engine, (unit) => {
+            const source = Engine.convertSource(region.source, unit.symbol);
+            if (source)
+                this.setMathSource(index, source, "Convert to " + unit.symbol);
+        }, { title: "Convert to unit", quantity: quantity });
+    }
+
     MnuCtxPick_Click() {
         const index = this.pageSelection;
         if (index < 0)

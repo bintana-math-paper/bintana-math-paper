@@ -12,7 +12,10 @@
 
 export class InsertUnitForm extends Form {
 
-    static choose(engine, onPick) {
+    /* `options.title` renames the dialog and `options.quantity` preselects
+     * a quantity, so Convert to opens on the units the value can become. */
+    static choose(engine, onPick, options) {
+        options = options || {};
         const dlg = new InsertUnitForm();
         dlg.onPick = onPick;
         dlg.Modal = true;
@@ -20,7 +23,11 @@ export class InsertUnitForm extends Form {
         dlg.detailToken = 0;
         dlg.quantities = Catalog.unitQuantities();
         dlg.Quantities.Items = ["All"].concat(dlg.quantities);
-        dlg.Quantities.Index = 0;
+        const at = options.quantity
+                 ? dlg.quantities.indexOf(options.quantity) : -1;
+        dlg.Quantities.Index = at >= 0 ? at + 1 : 0;
+        if (options.title)
+            dlg.Text = options.title;
         dlg.refresh();
         dlg.Show();
         Timer.After(0, () => dlg.Search.SetFocus());
