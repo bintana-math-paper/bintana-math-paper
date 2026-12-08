@@ -4098,6 +4098,50 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* Every kind the window and the exports know has one normalizer in
+     * `Document.kinds`; parse and regionData both go through it, so a bare
+     * region opens with its defaults and normalizing it twice changes
+     * nothing.  An unknown type is dropped, not guessed at. */
+    testRegionKinds() {
+        const types = ["math", "text", "pagebreak", "data", "matrix",
+                       "table", "image", "plot", "plot3d", "solve", "ode"];
+        this.Eq(Document.kinds.size, types.length,
+                "every region kind is registered");
+        for (const type of types) {
+            this.Check(Document.kinds.has(type), type + " has a normalizer");
+            const document = Document.parse(JSON.stringify({
+                format: "bintana-mathpaper/1", regions: [{ type: type }]
+            }));
+            this.Eq(document.regions.length, 1,
+                    type + " survives a bare parse");
+            this.Eq(document.dropped.length, 0,
+                    type + " is not dropped");
+            const data = Document.regionData(document.regions[0]);
+            this.Eq(data.type, type);
+            this.Eq(JSON.stringify(Document.regionData(data)),
+                    JSON.stringify(data),
+                    type + " normalizes to itself");
+        }
+
+        const dropped = Document.parse(JSON.stringify({
+            format: "bintana-mathpaper/1",
+            regions: [{ type: "nope" }, null, { source: "no type" }]
+        }));
+        this.Eq(dropped.regions.length, 0, "unknown kinds are dropped");
+        this.Eq(dropped.dropped.length, 3, "each drop is reported");
+        this.Eq(dropped.dropped[0].type, "nope");
+        this.Eq(Document.regionData({ type: "nope" }), null,
+                "an unknown kind has no cache key");
+
+        const plot = Document.regionData({ type: "plot", expression: 5,
+                                           xmin: "x", xmax: "x" });
+        this.Eq(plot.expression, "sin(x)", "a non-string expression falls back");
+        this.Eq(plot.xmin, 0, "a bad range starts at zero");
+        this.Eq(plot.xmax, 1, "an empty range has a width");
+        const text = Document.regionData({ type: "text", source: 7 });
+        this.Eq(text.source, "", "a non-string source is empty");
+    }
+
     testDocumentRoundTrip() {
         const document = Document.example();
         const parsed = Document.parse(document.toJSON());

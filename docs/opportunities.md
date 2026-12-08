@@ -20,7 +20,7 @@ the rest are ordered by what they cost against what they return.
 
 ## Where the project is strong
 
-- The suite is an executable contract: 137 library tests, the golden PDF, and
+- The suite is an executable contract: 138 library tests, the golden PDF, and
   sixteen scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
@@ -73,7 +73,7 @@ the rest are ordered by what they cost against what they return.
 
 | ID | Opportunity | Evidence | Effort |
 |---|---|---|---|
-| C1 | **A region registry**: `parse`/`toData`, the window, `Pdf` and `Latex` all switch on the type; a new kind is complete only if every switch is edited. | **Partial**: the window's editor classes, labels and new-region defaults are one registry; `Document`, `Pdf`, `Latex` and `Mathml` still switch. | M |
+| C1 | **A region registry**: `parse`/`toData`, the window, `Pdf` and `Latex` all switch on the type; a new kind is complete only if every switch is edited. | **Partial**: `Document.kinds` is one normalizer per kind for `parse` and `regionData`, and the window has one table for editors, labels and defaults; `Pdf`, `Latex` and `Mathml` still switch. | M |
 | C2 | **Split the window**: `PaperForm.js` is ~4 800 lines, `Engine.js` ~5 800 and `MathRegion.js` ~1 900. A sheet controller, an undo manager and a region registry would lower the cost of every change above. | file sizes | M |
 | C3 | **The undo stack stores two full JSON snapshots per step**, and stops at 100; with base64 images that is twice the memory it needs. Now each state is one object shared with the step beside it. | `PaperForm.js`, `commit()`/`snapshot()` | S, **done** |
 | C5 | **The status error count omits data and matrix errors.** Now a matrix's summary is probed once per input and counted; a data summary too if it throws. | `PaperForm.js`, `regionError()`; `LinearAlgebra.errorOf()` | XS, **done** |
@@ -85,7 +85,7 @@ the rest are ordered by what they cost against what they return.
 
 | ID | Opportunity | Status |
 |---|---|---|
-| D1 | The test count in `plan.md` said 128; the suite has 137. | **Done** |
+| D1 | The test count in `plan.md` said 128; the suite has 138. | **Done** |
 | D2 | The module map called the matrix eigenvalues symmetric, while non-symmetric and complex spectra are implemented. | **Done** |
 | D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | Planned |
 | D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys. | Started |

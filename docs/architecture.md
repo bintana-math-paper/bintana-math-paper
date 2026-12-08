@@ -72,7 +72,10 @@ The region kinds are:
 
 `Document.parse` is deliberately defensive: unknown region kinds are dropped,
 missing fields get defaults and a non-document throws a sentence.  `toData`
-writes only the persisted fields.  `cloneRegion` is the single constructor for
+writes only the persisted fields.  One normalizer per kind in `Document.kinds`
+reads a raw region into that shape; `parse` and `regionData` both use it, so a
+field cannot be read and not saved, or saved and not read.  `cloneRegion` is
+the single constructor for
 copies used by duplicate, region clipboard and page clipboard.  Result fields
 (`result`, `error`, `latex`, `approximate`, `samples`, `series`, `names`,
 `xmin`, `xmax`) are never serialised.  The complete field reference, including
