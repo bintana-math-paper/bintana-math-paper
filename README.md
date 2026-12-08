@@ -714,7 +714,10 @@ line beside the points: `C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi`, a helix.
 It is drawn in purple with arrows the way t runs, dashed where a surface
 covers it, clipped to the range box, and its first point is marked with the
 value of t (`C(0) = (2, 0, 0)`); written `1 >= t >= -1` it runs from 1 down,
-as a circulation "from A to B" sometimes asks.  A **body** is its
+as a circulation "from A to B" sometimes asks.  **T, N, B** draws the
+Frenet frame at the middle of each curve — the unit tangent, normal and
+binormal, labelled and coloured — so an exercise can ask for the frame at a
+point of r(t).  A **body** is its
 inequalities in a surface's field, as an exercise writes "the boundary of
 the body defined by …": `x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)` (a chain
 is two inequalities).  Each inequality's surface is drawn only where the

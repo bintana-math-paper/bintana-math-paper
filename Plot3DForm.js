@@ -68,6 +68,7 @@ export class Plot3DForm extends Form {
         this.ChkStart.Active = marks.indexOf("start") >= 0;
         this.ChkEnd.Active = marks.indexOf("end") >= 0;
         this.ChkCenter.Active = marks.indexOf("center") >= 0;
+        this.ChkTNB.Active = !!(region.references && region.references.tnb);
         this.ChkZmax.Active = marks.indexOf("zmax") >= 0;
         this.ChkZmin.Active = marks.indexOf("zmin") >= 0;
         this.SidePanel.Index = Math.max(0, ["projection", "cut-y0", "levels", "none"].indexOf(region.panel));
@@ -143,7 +144,7 @@ export class Plot3DForm extends Form {
             references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
                           extrema: this.ChkExtrema.Active,
                           planes: ["full", "positive", "none"][this.Planes.Index] || "full",
-                          curvePoints: marks },
+                          curvePoints: marks, tnb: this.ChkTNB.Active },
             levels: this.ChkLevels.Active
                   ? { of: this.LevelsOf.Index, values: this.LevelValues.Text.trim(),
                       gradient: this.GradientAt.Text.trim(),
@@ -300,6 +301,7 @@ export class Plot3DForm extends Form {
     ChkStart_Click()       { this.changed(); }
     ChkEnd_Click()         { this.changed(); }
     ChkCenter_Click()      { this.changed(); }
+    ChkTNB_Click()         { this.changed(); }
     ChkZmax_Click()        { this.changed(); }
     ChkZmin_Click()        { this.changed(); }
     SidePanel_Select()     { this.changed(); }

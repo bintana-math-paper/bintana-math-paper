@@ -671,6 +671,19 @@
       }
     },
     {
+      "type": "CheckButton",
+      "name": "ChkTNB",
+      "properties": {
+        "X": 456,
+        "Y": 490,
+        "Width": 84,
+        "Height": 34,
+        "Text": "T, N, B",
+        "Tooltip": "Tangent, normal and binormal at the middle of each curve",
+        "AccessibleName": "Draw the Frenet frame"
+      }
+    },
+    {
       "type": "Label",
       "name": "LblPanel",
       "properties": {

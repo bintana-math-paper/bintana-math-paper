@@ -313,8 +313,10 @@ by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
 `references` holds `axes` (default `true`: axes numbered from O),
 `planes` (`full`, `positive` or `none`; default `full`), `projection`
 (default `true`: the curve on z = 0 with dashed drops), `extrema` (default
-`false`: the vertices of the explicit surfaces) and `curvePoints`, a list of
-`start`, `end`, `center`, `zmax` and `zmin` (default all of them).
+`false`: the vertices of the explicit surfaces), `curvePoints`, a list of
+`start`, `end`, `center`, `zmax` and `zmin` (default all of them), and `tnb`
+(default `false`: the tangent, normal and binormal at the middle of each
+curve).
 
 `curve.of` counts the surfaces that are kept: when an empty surface is
 dropped, the indexes are mapped to the ones left, and a curve that no longer

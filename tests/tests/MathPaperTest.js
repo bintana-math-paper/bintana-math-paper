@@ -5633,6 +5633,47 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
+    /* T, N, B at the middle of a curve r(t): three unit, mutually
+     * perpendicular arrows, with B = T × N. */
+    testPlot3DTNB() {
+        const plot = this.plot3d([{ equation: "z = 0" }], {
+            range: { x: [-2, 2], y: [-2, 2], z: [0, 7] },
+            paths: [{ label: "C",
+                      at: "(cos(t), sin(t), t), 0 <= t <= 6.28" }],
+            references: { tnb: true } });
+        plot.curve = null;
+        const document = this.doc();
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        const frames = plot.scene.pathFrames;
+        this.Eq(frames.length, 1, frames.length + " frames");
+        const f = frames[0];
+        const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const len = (v) => Math.hypot(v[0], v[1], v[2]);
+        this.Check(this.near(len(f.T), 1, 1e-9), "T is a unit vector");
+        this.Check(this.near(len(f.N), 1, 1e-9), "N is a unit vector");
+        this.Check(this.near(len(f.B), 1, 1e-9), "B is a unit vector");
+        this.Check(Math.abs(dot(f.T, f.N)) < 1e-6, "T ⟂ N");
+        this.Check(Math.abs(dot(f.T, f.B)) < 1e-6, "T ⟂ B");
+        this.Check(Math.abs(dot(f.N, f.B)) < 1e-6, "N ⟂ B");
+        const B = [f.T[1] * f.N[2] - f.T[2] * f.N[1],
+                   f.T[2] * f.N[0] - f.T[0] * f.N[2],
+                   f.T[0] * f.N[1] - f.T[1] * f.N[0]];
+        this.Check(this.near(B[0], f.B[0], 1e-6) &&
+                   this.near(B[1], f.B[1], 1e-6) &&
+                   this.near(B[2], f.B[2], 1e-6), "B = T × N");
+        this.Eq(Document.plot3dValue(plot).references.tnb, true,
+                "the flag is saved");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-tnb.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 20000, "the frame draws");
+        File.Delete(png);
+    }
+
     /* Boundary points are the critical points of the restriction to the
      * four edges: z = x² + y² on [-1, 1]² has a minimum at each midpoint. */
     testPlot3DBoundaryPoints() {
