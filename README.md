@@ -67,7 +67,7 @@ the qalculate library and starts the application.
   automatic calculation and a zoom popover) and a **format bar** that follows
   the selection: a paragraph's style, bold, italic, list and alignment; a
   formula's result format; the paper's significant digits.
-- A **sidebar with three tabs**.  *Math* is the palette in folding groups
+- A **sidebar with four tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Matrix, Functions, Units,
   Greek, Graph), built from `Catalog`; a button goes into the open formula,
   types a letter into open prose, or **starts a new formula at the
@@ -77,6 +77,7 @@ the qalculate library and starts the application.
   the selection's page and size, and the selected result's format (General, Decimal, Scientific or Engineering,
   places, exponential threshold and trailing zeros) and the selected plot's
   x/y expressions, range, line style, width, color and legend position.
+  *Pages* shows a thumbnail of every page; click one to go there.
 - **Insert function** (F2 or Ctrl+Shift+F) and **Insert unit** (F4 or Ctrl+U)
   dialogs search by name and description, by category or quantity; every
   function and unit they offer is evaluated by the test suite.  **Find**
@@ -765,7 +766,9 @@ number for a character caret), type, and use:
 - `Ctrl+Z` / `Ctrl+Shift+Z` / `Ctrl+Y` for the sheet undo; the header
   arrows are the local 2D history;
 - `Escape` or **Text** for the linear editor; it completes function
-  names, units, constants and the paper's definitions as you type.
+  names, units, constants and the paper's definitions as you type.  The 2D
+  canvas offers the same list after two letters (`Ctrl+Space` forces it), and
+  hovering a function's argument shows its signature or a unit its quantity.
 
 When the cursor is in a matrix, `row+`, `col+`, `row−` and `col−` edit its
 shape.  Clicking an assignment name edits it; a function signature exposes its
@@ -931,6 +934,7 @@ that Discard removes it and Recover opens it; `tests/drop.sh` drops a CSV
 onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
 picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;
+`tests/complete.sh` types a name in the 2D editor and takes the completion;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the

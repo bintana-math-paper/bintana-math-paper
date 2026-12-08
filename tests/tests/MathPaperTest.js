@@ -1783,6 +1783,19 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[3].warning, "");
     }
 
+    /* Hover help names a function with its signature or a unit with its
+     * quantity, and stays quiet for anything else. */
+    testCatalogHelp() {
+        const fn = Catalog.help("factor");
+        this.Check(fn.indexOf("factor(") === 0, fn);
+        this.Check(fn.indexOf("Factors") >= 0, fn);
+        const unit = Catalog.help("kg");
+        this.Check(unit.indexOf("kilogram") >= 0, unit);
+        this.Check(unit.indexOf("Mass") >= 0, unit);
+        this.Eq(Catalog.help("nonsense"), "");
+        this.Eq(Catalog.help(""), "");
+    }
+
     /* The linear editor completes functions, units, constants and the
      * paper's definitions, without repeats and without signatures. */
     testCompletionWords() {

@@ -27,6 +27,8 @@ class MathRegion extends Component {
     set Formula(value) { Input.Text = String(value); }
 
     Load(data) {
+        if (this.baseTooltip === undefined)
+            this.baseTooltip = MathCanvas.Tooltip || "";
         this.data = data;
         this.mode = "text";
         this.ast = null;
@@ -1364,6 +1366,12 @@ class MathRegion extends Component {
     }
 
     MathCanvas_MouseMove(x, y) {
+        if (!this.resizing && !this.moving && !this.dragging) {
+            const help = this.hoverHelpAt(x, y);
+            const want = help || this.baseTooltip || "";
+            if (MathCanvas.Tooltip !== want)
+                MathCanvas.Tooltip = want;
+        }
         if (this.resizing) {
             const slot = this.slotAtPoint(x, y);
             if (!slot)
@@ -1467,6 +1475,34 @@ class MathRegion extends Component {
         key = MathEdit.normalizeKey(key);
         if (key !== "space")
             this.spaceStart = null;
+
+        /* A completion list keeps the keyboard: arrows walk it, Return or
+         * Tab takes the word, Escape only closes it. */
+        if (this.completeOpen) {
+            if (key === "Escape") {
+                this.closeCompletion();
+                return true;
+            }
+            if (key === "Up" || key === "Down") {
+                const count = this.completeItems ? this.completeItems.length : 0;
+                if (count) {
+                    this.completeAt = (this.completeAt +
+                                       (key === "Down" ? 1 : count - 1)) % count;
+                    this.completeList.Index = this.completeAt;
+                }
+                return true;
+            }
+            if (key === "Return" || key === "Tab" ||
+                key === "ISO_Left_Tab") {
+                this.applyCompletion(this.completeAt);
+                return true;
+            }
+            this.closeCompletion();
+        }
+        if (ctrl && key === "space") {
+            this.offerCompletion(true);
+            return true;
+        }
 
         if (ctrl && (key === "z" || key === "Z")) {
             if (shift) {
@@ -1874,7 +1910,142 @@ class MathRegion extends Component {
         this.anchor = this.cursor;
         this.caret = result.index || 0;
         this.syncFromAst();
+        if (MathEdit.isLetter(text))
+            Timer.After(0, () => this.offerCompletion(false));
         return true;
+    }
+
+    /* --------------------------------------------------------- completion */
+
+    /* The name being typed: the leaf the cursor is in, up to the caret. */
+    currentWord() {
+        const target = this.selectionTarget();
+        if (!target || target.type !== "sym" || !this.cursor ||
+            this.cursor.kind !== "leaf")
+            return null;
+        const text = target.name || "";
+        const at = Math.max(0, Math.min(text.length, this.caret || 0));
+        const before = text.slice(0, at);
+        if (!before || !MathEdit.isLetter(before[0]))
+            return null;
+        return { node: target, text: before };
+    }
+
+    /* The place the caret is drawn, in the canvas's own coordinates. */
+    caretRect() {
+        if (!this.editorBox || !this.editorAt)
+            return null;
+        const slot = this.findCursorSlot(this.editorBox);
+        if (!slot)
+            return null;
+        return { X: this.editorAt.x + slot.x * this.editorAt.scale,
+                 Y: this.editorAt.y + slot.y * this.editorAt.scale,
+                 Width: Math.max(1, slot.w * this.editorAt.scale),
+                 Height: Math.max(1, slot.h * this.editorAt.scale) };
+    }
+
+    /* The words the catalog and the paper offer, filtered by the name being
+     * typed; `force` is Ctrl+Space, which also offers after one letter. */
+    offerCompletion(force) {
+        if (this.mode !== "2d" || !MathCanvas.Visible)
+            return;
+        if (!this.completion || !this.completion.length)
+            return;
+        const word = this.currentWord();
+        if (!word || (!force && word.text.length < 2)) {
+            this.closeCompletion();
+            return;
+        }
+        const prefix = word.text.toLowerCase();
+        const matches = [];
+        for (let i = 0; i < this.completion.length; i++) {
+            const item = this.completion[i];
+            if (item.toLowerCase().indexOf(prefix) === 0 &&
+                item !== word.text) {
+                matches.push(item);
+                if (matches.length >= 8)
+                    break;
+            }
+        }
+        if (!matches.length) {
+            this.closeCompletion();
+            return;
+        }
+        if (!this.completeList) {
+            this.completeList = new ListBox();
+            this.completeList.ActivateOnSingleClick = true;
+            this.completeList.Width = 240;
+            this.completeList.On("Activate",
+                                 (index) => this.applyCompletion(index));
+        }
+        this.completeItems = matches;
+        this.completeAt = 0;
+        this.completeList.Items = matches;
+        this.completeList.Index = 0;
+        const options = { Position: "Bottom", Arrow: false,
+                          Autohide: false,
+                          Closed: () => { this.completeOpen = false; } };
+        const rect = this.caretRect();
+        if (rect)
+            options.Rect = rect;
+        this.completeOpen = true;
+        try {
+            Popover.Show(this.completeList, MathCanvas, options);
+        } catch (error) {
+            this.completeOpen = false;
+        }
+    }
+
+    applyCompletion(index) {
+        const item = this.completeItems ? this.completeItems[index] : null;
+        const word = this.currentWord();
+        if (!item || !word) {
+            this.closeCompletion();
+            return;
+        }
+        this.closeCompletion();
+        this.recordEdit();
+        word.node.name = item;
+        this.cursor = { node: word.node, kind: "leaf" };
+        this.anchor = this.cursor;
+        this.caret = item.length;
+        this.syncFromAst();
+        MathCanvas.SetFocus();
+    }
+
+    closeCompletion() {
+        if (!this.completeOpen)
+            return;
+        this.completeOpen = false;
+        if (this.completeList)
+            Popover.Close(this.completeList);
+    }
+
+    /* The signature of the function whose argument is under the pointer,
+     * or the unit a symbol names; "" for anything else. */
+    hoverHelpAt(x, y) {
+        if (!this.ast || !this.editorBox)
+            return "";
+        const slot = this.slotAtPoint(x, y);
+        if (!slot)
+            return "";
+        let node = MathEdit.target(slot);
+        if (!node)
+            return "";
+        if (node.type === "call")
+            return Catalog.help(node.name);
+        let parent = MathEdit.parentOf(this.ast, node);
+        while (parent) {
+            if (parent.type === "call")
+                return Catalog.help(parent.name);
+            if (parent === this.ast)
+                break;
+            node = parent;
+            parent = MathEdit.parentOf(this.ast, node);
+        }
+        if (slot.kind === "leaf" && slot.node && slot.node.type === "sym")
+            return Catalog.help(slot.node.name);
+        return "";
     }
 
     /* ------------------------------------------------------------ drawing */

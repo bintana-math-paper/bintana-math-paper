@@ -606,7 +606,8 @@
             "Tabs": [
               "Math",
               "Paper",
-              "Properties"
+              "Properties",
+              "Pages"
             ]
           },
           "children": [
@@ -1217,6 +1218,27 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "Scroller",
+              "name": "PagesScroller",
+              "properties": {
+                "VExpand": true,
+                "HExpand": true,
+                "Arrangement": "Vertical"
+              },
+              "children": [
+                {
+                  "type": "Panel",
+                  "name": "PagesHost",
+                  "properties": {
+                    "Arrangement": "Vertical",
+                    "Spacing": 8,
+                    "Margin": 8,
+                    "HAlign": "Fill"
+                  }
+                }
+              ]
             }
           ]
         },
@@ -1489,6 +1511,11 @@
           "name": "MnuViewProperties",
           "text": "Properties",
           "shortcut": "<Control>3"
+        },
+        {
+          "name": "MnuViewPages",
+          "text": "Pages",
+          "shortcut": "<Control>4"
         },
         {
           "separator": true

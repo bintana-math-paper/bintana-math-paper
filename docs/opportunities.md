@@ -20,8 +20,8 @@ the rest are ordered by what they cost against what they return.
 
 ## Where the project is strong
 
-- The suite is an executable contract: 148 library tests, the golden PDF, and
-  eighteen scripts that drive the real window.  It passes.
+- The suite is an executable contract: 149 library tests, the golden PDF, and
+  nineteen scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
   right shape; most work below builds on them rather than replacing them.
@@ -49,7 +49,7 @@ the rest are ordered by what they cost against what they return.
 | A14 | **Find selects the region, not the occurrence**, and has no case/whole-word option. | `PaperForm.js`, `findMatches()`/`findNext()` | S | **Done**: an occurrence count, Match case and Whole word, and the hit in prose is highlighted |
 | A15 | **The settings dialogs for data, matrix, solve, ODE and plot have only Close**, no Cancel: every change is already in the region. | `PaperForm.js`, `openRegionSettings()` | M | **Done**: Cancel puts the region back as it was; Close keeps the changes |
 | A16 | **Plot ranges are read with `Number()` and no validation**; a bad bound leaves a blank plot with no message. | `Plot.rangeError`, checked by `Plot.draw` and the region's `changed()` | S | **Done** |
-| A17 | **No inline completion or hover help** for functions, units and defined variables. | `MathRegion.form`/`MathRegion.js` | M | **Partial**: the linear editor completes functions, units, constants and the paper's definitions; the 2D canvas has no completion or hover help |
+| A17 | **No inline completion or hover help** for functions, units and defined variables. | `MathRegion.form`/`MathRegion.js` | M | **Done**: the linear editor and the 2D canvas complete functions, units, constants and the paper's definitions; hovering an argument shows the function's signature and a unit its quantity |
 | A18 | **The window title is translated but the rest of the UI is not**, and the default table headers are Spanish (`Columna 1`). | `PaperForm.js`, `addRegion()` | L | Planned |
 
 ## B. Features
@@ -57,7 +57,7 @@ the rest are ordered by what they cost against what they return.
 | ID | Feature | Why it matters | Effort |
 |---|---|---|---|
 | B1 | **Multiple selection** with align/distribute/group, plus Bring to front / Send to back. Today there is one selection and “Align regions” is a heuristic around it. | **Partial**: Shift+click selects several; the set drags and nudges together; Format > Align and distribute aligns or distributes it. Grouping and z-order remain. | M |
-| B2 | **Page navigation**: “Page n of m” in the status (done), Ctrl+PageUp/Down, a go-to-page dialog, thumbnails. | **Done** for the status, the keys and *Go to page…*; thumbnails remain. | M |
+| B2 | **Page navigation**: “Page n of m” in the status (done), Ctrl+PageUp/Down, a go-to-page dialog, thumbnails. | **Done**: the status, the keys, *Go to page…* and a *Pages* sidebar tab of thumbnails that go to the page on a click. | M |
 | B3 | **A problems panel** listing errors with jump-to-region and next/previous; the status count does not include data/matrix errors. | **Done** as View > Problems…, with every region's error, a jump and Previous/Next. | M |
 | B4 | **Spanish catalogue** for the UI, with the runtime's `Locale` API; the examples and exercise guides are in Spanish. | The audience is Spanish-speaking; the UI is English. | L |
 | B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | **Done**: drops and Ctrl+V for a table or a picture. | M |
@@ -77,7 +77,7 @@ the rest are ordered by what they cost against what they return.
 | C2 | **Split the window**: `PaperForm.js` is ~4 800 lines, `Engine.js` ~5 800 and `MathRegion.js` ~1 900. A sheet controller, an undo manager and a region registry would lower the cost of every change above. | file sizes | M |
 | C3 | **The undo stack stores two full JSON snapshots per step**, and stops at 100; with base64 images that is twice the memory it needs. Now each state is one object shared with the step beside it. | `PaperForm.js`, `commit()`/`snapshot()` | S, **done** |
 | C5 | **The status error count omits data and matrix errors.** Now a matrix's summary is probed once per input and counted; a data summary too if it throws. | `PaperForm.js`, `regionError()`; `LinearAlgebra.errorOf()` | XS, **done** |
-| C6 | **Tests that click pixels**: the eighteen UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
+| C6 | **Tests that click pixels**: the nineteen UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
 | C7 | **Coverage**: `Tabular` has no direct test (only through the PDF); no fuzz of `Document.parse`/`MathAst` round trips. | The document round trip compares every region's key, Tabular has direct tests, and `testParseFuzz` fuzzes `MathAst` and `Document.parse` deterministically. | S, **done** |
 | C8 | **No CI**: `tests/run.sh` is manual and there is no workflow. | repository root | S |
 
@@ -85,7 +85,7 @@ the rest are ordered by what they cost against what they return.
 
 | ID | Opportunity | Status |
 |---|---|---|
-| D1 | The test count in `plan.md` said 128; the suite has 148. | **Done** |
+| D1 | The test count in `plan.md` said 128; the suite has 149. | **Done** |
 | D2 | The module map called the matrix eigenvalues symmetric, while non-symmetric and complex spectra are implemented. | **Done** |
 | D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | **Partial**: the contents list and “Getting started” are there; a screenshot remains. |
 | D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys. | Started |

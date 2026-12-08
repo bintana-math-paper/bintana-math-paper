@@ -16,7 +16,7 @@ export class ShortcutsForm extends Form {
                 ["Ctrl+P", "Print"], ["Ctrl+W", "Close the paper"], ["Ctrl+Q", "Quit"],
                 ["Ctrl+F", "Find"], ["F3 / Ctrl+Shift+G", "Find next"], ["F9 / Ctrl+R", "Calculate now"],
                 ["Ctrl+Plus / Ctrl+Minus / Ctrl+0", "Zoom in, out, actual size"],
-                ["Ctrl+1 / 2 / 3", "Palette, regions and variables, properties"],
+                ["Ctrl+1 / 2 / 3 / 4", "Palette, regions and variables, properties, pages"],
                 ["Ctrl+,", "Preferences"], ["F1 / Ctrl+?", "This list"]]],
             ["On the sheet", [
                 ["Click", "Select a region, or put the crosshair on blank paper"],
@@ -47,7 +47,8 @@ export class ShortcutsForm extends Form {
                 ["Space", "Grow the selection; on a lone word, turn it into text"],
                 ["Insert", "Swap the caret to the other side"],
                 ["Ctrl+G", "Greek letter of the Roman one before the caret"],
-                ["Ctrl+Shift+P", "π"], ["Ctrl+C / X / V", "Copy, cut, paste"],
+                ["Ctrl+Shift+P", "π"], ["Ctrl+Space", "Complete a name"],
+                ["Ctrl+C / X / V", "Copy, cut, paste"],
                 ["Ctrl+Z / Ctrl+Y", "Undo, redo"], ["Enter", "Done; crosshair on the next line"],
                 ["Esc", "Done"]]],
             ["In text", [

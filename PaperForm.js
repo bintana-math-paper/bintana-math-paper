@@ -112,6 +112,11 @@ class PaperForm extends Form {
         this.sheetDrag = null;
         this.sheetInsert = null;
         this.sheetCrop = null;
+        this.pagesDirty = true;
+        this.pagesTimer = null;
+        this.pageThumbs = [];
+        this.pagesAt = 0;
+        this.pagesCount = 0;
         this.startPage = false;
         this.startNoSidebar = false;
         this.startInline = -1;
@@ -128,6 +133,10 @@ class PaperForm extends Form {
         this.loadPreferences();
         this.buildPalette();
         this.buildMenus();
+        SideTabs.On("Switch", (index) => {
+            if (index === 3)
+                this.refreshPages();
+        });
 
         this.captureDirectory = "";
         this.mathmlPath = "";
@@ -419,6 +428,7 @@ class PaperForm extends Form {
          * not take the sheet back to the top. */
         Scroll.ScrollY = Math.max(0, scrollY);
         this.refreshOutline();
+        this.schedulePages();
     }
 
     /* A pass is a worker's (`EvalTask`): the window resets the calculator,
@@ -849,6 +859,7 @@ class PaperForm extends Form {
         }
         this.dirty = true;
         this.updateTitle();
+        this.schedulePages();
         if (this.timer)
             this.timer.Stop();
         /* With automatic calculation off the sheet still re-measures and
@@ -910,6 +921,7 @@ class PaperForm extends Form {
             this.restore(before.text);
         });
         this.updateUndo();
+        this.schedulePages();
         return true;
     }
 
@@ -1062,7 +1074,20 @@ class PaperForm extends Form {
             if (geometry)
                 return geometry.page;
         }
-        return this.document ? this.sheetShown().first : 1;
+        return this.document ? this.pageAtTop() : 1;
+    }
+
+    /* The page at the top of the viewport: what the status and the Pages
+     * thumbnails mean by "now", whether or not a region is selected. */
+    pageAtTop() {
+        if (!this.document)
+            return 1;
+        const size = this.sheetSize();
+        const stride = size.height * this.sheetZoom() + size.gap;
+        const pages = Math.max(1, Pdf.pageCount(this.document));
+        const y = Scroll.ScrollY + 20;
+        return Math.max(1, Math.min(pages,
+                   Math.floor((y - size.pad) / stride) + 1));
     }
 
     pasteRegion() {
@@ -2070,6 +2095,10 @@ class PaperForm extends Form {
         if (!this.scrollWatch)
             this.scrollWatch = new Stopwatch();
         this.scrollWatch.Reset().Start();
+        /* The status names the page in view, and the Pages thumbnails mark
+         * it; a scroll that crosses a page boundary updates both. */
+        if (this.document && this.pageAtTop() !== this.pagesAt)
+            this.updateStatus();
         /* what this scroll left waiting is made once it stops */
         this.warmSheet(350);
         if (!this.document || !PageSurface.Visible || !this.sheetDrawn)
@@ -3099,6 +3128,8 @@ class PaperForm extends Form {
         this.MnuViewSidebar.Value = this.sidebarVisible;
         BtnSidebar.Tooltip = this.sidebarVisible ? "Hide the sidebar"
                                                  : "Show the sidebar";
+        if (this.sidebarVisible && SideTabs.Current === 3)
+            this.refreshPages();
     }
 
     /* A key typed on blank paper starts a region at the crosshair, the way
@@ -4750,6 +4781,110 @@ class PaperForm extends Form {
     showSideTab(index) {
         this.setSidebar(true);
         SideTabs.Current = index;
+        if (index === 3)
+            this.refreshPages();
+    }
+
+    MnuViewPages_Click() { this.showSideTab(3); }
+
+    pagesVisible() {
+        return this.sidebarVisible && SideTabs.Current === 3;
+    }
+
+    /* A thumbnail per page, drawn at a quarter size; the current page has a
+     * blue border.  The tab builds them when it is shown, not on every
+     * keystroke. */
+    refreshPages() {
+        if (!this.document || !this.PagesHost)
+            return;
+        if (this.passJob || Engine.passing) {
+            this.schedulePages();
+            return;
+        }
+        this.pagesDirty = false;
+        this.pagesTimer = null;
+        const host = this.PagesHost;
+        host.Clear();
+        this.pageThumbs = [];
+        const page = Document.pageOf(this.document);
+        const pages = Math.max(1, Pdf.pageCount(this.document));
+        const scale = 0.25;
+        const width = Math.max(80, Math.round(page.width * scale));
+        const height = Math.max(60, Math.round(page.height * scale));
+        for (let n = 1; n <= pages; n++) {
+            let bitmap = null;
+            try {
+                bitmap = Pdf.pageBitmap(this.document, n, scale, this.engine);
+            } catch (error) {
+                bitmap = null;
+            }
+            const row = new Panel();
+            row.Arrangement = "Vertical";
+            row.Spacing = 2;
+            row.HAlign = "Center";
+            const area = new DrawingArea();
+            area.Width = width;
+            area.Height = height;
+            area.Tooltip = "Page " + n;
+            const at = n;
+            area.On("Draw", (p) => {
+                p.Color = "#ffffff";
+                p.Rectangle(0, 0, width, height);
+                p.Fill();
+                if (bitmap)
+                    p.Image(bitmap, 0, 0, width, height);
+                if (this.currentPageNumber() === at) {
+                    p.Color = "#3584e4";
+                    p.LineWidth = 2;
+                    p.Rectangle(1, 1, width - 2, height - 2);
+                    p.Stroke();
+                }
+            });
+            area.On("MouseDown", (x, y, button) => {
+                if (button === 1)
+                    this.goToPage(at);
+            });
+            row.Add(area);
+            const label = new Label();
+            label.Text = "Page " + n;
+            label.HAlign = "Center";
+            label.Style = "dim-label";
+            row.Add(label);
+            host.Add(row);
+            this.pageThumbs.push(area);
+        }
+        this.pagesAt = this.pageAtTop();
+        this.pagesCount = pages;
+    }
+
+    /* The current page's border: only the page that lost it and the one that
+     * took it are drawn again. */
+    markPages(previous) {
+        if (!this.pageThumbs)
+            return;
+        const was = this.pageThumbs[(previous || 0) - 1];
+        const now = this.pageThumbs[this.pagesAt - 1];
+        if (was)
+            was.Redraw();
+        if (now && now !== was)
+            now.Redraw();
+    }
+
+    /* Coalesce the rebuilds a burst of edits would ask for. */
+    schedulePages() {
+        this.pagesDirty = true;
+        if (!this.pagesVisible() || this.pagesTimer)
+            return;
+        this.pagesTimer = Timer.After(400, () => {
+            this.pagesTimer = null;
+            if (!this.pagesVisible() || !this.pagesDirty)
+                return;
+            if (this.passJob || this.sceneWork.length) {
+                this.schedulePages();
+                return;
+            }
+            this.refreshPages();
+        });
     }
 
     MnuViewZoom_Click(index) {
@@ -5829,6 +5964,14 @@ class PaperForm extends Form {
 
         const page = this.currentPageNumber();
         const pages = Math.max(1, Pdf.pageCount(this.document));
+        const top = this.pageAtTop();
+        if (this.pagesAt !== top) {
+            const previous = this.pagesAt;
+            this.pagesAt = top;
+            this.markPages(previous);
+        }
+        if (this.pagesCount !== pages)
+            this.schedulePages();
         let text = "Page " + page + " of " + pages + " · " +
                    this.document.regions.length + " region" +
                    (this.document.regions.length === 1 ? "" : "s");
