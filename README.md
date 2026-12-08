@@ -34,7 +34,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break), **Format** (result, plot, equation and
-  text styles, bold/italic/list, text alignment, *Align regions* and *Separate
+  text styles, bold/italic/list, text alignment, *Align and distribute regions* and *Separate
   overlapping regions*), **Math** (Calculate now, Automatic calculation, Factor) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
   **File > New paper** starts a blank sheet; the first window opens a small
@@ -112,9 +112,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   of content, to the other regions' left and right edges, to the tops of
   those beside it and to the places just above or below those in its
   column, and to the squared paper's lines; a dashed guide shows the line it
-  met, and **Shift** moves freely.  A resized region's right edge meets the
-  margin the same way.  The **arrows** move the selected region a point at a
-  time, ten with Shift.  Double-click a data,
+  met, and **Shift** moves freely.  **Shift+click** adds a region to the
+  selection, so a drag, the arrows and *Align and distribute regions* act on
+  the whole set.  A resized region's right edge meets the margin the same
+  way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
   **Region settings…** button does the same.  The dialog's **Cancel** puts
   the region back as it was; **Close** keeps the changes.  A **Pg** region starts an

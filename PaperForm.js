@@ -17,6 +17,50 @@
 
 class PaperForm extends Form {
 
+    /* The selected regions: `pageSelection` is the primary and `selection`
+     * the set.  A plain assignment selects one, so every older path keeps
+     * meaning what it did; Shift+click extends the set. */
+    get pageSelection() { return this._pageSelection; }
+    set pageSelection(value) {
+        this._pageSelection = value;
+        this.selection = value >= 0 ? [value] : [];
+    }
+
+    /* The selected indices, valid and without repeats; the primary alone
+     * when the set was never filled. */
+    selectedIndices() {
+        const out = [];
+        if (!this.document)
+            return out;
+        const list = this.selection || [];
+        for (const index of list)
+            if (index >= 0 && index < this.document.regions.length &&
+                out.indexOf(index) < 0)
+                out.push(index);
+        if (!out.length && this.pageSelection >= 0 &&
+            this.pageSelection < this.document.regions.length)
+            out.push(this.pageSelection);
+        return out;
+    }
+
+    /* Shift+click: add the region, or take it out when it was selected. */
+    extendSelection(index) {
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length)
+            return;
+        const list = (this.selection || []).slice();
+        const at = list.indexOf(index);
+        if (at >= 0) {
+            list.splice(at, 1);
+            if (this._pageSelection === index)
+                this._pageSelection = list.length ? list[list.length - 1] : -1;
+        } else {
+            list.push(index);
+            this._pageSelection = index;
+        }
+        this.selection = list;
+    }
+
     Form_Open() {
         PaperForm.buildRegistry();
         this.engine    = new Engine();
@@ -1574,23 +1618,36 @@ class PaperForm extends Form {
     /* The arrows move the selected region a point at a time, ten with
      * Shift; a run of presses is one undo step. */
     nudgeSelected(dx, dy) {
-        const index = this.pageSelection;
-        const region = this.document.regions[index];
-        const geometry = region ? Document.geometryOf(region) : null;
-        if (!geometry || region.type === "pagebreak")
+        const indices = this.selectedIndices();
+        if (!indices.length)
             return false;
+        const page = this.pageSize();
         if (!this.nudging) {
             this.flushEdits();
             this.nudging = true;
         }
-        Document.moveRegion(region, geometry, dx, dy, this.pageSize(),
-                            this.regionLeastWidth(region, geometry.width));
+        let moved = 0;
+        for (const index of indices) {
+            const region = this.document.regions[index];
+            const geometry = Document.geometryOf(region);
+            if (!geometry || region.type === "pagebreak")
+                continue;
+            Document.moveRegion(region, geometry, dx, dy, page,
+                                this.regionLeastWidth(region,
+                                                      geometry.width));
+            moved++;
+        }
+        if (!moved)
+            return false;
         this.dirty = true;
         this.renderPageView();
         this.updateSelectionInfo();
-        this.Status.Text = "Region " + (index + 1) + " · " +
-                           Math.round(region.x * 10) / 10 + ", " +
-                           Math.round(region.y * 10) / 10;
+        const primary = this.document.regions[this.pageSelection];
+        this.Status.Text = (moved > 1 ? moved + " regions"
+                                      : "Region " + (this.pageSelection + 1)) +
+                           " · " +
+                           Math.round(primary.x * 10) / 10 + ", " +
+                           Math.round(primary.y * 10) / 10;
         if (this.nudgeTimer)
             this.nudgeTimer.Stop();
         this.nudgeTimer = Timer.After(700, () => {
@@ -1869,42 +1926,43 @@ class PaperForm extends Form {
             p.Pop();
         }
 
-        const selected = this.pageSelection >= 0 &&
-                         this.document.regions[this.pageSelection].type !==
-                         "pagebreak"
-                       ? this.sheetRect(this.pageSelection) : null;
-        if (selected && !(this.sheetEdit &&
-                          this.sheetEdit.index === this.pageSelection)) {
-            const box = this.selectionBox(selected);
+        const selectedIndices = this.selectedIndices();
+        for (const index of selectedIndices) {
+            const region = this.document.regions[index];
+            if (!region || region.type === "pagebreak")
+                continue;
+            if (this.sheetEdit && this.sheetEdit.index === index)
+                continue;
+            const rect = this.sheetRect(index);
+            if (!rect)
+                continue;
+            const box = this.selectionBox(rect);
             p.Color = "#3584e4";
             p.LineWidth = box.lineWidth;
             p.Rectangle(box.x, box.y, box.width, box.height);
             p.Stroke();
-            const region = this.document.regions[this.pageSelection];
-            if (this.sheetResizable(region)) {
-                const midX = selected.x + selected.width / 2;
-                const midY = selected.y + selected.height / 2;
-                const grips = region.type === "image"
-                    ? [[selected.x, selected.y], [midX, selected.y],
-                       [selected.x + selected.width, selected.y],
-                       [selected.x + selected.width, midY],
-                       [selected.x + selected.width,
-                        selected.y + selected.height],
-                       [midX, selected.y + selected.height],
-                       [selected.x, selected.y + selected.height],
-                       [selected.x, midY]]
-                    : [[selected.x + selected.width,
-                        selected.y + selected.height]];
-                for (let g = 0; g < grips.length; g++) {
-                    const gx = grips[g][0] - 4, gy = grips[g][1] - 4;
-                    p.Color = "#ffffff";
-                    p.Rectangle(gx, gy, 9, 9);
-                    p.Fill();
-                    p.Color = "#3584e4";
-                    p.LineWidth = 1.5;
-                    p.Rectangle(gx, gy, 9, 9);
-                    p.Stroke();
-                }
+            if (index !== this.pageSelection || !this.sheetResizable(region))
+                continue;
+            const midX = rect.x + rect.width / 2;
+            const midY = rect.y + rect.height / 2;
+            const grips = region.type === "image"
+                ? [[rect.x, rect.y], [midX, rect.y],
+                   [rect.x + rect.width, rect.y],
+                   [rect.x + rect.width, midY],
+                   [rect.x + rect.width, rect.y + rect.height],
+                   [midX, rect.y + rect.height],
+                   [rect.x, rect.y + rect.height],
+                   [rect.x, midY]]
+                : [[rect.x + rect.width, rect.y + rect.height]];
+            for (let g = 0; g < grips.length; g++) {
+                const gx = grips[g][0] - 4, gy = grips[g][1] - 4;
+                p.Color = "#ffffff";
+                p.Rectangle(gx, gy, 9, 9);
+                p.Fill();
+                p.Color = "#3584e4";
+                p.LineWidth = 1.5;
+                p.Rectangle(gx, gy, 9, 9);
+                p.Stroke();
             }
         }
 
@@ -2284,20 +2342,28 @@ class PaperForm extends Form {
     }
 
     deleteSelected() {
-        const index = this.pageSelection;
-        if (index < 0 || index >= this.document.regions.length)
+        const indices = this.selectedIndices();
+        if (!indices.length)
             return;
         this.flushEdits();
-        const removed = this.document.regions[index];
-        if (removed && removed.type === "text" && removed.style === "title")
-            this.document.title = "";
-        this.document.regions.splice(index, 1);
+        let removed = 0;
+        for (let k = indices.length - 1; k >= 0; k--) {
+            const index = indices[k];
+            const region = this.document.regions[index];
+            if (!region)
+                continue;
+            if (region.type === "text" && region.style === "title")
+                this.document.title = "";
+            this.document.regions.splice(index, 1);
+            removed++;
+        }
         this.pageSelection = -1;
         this.rebuild();
         this.recalculate();
         this.dirty = true;
-        this.commit("Remove a region");
-        this.Status.Text = "Removed a region";
+        this.commit(removed === 1 ? "Remove a region" : "Remove regions");
+        this.Status.Text = removed === 1 ? "Removed a region"
+                                         : "Removed " + removed + " regions";
     }
 
     sheetResizable(region) {
@@ -2499,6 +2565,13 @@ class PaperForm extends Form {
         }
 
         const hit = this.pageHit(x, y);
+        if (shift && hit) {
+            this.sheetInsert = null;
+            this.extendSelection(hit.index);
+            this.updateSelectionInfo();
+            PageCanvas.Redraw();
+            return;
+        }
         if (!hit) {
             this.pageSelection = -1;
             this.sheetInsert = this.sheetPoint(x, y);
@@ -2507,7 +2580,13 @@ class PaperForm extends Form {
             return;
         }
         this.sheetInsert = null;
-        this.pageSelection = hit.index;
+        /* A press on one of several selected regions keeps the set, so the
+         * drag moves them together; any other press selects one. */
+        if (!(this.selection && this.selection.length > 1 &&
+              this.selection.indexOf(hit.index) >= 0))
+            this.pageSelection = hit.index;
+        else
+            this._pageSelection = hit.index;
         this.updateSelectionInfo();
         PageCanvas.Redraw();
         this.Status.Text = "Region " + (hit.index + 1) + " · page " +
@@ -2548,13 +2627,27 @@ class PaperForm extends Form {
             return;
         }
         this.flushEdits();
+        const group = [];
+        for (const index of this.selectedIndices()) {
+            const region = this.document.regions[index];
+            const geometry = Document.geometryOf(region);
+            if (!geometry || region.type === "pagebreak")
+                continue;
+            group.push({ index: index, x: geometry.x, y: geometry.y,
+                         width: geometry.width,
+                         least: this.regionLeastWidth(region,
+                                                      geometry.width) });
+        }
         this.sheetDrag = {
             index: hit.index,
+            group: group,
             startX: x,
             startY: y,
             x: hit.geometry.x,
             y: hit.geometry.y,
             width: hit.geometry.width,
+            height: hit.geometry.height,
+            page: hit.geometry.page,
             least: this.regionLeastWidth(this.document.regions[hit.index],
                                          hit.geometry.width),
             moved: false
@@ -2677,36 +2770,49 @@ class PaperForm extends Form {
             if (!drag.moved && Math.abs(x - drag.startX) < 4 &&
                 Math.abs(y - drag.startY) < 4)
                 return;
-            const region = this.document.regions[drag.index];
             const zoom = this.sheetZoom();
             const dx = (x - drag.startX) / zoom;
             const dy = (y - drag.startY) / zoom;
-            const width = region.width;
             const page = this.pageSize();
-            Document.moveRegion(region, drag, dx, dy, page, drag.least);
+            let stepX = dx, stepY = dy;
             /* Edges draw to the margins and to the other regions; Shift
-             * moves freely. */
+             * moves freely.  A group snaps by its primary region and every
+             * member takes the same step. */
             this.snapGuides = null;
             if (!shift) {
-                const shown = this.regionRect(drag.index);
                 const snap = Document.snapMove(
-                    { x: region.x, y: region.y,
-                      width: shown ? shown.width : drag.least,
-                      height: Document.geometryOf(region).height },
+                    { x: drag.x + dx, y: drag.y + dy,
+                      width: drag.width, height: drag.height },
                     drag.snap || (drag.snap = this.snapContext(drag.index)));
-                Document.moveRegion(region, drag, snap.x - drag.x, snap.y - drag.y,
-                                    page, drag.least);
-                this.snapGuides = { page: Document.geometryOf(region).page,
+                stepX = snap.x - drag.x;
+                stepY = snap.y - drag.y;
+                this.snapGuides = { page: drag.page,
                                     guides: snap.guides };
             }
-            /* A paragraph given a narrower width re-measures its height. */
-            if (region.type === "text" && region.width !== width)
-                this.fitSheetGeometry();
+            const items = drag.group && drag.group.length ? drag.group
+                        : [{ index: drag.index, x: drag.x, y: drag.y,
+                             least: drag.least }];
+            for (const item of items) {
+                const region = this.document.regions[item.index];
+                if (!region || region.type === "pagebreak")
+                    continue;
+                const width = region.width;
+                Document.moveRegion(region,
+                                    { x: item.x, y: item.y,
+                                      width: item.width },
+                                    stepX, stepY, page, item.least);
+                /* A paragraph given a narrower width re-measures its
+                 * height. */
+                if (region.type === "text" && region.width !== width)
+                    this.fitSheetGeometry();
+            }
             drag.moved = true;
             this.renderPageView();
-            this.Status.Text = "Region " + (drag.index + 1) + " · " +
-                               Math.round(region.x) + ", " +
-                               Math.round(region.y);
+            const primary = this.document.regions[drag.index];
+            this.Status.Text = (items.length > 1 ? items.length + " regions"
+                                                 : "Region " + (drag.index + 1)) +
+                               " · " + Math.round(primary.x) + ", " +
+                               Math.round(primary.y);
             return;
         }
         if (!this.sheetResize)
@@ -3420,7 +3526,10 @@ class PaperForm extends Form {
         }
         const region = this.document.regions[index];
         const geometry = Document.geometryOf(region);
-        PropType.Text = this.regionLabel(region);
+        const count = this.selectedIndices().length;
+        PropType.Text = count > 1
+                      ? count + " regions selected · " + this.regionLabel(region)
+                      : this.regionLabel(region);
         PropPage.Text = geometry ? "Page " + geometry.page : "";
         PropSize.Text = geometry
             ? Math.round(geometry.width) + " × " +
@@ -4878,26 +4987,34 @@ class PaperForm extends Form {
             return;
         }
         this.flushEdits();
+        const indices = this.selectedIndices();
         let moved = 0;
-        for (let i = 0; i < this.document.regions.length; i++) {
-            if (i === index)
-                continue;
-            const region = this.document.regions[i];
-            const geometry = Document.geometryOf(region);
-            if (!geometry || geometry.page !== anchor.page)
-                continue;
-            if (edge === "left") {
-                const below = geometry.y >= anchor.y + anchor.height ||
-                              geometry.y + geometry.height <= anchor.y;
-                if (below && Math.abs(geometry.x - anchor.x) < 60 && geometry.x !== anchor.x) {
-                    region.x = anchor.x;
-                    moved++;
-                }
-            } else {
-                const beside = Math.abs(geometry.y - anchor.y) < 30;
-                if (beside && geometry.y !== anchor.y) {
-                    region.y = anchor.y;
-                    moved++;
+        if (indices.length > 1) {
+            /* The primary is the edge; the rest of the selection follows. */
+            moved = Document.alignSelected(this.document, indices, index, edge);
+        } else {
+            /* One region selected: the regions around it line up with it. */
+            for (let i = 0; i < this.document.regions.length; i++) {
+                if (i === index)
+                    continue;
+                const region = this.document.regions[i];
+                const geometry = Document.geometryOf(region);
+                if (!geometry || geometry.page !== anchor.page)
+                    continue;
+                if (edge === "left") {
+                    const below = geometry.y >= anchor.y + anchor.height ||
+                                  geometry.y + geometry.height <= anchor.y;
+                    if (below && Math.abs(geometry.x - anchor.x) < 60 &&
+                        geometry.x !== anchor.x) {
+                        region.x = anchor.x;
+                        moved++;
+                    }
+                } else {
+                    const beside = Math.abs(geometry.y - anchor.y) < 30;
+                    if (beside && geometry.y !== anchor.y) {
+                        region.y = anchor.y;
+                        moved++;
+                    }
                 }
             }
         }
@@ -4907,9 +5024,30 @@ class PaperForm extends Form {
         this.Status.Text = moved + " region" + (moved === 1 ? "" : "s") + " aligned";
     }
 
+    /* Distribute: the first and last selected stay, the gaps between the
+     * others become equal. */
+    distributeRegions(axis) {
+        const indices = this.selectedIndices();
+        if (indices.length < 3) {
+            this.Status.Text = "Select three regions to distribute";
+            return;
+        }
+        this.flushEdits();
+        const moved = Document.distributeSelected(this.document, indices, axis);
+        this.dirty = true;
+        this.renderPageView();
+        this.updateSelectionInfo();
+        this.commit(axis === "x" ? "Distribute horizontally"
+                                 : "Distribute vertically");
+        this.Status.Text = moved + " region" + (moved === 1 ? "" : "s") +
+                           " distributed";
+    }
+
     MnuFormatCrop_Click() { this.MnuCtxCrop_Click(); }
     MnuFormatRegionsLeft_Click() { this.alignRegions("left"); }
     MnuFormatRegionsTop_Click()  { this.alignRegions("top"); }
+    MnuFormatDistributeH_Click() { this.distributeRegions("x"); }
+    MnuFormatDistributeV_Click() { this.distributeRegions("y"); }
 
     /* Separate regions: on each page, a region that overlaps one above it
      * moves down until it clears it, keeping 6 points between them. */

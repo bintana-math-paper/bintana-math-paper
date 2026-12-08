@@ -1690,15 +1690,26 @@
         },
         {
           "name": "MnuFormatRegions",
-          "text": "Align regions",
+          "text": "Align and distribute regions",
           "children": [
             {
               "name": "MnuFormatRegionsLeft",
-              "text": "Left edges, to the selection"
+              "text": "Left edges, to the primary region"
             },
             {
               "name": "MnuFormatRegionsTop",
-              "text": "Top edges, to the selection"
+              "text": "Top edges, to the primary region"
+            },
+            {
+              "separator": true
+            },
+            {
+              "name": "MnuFormatDistributeH",
+              "text": "Distribute horizontally"
+            },
+            {
+              "name": "MnuFormatDistributeV",
+              "text": "Distribute vertically"
             }
           ]
         },

@@ -1685,6 +1685,34 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A multi-selection aligns to its primary region and distributes its
+     * gaps without moving the first or the last. */
+    testAlignAndDistribute() {
+        const document = this.doc();
+        document.regions.push({ type: "text", source: "a", x: 10, y: 10,
+                                width: 50, height: 20, page: 1 });
+        document.regions.push({ type: "text", source: "b", x: 100, y: 40,
+                                width: 60, height: 20, page: 1 });
+        document.regions.push({ type: "text", source: "c", x: 200, y: 80,
+                                width: 40, height: 20, page: 1 });
+        this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "left"), 2);
+        this.Eq(document.regions[1].x, 10);
+        this.Eq(document.regions[2].x, 10);
+        this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "top"), 2);
+        this.Eq(document.regions[1].y, 10);
+        this.Eq(document.regions[2].y, 10);
+
+        document.regions[0].x = 10;
+        document.regions[1].x = 30;
+        document.regions[2].x = 200;
+        this.Eq(Document.distributeSelected(document, [0, 1, 2], "x"), 1);
+        /* span 230, widths 50 + 60 + 40, so the gap is 40 and the middle
+         * starts at 10 + 50 + 40. */
+        this.Eq(document.regions[0].x, 10);
+        this.Eq(document.regions[1].x, 100);
+        this.Eq(document.regions[2].x, 200);
+    }
+
     /* Convert to replaces an earlier target, keeps a trailing `=`, and
      * reads the quantity of a result's unit from the catalog. */
     testConvertSource() {
