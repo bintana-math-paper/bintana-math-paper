@@ -120,7 +120,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   `[label](https://example.com)` opens outside, `[label](#metodo)` goes to
   the bookmark of that title or heading and `[label](#page:3)` to a page;
   the label is drawn blue and underlined, and the PDF annotation is the
-  same rectangle.  A plot is an X-Y
+  same rectangle.  Only `http:`, `https:` and `mailto:` targets become
+  clickable annotations; another scheme is left without a click.  A plot is an X-Y
   graph with its x and y expressions drawn at the axes (click them to edit),
   automatic y limits, a line style, width, color and legend; double-click the
   graph for its card.

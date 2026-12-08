@@ -4948,6 +4948,37 @@ class PaperForm extends Form {
         }
     }
 
+    /* The error a region shows, including the matrix and data regions,
+     * whose summaries are made outside the evaluation pass.  The answer is
+     * kept on the region for its inputs, so a status update does not compute
+     * a matrix again on every keystroke. */
+    regionError(region) {
+        if (!region)
+            return "";
+        if (region.error)
+            return region.error;
+        if (region.type !== "matrix" && region.type !== "data")
+            return "";
+        const key = Document.resultKey(region);
+        if (region.errorKey === key)
+            return region.errorText || "";
+        let error = "";
+        try {
+            if (region.type === "matrix")
+                error = LinearAlgebra.errorOf(region.source || "",
+                                              region.operation || "determinant",
+                                              region.right || "");
+            else
+                Data.summary(region.source || "", region.xcolumn || "",
+                             region.ycolumn || "", region.degree, region.model);
+        } catch (failure) {
+            error = Engine.message(failure);
+        }
+        region.errorKey = key;
+        region.errorText = error;
+        return error;
+    }
+
     updateStatus() {
         this.updateTitle();
         if (!this.document) {
@@ -4956,13 +4987,9 @@ class PaperForm extends Form {
         }
 
         let errors = 0;
-        for (let i = 0; i < this.document.regions.length; i++) {
-            const type = this.document.regions[i].type;
-            if ((type === "math" || type === "solve" || type === "ode" ||
-                 type === "plot3d") &&
-                this.document.regions[i].error)
+        for (let i = 0; i < this.document.regions.length; i++)
+            if (this.regionError(this.document.regions[i]))
                 errors++;
-        }
 
         const page = this.currentPageNumber();
         const pages = Math.max(1, Pdf.pageCount(this.document));

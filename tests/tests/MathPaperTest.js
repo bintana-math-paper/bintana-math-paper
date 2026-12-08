@@ -1918,6 +1918,10 @@ class MathPaperTest extends Test {
         this.Check(LinearAlgebra.summary("2, 1\n1, 3", "solve", "pi, 5").indexOf(
                    "solution = [0.8849555") === 0,
                    LinearAlgebra.summary("2, 1\n1, 3", "solve", "pi, 5"));
+        this.Eq(LinearAlgebra.errorOf("1, 2\n3, 4", "determinant", ""), "");
+        this.Check(LinearAlgebra.errorOf("1, 2\n3", "determinant", "").indexOf(
+                   "same number") >= 0,
+                   LinearAlgebra.errorOf("1, 2\n3", "determinant", ""));
 
         const source = [[1, 2], [3, 4]];
         const qr = LinearAlgebra.qr(source);
@@ -6524,6 +6528,24 @@ class MathPaperTest extends Test {
         this.Check(page !== null, "the page link is an annotation");
         this.Eq(page.ToPage, 2);
         this.Eq(options.Links.length, 3);
+
+        const mixed = this.doc();
+        mixed.regions.push({
+            type: "text", rich: true, style: "body", page: 1,
+            x: 48, y: 200, width: 450, height: 40,
+            source: "[malo](file:///etc/passwd) y [bueno](https://example.com)"
+        });
+        const mixedLinks = Pdf.exportOptions(mixed).Links;
+        let unsafe = 0, safe = 0;
+        for (let i = 0; i < mixedLinks.length; i++) {
+            const target = mixedLinks[i].Uri || "";
+            if (target.indexOf("file:") === 0)
+                unsafe++;
+            else if (target === "https://example.com")
+                safe++;
+        }
+        this.Eq(unsafe, 0, "a file: link is not an annotation");
+        this.Check(safe > 0, "the https link beside it is");
 
         const path = Path.Join(Application.CacheDirectory,
                                "math-papper-metadata-test.pdf");
