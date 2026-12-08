@@ -35,7 +35,7 @@ the rest are ordered by what they cost against what they return.
 |---|---|---|---|---|
 | A1 | **The unsaved-changes prompt has no Save.** It offers only “Discard changes” and “Keep editing”. | `PaperForm.js`, `whenSaved()` | S | **Done** (Save / Discard / Cancel) |
 | A2 | **New paper opens the example instead of a blank sheet.** The menu promises a new paper; Close actually creates the blank one. | `PaperForm.js`, `BtnNew_Click()` | XS | **Done** |
-| A3 | **The formula's own tools are unreachable on the sheet.** The in-place editor hides `Header`, so `TeX→`, `MML→`, the linear `Text` mode, `Pick`, `arg+/−`, `row+/−` and the local undo arrows cannot be clicked anywhere. The README documents them. | `PaperForm.js`, `startSheetEdit()`; `MathRegion.form` | S | **Partial**: Linear source…, From LaTeX…, From MathML… and Pick are in the context menu; `arg+/−`, `row+/−` and the local history stay in the hidden header |
+| A3 | **The formula's own tools are unreachable on the sheet.** The in-place editor hides `Header`, so `TeX→`, `MML→`, the linear `Text` mode, `Pick`, `arg+/−`, `row+/−` and the local undo arrows cannot be clicked anywhere. The README documents them. | `PaperForm.js`, `startSheetEdit()`; `MathRegion.form` | S | **Done**: source, LaTeX/MathML, Pick, a Matrix submenu for rows/columns and a Function submenu for parameters; the local history is the sheet's Ctrl+Z |
 | A4 | **No standard edit shortcuts on the sheet.** `Ctrl+Z/Y`, `Ctrl+C/X/V` and `Ctrl+D` only worked inside an editor. | `PaperForm.js`, `PageCanvas_KeyPress()` | S | **Done** |
 | A5 | **The toolbar's copy button copied the whole paper**, not the selected region, and the “Pick” flow was invisible. | `PaperForm.js`, `BtnCopyPage_Click()` | S | **Done** |
 | A6 | **The window title never named the file** or said it had unsaved changes. | `PaperForm.form`, `PaperForm.js` | XS | **Done** |
@@ -122,8 +122,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 
 ## Suggested order
 
-1. **Safety and keys**: A3 (the row and parameter buttons), A11 (one copy
-   per user, shared by two windows).
+1. **Safety and keys**: A11 (one copy per user, shared by two windows).
 2. **No silent wrong answers**: E9, E18.
 3. **Paper and units**: B2, B5, B6, A16.
 4. **Discovery**: B3, B4, B7, B8, A17, A12.
