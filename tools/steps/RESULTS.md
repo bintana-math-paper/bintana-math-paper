@@ -31,26 +31,33 @@ the engine (`Units` normalization), not something to expect from this build.
 
 ## The AM I guide
 
-`corpus/guide.txt` is 86 exercises from the two Análisis Matemático I guides
+`corpus/guide.txt` is 113 exercises from the two Análisis Matemático I guides
 (Práctica 2: limits; 4: derivatives; 5: antiderivatives; 8: sequences and
 series), hand-transcribed to GiAC syntax. The PDF's fraction layout is not
-copied, and the items whose layout was ambiguous were left out.
+copied.
 
 | tag | problems | with steps | no steps | median steps |
 |---|---|---|---|---|
-| derivative | 21 | 21 | 0 | 5 |
-| integral | 41 | 41 | 0 | 5 |
-| limit | 12 | 12 | 0 | 2 |
-| sum | 5 | 5 | 0 | 4 |
+| derivative | 22 | 22 | 0 | 5 |
+| integral | 60 | 60 | 0 | 5 |
+| limit | 16 | 16 | 0 | 2 |
+| sum | 8 | 8 | 0 | 5.5 |
 | series | 3 | 3 | 0 | 2 |
 | solve | 2 | 2 | 0 | 5.5 |
 | factor | 2 | 2 | 0 | 5 |
-| **guide** | **86** | **86 (100 %)** | **0** | |
+| **guide** | **113** | **113 (100 %)** | **0** | |
 
-Line check: **350 clauses proved, 0 failed**, 35 unproved, 114 skipped. Chain
+Line check: **482 clauses proved, 0 failed**, 51 unproved, 157 skipped. Chain
 check: **0 problems**.
 
-The guide is the first corpus where every problem has a chain. Its 41
+The PDF's fraction layout hid the most interesting items: a cube root read as
+`5*sin`, `x^4` under a cube root, `(x+2)^2/√x`, `x/√(2+x)`, `e^(x^2)` read as
+`e^x`, and `√3−√(3+x)` read as `3−√(3+x)`. Corrected, they show the engine
+handling the conjugate, the cube root, the variable-exponent limits (one of
+which has no two-sided limit: 0 from the left, +∞ from the right), the trig
+powers, the improper integrals and the integral/ratio/alternating tests.
+
+The guide is the first corpus where every problem has a chain. Its 60
 antiderivatives are all elementary; the core corpus' refusals are the
 non-elementary integrals (erf, elliptic, Si) the guide does not ask for.
 
