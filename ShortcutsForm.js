@@ -33,6 +33,7 @@ export class ShortcutsForm extends Form {
                 ["Ctrl+C / Ctrl+X / Ctrl+V", "Copy, cut, paste a region"],
                 ["Ctrl+D", "Duplicate the selected region"],
                 ["Ctrl+Z / Ctrl+Shift+Z", "Undo, redo the sheet"],
+                ["Ctrl+PageUp / Ctrl+PageDown", "Previous / next page"],
                 ["Ctrl+M / Ctrl+T", "Insert math / text"],
                 ["F2 or Ctrl+Shift+F", "Insert a function"],
                 ["F4 or Ctrl+U", "Insert a unit"],

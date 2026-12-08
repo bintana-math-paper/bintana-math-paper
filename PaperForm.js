@@ -2818,6 +2818,10 @@ class PaperForm extends Form {
         /* The sheet's own edit keys, with no formula or paragraph open: the
          * editors answer these themselves while they have the focus. */
         if (ctrl && !alt) {
+            if (key === "Page_Up" || key === "Page_Down") {
+                this.stepPage(key === "Page_Up" ? -1 : 1);
+                return true;
+            }
             const k = key.length === 1 ? key.toLowerCase() : key;
             if (k === "z") {
                 if (shift)
@@ -4555,6 +4559,40 @@ class PaperForm extends Form {
         const size = this.sheetSize();
         const room = Math.max(200, Scroll.Width - 2 * size.pad - 24);
         this.setPageZoom(room / (size.width * Document.CanvasUnits));
+    }
+
+    MnuViewPage_Click() {
+        if (!this.document)
+            return;
+        const pages = Math.max(1, Pdf.pageCount(this.document));
+        AskText.Prompt("Page (1–" + pages + ")", (text) => {
+            const page = Math.floor(Number(text));
+            if (page >= 1 && page <= pages)
+                this.goToPage(page);
+            else
+                this.Status.Text = "There is no page " + text;
+        }, { Title: "Go to page", Initial: String(this.currentPageNumber()) });
+    }
+
+    goToPage(page) {
+        if (!this.document)
+            return;
+        const pages = Math.max(1, Pdf.pageCount(this.document));
+        const at = Math.max(1, Math.min(pages, Math.floor(Number(page) || 1)));
+        this.pageSelection = -1;
+        this.updateSelectionInfo();
+        Scroll.ScrollY = Math.max(0, this.sheetPageY(at) - 20);
+        this.updateStatus();
+        PageCanvas.SetFocus();
+    }
+
+    stepPage(direction) {
+        if (!this.document)
+            return;
+        const pages = Math.max(1, Pdf.pageCount(this.document));
+        const at = Math.max(1, Math.min(pages,
+                                        this.currentPageNumber() + direction));
+        this.goToPage(at);
     }
 
     BtnZoomMenu_Click() {

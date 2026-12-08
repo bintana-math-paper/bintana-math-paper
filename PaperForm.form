@@ -1521,6 +1521,13 @@
           "text": "Fit the page width"
         },
         {
+          "separator": true
+        },
+        {
+          "name": "MnuViewPage",
+          "text": "Go to page…"
+        },
+        {
           "name": "MnuViewZoom",
           "text": "Zoom",
           "dynamic": true,

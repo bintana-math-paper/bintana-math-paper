@@ -17,9 +17,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, Save
   as, Export ▸ LaTeX/MathML/PNG of this page, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
-  status bar on and off, squared paper, the margins, zoom presets and *Fit the page
-  width*), **Insert** (every region, Function…, Unit…, a matrix of slots in a
-  formula, a Greek letter, page break), **Format** (result, plot, equation and
+  status bar on and off, squared paper, the margins, zoom presets, *Fit the page
+  width* and *Go to page…*), **Insert** (every region, Function…, Unit…, a
+  matrix of slots in a formula, a Greek letter, page break), **Format** (result, plot, equation and
   text styles, bold/italic/list, text alignment, *Align regions* and *Separate
   overlapping regions*), **Math** (Calculate now, Automatic calculation) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
