@@ -5633,6 +5633,39 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
+    /* A gradient field is a grid of arrows on the base plane, each up the
+     * slope and as long as its gradient relative to the strongest. */
+    testPlot3DGradientField() {
+        const plot = this.plot3d([{ equation: "z = x^2 + y^2" }],
+            { range: { x: [-1, 1], y: [-1, 1], z: [0, 2] }, panel: "levels",
+              levels: { of: 0, gradientField: true } });
+        plot.curve = null;
+        const document = this.doc();
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        const L = plot.scene.levels;
+        this.Check(L.gradientField.length > 20,
+                   L.gradientField.length + " arrows");
+        const corner = L.gradientField.filter((q) =>
+            Math.abs(q.at[0] - 1) < 1e-6 && Math.abs(q.at[1] - 1) < 1e-6)[0];
+        this.Check(corner && corner.g[0] > 1.5 && corner.g[1] > 1.5,
+                   corner ? corner.g.join(", ") : "no corner arrow");
+        this.Check(corner && corner.len > 0.9, "the strongest arrow is long");
+        this.Eq(Document.plot3dValue(plot).levels.gradientField, true,
+                "the field is saved");
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].levels.gradientField, true,
+                "and round-trips");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-gradient-field.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 20000, "the field draws");
+        File.Delete(png);
+    }
+
     /* z = x^3 - 3x + y^2: the levels asked for lie on the surface, the
      * gradient at (1, 1) is (0, 2), and the critical points are a minimum
      * at (1, 0) and a saddle at (−1, 0), exact. */

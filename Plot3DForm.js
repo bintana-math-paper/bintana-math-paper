@@ -77,6 +77,7 @@ export class Plot3DForm extends Form {
         this.LevelValues.Text = l ? l.values : "";
         this.GradientAt.Text = l ? l.gradient : "";
         this.ChkCritical.Active = l ? l.critical : true;
+        this.ChkGradientField.Active = l ? l.gradientField === true : false;
         this.PointsText.Text = (region.points || []).concat(region.paths || [])
             .map((q) => q.label + ": " + q.at).join("\n");
         const view = Document.plot3dView(region.view);
@@ -144,7 +145,9 @@ export class Plot3DForm extends Form {
                           curvePoints: marks },
             levels: this.ChkLevels.Active
                   ? { of: this.LevelsOf.Index, values: this.LevelValues.Text.trim(),
-                      gradient: this.GradientAt.Text.trim(), critical: this.ChkCritical.Active }
+                      gradient: this.GradientAt.Text.trim(),
+                      critical: this.ChkCritical.Active,
+                      gradientField: this.ChkGradientField.Active }
                   : null,
             panel: ["projection", "cut-y0", "levels", "none"][this.SidePanel.Index] || "projection"
         });
@@ -303,6 +306,7 @@ export class Plot3DForm extends Form {
     LevelValues_Change()   { this.changed(); }
     GradientAt_Change()    { this.changed(); }
     ChkCritical_Click()    { this.changed(); }
+    ChkGradientField_Click() { this.changed(); }
     PointsText_Change()    { this.changed(); }
 
     /* The fields into the region; the view beside them.  The scene is the

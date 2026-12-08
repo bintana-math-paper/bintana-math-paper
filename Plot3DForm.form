@@ -979,13 +979,26 @@
       }
     },
     {
+      "type": "CheckButton",
+      "name": "ChkGradientField",
+      "properties": {
+        "X": 540,
+        "Y": 554,
+        "Width": 300,
+        "Height": 30,
+        "Text": "Gradient field",
+        "Tooltip": "A grid of gradient arrows on the base plane",
+        "AccessibleName": "Draw a gradient field"
+      }
+    },
+    {
       "type": "Label",
       "name": "PreviewStatus",
       "properties": {
         "X": 540,
-        "Y": 554,
+        "Y": 586,
         "Width": 456,
-        "Height": 44,
+        "Height": 22,
         "Text": "",
         "Wrap": true,
         "VAlign": "Start",
@@ -997,7 +1010,7 @@
       "name": "Buttons",
       "properties": {
         "X": 776,
-        "Y": 604,
+        "Y": 612,
         "Width": 220,
         "Height": 34,
         "Arrangement": "Horizontal",

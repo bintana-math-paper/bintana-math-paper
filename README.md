@@ -669,7 +669,9 @@ to eleven round ones inside the z range.  They are drawn on the surface,
 coloured from violet (low) to yellow (high), with their shadow dashed on the
 base plane; that surface is itself coloured by height in the same scale, so
 each ring lies on the band of its colour.  **Gradient at** `1, 1` draws ∇f there as an arrow on the base
-plane and writes its value, and **Critical points** finds where ∇f = 0 and
+plane and writes its value; **Gradient field** draws a grid of such arrows,
+each as long as its gradient relative to the strongest; and **Critical
+points** finds where ∇f = 0 and
 names each max, min or saddle by the Hessian, exact when it is
 (`saddle = (−1, 0, 2)`).  The **Level curves** panel is the xy plane coloured
 by `f`, each level named on its own line, with the critical points, the
