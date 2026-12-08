@@ -62,7 +62,7 @@ the rest are ordered by what they cost against what they return.
 | B4 | **Spanish catalogue** for the UI, with the runtime's `Locale` API; the examples and exercise guides are in Spanish. | The audience is Spanish-speaking; the UI is English. | L |
 | B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | The runtime supports `AcceptFiles`/`FileDrop`; the app does not use them. | M |
 | B6 | **A real unit-conversion flow**: a Convert action or palette button, compatible units, and `to`/`->` drawn as an operator. | Engineering work is conversions and units. | M |
-| B7 | **Symbolic helpers**: `factor` works and is not in `Catalog`; a Math menu with Factor would be cheap. `simplify`/`expand` do not exist in Qalculate, so they need a CAS. | Mathcad users expect a symbolic line. | S to L |
+| B7 | **Symbolic helpers**: `factor` is in `Catalog` and the Functions palette now; a Math menu item is still missing. `simplify`/`expand` do not exist in Qalculate, so they need a CAS. | Mathcad users expect a symbolic line. | S to L |
 | B8 | **A template gallery** (the `examples/` papers) reachable from New or Help. | The example is the best tutorial and is only at startup. | S |
 | B9 | **XLSX import** and pasted-table import. `Xlsx` is write-only today. | Real data arrives in spreadsheets. | M |
 | B10 | **Headless export**: `--pdf=<file>` and `--check=<paper>` next to `--capture`/`--mathml`. | Batch PDFs and CI without a console project. | S |
