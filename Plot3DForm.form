@@ -984,11 +984,24 @@
       "properties": {
         "X": 540,
         "Y": 554,
-        "Width": 300,
+        "Width": 190,
         "Height": 30,
         "Text": "Gradient field",
         "Tooltip": "A grid of gradient arrows on the base plane",
         "AccessibleName": "Draw a gradient field"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkBoundary",
+      "properties": {
+        "X": 740,
+        "Y": 554,
+        "Width": 252,
+        "Height": 30,
+        "Text": "Boundary points",
+        "Tooltip": "Critical points on the four edges of the range (Lagrange)",
+        "AccessibleName": "Mark the critical points on the boundary"
       }
     },
     {

@@ -5633,6 +5633,36 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
+    /* Boundary points are the critical points of the restriction to the
+     * four edges: z = x² + y² on [-1, 1]² has a minimum at each midpoint. */
+    testPlot3DBoundaryPoints() {
+        const plot = this.plot3d([{ equation: "z = x^2 + y^2" }],
+            { range: { x: [-1, 1], y: [-1, 1], z: [0, 2] }, panel: "levels",
+              levels: { of: 0, boundary: true } });
+        plot.curve = null;
+        const document = this.doc();
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        const B = plot.scene.levels.criticalPoints.filter((c) => c.boundary);
+        this.Eq(B.length, 4, B.length + " boundary points");
+        const kinds = B.map((c) => c.kind + " " + c.at[0] + "," + c.at[1]).sort();
+        this.Eq(kinds.join(" | "),
+                "min -1,0 | min 0,-1 | min 0,1 | min 1,0");
+        this.Check(plot.scene.points.some((q) =>
+                       q.label.indexOf("(boundary)") >= 0),
+                   plot.scene.points.map((q) => q.label).join(" | "));
+        this.Eq(Document.plot3dValue(plot).levels.boundary, true,
+                "the flag is saved");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-boundary.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 20000, "the boundary points draw");
+        File.Delete(png);
+    }
+
     /* A gradient field is a grid of arrows on the base plane, each up the
      * slope and as long as its gradient relative to the strongest. */
     testPlot3DGradientField() {
