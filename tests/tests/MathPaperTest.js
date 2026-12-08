@@ -1473,6 +1473,8 @@ class MathPaperTest extends Test {
                    Mathml.math("integrate(x^2, 0, 1, x)"));
         this.Check(Mathml.math("1 <= 2").indexOf("&#x2264;") > 0,
                    Mathml.math("1 <= 2"));
+        this.Check(Mathml.math("2 m to ft").indexOf("<mo>→</mo>") > 0,
+                   Mathml.math("2 m to ft"));
         const diff = Mathml.math("diff(x^3, x)");
         this.Check(diff.indexOf("<mfrac><mo>d</mo><mrow><mo>d</mo>") >= 0 &&
                    diff.indexOf("</mfrac><msup>") > 0, diff);
@@ -4064,6 +4066,7 @@ class MathPaperTest extends Test {
             "sum(1/n^2, 1, 10, n)",
             "diff(x^3, x)",
             "limit(sin(x)/x, x, 0)",
+            "2 m to ft",
             "[1,2;3,4]",
             "f(x) := x^2",
             "x^2 + 2*x + 1 =",
@@ -4080,6 +4083,15 @@ class MathPaperTest extends Test {
         const implicit = MathAst.parse("2 kg");
         this.Eq(implicit.type, "binary");
         this.Check(implicit.implicit === true, "juxtaposition is implicit multiplication");
+
+        const conversion = MathAst.parse("2 m to ft");
+        this.Eq(conversion.type, "convert");
+        this.Eq(MathAst.source(conversion.value), "2 m");
+        this.Eq(MathAst.source(conversion.unit), "ft");
+        this.Eq(MathAst.source(MathAst.parse(MathAst.source(conversion))),
+                "2 m to ft");
+        this.Eq(MathAst.source(MathAst.parse("2 m -> ft")), "2 m to ft");
+        this.Eq(MathAst.source(MathAst.parse("2 m → ft")), "2 m to ft");
 
         const error = this.Throws(() => MathAst.parse("1 +"));
         this.Check(String(error).indexOf("ends too soon") >= 0, String(error));
@@ -4286,6 +4298,15 @@ class MathPaperTest extends Test {
         const ratio = MathAst.parse("sin(x)/x");
         this.Eq(MathEdit.wrap(ratio, ratio, "limit").root.name, "limit");
 
+        const conversion = MathAst.parse("2 m to ft");
+        this.Eq(MathEdit.target({ kind: "convert.unit", node: conversion }),
+                conversion.unit);
+        this.Eq(MathEdit.target({ kind: "convert.value", node: conversion }),
+                conversion.value);
+        const converted = MathEdit.replace(conversion, conversion.unit,
+                                           { type: "sym", name: "cm" });
+        this.Eq(MathAst.source(converted), "2 m to cm");
+
         let root = MathAst.parse("x + 1");
         let box = MathLayout.layoutTree(root);
         let slot = null;
@@ -4476,6 +4497,12 @@ class MathPaperTest extends Test {
         this.Check(this.hasSlot(assignment, "assign.lhs"), "the name is a slot");
         this.Check(this.hasSlot(assignment, "assign.value"), "the value is a slot");
         this.Eq(MathLayout.slotAt("mass := 2 kg", 4, 4).kind, "assign.lhs");
+
+        const conversion = MathLayout.layout("2 m to ft =");
+        this.Check(this.hasSlot(conversion, "convert.value"),
+                   "the value before to is a slot");
+        this.Check(this.hasSlot(conversion, "convert.unit"),
+                   "the unit after to is a slot");
 
         this.Eq(MathLayout.MathConstants.AxisHeight, 0.258);
         this.Eq(MathLayout.MathConstants.ScriptPercentScaleDown, 0.70);

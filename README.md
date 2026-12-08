@@ -180,7 +180,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   click a fraction bar or an operator and type another to correct it, and
   Backspace in the empty side of a trailing `=` removes it.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
-  `3 m/s^2`, `1 m + 1 ft`, results such as `6 N`.
+  `3 m/s^2`, `1 m + 1 ft`, results such as `6 N`.  `2 m to ft` converts, and
+  `2 m -> ft` and `2 m → ft` are read as the same conversion and saved back
+  as `to`; the word is drawn upright, and the value and the unit are both
+  slots of the 2D editor.
 - **Definitions in dependency order**: a definition can use a value written
   below it; cycles are reported per region.
 - **Significant digits** in the strip above the sheet: results, formatted
