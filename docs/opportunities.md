@@ -43,7 +43,7 @@ the rest are ordered by what they cost against what they return.
 | A8 | **A region cannot be moved to another page.** Dragging clamps it to its page; pasting a region from another paper keeps its `page` and can add blank pages. | `Document.js`, `moveRegion()`/`nudgeGeometry()` | S | **Done**: Move to page… in the context menu; a paste from a longer paper lands on the page on screen |
 | A9 | **Unit conversion works but is hidden and drawn wrong.** `2 m to ft =` evaluates, but `to` is typeset as an italic variable; `2 m -> ft` evaluates and does not parse, so the region cannot be edited in place. | `MathAst.js`; verified with the engine | S | **Done**: a `convert` node, `to` upright, `->` and `→` read as the same, both sides editable |
 | A10 | **A result cannot be copied** as text, LaTeX or MathML; only the whole region can. | `PaperForm.js`, region context menu | S | **Done**: Copy result, and as LaTeX on 5.12 |
-| A11 | **Autosave skips papers that were never saved**, exactly the ones a crash loses. | `Recovery.js`, `pathFor()`; `PaperForm.js`, `autosave()` | S | **Done**: a copy in the cache, offered at the next start |
+| A11 | **Autosave skips papers that were never saved**, exactly the ones a crash loses. | `Recovery.js`, `pathFor()`; `PaperForm.js`, `autosave()` | S | **Done**: each window keeps its own named copy in the cache, and the newest is offered at start |
 | A12 | **An unknown function name is silently read as multiplication.** `sinn(x) =` answers `"sinn" · x`; `foo(2) =` answers `2 "foo"`. | `Engine.js`/Qalculate; verified | S | Planned |
 | A13 | **With automatic calculation off, nothing marks a result as stale.** | `PaperForm.js`, `edited()` | S | **Done**: the result is amber and the status bar counts it until Calculate |
 | A14 | **Find selects the region, not the occurrence**, and has no case/whole-word option. | `PaperForm.js`, `findMatches()`/`findNext()` | S | **Done**: an occurrence count, Match case and Whole word, and the hit in prose is highlighted |
@@ -122,7 +122,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 
 ## Suggested order
 
-1. **Safety and keys**: A11 (one copy per user, shared by two windows).
+1. **Safety and keys**: B5 (a file dropped on the window), C1 (the region registry).
 2. **No silent wrong answers**: E9, E18.
 3. **Paper and units**: B2, B5, B6, A16.
 4. **Discovery**: B3, B4, B7, B8, A17, A12.
