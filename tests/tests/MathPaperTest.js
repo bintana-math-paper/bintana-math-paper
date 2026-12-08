@@ -550,6 +550,19 @@ class MathPaperTest extends Test {
         this.Eq(guided.regions[0].error, "");
         this.Eq(guided.regions[0].result, "x = -2");
 
+        const symbolicGuess = this.doc();
+        symbolicGuess.regions.push({
+            type: "solve", equations: "x^2 = 4", variables: "x",
+            guess: "pi"
+        });
+        this.engine.evaluateDocument(symbolicGuess);
+        this.Eq(symbolicGuess.regions[0].error, "");
+        this.Eq(symbolicGuess.regions[0].result, "x = 2");
+        this.Check(Math.abs(Engine.readNumber("pi") - Math.PI) < 1e-9,
+                   "" + Engine.readNumber("pi"));
+        this.Eq(Engine.guessValues("3,5", 1)[0], 3.5);
+        this.Eq(Engine.guessValues("1, 2", 2)[1], 2);
+
         const badGuess = this.doc();
         badGuess.regions.push({
             type: "solve",
@@ -571,6 +584,15 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(bounded);
         this.Eq(bounded.regions[0].error, "");
         this.Eq(bounded.regions[0].result, "x = 2");
+
+        const piBounds = this.doc();
+        piBounds.regions.push({
+            type: "solve", equations: "x^2 = 4", variables: "x",
+            bounds: "x: 0..pi"
+        });
+        this.engine.evaluateDocument(piBounds);
+        this.Eq(piBounds.regions[0].error, "");
+        this.Eq(piBounds.regions[0].result, "x = 2");
 
         const badBounds = this.doc();
         badBounds.regions.push({
@@ -1062,6 +1084,12 @@ class MathPaperTest extends Test {
         this.Eq(multiline.rows[0][0], "one\ntwo");
         const semicolon = Data.parse('name; value\n"a,b"; 1');
         this.Eq(semicolon.rows[0][0], "a,b");
+        const decimal = Data.parse("x; y\n1,5; 2,5\n2,5; 5,0");
+        this.Eq(decimal.rows[0][0], "1.5");
+        this.Eq(decimal.rows[1][1], "5.0");
+        this.Check(Data.summary("x; y\n1,5; 2,5\n2,5; 5,0").indexOf(
+                   "x: n = 2, mean = 2") === 0,
+                   Data.summary("x; y\n1,5; 2,5\n2,5; 5,0"));
         const csv = Data.csv('name, value\n"a,b", 1\n"say ""hi""", 2');
         const roundTrip = Data.parse(csv);
         this.Eq(roundTrip.rows.length, 2);
@@ -2848,6 +2876,15 @@ class MathPaperTest extends Test {
         for (const name of ["lim", "low", "high", "gx", "gy"])
             this.Check(names.indexOf(name) >= 0,
                        "a 3D plot names " + name);
+
+        const stale = { type: "math", source: "1 + 1 =", result: "2" };
+        stale.evaluatedKey = Document.resultKey(stale);
+        this.Check(!Document.isStale(stale), "a result matches its inputs");
+        stale.source = "1 + 2 =";
+        this.Check(Document.isStale(stale), "an edit makes the result old");
+        delete stale.evaluatedKey;
+        this.Check(!Document.isStale(stale),
+                   "a region that was never evaluated is not marked");
     }
 
     testMathStyles() {

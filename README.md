@@ -227,8 +227,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff equations,
   units in x and the states, events that stop or record, final values and
   solution curves in the PDF.
-- **Data regions**: a small CSV table (quoted cells, commas or semicolons)
-  with per-column count, mean, sample
+- **Data regions**: a small CSV table (quoted cells, commas or semicolons;
+  in a semicolon-separated table a comma is a decimal point, so `1,5` is one
+  number) with per-column count, mean, sample
   standard deviation, median, min and max; **Import** and **Export** move the
   table to and from a `.csv` file, and **Excel** writes it as an `.xlsx`
   workbook (a column stays text when a cell such as `001` would lose its
@@ -268,7 +269,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   including `mstyle`, `semantics`, `mfenced`, `menclose` and namespaced tags.
 - Recalculate after a pause while typing, or `F9`/`Ctrl+R` / **Calculate**.
   With **Math > Automatic calculation** off, the sheet still re-measures as
-  you type and evaluates only on F9.
+  you type and evaluates only on F9; a result older than its region's inputs
+  is drawn in amber, and the status bar counts the results that need
+  **Calculate**.
 
 ## Requirements and run
 
@@ -342,9 +345,11 @@ variables: x
 ```
 
 answers `x = 2; x = -2`.  `guess: -3` chooses `x = -2`; `bounds: x: 0..5`
-keeps only `x = 2`.  Set `mode` to `minerr` to minimize the weighted squared
-residuals instead of requiring zero, with optional inequalities in
-`constraints`:
+keeps only `x = 2`.  A guess or a bound may be an expression such as
+`pi` or `2*pi`, and a one-variable guess may use a decimal comma (`3,5`);
+a unit in a bound is not supported.  Set `mode` to `minerr` to minimize the
+weighted squared residuals instead of requiring zero, with optional
+inequalities in `constraints`:
 
 ```text
 x = 2

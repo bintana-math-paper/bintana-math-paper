@@ -442,6 +442,14 @@ class PaperForm extends Form {
         if (clean)
             this.committed = this.snapshot();
 
+        /* The inputs each region had when its result was made, so a later
+         * edit can show that the result is old while the automatic
+         * calculation is off. */
+        for (let i = 0; i < this.document.regions.length; i++) {
+            const region = this.document.regions[i];
+            region.evaluatedKey = Document.resultKey(region);
+        }
+
         /* The views are the in-place editors, hidden until one is opened:
          * the one open now shows the new result, the others when they open
          * (`presentView`) -- presenting thirty hidden editors was a quarter
@@ -4961,8 +4969,19 @@ class PaperForm extends Form {
         let text = "Page " + page + " of " + pages + " · " +
                    this.document.regions.length + " region" +
                    (this.document.regions.length === 1 ? "" : "s");
+        let stale = 0;
+        for (let i = 0; i < this.document.regions.length; i++) {
+            const region = this.document.regions[i];
+            if ((region.type === "math" || region.type === "solve" ||
+                 region.type === "ode" || region.type === "plot3d") &&
+                Document.isStale(region))
+                stale++;
+        }
         if (errors)
             text += " · " + errors + " error" + (errors === 1 ? "" : "s");
+        if (stale && !this.passJob && !this.sceneWork.length)
+            text += " · " + stale + " result" + (stale === 1 ? "" : "s") +
+                    (stale === 1 ? " needs" : " need") + " Calculate";
         if (this.passJob || this.sceneWork.length)
             text += " · calculating…";
         if (this.dirty)
