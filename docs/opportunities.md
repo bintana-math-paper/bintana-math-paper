@@ -20,7 +20,7 @@ the rest are ordered by what they cost against what they return.
 
 ## Where the project is strong
 
-- The suite is an executable contract: 147 library tests, the golden PDF, and
+- The suite is an executable contract: 148 library tests, the golden PDF, and
   eighteen scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
@@ -58,7 +58,7 @@ the rest are ordered by what they cost against what they return.
 |---|---|---|---|
 | B1 | **Multiple selection** with align/distribute/group, plus Bring to front / Send to back. Today there is one selection and “Align regions” is a heuristic around it. | **Partial**: Shift+click selects several; the set drags and nudges together; Format > Align and distribute aligns or distributes it. Grouping and z-order remain. | M |
 | B2 | **Page navigation**: “Page n of m” in the status (done), Ctrl+PageUp/Down, a go-to-page dialog, thumbnails. | **Done** for the status, the keys and *Go to page…*; thumbnails remain. | M |
-| B3 | **A problems panel** listing errors with jump-to-region and next/previous; the status count does not include data/matrix errors. | **Done** as View > Problems…, with every region's error and a jump; next/previous remains. | M |
+| B3 | **A problems panel** listing errors with jump-to-region and next/previous; the status count does not include data/matrix errors. | **Done** as View > Problems…, with every region's error, a jump and Previous/Next. | M |
 | B4 | **Spanish catalogue** for the UI, with the runtime's `Locale` API; the examples and exercise guides are in Spanish. | The audience is Spanish-speaking; the UI is English. | L |
 | B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | **Done**: drops and Ctrl+V for a table or a picture. | M |
 | B6 | **A real unit-conversion flow**: a Convert action or palette button, compatible units, and `to`/`->` drawn as an operator. | **Done**: `to`/`->` is an operator, the Units palette has a **to** button, and a math region's context menu has **Convert to…** over the quantity of its result unit. | M |
@@ -85,9 +85,9 @@ the rest are ordered by what they cost against what they return.
 
 | ID | Opportunity | Status |
 |---|---|---|
-| D1 | The test count in `plan.md` said 128; the suite has 147. | **Done** |
+| D1 | The test count in `plan.md` said 128; the suite has 148. | **Done** |
 | D2 | The module map called the matrix eigenvalues symmetric, while non-symmetric and complex spectra are implemented. | **Done** |
-| D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | **Partial**: the contents list is there; “Getting started” and a screenshot remain. |
+| D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | **Partial**: the contents list and “Getting started” are there; a screenshot remains. |
 | D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys. | Started |
 | D5 | A release note (version, date, what changed) is missing; `project.btp` says `0.1`. | Planned |
 
@@ -105,7 +105,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E5 | **A `cases` block without a final else row defines nothing and reports nothing.** It is documented as display-only, but used in a definition the silence is a trap. | `Engine.js`, `casesToIf()` | S | **Done**: a definition without the else row is an error; a top-level block stays display-only |
 | E6 | **`Latex.escape` mangled any backslash**: it wrote `\textbackslash{}` and then escaped the braces it had just produced. | `Latex.js` | XS | **Done** |
 | E7 | **`MathLatex.unitText` corrupted units with a command**: `\mathrm{kg}\cdot\mathrm{m}` became `mathrm{kg}cdot m`. | `MathLatex.js` | S | **Done** |
-| E8 | **`formatSolveValue` hides any value below `1e-12` as `0`**, so a genuine `1e-13 kg` answer or residual disappears. The exact-zero rule is worse (fit noise of `1e-15` then prints), so the real fix is a scale-aware format. | `Engine.js`, `formatSolveValue()` | S | Planned |
+| E8 | **`formatSolveValue` hides any value below `1e-12` as `0`**, so a genuine `1e-13 kg` answer or residual disappears. The exact-zero rule is worse (fit noise of `1e-15` then prints), so the real fix is a scale-aware format. | `Engine.js`, `formatSolveValue()` | S | **Done**: an optional scale sets the floor; the matrix summary passes the entry, determinant, inverse, right-hand side and residual scales |
 | E9 | **Numeric fields written by hand use `Number()`**: decimal commas, `pi`, expressions and units are refused or read as zero, and a Spanish CSV silently yields no numeric columns. | `Data.js`, `LinearAlgebra.js`, `Engine.js` | M | **Done** for the editable fields; a matrix cell stays unitless by design (README, Known limits) |
 | E10 | **`Document.parse` drops an unknown or malformed region silently**, and `toData` drops it again on save. | `Document.js` | S | **Done**: `document.dropped`, and the window names them on open |
 | E11 | **Plot samples are computed on the window's thread**, one Qalculate call per point; only plane plots can defer. | `Engine.sample`, `Plot.draw` | M | **Partial**: plain arithmetic is compiled once and sampled in JavaScript; a unit or a function without a compiled form still samples through Qalculate on the window's thread |
@@ -118,7 +118,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E18 | **Bounds and guesses cannot use `pi`, `e`, expressions or units**, which the plan already asks for. | `Engine.js` | S | **Done**: `pi`, `e`, expressions, a decimal comma and a unit the variable declares or infers are read |
 | E19 | **`MathAst` cannot read `√(…)` or scientific notation**, so a result with a surd is drawn as plain text. | `MathAst.js` | M | **Done**: `1e-3` and `2.5E6` are one number (`2e` stays 2·e), and `√(…)` already reads as a call and evaluates as `sqrt` |
 | E20 | **Two implementations of the persisted shape**: `Document.parse` and `regionData` repeat every field and default; a field added to one and forgotten in the other still passes the round-trip test. | `Document.js` | M | **Done**: `Document.kinds` is the one normalizer both read |
-| E21 | **`examples/odes.mpaper` is never evaluated by the suite**, and the PDF tests only assert `Size > 0`. | `tests/` | S | Planned |
+| E21 | **`examples/odes.mpaper` is never evaluated by the suite**, and the PDF tests only assert `Size > 0`. | `tests/` | S | **Done**: the ODE paper's twelve regions evaluate, its nine dsolve answers and both curves sample, and its PDF keeps five pages |
 
 ## Suggested order
 

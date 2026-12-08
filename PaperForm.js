@@ -4800,6 +4800,29 @@ class PaperForm extends Form {
 
     MnuViewProblems_Click() { this.showProblems(); }
 
+    /* Problems: Previous and Next walk the list without closing it. */
+    stepProblem(step) {
+        const problems = this.problems || [];
+        if (!problems.length)
+            return;
+        if (this.problemAt < 0)
+            this.problemAt = step > 0 ? 0 : problems.length - 1;
+        else
+            this.problemAt = (this.problemAt + step + problems.length) %
+                             problems.length;
+        this.jumpToProblem(problems[this.problemAt]);
+    }
+
+    jumpToProblem(problem) {
+        if (!problem || !this.document)
+            return;
+        this.pageSelection = problem.index;
+        this.updateSelectionInfo();
+        this.renderPageView();
+        this.revealRegion(problem.index);
+        this.Status.Text = problem.error;
+    }
+
     showProblems() {
         if (!this.document)
             return;
@@ -4823,6 +4846,23 @@ class PaperForm extends Form {
             scroller.Height = 300;
             scroller.Add(list);
             panel.Add(scroller);
+            const nav = new Panel();
+            nav.Arrangement = "Horizontal";
+            nav.Spacing = 6;
+            nav.HAlign = "End";
+            const previous = new Button();
+            previous.Text = "Previous";
+            previous.Width = 110;
+            previous.Height = 32;
+            previous.On("Click", () => this.stepProblem(-1));
+            nav.Add(previous);
+            const next = new Button();
+            next.Text = "Next";
+            next.Width = 110;
+            next.Height = 32;
+            next.On("Click", () => this.stepProblem(1));
+            nav.Add(next);
+            panel.Add(nav);
             this.problemsPanel = panel;
             this.problemsList = list;
         }
@@ -4854,15 +4894,11 @@ class PaperForm extends Form {
             button.HAlign = "Fill";
             button.Ellipsize = "End";
             button.Width = 396;
-            button.On("Click", () => {
-                this.pageSelection = problem.index;
-                this.updateSelectionInfo();
-                this.renderPageView();
-                this.revealRegion(problem.index);
-                this.Status.Text = problem.error;
-            });
+            button.On("Click", () => this.jumpToProblem(problem));
             list.Add(button);
         }
+        this.problems = problems;
+        this.problemAt = -1;
         Popover.Show(this.problemsPanel,
                      Status.Visible ? Status : PageCanvas,
                      { Position: "Top" });

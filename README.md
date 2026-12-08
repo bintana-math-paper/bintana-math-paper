@@ -14,6 +14,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 ## Contents
 
+- [Getting started](#getting-started)
 - [What works](#what-works)
 - [Requirements and run](#requirements-and-run)
 - [A calculation paper](#a-calculation-paper) — [Solve blocks](#solve-blocks),
@@ -26,13 +27,28 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - [Known limits](#known-limits)
 - [License](#license)
 
+## Getting started
+
+The window opens a small example paper.  Click a formula and type; `Enter`
+evaluates the line, `:=` defines a name and a trailing `=` shows the result:
+
+```text
+mass := 2 kg
+force := mass * 9.81 m/s^2
+force =
+```
+
+`Ctrl+S` saves the `.mpaper`, `Ctrl+E` exports a PDF, `Ctrl+Z` undoes and
+`F1` lists every key.  [Requirements and run](#requirements-and-run) builds
+the qalculate library and starts the application.
+
 ## What works
 
 - A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, examples, Save
   as, Export ▸ LaTeX/MathML/PNG of this page, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
-  width*, *Go to page…* and *Problems…*), **Insert** (every region, Function…, Unit…, a
+  width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break), **Format** (result, plot, equation and
   text styles, bold/italic/list, text alignment, *Align and distribute regions* and *Separate
   overlapping regions*), **Math** (Calculate now, Automatic calculation, Factor) and
