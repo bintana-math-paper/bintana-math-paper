@@ -46,7 +46,7 @@ the rest are ordered by what they cost against what they return.
 | A11 | **Autosave skips papers that were never saved**, exactly the ones a crash loses. | `Recovery.js`, `pathFor()`; `PaperForm.js`, `autosave()` | S | **Done**: a copy in the cache, offered at the next start |
 | A12 | **An unknown function name is silently read as multiplication.** `sinn(x) =` answers `"sinn" · x`; `foo(2) =` answers `2 "foo"`. | `Engine.js`/Qalculate; verified | S | Planned |
 | A13 | **With automatic calculation off, nothing marks a result as stale.** | `PaperForm.js`, `edited()` | S | **Done**: the result is amber and the status bar counts it until Calculate |
-| A14 | **Find selects the region, not the occurrence**, and has no case/whole-word option. | `PaperForm.js`, `findMatches()`/`findNext()` | S | Planned |
+| A14 | **Find selects the region, not the occurrence**, and has no case/whole-word option. | `PaperForm.js`, `findMatches()`/`findNext()` | S | **Done**: an occurrence count, Match case and Whole word, and the hit in prose is highlighted |
 | A15 | **The settings dialogs for data, matrix, solve, ODE and plot have only Close**, no Cancel: every change is already in the region. | `PaperForm.js`, `openRegionSettings()` | M | Planned |
 | A16 | **Plot ranges are read with `Number()` and no validation**; a bad bound leaves a blank plot with no message. | `PlotRegion.js`, `changed()` | S | Planned |
 | A17 | **No inline completion or hover help** for functions, units and defined variables. | `MathRegion.form`/`MathRegion.js` | M | Planned |
