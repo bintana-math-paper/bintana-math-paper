@@ -29,7 +29,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   is closed, replaced or the window goes, and that question can **save** the
   paper, discard the changes or cancel the action.  A paper's changes are
   also copied to a `.autosave` beside it every half minute, and a paper that
-  has never been saved keeps its copy in the application's cache; opening
+  has never been saved keeps its own named copy in the application's cache; opening
   the paper after a crash, or starting the application again without another
   paper, offers that copy, and a clean save or close removes it.
 - An **icon toolbar** (document, clipboard, undo, every region type, Insert

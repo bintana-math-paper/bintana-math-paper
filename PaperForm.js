@@ -36,6 +36,8 @@ class PaperForm extends Form {
         this.findAt = -1;
         this.findKey = "";
         this.findHit = null;
+        this.untitledName = "untitled-" + Date.now().toString(36) +
+                            ".mpaper.autosave";
         this.pageZoom  = 1;
         this.zoomTimer = null;
         this.sheetDrawn = null;
@@ -1131,7 +1133,7 @@ class PaperForm extends Form {
             this.updateTitle();
             Recovery.clear(path);
             if (wasUntitled)
-                Recovery.clearUntitled();
+                Recovery.clearUntitled(this.untitledName);
             this.undo.MarkClean();
             this.updateUndo();
             this.Status.Text = "Saved " + path;
@@ -1150,7 +1152,7 @@ class PaperForm extends Form {
         if (this.path)
             Recovery.write(this.document, this.path);
         else
-            Recovery.writeUntitled(this.document);
+            Recovery.writeUntitled(this.document, this.untitledName);
     }
 
     /* Forget the copy of the paper that is about to be replaced or closed. */
@@ -1158,29 +1160,42 @@ class PaperForm extends Form {
         if (this.path)
             Recovery.clear(this.path);
         else
-            Recovery.clearUntitled();
+            Recovery.clearUntitled(this.untitledName);
     }
 
     /* A copy in the cache means the last run ended with an unsaved paper:
      * read it, remove it, and ask. */
     offerUntitledRecovery() {
-        if (this.captureDirectory || this.mathmlPath || !Recovery.hasUntitled())
+        if (this.captureDirectory || this.mathmlPath)
             return;
-        const document = Recovery.readUntitled();
-        Recovery.clearUntitled();
-        if (!document)
+        const files = Recovery.untitledFiles();
+        if (!files.length)
             return;
-        Confirm.Ask(Locale.Text("There is an autosaved copy of a paper that was never saved. Recover it?"),
-                    () => {
-            if (this.closing)
-                return;
-            this.newDocument(document, "");
-            this.dirty = true;
-            Recovery.writeUntitled(this.document);
-            this.updateTitle();
-            this.Status.Text = "Recovered an unsaved paper";
-        }, { Title: "Recover an unsaved paper", Accept: "Recover",
-             Cancel: "Discard" });
+        files.sort((a, b) => {
+            const left = File.Info(a), right = File.Info(b);
+            const at = left ? new Date(left.Modified).getTime() : 0;
+            const bt = right ? new Date(right.Modified).getTime() : 0;
+            return bt - at;
+        });
+        for (let i = 0; i < files.length; i++) {
+            const name = Path.Name(files[i]);
+            const document = Recovery.readUntitled(name);
+            Recovery.clearUntitled(name);
+            if (!document)
+                continue;
+            Confirm.Ask(Locale.Text("There is an autosaved copy of a paper that was never saved. Recover it?"),
+                        () => {
+                if (this.closing)
+                    return;
+                this.newDocument(document, "");
+                this.dirty = true;
+                Recovery.writeUntitled(this.document, this.untitledName);
+                this.updateTitle();
+                this.Status.Text = "Recovered an unsaved paper";
+            }, { Title: "Recover an unsaved paper", Accept: "Recover",
+                 Cancel: "Discard" });
+            return;
+        }
     }
 
     /* A copy that is there when a paper opens means the last run did not

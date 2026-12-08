@@ -47,7 +47,7 @@ trap cleanup EXIT
 export HOME="$TMP/home"
 export XDG_CACHE_HOME="$TMP/cache"
 mkdir -p "$XDG_CACHE_HOME/io.github.getbintana.MathPapper" "$HOME"
-COPY="$XDG_CACHE_HOME/io.github.getbintana.MathPapper/untitled.mpaper.autosave"
+COPY="$XDG_CACHE_HOME/io.github.getbintana.MathPapper/untitled-test.mpaper.autosave"
 
 seed() {
     cat > "$COPY" <<'JSON'
