@@ -41,7 +41,7 @@ the rest are ordered by what they cost against what they return.
 | A6 | **The window title never named the file** or said it had unsaved changes. | `PaperForm.form`, `PaperForm.js` | XS | **Done** |
 | A7 | **The status bar showed the Qalculate version**, not the page, and no “calculating” page context. | `PaperForm.js`, `updateStatus()` | XS | **Done** |
 | A8 | **A region cannot be moved to another page.** Dragging clamps it to its page; pasting a region from another paper keeps its `page` and can add blank pages. | `Document.js`, `moveRegion()`/`nudgeGeometry()` | S | **Done**: Move to page… in the context menu; a paste from a longer paper lands on the page on screen |
-| A9 | **Unit conversion works but is hidden and drawn wrong.** `2 m to ft =` evaluates, but `to` is typeset as an italic variable; `2 m -> ft` evaluates and does not parse, so the region cannot be edited in place. | `MathAst.js`; verified with the engine | S | Planned |
+| A9 | **Unit conversion works but is hidden and drawn wrong.** `2 m to ft =` evaluates, but `to` is typeset as an italic variable; `2 m -> ft` evaluates and does not parse, so the region cannot be edited in place. | `MathAst.js`; verified with the engine | S | **Done**: a `convert` node, `to` upright, `->` and `→` read as the same, both sides editable |
 | A10 | **A result cannot be copied** as text, LaTeX or MathML; only the whole region can. | `PaperForm.js`, region context menu | S | **Done**: Copy result, and as LaTeX on 5.12 |
 | A11 | **Autosave skips papers that were never saved**, exactly the ones a crash loses. | `Recovery.js`, `pathFor()`; `PaperForm.js`, `autosave()` | S | **Done**: a copy in the cache, offered at the next start |
 | A12 | **An unknown function name is silently read as multiplication.** `sinn(x) =` answers `"sinn" · x`; `foo(2) =` answers `2 "foo"`. | `Engine.js`/Qalculate; verified | S | Planned |
@@ -125,7 +125,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 1. **Safety and keys**: C3, C5, A3 (the row and parameter buttons), A11 (one
    copy per user, shared by two windows).
 2. **No silent wrong answers**: E4, E5, E9, E13, E17, E18.
-3. **Paper and units**: A9, B2, B5, B6, A16, E11.
+3. **Paper and units**: B2, B5, B6, A16, E11.
 4. **Discovery**: B3, B4, B7, B8, A17, A12.
 5. **Scale**: B1, B9, B10, B11, C1, C2, C6, C8, B12.
 
