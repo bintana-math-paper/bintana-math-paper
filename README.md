@@ -264,6 +264,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   graph, text, formula, table, matrix, solve/ODE block or image on the
   clipboard as a PNG (a data region is its chart, not its table).  Each is
   undoable.
+- **Drag and drop**: a `.mpaper` dropped on the sheet opens it; a CSV or TSV
+  becomes a data region where it fell, with its first two columns chosen, and
+  a PNG, JPEG, WebP, BMP or TIFF an image.
 - **Save/open** `.mpaper` (JSON, no hidden state), with each region's page and
   rectangle saved beside its source; **PDF export** draws those same
   coordinates, with wrapped text, 2D source, solve blocks, ODE curves and
@@ -864,7 +867,8 @@ check the saved document; `tests/undo.sh` checks that text typed in place
 survives Undo/Redo and that a move is undone after a snapshot restore;
 `tests/unsaved.sh` checks that the unsaved-changes question saves, discards or
 cancels; `tests/untitled.sh` seeds the cache with an unsaved paper, checks
-that Discard removes it and Recover opens it; `tests/textedit.sh` types a
+that Discard removes it and Recover opens it; `tests/drop.sh` drops a CSV
+onto the sheet and a paper on top; `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the
 palette at a crosshair and puts a unit after a number with Insert unit;

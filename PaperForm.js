@@ -86,12 +86,15 @@ class PaperForm extends Form {
 
         this.captureDirectory = "";
         this.mathmlPath = "";
+        this.dropArgs = [];
         for (let i = 0; i < Application.Arguments.length; i++) {
             const argument = String(Application.Arguments[i]);
             if (argument.indexOf("--capture=") === 0)
                 this.captureDirectory = argument.slice(10);
             else if (argument.indexOf("--mathml=") === 0)
                 this.mathmlPath = argument.slice(9);
+            else if (argument.indexOf("--drop=") === 0)
+                this.dropArgs.push(argument.slice(7));
             else if (argument === "--page")
                 this.startPage = true;
             else if (argument === "--no-sidebar")
@@ -105,6 +108,12 @@ class PaperForm extends Form {
         /* A copy of the unsaved changes every half minute, beside the paper;
          * a clean save or close removes it (`autosave`). */
         this.recoveryTimer = Timer.Every(30000, () => this.autosave());
+        /* A test may hand files as if they were dropped on the sheet. */
+        if (this.dropArgs.length)
+            Timer.After(800, () => {
+                if (this.document)
+                    this.dropFiles(this.dropArgs, this.dropPoint());
+            });
 
         try {
             const given = Application.Arguments[0];
@@ -3828,7 +3837,95 @@ class PaperForm extends Form {
                                     ["Every file", "*"]] },
                         (path) => this.insertImage(path));
     }
-    insertImage(path) {
+    /* ------------------------------------------------------ drag and drop */
+
+    /* A file dropped on the sheet: a paper opens, a table or a picture is
+     * placed where it fell.  `--drop=<path>` hands the same paths for a
+     * test. */
+    PageCanvas_FileDrop(paths, x, y) {
+        this.dropFiles(paths, this.sheetPoint(x, y));
+    }
+
+    dropPoint() {
+        const margins = this.pageMargins();
+        return { page: this.currentPageNumber(),
+                 x: margins.left,
+                 y: Document.contentTop(this.document) };
+    }
+
+    dropFiles(paths, point) {
+        if (!this.document || !Array.isArray(paths) || !paths.length)
+            return;
+        for (let i = 0; i < paths.length; i++) {
+            const path = paths[i];
+            const ext = Path.Extension(path).toLowerCase();
+            if (ext === "mpaper") {
+                if (paths.length > 1)
+                    this.Status.Text = "A paper replaces the sheet; only " +
+                                       Path.Name(path) + " is opened";
+                this.whenSaved(() => this.open(path));
+                return;
+            }
+            if (["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"]
+                    .indexOf(ext) >= 0) {
+                this.insertImage(path, point);
+                continue;
+            }
+            if (["csv", "tsv", "txt"].indexOf(ext) >= 0) {
+                this.insertDataFile(path, point);
+                continue;
+            }
+            Message.Warning("This file is not a paper, a table or an image: {0}",
+                            Path.Name(path));
+        }
+    }
+
+    insertDataFile(path, point) {
+        try {
+            let text = File.Load(path);
+            if (Path.Extension(path).toLowerCase() === "tsv")
+                text = text.split("\t").join(",");
+            const page = this.pageSize();
+            const margins = this.pageMargins();
+            const width = page.width - margins.left - margins.right;
+            const height = 280;
+            const table = Data.parse(text);
+            const data = {
+                type: "data", source: text, xcolumn: "", ycolumn: "",
+                chart: "scatter", degree: 1, bins: 0,
+                model: "polynomial", palette: "default", band: "none"
+            };
+            if (table.headers.length >= 2) {
+                data.xcolumn = table.headers[0];
+                data.ycolumn = table.headers[1];
+            } else if (table.headers.length) {
+                data.xcolumn = table.headers[0];
+            }
+            if (point) {
+                data.page = point.page;
+                data.x = Math.max(0, Math.min(page.width - width, point.x));
+                data.y = Math.max(0, Math.min(page.height - height, point.y));
+                data.width = width;
+                data.height = height;
+            }
+            this.document.regions.push(data);
+            if (!point)
+                this.placeNewRegion(data);
+            this.rebuild();
+            this.recalculate();
+            this.dirty = true;
+            this.commit("Drop a data file");
+            const at = this.document.regions.indexOf(data);
+            this.pageSelection = at;
+            this.renderPageView();
+            this.revealRegion(at);
+            this.Status.Text = "Dropped " + Path.Name(path);
+        } catch (error) {
+            Message.Error("Could not insert {0}: {1}", path, error.message);
+        }
+    }
+
+    insertImage(path, point) {
         try {
             const bytes = File.LoadBytes(path);
             const bitmap = Bitmap.FromBytes(bytes);
@@ -3847,19 +3944,30 @@ class PaperForm extends Form {
                 crop: { x: 0, y: 0, width: bitmap.Width, height: bitmap.Height },
                 alt: Path.Name(path)
             };
+            if (point) {
+                data.page = point.page;
+                data.x = Math.max(0, Math.min(page.width - width,
+                                              point.x - width / 2));
+                data.y = Math.max(0, Math.min(page.height - height, point.y));
+                data.width = width;
+                data.height = height;
+            }
             this.document.regions.push(data);
-            this.placeNewRegion(data);
-            data.width = width;
-            data.height = height;
+            if (!point) {
+                this.placeNewRegion(data);
+                data.width = width;
+                data.height = height;
+            }
             this.rebuild();
             this.recalculate();
             this.dirty = true;
-            this.commit("Insert image");
+            this.commit(point ? "Drop an image" : "Insert image");
             const at = this.document.regions.indexOf(data);
             this.pageSelection = at;
             this.renderPageView();
             this.revealRegion(at);
-            Timer.After(0, () => this.openRegionSettings(at));
+            if (!point)
+                Timer.After(0, () => this.openRegionSettings(at));
         } catch (error) {
             Message.Error("Could not insert {0}: {1}", path, error.message);
         }

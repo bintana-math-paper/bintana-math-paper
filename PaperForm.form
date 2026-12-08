@@ -1263,6 +1263,7 @@
                       "name": "PageCanvas",
                       "properties": {
                         "Focusable": true,
+                        "AcceptFiles": true,
                         "Height": 900,
                         "Width": 643,
                         "Tooltip": "The printed page. Click selects; double-click edits; Ctrl+click opens settings."
