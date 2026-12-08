@@ -308,6 +308,15 @@ bintana-gui .
 `libqalculate 5.9` is enough for evaluation.  LaTeX result rendering and the
 LaTeX round trip need **5.12 or newer**; without it the result is text.
 
+A paper can be written without the window, for a batch or a test:
+
+```sh
+bintana-gui . paper.mpaper --pdf=paper.pdf
+```
+
+The same run writes `--capture=<dir>/window.png` or `--mathml=<file>.html`
+instead, and closes.
+
 The app opens a small example paper.  **Notation** opens a sheet with every
 form the 2D typesetter knows.  **Help > Keyboard shortcuts** (F1) lists every
 key of the sheet, the formula editor and the text editor.
@@ -870,7 +879,8 @@ survives Undo/Redo and that a move is undone after a snapshot restore;
 cancels; `tests/untitled.sh` seeds the cache with an unsaved paper, checks
 that Discard removes it and Recover opens it; `tests/drop.sh` drops a CSV
 onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
-picture; `tests/textedit.sh` types a
+picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
+`tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the
 palette at a crosshair and puts a unit after a number with Insert unit;

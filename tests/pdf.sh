@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# A paper written without the window: --pdf=<file> evaluates, writes and
+# closes.  pdftotext, when installed, reads the title back.
+#
+#   ./tests/pdf.sh
+set -euo pipefail
+
+if [[ ${BINTANA_PDF_CHILD:-} != 1 ]]; then
+    exec xvfb-run -a -s "-screen 0 1440x900x24" \
+        env BINTANA_PDF_CHILD=1 "$0" "$@"
+fi
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+BINTANA=${BINTANA:-$(dirname "$ROOT")/bintana/build/bintana}
+GUI=${BINTANA_GUI:-$(dirname "$BINTANA")/bintana-gui}
+
+if [[ ! -x $GUI ]]; then
+    echo "pdf.sh: no bintana-gui at $GUI -- set BINTANA_GUI=<path>" >&2
+    exit 2
+fi
+
+if [[ -z ${BINTANA_LIB_PATH:-} ]]; then
+    export BINTANA_LIB_PATH="$ROOT/lib"
+    if [[ -d $(dirname "$ROOT")/bintana-qalculate/build/lib ]]; then
+        BINTANA_LIB_PATH="$BINTANA_LIB_PATH:$(dirname "$ROOT")/bintana-qalculate/build/lib"
+    fi
+fi
+
+TMP=$(mktemp -d)
+cleanup() { rm -rf "$TMP"; }
+trap cleanup EXIT
+
+PAPER=$TMP/headless.mpaper
+OUT=$TMP/headless.pdf
+cat > "$PAPER" <<'JSON'
+{ "format": "bintana-mathpaper/1", "title": "Headless PDF",
+  "precision": 10, "margin": 48,
+  "regions": [
+    { "type": "text", "source": "Headless PDF", "style": "title" },
+    { "type": "math", "source": "mass := 2 kg" },
+    { "type": "math", "source": "mass * 3 = " }
+  ] }
+JSON
+
+if ! timeout 40 "$GUI" "$ROOT" "$PAPER" --no-sidebar --pdf="$OUT" \
+        > "$TMP/app.log" 2>&1; then
+    echo "pdf: the headless run failed" >&2
+    cat "$TMP/app.log" >&2 || true
+    exit 1
+fi
+if [[ ! -s $OUT ]]; then
+    echo "pdf: no file was written" >&2
+    cat "$TMP/app.log" >&2 || true
+    exit 1
+fi
+if command -v pdftotext >/dev/null 2>&1; then
+    if ! pdftotext "$OUT" - 2>/dev/null | grep -q "Headless PDF"; then
+        echo "pdf: the title is not in the PDF" >&2
+        exit 1
+    fi
+fi
+
+echo "pdf: ok"

@@ -86,6 +86,7 @@ class PaperForm extends Form {
 
         this.captureDirectory = "";
         this.mathmlPath = "";
+        this.pdfPath = "";
         this.dropArgs = [];
         for (let i = 0; i < Application.Arguments.length; i++) {
             const argument = String(Application.Arguments[i]);
@@ -93,6 +94,8 @@ class PaperForm extends Form {
                 this.captureDirectory = argument.slice(10);
             else if (argument.indexOf("--mathml=") === 0)
                 this.mathmlPath = argument.slice(9);
+            else if (argument.indexOf("--pdf=") === 0)
+                this.pdfPath = argument.slice(6);
             else if (argument.indexOf("--drop=") === 0)
                 this.dropArgs.push(argument.slice(7));
             else if (argument === "--page")
@@ -128,7 +131,8 @@ class PaperForm extends Form {
         }
 
         /* With no paper named, the last one when the preference says so. */
-        if (this.prefs.reopen && !this.captureDirectory && !this.mathmlPath) {
+        if (this.prefs.reopen && !this.captureDirectory && !this.mathmlPath &&
+            !this.pdfPath) {
             let last = "";
             try {
                 last = Settings.Get("lastFile", "");
@@ -156,7 +160,7 @@ class PaperForm extends Form {
      * Widget.Capture(); `--mathml=<file>` writes the MathML HTML.  Both wait
      * for layout and then close. */
     scheduleOutput() {
-        if (!this.captureDirectory && !this.mathmlPath)
+        if (!this.captureDirectory && !this.mathmlPath && !this.pdfPath)
             return;
         /* the results, and then a frame: the sheet changes size when they
          * are applied, and a control is captured once GTK has laid it out */
@@ -176,6 +180,13 @@ class PaperForm extends Form {
                               Mathml.document(this.document));
                 } catch (error) {
                     Logger.Warning("math-papper MathML: " + error.message);
+                }
+            }
+            if (this.pdfPath) {
+                try {
+                    Pdf.write(this.pdfPath, this.document, this.engine);
+                } catch (error) {
+                    Logger.Warning("math-papper PDF: " + error.message);
                 }
             }
             this.Close();
@@ -1222,7 +1233,7 @@ class PaperForm extends Form {
     /* A copy in the cache means the last run ended with an unsaved paper:
      * read it, remove it, and ask. */
     offerUntitledRecovery() {
-        if (this.captureDirectory || this.mathmlPath)
+        if (this.captureDirectory || this.mathmlPath || this.pdfPath)
             return;
         const files = Recovery.untitledFiles();
         if (!files.length)
@@ -1259,7 +1270,7 @@ class PaperForm extends Form {
      * the copy is gone either way, because the question was asked. */
     offerRecovery() {
         if (this.closing || this.captureDirectory || this.mathmlPath ||
-            !this.path || !Recovery.exists(this.path))
+            this.pdfPath || !this.path || !Recovery.exists(this.path))
             return;
         const path = this.path;
         const document = Recovery.read(path);
@@ -5496,7 +5507,7 @@ class PaperForm extends Form {
      * asks first.  The debug flags close without asking. */
     Form_Close() {
         if (this.dirty && !this.closeAgreed && !this.captureDirectory &&
-            !this.mathmlPath) {
+            !this.mathmlPath && !this.pdfPath) {
             this.whenSaved(() => {
                 this.closeAgreed = true;
                 this.Close();
