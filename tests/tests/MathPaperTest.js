@@ -716,6 +716,18 @@ class MathPaperTest extends Test {
         this.Check(bounded.regions[0].residual.indexOf("x <= 1 (ok)") >= 0,
                    bounded.regions[0].residual);
 
+        const unicode = this.doc();
+        unicode.regions.push({
+            type: "solve", equations: "x = 2", variables: "x",
+            guess: "0", mode: "minerr", constraints: "x ≤ 1"
+        });
+        this.engine.evaluateDocument(unicode);
+        this.Eq(unicode.regions[0].error, "");
+        this.Check(unicode.regions[0].result.indexOf("x = 1.000") === 0,
+                   unicode.regions[0].result);
+        this.Check(unicode.regions[0].residual.indexOf("x ≤ 1 (ok)") >= 0,
+                   unicode.regions[0].residual);
+
         const sum = this.doc();
         sum.regions.push({
             type: "solve", equations: "x = 0\ny = 0",
@@ -2818,6 +2830,22 @@ class MathPaperTest extends Test {
         this.Eq(Engine.reused, 0);
         this.Check(document.regions[3].result.indexOf("y(1) = 0.04979") === 0,
                    document.regions[3].result);
+
+        /* A definition used only in a constraint, a path or a level value is
+         * part of the region's dependency key; editing it must invalidate. */
+        const solve = { type: "solve", equations: "x = 1", variables: "x",
+                        constraints: "x <= cap" };
+        this.Check(Engine.regionNames(solve).indexOf("cap") >= 0,
+                   "a constraint names a definition");
+        const plot3d = {
+            type: "plot3d", surfaces: [{ equation: "z = x" }],
+            paths: [{ at: "C: (t, t, lim), 0 <= t <= 1" }],
+            levels: { values: "low, high", gradient: "gx, gy" }
+        };
+        const names = Engine.regionNames(plot3d);
+        for (const name of ["lim", "low", "high", "gx", "gy"])
+            this.Check(names.indexOf(name) >= 0,
+                       "a 3D plot names " + name);
     }
 
     testMathStyles() {
