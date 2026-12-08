@@ -68,13 +68,16 @@ The two known-wrong chains show the limit of line checking:
   answer is a real root.
 
 So line-level verification is necessary but not sufficient. `chains.py` checks
-the chain instead and **catches both**:
+the chain instead:
 
-- `dsolve`: `wrong-start` — the input's operation never appears in the chain.
-- `solve(x^5-x+1)`: `claim-vs-answer` — the claim says no real solution and the
-  answer is `x=-1.1673`.
+- **start**: a derivative, integral or limit chain mentions its operation, and
+  a series or factorisation chain mentions its argument;
+- **end**: the last step that is not a "Check:" line ends at the engine's
+  answer (40 core problems have one expression to compare);
+- **claim**: a "no real solution" claim when the answer is a real number.
 
-On the core corpus it reports **0** problems.
+It catches both known chains (`wrong-start` for `dsolve`, `claim-vs-answer` for
+the quintic) and reports **0** problems on the core corpus.
 
 ## What the output looks like
 
@@ -114,9 +117,7 @@ equation step, a limit value). `results/` is ignored; the goldens in
 
 ## Next
 
-1. More chain shapes: the first line starts at the input, the last ends at the
-   answer (the two here are the claim and the missing operation).
-2. The `MathAst` reader for the `math` lines (GiAC syntax): the renderer needs
-   it before a derivation region can show a step.
-3. The guide's exercises added to the corpus; the 54 here are the shape, not the
-   final set.
+1. The guide's exercises added to the corpus (`guide-examples.mpaper` needs its
+   definitions expanded first); the 54 here are the shape, not the final set.
+2. The `MathAst` reader is in place (`StepSource.js`); the next product step is
+   stage 2, the `bintana-giac` plugin.

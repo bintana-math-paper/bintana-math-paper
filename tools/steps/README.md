@@ -95,8 +95,10 @@ three-variable factorisation); the four problems with units get none in the
 host build. `check.py` proves 165 identity clauses with no failure; the two
 **known wrong chains** in `corpus/known.txt` (`dsolve` and a quintic) slip
 through line checking, and `chains.py` catches them (`wrong-start` and
-`claim-vs-answer`), with 0 problems on the core corpus. `test_parse.py`,
-`test_check.py` and `test_chains.py` run without the engine.
+`claim-vs-answer`), with 0 problems on the core corpus. `chains.py` also checks
+that a chain starts at its operation and that its last step ends at the
+answer. `test_parse.py`, `test_check.py` and `test_chains.py` run without the
+engine.
 
 `python3 tools/steps/test_parse.py` runs the parser tests over `golden/`; it
 needs no engine.
