@@ -1784,9 +1784,29 @@ class MathPaperTest extends Test {
         this.Check(Pdf.height(parsed.regions[0], 400,
                               parsed.mathStyles, parsed.textStyles) > 20,
                    "the table has a height");
+        this.Eq(Tabular.rows({ rows: [["a", "b"], ["1"], []] }).length, 3,
+                "a ragged table keeps its rows");
+        this.Eq(Tabular.columns(Tabular.rows(
+                    { rows: [["a", "b"], ["1"]] })), 2,
+                "the widest row sets the columns");
+        this.Eq(Tabular.rows({ rows: "not a table" }).length, 0,
+                "a table without rows is empty");
+        this.Check(Tabular.lineHeight(document.textStyles, "body") > 0,
+                   "a body row has a line height");
         const html = Mathml.document(parsed);
         this.Check(html.indexOf("<table") > 0 &&
                    html.indexOf("<th") > 0, "the table is HTML");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-table-draw.png");
+        Drawing.Save(png, 300, 80, (p, width, height) => {
+            Tabular.draw(p, width, height,
+                         { rows: [["a", "b"], ["1", "2"]], header: true,
+                           border: true, align: "center", style: "body" },
+                         document.textStyles);
+        });
+        this.Check(File.Info(png).Size > 0, "the table draws a PNG");
+        File.Delete(png);
 
         const path = Path.Join(Application.CacheDirectory,
                                "math-table-test.pdf");

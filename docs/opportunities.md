@@ -78,7 +78,7 @@ the rest are ordered by what they cost against what they return.
 | C3 | **The undo stack stores two full JSON snapshots per step**, and stops at 100; with base64 images that is twice the memory it needs. Now each state is one object shared with the step beside it. | `PaperForm.js`, `commit()`/`snapshot()` | S, **done** |
 | C5 | **The status error count omits data and matrix errors.** Now a matrix's summary is probed once per input and counted; a data summary too if it throws. | `PaperForm.js`, `regionError()`; `LinearAlgebra.errorOf()` | XS, **done** |
 | C6 | **Tests that click pixels**: the sixteen UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
-| C7 | **Coverage**: `Tabular` has no direct test (only through the PDF); no fuzz of `Document.parse`/`MathAst` round trips. | The document round trip now compares every region's key; Tabular and a fuzz remain. | S, **partial** |
+| C7 | **Coverage**: `Tabular` has no direct test (only through the PDF); no fuzz of `Document.parse`/`MathAst` round trips. | The document round trip compares every region's key and Tabular has direct tests; a fuzz remains. | S, **partial** |
 | C8 | **No CI**: `tests/run.sh` is manual and there is no workflow. | repository root | S |
 
 ## D. Documentation and process
