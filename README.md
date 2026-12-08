@@ -35,7 +35,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   width*, *Go to page…* and *Problems…*), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break), **Format** (result, plot, equation and
   text styles, bold/italic/list, text alignment, *Align regions* and *Separate
-  overlapping regions*), **Math** (Calculate now, Automatic calculation) and
+  overlapping regions*), **Math** (Calculate now, Automatic calculation, Factor) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
   **File > New paper** starts a blank sheet; the first window opens a small
   example paper.  The window title names the paper and marks it with `•`
@@ -116,7 +116,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   margin the same way.  The **arrows** move the selected region a point at a
   time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
-  **Region settings…** button does the same.  A **Pg** region starts an
+  **Region settings…** button does the same.  The dialog's **Cancel** puts
+  the region back as it was; **Close** keeps the changes.  A **Pg** region starts an
   explicit page.
   A text region wears a **text style** chosen in the sidebar or the context
   menu: **Body**, **Heading**, **Title**, or any style made in **Format >
@@ -202,7 +203,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   slots of the 2D editor.  The Units palette has a **to** button that inserts
   the conversion with two slots.
 - **Symbolic factors**: `factor(x^2 - 1)` is `[(x + 1) (x − 1)]`; Insert >
-  Function and the Functions palette list it.
+  Function and the Functions palette list it, and **Math > Factor** wraps the
+  selected formula (an equation's left side or a definition's right side).
+- **Unknown functions are named**: Qalculate reads `sinn(x)` as `sinn` times
+  `x`; the answer is kept, drawn in amber, counted as a warning in the
+  status bar and listed by **View > Problems…**.
 - **Definitions in dependency order**: a definition can use a value written
   below it; cycles are reported per region.
 - **Significant digits** in the strip above the sheet: results, formatted

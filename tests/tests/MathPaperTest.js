@@ -1685,6 +1685,47 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* An unknown `name(...)` is read by Qalculate as the variable "name"
+     * times the argument; the region keeps the answer but says so. */
+    testUnknownFunctionWarning() {
+        const document = this.doc();
+        this.math(document, "sinn(x) =");
+        this.math(document, "sqrt(4) =");
+        this.math(document, "f(x) := x^2");
+        this.math(document, "f(3) =");
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        this.Check(document.regions[0].warning.indexOf("sinn") >= 0,
+                   document.regions[0].warning);
+        this.Check(document.regions[0].result.indexOf("sinn") >= 0,
+                   "the answer is kept: " + document.regions[0].result);
+        this.Eq(document.regions[1].warning, "");
+        this.Eq(document.regions[2].warning, "");
+        this.Eq(document.regions[3].warning, "");
+    }
+
+    /* Math > Factor wraps an expression, an equation's left side or a
+     * definition's right side, and refuses a comparison. */
+    testFactorSource() {
+        this.Eq(Engine.factorSource("x^2 - 1"), "factor(x^2 - 1)");
+        this.Eq(Engine.factorSource("x^2 - 1 ="), "factor(x^2 - 1) =");
+        this.Eq(Engine.factorSource("x^2 - 1 = 0"),
+                "factor(x^2 - 1) = 0");
+        this.Eq(Engine.factorSource("f(x) := x^2 - 1"),
+                "f(x) := factor(x^2 - 1)");
+        this.Eq(Engine.factorSource("x <= 2"), "");
+        this.Eq(Engine.factorSource(""), "");
+
+        const document = this.doc();
+        this.math(document, Engine.factorSource("x^2 - 1 ="));
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        this.Check(document.regions[0].result.indexOf("x + 1") >= 0,
+                   document.regions[0].result);
+        this.Check(document.regions[0].result.indexOf("x − 1") >= 0,
+                   document.regions[0].result);
+    }
+
     /* Scientific notation is one number, so a result such as 1.5e-13 can be
      * edited in place; `2e` stays 2 times Euler's number. */
     testScientificNotation() {

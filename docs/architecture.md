@@ -77,7 +77,7 @@ reads a raw region into that shape; `parse` and `regionData` both use it, so a
 field cannot be read and not saved, or saved and not read.  `cloneRegion` is
 the single constructor for
 copies used by duplicate, region clipboard and page clipboard.  Result fields
-(`result`, `error`, `latex`, `approximate`, `samples`, `series`, `names`,
+(`result`, `error`, `warning`, `latex`, `approximate`, `samples`, `series`, `names`,
 `xmin`, `xmax`) are never serialised.  The complete field reference, including
 the flow layout used when coordinates are omitted and a headless way to check
 a hand-written paper, is [File format](format.md).

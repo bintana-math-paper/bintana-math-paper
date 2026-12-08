@@ -1731,6 +1731,13 @@
         {
           "name": "MnuMathPrecision",
           "text": "Precision…"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuMathFactor",
+          "text": "Factor"
         }
       ]
     },

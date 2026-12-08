@@ -4720,8 +4720,11 @@ class PaperForm extends Form {
         const problems = [];
         for (let i = 0; i < this.document.regions.length; i++) {
             const error = this.regionError(this.document.regions[i]);
+            const warning = this.regionWarning(this.document.regions[i]);
             if (error)
                 problems.push({ index: i, error: error });
+            else if (warning)
+                problems.push({ index: i, error: "Warning: " + warning });
         }
         if (!problems.length) {
             const none = new Label();
@@ -4945,6 +4948,30 @@ class PaperForm extends Form {
         FormatBar.Visible = true;
         this.MnuViewFormatBar.Value = true;
         Precision.SetFocus();
+    }
+
+    /* Math > Factor: the selected formula wrapped in factor(), keeping an
+     * equation's right side or a definition's name.  With no formula
+     * selected it starts one with factor(). */
+    MnuMathFactor_Click() {
+        if (!this.document)
+            return;
+        const index = this.pageSelection;
+        const region = index >= 0 ? this.document.regions[index] : null;
+        if (!region || region.type !== "math" ||
+            !String(region.source || "").trim()) {
+            this.addRegion("math");
+            const at = this.document.regions.length - 1;
+            if (at >= 0)
+                this.setMathSource(at, "factor()", "Factor");
+            return;
+        }
+        const source = Engine.factorSource(region.source);
+        if (!source) {
+            this.Status.Text = "Select an expression to factor";
+            return;
+        }
+        this.setMathSource(index, source, "Factor");
     }
 
     /* ------------------------------------------------------------ variables */
@@ -5463,6 +5490,11 @@ class PaperForm extends Form {
             return;
 
         this.flushEdits();
+        /* Cancel puts the region back as it was; the dialog edits it live,
+         * so a copy is the only record of the inputs. */
+        const before = Document.cloneRegion(region);
+        const wasDirty = this.dirty;
+        let cancelled = false;
         view.data = region;
         view.mathStyles = this.document.mathStyles;
         view.textStyles = this.document.textStyles;
@@ -5501,9 +5533,18 @@ class PaperForm extends Form {
         row.Arrangement = "Horizontal";
         row.HAlign = "End";
         row.Spacing = 6;
+        const cancel = new Button();
+        cancel.Text = "Cancel";
+        cancel.Cancel = true;
+        cancel.Width = 110;
+        cancel.Height = 34;
+        cancel.On("Click", () => {
+            cancelled = true;
+            dlg.Close();
+        });
+        row.Add(cancel);
         const close = new Button();
         close.Text = "Close";
-        close.Cancel = true;
         close.Width = 110;
         close.Height = 34;
         close.On("Click", () => dlg.Close());
@@ -5512,14 +5553,18 @@ class PaperForm extends Form {
 
         dlg.Add(host);
         dlg.On("Close", () => {
-            this.dirty = true;
+            if (cancelled && before)
+                this.document.regions[index] = before;
+            this.dirty = cancelled ? wasDirty : true;
             this.rebuild();
             this.recalculate();
             this.renderPageView();
             this.pageSelection = index;
             this.updateSelectionInfo();
             PageCanvas.Redraw();
-            this.commit(this.regionLabel(region) + " settings");
+            if (!cancelled)
+                this.commit(this.regionLabel(this.document.regions[index]) +
+                            " settings");
         });
         dlg.Show();
     }
@@ -5537,6 +5582,10 @@ class PaperForm extends Form {
      * whose summaries are made outside the evaluation pass.  The answer is
      * kept on the region for its inputs, so a status update does not compute
      * a matrix again on every keystroke. */
+    regionWarning(region) {
+        return region && region.warning ? region.warning : "";
+    }
+
     regionError(region) {
         if (!region)
             return "";
@@ -5571,10 +5620,13 @@ class PaperForm extends Form {
             return;
         }
 
-        let errors = 0;
-        for (let i = 0; i < this.document.regions.length; i++)
+        let errors = 0, warnings = 0;
+        for (let i = 0; i < this.document.regions.length; i++) {
             if (this.regionError(this.document.regions[i]))
                 errors++;
+            else if (this.regionWarning(this.document.regions[i]))
+                warnings++;
+        }
 
         const page = this.currentPageNumber();
         const pages = Math.max(1, Pdf.pageCount(this.document));
@@ -5591,6 +5643,9 @@ class PaperForm extends Form {
         }
         if (errors)
             text += " · " + errors + " error" + (errors === 1 ? "" : "s");
+        if (warnings)
+            text += " · " + warnings + " warning" +
+                    (warnings === 1 ? "" : "s");
         if (stale && !this.passJob && !this.sceneWork.length)
             text += " · " + stale + " result" + (stale === 1 ? "" : "s") +
                     (stale === 1 ? " needs" : " need") + " Calculate";

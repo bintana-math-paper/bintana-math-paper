@@ -1158,7 +1158,8 @@ class MathRegion extends Component {
                 const resultStyle = this.resultStyle();
                 if (this.data && this.data.error)
                     resultStyle.color = "#a51d2d";
-                else if (this.data && Document.isStale(this.data))
+                else if (this.data &&
+                         (this.data.warning || Document.isStale(this.data)))
                     resultStyle.color = "#8a6d00";
                 MathLayout.draw(p, rx, ry, this.inlineResult,
                                 Math.max(40, viewWidth - rx - 4),
@@ -1892,7 +1893,7 @@ class MathRegion extends Component {
         const style = this.resultStyle();
         if (this.data.error)
             style.color = "#a51d2d";
-        else if (Document.isStale(this.data))
+        else if (this.data.warning || Document.isStale(this.data))
             style.color = "#8a6d00";
         MathLayout.draw(p, 4, 3, this.data.latex, width - 8, height - 6,
                         style);
