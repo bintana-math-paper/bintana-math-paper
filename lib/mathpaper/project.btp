@@ -29,6 +29,7 @@
     "TextEdit.js",
     "Catalog.js",
     "Mathml.js",
-    "ResultFormat.js"
+    "ResultFormat.js",
+    "StepSource.js"
   ]
 }

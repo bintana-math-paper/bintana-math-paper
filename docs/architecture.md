@@ -478,6 +478,18 @@ is the only path from an edited tree back to the document.  Unknown syntax
 causes a parse failure; the renderer then falls back to the text it was given
 and Qalculate remains the evaluator.
 
+### `StepSource.js`
+
+The bridge for the step-by-step work (`tools/steps`): a step engine (FlowCE on
+GiAC) writes its math in GiAC syntax, and `StepSource.source` parses it with
+`MathAst` and answers the paper's own source.  It answers null for what the
+paper does not have -- a `±` root, a series' `...`, the `order_size` of a
+series, a GiAC unit (`3_m`), an inequality sign the parser does not know and a
+chain of equal signs -- and the caller falls back to the engine's text.
+`StepSource.clauses` splits a step written as facts at its top-level commas.
+No region uses it yet; it is the bridge the step-by-step work starts from, and
+`testStepSources` pins what it accepts and refuses.
+
 ### The window
 
 The form carries a real menu bar: the top-level `menus` in `PaperForm.form`

@@ -7019,4 +7019,24 @@ class MathPaperTest extends Test {
         this.Check(File.Info(path).Size > 0, "the paper with links was written");
         File.Delete(path);
     }
+
+    /* The step engine's math lines: the paper reads one when MathAst can
+     * parse it, and refuses the notation the paper does not have (a ± root, a
+     * series' ..., a GiAC unit) instead of drawing it wrong. */
+    testStepSources() {
+        const step = "diff(x^2*sin(x), x)=(diff(x^2, x)*sin(x)+x^2*diff(sin(x), x))";
+        const source = StepSource.source(step);
+        this.Check(source !== null, "a derivative step is readable");
+        this.Check(MathAst.parse(source) !== null, source);
+        this.Check(StepSource.source("integrate(x*sin(x),x)=(-x*cos(x)+integrate(cos(x),x))") !== null,
+                   "an integral step is readable");
+        this.Check(StepSource.source("x^2+1") !== null, "a plain expression is readable");
+        this.Check(StepSource.source("x=(-5±sqrt(1))/2") === null, "a ± root is refused");
+        this.Check(StepSource.source("integrate(3_m/s^2*x^2,x)") === null, "a GiAC unit is refused");
+        this.Check(StepSource.source("order_size(x)") === null, "the series' order is refused");
+        this.Check(StepSource.source("a=b=c") === null, "a chain of equal signs is refused");
+        const facts = StepSource.clauses("(-2)*(-3)=6,(-2)+(-3)=-5");
+        this.Check(facts !== null && facts.length === 2, "two facts split");
+        this.Check(StepSource.clauses("x=(-5±1)/2") === null, "a clause with ± is refused");
+    }
 }
