@@ -4064,6 +4064,35 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions.length, document.regions.length);
         this.Eq(parsed.regions[1].type, "math");
         this.Eq(parsed.regions[parsed.regions.length - 1].type, "text");
+        for (let i = 0; i < document.regions.length; i++)
+            this.Eq(Document.regionKey(parsed.regions[i]),
+                    Document.regionKey(document.regions[i]),
+                    "example region " + i + " survives the round trip");
+
+        const wide = this.doc();
+        wide.regions.push({ type: "text", source: "Prose", rich: true,
+                            style: "body" });
+        wide.regions.push({ type: "math", source: "x := 2" });
+        wide.regions.push({ type: "data", source: "x, y\n1, 2\n2, 4",
+                            xcolumn: "x", ycolumn: "y", chart: "scatter" });
+        wide.regions.push({ type: "matrix", source: "1, 2\n3, 4",
+                            operation: "inverse", right: "" });
+        wide.regions.push({ type: "table", rows: [["a", "b"], ["1", "2"]],
+                            header: true, align: "center", border: true,
+                            style: "body" });
+        wide.regions.push({ type: "plot", expression: "sin(x)", xmin: 0,
+                            xmax: 1, ymin: -1, ymax: 1, equal: true });
+        wide.regions.push({ type: "solve", equations: "x = 2", variables: "x",
+                            mode: "minerr", constraints: "x <= 2" });
+        wide.regions.push({ type: "ode", expression: "-y", x0: "0",
+                            y0: "1", x1: "1", steps: "20" });
+        const back = Document.parse(wide.toJSON());
+        this.Eq(back.regions.length, wide.regions.length);
+        for (let i = 0; i < wide.regions.length; i++)
+            this.Eq(Document.regionKey(back.regions[i]),
+                    Document.regionKey(wide.regions[i]),
+                    "region " + i + " (" + wide.regions[i].type +
+                    ") survives the round trip");
     }
 
     /* Find & Replace: the editable fields, case-insensitively, and never a
