@@ -256,7 +256,8 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   or every region when nothing is selected.  A region's right-click menu also
   copies its **result** (and the result's LaTeX when the calculator supplies
   it), moves it to another page, and for a formula offers its **linear
-  source**, **From LaTeX…** and **From MathML…**.  **Edit > Copy the region as an
+  source**, **From LaTeX…**, **From MathML…**, a **Matrix** submenu for a row
+  or a column and a **Function** submenu for a parameter.  **Edit > Copy the region as an
   image** puts the selected
   graph, text, formula, table, matrix, solve/ODE block or image on the
   clipboard as a PNG (a data region is its chart, not its table).  Each is

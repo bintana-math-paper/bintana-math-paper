@@ -4657,6 +4657,23 @@ class PaperForm extends Form {
                              text: view && view.picked
                                  ? "Do not pick for copy"
                                  : "Pick for copy" });
+                const tools = this.mathTools(region);
+                if (tools.matrix) {
+                    items.push({ name: "MnuCtxMatrixTools", text: "Matrix",
+                                 children: [
+                        { name: "MnuCtxRowAdd", text: "Add a row" },
+                        { name: "MnuCtxRowDel", text: "Remove the last row" },
+                        { name: "MnuCtxColAdd", text: "Add a column" },
+                        { name: "MnuCtxColDel", text: "Remove the last column" }
+                    ] });
+                }
+                if (tools.function) {
+                    items.push({ name: "MnuCtxFunctionTools", text: "Function",
+                                 children: [
+                        { name: "MnuCtxArgAdd", text: "Add a parameter" },
+                        { name: "MnuCtxArgDel", text: "Remove the last parameter" }
+                    ] });
+                }
             }
             if (region.result || region.latex)
                 items.push({ name: "MnuCtxCopyResult", text: "Copy result" });
@@ -4790,6 +4807,92 @@ class PaperForm extends Form {
         const view = this.viewAt(index);
         if (view)
             this.pickRegion(view, !view.picked);
+    }
+    MnuCtxRowAdd_Click() { this.matrixTool("row+", "Add a matrix row"); }
+    MnuCtxRowDel_Click() { this.matrixTool("row-", "Remove a matrix row"); }
+    MnuCtxColAdd_Click() { this.matrixTool("col+", "Add a matrix column"); }
+    MnuCtxColDel_Click() { this.matrixTool("col-", "Remove a matrix column"); }
+    MnuCtxArgAdd_Click() { this.parameterTool("add", "Add a parameter"); }
+    MnuCtxArgDel_Click() { this.parameterTool("remove", "Remove a parameter"); }
+
+    /* What a formula's context menu can do to it without its cursor: a
+     * matrix anywhere in the tree, and a function signature. */
+    mathTools(region) {
+        let ast = null;
+        try {
+            ast = MathAst.parse(region.source || "");
+        } catch (error) {
+            return { matrix: false, function: false };
+        }
+        if (!ast)
+            return { matrix: false, function: false };
+        return {
+            matrix: PaperForm.firstMatrix(ast) !== null,
+            function: ast.type === "assign" &&
+                      MathEdit.signatureContext(ast, ast) !== null
+        };
+    }
+
+    static firstMatrix(node) {
+        if (!node || typeof node !== "object")
+            return null;
+        if (node.type === "matrix")
+            return node;
+        const children = MathEdit.children(node);
+        for (let i = 0; i < children.length; i++) {
+            const found = PaperForm.firstMatrix(children[i]);
+            if (found)
+                return found;
+        }
+        return null;
+    }
+
+    matrixTool(kind, label) {
+        const index = this.pageSelection;
+        const region = this.selectedRegion();
+        if (!region || region.type !== "math")
+            return;
+        let ast = null;
+        try {
+            ast = MathAst.parse(region.source || "");
+        } catch (error) {
+            return;
+        }
+        const matrix = PaperForm.firstMatrix(ast);
+        if (!matrix)
+            return;
+        const context = MathEdit.matrixContext(ast, matrix);
+        if (!context)
+            return;
+        let columns = 0;
+        for (let r = 0; r < matrix.rows.length; r++)
+            columns = Math.max(columns, matrix.rows[r].length);
+        context.row = Math.max(0, matrix.rows.length - 1);
+        context.column = Math.max(0, columns - 1);
+        const answer = MathEdit.matrixChange(ast, context, kind);
+        this.setMathSource(index, MathAst.source(answer.root), label);
+    }
+
+    parameterTool(kind, label) {
+        const index = this.pageSelection;
+        const region = this.selectedRegion();
+        if (!region || region.type !== "math")
+            return;
+        let ast = null;
+        try {
+            ast = MathAst.parse(region.source || "");
+        } catch (error) {
+            return;
+        }
+        if (!ast || ast.type !== "assign")
+            return;
+        const context = MathEdit.signatureContext(ast, ast);
+        if (!context)
+            return;
+        context.index = kind === "remove"
+                      ? Math.max(0, context.parameters.length - 1) : 0;
+        MathEdit.parameterChange(context, kind);
+        this.setMathSource(index, MathAst.source(ast), label);
     }
     MnuCtxCopyResult_Click() {
         const region = this.selectedRegion();
