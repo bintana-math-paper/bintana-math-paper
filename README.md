@@ -61,6 +61,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   the selection's page and size, and the selected result's format (General, Decimal, Scientific or Engineering,
   places, exponential threshold and trailing zeros) and the selected plot's
   x/y expressions, range, line style, width, color and legend position.
+- **Show steps** (Math > Show steps…, and the formula's context menu, with the
+  optional `giac` library): FlowCE's step engine on Giac writes the answer and
+  the rules that reach it, one line per step.  `lib/giac` carries the library's
+  JavaScript; `tools/giac-plugin` builds the native half (GPL-3) as
+  `lib/giac/giac.so`.  Without that half the action is absent, and the library
+  answers that it is not available.
 - **Insert function** (F2 or Ctrl+Shift+F) and **Insert unit** (F4 or Ctrl+U)
   dialogs search by name and description, by category or quantity; every
   function and unit they offer is evaluated by the test suite.  **Find**
@@ -1030,4 +1036,6 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 
 **GPL-2.0-or-later**, because the application uses Qalculate, which is
 GPL-2.0-or-later.  The Bintana runtime is MIT and loads this application as a
-project; it does not link the application's engine.
+project; it does not link the application's engine.  The optional `giac`
+plugin (FlowCE's step engine and Giac) is GPL-3.0-or-later; with its native
+half installed the application is distributed under GPL-3.0-or-later.

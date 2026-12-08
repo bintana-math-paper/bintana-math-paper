@@ -5207,6 +5207,8 @@ class PaperForm extends Form {
                 items.push({ name: "MnuCtxSource", text: "Linear source…" });
                 items.push({ name: "MnuCtxFromLatex", text: "From LaTeX…" });
                 items.push({ name: "MnuCtxFromMathml", text: "From MathML…" });
+                if (typeof Giac !== "undefined" && Giac.Available)
+                    items.push({ name: "MnuCtxSteps", text: "Show steps" });
                 if (Engine.resultQuantity(region.result))
                     items.push({ name: "MnuCtxConvert", text: "Convert to…" });
                 const view = this.views[index];
@@ -5264,6 +5266,18 @@ class PaperForm extends Form {
         if (this.pageSelection >= 0)
             this.openRegionSettings(this.pageSelection);
     }
+
+    MnuCtxSteps_Click() {
+        const index = this.pageSelection;
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length)
+            return;
+        const region = this.document.regions[index];
+        if (region && region.type === "math")
+            StepsForm.show(region);
+    }
+
+    MnuMathSteps_Click() { this.MnuCtxSteps_Click(); }
     MnuCtxSettings_Click() {
         if (this.pageSelection >= 0)
             this.openRegionSettings(this.pageSelection);

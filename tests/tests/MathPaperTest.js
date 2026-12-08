@@ -7039,4 +7039,25 @@ class MathPaperTest extends Test {
         this.Check(facts !== null && facts.length === 2, "two facts split");
         this.Check(StepSource.clauses("x=(-5±1)/2") === null, "a clause with ± is refused");
     }
+
+    /* The window's "Show steps": the engine's answer and its rules as text,
+     * one line per step, a nested one indented. */
+    testStepReport() {
+        const result = {
+            answer: "sin(x)-x*cos(x)",
+            steps: [
+                { title: "Integration by parts", depth: 0,
+                  math: "integrate(x*sin(x),x)=(-x*cos(x)+integrate(cos(x),x))" },
+                { title: null, depth: 0, math: "du=dx, v=(-cos(x))" },
+                { title: "Known integral", depth: 1,
+                  math: "integrate(cos(x),x)=(sin(x))" }
+            ]
+        };
+        const text = StepSource.report(result);
+        this.Check(text.indexOf("Answer: sin(x)-x*cos(x)") === 0, text);
+        this.Check(text.indexOf("1. Integration by parts:") >= 0, text);
+        this.Check(text.indexOf("3. Known integral:") >= 0, text);
+        this.Check(StepSource.report({ steps: [], answer: "x" }).indexOf("No steps") >= 0,
+                   "a refusal says so");
+    }
 }

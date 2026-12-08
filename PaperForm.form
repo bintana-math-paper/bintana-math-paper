@@ -1737,6 +1737,10 @@
           "check": true
         },
         {
+          "name": "MnuMathSteps",
+          "text": "Show steps…"
+        },
+        {
           "separator": true
         },
         {

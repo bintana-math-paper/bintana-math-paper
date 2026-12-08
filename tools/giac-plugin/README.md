@@ -57,6 +57,15 @@ The build compiles the pinned Giac, uSTL, tommath, `steps.cc`, `answer.cc`,
 files as `-fPIC`, then links `build/lib/giac/giac.so` (about 40 MB with `-g`)
 with `Giac.js` and `project.btp` beside it.
 
+The application's library directory is `lib/giac` (its `Giac.js` and
+`project.btp` are the same two files).  Build the plugin there to give the
+application its steps:
+
+```sh
+FLOWCE=... T=... BINTANA_INC=... \
+    ./build.sh PLUGIN=$PWD/../../lib/giac/giac.so
+```
+
 ## Test
 
 ```sh
