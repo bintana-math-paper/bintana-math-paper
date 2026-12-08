@@ -701,7 +701,11 @@ range of u is two numbers and the range of v may depend on u, so a domain
 like `0 <= v <= u` or `0 <= v <= 9 - u^2` is drawn all the same.  The surface
 carries its coordinate lines, is cut where a surface given by an equation
 crosses it, may be seen through, and is clipped to the range box; the key
-writes it out with its domain.  The curve where it meets a surface given by
+writes it out with its domain.  A parametric surface may also give the
+equation that cuts the others, after a semicolon:
+`X = (...), 0 <= u <= ..., 0 <= v <= ... ; G = x^2 + y^2 - 1`; its own mesh stays
+parametric, and that `G` cuts the surfaces it crosses.  The curve where it
+meets a surface given by
 an equation is found on its own u, v grid, each point on it exactly and on
 the other surface to about 10⁻¹³; a closed curve cut by a periodic domain's
 seam (u = 0 and u = 2π) is joined.  **Normals** (S1 n, S1 −n, … beside

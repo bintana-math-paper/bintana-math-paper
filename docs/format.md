@@ -292,6 +292,7 @@ by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
 | `surfaces[].domain` | string | `"rect"` | `rect` samples an explicit surface over the x/y range, `disc` over a disc around the z axis, `implicit` meshes `F(x, y, z) = 0` in the whole range box; another value is `rect` |
 | `surfaces[].color` | string | the palette | `#rrggbb` |
 | `surfaces[].normal` | string | none | `"n"` or `"-n"`: draw the surface's normal as arrows, n being X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; another value is none |
+| `surfaces[].g` | string | `""` | for a parametric surface, an equation in `x, y, z` whose G cuts the surfaces it crosses; in the dialog it follows the ranges as `; G = …` |
 | `surfaces[].translucent` | boolean | `false` | `true` to see through this surface; opaque, what it covers is dashed or faint.  An older paper's `references.translucent: true` is read as every surface's that does not say, and is not written back |
 | `curve` | object or null | `null` | `{ of, name, orientation, from, to }`: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]` |
 | `curve.name` | string | `"C"` | `_` makes a subscript, as in labels |

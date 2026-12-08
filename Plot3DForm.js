@@ -41,7 +41,8 @@ export class Plot3DForm extends Form {
         const surfaces = region.surfaces || [];
         for (let i = 0; i < 3; i++) {
             const s = surfaces[i] || {};
-            this["Eq" + (i + 1)].Text = s.equation || "";
+            this["Eq" + (i + 1)].Text = (s.equation || "") +
+                (s.g ? " ; G = " + s.g : "");
             this["Name" + (i + 1)].Text = s.label || "";
             this["Dom" + (i + 1)].Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(s.domain));
             this["See" + (i + 1)].Active = s.translucent === true;
@@ -91,12 +92,20 @@ export class Plot3DForm extends Form {
     /* The fields as a region's persisted shape, normalised. */
     read() {
         const surfaces = [];
-        for (let i = 1; i <= 3; i++)
-            surfaces.push({ equation: this["Eq" + i].Text,
-                            label: this["Name" + i].Text,
-                            domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect",
-                            translucent: this["See" + i].Active,
-                            normal: ["", "n", "-n"][this["Normal" + i].Index] || "" });
+        for (let i = 1; i <= 3; i++) {
+            const text = String(this["Eq" + i].Text || "");
+            /* Only an explicit "; G =" introduces the parametric equation:
+             * a cases block's semicolons are part of the equation. */
+            const bar = text.indexOf("; G =");
+            surfaces.push({
+                equation: (bar >= 0 ? text.slice(0, bar) : text).trim(),
+                g: bar >= 0 ? text.slice(bar + 5).trim() : "",
+                label: this["Name" + i].Text,
+                domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect",
+                translucent: this["See" + i].Active,
+                normal: ["", "n", "-n"][this["Normal" + i].Index] || ""
+            });
+        }
         /* a line whose value is a vector with its range is a curve X = g(t) */
         const points = [], paths = [];
         const isCurve = (at) => {

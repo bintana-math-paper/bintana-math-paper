@@ -5633,6 +5633,34 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
+    /* A parametric surface may also give its equation (G): that G cuts the
+     * surfaces it crosses, even though its own mesh is parametric. */
+    testPlot3DParametricG() {
+        const plot = this.plot3d([
+            { equation: "X = (cos(u), sin(u), v), 0 <= u <= 2pi, 0 <= v <= 1",
+              g: "x^2 + y^2 = 1" },
+            { equation: "z = 0.5" }
+        ], { range: { x: [-2, 2], y: [-2, 2], z: [0, 2] }, curve: null });
+        const document = this.doc();
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        const S = plot.scene.surfaces;
+        this.Eq(S[0].kind, "parametric");
+        this.Check(typeof S[0].G === "function", "G is compiled");
+        this.Check(S[1].meshes[0].cross.length > 0,
+                   "the plane is cut by the cylinder's G");
+        this.Eq(Document.plot3dValue(plot).surfaces[0].g, "x^2 + y^2 = 1",
+                "G is saved");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-parametric-g.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 10000, "the cut draws");
+        File.Delete(png);
+    }
+
     /* T, N, B at the middle of a curve r(t): three unit, mutually
      * perpendicular arrows, with B = T × N. */
     testPlot3DTNB() {
