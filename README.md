@@ -637,9 +637,11 @@ gradient and a colour bar.
 
 Double-click the figure for its settings.  The preview builds the scene a
 moment after each change, and **dragging the preview turns the view**.  On
-the sheet, **Ctrl+arrows** turn the selected figure as that drag would
+the sheet, **Ctrl+drag** on the figure turns it with the pointer (a Ctrl+click
+without a drag opens its settings), and **Ctrl+arrows** turn the selected
+figure as that drag would
 (Left/Right about z, Up/Down its elevation) 5° at a time, 15° with Shift,
-drawn as a draft while the keys repeat, and **Ctrl+Home** gives it back its
+drawn as a draft while the keys repeat; **Ctrl+Home** gives it back its
 automatic view; the
 view is saved beside the region, so turning it never recomputes the
 geometry.  `examples/3d-plots.mpaper` explains how such a figure is made,

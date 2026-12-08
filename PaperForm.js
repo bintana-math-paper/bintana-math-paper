@@ -2523,6 +2523,22 @@ class PaperForm extends Form {
             }
         }
 
+        if (ctrl && !shift && hit.geometry &&
+            this.document.regions[hit.index].type === "plot3d" &&
+            this.document.regions[hit.index].scene) {
+            this.pageSelection = hit.index;
+            this.updateSelectionInfo();
+            this.plot3dDrag = {
+                index: hit.index, startX: x, startY: y,
+                rotation: Plot3D.chooseView(
+                              this.document.regions[hit.index].scene,
+                              this.document.regions[hit.index]),
+                moved: false
+            };
+            PageCanvas.Redraw();
+            return;
+        }
+
         if (ctrl) {
             this.openRegionSettings(hit.index);
             return;
@@ -2628,6 +2644,30 @@ class PaperForm extends Form {
             return;
         }
 
+        if (this.plot3dDrag) {
+            const drag = this.plot3dDrag;
+            const dx = x - drag.startX, dy = y - drag.startY;
+            if (Math.abs(dx) + Math.abs(dy) > 2)
+                drag.moved = true;
+            if (drag.moved) {
+                const region = this.document.regions[drag.index];
+                if (region && region.scene) {
+                    region.view = Document.plot3dView({
+                        rotation: [drag.rotation[0] + dy * 0.5,
+                                   drag.rotation[1] + dx * 0.5]
+                    });
+                    region._plot3dTurning = true;
+                    this.pageSelection = drag.index;
+                    PageCanvas.Redraw();
+                    const shown = Plot3D.chooseView(region.scene, region);
+                    this.Status.Text = "3D plot " + (drag.index + 1) +
+                                       " · view " + shown[0] + "°, " +
+                                       shown[1] + "°";
+                }
+            }
+            return;
+        }
+
         if (this.sheetDrag) {
             const drag = this.sheetDrag;
             if (!drag.moved && Math.abs(x - drag.startX) < 4 &&
@@ -2722,6 +2762,18 @@ class PaperForm extends Form {
             PageCanvas.Cursor = want;
     }
 
+    /* A press that never reached its MouseUp (a second finger, a drag that
+     * left the widget) must not leave a draft inside a 3D plot. */
+    PageCanvas_MouseCancel(x, y) {
+        if (!this.plot3dDrag)
+            return;
+        const region = this.document.regions[this.plot3dDrag.index];
+        if (region)
+            region._plot3dTurning = false;
+        this.plot3dDrag = null;
+        PageCanvas.Redraw();
+    }
+
     PageCanvas_MouseUp(x, y, button, ctrl, shift) {
         if (this.snapGuides) {
             this.snapGuides = null;
@@ -2731,6 +2783,23 @@ class PaperForm extends Form {
             this.sheetCrop.drag = null;
             PageCanvas.Redraw();
             this.Status.Text = "Enter crops; Esc cancels";
+            return;
+        }
+
+        if (this.plot3dDrag) {
+            const drag = this.plot3dDrag;
+            this.plot3dDrag = null;
+            const region = this.document.regions[drag.index];
+            if (region)
+                region._plot3dTurning = false;
+            if (!drag.moved) {
+                this.openRegionSettings(drag.index);
+                return;
+            }
+            this.dirty = true;
+            this.commit("Turn a 3D plot");
+            this.updateStatus();
+            PageCanvas.Redraw();
             return;
         }
 

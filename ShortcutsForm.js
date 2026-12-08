@@ -28,6 +28,7 @@ export class ShortcutsForm extends Form {
                 ["Shift+drag", "Move without being drawn to margins and regions"],
                 ["Arrows / Shift+arrows", "Move the selected region 1 / 10 points"],
                 ["Ctrl+arrows / Ctrl+Shift+arrows", "Turn the selected 3D plot 5° / 15°"],
+                ["Ctrl+drag", "Turn the 3D plot under the pointer (Ctrl+click: settings)"],
                 ["Ctrl+Home", "The selected 3D plot back to its automatic view"],
                 ["Delete", "Delete the selected region"],
                 ["Ctrl+C / Ctrl+X / Ctrl+V", "Copy, cut, paste a region"],
