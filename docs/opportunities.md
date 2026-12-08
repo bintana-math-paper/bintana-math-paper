@@ -66,7 +66,7 @@ the rest are ordered by what they cost against what they return.
 | B8 | **A template gallery** (the `examples/` papers) reachable from New or Help. | **Done** as File > Examples (the papers as a menu); a New-from-template chooser remains. | S |
 | B9 | **XLSX import** and pasted-table import. `Xlsx` is write-only today. | Real data arrives in spreadsheets. | M |
 | B10 | **Headless export**: `--pdf=<file>` and `--check=<paper>` next to `--capture`/`--mathml`. | **`--pdf` done** (tests/pdf.sh); `--check` remains the console project. | S |
-| B11 | **3D on the sheet with the mouse**, plus the remaining guide items (Lagrange, gradient field, two parametric surfaces). | Already listed as remaining in `plan.md`; the key-only turn is the visible gap. | M |
+| B11 | **3D on the sheet with the mouse**, plus the remaining guide items (Lagrange, gradient field, two parametric surfaces). | **Partial**: Ctrl+drag turns the figure; the guide items remain in `plan.md`. | M |
 | B12 | **Packaging**: a Flatpak manifest and the Windows registry entry, with the app icon. | Nobody installs a checkout. | M |
 
 ## C. Robustness and architecture
@@ -109,7 +109,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E9 | **Numeric fields written by hand use `Number()`**: decimal commas, `pi`, expressions and units are refused or read as zero, and a Spanish CSV silently yields no numeric columns. | `Data.js`, `LinearAlgebra.js`, `Engine.js` | M | **Done** for the editable fields; a matrix cell stays unitless by design (README, Known limits) |
 | E10 | **`Document.parse` drops an unknown or malformed region silently**, and `toData` drops it again on save. | `Document.js` | S | **Done**: `document.dropped`, and the window names them on open |
 | E11 | **Plot samples are computed on the window's thread**, one Qalculate call per point; only plane plots can defer. | `Engine.sample`, `Plot.draw` | M | **Partial**: plain arithmetic is compiled once and sampled in JavaScript; a unit or a function without a compiled form still samples through Qalculate on the window's thread |
-| E12 | **All matrix singularity/symmetry thresholds are absolute**, so a matrix scaled by `1e-9` is “singular” and one scaled by `1e9` is not. | `LinearAlgebra.js` | M | Planned |
+| E12 | **All matrix singularity/symmetry thresholds are absolute**, so a matrix scaled by `1e-9` is “singular” and one scaled by `1e9` is not. | `LinearAlgebra.js` | M | **Partial**: determinant, inverse, rank, solve, LU and symmetry use the matrix magnitude; the eigen-solver thresholds remain |
 | E13 | **PDF link targets are not checked**: any non-`#` target becomes a URI, including `javascript:` and `file:`. | `Pdf.js`, `linkAreas` | S | **Done**: only `http:`, `https:` and `mailto:` become annotations |
 | E14 | **LaTeX export repeats the title as body prose and omits images**; a data fit is exported with the default model and a solve block without its constraints. | `Latex.js` | S | **Done**: the title is only \maketitle, an image is a named placeholder, and the data model and solve mode/constraints are written |
 | E15 | **MathML export writes the title twice and escapes rich prose literally** (`**bold**`, links, bullets). | `Mathml.js` | S | **Done**: the title is only the page heading, and bold, italic and links are HTML |
@@ -125,7 +125,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 1. **Structure**: C1 (the region registry), C2 (split the window).
 2. **Paper and units**: B6 (a unit picker), A16 (range validation).
 3. **Discovery**: B4, B7, A17, A12.
-4. **Scale**: B1, B9, B10, B11, C6, C8, B12.
+4. **Scale**: B1, B9, B10, C6, C8, B12.
 
 Every item that changes what a person sees should land with its README line,
 its documentation line and the test that pins it, as the repository rules ask.
