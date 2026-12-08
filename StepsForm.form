@@ -41,6 +41,7 @@
           "name": "StepsView",
           "properties": {
             "HExpand": true,
+            "Width": 700,
             "Height": 80
           }
         }

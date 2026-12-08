@@ -7056,7 +7056,7 @@ class MathPaperTest extends Test {
         const text = StepSource.report(result);
         this.Check(text.indexOf("Answer: sin(x)-x*cos(x)") === 0, text);
         this.Check(text.indexOf("1. Integration by parts:") >= 0, text);
-        this.Check(text.indexOf("3. Known integral:") >= 0, text);
+        this.Check(text.indexOf("2. Known integral:") >= 0, text);
         this.Check(StepSource.report({ steps: [], answer: "x" }).indexOf("No steps") >= 0,
                    "a refusal says so");
     }

@@ -28,8 +28,14 @@ export class StepsForm extends Form {
             result = { ok: false, steps: [],
                        answer: "Giac is not available: build or install the giac library" };
         }
-        dlg.Answer.Text = result.answer ? "Answer: " + result.answer : "";
-        dlg.items = dlg.build(result);
+        if (StepsForm.broken(result)) {
+            dlg.Answer.Text = "The engine could not explain this one.";
+            dlg.items = [{ title: "", number: 0, depth: 0,
+                           text: "No steps for this one." }];
+        } else {
+            dlg.Answer.Text = result.answer ? "Answer: " + result.answer : "";
+            dlg.items = dlg.build(result);
+        }
         dlg.StepsView.Height = Math.max(80, dlg.measure(dlg.items) + 8);
         dlg.Show();
         dlg.StepsView.Redraw();
@@ -45,15 +51,18 @@ export class StepsForm extends Form {
             items.push({ title: "", number: 0, depth: 0, text: "No steps for this one." });
             return items;
         }
+        let number = 0;
         for (let i = 0; i < steps.length; i++) {
             const step = steps[i];
-            const source = StepSource.source(step.math);
+            const clauses = StepSource.clauses(step.math);
+            if (step.title)
+                number++;
             items.push({
                 title: step.title || "",
-                number: i + 1,
+                number: step.title ? number : 0,
                 depth: step.depth || 0,
-                source: source,
-                text: source === null ? step.math : ""
+                sources: clauses,
+                text: clauses === null ? step.math : ""
             });
         }
         return items;
@@ -66,14 +75,34 @@ export class StepsForm extends Form {
         for (const item of items) {
             if (item.title)
                 height += 16;
-            if (item.source) {
-                const box = MathLayout.layout(item.source);
-                height += (box ? box.h : 18) + 6;
+            if (item.sources) {
+                for (const source of item.sources) {
+                    const box = MathLayout.layout(source);
+                    height += (box ? box.h : 18) + 6;
+                }
             } else if (item.text) {
                 height += 18;
             }
         }
         return height;
+    }
+
+    /* The engine can answer a step with a GiAC error or a comment the paper
+     * must not show as a rule (a derivative of a function nobody defined);
+     * that is a refusal, not a derivation. */
+    static broken(result) {
+        const bad = (text) => {
+            const s = String(text || "");
+            return s.indexOf("Error:") >= 0 || s.indexOf("Bad Argument") >= 0 ||
+                   s.indexOf("Expression used like a function") >= 0 ||
+                   s.indexOf("//") >= 0 || s.indexOf("#") >= 0;
+        };
+        if (!result || bad(result.answer))
+            return true;
+        for (const step of result.steps || [])
+            if (bad(step.math))
+                return true;
+        return false;
     }
 
     StepsView_Draw(p, width, height) {
@@ -85,10 +114,12 @@ export class StepsForm extends Form {
                 p.Text(item.number + ". " + item.title, left(item.depth), y);
                 y += 16;
             }
-            if (item.source) {
-                const box = MathLayout.layout(item.source,
-                                              MathLayout.painterMeasure(p));
-                if (box) {
+            if (item.sources) {
+                for (const source of item.sources) {
+                    const box = MathLayout.layout(source,
+                                                  MathLayout.painterMeasure(p));
+                    if (!box)
+                        continue;
                     MathLayout.drawBox(p, box, left(item.depth), y,
                                        width - left(item.depth) - 6, box.h);
                     y += box.h + 6;
