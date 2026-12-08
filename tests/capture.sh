@@ -7,7 +7,7 @@ set -euo pipefail
 
 if [[ ${BINTANA_CAPTURE_CHILD:-} != 1 ]]; then
     exec xvfb-run -a -s "-screen 0 1440x900x24" \
-        env BINTANA_CAPTURE_CHILD=1 "$0" "$@"
+        env -u WAYLAND_DISPLAY GDK_BACKEND=x11 BINTANA_CAPTURE_CHILD=1 "$0" "$@"
 fi
 
 if [[ $# -ne 2 ]]; then
