@@ -63,9 +63,9 @@ with `Giac.js` and `project.btp` beside it.
 BINTANA=/path/to/bintana ./test/run.sh
 ```
 
-The project links `test/lib/giac` to the built directory and runs four checks:
+The project links `test/lib/giac` to the built directory and runs five checks:
 an integral's steps, a factorisation, a refusal (a non-elementary integral),
-and an evaluation.
+an implicit derivative, and an evaluation.
 
 ## What it is not
 
@@ -81,3 +81,6 @@ and an evaluation.
   GiAC wants `integrate(f, x, a, b)`.  The adapter reorders.
 - **`arctan`/`arctg`** must become `atan` (and `arcsin`/`arccos` their `a`
   forms); the engine reads `arctan` as `a*r*c*tan`.
+- **`implicitdiff` order**: the engine takes `(eq, independent, dependent)`,
+  the reverse of Giac's own `(eq, dependent, independent)`; called Giac's way
+  it answers the reciprocal, labelled `dx/dy`.

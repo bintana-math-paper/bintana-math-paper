@@ -12,9 +12,9 @@ ode	dsolve(diff(y,x)=y,y,x)
 # of the coverage count.
 solve	solve(x^5-x+1=0,x)
 #
-# implicitdiff: the engine differentiates the second argument and solves for
-# the third's differential, the reverse of Giac's (F, dependent, independent),
-# and labels the reciprocal "dy/dx".  Not used until the translation is fixed.
+# implicitdiff: the step engine takes (eq, independent, dependent); Giac's own
+# takes (eq, dependent, independent).  Called with Giac's order, the engine
+# answers the reciprocal, correctly labelled dx/dy.  The adapter swaps.
 implicitdiff	implicitdiff(x^2+y^2=1,y,x)
 #
 # arctan: the engine reads it as a*r*c*tan, a product.  A translation must

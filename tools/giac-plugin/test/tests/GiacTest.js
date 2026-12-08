@@ -32,6 +32,14 @@ class GiacTest extends Test {
         this.Check(r.answer.indexOf("integrate") >= 0, r.answer);
     }
 
+    testImplicitDiff() {
+        const r = Giac.Steps("implicitdiff(x^2+y^2=25,x,y)");
+        this.Check(r.ok, "implicit differentiation has steps");
+        this.Check(r.answer.indexOf("-x/y") >= 0, r.answer);
+        this.Check(r.steps[0].title.indexOf("Differentiate") === 0,
+                   r.steps[0].title);
+    }
+
     testEval() {
         this.Eq(Giac.Eval("2+2"), "4");
     }
