@@ -45,7 +45,7 @@ the rest are ordered by what they cost against what they return.
 | A10 | **A result cannot be copied** as text, LaTeX or MathML; only the whole region can. | `PaperForm.js`, region context menu | S | **Done**: Copy result, and as LaTeX on 5.12 |
 | A11 | **Autosave skips papers that were never saved**, exactly the ones a crash loses. | `Recovery.js`, `pathFor()`; `PaperForm.js`, `autosave()` | S | **Done**: a copy in the cache, offered at the next start |
 | A12 | **An unknown function name is silently read as multiplication.** `sinn(x) =` answers `"sinn" · x`; `foo(2) =` answers `2 "foo"`. | `Engine.js`/Qalculate; verified | S | Planned |
-| A13 | **With automatic calculation off, nothing marks a result as stale.** | `PaperForm.js`, `edited()` | S | Planned |
+| A13 | **With automatic calculation off, nothing marks a result as stale.** | `PaperForm.js`, `edited()` | S | **Done**: the result is amber and the status bar counts it until Calculate |
 | A14 | **Find selects the region, not the occurrence**, and has no case/whole-word option. | `PaperForm.js`, `findMatches()`/`findNext()` | S | Planned |
 | A15 | **The settings dialogs for data, matrix, solve, ODE and plot have only Close**, no Cancel: every change is already in the region. | `PaperForm.js`, `openRegionSettings()` | M | Planned |
 | A16 | **Plot ranges are read with `Number()` and no validation**; a bad bound leaves a blank plot with no message. | `PlotRegion.js`, `changed()` | S | Planned |
@@ -106,7 +106,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E6 | **`Latex.escape` mangled any backslash**: it wrote `\textbackslash{}` and then escaped the braces it had just produced. | `Latex.js` | XS | **Done** |
 | E7 | **`MathLatex.unitText` corrupted units with a command**: `\mathrm{kg}\cdot\mathrm{m}` became `mathrm{kg}cdot m`. | `MathLatex.js` | S | **Done** |
 | E8 | **`formatSolveValue` hides any value below `1e-12` as `0`**, so a genuine `1e-13 kg` answer or residual disappears. The exact-zero rule is worse (fit noise of `1e-15` then prints), so the real fix is a scale-aware format. | `Engine.js`, `formatSolveValue()` | S | Planned |
-| E9 | **Numeric fields written by hand use `Number()`**: decimal commas, `pi`, expressions and units are refused or read as zero, and a Spanish CSV silently yields no numeric columns. | `Data.js`, `LinearAlgebra.js`, `Engine.js` | M | Planned |
+| E9 | **Numeric fields written by hand use `Number()`**: decimal commas, `pi`, expressions and units are refused or read as zero, and a Spanish CSV silently yields no numeric columns. | `Data.js`, `LinearAlgebra.js`, `Engine.js` | M | **Partial**: a `;` CSV reads `1,5`, and a guess or bound reads `pi`, `e`, an expression or a decimal comma; matrix cells still use `Number()` |
 | E10 | **`Document.parse` drops an unknown or malformed region silently**, and `toData` drops it again on save. | `Document.js` | S | **Done**: `document.dropped`, and the window names them on open |
 | E11 | **Plot samples are computed on the window's thread**, one Qalculate call per point; only plane plots can defer. | `Engine.sample`, `Plot.draw` | M | Planned |
 | E12 | **All matrix singularity/symmetry thresholds are absolute**, so a matrix scaled by `1e-9` is “singular” and one scaled by `1e9` is not. | `LinearAlgebra.js` | M | Planned |
@@ -115,7 +115,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E15 | **MathML export writes the title twice and escapes rich prose literally** (`**bold**`, links, bullets). | `Mathml.js` | S | Planned |
 | E16 | **A solve constraint written with the palette's `≤`/`≥` is rejected**; the parser only scans `<`, `<=`, `>`, `>=`. | `Engine.js`, `constraints`; `Catalog.js` | XS | **Done** |
 | E17 | **`minerr` drops a declared unit** and never runs the unit-aware path. | `Engine.js` | S | Planned |
-| E18 | **Bounds and guesses cannot use `pi`, `e`, expressions or units**, which the plan already asks for. | `Engine.js` | S | Planned |
+| E18 | **Bounds and guesses cannot use `pi`, `e`, expressions or units**, which the plan already asks for. | `Engine.js` | S | **Partial**: `pi`, `e`, expressions and a decimal comma are read; a unit in a bound is still refused |
 | E19 | **`MathAst` cannot read `√(…)` or scientific notation**, so a result with a surd is drawn as plain text. | `MathAst.js` | M | Planned |
 | E20 | **Two implementations of the persisted shape**: `Document.parse` and `regionData` repeat every field and default; a field added to one and forgotten in the other still passes the round-trip test. | `Document.js` | M | Planned |
 | E21 | **`examples/odes.mpaper` is never evaluated by the suite**, and the PDF tests only assert `Size > 0`. | `tests/` | S | Planned |
