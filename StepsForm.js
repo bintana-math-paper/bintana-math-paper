@@ -16,10 +16,11 @@ export class StepsForm extends Form {
         const source = new Regex(/=\s*$/).Replace(
             region && region.source ? region.source : "", "").trim();
         dlg.Expression.Text = source;
+        const expanded = StepSource.expanded(source);
         let result;
         if (typeof Giac !== "undefined" && Giac.Available) {
             try {
-                result = Giac.Steps(source);
+                result = Giac.Steps(expanded);
             } catch (error) {
                 result = { ok: false, steps: [],
                            answer: String(error.message || error) };

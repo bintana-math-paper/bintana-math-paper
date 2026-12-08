@@ -7040,6 +7040,22 @@ class MathPaperTest extends Test {
         this.Check(StepSource.clauses("x=(-5±1)/2") === null, "a clause with ± is refused");
     }
 
+    /* The step engine does not know the paper's functions: StepSource.expanded
+     * writes them out, so diff(f(x, y), x) becomes diff(x^3 + x*y, x). */
+    testStepExpanded() {
+        const saved = Compiled.functions;
+        Compiled.functions = new Map();
+        Compiled.functions.set("f", { params: ["x", "y"],
+                                      node: MathAst.parse("x^3 + x*y") });
+        const expanded = StepSource.expanded("diff(f(x, y), x)");
+        this.Check(expanded.indexOf("f(x, y)") < 0, expanded);
+        this.Check(expanded.indexOf("x") >= 0 && expanded.indexOf("y") >= 0,
+                   expanded);
+        this.Check(StepSource.expanded("diff(z^2, z)").indexOf("diff(") >= 0,
+                   StepSource.expanded("diff(z^2, z)"));
+        Compiled.functions = saved;
+    }
+
     /* The window's "Show steps": the engine's answer and its rules as text,
      * one line per step, a nested one indented. */
     testStepReport() {
