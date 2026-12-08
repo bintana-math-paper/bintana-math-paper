@@ -63,24 +63,55 @@ def normalized(text):
     return re.sub(r"[\s*]", "", text or "")
 
 
-def real_answer(answer):
-    """a plain real number among the solution values (`x=3*i` and `pi/6` are not)"""
+def real_values(answer):
+    """the plain real numbers among the solution values (`x=3*i` and `pi/6` are not)"""
+    values = []
     for m in VALUE.finditer(answer or ""):
         if REAL.match(m.group(1).strip()):
-            return True
-    return False
+            values.append(m.group(1).strip())
+    return values
 
 
-def shape_problems(record):
-    """start and claim, with no evaluator"""
+def real_answer(answer):
+    return bool(real_values(answer))
+
+
+def claim_lhs(math):
+    """F in the claim's `F=0`, or the math itself"""
+    parts = equalities(math or "")
+    return parts[0] if parts and len(parts) >= 2 and parts[0] else (math or "")
+
+
+def claim_problems(record, probe=None):
+    """a 'no real solution' claim against a real root of the claimed factor"""
     problems = []
     if not record.get("ok") or not record.get("steps"):
         return problems
     answer = record.get("answer") or ""
+    values = real_values(answer)
     for step in record["steps"]:
-        if CLAIM.search(step.get("title") or "") and real_answer(answer):
+        if not CLAIM.search(step.get("title") or "") or not values:
+            continue
+        if probe is None:
             problems.append(("claim-vs-answer", step["title"], answer))
-            break
+            return problems
+        factor = claim_lhs(step.get("math") or "")
+        for value in values:
+            result = probe(f"subst({factor},x,({value}))")
+            try:
+                if abs(float(result)) < 1e-3:
+                    problems.append(("claim-vs-answer", step["title"], f"{factor} at x={value}"))
+                    return problems
+            except ValueError:
+                continue
+    return problems
+
+
+def shape_problems(record):
+    """start only, with no evaluator"""
+    problems = []
+    if not record.get("ok") or not record.get("steps"):
+        return problems
     op = top_op(record.get("input"))
     if op in ("dsolve", "desolve"):
         if not any(op in (s.get("math") or "") for s in record["steps"]):
@@ -120,7 +151,7 @@ def end_problem(record, probe):
 
 
 def check(record, probe=None):
-    problems = shape_problems(record)
+    problems = shape_problems(record) + claim_problems(record, probe)
     if probe is not None:
         end = end_problem(record, probe)
         if end:

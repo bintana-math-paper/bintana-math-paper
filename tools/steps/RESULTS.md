@@ -29,6 +29,31 @@ The four unit problems have no steps because the host build is unitless: the
 engine treats `_m` as a symbol. Units are the paper's problem to solve around
 the engine (`Units` normalization), not something to expect from this build.
 
+## The AM I guide
+
+`corpus/guide.txt` is 86 exercises from the two Análisis Matemático I guides
+(Práctica 2: limits; 4: derivatives; 5: antiderivatives; 8: sequences and
+series), hand-transcribed to GiAC syntax. The PDF's fraction layout is not
+copied, and the items whose layout was ambiguous were left out.
+
+| tag | problems | with steps | no steps | median steps |
+|---|---|---|---|---|
+| derivative | 21 | 21 | 0 | 5 |
+| integral | 41 | 41 | 0 | 5 |
+| limit | 12 | 12 | 0 | 2 |
+| sum | 5 | 5 | 0 | 4 |
+| series | 3 | 3 | 0 | 2 |
+| solve | 2 | 2 | 0 | 5.5 |
+| factor | 2 | 2 | 0 | 5 |
+| **guide** | **86** | **86 (100 %)** | **0** | |
+
+Line check: **350 clauses proved, 0 failed**, 35 unproved, 114 skipped. Chain
+check: **0 problems**.
+
+The guide is the first corpus where every problem has a chain. Its 41
+antiderivatives are all elementary; the core corpus' refusals are the
+non-elementary integrals (erf, elliptic, Si) the guide does not ask for.
+
 ## Known wrong chains
 
 Recorded in `corpus/known.txt`, not counted:
@@ -117,7 +142,8 @@ equation step, a limit value). `results/` is ignored; the goldens in
 
 ## Next
 
-1. The guide's exercises added to the corpus (`guide-examples.mpaper` needs its
-   definitions expanded first); the 54 here are the shape, not the final set.
+1. The remaining guide items: the AM II `guide-examples.mpaper` (its definitions
+   must be expanded first) and the PDF items the fraction layout made
+   ambiguous.
 2. The `MathAst` reader is in place (`StepSource.js`); the next product step is
    stage 2, the `bintana-giac` plugin.
