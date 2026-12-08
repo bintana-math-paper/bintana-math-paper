@@ -57,7 +57,7 @@ the rest are ordered by what they cost against what they return.
 | ID | Feature | Why it matters | Effort |
 |---|---|---|---|
 | B1 | **Multiple selection** with align/distribute/group, plus Bring to front / Send to back. Today there is one selection and “Align regions” is a heuristic around it. | Laying out a sheet is the main manual job. | M |
-| B2 | **Page navigation**: “Page n of m” in the status (done), Ctrl+PageUp/Down, a go-to-page dialog, thumbnails. | Long papers are scrolled, not navigated. | M |
+| B2 | **Page navigation**: “Page n of m” in the status (done), Ctrl+PageUp/Down, a go-to-page dialog, thumbnails. | **Done** for the status, the keys and *Go to page…*; thumbnails remain. | M |
 | B3 | **A problems panel** listing errors with jump-to-region and next/previous; the status count does not include data/matrix errors. | Silent red text is hard to find. | M |
 | B4 | **Spanish catalogue** for the UI, with the runtime's `Locale` API; the examples and exercise guides are in Spanish. | The audience is Spanish-speaking; the UI is English. | L |
 | B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | **Done**: drops and Ctrl+V for a table or a picture. | M |
@@ -124,7 +124,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 
 1. **Structure**: C1 (the region registry), C2 (split the window).
 2. **No silent wrong answers**: E9 (a matrix cell's unit).
-3. **Paper and units**: B2, B5, B6, A16.
+3. **Paper and units**: B6, A16.
 4. **Discovery**: B3, B4, B7, B8, A17, A12.
 5. **Scale**: B1, B9, B10, B11, C1, C2, C6, C8, B12.
 
