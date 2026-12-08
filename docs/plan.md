@@ -419,9 +419,10 @@ The six increments above are done.  The next plan is:
 - Done: the **window in the Mathcad/SMath shape**: File (recent papers,
   Export, Close), Edit (region clipboard, Find, Preferences), View (bars on
   and off, zoom presets, fit width), Insert (Function…, Unit…, a matrix of
-  slots, a Greek letter), Format (bold/italic/list, Align regions, Separate
-  regions), Math (Calculate now, Automatic calculation) and Help (keyboard
-  shortcuts, function reference, About); a format bar that follows the
+  slots, a Greek letter), Format (bold/italic/list, Align and distribute
+  regions, Separate regions), Math (Calculate now, Automatic calculation) and
+  Help (keyboard shortcuts, function reference, About); a format bar that
+  follows the
   selection; a sidebar of three tabs (palette, regions and variables,
   properties); Insert Function and Insert Unit dialogs over `Catalog`;
   Find, zoom and matrix popovers; Preferences in `Settings`; a question
