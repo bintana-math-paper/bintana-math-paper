@@ -762,8 +762,8 @@ number for a character caret), type, and use:
 - `Shift`+arrow or drag a selection handle to select a range;
 - `Ctrl`+drag to move, `Ctrl+Shift`+drag to copy, with a ghost;
 - `Ctrl+C`, `Ctrl+X`, `Ctrl+V` for expressions;
-- `Ctrl+Z` / `Ctrl+Shift+Z` for the sheet undo; the header arrows are the
-  local 2D history;
+- `Ctrl+Z` / `Ctrl+Shift+Z` / `Ctrl+Y` for the sheet undo; the header
+  arrows are the local 2D history;
 - `Escape` or **Text** for the linear editor; it completes function
   names, units, constants and the paper's definitions as you type.
 
