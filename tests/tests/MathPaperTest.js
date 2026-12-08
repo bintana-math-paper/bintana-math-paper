@@ -1685,6 +1685,28 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* Scientific notation is one number, so a result such as 1.5e-13 can be
+     * edited in place; `2e` stays 2 times Euler's number. */
+    testScientificNotation() {
+        const small = MathAst.parse("1e-3");
+        this.Eq(small.type, "num");
+        this.Eq(small.text, "1e-3");
+        this.Eq(MathAst.source(small), "1e-3");
+        this.Eq(MathAst.source(MathAst.parse("2.5E6")), "2.5E6");
+        this.Eq(MathAst.source(MathAst.parse("1e+3")), "1e+3");
+
+        const euler = MathAst.parse("2e");
+        this.Eq(euler.type, "binary");
+        this.Eq(euler.right.name, "e");
+        this.Eq(MathAst.source(euler), "2 e");
+
+        const document = this.doc();
+        this.math(document, "1e-3 =");
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].error, "");
+        this.Eq(document.regions[0].result, "0.001");
+    }
+
     testCases() {
         const source = "cases([x^2, x < 0; 2x + 1])";
         this.Eq(MathAst.source(MathAst.parse(source)),

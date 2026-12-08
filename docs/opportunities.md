@@ -20,7 +20,7 @@ the rest are ordered by what they cost against what they return.
 
 ## Where the project is strong
 
-- The suite is an executable contract: 141 library tests, the golden PDF, and
+- The suite is an executable contract: 142 library tests, the golden PDF, and
   seventeen scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
@@ -85,7 +85,7 @@ the rest are ordered by what they cost against what they return.
 
 | ID | Opportunity | Status |
 |---|---|---|
-| D1 | The test count in `plan.md` said 128; the suite has 141. | **Done** |
+| D1 | The test count in `plan.md` said 128; the suite has 142. | **Done** |
 | D2 | The module map called the matrix eigenvalues symmetric, while non-symmetric and complex spectra are implemented. | **Done** |
 | D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | **Partial**: the contents list is there; “Getting started” and a screenshot remain. |
 | D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys. | Started |
@@ -116,7 +116,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E16 | **A solve constraint written with the palette's `≤`/`≥` is rejected**; the parser only scans `<`, `<=`, `>`, `>=`. | `Engine.js`, `constraints`; `Catalog.js` | XS | **Done** |
 | E17 | **`minerr` drops a declared unit** and never runs the unit-aware path. | `Engine.js` | S | **Done**: a declared unit is refused with a message that says to use `find` |
 | E18 | **Bounds and guesses cannot use `pi`, `e`, expressions or units**, which the plan already asks for. | `Engine.js` | S | **Done**: `pi`, `e`, expressions, a decimal comma and a unit the variable declares or infers are read |
-| E19 | **`MathAst` cannot read `√(…)` or scientific notation**, so a result with a surd is drawn as plain text. | `MathAst.js` | M | Planned |
+| E19 | **`MathAst` cannot read `√(…)` or scientific notation**, so a result with a surd is drawn as plain text. | `MathAst.js` | M | **Done**: `1e-3` and `2.5E6` are one number (`2e` stays 2·e), and `√(…)` already reads as a call and evaluates as `sqrt` |
 | E20 | **Two implementations of the persisted shape**: `Document.parse` and `regionData` repeat every field and default; a field added to one and forgotten in the other still passes the round-trip test. | `Document.js` | M | **Done**: `Document.kinds` is the one normalizer both read |
 | E21 | **`examples/odes.mpaper` is never evaluated by the suite**, and the PDF tests only assert `Size > 0`. | `tests/` | S | Planned |
 
