@@ -36,6 +36,7 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/document.sh"
     "$ROOT/tests/textstyle.sh"
     "$ROOT/tests/undo.sh"
+    "$ROOT/tests/unsaved.sh"
     "$ROOT/tests/textedit.sh"
     "$ROOT/tests/palette.sh"
     "$ROOT/tests/snap.sh"
@@ -51,5 +52,6 @@ else
     echo "palette: skipped (xvfb-run or xdotool not installed)"
     echo "snap: skipped (xvfb-run or xdotool not installed)"
     echo "undo: skipped (xvfb-run or xdotool not installed)"
+    echo "unsaved: skipped (xvfb-run or xdotool not installed)"
     echo "plot3d: skipped (xvfb-run or xdotool not installed)"
 fi

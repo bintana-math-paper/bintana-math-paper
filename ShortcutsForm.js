@@ -23,6 +23,7 @@ export class ShortcutsForm extends Form {
                 ["Type", "Start a math region at the crosshair"],
                 ["\"", "Start a text region at the crosshair"],
                 ["Double-click", "Edit a region where it is"],
+                ["Right-click", "The region's menu: source, LaTeX, MathML, page, result"],
                 ["Drag", "Move a region; the corner handle resizes a plot or text"],
                 ["Shift+drag", "Move without being drawn to margins and regions"],
                 ["Arrows / Shift+arrows", "Move the selected region 1 / 10 points"],

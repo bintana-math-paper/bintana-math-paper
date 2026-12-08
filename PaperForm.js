@@ -976,8 +976,23 @@ class PaperForm extends Form {
             }
 
             this.flushEdits();
+            /* A region copied from a longer paper keeps its page, which may
+             * not exist here: bring the whole payload to the page on screen
+             * instead of leaving blank sheets between it and the view. */
+            const pages = Math.max(1, Pdf.pageCount(this.document));
+            let first = Infinity;
+            for (let i = 0; i < regions.length; i++) {
+                const geometry = Document.geometryOf(regions[i]);
+                if (geometry && geometry.page < first)
+                    first = geometry.page;
+            }
+            const shift = first !== Infinity && first > pages
+                        ? this.currentPageNumber() - first : 0;
             for (let i = 0; i < regions.length; i++) {
                 const page = this.pageSize();
+                const geometry = Document.geometryOf(regions[i]);
+                if (geometry && shift)
+                    regions[i].page = geometry.page + shift;
                 Document.nudgeGeometry(regions[i], 12, 12,
                                        page.width, page.height);
                 this.document.regions.push(regions[i]);
@@ -3832,21 +3847,91 @@ class PaperForm extends Form {
     /* --------------------------------------------------- unsaved changes */
 
     /* Run `then` once the paper may be replaced: at once when it has no
-     * unsaved changes, after the person agrees to drop them otherwise. */
+     * unsaved changes; otherwise after Save, Discard or Cancel. */
     whenSaved(then) {
         if (!this.dirty || !this.document) {
             then();
             return;
         }
         const name = this.path ? Path.Name(this.path) : "This paper";
-        Confirm.Ask(Locale.Text("{0} has changes that are not saved. Discard them?", name),
-                    () => {
-                        this.dirty = false;
-                        Recovery.clear(this.path);
-                        then();
-                    },
-                    { Title: "Unsaved changes", Accept: "Discard changes",
-                      Cancel: "Keep editing" });
+        const dlg = new Form();
+        dlg.Text = "Unsaved changes";
+        dlg.Modal = true;
+        dlg.Resizable = false;
+        dlg.Width = 470;
+        dlg.Height = 170;
+
+        const panel = new Panel();
+        panel.Arrangement = "Vertical";
+        panel.Spacing = 16;
+        panel.Margin = 16;
+        panel.HAlign = "Fill";
+        panel.VAlign = "Center";
+
+        const message = new Label();
+        message.Text = Locale.Text("{0} has changes that are not saved. What should be done with them?",
+                                   name);
+        message.Wrap = true;
+        message.HAlign = "Start";
+        panel.Add(message);
+
+        const row = new Panel();
+        row.Arrangement = "Horizontal";
+        row.Spacing = 8;
+        row.HAlign = "End";
+
+        const discard = new Button();
+        discard.Text = "Discard without saving";
+        discard.On("Click", () => {
+            dlg.Close();
+            Timer.After(0, () => {
+                this.dirty = false;
+                Recovery.clear(this.path);
+                then();
+            });
+        });
+        const cancel = new Button();
+        cancel.Text = "Cancel";
+        cancel.Cancel = true;
+        cancel.On("Click", () => dlg.Close());
+        const save = new Button();
+        save.Text = "Save";
+        save.Default = true;
+        save.Style = "suggested-action";
+        save.On("Click", () => {
+            dlg.Close();
+            /* The dialog has to be gone before the main window is closed or
+             * the file chooser is opened over it. */
+            Timer.After(0, () => this.saveThen(then));
+        });
+        row.Add(discard);
+        row.Add(cancel);
+        row.Add(save);
+        panel.Add(row);
+        dlg.Add(panel);
+        dlg.Show();
+        /* Enter saves, Escape cancels, and the safe choice starts focused. */
+        Timer.After(0, () => save.SetFocus());
+    }
+
+    /* Save, asking for a path when the paper has none, and run `then` only
+     * when the file was written. */
+    saveThen(then) {
+        if (this.path) {
+            this.save(this.path);
+            if (then && !this.dirty)
+                then();
+            return;
+        }
+        Dialog.SaveFile("Save the calculation paper",
+                        { Name: "paper.mpaper",
+                          Filters: [["Math Papper", "*.mpaper"],
+                                    ["All files", "*"]] },
+                        (path) => {
+            this.save(path);
+            if (then && !this.dirty)
+                then();
+        });
     }
 
 
@@ -4405,6 +4490,21 @@ class PaperForm extends Form {
                 items.push({ name: "MnuCtxDisplay",
                              text: region.evaluate === false
                                  ? "Evaluate again" : "Display only" });
+            if (region.type === "math") {
+                items.push({ name: "MnuCtxSource", text: "Linear source…" });
+                items.push({ name: "MnuCtxFromLatex", text: "From LaTeX…" });
+                items.push({ name: "MnuCtxFromMathml", text: "From MathML…" });
+                const view = this.views[index];
+                items.push({ name: "MnuCtxPick",
+                             text: view && view.picked
+                                 ? "Do not pick for copy"
+                                 : "Pick for copy" });
+            }
+            if (region.result || region.latex)
+                items.push({ name: "MnuCtxCopyResult", text: "Copy result" });
+            if (region.latex && region.latex !== region.result)
+                items.push({ name: "MnuCtxCopyLatex",
+                             text: "Copy result as LaTeX" });
             if (region.type === "text") {
                 items.push({ name: "MnuCtxTextStyles",
                              text: "Text styles…" });
@@ -4419,6 +4519,8 @@ class PaperForm extends Form {
                 items.push({ name: "MnuCtxCrop", text: "Crop…" });
             items.push({ name: "MnuCtxCopy", text: "Copy this region" });
             items.push({ name: "MnuCtxDuplicate", text: "Duplicate" });
+            if (Document.geometryOf(region))
+                items.push({ name: "MnuCtxPage", text: "Move to page…" });
             items.push({ name: "MnuCtxDelete", text: "Delete" });
         }
         PageCanvas.Menu = items;
@@ -4481,6 +4583,142 @@ class PaperForm extends Form {
         this.updateSelectionInfo();
         this.updateStatus();
     }
+    MnuCtxTextStyles_Click() { this.MnuFormatText_Click(); }
+    MnuCtxSource_Click() {
+        const index = this.pageSelection;
+        const region = this.selectedRegion();
+        if (!region || region.type !== "math")
+            return;
+        AskText.Prompt("Linear source", (text) => {
+            this.setMathSource(index, text, "Edit the linear source");
+        }, { Title: "Linear source", Initial: region.source || "" });
+    }
+    MnuCtxFromLatex_Click() {
+        const index = this.pageSelection;
+        const region = this.selectedRegion();
+        if (!region || region.type !== "math")
+            return;
+        AskText.Prompt("Paste LaTeX", (text) => {
+            try {
+                const linear = MathLatex.source(text);
+                if (!linear)
+                    throw new Error("there is nothing to convert");
+                this.setMathSource(index, linear, "Read a formula from LaTeX");
+            } catch (error) {
+                Message.Error("Could not read the LaTeX: {0}", error.message);
+            }
+        }, { Title: "From LaTeX" });
+    }
+    MnuCtxFromMathml_Click() {
+        const index = this.pageSelection;
+        const region = this.selectedRegion();
+        if (!region || region.type !== "math")
+            return;
+        AskText.Prompt("Paste MathML", (text) => {
+            try {
+                const linear = Mathml.source(text);
+                if (!linear)
+                    throw new Error("there is nothing to convert");
+                this.setMathSource(index, linear, "Read a formula from MathML");
+            } catch (error) {
+                Message.Error("Could not read the MathML: {0}", error.message);
+            }
+        }, { Title: "From MathML" });
+    }
+    MnuCtxPick_Click() {
+        const index = this.pageSelection;
+        if (index < 0)
+            return;
+        const view = this.viewAt(index);
+        if (view)
+            this.pickRegion(view, !view.picked);
+    }
+    MnuCtxCopyResult_Click() {
+        const region = this.selectedRegion();
+        const text = region ? (region.result || region.latex || "") : "";
+        if (!text) {
+            this.Status.Text = "This region has no result";
+            return;
+        }
+        Clipboard.Copy(text);
+        this.Status.Text = "Copied the result";
+    }
+    MnuCtxCopyLatex_Click() {
+        const region = this.selectedRegion();
+        if (!region || !region.latex)
+            return;
+        Clipboard.Copy(region.latex);
+        this.Status.Text = "Copied the result as LaTeX";
+    }
+    MnuCtxPage_Click() {
+        const index = this.pageSelection;
+        const region = this.selectedRegion();
+        const geometry = region ? Document.geometryOf(region) : null;
+        if (!geometry) {
+            this.Status.Text = "Select a region with a place on the page";
+            return;
+        }
+        const pages = Math.max(1, Pdf.pageCount(this.document));
+        AskText.Prompt("Move the region to a page (1–" + pages + ")",
+                       (text) => {
+            const page = Math.floor(Number(text));
+            if (!(page >= 1 && page <= pages)) {
+                this.Status.Text = "There is no page " + text;
+                return;
+            }
+            this.moveRegionToPage(index, page);
+        }, { Title: "Move to page", Initial: String(geometry.page) });
+    }
+
+    selectedRegion() {
+        const index = this.pageSelection;
+        if (!this.document || index < 0 ||
+            index >= this.document.regions.length)
+            return null;
+        return this.document.regions[index];
+    }
+
+    setMathSource(index, source, label) {
+        const region = this.document && this.document.regions[index];
+        const text = String(source === undefined || source === null ? ""
+                                                                    : source).trim();
+        if (!region || region.type !== "math" || !text ||
+            text === region.source)
+            return;
+        this.flushEdits();
+        region.source = text;
+        this.dirty = true;
+        this.rebuild();
+        this.recalculate();
+        this.pageSelection = index;
+        this.renderPageView();
+        this.updateSelectionInfo();
+        this.commit(label);
+        this.Status.Text = label;
+    }
+
+    moveRegionToPage(index, page) {
+        const region = this.document && this.document.regions[index];
+        const geometry = region ? Document.geometryOf(region) : null;
+        if (!geometry || geometry.page === page)
+            return;
+        this.flushEdits();
+        const size = this.pageSize();
+        region.page = page;
+        region.x = Math.max(0, Math.min(size.width - Math.max(1, region.width),
+                                        region.x));
+        region.y = Math.max(0, Math.min(size.height - geometry.height,
+                                        region.y));
+        this.dirty = true;
+        this.rebuild();
+        this.pageSelection = index;
+        this.renderPageView();
+        this.updateSelectionInfo();
+        this.commit("Move a region to another page");
+        this.revealRegion(index);
+        this.Status.Text = "Region " + (index + 1) + " on page " + page;
+    }
+
     MnuCtxTextStyles_Click() { this.MnuFormatText_Click(); }
     MnuCtxAlignLeft_Click() { this.setTextAlign("left"); }
     MnuCtxAlignCenter_Click() { this.setTextAlign("center"); }
@@ -4711,14 +4949,7 @@ class PaperForm extends Form {
     }
 
     BtnSave_Click() {
-        if (this.path)
-            this.save(this.path);
-        else
-            Dialog.SaveFile("Save the calculation paper",
-                            { Name: "paper.mpaper",
-                              Filters: [["Math Papper", "*.mpaper"],
-                                        ["All files", "*"]] },
-                            (path) => this.save(path));
+        this.saveThen();
     }
 
     BtnPdf_Click() {

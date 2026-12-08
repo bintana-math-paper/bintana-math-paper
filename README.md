@@ -26,9 +26,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   **File > New paper** starts a blank sheet; the first window opens a small
   example paper.  The window title names the paper and marks it with `•`
   while it has unsaved changes.  A paper with unsaved changes asks before it
-  is closed, replaced or the window goes.  A saved paper's changes are also
-  copied to a `.autosave` beside it every half minute; opening the paper after
-  a crash offers that copy, and a clean save or close removes it.
+  is closed, replaced or the window goes, and that question can **save** the
+  paper, discard the changes or cancel the action.  A saved paper's changes
+  are also copied to a `.autosave` beside it every half minute; opening the
+  paper after a crash offers that copy, and a clean save or close removes it.
 - An **icon toolbar** (document, clipboard, undo, every region type, Insert
   function `f(x)` and unit `kg`, Find, Calculate, an *Auto* toggle for
   automatic calculation and a zoom popover) and a **format bar** that follows
@@ -207,7 +208,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   region's own undo/redo restores the cursor and caret with the source.
 - **LaTeX input** for the subset Qalculate 5.12 exports: a pasted formula is
   drawn in 2D and evaluated through its linear reading, and the math region's
-  `TeX→` button rewrites the source as linear math.  On 5.12+ the result is
+  `TeX→` button rewrites the source as linear math.  The formula's right-click
+  menu offers the same conversion (**From LaTeX…**), **From MathML…**, and
+  **Linear source…** to edit the source as text.  On 5.12+ the result is
   also drawn from LaTeX; on 5.9 the result stays text and evaluation still
   works.
 - **Numeric solve blocks**: linear systems, weighted least squares, nonlinear
@@ -241,7 +244,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   or the whole page; with a region selected, **Ctrl+C**, **Ctrl+X**,
   **Ctrl+V** and **Ctrl+D** do the same and **Ctrl+Z**/**Ctrl+Shift+Z** undo
   and redo the sheet.  The toolbar's copy button copies the selected region,
-  or every region when nothing is selected.  **Edit > Copy the region as an
+  or every region when nothing is selected.  A region's right-click menu also
+  copies its **result** (and the result's LaTeX when the calculator supplies
+  it), moves it to another page, and for a formula offers its **linear
+  source**, **From LaTeX…** and **From MathML…**.  **Edit > Copy the region as an
   image** puts the selected
   graph, text, formula, table, matrix, solve/ODE block or image on the
   clipboard as a PNG (a data region is its chart, not its table).  Each is
@@ -833,7 +839,8 @@ pastes it into another math region and saves; `tests/typing.sh`,
 math style, the document properties and a text style into the real window and
 check the saved document; `tests/undo.sh` checks that text typed in place
 survives Undo/Redo and that a move is undone after a snapshot restore;
-`tests/textedit.sh` types a paragraph with a dead-key accent, a bold word, a
+`tests/unsaved.sh` checks that the unsaved-changes question saves, discards or
+cancels; `tests/textedit.sh` types a paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the
 palette at a crosshair and puts a unit after a number with Insert unit;
 `tests/snap.sh` drags a paragraph onto the margin, moves it with Shift and
