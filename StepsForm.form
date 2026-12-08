@@ -29,15 +29,22 @@
       }
     },
     {
-      "type": "TextEditor",
-      "name": "Steps",
+      "type": "Scroller",
+      "name": "Scroll",
       "properties": {
-        "ReadOnly": true,
-        "Wrap": true,
-        "AccessibleName": "Steps",
         "VExpand": true,
         "HExpand": true
-      }
+      },
+      "children": [
+        {
+          "type": "DrawingArea",
+          "name": "StepsView",
+          "properties": {
+            "HExpand": true,
+            "Height": 80
+          }
+        }
+      ]
     },
     {
       "type": "Panel",

@@ -494,9 +494,10 @@ No region uses it yet; it is the bridge the step-by-step work starts from, and
 ### The window
 
 **Math > Show steps…** and a formula's context menu open `StepsForm` when the
-optional `giac` library is available: it calls `Giac.Steps(source)` and writes
-`StepSource.report`, so the dialog is the engine's answer and its rules as
-text, one line per step.  The native half is FlowCE's step engine on Giac
+optional `giac` library is available: it calls `Giac.Steps(source)`, lets
+`StepSource.source` decide what the paper can read, and draws each rule's name
+and its formula with `MathLayout`; a line the parser cannot read stays as the
+engine's text.  The native half is FlowCE's step engine on Giac
 (`tools/giac-plugin`, GPL-3); the library is `lib/giac` and is absent, with
 `Giac.Available` false, until that half is built.
 
