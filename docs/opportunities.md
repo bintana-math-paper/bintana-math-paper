@@ -108,7 +108,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E8 | **`formatSolveValue` hides any value below `1e-12` as `0`**, so a genuine `1e-13 kg` answer or residual disappears. The exact-zero rule is worse (fit noise of `1e-15` then prints), so the real fix is a scale-aware format. | `Engine.js`, `formatSolveValue()` | S | Planned |
 | E9 | **Numeric fields written by hand use `Number()`**: decimal commas, `pi`, expressions and units are refused or read as zero, and a Spanish CSV silently yields no numeric columns. | `Data.js`, `LinearAlgebra.js`, `Engine.js` | M | **Partial**: a `;` CSV reads `1,5`; a guess, bound or matrix cell reads `pi`, `e` or an expression; a guess or bound reads a decimal comma and a declared unit; a unit in a matrix cell remains |
 | E10 | **`Document.parse` drops an unknown or malformed region silently**, and `toData` drops it again on save. | `Document.js` | S | **Done**: `document.dropped`, and the window names them on open |
-| E11 | **Plot samples are computed on the window's thread**, one Qalculate call per point; only plane plots can defer. | `Engine.sample`, `Plot.draw` | M | Planned |
+| E11 | **Plot samples are computed on the window's thread**, one Qalculate call per point; only plane plots can defer. | `Engine.sample`, `Plot.draw` | M | **Partial**: plain arithmetic is compiled once and sampled in JavaScript; a unit or a function without a compiled form still samples through Qalculate on the window's thread |
 | E12 | **All matrix singularity/symmetry thresholds are absolute**, so a matrix scaled by `1e-9` is “singular” and one scaled by `1e9` is not. | `LinearAlgebra.js` | M | Planned |
 | E13 | **PDF link targets are not checked**: any non-`#` target becomes a URI, including `javascript:` and `file:`. | `Pdf.js`, `linkAreas` | S | **Done**: only `http:`, `https:` and `mailto:` become annotations |
 | E14 | **LaTeX export repeats the title as body prose and omits images**; a data fit is exported with the default model and a solve block without its constraints. | `Latex.js` | S | Planned |
@@ -125,7 +125,7 @@ polish because a calculation paper must not answer wrongly and quietly.
 1. **Safety and keys**: A3 (the row and parameter buttons), A11 (one copy
    per user, shared by two windows).
 2. **No silent wrong answers**: E9, E18.
-3. **Paper and units**: B2, B5, B6, A16, E11.
+3. **Paper and units**: B2, B5, B6, A16.
 4. **Discovery**: B3, B4, B7, B8, A17, A12.
 5. **Scale**: B1, B9, B10, B11, C1, C2, C6, C8, B12.
 
