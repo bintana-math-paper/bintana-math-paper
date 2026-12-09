@@ -137,7 +137,8 @@ the qalculate library and starts the application.
   Equation format…** and **Format > Text styles…** open the style dialogs.  **File >
   Document properties…** (or the page-setup button) edits the page size and
   orientation, the four margins (in millimetres), the header and footer with
-  `{title}`, `{page}` and `{pages}`, squared paper and the margin guides;
+  `{title}`, `{page}` and `{pages}`, squared paper, the watermark and the
+  margin guides;
   **View > Squared paper** toggles the grid without opening the dialog.  The
   grid is 5 × 5 mm by default and is drawn only inside the margins.  **View >
   Margins** shows the margins as a dashed frame on the sheet; like the grid
@@ -858,6 +859,8 @@ A `.mpaper` document is JSON:
   "footer": { "enabled": true, "text": "Page {page} of {pages}",
               "align": "center" },
   "grid": { "show": false, "size": 5 },
+  "watermark": { "enabled": false, "text": "DRAFT", "angle": -45,
+                 "opacity": 0.1, "size": 72 },
   "textStyles": {
     "body": { "family": "Cantarell", "size": 11,
               "bold": false, "italic": false },
@@ -877,7 +880,10 @@ The title on the sheet is that ordinary text region; the `title` field is the
 metadata the LaTeX and MathML exports use and follows the region's text.
 **File > Document properties…** also edits `author`, `subject` and
 `keywords`.  A PDF carries all four, a bookmark for the title and for every
-`heading` text region, and the links a paragraph writes.
+`heading` text region, and the links a paragraph writes.  The **watermark**
+the same dialog sets is drawn on every page, on the sheet and in the PDF,
+under the writing: `text` takes `{title}`, `{page}` and `{pages}`, `angle`
+is degrees (negative reads upward), `opacity` a fraction and `size` points.
 
 The complete field-by-field reference — every region type, the flow layout
 used when coordinates are omitted, the math source, the styles and a headless
@@ -936,7 +942,7 @@ InsertFunctionForm   Insert > Function: search, category, signature, example
 InsertUnitForm       Insert > Unit: search, quantity, value in base units
 PreferencesForm      Edit > Preferences, kept in Settings
 ShortcutsForm        Help > Keyboard shortcuts
-DocumentForm         page, margins, header, footer and grid
+DocumentForm         page, margins, header, footer, grid and watermark
 TextStyleForm        the named text styles and their bases
 MathRegion           linear source, 2D canvas and result
 TextRegion           prose, edited on its own drawing

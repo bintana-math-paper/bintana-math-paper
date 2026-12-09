@@ -17,7 +17,8 @@
       "properties": {
         "Tabs": [
           "Page",
-          "Metadata"
+          "Metadata",
+          "Watermark"
         ],
         "Current": 0,
         "HExpand": true,
@@ -510,6 +511,124 @@
                     "Placeholder": "Comma separated",
                     "AccessibleName": "PDF keywords",
                     "HExpand": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "WatermarkPanel",
+          "properties": {
+            "Arrangement": "Vertical",
+            "Spacing": 10,
+            "Margin": 12,
+            "HExpand": true,
+            "VExpand": true
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblWatermarkHelp",
+              "properties": {
+                "Text": "A mark across every page, on the sheet and in the exported PDF, under the writing. {title}, {page} and {pages} are replaced as in the header.",
+                "Style": "dim-label",
+                "Wrap": true
+              }
+            },
+            {
+              "type": "CheckButton",
+              "name": "WatermarkOn",
+              "properties": {
+                "Text": "Show the watermark",
+                "AccessibleName": "Show the watermark"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "WatermarkText",
+              "properties": {
+                "Text": "DRAFT",
+                "Placeholder": "DRAFT",
+                "Tooltip": "Use {title}, {page} and {pages}",
+                "AccessibleName": "Watermark text",
+                "HExpand": true
+              }
+            },
+            {
+              "type": "Grid",
+              "name": "WatermarkGrid",
+              "properties": {
+                "Columns": 2,
+                "ColumnSpacing": 10,
+                "RowSpacing": 8
+              },
+              "children": [
+                {
+                  "type": "Label",
+                  "name": "LblWmAngle",
+                  "properties": {
+                    "Text": "Angle (°)",
+                    "VAlign": "Center",
+                    "For": "WatermarkAngle"
+                  }
+                },
+                {
+                  "type": "SpinBox",
+                  "name": "WatermarkAngle",
+                  "properties": {
+                    "Width": 130,
+                    "Min": -90,
+                    "Max": 90,
+                    "Step": 5,
+                    "Decimals": 0,
+                    "Value": -45,
+                    "AccessibleName": "Watermark angle in degrees"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblWmOpacity",
+                  "properties": {
+                    "Text": "Opacity (%)",
+                    "VAlign": "Center",
+                    "For": "WatermarkOpacity"
+                  }
+                },
+                {
+                  "type": "SpinBox",
+                  "name": "WatermarkOpacity",
+                  "properties": {
+                    "Width": 130,
+                    "Min": 2,
+                    "Max": 100,
+                    "Step": 1,
+                    "Decimals": 0,
+                    "Value": 10,
+                    "AccessibleName": "Watermark opacity in percent"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblWmSize",
+                  "properties": {
+                    "Text": "Size (pt)",
+                    "VAlign": "Center",
+                    "For": "WatermarkSize"
+                  }
+                },
+                {
+                  "type": "SpinBox",
+                  "name": "WatermarkSize",
+                  "properties": {
+                    "Width": 130,
+                    "Min": 6,
+                    "Max": 400,
+                    "Step": 1,
+                    "Decimals": 0,
+                    "Value": 72,
+                    "AccessibleName": "Watermark size in points"
                   }
                 }
               ]

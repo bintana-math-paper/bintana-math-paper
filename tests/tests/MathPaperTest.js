@@ -7481,4 +7481,61 @@ class MathPaperTest extends Test {
         this.Check(StepSource.report({ steps: [], answer: "x" }).indexOf("No steps") >= 0,
                    "a refusal says so");
     }
+
+    /* The mark across the page: it is drawn under the writing, turned and
+     * faint, on the sheet and in the PDF alike (both go through
+     * `Pdf.drawChrome`), and the document holds it to usable numbers. */
+    testWatermark() {
+        const painter = (calls) => ({
+            set Color(value) { calls.push("color " + value); },
+            set LineWidth(value) { },
+            set Font(value) { calls.push("font " + value); },
+            MoveTo() { }, LineTo() { }, Stroke() { },
+            Push() { calls.push("push"); },
+            Pop() { calls.push("pop"); },
+            Translate(x, y) { calls.push("translate " + x + " " + y); },
+            Rotate(angle) { calls.push("rotate " + angle); },
+            TextWidth(text) { return text.length * 10; },
+            Text(text, x, y) { calls.push("text " + text + " " + x + " " + y); }
+        });
+
+        const document = this.doc();
+        this.math(document, "1 + 1 =");
+        document.watermark = { enabled: true, text: "DRAFT {page}",
+                               angle: -45, opacity: 0.1, size: 72 };
+
+        const calls = [];
+        Pdf.drawChrome(painter(calls), document, 1, 1);
+        this.Check(calls.indexOf("rotate -45") >= 0, "the mark is turned");
+        this.Check(calls.indexOf("color rgba(0,0,0,0.1)") >= 0,
+                   "the mark is faint");
+        this.Check(calls.some((c) => c.indexOf("text DRAFT 1 ") === 0),
+                   calls.join(" | "));
+        const page = Document.pageOf(document);
+        this.Check(calls.indexOf("translate " + (page.width / 2) + " " +
+                                 (page.height / 2)) >= 0,
+                   "the mark is at the middle of the page");
+
+        document.watermark.enabled = false;
+        calls.length = 0;
+        Pdf.drawChrome(painter(calls), document, 1, 1);
+        this.Check(!calls.some((c) => c.indexOf("text DRAFT") === 0),
+                   "an off watermark draws nothing");
+
+        /* A paper that says impossible numbers gets usable ones, not a
+         * refusal: the file still opens and the mark still prints. */
+        document.watermark = { enabled: true, text: "BORRADOR", angle: -120,
+                               opacity: 3, size: 2 };
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.watermark.angle, -90);
+        this.Eq(parsed.watermark.opacity, 1);
+        this.Eq(parsed.watermark.size, 6);
+        this.Eq(parsed.watermark.text, "BORRADOR");
+
+        const pdf = Path.Join(Application.CacheDirectory, "watermark.pdf");
+        const pages = Pdf.write(pdf, document, this.engine);
+        this.Eq(pages, 1);
+        this.Check(File.Info(pdf).Size > 1000, "the mark's PDF has content");
+        File.Delete(pdf);
+    }
 }

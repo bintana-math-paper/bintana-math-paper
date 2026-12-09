@@ -239,7 +239,8 @@ the map.
 A `pagebreak` region is an explicit blank page and exports as `\newpage`.
 
 A region's `x` is its own (the old flow put every one at the document
-`margin`); the header, the footer and the migration use the margin.  A text
+`margin`); the header, the footer, the watermark and the migration use the
+margin and the page.  A text
 region is one Pango layout per block: `Pdf.textLayout` measures it with
 `Text.Height` in the region's style font, and `Pdf.drawText` draws the same
 blocks with `Painter.Text({ Width, Markup, Align })`.  The break, the

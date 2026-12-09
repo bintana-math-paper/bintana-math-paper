@@ -521,8 +521,10 @@ selected, like an inserted derivation.
   style; it is not an input and not a separate document style.  **File >
   Document properties…** has the page size and orientation (A4, Letter,
   Legal, A5, A3 or custom), the four margins in millimetres, the header and
-  footer (with `{title}`, `{page}` and `{pages}`) and optional 5 mm squared
-  paper inside the margins, which **View > Squared paper** also toggles;
+  footer (with `{title}`, `{page}` and `{pages}`), optional 5 mm squared paper
+  inside the margins, which **View > Squared paper** also toggles, and a
+  watermark (text, angle, opacity and size) drawn under the writing on every
+  page, on the sheet and in the PDF;
   **View > Margins** (or the dialog) shows the margins as a dashed frame on
   the sheet only.  `tests/document.sh` opens the dialog, turns the margins
   and the grid on,

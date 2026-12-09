@@ -2,9 +2,9 @@
  * Document properties: the sheet itself rather than a region.
  *
  * Page size and orientation, the four margins, the optional header and
- * footer (with {title}, {page} and {pages}), and squared paper.  The title
- * itself is a text region on the sheet, styled `title`, and is not edited
- * here.  OK writes the properties into the document; Cancel leaves it
+ * footer (with {title}, {page} and {pages}), squared paper and the watermark.
+ * The title itself is a text region on the sheet, styled `title`, and is not
+ * edited here.  OK writes the properties into the document; Cancel leaves it
  * untouched.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
@@ -30,6 +30,7 @@ export class DocumentForm extends Form {
         const header = Document.pageTextOf(document, "header");
         const footer = Document.pageTextOf(document, "footer");
         const grid = Document.gridOf(document);
+        const watermark = Document.watermarkOf(document);
         dlg.PageSize.Index = ["a4", "letter", "legal", "a5", "a3", "custom"]
                              .indexOf(page.size);
         if (dlg.PageSize.Index < 0)
@@ -59,6 +60,11 @@ export class DocumentForm extends Form {
         dlg.GridOn.Active = grid.show;
         dlg.MarginGuides.Active = Document.marginGuidesOf(document);
         dlg.GridSize.Value = grid.size;
+        dlg.WatermarkOn.Active = watermark.enabled;
+        dlg.WatermarkText.Text = watermark.text;
+        dlg.WatermarkAngle.Value = watermark.angle;
+        dlg.WatermarkOpacity.Value = Math.round(watermark.opacity * 100);
+        dlg.WatermarkSize.Value = watermark.size;
         dlg.Author.Text = document.author || "";
         dlg.Subject.Text = document.subject || "";
         dlg.Keywords.Text = document.keywords || "";
@@ -143,6 +149,13 @@ export class DocumentForm extends Form {
         this.document.grid = {
             show: GridOn.Active === true,
             size: Math.round(GridSize.Value * 10) / 10
+        };
+        this.document.watermark = {
+            enabled: WatermarkOn.Active === true,
+            text: String(WatermarkText.Text || ""),
+            angle: WatermarkAngle.Value,
+            opacity: WatermarkOpacity.Value / 100,
+            size: WatermarkSize.Value
         };
         this.document.marginGuides = MarginGuides.Active === true;
         this.document.author = String(Author.Text || "").trim();

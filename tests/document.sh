@@ -82,7 +82,10 @@ xdotool mousemove 250 172 click 1; sleep 0.2
 xdotool type --delay 25 "Analytical engine"; sleep 0.2
 xdotool mousemove 250 214 click 1; sleep 0.2
 xdotool type --delay 25 "notes, engine"; sleep 0.2
-# OK, under both tabs.
+# The Watermark tab: on, with the DRAFT it comes with.
+xdotool mousemove 210 31 click 1; sleep 0.5
+xdotool mousemove 45 127 click 1; sleep 0.4
+# OK, under the three tabs.
 xdotool mousemove 525 657 click 1; sleep 1.2
 
 # The toolbar's Save button.
@@ -100,6 +103,11 @@ check '"marginGuides": true' "the margins shown on the sheet"
 check '"author": "Ada Lovelace"' "the PDF author"
 check '"subject": "Analytical engine"' "the PDF subject"
 check '"keywords": "notes, engine"' "the PDF keywords"
+check '"text": "DRAFT"' "the watermark text"
+if ! grep -A2 '"watermark"' "$TMP/document.mpaper" | grep -q '"enabled": true'; then
+    echo "document: the watermark was not turned on" >&2
+    fail=1
+fi
 
 if [[ $fail -ne 0 ]]; then
     cat "$TMP/document.mpaper" >&2
