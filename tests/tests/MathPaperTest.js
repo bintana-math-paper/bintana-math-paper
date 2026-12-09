@@ -1510,6 +1510,25 @@ class MathPaperTest extends Test {
 
     /* A data table as an Excel sheet: an identifier with a leading zero
      * stays text, a numeric column becomes numbers. */
+    /* A workbook read back, and its first sheet as the CSV of a data region:
+     * padded to its width, commas quoted. */
+    testXlsxImport() {
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-xlsx-import.xlsx");
+        Xlsx.Write(path, [{ Name: "Data",
+            Columns: [{ Text: "x" }, { Text: "y" }, { Text: "note" }],
+            Rows: [["1", "2", "a"], ["3", "4"], ["5,0", "true", ""]] }]);
+        const sheets = Xlsx.Read(path);
+        this.Eq(sheets.length, 1);
+        this.Eq(sheets[0].Name, "Data");
+        const csv = Data.sheetCsv(sheets[0]);
+        this.Eq(csv, "x,y,note\n1,2,a\n3,4,\n\"5,0\",true,\n");
+        const table = Data.parse(csv);
+        this.Eq(table.headers.join(","), "x,y,note");
+        this.Eq(table.rows.length, 3);
+        File.Delete(path);
+    }
+
     testDataXlsx() {
         const sheet = Data.xlsxSheet("id, x\n001, 2\nA, 3", "Rows");
         this.Eq(sheet.Name, "Rows");
@@ -1685,6 +1704,88 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A value is 0 against the scale it is read against: the tiny matrix
+     * keeps its entries, determinant, inverse and spectrum, while the same
+     * 1e-13 against a unit-scale answer is noise. */
+    testScaleAwareFormat() {
+        this.Eq(Engine.formatSolveValue(1e-13), "0",
+                "without a scale the old floor stays");
+        this.Eq(Engine.formatSolveValue(1e-13, 1e-13), "1e-13");
+        this.Eq(Engine.formatSolveValue(1e-15, 1e-13), "1e-15");
+        this.Eq(Engine.formatSolveValue(1e-15, 1), "0");
+
+        const tiny = "1e-13, 0\n0, 1e-13";
+        this.Check(LinearAlgebra.summary(tiny, "determinant").indexOf("1e-26") >= 0,
+                   LinearAlgebra.summary(tiny, "determinant"));
+        const inverse = LinearAlgebra.summary(tiny, "inverse");
+        this.Check(inverse.indexOf("10000000000000") >= 0 ||
+                   inverse.indexOf("1e13") >= 0, inverse);
+        this.Check(LinearAlgebra.summary(tiny, "eigenvalues").indexOf("1e-13") >= 0,
+                   LinearAlgebra.summary(tiny, "eigenvalues"));
+        this.Check(LinearAlgebra.summary(tiny, "trace").indexOf("2e-13") >= 0,
+                   LinearAlgebra.summary(tiny, "trace"));
+
+        const small = LinearAlgebra.summary("1, 0\n0, 1", "solve",
+                                            "1e-13, 0");
+        this.Check(small.indexOf("1e-13") >= 0, small);
+    }
+
+    /* Every file under templates/ is a paper that opens and evaluates
+     * without an error; it is a starting point, not an example. */
+    testTemplates() {
+        const dir = Path.Join(Application.Directory, "..", "templates");
+        let names = [];
+        try {
+            names = Directory.List(dir, "*.mpaper");
+        } catch (error) {
+            names = [];
+        }
+        this.Check(names.length >= 4, "templates: " + names.length);
+        for (const name of names) {
+            const path = Path.Join(dir, Path.Name(name));
+            const document = Document.parse(File.Load(path));
+            this.Eq(document.dropped.length, 0,
+                    Path.Name(path) + " is a paper");
+            this.engine.evaluateDocument(document);
+            for (const region of document.regions)
+                this.Eq(region.error || "", "",
+                        Path.Name(path) + ": " +
+                        (region.source || region.expression || region.type));
+        }
+    }
+
+    /* A group is saved with the region but is not part of either key;
+     * bringing regions to the front or back moves them in the document. */
+    testGroupsAndStacking() {
+        const document = this.doc();
+        for (const source of ["a", "b", "c", "d"])
+            document.regions.push({ type: "text", source: source,
+                                    x: 10, y: 10, width: 50, height: 20,
+                                    page: 1 });
+        document.regions[1].group = "g1";
+        document.regions[3].group = "g1";
+        this.Eq(Document.regionData(document.regions[1]).group, "g1");
+        this.Eq(Document.regionKey(document.regions[1]),
+                Document.regionKey({ ...document.regions[1], group: "" }),
+                "a group is not part of the cache key");
+        this.Eq(Document.resultKey(document.regions[1]),
+                Document.resultKey({ ...document.regions[1], group: "" }),
+                "a group is not part of the result key");
+        this.Eq(Document.groupValue(3), "");
+        this.Eq(Document.groupValue("x".repeat(65)), "");
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[1].group, "g1");
+        this.Eq(parsed.regions[3].group, "g1");
+
+        this.Eq(Document.reorderRegions(document, [0, 2], true).join(","),
+                "2,3");
+        this.Eq(document.regions.map((r) => r.source).join(""), "bdac");
+        this.Eq(Document.reorderRegions(document, [2, 3], false).join(","),
+                "0,1");
+        this.Eq(document.regions.map((r) => r.source).join(""), "acbd");
+    }
+
     /* A multi-selection aligns to its primary region and distributes its
      * gaps without moving the first or the last. */
     testAlignAndDistribute() {
@@ -1763,6 +1864,19 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[1].warning, "");
         this.Eq(document.regions[2].warning, "");
         this.Eq(document.regions[3].warning, "");
+    }
+
+    /* Hover help names a function with its signature or a unit with its
+     * quantity, and stays quiet for anything else. */
+    testCatalogHelp() {
+        const fn = Catalog.help("factor");
+        this.Check(fn.indexOf("factor(") === 0, fn);
+        this.Check(fn.indexOf("Factors") >= 0, fn);
+        const unit = Catalog.help("kg");
+        this.Check(unit.indexOf("kilogram") >= 0, unit);
+        this.Check(unit.indexOf("Mass") >= 0, unit);
+        this.Eq(Catalog.help("nonsense"), "");
+        this.Eq(Catalog.help(""), "");
     }
 
     /* The linear editor completes functions, units, constants and the
@@ -5546,6 +5660,168 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
+    /* A parametric surface's components may need Qalculate: a defined
+     * function the compiler does not know is evaluated in batches, and the
+     * mesh keeps the values. */
+    testPlot3DParametricQalculate() {
+        const document = this.doc();
+        this.math(document, "f(x) := lambertw(x)");
+        const plot = this.plot3d([
+            { equation: "X = (u, v, f(u)), 0 <= u <= 1, 0 <= v <= 1" }
+        ], { range: { x: [0, 1], y: [0, 1], z: [0, 1] }, curve: null });
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        const surface = plot.scene.surfaces[0];
+        this.Eq(surface.kind, "parametric");
+        this.Check(surface.qalculate === true, "the components use Qalculate");
+        const q = surface.meshes[0].at(1, 0);
+        this.Check(q && Math.abs(q[2] - 0.5671432904) < 1e-6,
+                   q ? q[2] + "" : "no point");
+        this.Check(Number.isFinite(surface.meshes[0].rows[20][10][2]) ||
+                   surface.meshes[0].rows[20][10][2] === null,
+                   "the mesh has values");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-parametric-qalculate.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 10000, "the surface draws");
+        File.Delete(png);
+    }
+
+    /* A parametric surface may also give its equation (G): that G cuts the
+     * surfaces it crosses, even though its own mesh is parametric. */
+    testPlot3DParametricG() {
+        const plot = this.plot3d([
+            { equation: "X = (cos(u), sin(u), v), 0 <= u <= 2pi, 0 <= v <= 1",
+              g: "x^2 + y^2 = 1" },
+            { equation: "z = 0.5" }
+        ], { range: { x: [-2, 2], y: [-2, 2], z: [0, 2] }, curve: null });
+        const document = this.doc();
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        const S = plot.scene.surfaces;
+        this.Eq(S[0].kind, "parametric");
+        this.Check(typeof S[0].G === "function", "G is compiled");
+        this.Check(S[1].meshes[0].cross.length > 0,
+                   "the plane is cut by the cylinder's G");
+        this.Eq(Document.plot3dValue(plot).surfaces[0].g, "x^2 + y^2 = 1",
+                "G is saved");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-parametric-g.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 10000, "the cut draws");
+        File.Delete(png);
+    }
+
+    /* T, N, B at the middle of a curve r(t): three unit, mutually
+     * perpendicular arrows, with B = T × N. */
+    testPlot3DTNB() {
+        const plot = this.plot3d([{ equation: "z = 0" }], {
+            range: { x: [-2, 2], y: [-2, 2], z: [0, 7] },
+            paths: [{ label: "C",
+                      at: "(cos(t), sin(t), t), 0 <= t <= 6.28" }],
+            references: { tnb: true } });
+        plot.curve = null;
+        const document = this.doc();
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        const frames = plot.scene.pathFrames;
+        this.Eq(frames.length, 1, frames.length + " frames");
+        const f = frames[0];
+        const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const len = (v) => Math.hypot(v[0], v[1], v[2]);
+        this.Check(this.near(len(f.T), 1, 1e-9), "T is a unit vector");
+        this.Check(this.near(len(f.N), 1, 1e-9), "N is a unit vector");
+        this.Check(this.near(len(f.B), 1, 1e-9), "B is a unit vector");
+        this.Check(Math.abs(dot(f.T, f.N)) < 1e-6, "T ⟂ N");
+        this.Check(Math.abs(dot(f.T, f.B)) < 1e-6, "T ⟂ B");
+        this.Check(Math.abs(dot(f.N, f.B)) < 1e-6, "N ⟂ B");
+        const B = [f.T[1] * f.N[2] - f.T[2] * f.N[1],
+                   f.T[2] * f.N[0] - f.T[0] * f.N[2],
+                   f.T[0] * f.N[1] - f.T[1] * f.N[0]];
+        this.Check(this.near(B[0], f.B[0], 1e-6) &&
+                   this.near(B[1], f.B[1], 1e-6) &&
+                   this.near(B[2], f.B[2], 1e-6), "B = T × N");
+        this.Eq(Document.plot3dValue(plot).references.tnb, true,
+                "the flag is saved");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-tnb.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 20000, "the frame draws");
+        File.Delete(png);
+    }
+
+    /* Boundary points are the critical points of the restriction to the
+     * four edges: z = x² + y² on [-1, 1]² has a minimum at each midpoint. */
+    testPlot3DBoundaryPoints() {
+        const plot = this.plot3d([{ equation: "z = x^2 + y^2" }],
+            { range: { x: [-1, 1], y: [-1, 1], z: [0, 2] }, panel: "levels",
+              levels: { of: 0, boundary: true } });
+        plot.curve = null;
+        const document = this.doc();
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        const B = plot.scene.levels.criticalPoints.filter((c) => c.boundary);
+        this.Eq(B.length, 4, B.length + " boundary points");
+        const kinds = B.map((c) => c.kind + " " + c.at[0] + "," + c.at[1]).sort();
+        this.Eq(kinds.join(" | "),
+                "min -1,0 | min 0,-1 | min 0,1 | min 1,0");
+        this.Check(plot.scene.points.some((q) =>
+                       q.label.indexOf("(boundary)") >= 0),
+                   plot.scene.points.map((q) => q.label).join(" | "));
+        this.Eq(Document.plot3dValue(plot).levels.boundary, true,
+                "the flag is saved");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-boundary.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 20000, "the boundary points draw");
+        File.Delete(png);
+    }
+
+    /* A gradient field is a grid of arrows on the base plane, each up the
+     * slope and as long as its gradient relative to the strongest. */
+    testPlot3DGradientField() {
+        const plot = this.plot3d([{ equation: "z = x^2 + y^2" }],
+            { range: { x: [-1, 1], y: [-1, 1], z: [0, 2] }, panel: "levels",
+              levels: { of: 0, gradientField: true } });
+        plot.curve = null;
+        const document = this.doc();
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        const L = plot.scene.levels;
+        this.Check(L.gradientField.length > 20,
+                   L.gradientField.length + " arrows");
+        const corner = L.gradientField.filter((q) =>
+            Math.abs(q.at[0] - 1) < 1e-6 && Math.abs(q.at[1] - 1) < 1e-6)[0];
+        this.Check(corner && corner.g[0] > 1.5 && corner.g[1] > 1.5,
+                   corner ? corner.g.join(", ") : "no corner arrow");
+        this.Check(corner && corner.len > 0.9, "the strongest arrow is long");
+        this.Eq(Document.plot3dValue(plot).levels.gradientField, true,
+                "the field is saved");
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].levels.gradientField, true,
+                "and round-trips");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-gradient-field.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 20000, "the field draws");
+        File.Delete(png);
+    }
+
     /* z = x^3 - 3x + y^2: the levels asked for lie on the surface, the
      * gradient at (1, 1) is (0, 2), and the critical points are a minimum
      * at (1, 0) and a saddle at (−1, 0), exact. */
@@ -6022,7 +6298,7 @@ class MathPaperTest extends Test {
         this.Check(errors([{ equation: "X = (u, v, u), 0 <= u <= v, 0 <= v <= 1" }], { curve: null })
                        .indexOf("two numbers") >= 0, "u between numbers");
         this.Check(errors([{ equation: "X = (u, v, 2 m), 0 <= u <= 1, 0 <= v <= 1" }], { curve: null })
-                       .indexOf("plain arithmetic") >= 0, "a unit");
+                       .indexOf("units") >= 0, "a unit");
     }
 
     /* The boundary of a body given by inequalities, as the guides write

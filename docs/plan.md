@@ -33,7 +33,7 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
-- a widget-free `lib/mathpaper` with a console test suite (153 tests).
+- a widget-free `lib/mathpaper` with a console test suite (164 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -304,13 +304,13 @@ curve they meet in, its orientation) without leaving the paper.
   defined by …": each inequality's surface trimmed to where the others
   hold, its edges, its outward normals; a body is one surface of the three,
   whatever its pieces.
-- Remaining for parametric surfaces, from reading that guide (about twenty
-  surface exercises): the curve of two parametric surfaces, or of a body
-  and a surface; a `G` for a parametric surface that also has an equation,
-  to cut the surfaces it crosses; T, N, B at a point of a curve r(t);
-  components through Qalculate.
-- Remaining: critical points on the boundary (Lagrange) and a gradient
-  field, and turning the figure on the sheet with the mouse.
+- Done: a parametric surface may give its equation after `; G =`, and that
+  G cuts the surfaces it crosses; T, N, B at the middle of a curve r(t); the
+  components may use the paper's definitions through Qalculate.
+- Done: boundary critical points (Lagrange), a gradient field, and turning
+  the figure on the sheet with the mouse (Ctrl+drag, Ctrl+arrows).
+- Remaining: the curve of two parametric surfaces, or of a body and a
+  surface.
 
 **Acceptance:** the five exercises draw from their equations alone, with
 their notable values exact where they are exact.  (All hold.)
@@ -512,8 +512,8 @@ The eight increments above are done.  The next plan is:
   Qalculate displays without the 1.  The Equation dialog also chooses the
   multiplication display: a dot, a times sign or a thin space.
 - Remaining: style-sensitive names (two variables that differ only by style
-  still share one Qalculate name), moving an object to another page, a true
-  print layout for text, and the Boolean, Programming and Symbolic groups.
+  still share one Qalculate name), a true print layout for text, and the
+  Boolean, Programming and Symbolic groups.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported

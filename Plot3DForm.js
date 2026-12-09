@@ -41,7 +41,8 @@ export class Plot3DForm extends Form {
         const surfaces = region.surfaces || [];
         for (let i = 0; i < 3; i++) {
             const s = surfaces[i] || {};
-            this["Eq" + (i + 1)].Text = s.equation || "";
+            this["Eq" + (i + 1)].Text = (s.equation || "") +
+                (s.g ? " ; G = " + s.g : "");
             this["Name" + (i + 1)].Text = s.label || "";
             this["Dom" + (i + 1)].Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(s.domain));
             this["See" + (i + 1)].Active = s.translucent === true;
@@ -68,6 +69,7 @@ export class Plot3DForm extends Form {
         this.ChkStart.Active = marks.indexOf("start") >= 0;
         this.ChkEnd.Active = marks.indexOf("end") >= 0;
         this.ChkCenter.Active = marks.indexOf("center") >= 0;
+        this.ChkTNB.Active = !!(region.references && region.references.tnb);
         this.ChkZmax.Active = marks.indexOf("zmax") >= 0;
         this.ChkZmin.Active = marks.indexOf("zmin") >= 0;
         this.SidePanel.Index = Math.max(0, ["projection", "cut-y0", "levels", "none"].indexOf(region.panel));
@@ -77,6 +79,8 @@ export class Plot3DForm extends Form {
         this.LevelValues.Text = l ? l.values : "";
         this.GradientAt.Text = l ? l.gradient : "";
         this.ChkCritical.Active = l ? l.critical : true;
+        this.ChkGradientField.Active = l ? l.gradientField === true : false;
+        this.ChkBoundary.Active = l ? l.boundary === true : false;
         this.PointsText.Text = (region.points || []).concat(region.paths || [])
             .map((q) => q.label + ": " + q.at).join("\n");
         const view = Document.plot3dView(region.view);
@@ -88,12 +92,20 @@ export class Plot3DForm extends Form {
     /* The fields as a region's persisted shape, normalised. */
     read() {
         const surfaces = [];
-        for (let i = 1; i <= 3; i++)
-            surfaces.push({ equation: this["Eq" + i].Text,
-                            label: this["Name" + i].Text,
-                            domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect",
-                            translucent: this["See" + i].Active,
-                            normal: ["", "n", "-n"][this["Normal" + i].Index] || "" });
+        for (let i = 1; i <= 3; i++) {
+            const text = String(this["Eq" + i].Text || "");
+            /* Only an explicit "; G =" introduces the parametric equation:
+             * a cases block's semicolons are part of the equation. */
+            const bar = text.indexOf("; G =");
+            surfaces.push({
+                equation: (bar >= 0 ? text.slice(0, bar) : text).trim(),
+                g: bar >= 0 ? text.slice(bar + 5).trim() : "",
+                label: this["Name" + i].Text,
+                domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect",
+                translucent: this["See" + i].Active,
+                normal: ["", "n", "-n"][this["Normal" + i].Index] || ""
+            });
+        }
         /* a line whose value is a vector with its range is a curve X = g(t) */
         const points = [], paths = [];
         const isCurve = (at) => {
@@ -141,10 +153,13 @@ export class Plot3DForm extends Form {
             references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
                           extrema: this.ChkExtrema.Active,
                           planes: ["full", "positive", "none"][this.Planes.Index] || "full",
-                          curvePoints: marks },
+                          curvePoints: marks, tnb: this.ChkTNB.Active },
             levels: this.ChkLevels.Active
                   ? { of: this.LevelsOf.Index, values: this.LevelValues.Text.trim(),
-                      gradient: this.GradientAt.Text.trim(), critical: this.ChkCritical.Active }
+                      gradient: this.GradientAt.Text.trim(),
+                      critical: this.ChkCritical.Active,
+                      gradientField: this.ChkGradientField.Active,
+                      boundary: this.ChkBoundary.Active }
                   : null,
             panel: ["projection", "cut-y0", "levels", "none"][this.SidePanel.Index] || "projection"
         });
@@ -295,6 +310,7 @@ export class Plot3DForm extends Form {
     ChkStart_Click()       { this.changed(); }
     ChkEnd_Click()         { this.changed(); }
     ChkCenter_Click()      { this.changed(); }
+    ChkTNB_Click()         { this.changed(); }
     ChkZmax_Click()        { this.changed(); }
     ChkZmin_Click()        { this.changed(); }
     SidePanel_Select()     { this.changed(); }
@@ -303,6 +319,8 @@ export class Plot3DForm extends Form {
     LevelValues_Change()   { this.changed(); }
     GradientAt_Change()    { this.changed(); }
     ChkCritical_Click()    { this.changed(); }
+    ChkGradientField_Click() { this.changed(); }
+    ChkBoundary_Click()    { this.changed(); }
     PointsText_Change()    { this.changed(); }
 
     /* The fields into the region; the view beside them.  The scene is the

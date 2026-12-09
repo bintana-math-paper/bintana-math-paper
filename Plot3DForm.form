@@ -82,7 +82,7 @@
         "Height": 34,
         "Placeholder": "x + y + z = 5",
         "AccessibleName": "Surface 1 equation",
-        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn"
+        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
       }
     },
     {
@@ -149,7 +149,7 @@
         "Height": 34,
         "Placeholder": "x^2/4 + y^2 = 2y",
         "AccessibleName": "Surface 2 equation",
-        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn"
+        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
       }
     },
     {
@@ -216,7 +216,7 @@
         "Height": 34,
         "Placeholder": "optional",
         "AccessibleName": "Surface 3 equation",
-        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn"
+        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
       }
     },
     {
@@ -671,6 +671,19 @@
       }
     },
     {
+      "type": "CheckButton",
+      "name": "ChkTNB",
+      "properties": {
+        "X": 456,
+        "Y": 490,
+        "Width": 84,
+        "Height": 34,
+        "Text": "T, N, B",
+        "Tooltip": "Tangent, normal and binormal at the middle of each curve",
+        "AccessibleName": "Draw the Frenet frame"
+      }
+    },
+    {
       "type": "Label",
       "name": "LblPanel",
       "properties": {
@@ -979,13 +992,39 @@
       }
     },
     {
+      "type": "CheckButton",
+      "name": "ChkGradientField",
+      "properties": {
+        "X": 540,
+        "Y": 554,
+        "Width": 190,
+        "Height": 30,
+        "Text": "Gradient field",
+        "Tooltip": "A grid of gradient arrows on the base plane",
+        "AccessibleName": "Draw a gradient field"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "ChkBoundary",
+      "properties": {
+        "X": 740,
+        "Y": 554,
+        "Width": 252,
+        "Height": 30,
+        "Text": "Boundary points",
+        "Tooltip": "Critical points on the four edges of the range (Lagrange)",
+        "AccessibleName": "Mark the critical points on the boundary"
+      }
+    },
+    {
       "type": "Label",
       "name": "PreviewStatus",
       "properties": {
         "X": 540,
-        "Y": 554,
+        "Y": 586,
         "Width": 456,
-        "Height": 44,
+        "Height": 22,
         "Text": "",
         "Wrap": true,
         "VAlign": "Start",
@@ -997,7 +1036,7 @@
       "name": "Buttons",
       "properties": {
         "X": 776,
-        "Y": 604,
+        "Y": 612,
         "Width": 220,
         "Height": 34,
         "Arrangement": "Horizontal",

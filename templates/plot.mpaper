@@ -1,0 +1,10 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "A plot",
+  "precision": 10,
+  "regions": [
+    { "type": "text", "style": "title", "source": "A plot" },
+    { "type": "text", "source": "One expression per line, or a parametric, polar, implicit or field curve." },
+    { "type": "plot", "expression": "sin(x)", "xmin": 0, "xmax": 6.283185307 }
+  ]
+}

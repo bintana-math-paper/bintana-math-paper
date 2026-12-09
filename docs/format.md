@@ -102,6 +102,7 @@ A region is one JSON object.  Every region has:
 | `type` | string | one of the kinds below; unknown kinds are dropped |
 | `page`, `x`, `y`, `width`, `height` | numbers | optional geometry in PDF points |
 | `format` | object | optional result spelling; see [Result format](#result-format) |
+| `group` | string | optional name shared by regions that select and move together; a click on one selects them all.  It is display-only and not part of the cache key |
 
 The region's *inputs* are the type-specific fields listed below.  Anything
 else is ignored by the reader, including computed fields such as `result`,
@@ -286,11 +287,12 @@ by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
 |---|---|---|---|
 | `title` | string | `""` | drawn at the figure's top left when not empty |
 | `surfaces` | array | `[]` | up to three (more are dropped) `{ equation, label, domain, color }`; an entry with an empty `equation` is dropped |
-| `surfaces[].equation` | string | required | in `x`, `y`, `z`; with `z` it is solved for `z` by Qalculate, without `z` it is a cylinder `G(x, y) = 0`; with two branches of `z`, or none Qalculate finds, it is implicit when it compiles.  A bracketed triple of `u` and `v` followed by both ranges is a parametric surface: `X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))` (the name before `=` is optional; `<`, `<=` or `≤`; u between two numbers, v between expressions in u); `domain` does not apply to it.  A list of inequalities is a body, whose boundary is drawn: `x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)` (`<`, `<=`, `≤`, `>`, `>=`, `≥`; a chain is two); its pieces are the inequalities' surfaces where the others hold |
+| `surfaces[].equation` | string | required | in `x`, `y`, `z`; with `z` it is solved for `z` by Qalculate, without `z` it is a cylinder `G(x, y) = 0`; with two branches of `z`, or none Qalculate finds, it is implicit when it compiles.  A bracketed triple of `u` and `v` followed by both ranges is a parametric surface: `X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))` (the name before `=` is optional; `<`, `<=` or `≤`; u between two numbers, v between expressions in u); `domain` does not apply to it.  Its components may use the paper's definitions (evaluated through Qalculate); the ranges and the optional `g` stay plain arithmetic.  A list of inequalities is a body, whose boundary is drawn: `x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)` (`<`, `<=`, `≤`, `>`, `>=`, `≥`; a chain is two); its pieces are the inequalities' surfaces where the others hold |
 | `surfaces[].label` | string | `""` | a word for the key, such as `"cone"` |
 | `surfaces[].domain` | string | `"rect"` | `rect` samples an explicit surface over the x/y range, `disc` over a disc around the z axis, `implicit` meshes `F(x, y, z) = 0` in the whole range box; another value is `rect` |
 | `surfaces[].color` | string | the palette | `#rrggbb` |
 | `surfaces[].normal` | string | none | `"n"` or `"-n"`: draw the surface's normal as arrows, n being X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; another value is none |
+| `surfaces[].g` | string | `""` | for a parametric surface, an equation in `x, y, z` whose G cuts the surfaces it crosses; in the dialog it follows the ranges as `; G = …` |
 | `surfaces[].translucent` | boolean | `false` | `true` to see through this surface; opaque, what it covers is dashed or faint.  An older paper's `references.translucent: true` is read as every surface's that does not say, and is not written back |
 | `curve` | object or null | `null` | `{ of, name, orientation, from, to }`: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]` |
 | `curve.name` | string | `"C"` | `_` makes a subscript, as in labels |
@@ -304,14 +306,18 @@ by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
 | `levels.values` | string | `""` | comma-separated values of `c` (Qalculate expressions); empty for five to eleven round values inside the z range |
 | `levels.gradient` | string | `""` | `"x, y"`: where ∇f is drawn and written; empty for none |
 | `levels.critical` | boolean | `false` | mark where ∇f = 0, as `max`, `min`, `saddle` (or `critical` when the Hessian cannot tell) |
+| `levels.gradientField` | boolean | `false` | draw a grid of ∇f arrows on the base plane |
+| `levels.boundary` | boolean | `false` | mark the critical points on the four edges of the range (Lagrange), as `max`, `min` (or `critical` when the second derivative cannot tell) |
 | `panel` | string | `"projection"` | `projection` (the curve on the xy plane), `cut-y0` (the plane y = 0), `levels` (the level curves on the xy plane; only with `levels`, otherwise `projection`) or `none`; a projection with no curve draws the level curves when there are some, otherwise no panel; the cut of surfaces z = f(x) with no y is titled as their projection on the xz plane; z in the cut is drawn at the figure's ratio |
 | `view` | object | automatic | `{ rotation: [rx, rz] }` in degrees: `rx` from the z axis (0–180), `rz` about it |
 
 `references` holds `axes` (default `true`: axes numbered from O),
 `planes` (`full`, `positive` or `none`; default `full`), `projection`
 (default `true`: the curve on z = 0 with dashed drops), `extrema` (default
-`false`: the vertices of the explicit surfaces) and `curvePoints`, a list of
-`start`, `end`, `center`, `zmax` and `zmin` (default all of them).
+`false`: the vertices of the explicit surfaces), `curvePoints`, a list of
+`start`, `end`, `center`, `zmax` and `zmin` (default all of them), and `tnb`
+(default `false`: the tangent, normal and binormal at the middle of each
+curve).
 
 `curve.of` counts the surfaces that are kept: when an empty surface is
 dropped, the indexes are mapped to the ones left, and a curve that no longer

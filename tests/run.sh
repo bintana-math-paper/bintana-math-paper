@@ -6,6 +6,10 @@
 # The app needs the qalculate library.  `QALCULATE_LIB` names its build or
 # install directory; by default the sibling bintana-qalculate checkout's build
 # library is used when it exists, and an installed one otherwise.
+#
+# Every window script unsets WAYLAND_DISPLAY and sets GDK_BACKEND=x11 in its
+# xvfb-run child: on a Wayland session GTK would otherwise open the window on
+# the person's desktop even with DISPLAY pointed at Xvfb.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -47,6 +51,10 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/snap.sh"
     "$ROOT/tests/plot3d.sh"
     "$ROOT/tests/multiselect.sh"
+    "$ROOT/tests/complete.sh"
+    "$ROOT/tests/group.sh"
+    "$ROOT/tests/example.sh"
+    "$ROOT/tests/xlsx.sh"
 else
     echo "clipboard: skipped (xvfb-run or xdotool not installed)"
     echo "typing: skipped (xvfb-run or xdotool not installed)"

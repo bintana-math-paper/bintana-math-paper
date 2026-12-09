@@ -14,6 +14,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 ## Contents
 
+- [Getting started](#getting-started)
 - [What works](#what-works)
 - [Requirements and run](#requirements-and-run)
 - [A calculation paper](#a-calculation-paper) — [Solve blocks](#solve-blocks),
@@ -26,15 +27,30 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 - [Known limits](#known-limits)
 - [License](#license)
 
+## Getting started
+
+The window opens a small example paper.  Click a formula and type; `Enter`
+evaluates the line, `:=` defines a name and a trailing `=` shows the result:
+
+```text
+mass := 2 kg
+force := mass * 9.81 m/s^2
+force =
+```
+
+`Ctrl+S` saves the `.mpaper`, `Ctrl+E` exports a PDF, `Ctrl+Z` undoes and
+`F1` lists every key.  [Requirements and run](#requirements-and-run) builds
+the qalculate library and starts the application.
+
 ## What works
 
-- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, examples, Save
+- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, templates, examples, Open…, Import spreadsheet…, Save
   as, Export ▸ LaTeX/MathML/PNG of this page, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
-  width*, *Go to page…* and *Problems…*), **Insert** (every region, Function…, Unit…, a
+  width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break), **Format** (result, plot, equation and
-  text styles, bold/italic/list, text alignment, *Align and distribute regions* and *Separate
+  text styles, bold/italic/list, text alignment, *Align and distribute regions*, group/ungroup and *Separate
   overlapping regions*), **Math** (Calculate now, Automatic calculation, Factor) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
   **File > New paper** starts a blank sheet; the first window opens a small
@@ -51,7 +67,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   automatic calculation and a zoom popover) and a **format bar** that follows
   the selection: a paragraph's style, bold, italic, list and alignment; a
   formula's result format; the paper's significant digits.
-- A **sidebar with three tabs**.  *Math* is the palette in folding groups
+- **Templates and examples**, apart.  **File > Templates** opens a starting
+  point (units, a solve block, an ODE, data, a plot or a blank paper) as an
+  untitled paper that can be changed and saved.  **File > Examples** opens the
+  shipped papers read-only, with an **Edit** button in the toolbar that makes
+  an untitled copy; the example file is never written.
+- A **sidebar with four tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Matrix, Functions, Units,
   Greek, Graph), built from `Catalog`; a button goes into the open formula,
   types a letter into open prose, or **starts a new formula at the
@@ -61,6 +82,7 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   the selection's page and size, and the selected result's format (General, Decimal, Scientific or Engineering,
   places, exponential threshold and trailing zeros) and the selected plot's
   x/y expressions, range, line style, width, color and legend position.
+  *Pages* shows a thumbnail of every page; click one to go there.
 - **Show steps** (Math > Show steps…, and the formula's context menu, with the
   optional `giac` library): FlowCE's step engine on Giac typesets the formula,
   its answer and the rules that reach it, one formula per step, with the paper's own
@@ -148,7 +170,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   column, and to the squared paper's lines; a dashed guide shows the line it
   met, and **Shift** moves freely.  **Shift+click** adds a region to the
   selection, so a drag, the arrows and *Align and distribute regions* act on
-  the whole set.  A resized region's right edge meets the margin the same
+  the whole set.  **Ctrl+G** groups the selection and **Ctrl+Shift+U**
+  ungroups it; a click on a member then selects the group.  *Format > Bring
+  to front* and *Send to back* change the stacking order.  A resized region's right edge meets the margin the same
   way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
   **Region settings…** button does the same.  The dialog's **Cancel** puts
@@ -292,9 +316,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   in a semicolon-separated table a comma is a decimal point, so `1,5` is one
   number) with per-column count, mean, sample
   standard deviation, median, min and max; **Import** and **Export** move the
-  table to and from a `.csv` file, and **Excel** writes it as an `.xlsx`
-  workbook (a column stays text when a cell such as `001` would lose its
-  leading zero); the `x column`/`y column` fields choose a
+  table to and from a `.csv` file; **File > Import spreadsheet…** reads a
+  sheet of an `.xlsx` (the first row is the header, every row is padded to
+  its width), and **Excel** writes the table as an `.xlsx` workbook (a column
+  stays text when a cell such as `001` would lose its leading zero); the `x column`/`y column` fields choose a
   scatter with a least-squares polynomial of degree 0–5, or exponential,
   power or logistic models, with r², coefficient standard errors, 95%
   intervals and an optional 95% confidence or prediction band (or both), or
@@ -322,8 +347,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   clipboard as a PNG (a data region is its chart, not its table).  Each is
   undoable.
 - **Drag and drop**: a `.mpaper` dropped on the sheet opens it; a CSV or TSV
-  becomes a data region where it fell, with its first two columns chosen, and
-  a PNG, JPEG, WebP, BMP or TIFF an image.  **Ctrl+V** on the sheet does the
+  becomes a data region where it fell, with its first two columns chosen, an
+  `.xlsx` becomes a data region from its first sheet, and a PNG, JPEG, WebP,
+  BMP or TIFF an image.  **Ctrl+V** on the sheet does the
   same for a table or a picture copied from another program.
 - **Save/open** `.mpaper` (JSON, no hidden state), with each region's page and
   rectangle saved beside its source; **PDF export** draws those same
@@ -679,9 +705,12 @@ to eleven round ones inside the z range.  They are drawn on the surface,
 coloured from violet (low) to yellow (high), with their shadow dashed on the
 base plane; that surface is itself coloured by height in the same scale, so
 each ring lies on the band of its colour.  **Gradient at** `1, 1` draws ∇f there as an arrow on the base
-plane and writes its value, and **Critical points** finds where ∇f = 0 and
-names each max, min or saddle by the Hessian, exact when it is
-(`saddle = (−1, 0, 2)`).  The **Level curves** panel is the xy plane coloured
+plane and writes its value; **Gradient field** draws a grid of such arrows,
+each as long as its gradient relative to the strongest; **Critical points**
+finds where ∇f = 0 and names each max, min or saddle by the Hessian, exact
+when it is (`saddle = (−1, 0, 2)`); and **Boundary points** finds the critical
+points of the restriction to the four edges of the range, by Lagrange's
+condition, and names each max or min.  The **Level curves** panel is the xy plane coloured
 by `f`, each level named on its own line, with the critical points, the
 gradient and a colour bar.
 
@@ -708,7 +737,11 @@ range of u is two numbers and the range of v may depend on u, so a domain
 like `0 <= v <= u` or `0 <= v <= 9 - u^2` is drawn all the same.  The surface
 carries its coordinate lines, is cut where a surface given by an equation
 crosses it, may be seen through, and is clipped to the range box; the key
-writes it out with its domain.  The curve where it meets a surface given by
+writes it out with its domain.  A parametric surface may also give the
+equation that cuts the others, after a semicolon:
+`X = (...), 0 <= u <= ..., 0 <= v <= ... ; G = x^2 + y^2 - 1`; its own mesh stays
+parametric, and that `G` cuts the surfaces it crosses.  The curve where it
+meets a surface given by
 an equation is found on its own u, v grid, each point on it exactly and on
 the other surface to about 10⁻¹³; a closed curve cut by a periodic domain's
 seam (u = 0 and u = 2π) is joined.  **Normals** (S1 n, S1 −n, … beside
@@ -721,7 +754,10 @@ line beside the points: `C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi`, a helix.
 It is drawn in purple with arrows the way t runs, dashed where a surface
 covers it, clipped to the range box, and its first point is marked with the
 value of t (`C(0) = (2, 0, 0)`); written `1 >= t >= -1` it runs from 1 down,
-as a circulation "from A to B" sometimes asks.  A **body** is its
+as a circulation "from A to B" sometimes asks.  **T, N, B** draws the
+Frenet frame at the middle of each curve — the unit tangent, normal and
+binormal, labelled and coloured — so an exercise can ask for the frame at a
+point of r(t).  A **body** is its
 inequalities in a surface's field, as an exercise writes "the boundary of
 the body defined by …": `x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)` (a chain
 is two inequalities).  Each inequality's surface is drawn only where the
@@ -729,9 +765,10 @@ others hold, so a cylinder, a cone and a disc make a closed cup; the edges
 where two pieces meet are drawn dark, and Normals draws the outward ones
 (the gradient of left side − right side of each inequality written as left
 side `<=` right side).  It must be plain arithmetic, and a body is not one
-of the two surfaces of a curve.  This is a first version: the components
-must be plain arithmetic, and two parametric surfaces have no curve drawn
-yet (the region says so).  A closed curve seen edge on from +z,
+of the two surfaces of a curve.  The components may use a function the paper defines (evaluated through
+Qalculate, slower than the compiled path); the ranges and the `G` stay plain
+arithmetic, and two parametric surfaces have no curve drawn yet (the region
+says so).  A closed curve seen edge on from +z,
 such as the circle where a cone along x meets a sphere, is oriented seen
 from +x or +y instead, and the key says which.
 `examples/parametric-surfaces.mpaper` has nine exercises (a helix that is
@@ -780,10 +817,12 @@ number for a character caret), type, and use:
 - `Shift`+arrow or drag a selection handle to select a range;
 - `Ctrl`+drag to move, `Ctrl+Shift`+drag to copy, with a ghost;
 - `Ctrl+C`, `Ctrl+X`, `Ctrl+V` for expressions;
-- `Ctrl+Z` / `Ctrl+Shift+Z` for the sheet undo; the header arrows are the
-  local 2D history;
+- `Ctrl+Z` / `Ctrl+Shift+Z` / `Ctrl+Y` for the sheet undo; the header
+  arrows are the local 2D history;
 - `Escape` or **Text** for the linear editor; it completes function
-  names, units, constants and the paper's definitions as you type.
+  names, units, constants and the paper's definitions as you type.  The 2D
+  canvas offers the same list after two letters (`Ctrl+Space` forces it), and
+  hovering a function's argument shows its signature or a unit its quantity.
 
 When the cursor is in a matrix, `row+`, `col+`, `row−` and `col−` edit its
 shape.  Clicking an assignment name edits it; a function signature exposes its
@@ -949,6 +988,8 @@ that Discard removes it and Recover opens it; `tests/drop.sh` drops a CSV
 onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
 picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;
+`tests/complete.sh` types a name in the 2D editor and takes the completion;
+`tests/example.sh` opens a shipped example read-only and checks the Edit copy;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the
@@ -986,6 +1027,7 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 - [`docs/opportunities.md`](docs/opportunities.md) — usability, features,
   correctness and process opportunities, with their status.
 - [`docs/README.md`](docs/README.md) — the index.
+- [`CHANGELOG.md`](CHANGELOG.md) — what each version changed.
 
 ## Known limits
 
