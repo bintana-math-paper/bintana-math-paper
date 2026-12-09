@@ -489,7 +489,9 @@ paper does not have -- a `±` root, a series' `...`, the `order_size` of a
 series, a GiAC unit (`3_m`), an inequality sign the parser does not know and a
 chain of equal signs -- and the caller falls back to the engine's text.
 `StepSource.clauses` splits a step written as facts at its top-level commas.
-No region uses it yet; it is the bridge the step-by-step work starts from, and
+`StepsForm` and `FactsForm` read every formula through it, which is why these
+two dialogs show the paper's notation rather than the engine's; it is also
+what "Insert in the paper" writes, one math region per clause.
 `testStepSources` pins what it accepts and refuses.
 
 ### The window
@@ -499,7 +501,12 @@ optional `giac` library is available: `StepSource.expanded` writes the paper's
 functions out (`diff(f(x, y), x)` reaches the engine as `diff(x^3 + x*y, x)`,
 from `Compiled.functions`), it calls `Giac.Steps`, `StepSource.source` decides
 what the paper can read, and each rule's name and formula is drawn with
-`MathLayout`; a line the parser cannot read stays as the engine's text.  The native half is FlowCE's step engine on Giac
+`MathLayout`; a line the parser cannot read stays as the engine's text.  When
+the engine explains the formula, **Insert in the paper** appends the steps at
+the end of the paper: `PaperForm.addSteps` writes each rule's name as a text
+region and each clause as a math region through `placeNewRegion`, so they are
+saved, moved, edited and evaluated like any other region.  The native half is
+FlowCE's step engine on Giac
 (`tools/giac-plugin`, GPL-3); the library is `lib/giac` and is absent, with
 `Giac.Available` false, until that half is built.
 

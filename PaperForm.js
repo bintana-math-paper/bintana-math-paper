@@ -5280,42 +5280,9 @@ class PaperForm extends Form {
                     "diff(" + expr + ", x) =", "Derivative"),
                 integral: (expr) => this.addMathFrom(
                     "integrate(" + expr + ", x) =", "Integral"),
-                plot: (expr) => this.addPlotFrom(expr)
+                plot: (expr) => this.addPlotFrom(expr),
+                insert: (result) => this.addSteps(region, result)
             });
-    }
-
-    /* A facts card's next move: a new region at the end of the paper, with the
-     * source it names.  The paper's definitions stay in the document; the
-     * engine evaluates the new region like any other. */
-    addMathFrom(source, what) {
-        const data = { type: "math", source: source };
-        this.placeNewRegion(data);
-        this.document.regions.push(data);
-        this.rebuild();
-        this.recalculate();
-        this.dirty = true;
-        this.commit(what);
-        const index = this.document.regions.indexOf(data);
-        this.pageSelection = index;
-        this.renderPageView();
-        this.revealRegion(index);
-    }
-
-    addPlotFrom(expression) {
-        const data = PaperForm.regionDefaults.get("plot")();
-        data.expression = expression;
-        data.xmin = -10;
-        data.xmax = 10;
-        this.placeNewRegion(data);
-        this.document.regions.push(data);
-        this.rebuild();
-        this.recalculate();
-        this.dirty = true;
-        this.commit("Plot from the facts");
-        const index = this.document.regions.indexOf(data);
-        this.pageSelection = index;
-        this.renderPageView();
-        this.revealRegion(index);
     }
 
     MnuCtxSteps_Click() {
@@ -5325,103 +5292,54 @@ class PaperForm extends Form {
             return;
         const region = this.document.regions[index];
         if (region && region.type === "math")
-            StepsForm.show(region);
+            StepsForm.show(region, {
+                insert: (result) => this.addSteps(region, result)
+            });
     }
 
-    MnuMathSteps_Click() { this.MnuCtxSteps_Click(); }
-    MnuCtxSettings_Click() {
-        if (this.pageSelection >= 0)
-            this.openRegionSettings(this.pageSelection);
-    }
-    MnuCtxPlot_Click() {
-        if (this.pageSelection >= 0)
-            this.openRegionSettings(this.pageSelection);
-    }
-    MnuCtxResult_Click() { this.MnuFormatResult_Click(); }
-    MnuCtxCrop_Click() {
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
+    /* A derivation on the sheet: each rule's name as a text region and its
+     * math as a math region, at the end of the paper.  The steps are paper
+     * objects from then on -- saved, moved and edited like any other. */
+    addSteps(region, result) {
+        if (!result || !result.steps)
             return;
-        const region = this.document.regions[index];
-        const geometry = region && Document.geometryOf(region);
-        if (!geometry || region.type !== "image") {
-            this.Status.Text = "Select an image to crop";
-            return;
+        const added = [];
+        for (const step of result.steps) {
+            if (step.title) {
+                const label = { type: "text", source: step.title, style: "body",
+                                align: "left" };
+                this.placeNewRegion(label);
+                this.document.regions.push(label);
+                added.push(label);
+            }
+            const clauses = StepSource.clauses(step.math);
+            if (clauses !== null) {
+                for (const source of clauses) {
+                    const data = { type: "math", source: source };
+                    this.placeNewRegion(data);
+                    this.document.regions.push(data);
+                    added.push(data);
+                }
+            } else if (step.math) {
+                const data = { type: "text", source: step.math, style: "body",
+                               align: "left" };
+                this.placeNewRegion(data);
+                this.document.regions.push(data);
+                added.push(data);
+            }
         }
-        this.sheetDrag = null;
-        this.sheetResize = null;
-        this.sheetCrop = {
-            index: index, page: geometry.page, drag: null,
-            box: { x0: geometry.x, y0: geometry.y,
-                   x1: geometry.x + geometry.width,
-                   y1: geometry.y + geometry.height }
-        };
-        this.Status.Text = "Drag a crop edge or corner; Enter crops; Esc cancels";
-        PageCanvas.Redraw();
-    }
-    MnuCtxDisplay_Click() {
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (!region || region.type !== "math")
-            return;
-        this.flushEdits();
-        if (region.evaluate === false)
-            delete region.evaluate;
-        else
-            region.evaluate = false;
+        this.rebuild();
         this.recalculate();
         this.dirty = true;
-        this.commit(region.evaluate === false ? "Display only"
-                                              : "Evaluate again");
-        this.updateSelectionInfo();
-        this.updateStatus();
+        this.commit("Steps in the paper");
+        if (added.length) {
+            const last = this.document.regions.indexOf(added[added.length - 1]);
+            this.pageSelection = last;
+            this.renderPageView();
+            this.revealRegion(last);
+        }
     }
-    MnuCtxTextStyles_Click() { this.MnuFormatText_Click(); }
-    MnuCtxSource_Click() {
-        const index = this.pageSelection;
-        const region = this.selectedRegion();
-        if (!region || region.type !== "math")
-            return;
-        AskText.Prompt("Linear source", (text) => {
-            this.setMathSource(index, text, "Edit the linear source");
-        }, { Title: "Linear source", Initial: region.source || "" });
-    }
-    MnuCtxFromLatex_Click() {
-        const index = this.pageSelection;
-        const region = this.selectedRegion();
-        if (!region || region.type !== "math")
-            return;
-        AskText.Prompt("Paste LaTeX", (text) => {
-            try {
-                const linear = MathLatex.source(text);
-                if (!linear)
-                    throw new Error("there is nothing to convert");
-                this.setMathSource(index, linear, "Read a formula from LaTeX");
-            } catch (error) {
-                Message.Error("Could not read the LaTeX: {0}", error.message);
-            }
-        }, { Title: "From LaTeX" });
-    }
-    MnuCtxFromMathml_Click() {
-        const index = this.pageSelection;
-        const region = this.selectedRegion();
-        if (!region || region.type !== "math")
-            return;
-        AskText.Prompt("Paste MathML", (text) => {
-            try {
-                const linear = Mathml.source(text);
-                if (!linear)
-                    throw new Error("there is nothing to convert");
-                this.setMathSource(index, linear, "Read a formula from MathML");
-            } catch (error) {
-                Message.Error("Could not read the MathML: {0}", error.message);
-            }
-        }, { Title: "From MathML" });
-    }
+
     /* Convert to: the region's value with `to <unit>`, over the units of
      * the quantity its result already has. */
     MnuCtxConvert_Click() {

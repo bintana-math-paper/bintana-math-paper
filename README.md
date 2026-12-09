@@ -65,9 +65,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   optional `giac` library): FlowCE's step engine on Giac typesets the answer
   and the rules that reach it, one formula per step, with the paper's own
   `MathLayout`; the paper's functions are written out first (`f(x, y)` reaches
-  the engine as `x^3 + x*y`).  `lib/giac` carries the library's JavaScript; `tools/giac-plugin` builds the native half (GPL-3) as
-  `lib/giac/giac.so`.  Without that half the action is absent, and the library
-  answers that it is not available.
+  the engine as `x^3 + x*y`).  **Insert in the paper** appends the derivation
+  as ordinary regions -- each rule's name as text and its formula as math --
+  so the steps are saved, edited and evaluated like anything else on the
+  sheet.  `lib/giac` carries the library's JavaScript; `tools/giac-plugin`
+  builds the native half (GPL-3) as `lib/giac/giac.so`.  Without that half the
+  action is absent, and the library answers that it is not available.
 - **What is this?** (a region's context menu): the region's kind, source and
   result, the quantity of a result, and, with the optional `giac` library, a
   function's analysis: domain, intercepts, symmetry, asymptotes and holes,

@@ -58,6 +58,11 @@
       "children": [
         {
           "type": "Button",
+          "name": "BtnInsert",
+          "properties": { "Text": "Insert in the paper" }
+        },
+        {
+          "type": "Button",
           "name": "BtnClose",
           "properties": {
             "Text": "Close",

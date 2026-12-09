@@ -10,9 +10,10 @@
 
 export class StepsForm extends Form {
 
-    static show(region) {
+    static show(region, actions) {
         const dlg = new StepsForm();
         dlg.Modal = true;
+        dlg.actions = actions || null;
         const source = new Regex(/=\s*$/).Replace(
             region && region.source ? region.source : "", "").trim();
         dlg.Expression.Text = source;
@@ -29,6 +30,7 @@ export class StepsForm extends Form {
             result = { ok: false, steps: [],
                        answer: "Giac is not available: build or install the giac library" };
         }
+        dlg.result = result;
         if (StepsForm.broken(result)) {
             dlg.Answer.Text = "The engine could not explain this one.";
             dlg.items = [{ title: "", number: 0, depth: 0,
@@ -38,6 +40,9 @@ export class StepsForm extends Form {
             dlg.items = dlg.build(result);
         }
         dlg.StepsView.Height = Math.max(80, dlg.measure(dlg.items) + 8);
+        dlg.BtnInsert.Visible = !StepsForm.broken(result) &&
+            result.steps && result.steps.length > 0 &&
+            actions && actions.insert;
         dlg.Show();
         dlg.StepsView.Redraw();
         return dlg;
@@ -131,6 +136,12 @@ export class StepsForm extends Form {
                 y += 18;
             }
         }
+    }
+
+    BtnInsert_Click() {
+        if (this.actions && this.actions.insert)
+            this.actions.insert(this.result);
+        this.Close();
     }
 
     BtnClose_Click() {

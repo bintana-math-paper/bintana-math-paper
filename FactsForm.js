@@ -177,7 +177,7 @@ export class FactsForm extends Form {
     BtnSteps_Click() {
         this.Close();
         if (this.region)
-            StepsForm.show(this.region);
+            StepsForm.show(this.region, this.actions);
     }
 
     BtnClose_Click() {
