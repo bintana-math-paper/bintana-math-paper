@@ -330,7 +330,8 @@ what a region is.
   `integrate(f, a, b, x)` to Giac's argument order, splits a step's facts at
   top-level commas and refuses an answer that does not read back.
 - Done: **Show steps** typesets the formula, the answer and each rule with
-  `MathLayout`,
+  `MathLayout` in the document's math styles, and a result with a unit says
+  the engine has none;
   numbers the rules, and refuses a chain it cannot explain; `StepSource.verify`
   also refuses a chain that starts from another operation, whose last line
   misses the answer, or that calls a real root "no real solution" (the

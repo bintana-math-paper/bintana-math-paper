@@ -506,9 +506,11 @@ to GiAC's argument orders and names (`integrate(f, a, b, x)` is
 and orthogonal, which are `OdeSolve`'s.  It calls `Giac.Steps`, then
 `StepSource.source`/`paper` turn each line back into the paper's order and
 decide what the paper can read, and each rule's name and formula is drawn with
-`MathLayout`, with the formula and its answer in the dialog's two drawing
-areas above the scroller; a line the parser cannot read stays as the engine's
-text.  `StepSource.verify` is the corpus's chain check on the live engine: the chain
+`MathLayout` in the document's `mathStyles`, with the formula and its answer
+in the dialog's two drawing areas above the scroller; a line the parser cannot
+read stays as the engine's text, and a result that carries a unit (a quantity
+from `Engine.resultQuantity`) is not sent to the unitless engine at all.
+`StepSource.verify` is the corpus's chain check on the live engine: the chain
 must begin from the operation asked, its last non-check line must reach the
 answer (`Giac.Eval` of the difference, zero or numeric), and a "no real
 solution" claim must not sit beside a real root; a chain that fails is refused

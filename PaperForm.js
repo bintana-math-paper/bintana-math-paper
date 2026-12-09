@@ -5282,7 +5282,7 @@ class PaperForm extends Form {
                     "integrate(" + expr + ", x) =", "Integral"),
                 plot: (expr) => this.addPlotFrom(expr),
                 insert: (result) => this.addSteps(region, result)
-            });
+            }, this.document.mathStyles);
     }
 
     MnuCtxSteps_Click() {
@@ -5294,7 +5294,7 @@ class PaperForm extends Form {
         if (region && region.type === "math")
             StepsForm.show(region, {
                 insert: (result) => this.addSteps(region, result)
-            });
+            }, this.document.mathStyles);
     }
 
     /* A derivation on the sheet: each rule's name as a text region and its

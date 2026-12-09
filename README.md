@@ -71,7 +71,9 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   paper's on the way out.  A chain that does not begin from the operation
   asked, whose last line does not reach the answer, or that calls a real root
   "no real solution" is refused rather than shown (`StepSource.verify`, the
-  corpus's `chains.py` check on the live engine).  **Insert in the paper**
+  corpus's `chains.py` check on the live engine); a formula whose result has a
+  unit says the engine has none rather than showing unitless steps.  **Insert
+  in the paper**
   appends the derivation
   as ordinary regions -- each rule's name as text and its formula as math --
   so the steps are saved, edited and evaluated like anything else on the

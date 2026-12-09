@@ -10,13 +10,16 @@
 
 export class StepsForm extends Form {
 
-    static show(region, actions) {
+    static show(region, actions, styles) {
         const dlg = new StepsForm();
         dlg.Modal = true;
         dlg.actions = actions || null;
+        dlg.styles = styles || null;
         const source = new Regex(/=\s*$/).Replace(
             region && region.source ? region.source : "", "").trim();
         dlg.expression = source;
+        const quantity = typeof Engine !== "undefined" && region && region.result
+                       ? Engine.resultQuantity(region.result) : "";
         const expanded = StepSource.expanded(source);
         const engine = StepSource.engine(expanded);
         let result;
@@ -36,7 +39,7 @@ export class StepsForm extends Form {
         /* The chain-level check: a chain that does not start, does not reach
          * its answer, or denies a real root is not shown. */
         let problem = null;
-        if (engine !== null && !StepsForm.broken(result) &&
+        if (!quantity && engine !== null && !StepsForm.broken(result) &&
             typeof Giac !== "undefined" && Giac.Available) {
             const problems = StepSource.verify(engine, result,
                 (expression) => Giac.Eval(expression));
@@ -44,7 +47,11 @@ export class StepsForm extends Form {
                 problem = problems[0];
         }
         dlg.result = result;
-        if (engine === null) {
+        if (quantity) {
+            dlg.note = "The step engine has no units: this formula's steps are not shown.";
+            dlg.items = [{ title: "", number: 0, depth: 0,
+                           text: "No steps for this one." }];
+        } else if (engine === null) {
             dlg.note = "The paper solves this one: the step engine has no derivation for it.";
             dlg.items = [{ title: "", number: 0, depth: 0,
                            text: "No steps for this one." }];
@@ -61,7 +68,7 @@ export class StepsForm extends Form {
             dlg.items = dlg.build(result);
         }
         dlg.StepsView.Height = Math.max(80, dlg.measure(dlg.items) + 8);
-        dlg.BtnInsert.Visible = !problem && !StepsForm.broken(result) &&
+        dlg.BtnInsert.Visible = !quantity && !problem && !StepsForm.broken(result) &&
             result.steps && result.steps.length > 0 &&
             actions && actions.insert;
         dlg.Center();
@@ -107,7 +114,7 @@ export class StepsForm extends Form {
                 height += 16;
             if (item.sources) {
                 for (const source of item.sources) {
-                    const box = MathLayout.layout(source);
+                    const box = MathLayout.layout(source, null, this.styles);
                     height += (box ? box.h : 18) + 6;
                 }
             } else if (item.text) {
@@ -149,13 +156,23 @@ export class StepsForm extends Form {
         return "The last step does not reach the answer: the steps are not shown.";
     }
 
+    /* The paper's math style with one color, to say "this is the formula, not
+     * a step" without losing the fonts. */
+    static withColor(style, color) {
+        const copy = {};
+        for (const key in style || {})
+            copy[key] = style[key];
+        copy.color = color;
+        return copy;
+    }
+
     /* The formula as the paper writes it, in a quieter color, and the answer
      * typeset beside its label; a refusal is a sentence. */
     ExpressionView_Draw(p, width, height) {
         if (!this.expression)
             return;
         const box = MathLayout.layout(this.expression, null,
-                                      { color: "#666666" });
+                                      StepsForm.withColor(this.styles, "#666666"));
         if (box)
             MathLayout.drawBox(p, box, 2,
                 Math.max(2, (height - Math.min(box.h, height - 4)) / 2),
@@ -177,7 +194,8 @@ export class StepsForm extends Form {
         p.Font = "Sans 9";
         p.Text("Answer:", 2, height / 2 + 3);
         const source = StepSource.source(this.answer);
-        const box = MathLayout.layout(source !== null ? source : this.answer);
+        const box = MathLayout.layout(source !== null ? source : this.answer,
+                                      null, this.styles);
         if (box)
             MathLayout.drawBox(p, box, 56,
                 Math.max(2, (height - Math.min(box.h, height - 4)) / 2),
@@ -198,7 +216,8 @@ export class StepsForm extends Form {
             if (item.sources) {
                 for (const source of item.sources) {
                     const box = MathLayout.layout(source,
-                                                  MathLayout.painterMeasure(p));
+                                                  MathLayout.painterMeasure(p),
+                                                  this.styles);
                     if (!box)
                         continue;
                     MathLayout.drawBox(p, box, left(item.depth), y,

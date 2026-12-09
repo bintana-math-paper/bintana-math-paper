@@ -12,18 +12,19 @@
 
 export class FactsForm extends Form {
 
-    static show(region, actions) {
+    static show(region, actions, styles) {
         const dlg = new FactsForm();
         dlg.Modal = true;
         dlg.region = region;
         dlg.actions = actions || null;
+        dlg.styles = styles || null;
         dlg.Kind.Text = FactsForm.kindOf(region.type);
         dlg.RegionSource.Text = FactsForm.sourceOf(region);
         dlg.Result.Text = region.result ? "Result: " + region.result : "";
         const quantity = typeof Engine !== "undefined"
                        ? Engine.resultQuantity(region.result) : "";
         dlg.Quantity.Text = quantity ? "Quantity: " + quantity : "";
-        dlg.analysisItems = FactsForm.analysisItems(region);
+        dlg.analysisItems = FactsForm.analysisItems(region, quantity);
         dlg.AnalysisView.Height = Math.max(80, dlg.measure(dlg.analysisItems) + 8);
         const math = region.type === "math";
         dlg.BtnSteps.Visible = math && typeof Giac !== "undefined" && Giac.Available;
@@ -59,11 +60,13 @@ export class FactsForm extends Form {
     /* The analysis as rows: a section, a head, a sentence, or a label with its
      * formulas.  Each formula is the paper's source when StepSource reads it;
      * the text after \1 in an item (a note) stays text. */
-    static analysisItems(region) {
+    static analysisItems(region, quantity) {
         if (region.type !== "math")
             return [];
         if (typeof Giac === "undefined" || !Giac.Available)
             return [{ text: "The giac library is not available." }];
+        if (quantity)
+            return [{ text: "The step engine has no units: no analysis for this one." }];
         const source = StepSource.engine(StepSource.expanded(
             new Regex(/=\s*$/).Replace(region.source || "", "").trim()));
         if (source === null)
@@ -118,7 +121,7 @@ export class FactsForm extends Form {
                 height += 16;
             for (const formula of item.formulas || []) {
                 if (formula.source) {
-                    const box = MathLayout.layout(formula.source);
+                    const box = MathLayout.layout(formula.source, null, this.styles);
                     height += (box ? box.h : 18) + 6;
                 } else {
                     height += 16;
@@ -149,7 +152,8 @@ export class FactsForm extends Form {
             for (const formula of item.formulas || []) {
                 if (formula.source) {
                     const box = MathLayout.layout(formula.source,
-                                                  MathLayout.painterMeasure(p));
+                                                  MathLayout.painterMeasure(p),
+                                                  this.styles);
                     if (!box)
                         continue;
                     MathLayout.drawBox(p, box, 18, y, width - 24, box.h);
@@ -180,7 +184,7 @@ export class FactsForm extends Form {
     BtnSteps_Click() {
         this.Close();
         if (this.region)
-            StepsForm.show(this.region, this.actions);
+            StepsForm.show(this.region, this.actions, this.styles);
     }
 
     BtnClose_Click() {
