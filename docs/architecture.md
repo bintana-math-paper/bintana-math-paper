@@ -508,8 +508,13 @@ and orthogonal, which are `OdeSolve`'s.  It calls `Giac.Steps`, then
 decide what the paper can read, and each rule's name and formula is drawn with
 `MathLayout` in the document's `mathStyles`, with the formula and its answer
 in the dialog's two drawing areas above the scroller; a line the parser cannot
-read stays as the engine's text, and a result that carries a unit (a quantity
-from `Engine.resultQuantity`) is not sent to the unitless engine at all.
+read stays as the engine's text.  The engine is unitless: `StepSource.
+unitNames` finds the literal units a formula writes (`3 m/s^2` is a quantity;
+a lone `m` is a variable), refuses them in the limits, in a function, in an
+exponent or in a solve, and otherwise `renameUnits`/`restoreUnits` carry them
+past GiAC as safe names that the steps treat as nonzero constant factors,
+restored for the dialog and for Insert.  A unit a paper definition carries is
+a symbol already and needs none of this.
 `StepSource.parameters` names the chain's free symbols -- what the steps would
 treat as a parameter, excluding the operation's variable, the constants and
 the names the paper defines -- and `StepSource.conditions` keeps those in a

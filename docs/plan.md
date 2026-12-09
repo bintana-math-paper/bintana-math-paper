@@ -355,6 +355,11 @@ what a region is.
 - Done: decimals found a crash in the pinned host build (`2.5+2.5` killed the
   process); the plugin writes each decimal as its exact fraction before GiAC
   parses it, so a step on `1.5*x^2` works and is exact.
+- Done: literal units (`3 m/s^2 * x^2`) reach the unitless engine as safe
+  constant symbols and come back as the paper wrote them, with a line in the
+  dialog saying they are taken as nonzero constant factors; units in the
+  limits, in a function, in an exponent or in a solve are refused, and a unit
+  a definition carries is a symbol already.
 - Done: assumptions are detected: `StepSource.parameters` names the chain's
   free names (a paper definition is not one) and `StepSource.conditions` the
   ones in a place the engine may quietly assume about (a divisor, an exponent,
@@ -363,8 +368,9 @@ what a region is.
   one is refused naming it, while `diff(x*y, x)` or a parameter inside `sin`
   is shown.  Assumptions are not yet *stated* or carried into GiAC; modelling
   them is a later feature.
-- Limits: Giac is unitless, so a formula with units is outside the step engine
-  and is refused rather than dropped; the native half is built for Linux (its mutex is
+- Limits: Giac is unitless.  A literal unit outside a limit, function, exponent
+  or solve is taken as a constant factor (exact for these operations); the
+  others are refused rather than dropped; the native half is built for Linux (its mutex is
   `pthread`), and Windows needs a lock and a build of its own; coverage is the
   corpus's, not every integrand.
 

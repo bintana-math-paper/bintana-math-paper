@@ -72,8 +72,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   asked, whose last line does not reach the answer, that calls a real root
   "no real solution", or that has a line whose two sides differ by a number,
   is refused rather than shown (`StepSource.verify`, the corpus's
-  `chains.py` check on the live engine plus a numeric line check); a formula whose result has a
-  unit says the engine has none rather than showing unitless steps; and a
+  `chains.py` check on the live engine plus a numeric line check); a literal
+  unit (`3 m/s^2`) is written to the unitless engine as a safe constant
+  factor, and the dialog says so, when it sits outside functions, exponents
+  and the limits -- in a limit, a function, an exponent or a solve it is
+  refused -- while a unit a definition carries is just a symbol; and a
   parameter the steps may quietly assume something about -- one being divided
   by, an exponent, the inside of a logarithm or a square root, a symbolic
   solve, a sum to infinity -- is refused naming it, since the engine does not

@@ -20,15 +20,34 @@ export class StepsForm extends Form {
             region && region.source ? region.source : "", "").trim();
         dlg.expression = source;
         const available = typeof Giac !== "undefined" && Giac.Available;
-        const unit = typeof Engine !== "undefined" && region && region.result
-                   ? Engine.resultUnit(region.result) : "";
-        const engine = StepSource.engine(StepSource.expanded(source));
-        const conditions = engine === null ? []
-                         : StepSource.conditions(engine, dlg.defined);
-        let result = { ok: false, steps: [], answer: "" };
+        const expanded = StepSource.expanded(source);
+        const units = StepSource.unitNames(expanded, dlg.defined);
+        let renamed = null;
+        let engine = null;
+        let unitNote = "";
         let refusal = null;
-        if (unit) {
-            refusal = "The step engine has no units: this formula's steps are not shown.";
+        if (units.error) {
+            refusal = StepsForm.unitText(units.error);
+        } else if (units.names.length) {
+            renamed = StepSource.renameUnits(expanded, units.names);
+            engine = StepSource.engine(renamed.text);
+            unitNote = "Units (" + units.names.join(", ") +
+                       ") are taken as nonzero constant factors.";
+        } else {
+            engine = StepSource.engine(expanded);
+        }
+        let conditions = [];
+        if (!refusal && engine !== null) {
+            let known = dlg.defined;
+            if (renamed) {
+                known = new Set(dlg.defined || []);
+                renamed.safe.forEach((value) => known.add(value));
+            }
+            conditions = StepSource.conditions(engine, known);
+        }
+        let result = { ok: false, steps: [], answer: "" };
+        if (refusal) {
+            /* already refused above */
         } else if (engine === null) {
             refusal = "The paper solves this one: the step engine has no derivation for it.";
         } else if (conditions.length) {
@@ -51,8 +70,15 @@ export class StepsForm extends Form {
                  * reach its answer, or denies a real root is not shown. */
                 const problems = StepSource.verify(engine, result,
                     (expression) => Giac.Eval(expression));
-                if (problems.length)
+                if (problems.length) {
                     refusal = StepsForm.problemText(problems[0]);
+                } else if (renamed) {
+                    result.answer = StepSource.restoreUnits(result.answer,
+                                                            renamed.safe);
+                    for (const step of result.steps || [])
+                        step.math = StepSource.restoreUnits(step.math,
+                                                            renamed.safe);
+                }
             }
         }
         dlg.result = result;
@@ -63,6 +89,9 @@ export class StepsForm extends Form {
         } else {
             dlg.answer = result.answer || "";
             dlg.items = dlg.build(result);
+            if (unitNote)
+                dlg.items.unshift({ title: "", number: 0, depth: 0,
+                                    text: unitNote });
         }
         dlg.StepsView.Height = Math.max(80, dlg.measure(dlg.items) + 8);
         dlg.BtnInsert.Visible = !refusal &&
@@ -74,6 +103,19 @@ export class StepsForm extends Form {
         dlg.AnswerView.Redraw();
         dlg.StepsView.Redraw();
         return dlg;
+    }
+
+    /* Why a formula with units is not sent to the unitless engine. */
+    static unitText(reason) {
+        if (reason === "limits")
+            return "The step engine has no units, and these are in the limits: the steps are not shown.";
+        if (reason === "function")
+            return "The step engine has no units, and these are inside a function: the steps are not shown.";
+        if (reason === "exponent")
+            return "The step engine has no units, and these are in an exponent: the steps are not shown.";
+        if (reason === "solve")
+            return "The step engine has no units, and a solve with units is not shown.";
+        return "This formula has no operation for the step engine to explain.";
     }
 
     /* One row per step: its number and rule, then its math as the paper's

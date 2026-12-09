@@ -7028,6 +7028,34 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A quantity literal is a unit, a lone letter is a variable; units the
+     * engine can treat as constant factors are renamed, and the ones in a
+     * limit, a function, an exponent or a solve are refused. */
+    testStepUnits() {
+        const names = (source, defined) =>
+            StepSource.unitNames(source, defined).names.join(",");
+        const error = (source) => StepSource.unitNames(source).error;
+        this.Eq(names("3 m/s^2 * x^2"), "m,s");
+        this.Eq(names("diff(3 m/s^2 * x^2, x)"), "m,s");
+        this.Eq(names("integrate(3 m*x, 0, 1, x)"), "m");
+        this.Eq(names("diff(x^2, x)"), "", "a lone letter is not a unit");
+        this.Eq(names("diff(3 m * x, x)", new Set(["m"])), "",
+               "a paper definition is not a unit");
+
+        this.Eq(error("integrate(3 m*x, 0 m, 1, x)"), "limits");
+        this.Eq(error("diff(sin(3 m * x), x)"), "function");
+        this.Eq(error("diff(x^(3 m), x)"), "exponent");
+        this.Eq(error("solve(3 m = x, x)"), "solve");
+        this.Eq(error("2 kg * 3 m/s^2"), "operation");
+
+        const renamed = StepSource.renameUnits("3 m/s^2 * x^2", ["m", "s"]);
+        this.Check(renamed.text.indexOf("btaunit0") >= 0 &&
+                   renamed.text.indexOf("btaunit1") >= 0, renamed.text);
+        this.Eq(StepSource.restoreUnits(renamed.text, renamed.safe),
+                MathAst.source(MathAst.parse("3 m/s^2 * x^2")),
+                "the units come back as the paper wrote them");
+    }
+
     /* The names a chain treats as parameters, and those it may quietly
      * assume a condition about (a divisor, an exponent, a logarithm, a
      * bound, a symbolic solve, a sum to infinity). */

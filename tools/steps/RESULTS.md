@@ -192,9 +192,11 @@ equation step, a limit value). `results/` is ignored; the goldens in
 1. The stage 2 plugin is built (`tools/giac-plugin`) and the app has **Show
    steps**, **Insert in the paper** and **What is this?** over it; the corpus
    still runs against the host build, as an oracle for both.
-2. Units: the engine is unitless, so a formula with units has no chain and the
-   dialogs refuse it; stripping and reattaching the unit around a unit-free
-   expression is the paper's work, not Giac's.
+2. Units: the engine is unitless.  The application now takes a literal unit as
+   a safe constant symbol when it is outside the limits, functions, exponents
+   and solves (`3 m/s^2 * x^2` differentiates with the unit along for the
+   ride), and refuses it otherwise; a unit a definition carries is already a
+   symbol.
 3. Assumptions: `a ≠ 0`, `a > 0` are not stated, which is why
    `integrate(1/(a^2+x^2),x)` shows `atan(x/|a|)` and answers `atan(x/a)`.
    The application now refuses a chain whose parameters sit where the engine
