@@ -337,6 +337,9 @@ what a region is.
   translates `arctan`/`arctg` to `atan`, reorders the paper's
   `integrate(f, a, b, x)` to Giac's argument order, splits a step's facts at
   top-level commas and refuses an answer that does not read back.
+- Done: a `StepsTask` computes the chain in a worker, so a slow engine call
+  does not freeze the window; the plugin stops at GiAC's interruption flag
+  with a configurable budget (cooperative, not a hard deadline).
 - Done: **Show steps** typesets the formula, the answer and each rule with
   `MathLayout` in the document's math styles, numbers the rules, and refuses a
   chain it cannot explain; `Giac.Verify` also refuses a chain that
@@ -458,9 +461,9 @@ the paper.
   to the end.
 - Show steps for a selected subexpression is a possible later cut; the region
   source is what the dialog reads today.
-- Background computation is not planned: the engine answers in milliseconds,
-  and a `Task` would add a thread and a cancellation path for no wait a person
-  notices.
+- Done: the chain runs in `StepsTask`; a hard stop for a call that never
+  reaches GiAC's interruption point still needs the engine in a process of
+  its own.
 
 **Acceptance:** a fact's next move appears under its formula, undoable and
 selected, like an inserted derivation.

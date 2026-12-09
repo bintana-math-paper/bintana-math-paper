@@ -5934,16 +5934,60 @@ class PaperForm extends Form {
         }
     }
 
+    /* The chain runs in a Task: an integral can hold GiAC for longer than a
+     * window should be frozen, and the plugin's worker half is safe.  A
+     * refusal (units, parameters, a missing engine) opens the dialog at once;
+     * only the call itself waits for the worker. */
     MnuCtxSteps_Click() {
         const index = this.pageSelection;
         if (!this.document || index < 0 ||
             index >= this.document.regions.length)
             return;
         const region = this.document.regions[index];
-        if (region && region.type === "math")
-            StepsForm.show(region, this.readOnly ? null : {
-                insert: (result) => this.addSteps(region, result)
-            }, this.document.mathStyles, this.definedNames());
+        if (!region || region.type !== "math")
+            return;
+
+        const actions = this.readOnly ? null : {
+            insert: (result) => this.addSteps(region, result)
+        };
+        const styles = this.document.mathStyles;
+        const defined = this.definedNames();
+        let state = null;
+        try {
+            state = StepsForm.prepare(region, defined);
+        } catch (error) {
+            state = null;
+        }
+        if (!state || state.refusal || state.engine === null) {
+            StepsForm.show(region, actions, styles, defined);
+            return;
+        }
+
+        const task = new StepsTask();
+        const show = (computed) => {
+            if (this.closing)
+                return;
+            this.Status.Text = "";
+            StepsForm.show(region, actions, styles, defined, computed);
+        };
+        task.Done = (answer) => {
+            if (answer && answer.unavailable)
+                show({ state: state,
+                       error: "The engine is not available in the worker." });
+            else if (answer && answer.error)
+                show({ state: state, error: answer.error });
+            else
+                show({ state: state, result: answer.result,
+                       problems: answer.problems });
+        };
+        task.Error = (why) => show({ state: state, error: why });
+        this.Status.Text = "Calculating the steps…";
+        try {
+            task.Start({ engine: state.engine, timeout: 20000 });
+        } catch (error) {
+            this.Status.Text = "";
+            StepsForm.show(region, actions, styles, defined);
+        }
     }
 
     /* A facts card's next move: a math or a plot region with the source it

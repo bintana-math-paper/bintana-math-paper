@@ -525,7 +525,12 @@ integrand, a symbolic solve, a sum to infinity.  A chain with one is refused
 naming it (`The steps depend on a, and the engine does not state the
 conditions it assumes`); `diff(x*y, x)` or a parameter inside `sin` is shown.
 The conditions are detected, not modelled: no assumption is passed to GiAC.
-`Giac.Verify` in the sibling library is the corpus's chain check on the live
+`StepsTask` runs the call in a worker: `MnuCtxSteps_Click` prepares the engine
+text on the window, checks the units and parameters, and hands `StepsTask` the
+translated input; its result and problems come back to `StepsForm`.  The
+plugin's timeout is cooperative (GiAC's interruption flag), so a slow call
+does not freeze the window even when the engine takes a while to reach a safe
+point.  `Giac.Verify` in the sibling library is the corpus's chain check on the live
 engine: the chain must begin from the operation asked, its last non-check line
 must reach the answer (`Giac.Eval` of the difference, zero or numeric), and a
 "no real solution" claim must not sit beside a real root; a chain that fails

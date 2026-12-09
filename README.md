@@ -113,7 +113,8 @@ the qalculate library and starts the application.
   sheet.  The sibling [`bintana-giac`](../bintana-giac) carries the library's
   JavaScript and builds the native half (GPL-3) as `build/lib/giac/giac.so`;
   the library defers it, so the engine is mapped when the first menu or
-  dialog asks, not at startup.  Without that half the formula's context-menu
+  dialog asks, not at startup, and a `StepsTask` computes the chain off the
+  window's thread.  Without that half the formula's context-menu
   action is absent, and the dialog says the library is not available.
 - **What is this?** (a region's context menu): the region's kind, source and
   result, the quantity of a result, and, with the optional `giac` library, a
@@ -945,6 +946,7 @@ PlotRegion           formula and range
 PlaneTask            a plane plot traced in a worker for the sheet
 EvalTask             the paper evaluated in a worker
 SceneTask            a 3D plot's scene built in a worker
+StepsTask            a step chain computed in a worker
 Plot3DRegion         a 3D plot's view in the region list
 Plot3DForm           a 3D plot's settings and the preview that turns
 SolveRegion          equations, variables and answer

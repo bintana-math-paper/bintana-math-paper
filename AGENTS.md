@@ -27,6 +27,7 @@ Read, in this order, before changing anything:
 | `PlaneTask.js` | a `Task` that traces a plane plot (`Plane.work`) off the window's thread |
 | `EvalTask.js` | a `Task` that evaluates the paper (`Engine.workPass`) off the window's thread |
 | `SceneTask.js` | a `Task` that builds a 3D plot's scene (`Scene3D`) off the window's thread |
+| `StepsTask.js` | a `Task` that computes a step chain in the worker, with the engine's timeout |
 | `Plot3DForm`, `Plot3DRegion` | a 3D plot's settings (with a preview that turns) and its region view; the geometry is `lib/mathpaper/Scene3D.js`, the drawing `Plot3D.js` |
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
@@ -235,10 +236,11 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - An error belongs to its region; one bad region must not stop the others,
   except a failed `Qalculate.Reset`, which fails the whole pass.
 - The step engine is optional and unitless.  `StepSource` writes the paper's
-  calculus in GiAC's orders and names and back; `Giac.Verify` in the sibling
-  library checks the chain before the dialog shows it (start, end, claim, and
-  each line's numeric difference); and `StepSource` refuses a chain whose
-  parameters carry an unstated condition.  A literal
+  calculus in GiAC's orders and names and back; `StepsTask` runs the chain in
+  a worker (the engine's timeout is cooperative, so the window stays alive);
+  `Giac.Verify` in the sibling library checks the chain before the dialog
+  shows it (start, end, claim, and each line's numeric difference); and
+  `StepSource` refuses a chain whose parameters carry an unstated condition.  A literal
   unit is a safe constant factor or a refusal; never a GiAC symbol that may be
   `C` or `T`.  The corpus and its checkers are in the sibling
   `../bintana-giac/corpus`.

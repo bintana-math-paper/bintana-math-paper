@@ -10,18 +10,15 @@
 
 export class StepsForm extends Form {
 
-    static show(region, actions, styles, defined) {
-        const dlg = new StepsForm();
-        dlg.Modal = true;
-        dlg.actions = actions || null;
-        dlg.styles = styles || null;
-        dlg.defined = defined || null;
+    /* Everything the dialog needs from the paper, before the engine works:
+     * the source, the translated engine text, the unit names to restore, and
+     * the refusal (if any) from units, parameters or a missing library. */
+    static prepare(region, defined) {
         const source = new Regex(/=\s*$/).Replace(
             region && region.source ? region.source : "", "").trim();
-        dlg.expression = source;
         const available = typeof Giac !== "undefined" && Giac.Available;
         const expanded = StepSource.expanded(source);
-        const units = StepSource.unitNames(expanded, dlg.defined);
+        const units = StepSource.unitNames(expanded, defined);
         let renamed = null;
         let engine = null;
         let unitNote = "";
@@ -38,45 +35,81 @@ export class StepsForm extends Form {
         }
         let conditions = [];
         if (!refusal && engine !== null) {
-            let known = dlg.defined;
+            let known = defined;
             if (renamed) {
-                known = new Set(dlg.defined || []);
+                known = new Set(defined || []);
                 renamed.safe.forEach((value) => known.add(value));
             }
             conditions = StepSource.conditions(engine, known);
         }
-        let result = { ok: false, steps: [], answer: "" };
-        if (refusal) {
-            /* already refused above */
-        } else if (engine === null) {
+        if (!refusal && engine === null)
             refusal = "The paper solves this one: the step engine has no derivation for it.";
-        } else if (conditions.length) {
+        else if (!refusal && conditions.length)
             refusal = "The steps depend on " + conditions.join(", ") +
                       ", and the engine does not state the conditions it " +
                       "assumes: they are not shown.";
-        } else if (!available) {
+        else if (!refusal && !available)
             refusal = "Giac is not available: build or install the giac library";
-        } else {
+        return { source: source, available: available, engine: engine,
+                 renamed: renamed, unitNote: unitNote, refusal: refusal };
+    }
+
+    /* `computed` is what a Task brought back: { state, result, problems } or
+     * { state, error }.  Without it the engine runs here, which is the
+     * fallback for a caller that cannot use a Task. */
+    static show(region, actions, styles, defined, computed) {
+        const dlg = new StepsForm();
+        dlg.Modal = true;
+        dlg.actions = actions || null;
+        dlg.styles = styles || null;
+        dlg.defined = defined || null;
+        const state = computed && computed.state
+                    ? computed.state : StepsForm.prepare(region, defined);
+        dlg.expression = state.source;
+        let result = computed && computed.result
+                   ? computed.result : { ok: false, steps: [], answer: "" };
+        let refusal = state.refusal;
+        let problem = null;
+        if (!refusal && computed && computed.error) {
+            refusal = computed.error;
+        } else if (!refusal && computed) {
+            if (result.timeout) {
+                refusal = "The engine did not finish in time: the steps are not shown.";
+            } else if (StepsForm.broken(result)) {
+                refusal = "The engine could not explain this one.";
+            } else {
+                const problems = computed.problems || [];
+                if (problems.length) {
+                    problem = problems[0];
+                } else if (state.renamed) {
+                    result.answer = StepSource.restoreUnits(result.answer,
+                                                            state.renamed.safe);
+                    for (const step of result.steps || [])
+                        step.math = StepSource.restoreUnits(step.math,
+                                                            state.renamed.safe);
+                }
+            }
+        } else if (!refusal) {
             try {
-                result = Giac.Steps(engine);
+                result = Giac.Steps(state.engine);
             } catch (error) {
                 result = { ok: false, steps: [],
                            answer: String(error.message || error) };
             }
-            if (StepsForm.broken(result)) {
+            if (result.timeout) {
+                refusal = "The engine did not finish in time: the steps are not shown.";
+            } else if (StepsForm.broken(result)) {
                 refusal = "The engine could not explain this one.";
             } else {
-                /* The chain-level check: a chain that does not start, does not
-                 * reach its answer, or denies a real root is not shown. */
-                const problems = Giac.Verify(engine, result);
+                const problems = Giac.Verify(state.engine, result);
                 if (problems.length) {
-                    refusal = StepsForm.problemText(problems[0]);
-                } else if (renamed) {
+                    problem = problems[0];
+                } else if (state.renamed) {
                     result.answer = StepSource.restoreUnits(result.answer,
-                                                            renamed.safe);
+                                                            state.renamed.safe);
                     for (const step of result.steps || [])
                         step.math = StepSource.restoreUnits(step.math,
-                                                            renamed.safe);
+                                                            state.renamed.safe);
                 }
             }
         }
@@ -85,15 +118,19 @@ export class StepsForm extends Form {
             dlg.note = refusal;
             dlg.items = [{ title: "", number: 0, depth: 0,
                            text: "No steps for this one." }];
+        } else if (problem) {
+            dlg.note = StepsForm.problemText(problem);
+            dlg.items = [{ title: "", number: 0, depth: 0,
+                           text: "No steps for this one." }];
         } else {
             dlg.answer = result.answer || "";
             dlg.items = dlg.build(result);
-            if (unitNote)
+            if (state.unitNote)
                 dlg.items.unshift({ title: "", number: 0, depth: 0,
-                                    text: unitNote });
+                                    text: state.unitNote });
         }
         dlg.StepsView.Height = Math.max(80, dlg.measure(dlg.items) + 8);
-        dlg.BtnInsert.Visible = !refusal &&
+        dlg.BtnInsert.Visible = !refusal && !problem &&
             result.steps && result.steps.length > 0 &&
             actions && actions.insert;
         dlg.Center();
