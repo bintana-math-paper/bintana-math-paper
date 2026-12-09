@@ -108,10 +108,10 @@ the qalculate library and starts the application.
   rule's name as text and its formula as math -- moving what follows down,
   or at the end of the paper when that page has no room; either way they are
   ordinary regions, saved, edited and evaluated like anything else on the
-  sheet.  `lib/giac` carries the library's JavaScript; `tools/giac-plugin`
-  builds the native half (GPL-3) as `lib/giac/giac.so`.  Without that half the
-  formula's context-menu action is absent, and the dialog says the library is
-  not available.
+  sheet.  The sibling [`bintana-giac`](../bintana-giac) carries the library's
+  JavaScript and builds the native half (GPL-3) as `build/lib/giac/giac.so`.
+  Without that half the formula's context-menu action is absent, and the
+  dialog says the library is not available.
 - **What is this?** (a region's context menu): the region's kind, source and
   result, the quantity of a result, and, with the optional `giac` library, a
   function's analysis: domain, intercepts, symmetry, asymptotes and holes,
@@ -370,20 +370,28 @@ the qalculate library and starts the application.
 ## Requirements and run
 
 The application needs the **qalculate** library from
-[`bintana-qalculate`](../bintana-qalculate), which is GPL.  Build it once, or
-install it:
+[`bintana-qalculate`](../bintana-qalculate), which is GPL, and the **giac**
+library from [`bintana-giac`](../bintana-giac).  Build both once, or install
+them.  The giac JavaScript interface is enough to start the paper; its native
+half adds **Show steps** and **What is this?**:
 
 ```sh
 # A sibling checkout, not installed
 cd ../bintana-qalculate
 cmake -S . -B build && cmake --build build
 
+cd ../bintana-giac
+LIB_ONLY=1 ./build.sh      # the interface only
+# or, with FlowCE and its host tree: ./build.sh  (the step engine)
+
 cd ../bintana-math-papper
-BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac/build/lib:$PWD/../bintana-qalculate/build/lib" \
     ../bintana/build/bintana-gui .
 ```
 
-If qalculate is installed in the normal Bintana search path, simply:
+`BINTANA_LIB_PATH=.../bintana-giac/lib` (the source tree, without building)
+also starts the paper, with the step actions absent.  If both libraries are
+installed in the normal Bintana search path, simply:
 
 ```sh
 bintana-gui .
@@ -1116,5 +1124,6 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 **GPL-2.0-or-later**, because the application uses Qalculate, which is
 GPL-2.0-or-later.  The Bintana runtime is MIT and loads this application as a
 project; it does not link the application's engine.  The optional `giac`
-plugin (FlowCE's step engine and Giac) is GPL-3.0-or-later; with its native
-half installed the application is distributed under GPL-3.0-or-later.
+library and plugin (FlowCE's step engine and Giac, from `../bintana-giac`) is
+GPL-3.0-or-later; with its native half installed the application is
+distributed under GPL-3.0-or-later.

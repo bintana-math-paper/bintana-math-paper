@@ -1,9 +1,0 @@
-{
-  "id": "io.github.getbintana.Giac.Tests",
-  "name": "giac-tests",
-  "main": "Main",
-  "uses": ["giac"],
-  "version": "0.1",
-  "description": "The step engine's own tests: an integral, a factorisation, a refusal and an evaluation",
-  "sources": ["Main.js"]
-}

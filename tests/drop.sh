@@ -30,6 +30,11 @@ if [[ -z ${BINTANA_LIB_PATH:-} ]]; then
     if [[ -d $(dirname "$ROOT")/bintana-qalculate/build/lib ]]; then
         BINTANA_LIB_PATH="$BINTANA_LIB_PATH:$(dirname "$ROOT")/bintana-qalculate/build/lib"
     fi
+    if [[ -d $(dirname "$ROOT")/bintana-giac/build/lib/giac ]]; then
+        BINTANA_LIB_PATH="$BINTANA_LIB_PATH:$(dirname "$ROOT")/bintana-giac/build/lib"
+    elif [[ -d $(dirname "$ROOT")/bintana-giac/lib/giac ]]; then
+        BINTANA_LIB_PATH="$BINTANA_LIB_PATH:$(dirname "$ROOT")/bintana-giac/lib"
+    fi
 fi
 
 TMP=$(mktemp -d)

@@ -24,7 +24,19 @@ if [[ -z ${QALCULATE_LIB:-} && -d $(dirname "$ROOT")/bintana-qalculate/build/lib
     QALCULATE_LIB=$(dirname "$ROOT")/bintana-qalculate/build/lib
 fi
 
-export BINTANA_LIB_PATH="$ROOT/lib${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB_PATH:+:$BINTANA_LIB_PATH}"
+GIAC_LIB=${GIAC_LIB:-$(dirname "$ROOT")/bintana-giac/build/lib}
+if [[ ! -d $GIAC_LIB/giac ]]; then
+    # The sibling's source tree is the JavaScript interface alone: the app
+    # starts, with the step actions absent, without building anything.
+    GIAC_LIB=$(dirname "$ROOT")/bintana-giac/lib
+fi
+if [[ ! -d $GIAC_LIB/giac ]]; then
+    echo "run.sh: no giac library at $GIAC_LIB/giac" >&2
+    echo "  expected the sibling checkout ../bintana-giac" >&2
+    exit 2
+fi
+
+export BINTANA_LIB_PATH="$ROOT/lib:$GIAC_LIB${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB_PATH:+:$BINTANA_LIB_PATH}"
 
 "$BINTANA" check "$ROOT"
 "$BINTANA" check "$ROOT/tests"

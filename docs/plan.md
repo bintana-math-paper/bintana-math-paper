@@ -329,7 +329,7 @@ their notable values exact where they are exact.  (All hold.)
 what a region is.
 
 - Done: FlowCE's step engine on Giac as an optional native plugin
-  (`tools/giac-plugin`, `lib/giac/giac.so`, GPL-3) with `Steps`, `Eval` and
+  (`../bintana-giac`, GPL-3) with `Steps`, `Eval` and
   `Analyze`; every call takes a mutex and the plugin declares
   `BTA_PLUGIN_WORKER_SAFE`, so a `Task` can call it beside the window.
 - Done: `StepSource` bridges the engine and the paper: it writes the paper's
@@ -399,14 +399,14 @@ the nonlinear data models.  What remains, in the order worth tackling it:
 **Goal:** another machine gets Show steps by installing the application, not
 by building a plugin by hand.
 
-- A release build of `giac.so` (`-O2`, stripped, with its version), installed
-  beside `lib/giac` or found through the library path, and the same for a
-  Flatpak or an installer.
+- A release build of `giac.so` (`-O2`, stripped, with its version) in the
+  sibling `bintana-giac` library directory, installed or found through the
+  library path, and the same for a Flatpak or an installer.
 - Decide whether the native half ships as a binary or is built per platform;
   the combined work is GPL-3 and the application GPL-2, as the README says.
 - Windows: a lock that is not `pthread` and a build of the pinned Giac and
   FlowCE's engine (its mutex is the Linux prototype's).
-- The plugin's own tests run from `tools/giac-plugin/test/run.sh`; they should
+- The library's own tests run from `../bintana-giac/tests/run.sh`; they should
   be part of whatever builds it, not of `tests/run.sh`.
 
 **Acceptance:** a clean install on a second machine opens a guide exercise,

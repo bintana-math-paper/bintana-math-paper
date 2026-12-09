@@ -14,8 +14,8 @@ The documentation is deliberately small and kept beside the code it explains.
   process opportunities, with evidence and status.
 - [Step corpus](../tools/steps/README.md) — the step engine's corpus, oracle
   runner and its line and chain checkers.
-- [Step engine plugin](../tools/giac-plugin/README.md) — the optional native
-  half: build, API and limits.
+- [Giac for Bintana](../../bintana-giac/README.md) — the optional library and
+  native half: build, API and limits.
 - [AGENTS](../AGENTS.md) — repository rules and the commands a coding agent
   should run before changing it.
 

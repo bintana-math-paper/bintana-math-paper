@@ -189,7 +189,7 @@ equation step, a limit value). `results/` is ignored; the goldens in
 
 ## Next
 
-1. The stage 2 plugin is built (`tools/giac-plugin`) and the app has **Show
+1. The stage 2 plugin is built (`../bintana-giac`) and the app has **Show
    steps**, **Insert in the paper** and **What is this?** over it; the corpus
    still runs against the host build, as an oracle for both.
 2. Units: the engine is unitless.  The application now takes a literal unit as

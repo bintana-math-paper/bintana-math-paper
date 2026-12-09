@@ -7,7 +7,7 @@ of it is linked into the application.
 
 It is not part of the application and not part of `tests/run.sh`: it needs an
 external binary.  The application uses the same engine through
-`tools/giac-plugin` and `lib/mathpaper/StepSource.js`, with the checks below
+the sibling `../bintana-giac` and `lib/mathpaper/StepSource.js`, with the checks below
 (start, end, claim and numeric line) in the dialog.
 
 ## The oracle

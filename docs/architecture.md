@@ -544,8 +544,9 @@ here is absolute geometry, and moving content across pages would reflow the
 person's layout.  Either way they are saved, moved, edited and evaluated like
 any other region.  The native half is
 FlowCE's step engine on Giac
-(`tools/giac-plugin`, GPL-3); the library is `lib/giac` and is absent, with
-`Giac.Available` false, until that half is built.
+(the sibling `../bintana-giac`, GPL-3); its library directory is
+`build/lib/giac` there, and `Giac.Available` is false until that half is
+built.
 
 **What is this?** in a region's context menu opens `FactsForm`: its kind,
 source and result, the quantity of a result, and, with the optional `giac`
