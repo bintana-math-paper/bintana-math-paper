@@ -510,6 +510,15 @@ decide what the paper can read, and each rule's name and formula is drawn with
 in the dialog's two drawing areas above the scroller; a line the parser cannot
 read stays as the engine's text, and a result that carries a unit (a quantity
 from `Engine.resultQuantity`) is not sent to the unitless engine at all.
+`StepSource.parameters` names the chain's free symbols -- what the steps would
+treat as a parameter, excluding the operation's variable, the constants and
+the names the paper defines -- and `StepSource.conditions` keeps those in a
+place the engine may quietly assume something about: a divisor, an exponent,
+the inside of a logarithm or a square root, a parameter bound over a singular
+integrand, a symbolic solve, a sum to infinity.  A chain with one is refused
+naming it (`The steps depend on a, and the engine does not state the
+conditions it assumes`); `diff(x*y, x)` or a parameter inside `sin` is shown.
+The conditions are detected, not modelled: no assumption is passed to GiAC.
 `StepSource.verify` is the corpus's chain check on the live engine: the chain
 must begin from the operation asked, its last non-check line must reach the
 answer (`Giac.Eval` of the difference, zero or numeric), and a "no real

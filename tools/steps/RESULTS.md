@@ -197,6 +197,11 @@ equation step, a limit value). `results/` is ignored; the goldens in
    expression is the paper's work, not Giac's.
 3. Assumptions: `a ≠ 0`, `a > 0` are not stated, which is why
    `integrate(1/(a^2+x^2),x)` shows `atan(x/|a|)` and answers `atan(x/a)`.
+   The application now refuses a chain whose parameters sit where the engine
+   may assume something (`StepSource.conditions`): 5 of these 187 corpus
+   problems, all of them the real class (this one, `atan(x/a)`,
+   `atan(y/x)`, a quotient with parameters, `sum(x^n, n, 0, ∞)`).  Stating or
+   passing the assumption is still the paper's work.
 4. More coverage: the AM II `guide-examples.mpaper` needs its definitions
    expanded before the corpus can read it, and the PDF items the fraction
    layout made ambiguous are still hand-corrected.

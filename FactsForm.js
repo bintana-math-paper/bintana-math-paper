@@ -12,17 +12,19 @@
 
 export class FactsForm extends Form {
 
-    static show(region, actions, styles) {
+    static show(region, actions, styles, defined) {
         const dlg = new FactsForm();
         dlg.Modal = true;
         dlg.region = region;
         dlg.actions = actions || null;
         dlg.styles = styles || null;
+        dlg.defined = defined || null;
         dlg.Kind.Text = FactsForm.kindOf(region.type);
         dlg.RegionSource.Text = FactsForm.sourceOf(region);
         dlg.Result.Text = region.result ? "Result: " + region.result : "";
-        const quantity = typeof Engine !== "undefined"
-                       ? Engine.resultQuantity(region.result) : "";
+        const unit = typeof Engine !== "undefined" && region.result
+                   ? Engine.resultUnit(region.result) : "";
+        const quantity = unit ? Engine.resultQuantity(region.result) : "";
         dlg.Quantity.Text = quantity ? "Quantity: " + quantity : "";
         dlg.analysisItems = FactsForm.analysisItems(region, quantity);
         dlg.AnalysisView.Height = Math.max(80, dlg.measure(dlg.analysisItems) + 8);
@@ -184,7 +186,7 @@ export class FactsForm extends Form {
     BtnSteps_Click() {
         this.Close();
         if (this.region)
-            StepsForm.show(this.region, this.actions, this.styles);
+            StepsForm.show(this.region, this.actions, this.styles, this.defined);
     }
 
     BtnClose_Click() {

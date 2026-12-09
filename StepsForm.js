@@ -10,57 +10,54 @@
 
 export class StepsForm extends Form {
 
-    static show(region, actions, styles) {
+    static show(region, actions, styles, defined) {
         const dlg = new StepsForm();
         dlg.Modal = true;
         dlg.actions = actions || null;
         dlg.styles = styles || null;
+        dlg.defined = defined || null;
         const source = new Regex(/=\s*$/).Replace(
             region && region.source ? region.source : "", "").trim();
         dlg.expression = source;
-        const quantity = typeof Engine !== "undefined" && region && region.result
-                       ? Engine.resultQuantity(region.result) : "";
-        const expanded = StepSource.expanded(source);
-        const engine = StepSource.engine(expanded);
-        let result;
-        if (engine === null) {
-            result = { ok: false, steps: [], answer: "" };
-        } else if (typeof Giac !== "undefined" && Giac.Available) {
+        const available = typeof Giac !== "undefined" && Giac.Available;
+        const unit = typeof Engine !== "undefined" && region && region.result
+                   ? Engine.resultUnit(region.result) : "";
+        const engine = StepSource.engine(StepSource.expanded(source));
+        const conditions = engine === null ? []
+                         : StepSource.conditions(engine, dlg.defined);
+        let result = { ok: false, steps: [], answer: "" };
+        let refusal = null;
+        if (unit) {
+            refusal = "The step engine has no units: this formula's steps are not shown.";
+        } else if (engine === null) {
+            refusal = "The paper solves this one: the step engine has no derivation for it.";
+        } else if (conditions.length) {
+            refusal = "The steps depend on " + conditions.join(", ") +
+                      ", and the engine does not state the conditions it " +
+                      "assumes: they are not shown.";
+        } else if (!available) {
+            refusal = "Giac is not available: build or install the giac library";
+        } else {
             try {
                 result = Giac.Steps(engine);
             } catch (error) {
                 result = { ok: false, steps: [],
                            answer: String(error.message || error) };
             }
-        } else {
-            result = { ok: false, steps: [],
-                       answer: "Giac is not available: build or install the giac library" };
-        }
-        /* The chain-level check: a chain that does not start, does not reach
-         * its answer, or denies a real root is not shown. */
-        let problem = null;
-        if (!quantity && engine !== null && !StepsForm.broken(result) &&
-            typeof Giac !== "undefined" && Giac.Available) {
-            const problems = StepSource.verify(engine, result,
-                (expression) => Giac.Eval(expression));
-            if (problems.length)
-                problem = problems[0];
+            if (StepsForm.broken(result)) {
+                refusal = "The engine could not explain this one.";
+            } else {
+                /* The chain-level check: a chain that does not start, does not
+                 * reach its answer, or denies a real root is not shown. */
+                const problems = StepSource.verify(engine, result,
+                    (expression) => Giac.Eval(expression));
+                if (problems.length)
+                    refusal = StepsForm.problemText(problems[0]);
+            }
         }
         dlg.result = result;
-        if (quantity) {
-            dlg.note = "The step engine has no units: this formula's steps are not shown.";
-            dlg.items = [{ title: "", number: 0, depth: 0,
-                           text: "No steps for this one." }];
-        } else if (engine === null) {
-            dlg.note = "The paper solves this one: the step engine has no derivation for it.";
-            dlg.items = [{ title: "", number: 0, depth: 0,
-                           text: "No steps for this one." }];
-        } else if (problem) {
-            dlg.note = StepsForm.problemText(problem);
-            dlg.items = [{ title: "", number: 0, depth: 0,
-                           text: "No steps for this one." }];
-        } else if (StepsForm.broken(result)) {
-            dlg.note = "The engine could not explain this one.";
+        if (refusal) {
+            dlg.note = refusal;
             dlg.items = [{ title: "", number: 0, depth: 0,
                            text: "No steps for this one." }];
         } else {
@@ -68,7 +65,7 @@ export class StepsForm extends Form {
             dlg.items = dlg.build(result);
         }
         dlg.StepsView.Height = Math.max(80, dlg.measure(dlg.items) + 8);
-        dlg.BtnInsert.Visible = !quantity && !problem && !StepsForm.broken(result) &&
+        dlg.BtnInsert.Visible = !refusal &&
             result.steps && result.steps.length > 0 &&
             actions && actions.insert;
         dlg.Center();

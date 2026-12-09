@@ -1730,6 +1730,14 @@ class MathPaperTest extends Test {
         this.Eq(Engine.resultQuantity("2"), "");
         this.Eq(Engine.resultQuantity("6 N·m"), "");
 
+        /* A result's unit only when the result is one quantity: an
+         * antiderivative's "+ C" is not the coulomb. */
+        this.Eq(Engine.resultUnit("6 N"), "N");
+        this.Eq(Engine.resultUnit("3 m/s^2"), "m/s^2");
+        this.Eq(Engine.resultUnit("1/3"), "");
+        this.Eq(Engine.resultUnit("arctan(x ∕ |a|) ∕ |a| + C"), "");
+        this.Eq(Engine.resultUnit("a ∕ (a² + x²)"), "");
+
         const document = this.doc();
         this.math(document, Engine.convertSource("2 m =", "ft"));
         this.engine.evaluateDocument(document);
@@ -7018,6 +7026,39 @@ class MathPaperTest extends Test {
         this.Check(pages >= 1, "the paper with links has a page");
         this.Check(File.Info(path).Size > 0, "the paper with links was written");
         File.Delete(path);
+    }
+
+    /* The names a chain treats as parameters, and those it may quietly
+     * assume a condition about (a divisor, an exponent, a logarithm, a
+     * bound, a symbolic solve, a sum to infinity). */
+    testStepParameters() {
+        const names = (source, defined) =>
+            StepSource.parameters(source, defined).join(",");
+        this.Eq(names("integrate(1/(a^2+x^2),x)"), "a");
+        this.Eq(names("diff(x*y,x)"), "y");
+        this.Eq(names("diff(x^2*sin(a*x),x)"), "a");
+        this.Eq(names("solve(a*x=1,x)"), "a");
+        this.Eq(names("diff(pi*x,x)"), "");
+        this.Eq(names("factor(x^2-a^2)"), "");
+        this.Eq(names("diff(atan(x/a),x)", new Set(["a"])), "",
+               "a paper definition is not a parameter");
+
+        const conditions = (source, defined) =>
+            StepSource.conditions(source, defined).join(",");
+        this.Eq(conditions("integrate(1/(a^2+x^2),x)"), "a");
+        this.Eq(conditions("subst(diff(atan(x/a),x),x,0)"), "a");
+        this.Eq(conditions("solve(a*x=1,x)"), "a");
+        this.Eq(conditions("sum(x^n,n,0,+infinity)"), "x");
+        this.Eq(conditions("integrate(x^2,x,a,1)"), "",
+               "a polynomial over a parameter bound is not a condition");
+        this.Eq(conditions("integrate(integrate(x*y,y,0,x),x,0,1)"), "",
+               "nor is a variable bound over a product");
+        this.Eq(conditions("diff(x*y,x)"), "",
+               "a product by a parameter is not a condition");
+        this.Eq(conditions("diff(x^2*sin(a*x),x)"), "",
+               "nor is a parameter inside sin");
+        this.Eq(conditions("integrate(1/(a^2+x^2),x)", new Set(["a"])), "",
+               "a definition removes the condition");
     }
 
     /* The chain-level check (tools/steps/chains.py) ported for the dialog: a

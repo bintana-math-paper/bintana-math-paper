@@ -5282,7 +5282,7 @@ class PaperForm extends Form {
                     "integrate(" + expr + ", x) =", "Integral"),
                 plot: (expr) => this.addPlotFrom(expr),
                 insert: (result) => this.addSteps(region, result)
-            }, this.document.mathStyles);
+            }, this.document.mathStyles, this.definedNames());
     }
 
     MnuCtxSteps_Click() {
@@ -5294,7 +5294,33 @@ class PaperForm extends Form {
         if (region && region.type === "math")
             StepsForm.show(region, {
                 insert: (result) => this.addSteps(region, result)
-            }, this.document.mathStyles);
+            }, this.document.mathStyles, this.definedNames());
+    }
+
+    /* The names the paper defines, so a step engine is not told that a
+     * definition is a parameter (a := 2 makes `a` no assumption at all).
+     * The definition's right side is not written out here; a definition that
+     * depends on a real parameter still reaches the engine as that name. */
+    definedNames() {
+        const names = new Set();
+        if (!this.document)
+            return names;
+        for (const region of this.document.regions) {
+            if (region.type !== "math" || !region.source)
+                continue;
+            let definition = null;
+            try {
+                definition = Engine.definition(region.source);
+            } catch (error) {
+                definition = null;
+            }
+            if (!definition)
+                continue;
+            const name = definition.name;
+            const open = name.indexOf("(");
+            names.add(open > 0 ? name.slice(0, open).trim() : name);
+        }
+        return names;
     }
 
     /* A derivation on the sheet: each rule's name as a text region and its

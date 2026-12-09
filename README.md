@@ -72,7 +72,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   asked, whose last line does not reach the answer, or that calls a real root
   "no real solution" is refused rather than shown (`StepSource.verify`, the
   corpus's `chains.py` check on the live engine); a formula whose result has a
-  unit says the engine has none rather than showing unitless steps.  **Insert
+  unit says the engine has none rather than showing unitless steps; and a
+  parameter the steps may quietly assume something about -- one being divided
+  by, an exponent, the inside of a logarithm or a square root, a symbolic
+  solve, a sum to infinity -- is refused naming it, since the engine does not
+  state its conditions.  A parameter that is only added or multiplied, or a
+  name the paper defines, is not a condition.  **Insert
   in the paper** places the derivation under the formula it explains -- each
   rule's name as text and its formula as math -- moving what follows down,
   or at the end of the paper when that page has no room; either way they are

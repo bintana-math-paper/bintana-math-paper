@@ -33,7 +33,7 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
-- a widget-free `lib/mathpaper` with a console test suite (150 tests).
+- a widget-free `lib/mathpaper` with a console test suite (153 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -331,7 +331,9 @@ what a region is.
   top-level commas and refuses an answer that does not read back.
 - Done: **Show steps** typesets the formula, the answer and each rule with
   `MathLayout` in the document's math styles, and a result with a unit says
-  the engine has none;
+  the engine has none; a result is one quantity only when
+  `Engine.resultUnit` reads it as `value unit` (an antiderivative's `+ C` is
+  not the coulomb, and a variable `a` is not the are).
   numbers the rules, and refuses a chain it cannot explain; `StepSource.verify`
   also refuses a chain that starts from another operation, whose last line
   misses the answer, or that calls a real root "no real solution" (the
@@ -351,9 +353,16 @@ what a region is.
 - Done: decimals found a crash in the pinned host build (`2.5+2.5` killed the
   process); the plugin writes each decimal as its exact fraction before GiAC
   parses it, so a step on `1.5*x^2` works and is exact.
+- Done: assumptions are detected: `StepSource.parameters` names the chain's
+  free names (a paper definition is not one) and `StepSource.conditions` the
+  ones in a place the engine may quietly assume about (a divisor, an exponent,
+  the inside of a logarithm or a square root, a bound of a definite integral
+  over something singular, a symbolic solve, a sum to infinity); a chain with
+  one is refused naming it, while `diff(x*y, x)` or a parameter inside `sin`
+  is shown.  Assumptions are not yet *stated* or carried into GiAC; modelling
+  them is a later feature.
 - Limits: Giac is unitless, so a formula with units is outside the step engine
-  and is refused rather than dropped; assumptions such as `a ≠ 0` are not
-  carried into the steps; the native half is built for Linux (its mutex is
+  and is refused rather than dropped; the native half is built for Linux (its mutex is
   `pthread`), and Windows needs a lock and a build of its own; coverage is the
   corpus's, not every integrand.
 
