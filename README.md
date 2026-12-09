@@ -109,9 +109,10 @@ the qalculate library and starts the application.
   or at the end of the paper when that page has no room; either way they are
   ordinary regions, saved, edited and evaluated like anything else on the
   sheet.  The sibling [`bintana-giac`](../bintana-giac) carries the library's
-  JavaScript and builds the native half (GPL-3) as `build/lib/giac/giac.so`.
-  Without that half the formula's context-menu action is absent, and the
-  dialog says the library is not available.
+  JavaScript and builds the native half (GPL-3) as `build/lib/giac/giac.so`;
+  the library defers it, so the engine is mapped when the first menu or
+  dialog asks, not at startup.  Without that half the formula's context-menu
+  action is absent, and the dialog says the library is not available.
 - **What is this?** (a region's context menu): the region's kind, source and
   result, the quantity of a result, and, with the optional `giac` library, a
   function's analysis: domain, intercepts, symmetry, asymptotes and holes,
