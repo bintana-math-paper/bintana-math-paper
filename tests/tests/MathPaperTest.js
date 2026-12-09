@@ -4911,6 +4911,8 @@ class MathPaperTest extends Test {
         const engineering = ResultFormat.of({ mode: "engineering", places: 2,
                                               trailing: false });
         this.Eq(ResultFormat.text("1234.5678", engineering), "1.23×10^3");
+        this.Eq(ResultFormat.text("628.3185307 mm", engineering), "628.32 mm");
+        this.Eq(ResultFormat.engineering(628.3185307, 2), "628.32");
         this.Eq(ResultFormat.engineering(1000, 2), "1.00×10^3");
         this.Eq(ResultFormat.engineering(1e6, 2), "1.00×10^6");
         this.Eq(ResultFormat.engineering(999.9999, 2), "1.00×10^3");
@@ -5213,6 +5215,14 @@ class MathPaperTest extends Test {
                    "an unfinished conversion keeps its to");
         this.Check(this.hasSlot(pending, "empty"),
                    "the missing unit is an empty slot");
+
+        /* An approximate result is drawn from its text, `≈` and all: a
+         * leading relation parses and the box is math, not a text fallback. */
+        const approximate = MathLayout.layout("≈ 6.283×10^2 mm");
+        this.Check(approximate !== null && approximate.ast !== null,
+                   "an approximate result lays out as math");
+        this.Eq(MathAst.source(MathAst.parse("≈ 6.283×10^2 mm")),
+                "≈ 6.283 * 10 ^ 2 mm");
 
         this.Eq(MathLayout.MathConstants.AxisHeight, 0.258);
         this.Eq(MathLayout.MathConstants.ScriptPercentScaleDown, 0.70);

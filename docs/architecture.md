@@ -470,6 +470,9 @@ A small expression parser for the linear source:
 - numbers, symbols, implicit and explicit multiplication;
 - `+ - * / ^`, comparisons, postfix `!` and `%`;
 - function calls, matrices `[1,2;3,4]`, groups and assignments;
+- a relation written before its expression (`≈ 6.283×10^2 mm`) is a `unary`
+  with that sign, which is how an approximate result is drawn from its text;
+  it has the precedence of a relation, and a sign keeps its own;
 - `cases([expr, cond; expr, cond; else])` is a call with a matrix argument,
   not a node of its own; the last single-cell row is the `else`;
 - `align([left, right; , continuation])` is a call with a two-column matrix;
