@@ -515,10 +515,15 @@ must begin from the operation asked, its last non-check line must reach the
 answer (`Giac.Eval` of the difference, zero or numeric), and a "no real
 solution" claim must not sit beside a real root; a chain that fails is refused
 with the reason instead of shown.  When
-the engine explains the formula, **Insert in the paper** appends the steps at
-the end of the paper: `PaperForm.addSteps` writes each rule's name as a text
-region and each clause as a math region through `placeNewRegion`, so they are
-saved, moved, edited and evaluated like any other region.  The native half is
+the engine explains the formula, **Insert in the paper** places the steps
+under it: `PaperForm.placeStepsUnder` writes each rule's name as a text region
+and each clause as a math region, lays them out from the formula's bottom
+margin and moves what follows down by exactly the block's height.  When the
+block, or a region below it, would cross the bottom margin, `addStepsAtEnd`
+puts them at the end of the paper through `placeNewRegion` instead: a page
+here is absolute geometry, and moving content across pages would reflow the
+person's layout.  Either way they are saved, moved, edited and evaluated like
+any other region.  The native half is
 FlowCE's step engine on Giac
 (`tools/giac-plugin`, GPL-3); the library is `lib/giac` and is absent, with
 `Giac.Available` false, until that half is built.

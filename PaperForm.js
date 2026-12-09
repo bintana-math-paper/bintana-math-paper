@@ -5298,46 +5298,125 @@ class PaperForm extends Form {
     }
 
     /* A derivation on the sheet: each rule's name as a text region and its
-     * math as a math region, at the end of the paper.  The steps are paper
-     * objects from then on -- saved, moved and edited like any other. */
+     * math as a math region, placed under the formula it explains when the
+     * block and what follows still fit on that page; otherwise at the end of
+     * the paper, as before.  The steps are paper objects from then on --
+     * saved, moved and edited like any other. */
     addSteps(region, result) {
-        if (!result || !result.steps)
+        if (!result || !result.steps || !this.document)
             return;
-        const added = [];
+        const index = this.document.regions.indexOf(region);
+        if (index < 0)
+            return;
+        const specs = [];
         for (const step of result.steps) {
-            if (step.title) {
-                const label = { type: "text", source: step.title, style: "body",
-                                align: "left" };
-                this.placeNewRegion(label);
-                this.document.regions.push(label);
-                added.push(label);
-            }
+            if (step.title)
+                specs.push({ type: "text", source: step.title, style: "body",
+                             align: "left" });
             const clauses = StepSource.clauses(step.math);
             if (clauses !== null) {
-                for (const source of clauses) {
-                    const data = { type: "math", source: source };
-                    this.placeNewRegion(data);
-                    this.document.regions.push(data);
-                    added.push(data);
-                }
+                for (const source of clauses)
+                    specs.push({ type: "math", source: source });
             } else if (step.math) {
-                const data = { type: "text", source: step.math, style: "body",
-                               align: "left" };
-                this.placeNewRegion(data);
-                this.document.regions.push(data);
-                added.push(data);
+                specs.push({ type: "text", source: step.math, style: "body",
+                             align: "left" });
             }
+        }
+        if (!specs.length)
+            return;
+        if (!this.placeStepsUnder(region, index, specs))
+            this.addStepsAtEnd(specs);
+    }
+
+    /* The steps under `region` when the page has room for them and for what
+     * follows; false when it has not, and the caller puts them at the end.
+     * A block that would push a region past the bottom margin is not forced:
+     * moving content across a page here would reflow the person's layout. */
+    placeStepsUnder(region, index, specs) {
+        const base = Document.geometryOf(region);
+        if (!base)
+            return false;
+        const page = this.pageSize();
+        const margins = this.pageMargins();
+        const bottom = page.height - margins.bottom;
+        const x = base.x;
+        const width = Math.max(80, base.width ||
+                                   (page.width - x - margins.right));
+        const gap = 6;
+        const top = base.y + base.height + 8;
+        let y = top;
+        for (const spec of specs) {
+            let height = 0;
+            try {
+                height = Pdf.height(spec, width, this.document.mathStyles,
+                                    this.document.textStyles);
+            } catch (error) {
+                height = 0;
+            }
+            spec.height = Math.max(spec.type === "text" ? 16 : 30, height || 0);
+            spec.page = base.page;
+            spec.x = x;
+            spec.width = width;
+            spec.y = y;
+            y += spec.height + gap;
+        }
+        const height = y - gap - top;
+        if (top + height > bottom)
+            return false;
+
+        /* What is under the formula on this page must still fit after it. */
+        for (let i = 0; i < this.document.regions.length; i++) {
+            const other = this.document.regions[i];
+            if (i <= index)
+                continue;
+            const geometry = Document.geometryOf(other);
+            if (!geometry || geometry.page !== base.page ||
+                geometry.y < base.y + base.height - 1)
+                continue;
+            if (geometry.y + height + geometry.height > bottom)
+                return false;
+        }
+
+        for (let i = 0; i < specs.length; i++)
+            this.document.regions.splice(index + 1 + i, 0, specs[i]);
+        for (let i = 0; i < this.document.regions.length; i++) {
+            const other = this.document.regions[i];
+            if (other === region || specs.indexOf(other) >= 0)
+                continue;
+            const geometry = Document.geometryOf(other);
+            if (geometry && geometry.page === base.page &&
+                geometry.y >= base.y + base.height - 1)
+                other.y += height;
+        }
+
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        this.commit("Steps in the paper");
+        const lastIndex = this.document.regions.indexOf(specs[specs.length - 1]);
+        this.pageSelection = lastIndex;
+        this.renderPageView();
+        this.revealRegion(lastIndex);
+        return true;
+    }
+
+    /* A region with no geometry of its own (an old file being read): the
+     * steps go at the end of the paper, where every other new region goes. */
+    addStepsAtEnd(specs) {
+        const added = [];
+        for (const spec of specs) {
+            this.placeNewRegion(spec);
+            this.document.regions.push(spec);
+            added.push(spec);
         }
         this.rebuild();
         this.recalculate();
         this.dirty = true;
         this.commit("Steps in the paper");
-        if (added.length) {
-            const last = this.document.regions.indexOf(added[added.length - 1]);
-            this.pageSelection = last;
-            this.renderPageView();
-            this.revealRegion(last);
-        }
+        const last = this.document.regions.indexOf(added[added.length - 1]);
+        this.pageSelection = last;
+        this.renderPageView();
+        this.revealRegion(last);
     }
 
     /* Convert to: the region's value with `to <unit>`, over the units of

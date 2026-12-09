@@ -73,10 +73,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   "no real solution" is refused rather than shown (`StepSource.verify`, the
   corpus's `chains.py` check on the live engine); a formula whose result has a
   unit says the engine has none rather than showing unitless steps.  **Insert
-  in the paper**
-  appends the derivation
-  as ordinary regions -- each rule's name as text and its formula as math --
-  so the steps are saved, edited and evaluated like anything else on the
+  in the paper** places the derivation under the formula it explains -- each
+  rule's name as text and its formula as math -- moving what follows down,
+  or at the end of the paper when that page has no room; either way they are
+  ordinary regions, saved, edited and evaluated like anything else on the
   sheet.  `lib/giac` carries the library's JavaScript; `tools/giac-plugin`
   builds the native half (GPL-3) as `lib/giac/giac.so`.  Without that half the
   action is absent, and the library answers that it is not available.

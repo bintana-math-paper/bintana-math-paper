@@ -336,8 +336,9 @@ what a region is.
   also refuses a chain that starts from another operation, whose last line
   misses the answer, or that calls a real root "no real solution" (the
   corpus's `chains.py` rules on the live engine).  **Insert in the
-  paper** appends the derivation as text and math regions, which then save,
-  edit and evaluate like any other region.
+  paper** places the derivation under the formula as text and math regions,
+  moving what follows, or at the end of the paper when that page has no room;
+  they then save, edit and evaluate like any other region.
 - Done: **What is this?** gives the region's kind, source and result, the
   quantity of a result, and, for a function, the domain, intercepts,
   symmetry, asymptotes and holes, monotonicity, extrema, concavity and
