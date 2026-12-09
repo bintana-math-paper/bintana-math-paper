@@ -23,6 +23,8 @@
  */
 #include "bta_plugin.h"
 
+#include <pthread.h>
+
 #include <giac/giacPCH.h>
 #include "steps.h"
 #include "analyze.h"
@@ -35,6 +37,17 @@ using namespace giac;
 /* steps.cc reads the context through this global; the host driver defines it
  * the same way. */
 giac::context *contextptr = 0;
+
+/* One Giac context and steps.cc's/analyze.cc's globals are shared by every
+ * caller.  A Bintana Task calls from its own thread while the window calls
+ * from the main one, so every call to the engine takes this mutex; the plugin
+ * promises BTA_PLUGIN_WORKER_SAFE and the lock is how it keeps the promise. */
+static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
+
+struct Guard {
+    Guard() { pthread_mutex_lock(&g_lock); }
+    ~Guard() { pthread_mutex_unlock(&g_lock); }
+};
 /* steps.cc's sequence names (tiinput_glue.cc sets them on the calculator);
  * empty disables the recurrence-sequence recognition, which this prototype
  * does not use yet. */
@@ -76,6 +89,7 @@ static BtaValue version_fn(const BtaHost *h, void *, int, const BtaValue *)
 
 static BtaValue eval_fn(const BtaHost *h, void *, int argc, const BtaValue *argv)
 {
+    Guard guard;
     if (argc < 1 || h->kind(h, argv[0]) != BTA_KIND_STRING) {
         h->fail(h, "Giac.Eval(expression): expected a string");
         return h->undefined(h);
@@ -88,6 +102,7 @@ static BtaValue eval_fn(const BtaHost *h, void *, int argc, const BtaValue *argv
 
 static BtaValue analyze_fn(const BtaHost *h, void *, int argc, const BtaValue *argv)
 {
+    Guard guard;
     if (argc < 1 || h->kind(h, argv[0]) != BTA_KIND_STRING) {
         h->fail(h, "Giac.Analyze(expression): expected a string");
         return h->undefined(h);
@@ -118,6 +133,7 @@ static BtaValue analyze_fn(const BtaHost *h, void *, int argc, const BtaValue *a
 
 static BtaValue steps_fn(const BtaHost *h, void *, int argc, const BtaValue *argv)
 {
+    Guard guard;
     if (argc < 1 || h->kind(h, argv[0]) != BTA_KIND_STRING) {
         h->fail(h, "Giac.Steps(expression): expected a string");
         return h->undefined(h);
@@ -156,6 +172,7 @@ static BtaValue steps_fn(const BtaHost *h, void *, int argc, const BtaValue *arg
 
 static int giac_init(const BtaHost *h, BtaValue global)
 {
+    Guard guard;
     the_context();
     BtaValue api = h->object(h);
     h->set(h, api, "Version", h->function(h, "Version", 0, version_fn, 0));
@@ -168,6 +185,7 @@ static int giac_init(const BtaHost *h, BtaValue global)
 
 static void giac_cleanup(void)
 {
+    Guard guard;
     delete contextptr;
     contextptr = 0;
 }
@@ -177,3 +195,7 @@ BTA_PLUGIN_EXPORT BtaPlugin BTA_PLUGIN_ENTRY = {
     BTA_PLUGIN_ABI, giac_init, giac_cleanup,
 };
 }
+
+#ifdef BTA_PLUGIN_WORKER_SAFE
+BTA_PLUGIN_WORKER_SAFE;
+#endif

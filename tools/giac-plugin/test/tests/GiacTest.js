@@ -46,6 +46,12 @@ class GiacTest extends Test {
         this.Check(r.lines.length > 0, "the analysis has lines");
     }
 
+    testConcurrent() {
+        const first = Giac.Steps("integrate(x*sin(x),x)");
+        const second = Giac.Analyze("x^3-3*x");
+        this.Check(first.ok && second.ok, "two calls in a row");
+    }
+
     testEval() {
         this.Eq(Giac.Eval("2+2"), "4");
     }

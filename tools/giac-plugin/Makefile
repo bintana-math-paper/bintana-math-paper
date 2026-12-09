@@ -42,7 +42,7 @@ all: $(PLUGIN)
 
 $(PLUGIN): $(OBJS)
 	@mkdir -p $(dir $@)
-	g++ -shared -o $@ $(OBJS) -lm
+	g++ -shared -o $@ $(OBJS) -lm -lpthread
 	cp Giac.js project.btp $(dir $@)
 
 $(OBJ)/giac/%.o: $(T)/giac/%.cc

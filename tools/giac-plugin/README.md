@@ -79,9 +79,10 @@ an implicit derivative, and an evaluation.
 
 ## What it is not
 
-- **Not worker-safe.** Giac's context is one object and `steps.cc` writes
-  globals; the plugin has no lock.  The window asks for steps on demand (a
-  button); a `Task` would need a mutex first.
+- **Worker-safe, with a lock.** Giac's context is one object and `steps.cc`
+  writes globals; every call takes a `pthread_mutex_t`, and the plugin
+  declares `BTA_PLUGIN_WORKER_SAFE` so a `Task` can call it too.  The
+  `pthread` lock is the Linux prototype's; Windows needs one of its own.
 - **No units.** The host build trades them away; the paper normalizes units
   around the engine.
 - **GPL-3.0-or-later**, because it links FlowCE's `steps.cc` and Giac.  The
