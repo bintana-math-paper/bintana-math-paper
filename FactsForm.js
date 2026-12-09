@@ -2,8 +2,9 @@
  * "What is this?" -- a region's kind, its source and result, the quantity of a
  * result, and (with the optional `giac` library) the analysis of a function:
  * domain, intercepts, symmetry, asymptotes and holes, monotonicity, extrema,
- * concavity and inflection points.  DeltaCE's card is the model; here the
- * facts are the paper's own and the analysis is FlowCE's analyze.cc.
+ * concavity and inflection points, each formula typeset with MathLayout.
+ * DeltaCE's card is the model; here the facts are the paper's own and the
+ * analysis is FlowCE's analyze.cc.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -22,13 +23,15 @@ export class FactsForm extends Form {
         const quantity = typeof Engine !== "undefined"
                        ? Engine.resultQuantity(region.result) : "";
         dlg.Quantity.Text = quantity ? "Quantity: " + quantity : "";
-        dlg.Analysis.Text = FactsForm.analysis(region);
+        dlg.analysisItems = FactsForm.analysisItems(region);
+        dlg.AnalysisView.Height = Math.max(80, dlg.measure(dlg.analysisItems) + 8);
         const math = region.type === "math";
         dlg.BtnSteps.Visible = math && typeof Giac !== "undefined" && Giac.Available;
         dlg.BtnDerivative.Visible = math && dlg.actions && dlg.actions.derivative;
         dlg.BtnIntegral.Visible = math && dlg.actions && dlg.actions.integral;
         dlg.BtnPlot.Visible = math && dlg.actions && dlg.actions.plot;
         dlg.Show();
+        dlg.AnalysisView.Redraw();
         return dlg;
     }
 
@@ -52,40 +55,109 @@ export class FactsForm extends Form {
         return (region.source || "").trim();
     }
 
-    /* The analysis of a function, as the engine's lines: a section title, a
-     * row (a label and its math) or a sentence.  Empty when the region is not
-     * a function or the library is absent. */
-    static analysis(region) {
+    /* The analysis as rows: a section, a head, a sentence, or a label with its
+     * formulas.  Each formula is the paper's source when StepSource reads it;
+     * the text after \1 in an item (a note) stays text. */
+    static analysisItems(region) {
         if (region.type !== "math")
-            return "";
+            return [];
         if (typeof Giac === "undefined" || !Giac.Available)
-            return "The giac library is not available.";
+            return [{ text: "The giac library is not available." }];
         const source = StepSource.expanded(
             new Regex(/=\s*$/).Replace(region.source || "", "").trim());
         let result;
         try {
             result = Giac.Analyze(source);
         } catch (error) {
-            return String(error.message || error);
+            return [{ text: String(error.message || error) }];
         }
         if (!result.ok)
-            return "No analysis for this one." + (result.error ? "\n" + result.error : "");
-        const lines = [];
+            return [{ text: "No analysis for this one." },
+                    { text: result.error || "" }];
+        const items = [];
         for (const line of result.lines) {
-            let math = String(line.math || "");
-            math = new Regex(/\u0001/).Replace(math, " ");
-            math = new Regex(/\n/).Replace(math, ", ");
-            math = math.trim();
             if (line.kind === 0)
-                lines.push((lines.length ? "\n" : "") + line.text);
+                items.push({ section: line.text || "" });
             else if (line.kind === 1)
-                lines.push((line.text ? line.text + (math ? ": " : "") : "") + math);
+                items.push({ text: line.text || "",
+                             formulas: FactsForm.formulas(line.math) });
             else if (line.kind === 2)
-                lines.push(line.text);
-            else if (math)
-                lines.push(math);
+                items.push({ head: line.text || "" });
+            else if (line.kind === 3)
+                items.push({ formulas: FactsForm.formulas(line.math) });
         }
-        return lines.join("\n") || "No analysis for this one.";
+        return items;
+    }
+
+    static formulas(math) {
+        const out = [];
+        const parts = String(math || "").split("\n");
+        for (const part of parts) {
+            const pieces = part.split("\u0001");
+            const formula = (pieces[0] || "").trim();
+            const after = (pieces[1] || "").trim();
+            if (formula) {
+                const source = StepSource.source(formula);
+                out.push(source !== null ? { source: source } : { text: formula });
+            }
+            if (after)
+                out.push({ text: after });
+        }
+        return out;
+    }
+
+    measure(items) {
+        let height = 0;
+        for (const item of items) {
+            if (item.section || item.head)
+                height += 18;
+            if (item.text)
+                height += 16;
+            for (const formula of item.formulas || []) {
+                if (formula.source) {
+                    const box = MathLayout.layout(formula.source);
+                    height += (box ? box.h : 18) + 6;
+                } else {
+                    height += 16;
+                }
+            }
+        }
+        return height;
+    }
+
+    AnalysisView_Draw(p, width, height) {
+        let y = 4;
+        for (const item of this.analysisItems || []) {
+            if (item.section) {
+                p.Font = "Sans Bold 9";
+                p.Text(item.section, 6, y);
+                y += 18;
+            }
+            if (item.head) {
+                p.Font = "Sans 9";
+                p.Text(item.head, 6, y);
+                y += 18;
+            }
+            if (item.text) {
+                p.Font = "Sans 9";
+                p.Text(item.text, 6, y);
+                y += 16;
+            }
+            for (const formula of item.formulas || []) {
+                if (formula.source) {
+                    const box = MathLayout.layout(formula.source,
+                                                  MathLayout.painterMeasure(p));
+                    if (!box)
+                        continue;
+                    MathLayout.drawBox(p, box, 18, y, width - 24, box.h);
+                    y += box.h + 6;
+                } else if (formula.text) {
+                    p.Font = "Sans 9";
+                    p.Text(formula.text, 18, y);
+                    y += 16;
+                }
+            }
+        }
     }
 
     static expression(region) {

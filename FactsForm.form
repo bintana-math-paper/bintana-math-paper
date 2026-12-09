@@ -42,15 +42,23 @@
       }
     },
     {
-      "type": "TextEditor",
-      "name": "Analysis",
+      "type": "Scroller",
+      "name": "Scroll",
       "properties": {
-        "ReadOnly": true,
-        "Wrap": true,
         "VExpand": true,
-        "HExpand": true,
-        "AccessibleName": "Analysis"
-      }
+        "HExpand": true
+      },
+      "children": [
+        {
+          "type": "DrawingArea",
+          "name": "AnalysisView",
+          "properties": {
+            "HExpand": true,
+            "Width": 680,
+            "Height": 80
+          }
+        }
+      ]
     },
     {
       "type": "Panel",

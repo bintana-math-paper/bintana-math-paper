@@ -507,9 +507,10 @@ what the paper can read, and each rule's name and formula is drawn with
 source and result, the quantity of a result, and, with the optional `giac`
 library, `Giac.Analyze` (FlowCE's `analyze.cc`) for a function's domain,
 intercepts, symmetry, asymptotes and holes, monotonicity, extrema, concavity
-and inflection points.  Its Derivative, Integral and Plot buttons add a normal
-math or plot region at the end of the paper, which evaluates and whose own
-Show steps works.
+and inflection points; a formula the paper reads is drawn with `MathLayout`,
+and a value it cannot read (a prime, a root pair) stays text.  Its Derivative,
+Integral and Plot buttons add a normal math or plot region at the end of the
+paper, which evaluates and whose own Show steps works.
 
 The form carries a real menu bar: the top-level `menus` in `PaperForm.form`
 are built by the runtime as a `GtkPopoverMenuBar`, and each item names a
