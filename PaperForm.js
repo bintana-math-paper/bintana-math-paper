@@ -4354,9 +4354,111 @@ class PaperForm extends Form {
                 this.insertDataFile(path, point);
                 continue;
             }
-            Message.Warning("This file is not a paper, a table or an image: {0}",
+            if (ext === "xlsx") {
+                this.importXlsx(path, point);
+                continue;
+            }
+            Message.Warning("This file is not a paper, a table, " +
+                            "a spreadsheet or an image: {0}",
                             Path.Name(path));
         }
+    }
+
+    /* An `.xlsx` becomes the CSV source of a data region: the first row is
+     * the header, every row padded to the sheet's width.  A workbook with
+     * several sheets asks which one. */
+    importXlsx(path, point) {
+        if (!this.canEdit())
+            return;
+        try {
+            if (typeof Xlsx === "undefined" || !Xlsx.Available)
+                throw new Error("this build of Bintana has no libxml2, " +
+                                "which reading a workbook needs");
+            const names = Xlsx.Sheets(path);
+            if (!names.length) {
+                this.Status.Text = "The workbook has no sheets";
+                return;
+            }
+            if (names.length === 1)
+                this.readXlsxSheet(path, 0, point);
+            else
+                this.chooseXlsxSheet(path, names, point);
+        } catch (error) {
+            Message.Error("Could not read {0}: {1}", Path.Name(path),
+                          error.message);
+        }
+    }
+
+    readXlsxSheet(path, which, point) {
+        if (!this.canEdit())
+            return;
+        try {
+            const sheet = Xlsx.ReadSheet(path, which, {
+                MaxRows: 5000, MaxColumns: 100, FillMerges: true
+            });
+            const text = Data.sheetCsv(sheet);
+            if (!text) {
+                this.Status.Text = "The sheet is empty";
+                return;
+            }
+            this.insertDataSource(text, point, "Import a spreadsheet");
+            this.Status.Text = "Imported " + sheet.Name + " · " +
+                               sheet.Rows.length + " rows" +
+                               (sheet.Truncated ? " (the first 5000)" : "");
+        } catch (error) {
+            Message.Error("Could not read the sheet: {0}", error.message);
+        }
+    }
+
+    chooseXlsxSheet(path, names, point) {
+        const dlg = new Form();
+        dlg.Text = "Import a spreadsheet";
+        dlg.Modal = true;
+        dlg.Width = 440;
+        dlg.Height = 200;
+        const panel = new Panel();
+        panel.X = 0;
+        panel.Y = 0;
+        panel.Width = 440;
+        panel.Height = 200;
+        panel.Arrangement = "Vertical";
+        panel.Spacing = 8;
+        panel.Margin = 12;
+        panel.HAlign = "Fill";
+        const label = new Label();
+        label.Text = "Sheet from " + Path.Name(path);
+        label.Wrap = true;
+        label.HAlign = "Fill";
+        panel.Add(label);
+        const combo = new ComboBox();
+        combo.Items = names;
+        combo.Index = 0;
+        combo.HExpand = true;
+        panel.Add(combo);
+        const row = new Panel();
+        row.Arrangement = "Horizontal";
+        row.Spacing = 8;
+        row.HAlign = "End";
+        const cancel = new Button();
+        cancel.Text = "Cancel";
+        cancel.Width = 100;
+        cancel.Height = 32;
+        cancel.Cancel = true;
+        cancel.On("Click", () => dlg.Close());
+        row.Add(cancel);
+        const ok = new Button();
+        ok.Text = "Import";
+        ok.Width = 100;
+        ok.Height = 32;
+        ok.On("Click", () => {
+            const index = combo.Index;
+            dlg.Close();
+            this.readXlsxSheet(path, index, point);
+        });
+        row.Add(ok);
+        panel.Add(row);
+        dlg.Add(panel);
+        dlg.Show();
     }
 
     insertDataFile(path, point) {
@@ -6315,6 +6417,13 @@ class PaperForm extends Form {
                             { Filters: [["Math Papper", "*.mpaper"],
                                         ["All files", "*"]] },
                             (path) => this.open(path)));
+    }
+
+    MnuFileImport_Click() {
+        Dialog.OpenFile("Import a spreadsheet",
+                        { Filters: [["Excel workbook", "*.xlsx"],
+                                    ["All files", "*"]] },
+                        (path) => this.importXlsx(path));
     }
 
     BtnSave_Click() {

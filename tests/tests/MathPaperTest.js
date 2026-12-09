@@ -1510,6 +1510,25 @@ class MathPaperTest extends Test {
 
     /* A data table as an Excel sheet: an identifier with a leading zero
      * stays text, a numeric column becomes numbers. */
+    /* A workbook read back, and its first sheet as the CSV of a data region:
+     * padded to its width, commas quoted. */
+    testXlsxImport() {
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-xlsx-import.xlsx");
+        Xlsx.Write(path, [{ Name: "Data",
+            Columns: [{ Text: "x" }, { Text: "y" }, { Text: "note" }],
+            Rows: [["1", "2", "a"], ["3", "4"], ["5,0", "true", ""]] }]);
+        const sheets = Xlsx.Read(path);
+        this.Eq(sheets.length, 1);
+        this.Eq(sheets[0].Name, "Data");
+        const csv = Data.sheetCsv(sheets[0]);
+        this.Eq(csv, "x,y,note\n1,2,a\n3,4,\n\"5,0\",true,\n");
+        const table = Data.parse(csv);
+        this.Eq(table.headers.join(","), "x,y,note");
+        this.Eq(table.rows.length, 3);
+        File.Delete(path);
+    }
+
     testDataXlsx() {
         const sheet = Data.xlsxSheet("id, x\n001, 2\nA, 3", "Rows");
         this.Eq(sheet.Name, "Rows");

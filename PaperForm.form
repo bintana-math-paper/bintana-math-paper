@@ -1361,6 +1361,10 @@
           "text": "Document properties…"
         },
         {
+          "name": "MnuFileImport",
+          "text": "Import spreadsheet…"
+        },
+        {
           "name": "MnuFileRecent",
           "text": "Open recent",
           "dynamic": true

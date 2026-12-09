@@ -44,7 +44,7 @@ the qalculate library and starts the application.
 
 ## What works
 
-- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, templates, examples, Save
+- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, templates, examples, Open…, Import spreadsheet…, Save
   as, Export ▸ LaTeX/MathML/PNG of this page, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
@@ -282,9 +282,10 @@ the qalculate library and starts the application.
   in a semicolon-separated table a comma is a decimal point, so `1,5` is one
   number) with per-column count, mean, sample
   standard deviation, median, min and max; **Import** and **Export** move the
-  table to and from a `.csv` file, and **Excel** writes it as an `.xlsx`
-  workbook (a column stays text when a cell such as `001` would lose its
-  leading zero); the `x column`/`y column` fields choose a
+  table to and from a `.csv` file; **File > Import spreadsheet…** reads a
+  sheet of an `.xlsx` (the first row is the header, every row is padded to
+  its width), and **Excel** writes the table as an `.xlsx` workbook (a column
+  stays text when a cell such as `001` would lose its leading zero); the `x column`/`y column` fields choose a
   scatter with a least-squares polynomial of degree 0–5, or exponential,
   power or logistic models, with r², coefficient standard errors, 95%
   intervals and an optional 95% confidence or prediction band (or both), or
@@ -312,8 +313,9 @@ the qalculate library and starts the application.
   clipboard as a PNG (a data region is its chart, not its table).  Each is
   undoable.
 - **Drag and drop**: a `.mpaper` dropped on the sheet opens it; a CSV or TSV
-  becomes a data region where it fell, with its first two columns chosen, and
-  a PNG, JPEG, WebP, BMP or TIFF an image.  **Ctrl+V** on the sheet does the
+  becomes a data region where it fell, with its first two columns chosen, an
+  `.xlsx` becomes a data region from its first sheet, and a PNG, JPEG, WebP,
+  BMP or TIFF an image.  **Ctrl+V** on the sheet does the
   same for a table or a picture copied from another program.
 - **Save/open** `.mpaper` (JSON, no hidden state), with each region's page and
   rectangle saved beside its source; **PDF export** draws those same
