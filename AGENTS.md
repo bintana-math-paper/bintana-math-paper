@@ -34,7 +34,7 @@ Read, in this order, before changing anything:
 | `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
 | `../bintana-giac/` | the `giac` library, its native plugin (FlowCE's engine on Giac, GPL-3) and the step corpus; a sibling checkout |
 | `templates/` | starting points for **File > Templates**: a blank paper, units and conversions, a solve block, an ODE, data and a plot |
-| `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, exercises on surfaces given as X = F(u, v), curves and bodies; `plane.mpaper`, plane curves, regions and fields; `odes.mpaper`, differential equations in closed form; `guide-examples.mpaper`, the guide's worked examples as exercises |
+| `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, exercises on surfaces given as X = F(u, v), curves and bodies; `plane.mpaper`, plane curves, regions and fields; `odes.mpaper`, differential equations in closed form; `physics-sampler.mpaper`, seven classic physics problems with drawings and live graphs; `guide-examples.mpaper`, the guide's worked examples as exercises |
 | `tests/` | a `main` Bintana project; the library test suite |
 | `docs/` | architecture, plan and this repository's agent notes |
 

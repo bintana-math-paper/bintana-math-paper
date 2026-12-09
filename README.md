@@ -71,7 +71,9 @@ the qalculate library and starts the application.
   point (units, a solve block, an ODE, data, a plot or a blank paper) as an
   untitled paper that can be changed and saved.  **File > Examples** opens the
   shipped papers read-only, with an **Edit** button in the toolbar that makes
-  an untitled copy; the example file is never written.
+  an untitled copy; the example file is never written.  The
+  `physics-sampler.mpaper` example is a seven-problem tour of a first physics
+  course, with drawings, live graphs and an English text.
 - A **sidebar with four tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Matrix, Functions, Units,
   Greek, Graph), built from `Catalog`; a button goes into the open formula,
