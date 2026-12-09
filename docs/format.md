@@ -492,7 +492,10 @@ It applies to a number followed by a unit or nothing; a fraction, a relation
 or a symbolic answer keeps its mathematical form.  A unit may begin with any
 symbol (`µm`, `Ω`, `Å`, `°C`, `%`), which Qalculate writes as it reads them.
 Engineering writes a value between one and a thousand as it is, with no
-`×10^0`.  A bare expression (no `=`
+`×10^0`, and scientific and engineering write their product with a `×` that
+the equation style does not change.  A region with a format is evaluated with
+its unit **unprefixed** (`0.0001234 m ∕ s`, not `123.4 µm ∕ s`), so the number
+is the value the notation is about.  A bare expression (no `=`
 and no `:=`) is notation and is displayed without a result; `:=` defines and
 shows the value of the definition, and `=` asks for the value.
 

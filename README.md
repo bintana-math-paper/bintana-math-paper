@@ -284,7 +284,11 @@ the qalculate library and starts the application.
   below it; cycles are reported per region.
 - **Significant digits** in the strip above the sheet: results, formatted
   solve/ODE values and the PDF follow the document's precision (1–15,
-  default 10).  The title is ordinary page text drawn with its own style; it
+  default 10).  A formula's own **result format** (General, Decimal,
+  Scientific or Engineering, with places, threshold and trailing zeros) writes
+  the number itself, so its unit is asked for unprefixed: `v =` is
+  `1.234 × 10⁻⁴ m ∕ s`, not `123.4 µm ∕ s`, and engineering leaves out a
+  `×10⁰`.  The title is ordinary page text drawn with its own style; it
   is edited in Document properties, not in an input beside the toolbar.
 - **Reuse of unchanged results**: an edit to an expression or text keeps the
   other expressions, solves and ODEs from being recalculated; a definition
@@ -301,7 +305,10 @@ the qalculate library and starts the application.
   load Qalculate builds that scene in the window instead.
 - **A 2D typesetter**: fractions, powers, roots, calls, parentheses, integrals,
   sums, products, derivatives, limits, matrices and comparisons.  It is STIX
-  math type and carries editable **slots**.
+  math type and carries editable **slots**.  A quantity over a unit keeps the
+  unit together: `1.234 × 10⁻⁴ m/s` sets the value beside a fraction of `m`
+  over `s`, not under one bar with it; `1/3` and `x/y` are fractions of the
+  whole ratio.
 - **A 2D cursor editor**: click a term or a character, type, wrap in `/`, `^`,
   `+`, `-`, `*`, `=`, use `a/b`, `x²`, `√`, `∫`, `∑` and matrix templates,
   select with `Shift`+arrow or handles, move/copy with `Ctrl`+drag, and edit

@@ -4050,6 +4050,11 @@ class PaperForm extends Form {
             trailing: ResultTrailing.Active === true
         });
         this.dirty = true;
+        /* A format asks the unit unprefixed, so the answer's text is new: the
+         * region's cached answer would keep the prefix it was computed with,
+         * and the pass that spells it again is not optional. */
+        region.cache = null;
+        this.recalculate();
         this.refreshRegion(region);
         this.renderPageView();
         this.updateStatus();

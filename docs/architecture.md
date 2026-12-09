@@ -107,7 +107,10 @@ Owns all evaluation.  A document pass is:
 
 Expressions therefore see definitions written below them; expression results
 themselves are not a dataflow graph.  A failed region records `error` and the
-pass continues.
+pass continues.  `Engine.options(format)` asks Qalculate for a unit without its
+own prefix (`Prefixes: false`) when the region carries a result format, so the
+number the paper spells is the value (`0.0001234 m/s`, and then
+`1.234 × 10⁻⁴ m/s`), not `123.4 µm/s`.
 
 Before Qalculate sees a math source, `Engine.calculusSource` rewrites its
 tree: a limit goes in Qalculate's order, `limit(f, a, x)`, whichever order it
@@ -769,6 +772,15 @@ its cells are `matrix.cell` slots, so the matrix row/column tools edit a
 piecewise function without a second editor.  `alignBox` right-aligns the left
 column, draws the `=` and left-aligns the right column; a one-cell row spans
 the block as a full line.
+
+A division whose denominator is a unit keeps the unit together: the value is
+set beside a fraction of the unit alone -- `1.234 × 10⁻⁴` then `m` over `s` --
+because a bar under the value reads as a division of the value.
+`MathLayout.unitSplit` takes the unit among the numerator's last factors
+(`25 m`, `kg·m`) and leaves the rest outside; the numerator slot's `target`
+makes the editor type in the unit, not in the whole numerator. The catalog's
+unit symbols decide what a unit is, so `1/3` and `x/y` keep the bar they were
+written with.
 
 A slot is an editable place: a leaf, an empty slot, a fraction numerator or
 denominator, a power exponent, a root content/index, a call argument, a matrix

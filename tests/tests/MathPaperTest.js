@@ -4914,6 +4914,8 @@ class MathPaperTest extends Test {
         this.Eq(ResultFormat.text("628.3185307 mm", engineering), "628.32 mm");
         this.Eq(ResultFormat.engineering(628.3185307, 2), "628.32");
         this.Eq(ResultFormat.engineering(1000, 2), "1.00×10^3");
+
+        this.Eq(ResultFormat.engineering(1000, 2), "1.00×10^3");
         this.Eq(ResultFormat.engineering(1e6, 2), "1.00×10^6");
         this.Eq(ResultFormat.engineering(999.9999, 2), "1.00×10^3");
 
@@ -4933,6 +4935,19 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].format.places, 4,
                 "the result format is saved");
         this.Eq(parsed.regions[0].format.trailing, true);
+
+        /* A region with a format asks its unit unprefixed: the number the
+         * paper writes is the value, and `123.4 µm` would hide it. */
+        const unprefixed = this.doc();
+        this.math(unprefixed, "v := 0.0001234 m/s");
+        this.math(unprefixed, "v =");
+        unprefixed.regions[1].format = scientific;
+        this.engine.evaluateDocument(unprefixed);
+        this.Eq(unprefixed.regions[1].error, "");
+        this.Check(unprefixed.regions[1].result.indexOf("µm") < 0,
+                   unprefixed.regions[1].result);
+        this.Eq(ResultFormat.text(unprefixed.regions[1].result, scientific),
+                "1.234×10^-4 m ∕ s");
     }
 
     testOperatorEdit() {
@@ -5222,7 +5237,37 @@ class MathPaperTest extends Test {
         this.Check(approximate !== null && approximate.ast !== null,
                    "an approximate result lays out as math");
         this.Eq(MathAst.source(MathAst.parse("≈ 6.283×10^2 mm")),
-                "≈ 6.283 * 10 ^ 2 mm");
+                "≈ 6.283 × 10 ^ 2 mm");
+
+        /* A `×` is a times sign and keeps its glyph; `·` is the
+         * multiplication the style draws, and reads as `*`. */
+        this.Eq(MathAst.source(MathAst.parse("2 × 3")), "2 × 3");
+        this.Eq(MathAst.source(MathAst.parse("2·3")), "2 * 3");
+
+        /* A quantity over a unit keeps the unit together: the value sits
+         * beside a fraction of the unit alone (`25 · (m/s)`), not under one
+         * bar with it, which reads as a division of the value.  `1/3` and
+         * `x/y` are fractions of the whole ratio. */
+        const speed = MathLayout.layout("1.234×10^-4 m/s");
+        const numerator = this.slot(speed, "fraction.numerator");
+        this.Check(numerator !== null, "the unit is a fraction of its own");
+        this.Eq(MathAst.source(MathEdit.target(numerator)), "m");
+        const ratio = MathLayout.layout("x/y");
+        this.Check(this.slot(ratio, "fraction.numerator") !== null,
+                   "x/y is a fraction of the whole ratio");
+        this.Eq(MathAst.source(MathEdit.target(this.slot(ratio, "fraction.numerator"))),
+                "x");
+        const third = MathLayout.layout("1/3");
+        this.Check(this.slot(third, "fraction.numerator") !== null,
+                   "1/3 is a fraction");
+        const square = MathLayout.layout("m/s^2");
+        this.Eq(MathAst.source(MathEdit.target(this.slot(square, "fraction.numerator"))),
+                "m");
+        const unit = MathLayout.unitSplit(MathAst.parse("25 m/s"));
+        this.Check(unit !== null, "25 m/s splits the unit from the value");
+        this.Eq(MathAst.source(unit.rest), "25");
+        this.Eq(MathAst.source(unit.unit), "m");
+        this.Eq(MathLayout.unitSplit(MathAst.parse("1/3")) , null);
 
         this.Eq(MathLayout.MathConstants.AxisHeight, 0.258);
         this.Eq(MathLayout.MathConstants.ScriptPercentScaleDown, 0.70);
