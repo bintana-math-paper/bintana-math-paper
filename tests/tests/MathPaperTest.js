@@ -7365,69 +7365,6 @@ class MathPaperTest extends Test {
                "a definition removes the condition");
     }
 
-    /* The chain-level check (../bintana-giac/corpus/chains.py) ported for the dialog: a
-     * wrong start, a last line that misses the answer, or a "no real
-     * solution" beside a real root means no steps are shown.  The probe is
-     * GiAC's evaluator; here it is a function that answers the few texts the
-     * cases ask. */
-    testStepVerify() {
-        const integral = {
-            ok: true, answer: "1/3*x^3",
-            steps: [
-                { title: "Power rule", math: "integrate(x^2,x)=(1/3*x^3)" },
-                { title: null, math: "integrate(x^2,x)=(1/3*x^3)" }
-            ]
-        };
-        const zero = StepSource.verify("integrate(x^2,x)", integral, () => "0");
-        this.Eq(zero.length, 0, "a chain that reaches its answer is shown");
-        const wrong = StepSource.verify("integrate(x^2,x)", integral, () => "2");
-        this.Eq(wrong.length, 1, "a last line that misses the answer");
-        this.Eq(wrong[0].kind, "wrong-end");
-        const unproved = StepSource.verify("integrate(x^2,x)", integral,
-                                           () => "sqrt(2)");
-        this.Eq(unproved.length, 0, "a value the probe cannot reduce is unproved");
-
-        const quintic = {
-            ok: true, answer: "list[-1.1673]",
-            steps: [{ title: "No real solution from this factor",
-                      math: "x^5-x+1=0" }]
-        };
-        const claim = StepSource.verify("solve(x^5-x+1=0,x)", quintic,
-            (e) => e.indexOf("subst(") >= 0 ? "0.0001" : "");
-        this.Eq(claim.length >= 1, true, "a claim beside a real root");
-        this.Eq(claim[0].kind, "claim-vs-answer");
-
-        const factor = StepSource.verify("factor(x^2-1)", {
-            ok: true, answer: "", steps: [{ title: "Two numbers",
-                                            math: "factor(x^2+1)=..." }]
-        }, () => "");
-        this.Eq(factor.length, 1, "a chain that starts from another argument");
-        this.Eq(factor[0].kind, "wrong-start");
-
-        const refused = StepSource.verify("integrate(x^2,x)",
-            { ok: false, steps: integral.steps, answer: "" }, () => "2");
-        this.Eq(refused.length, 0, "a refused chain is not checked");
-
-        /* A line that is numerically false is refused; a symbolic one the
-         * probe cannot reduce is unproved. */
-        const line = StepSource.verify("2+2", {
-            ok: true, answer: "",
-            steps: [{ title: "", math: "2+2=(5)" }]
-        }, () => "1");
-        this.Eq(line.length, 1, "a false line is a problem");
-        this.Eq(line[0].kind, "wrong-line");
-        const goodLine = StepSource.verify("2+2", {
-            ok: true, answer: "",
-            steps: [{ title: "", math: "2+2=(4)" }]
-        }, () => "0");
-        this.Eq(goodLine.length, 0, "a true line passes");
-        const symbolic = StepSource.verify("2+2", {
-            ok: true, answer: "",
-            steps: [{ title: "", math: "x=x+1" }]
-        }, () => "1");
-        this.Eq(symbolic.length, 0, "a symbolic disagreement is unproved");
-    }
-
     /* The step engine's math lines: the paper reads one when MathAst can
      * parse it, and refuses the notation the paper does not have (a ± root, a
      * series' ..., a GiAC unit) instead of drawing it wrong. */

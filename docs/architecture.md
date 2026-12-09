@@ -525,15 +525,16 @@ integrand, a symbolic solve, a sum to infinity.  A chain with one is refused
 naming it (`The steps depend on a, and the engine does not state the
 conditions it assumes`); `diff(x*y, x)` or a parameter inside `sin` is shown.
 The conditions are detected, not modelled: no assumption is passed to GiAC.
-`StepSource.verify` is the corpus's chain check on the live engine: the chain
-must begin from the operation asked, its last non-check line must reach the
-answer (`Giac.Eval` of the difference, zero or numeric), and a "no real
-solution" claim must not sit beside a real root; a chain that fails is refused
-with the reason instead of shown.  `StepSource.wrongLine` adds the line check
-`check.py` does to the dialog: each `A=B` in a step is evaluated as
-`evalf(A-B)`, and only a non-zero *number* is refused -- a symbolic
-difference may be an identity GiAC did not reduce, so it stays unproved --
-with the same skip list (`±`, `...`, inequalities, units, series order).  When
+`Giac.Verify` in the sibling library is the corpus's chain check on the live
+engine: the chain must begin from the operation asked, its last non-check line
+must reach the answer (`Giac.Eval` of the difference, zero or numeric), and a
+"no real solution" claim must not sit beside a real root; a chain that fails
+is refused with the reason instead of shown.  It also checks each line: each
+`A=B` in a step is evaluated as `evalf(A-B)`, and only a non-zero *number* is
+refused -- a symbolic difference may be an identity GiAC did not reduce, so it
+stays unproved -- with the same skip list (`±`, `...`, inequalities, units,
+series order).  `StepSource` keeps the paper side around it: the translated
+input, the expanded functions, the units and the parameter conditions.  When
 the engine explains the formula, **Insert in the paper** places the steps
 under it: `PaperForm.placeStepsUnder` writes each rule's name as a text region
 and each clause as a math region, lays them out from the formula's bottom

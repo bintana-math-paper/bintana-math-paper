@@ -234,9 +234,10 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - An error belongs to its region; one bad region must not stop the others,
   except a failed `Qalculate.Reset`, which fails the whole pass.
 - The step engine is optional and unitless.  `StepSource` writes the paper's
-  calculus in GiAC's orders and names and back, checks the chain before the
-  dialog shows it (start, end, claim, and each line's numeric difference), and
-  refuses a chain whose parameters carry an unstated condition.  A literal
+  calculus in GiAC's orders and names and back; `Giac.Verify` in the sibling
+  library checks the chain before the dialog shows it (start, end, claim, and
+  each line's numeric difference); and `StepSource` refuses a chain whose
+  parameters carry an unstated condition.  A literal
   unit is a safe constant factor or a refusal; never a GiAC symbol that may be
   `C` or `T`.  The corpus and its checkers are in the sibling
   `../bintana-giac/corpus`.

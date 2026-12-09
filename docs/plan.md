@@ -41,7 +41,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (164 tests).
+- a widget-free `lib/mathpaper` with a console test suite (163 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -339,11 +339,11 @@ what a region is.
   top-level commas and refuses an answer that does not read back.
 - Done: **Show steps** typesets the formula, the answer and each rule with
   `MathLayout` in the document's math styles, numbers the rules, and refuses a
-  chain it cannot explain; `StepSource.verify` also refuses a chain that
+  chain it cannot explain; `Giac.Verify` also refuses a chain that
   starts from another operation, whose last line misses the answer, that calls
   a real root "no real solution" (the corpus's `chains.py` rules on the live
   engine), or that has a line whose two sides differ by a number
-  (`StepSource.wrongLine`, the numeric part of `check.py`; a symbolic
+  (`Giac.Verify`'s line check, the numeric part of `check.py`; a symbolic
   difference is unproved, not wrong).  **Insert in the paper** places the
   derivation under the formula as text and math regions, moving what follows,
   or at the end of the paper when that page has no room; they then save, edit

@@ -68,8 +68,7 @@ export class StepsForm extends Form {
             } else {
                 /* The chain-level check: a chain that does not start, does not
                  * reach its answer, or denies a real root is not shown. */
-                const problems = StepSource.verify(engine, result,
-                    (expression) => Giac.Eval(expression));
+                const problems = Giac.Verify(engine, result);
                 if (problems.length) {
                     refusal = StepsForm.problemText(problems[0]);
                 } else if (renamed) {
