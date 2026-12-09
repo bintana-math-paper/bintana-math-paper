@@ -103,7 +103,8 @@ Recorded in `corpus/known.txt`, not counted:
 - `implicitdiff(x^2+y^2=1,y,x)`: the step engine takes
   `implicitdiff(eq, independent, dependent)`, the reverse of Giac's own
   `(eq, dependent, independent)`; called with Giac's order it answers the
-  reciprocal, correctly labelled `dx/dy`. The adapter swaps.
+  reciprocal, correctly labelled `dx/dy`. The adapter (`StepSource.engine`,
+  in the application) swaps.
 - `diff(arctan(y/x),x)`: `arctan` is read as `a*r*c*tan`, a product; the answer
   is confidently wrong. The adapter writes `atan`.
 
@@ -188,8 +189,17 @@ equation step, a limit value). `results/` is ignored; the goldens in
 
 ## Next
 
-1. The remaining guide items: the AM II `guide-examples.mpaper` (its definitions
-   must be expanded first) and the PDF items the fraction layout made
-   ambiguous.
-2. The `MathAst` reader is in place (`StepSource.js`); the next product step is
-   stage 2, the `bintana-giac` plugin.
+1. The stage 2 plugin is built (`tools/giac-plugin`) and the app has **Show
+   steps**, **Insert in the paper** and **What is this?** over it; the corpus
+   still runs against the host build, as an oracle for both.
+2. Units: the engine is unitless, so a formula with units has no chain and the
+   dialogs refuse it; stripping and reattaching the unit around a unit-free
+   expression is the paper's work, not Giac's.
+3. Assumptions: `a ≠ 0`, `a > 0` are not stated, which is why
+   `integrate(1/(a^2+x^2),x)` shows `atan(x/|a|)` and answers `atan(x/a)`.
+4. More coverage: the AM II `guide-examples.mpaper` needs its definitions
+   expanded before the corpus can read it, and the PDF items the fraction
+   layout made ambiguous are still hand-corrected.
+5. The dialogs refuse a chain `chains.py` would call wrong; running the same
+   checks from `Giac.Eval` before a chain is shown would make that refusal the
+   application's, not the corpus's.

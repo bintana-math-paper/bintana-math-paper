@@ -88,10 +88,17 @@ an implicit derivative, and an evaluation.
 - **GPL-3.0-or-later**, because it links FlowCE's `steps.cc` and Giac.  The
   application is GPL-2.0-or-later, so the combined work is GPL-3 when this
   plugin is distributed.
-- **`integrate` order**: the paper writes `integrate(f, a, b, x)` (Qalculate's);
-  GiAC wants `integrate(f, x, a, b)`.  The adapter reorders.
+- **GiAC's argument orders.**  The plugin passes an expression to the engine
+  as GiAC writes it: the paper's `integrate(f, a, b, x)`, `limit(f, a, x)`
+  and `sum(f, a, b, n)` are `integrate(f, x, a, b)`, `limit(f, x, a)` and
+  `sum(f, x, a, b)` here, and `diff(f, x, n, a)` at a point is
+  `subst(diff(f, x, n), x, a)`.  The application's adapter,
+  `lib/mathpaper/StepSource.js` (`engine`, and `paper` for the lines that come
+  back), does the rewriting; a caller outside it must write GiAC's order.
 - **`arctan`/`arctg`** must become `atan` (and `arcsin`/`arccos` their `a`
-  forms); the engine reads `arctan` as `a*r*c*tan`.
+  forms); the engine reads `arctan` as `a*r*c*tan` and answers a confident
+  wrong derivative.  The adapter renames them; π and ∞ are `pi` and
+  `infinity`.
 - **`implicitdiff` order**: the engine takes `(eq, independent, dependent)`,
   the reverse of Giac's own `(eq, dependent, independent)`; called Giac's way
-  it answers the reciprocal, labelled `dx/dy`.
+  it answers the reciprocal, labelled `dx/dy`.  The adapter swaps.

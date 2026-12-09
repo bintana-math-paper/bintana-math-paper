@@ -65,7 +65,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   optional `giac` library): FlowCE's step engine on Giac typesets the answer
   and the rules that reach it, one formula per step, with the paper's own
   `MathLayout`; the paper's functions are written out first (`f(x, y)` reaches
-  the engine as `x^3 + x*y`).  **Insert in the paper** appends the derivation
+  the engine as `x^3 + x*y`), the paper's calculus is written in GiAC's
+  argument order and names on the way in (`integrate(f, a, b, x)` becomes
+  `integrate(f, x, a, b)`, `arctan` becomes `atan`) and read back in the
+  paper's on the way out.  **Insert in the paper** appends the derivation
   as ordinary regions -- each rule's name as text and its formula as math --
   so the steps are saved, edited and evaluated like anything else on the
   sheet.  `lib/giac` carries the library's JavaScript; `tools/giac-plugin`

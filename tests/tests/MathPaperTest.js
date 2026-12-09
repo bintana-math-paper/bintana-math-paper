@@ -7038,6 +7038,66 @@ class MathPaperTest extends Test {
         const facts = StepSource.clauses("(-2)*(-3)=6,(-2)+(-3)=-5");
         this.Check(facts !== null && facts.length === 2, "two facts split");
         this.Check(StepSource.clauses("x=(-5±1)/2") === null, "a clause with ± is refused");
+        /* The engine writes GiAC's orders; the paper reads and evaluates its
+         * own, so a definite integral's bounds come before its variable. */
+        const paperOrder = (line, expected) =>
+            StepSource.source(line) === MathAst.source(MathAst.parse(expected));
+        this.Check(paperOrder("integrate(x^2,x,0,1)=(1/3)",
+                              "integrate(x^2, 0, 1, x) = (1/3)"),
+                   "a definite integral is written in the paper's order");
+        this.Check(paperOrder("integrate(integrate(x^2-y,y,x,2x),x,1,2)=(1/3)",
+                              "integrate(integrate(x^2-y, x, 2x, y), 1, 2, x) = (1/3)"),
+                   "a nested integral too");
+        this.Check(paperOrder("limit(sin(x)/x,x,0)=1", "limit(sin(x)/x, 0, x) = 1"),
+                   "a limit in the paper's order");
+        this.Check(paperOrder("subst(diff(x^3,x,2),x,1)=6",
+                              "diff(x^3, x, 2, 1) = 6"),
+                   "a derivative at a point is the paper's diff");
+        this.Check(paperOrder("integrate(exp(-x),x,0,infinity)=1",
+                              "integrate(exp(-x), 0, ∞, x) = 1"),
+                   "infinity is the paper's ∞");
+        this.Check(paperOrder("integrate(sin(x),x,0,pi)=2",
+                              "integrate(sin(x), 0, π, x) = 2"),
+                   "pi is the paper's π");
+    }
+
+    /* GiAC takes the paper's calculus with the variable second, reads a
+     * fourth diff argument as a nested call, and does not know arctan; the
+     * adapter rewrites each call before the engine sees it, and refuses the
+     * operations the paper solves itself. */
+    testStepEngine() {
+        const same = (source, expected) =>
+            StepSource.engine(source) === MathAst.source(MathAst.parse(expected));
+        this.Check(same("integrate(x^2, 0, 1, x)",
+                        "integrate(x^2, x, 0, 1)"),
+                   "a definite integral's variable moves second");
+        this.Check(same("integrate(integrate(x^2 - y, x, 2x, y), 1, 2, x)",
+                        "integrate(integrate(x^2 - y, y, x, 2x), x, 1, 2)"),
+                   "a nested definite integral is rewritten inside out");
+        this.Check(same("limit(sin(x)/x, 0, x)", "limit(sin(x)/x, x, 0)"),
+                   "a limit's variable moves second");
+        this.Check(same("sum(k^2, 1, 10, k)", "sum(k^2, k, 1, 10)"),
+                   "a sum's variable moves second");
+        this.Check(same("taylor(e^x, x, 0, 3)", "taylor(e^x, x, 3, 0)"),
+                   "the Taylor degree and point swap");
+        this.Check(same("diff(x^3, x, 2, 1)", "subst(diff(x^3, x, 2), x, 1)"),
+                   "a derivative at a point becomes a substitution");
+        this.Check(same("diff(arctan(x), x)", "diff(atan(x), x)"),
+                   "arctan becomes atan");
+        this.Check(same("diff(arccos(x), x)", "diff(acos(x), x)"),
+                   "arccos becomes acos");
+        const infinity = StepSource.engine("integrate(e^(-x^2), -∞, ∞, x)");
+        this.Check(infinity.indexOf("∞") < 0 &&
+                   infinity.indexOf("-infinity") >= 0 &&
+                   infinity.indexOf("infinity") >= 0, infinity);
+        this.Check(StepSource.engine("diff(π*x, x)").indexOf("π") < 0,
+                   "π is pi");
+        this.Check(StepSource.engine("dsolve(diff(y, x) = 2x, 4, 1)") === null,
+                   "dsolve is the paper's, not the engine's");
+        this.Check(StepSource.engine("diffeq(y = C*e^x, C)") === null,
+                   "diffeq is the paper's");
+        this.Check(StepSource.engine("diff(x^2, x)") !== null,
+                   "a plain derivative passes through");
     }
 
     /* The step engine does not know the paper's functions: StepSource.expanded

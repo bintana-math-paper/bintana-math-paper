@@ -499,8 +499,13 @@ what "Insert in the paper" writes, one math region per clause.
 **Math > Show steps…** and a formula's context menu open `StepsForm` when the
 optional `giac` library is available: `StepSource.expanded` writes the paper's
 functions out (`diff(f(x, y), x)` reaches the engine as `diff(x^3 + x*y, x)`,
-from `Compiled.functions`), it calls `Giac.Steps`, `StepSource.source` decides
-what the paper can read, and each rule's name and formula is drawn with
+from `Compiled.functions`), `StepSource.engine` rewrites the paper's calculus
+to GiAC's argument orders and names (`integrate(f, a, b, x)` is
+`integrate(f, x, a, b)`; `arctan`, π and ∞ are `atan`, `pi` and `infinity`;
+`diff(f, x, n, a)` is `subst(diff(f, x, n), x, a)`) and refuses dsolve, diffeq
+and orthogonal, which are `OdeSolve`'s.  It calls `Giac.Steps`, then
+`StepSource.source`/`paper` turn each line back into the paper's order and
+decide what the paper can read, and each rule's name and formula is drawn with
 `MathLayout`; a line the parser cannot read stays as the engine's text.  When
 the engine explains the formula, **Insert in the paper** appends the steps at
 the end of the paper: `PaperForm.addSteps` writes each rule's name as a text

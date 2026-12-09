@@ -30,6 +30,7 @@ export class FactsForm extends Form {
         dlg.BtnDerivative.Visible = math && dlg.actions && dlg.actions.derivative;
         dlg.BtnIntegral.Visible = math && dlg.actions && dlg.actions.integral;
         dlg.BtnPlot.Visible = math && dlg.actions && dlg.actions.plot;
+        dlg.Center();
         dlg.Show();
         dlg.AnalysisView.Redraw();
         return dlg;
@@ -63,8 +64,10 @@ export class FactsForm extends Form {
             return [];
         if (typeof Giac === "undefined" || !Giac.Available)
             return [{ text: "The giac library is not available." }];
-        const source = StepSource.expanded(
-            new Regex(/=\s*$/).Replace(region.source || "", "").trim());
+        const source = StepSource.engine(StepSource.expanded(
+            new Regex(/=\s*$/).Replace(region.source || "", "").trim()));
+        if (source === null)
+            return [{ text: "The paper solves this one: the engine has no analysis for it." }];
         let result;
         try {
             result = Giac.Analyze(source);

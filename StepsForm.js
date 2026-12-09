@@ -18,10 +18,13 @@ export class StepsForm extends Form {
             region && region.source ? region.source : "", "").trim();
         dlg.Expression.Text = source;
         const expanded = StepSource.expanded(source);
+        const engine = StepSource.engine(expanded);
         let result;
-        if (typeof Giac !== "undefined" && Giac.Available) {
+        if (engine === null) {
+            result = { ok: false, steps: [], answer: "" };
+        } else if (typeof Giac !== "undefined" && Giac.Available) {
             try {
-                result = Giac.Steps(expanded);
+                result = Giac.Steps(engine);
             } catch (error) {
                 result = { ok: false, steps: [],
                            answer: String(error.message || error) };
@@ -31,7 +34,11 @@ export class StepsForm extends Form {
                        answer: "Giac is not available: build or install the giac library" };
         }
         dlg.result = result;
-        if (StepsForm.broken(result)) {
+        if (engine === null) {
+            dlg.Answer.Text = "The paper solves this one: the step engine has no derivation for it.";
+            dlg.items = [{ title: "", number: 0, depth: 0,
+                           text: "No steps for this one." }];
+        } else if (StepsForm.broken(result)) {
             dlg.Answer.Text = "The engine could not explain this one.";
             dlg.items = [{ title: "", number: 0, depth: 0,
                            text: "No steps for this one." }];
@@ -43,6 +50,7 @@ export class StepsForm extends Form {
         dlg.BtnInsert.Visible = !StepsForm.broken(result) &&
             result.steps && result.steps.length > 0 &&
             actions && actions.insert;
+        dlg.Center();
         dlg.Show();
         dlg.StepsView.Redraw();
         return dlg;
@@ -101,6 +109,7 @@ export class StepsForm extends Form {
             const s = String(text || "");
             return s.indexOf("Error:") >= 0 || s.indexOf("Bad Argument") >= 0 ||
                    s.indexOf("Expression used like a function") >= 0 ||
+                   s.indexOf("undef") >= 0 ||
                    s.indexOf("//") >= 0 || s.indexOf("#") >= 0;
         };
         if (!result || bad(result.answer))
