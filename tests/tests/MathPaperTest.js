@@ -4894,6 +4894,16 @@ class MathPaperTest extends Test {
         const scientific = ResultFormat.of({ mode: "scientific", places: 3,
                                              trailing: false });
         this.Eq(ResultFormat.text("1234.5678", scientific), "1.235×10^3");
+        /* A unit that begins with a symbol the source uses is still a unit:
+         * µ (the prefixes Qalculate writes), Ω, Å, % and ° formatted, while
+         * an exact side or a fraction keeps its source. */
+        this.Eq(ResultFormat.text("123.4 μm ∕ s", scientific),
+                "1.234×10^2 μm ∕ s");
+        this.Eq(ResultFormat.text("2.5 Ω", scientific), "2.5×10^0 Ω");
+        this.Eq(ResultFormat.text("12.5 %", scientific), "1.25×10^1 %");
+        this.Eq(ResultFormat.text("123 + 57 ∕ 125 = 123.456", scientific),
+                "123 + 57 ∕ 125 = 123.456");
+        this.Eq(ResultFormat.text("5 ± 0.1", scientific), "5 ± 0.1");
         this.Eq(ResultFormat.scientific(1000, 3), "1.000×10^3");
         this.Eq(ResultFormat.scientific(1e6, 3), "1.000×10^6");
         this.Eq(ResultFormat.scientific(9.9999, 3), "1.000×10^1");
