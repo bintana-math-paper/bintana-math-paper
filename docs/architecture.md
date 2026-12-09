@@ -796,7 +796,7 @@ coordinates; `MathRegion` uses it for the caret and hit-testing.
 
 Single-glyph symbols are drawn in italic through Pango markup.  Delimiters,
 brackets and radicals are drawn as paths where a glyph would not stretch;
-with the glyph plugin a fence is the font's variant up to its largest (3.82
+with `Text.Glyph` a fence is the font's variant up to its largest (3.82
 times the body size), and a drawn path above that, so a column of fractions
 or a system of equations stays inside its brackets.  `integrate(f, x)` is
 drawn as ∫ f dx with no limits, the antiderivative `Engine.calculusSource`

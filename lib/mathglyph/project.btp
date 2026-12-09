@@ -1,5 +1,0 @@
-{
-  "name": "mathglyph",
-  "description": "The optional native font-outline half: a glyph by name, as Painter commands",
-  "sources": ["mathglyph.js"]
-}

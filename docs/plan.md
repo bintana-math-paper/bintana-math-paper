@@ -586,9 +586,9 @@ selected, like an inserted derivation.
   axis, fraction shifts/gaps/rule, 70 %/55 % script scales, super/subscript
   shifts and radical gaps; a fraction inside a fraction steps down one script
   level.
-- Done: the optional `mathglyph` native plugin reads a glyph outline by name
-  with HarfBuzz; radicals use the real `uni221A`/`.s1`/`.s2`/`.s3` variants,
-  not a scaled or hand-drawn sign.
+- Done: `Text.Glyph` in the runtime reads a glyph outline by name with
+  HarfBuzz (Pango resolves the font); radicals use the real `uni221A`/`.s1`/
+  `.s2`/`.s3` variants, not a scaled or hand-drawn sign.
 - Remaining: the MATH glyph assembly (base, extender, top bar) for radicals
   taller than `.s3`; the fallback covers them today.
 - Remaining: a full MathML importer, Flatpak, DOCX or Mathcad import; LaTeX

@@ -134,14 +134,12 @@ BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
 (cd ../bintana-giac && LIB_ONLY=1 ./build.sh)          # interface only
 (cd ../bintana-giac && ./build.sh && ./tests/run.sh)   # the step engine
 
-# The optional native glyph outline plugin (real STIX radical variants)
-./lib/mathglyph/build.sh
 ```
 
-`lib/mathglyph` is an optional native plugin: it reads a glyph by name with
-HarfBuzz and returns its outline, and `MathLayout` fills it with `Painter`.
-Build it when the real STIX radical variants are wanted; without the `.so` the
-internal path is the fallback.
+`MathLayout.glyphOutline` asks the runtime for a glyph's outline with
+`Text.Glyph` — the font's own shape by name, at a size in canvas pixels — and
+fills it with `Painter`. There is no build step and no plugin to carry: the
+radical, fence and display-operator variants are the font's real glyphs.
 
 The app opens on the sheet; `--no-sidebar` hides the sidebar.
 `tests/clipboard.sh` uses it, so its click coordinates are on the sheet.  `--inline=N` opens the

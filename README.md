@@ -1023,9 +1023,9 @@ its automatic view with Ctrl+Home and checks each saved view.  The window
 scripts are skipped when `xdotool` or `xvfb-run` is missing; `tests/menus.sh`
 needs neither, since it only reads the forms.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 sheet and saves the window through the runtime's `Widget.Capture()`, without a
-screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
-glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real
-outline with `Painter`, so a tall radical is the font's own variant rather
+screen capture or a crop.  A glyph's outline comes from the runtime's
+`Text.Glyph`: the font's own shape by name (`uni221A`, `uni221A.s1`, ...) is
+drawn with `Painter`, so a tall radical is the font's real variant rather
 than an approximation.  `tests/page.sh tests/mathml.mpaper /tmp/page` captures the sheet
 through `Widget.Capture()`, with the coordinates the PDF uses; `--inline=N`
 opens the in-place editor on that region first.  `tests/mathml.sh`
@@ -1120,9 +1120,9 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 - The fixed layout metrics and the OpenType `MATH` constants in
   `MathLayout.MathConstants` are STIX Two Math's; a different family needs its
   own table.  The runtime does not expose a font's `MATH` table yet.
-- The radical's real stix variants come from the optional native
-  `lib/mathglyph` plugin.  Build it with `lib/mathglyph/build.sh`; without the
-  shared object the app uses its internal path, which is a little plainer.
+- The radical's real STIX variants come from the runtime's `Text.Glyph`
+  (Pango and HarfBuzz, no plugin to build); a font without them falls back to
+  the internal path, which is a little plainer.
 - Qalculate 5.12+ is needed for LaTeX results; 5.9 still evaluates and shows
   text.
 

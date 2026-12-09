@@ -2,8 +2,7 @@
   "name": "mathpaper",
   "description": "The calculation paper document, evaluator, 2D typesetter and PDF, with no widgets",
   "uses": [
-    "qalculate",
-    "mathglyph"
+    "qalculate"
   ],
   "sources": [
     "Engine.js",
