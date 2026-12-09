@@ -20,7 +20,7 @@ the rest are ordered by what they cost against what they return.
 
 ## Where the project is strong
 
-- The suite is an executable contract: 157 library tests, the golden PDF, and
+- The suite is an executable contract: 164 library tests, the golden PDF, and
   twenty-two scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
@@ -62,12 +62,12 @@ the rest are ordered by what they cost against what they return.
 | B4 | **Spanish catalogue** for the UI, with the runtime's `Locale` API; the examples and exercise guides are in Spanish. | The audience is Spanish-speaking; the UI is English. | L |
 | B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | **Done**: drops and Ctrl+V for a table or a picture. | M |
 | B6 | **A real unit-conversion flow**: a Convert action or palette button, compatible units, and `to`/`->` drawn as an operator. | **Done**: `to`/`->` is an operator, the Units palette has a **to** button, and a math region's context menu has **Convert to…** over the quantity of its result unit. | M |
-| B7 | **Symbolic helpers**: `factor` is in `Catalog`, the Functions palette and **Math > Factor**; `simplify`/`expand` do not exist in Qalculate, so they need a CAS. | Mathcad users expect a symbolic line. | S to L |
+| B7 | **Symbolic helpers**: `factor` is in `Catalog`, the Functions palette and **Math > Factor**; **Show steps** and **What is this?** use the optional `giac` engine (FlowCE on Giac), with every chain checked before it is shown. `simplify` and `expand` still need a CAS. | Mathcad users expect a symbolic line. | S to L (partial) |
 | B8 | **A template gallery** (the `examples/` papers) reachable from New or Help. | **Done**: File > Templates (separate from File > Examples) opens a starting point as an untitled paper; examples open read-only with an Edit button that makes a copy. | S |
 | B9 | **XLSX import** and pasted-table import. `Xlsx` is write-only today. | **Done**: File > Import spreadsheet… and a dropped `.xlsx` become a data region from the chosen sheet; the first row is the header. | M |
 | B10 | **Headless export**: `--pdf=<file>` and `--check=<paper>` next to `--capture`/`--mathml`. | **Done**: `--pdf` (tests/pdf.sh) and `--check` (tests/check.sh), which exits 1 and names every region error or dropped region. | S |
 | B11 | **3D on the sheet with the mouse**, plus the remaining guide items (Lagrange, gradient field, two parametric surfaces). | **Partial**: Ctrl+drag turns the figure; the dialog draws a gradient field, marks boundary (Lagrange) critical points, the T, N, B frame, and a parametric surface may give a `G` that cuts other surfaces; the curve of two parametric surfaces remains. | M |
-| B12 | **Packaging**: a Flatpak manifest and the Windows registry entry, with the app icon. | Nobody installs a checkout. | M |
+| B12 | **Packaging**: a Flatpak manifest and the Windows registry entry, with the app icon; the optional `giac` native half needs a release build and its own Windows lock. | Nobody installs a checkout. | M |
 
 ## C. Robustness and architecture
 
@@ -85,7 +85,7 @@ the rest are ordered by what they cost against what they return.
 
 | ID | Opportunity | Status |
 |---|---|---|
-| D1 | The test count in `plan.md` said 128; the suite has 157. | **Done** |
+| D1 | The test count in `plan.md` said 128; the suite has 164. | **Done** |
 | D2 | The module map called the matrix eigenvalues symmetric, while non-symmetric and complex spectra are implemented. | **Done** |
 | D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | **Partial**: the contents list and “Getting started” are there; a screenshot remains. |
 | D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys. | Started |

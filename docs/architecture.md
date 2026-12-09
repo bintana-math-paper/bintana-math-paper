@@ -558,10 +558,16 @@ paper, which evaluates and whose own Show steps works.
 
 The form carries a real menu bar: the top-level `menus` in `PaperForm.form`
 are built by the runtime as a `GtkPopoverMenuBar`, and each item names a
-`Mnu…_Click` method on the form.  The icon toolbar below it uses names from
-the desktop icon theme (`document-save-symbolic`, `folder-open-symbolic`,
-`edit-undo-symbolic`, ...), with tooltips and the shortcuts the buttons
-declare; the app does not ship a stylesheet or draw its own glyphs.
+`Mnu…_Click` method on the form.  `tests/menus.sh` checks that every item has
+one.  **File > Templates** opens a `templates/*.mpaper` as an untitled paper;
+**File > Examples** opens the shipped papers read-only (`readOnly`), and the
+toolbar's **Edit** makes an untitled copy (`editExampleCopy`).  **File >
+Import spreadsheet…** reads the chosen sheet of an `.xlsx` through the `xlsx`
+library as a data region, and dropping a workbook does the same.  The icon
+toolbar below it uses names from the desktop icon theme
+(`document-save-symbolic`, `folder-open-symbolic`, `edit-undo-symbolic`, ...),
+with tooltips and the shortcuts the buttons declare; the app does not ship a
+stylesheet or draw its own glyphs.
 `tests/icons.sh` on this directory reports whether every declared icon is on
 the desktop and draws.
 
@@ -576,7 +582,7 @@ alternative (F9/Ctrl+R, F2/Ctrl+Shift+F, F4/Ctrl+U, F3/Ctrl+Shift+G,
 F1/Ctrl+?), because a desktop may take the bare key.
 
 The body is a `Split`: the sidebar and the sheet.  The sidebar is a
-`Notebook` (`SideTabs`) of three pages.  **Math** is the palette, built in
+`Notebook` (`SideTabs`) of four pages.  **Math** is the palette, built in
 `buildPalette` from `Catalog.palette`: an `Expander` per group holding a
 `Grid` of buttons.  A button's `insert` is a template (linear source with `■`
 for each slot) or an editing action (`@fraction`, `@sum`, `@plot`,
@@ -588,10 +594,19 @@ the outline of the regions and the **variables** (`refreshVariables`, after
 every evaluation: a definition's name and value); `Outline_Select` and
 `Variables_Select` select and reveal a region, their `Activate` edits it.
 **Properties** is the selection's type, page, size and position, the text
-style and alignment, the result format card and the plot card.  The split
-position is 270; hiding the sidebar sets it to 0.  The sheet's canvas is at
+style and alignment, the result format card and the plot card.  **Pages**
+draws a quarter-size thumbnail of every page (`Pdf.pageBitmap`), the current
+one with a blue border, and a click goes to it (`goToPage`); the tab builds
+them when shown, not on every keystroke.  The split position is 270; hiding
+the sidebar sets it to 0.  The sheet's canvas is at
 least as wide as the view (`renderPageView`, again on `Form_Resize`), so the
 grey desk fills it and the page is centred.
+
+The document's array order is the stacking order: **Bring to front** and
+**Send to back** move the selected regions to its end or its start
+(`Document.reorderRegions`).  Regions may also share a `group` name: a click
+on one selects the whole group and a drag moves it together; the field is
+display-only and stays out of the result cache.
 
 Dialogs are forms with a `static` entry point and `Modal`: `InsertFunctionForm`
 and `InsertUnitForm` list `Catalog` entries; `PreferencesForm` edits what

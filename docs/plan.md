@@ -33,6 +33,14 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
+- step-by-step explanations and a function's facts on the optional `giac`
+  engine (FlowCE on Giac), each chain checked before it is shown, and a
+  derivation insertable as ordinary regions; literal units travel as constant
+  factors or are refused, and a parameter the engine may assume a condition
+  about is refused naming it;
+- templates apart from the examples, which open read-only with an Edit copy;
+  region groups and a stacking order; and a spreadsheet imported as a data
+  region;
 - a widget-free `lib/mathpaper` with a console test suite (164 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
@@ -330,19 +338,20 @@ what a region is.
   `integrate(f, a, b, x)` to Giac's argument order, splits a step's facts at
   top-level commas and refuses an answer that does not read back.
 - Done: **Show steps** typesets the formula, the answer and each rule with
-  `MathLayout` in the document's math styles, and a result with a unit says
-  the engine has none; a result is one quantity only when
-  `Engine.resultUnit` reads it as `value unit` (an antiderivative's `+ C` is
-  not the coulomb, and a variable `a` is not the are).
-  numbers the rules, and refuses a chain it cannot explain; `StepSource.verify`
-  also refuses a chain that starts from another operation, whose last line
-  misses the answer, that calls a real root "no real solution" (the
-  corpus's `chains.py` rules on the live engine), or that has a line whose two
-  sides differ by a number (`StepSource.wrongLine`, the numeric part of
-  `check.py`; a symbolic difference is unproved, not wrong).  **Insert in the
-  paper** places the derivation under the formula as text and math regions,
-  moving what follows, or at the end of the paper when that page has no room;
-  they then save, edit and evaluate like any other region.
+  `MathLayout` in the document's math styles, numbers the rules, and refuses a
+  chain it cannot explain; `StepSource.verify` also refuses a chain that
+  starts from another operation, whose last line misses the answer, that calls
+  a real root "no real solution" (the corpus's `chains.py` rules on the live
+  engine), or that has a line whose two sides differ by a number
+  (`StepSource.wrongLine`, the numeric part of `check.py`; a symbolic
+  difference is unproved, not wrong).  **Insert in the paper** places the
+  derivation under the formula as text and math regions, moving what follows,
+  or at the end of the paper when that page has no room; they then save, edit
+  and evaluate like any other region.
+- Done: a result is one quantity only when `Engine.resultUnit` reads it as
+  `value unit` -- an antiderivative's `+ C` is not the coulomb, and a variable
+  `a` is not the are -- and **Convert to…** uses it, so a primitive no longer
+  offers an electrical conversion.
 - Done: **What is this?** gives the region's kind, source and result, the
   quantity of a result, and, for a function, the domain, intercepts,
   symmetry, asymptotes and holes, monotonicity, extrema, concavity and
@@ -381,35 +390,82 @@ wrong chains are refused.)
 
 ## Next plan
 
-The eight increments above are done.  The next plan is:
+The eight increments above are done, and so are the next steps the previous
+plan listed: the constraint solve (`minerr`), the second index reduction and
+the nonlinear data models.  What remains, in the order worth tackling it:
 
-### 1. Solve constraints (done)
+### 1. Package the step engine
 
-- `mode: minerr` minimizes the weighted squared residuals instead of requiring
-  zero, with box bounds and `<=`/`>=` constraints.
-- A penalty method grows the constraint weight over a few rounds; the region
-  reports the equation residual, each constraint and the objective.
-- Remaining: a global search and a true constrained optimizer; the current
-  method is local.
+**Goal:** another machine gets Show steps by installing the application, not
+by building a plugin by hand.
 
-### 2. Deeper index reduction (done)
+- A release build of `giac.so` (`-O2`, stripped, with its version), installed
+  beside `lib/giac` or found through the library path, and the same for a
+  Flatpak or an installer.
+- Decide whether the native half ships as a binary or is built per platform;
+  the combined work is GPL-3 and the application GPL-2, as the README says.
+- Windows: a lock that is not `pthread` and a build of the pinned Giac and
+  FlowCE's engine (its mutex is the Linux prototype's).
+- The plugin's own tests run from `tools/giac-plugin/test/run.sh`; they should
+  be part of whatever builds it, not of `tests/run.sh`.
 
-- `Reduce` offers none, once or twice.  The second differentiation determines
-  a pendulum's multiplier from `g'' = 0`.
-- It uses the constraint's gradient and Hessian and the explicit
-  `y_i' = f_i` equations for `y_i''`; a missing explicit equation is a clear
-  error, and the calculation is slow on larger systems.
-- The original constraints stay for projection.
+**Acceptance:** a clean install on a second machine opens a guide exercise,
+shows its chain and inserts it, with no local build.
 
-### 3. Nonlinear data models (done)
+### 2. Units and assumptions, phase 2
 
-- Exponential, power and logistic fits by Gauss-Newton with
-  Levenberg-Marquardt damping and a line search.
-- r², linearized parameter errors and confidence/prediction bands.
-- The model selector is saved with the data region and the PDF follows it.
-- Remaining: global starting points for difficult data; the fit is local.
+**Goal:** the two cases the step engine refuses today stop being refusals, or
+say exactly what they assume.
 
-### 4. Editor and packaging (sheet started)
+- Units in limits and inside functions: a dimensional layer around the engine
+  (strip to base magnitudes, integrate, reattach) or a refusal that names the
+  place.  The current rule -- a literal unit outside the limits, functions,
+  exponents and solves is a constant factor -- covers `3 m/s^2 * x^2` and
+  stops there.
+- Assumptions: a paper syntax or field for `a > 0`, `a != 0`, passed to GiAC
+  so the chain is valid under that condition and shown with it, instead of
+  `StepSource.conditions` refusing the parameter.  Detection stays as the gate
+  for a chain with no stated condition.
+- Compound units in **Convert to…**: `m/s^2` has a unit but no catalog
+  quantity today.
+
+**Acceptance:** `integrate(1/(a^2+x^2), x)` shows its chain with the stated
+`a != 0`, and a unit in an integral's limit is either explained or refused
+with that place named; no chain is shown under an unstated condition.
+
+### 3. Corpus and verification
+
+**Goal:** the confidence the dialogs claim is measured on more than the AM I
+and AM II selections.
+
+- The rest of the AM II guide and its `guide-examples.mpaper` definitions,
+  decimals (now that the engine takes them), and more series and ODE items.
+- Keep the two known-wrong chains out; every new case must pass the line and
+  chain checkers or be listed in `corpus/known.txt` with why.
+- A small random probe for a symbolic line would turn some "unproved" into
+  "false"; only if it does not refuse identities at singular points.
+
+**Acceptance:** the corpus report keeps its coverage and the dialogs' checks
+find no line or chain the corpus calls wrong.
+
+### 4. Steps usability
+
+**Goal:** a next move lands where the person is looking, not at the end of
+the paper.
+
+- **Derivative**, **Integral** and **Plot** from the facts card go under the
+  formula the card describes, as **Insert in the paper** does; today they go
+  to the end.
+- Show steps for a selected subexpression is a possible later cut; the region
+  source is what the dialog reads today.
+- Background computation is not planned: the engine answers in milliseconds,
+  and a `Task` would add a thread and a cancellation path for no wait a person
+  notices.
+
+**Acceptance:** a fact's next move appears under its formula, undoable and
+selected, like an inserted derivation.
+
+### 5. Editor, paper and interchange (ongoing)
 
 - Done: the window has a real menu bar (the form's `menus`, not a row of
   buttons), an icon toolbar and a sidebar with insert tools, the math palette,
@@ -486,11 +542,10 @@ The eight increments above are done.  The next plan is:
   slots, a Greek letter), Format (bold/italic/list, Align and distribute
   regions, Separate regions), Math (Calculate now, Automatic calculation) and
   Help (keyboard shortcuts, function reference, About); a format bar that
-  follows the
-  selection; a sidebar of three tabs (palette, regions and variables,
-  properties); Insert Function and Insert Unit dialogs over `Catalog`;
-  Find, zoom and matrix popovers; Preferences in `Settings`; a question
-  before unsaved changes are lost.  `tests/palette.sh` drives the palette and
+  follows the selection; a sidebar of four tabs (palette, page thumbnails,
+  regions and variables, properties); Insert Function and Insert Unit dialogs
+  over `Catalog`; Find, zoom and matrix popovers; Preferences in `Settings`; a
+  question before unsaved changes are lost.  `tests/palette.sh` drives the palette and
   Insert unit.
 - Done: **Save as…** and **Print…** in File; the print dialog uses a hidden
   `PrintArea` whose `Paginate`/`DrawPage` call `Pdf.pageCount` and
@@ -535,6 +590,13 @@ The eight increments above are done.  The next plan is:
   taller than `.s3`; the fallback covers them today.
 - Remaining: a full MathML importer, Flatpak, DOCX or Mathcad import; LaTeX
   remains the interchange format.
+
+### 6. Numerical edges
+
+- Constraint solve: a global search and a true constrained optimizer; the
+  penalty method is local.
+- The second index reduction is slow on larger systems.
+- Nonlinear data fits need global starting points; the fit is local.
 
 ## Plan: the Análisis Matemático II exercise guide
 

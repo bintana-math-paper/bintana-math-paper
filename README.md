@@ -994,6 +994,9 @@ picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;
 `tests/complete.sh` types a name in the 2D editor and takes the completion;
 `tests/example.sh` opens a shipped example read-only and checks the Edit copy;
+`tests/group.sh` groups two regions and checks that they move and stack
+together; `tests/xlsx.sh` imports and exports a workbook; `tests/menus.sh`
+checks that every menu item names its handler, with no window;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the
@@ -1001,7 +1004,9 @@ palette at a crosshair and puts a unit after a number with Insert unit;
 `tests/snap.sh` drags a paragraph onto the margin, moves it with Shift and
 nudges it with the arrows; `tests/plot3d.sh` inserts a 3D plot, turns its
 preview by dragging, turns it on the sheet with Ctrl+arrows, gives it back
-its automatic view with Ctrl+Home and checks each saved view.  They are skipped when `xdotool` or `xvfb-run` is missing.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
+its automatic view with Ctrl+Home and checks each saved view.  The window
+scripts are skipped when `xdotool` or `xvfb-run` is missing; `tests/menus.sh`
+needs neither, since it only reads the forms.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 sheet and saves the window through the runtime's `Widget.Capture()`, without a
 screen capture or a crop.  `lib/mathglyph/build.sh` builds the optional native half: HarfBuzz reads a
 glyph by name (`uni221A`, `uni221A.s1`, ...) and the app draws its real
