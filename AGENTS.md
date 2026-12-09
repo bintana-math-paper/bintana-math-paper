@@ -32,8 +32,7 @@ Read, in this order, before changing anything:
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
 | `StepsForm.form`, `StepsForm.js`, `FactsForm.form`, `FactsForm.js` | Show steps and What is this?, over the optional `giac` library |
 | `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
-| `../bintana-giac/` | the `giac` library and its native plugin (FlowCE's engine on Giac, GPL-3); a sibling checkout |
-| `tools/steps/` | the step corpus, its oracle runner and the line and chain checkers |
+| `../bintana-giac/` | the `giac` library, its native plugin (FlowCE's engine on Giac, GPL-3) and the step corpus; a sibling checkout |
 | `templates/` | starting points for **File > Templates**: a blank paper, units and conversions, a solve block, an ODE, data and a plot |
 | `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, exercises on surfaces given as X = F(u, v), curves and bodies; `plane.mpaper`, plane curves, regions and fields; `odes.mpaper`, differential equations in closed form; `guide-examples.mpaper`, the guide's worked examples as exercises |
 | `tests/` | a `main` Bintana project; the library test suite |
@@ -239,7 +238,8 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   dialog shows it (start, end, claim, and each line's numeric difference), and
   refuses a chain whose parameters carry an unstated condition.  A literal
   unit is a safe constant factor or a refusal; never a GiAC symbol that may be
-  `C` or `T`.  The corpus and its checkers are in `tools/steps`.
+  `C` or `T`.  The corpus and its checkers are in the sibling
+  `../bintana-giac/corpus`.
 
 ## Tests and verification
 

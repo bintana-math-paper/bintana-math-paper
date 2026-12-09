@@ -358,7 +358,7 @@ what a region is.
   inflection points, each formula the paper reads typeset.  Its Derivative,
   Integral and Plot buttons add that region at the end of the paper.
 - Done: a corpus of the AM I and AM II guides, an oracle runner, a clause
-  checker and a chain checker with goldens (`tools/steps`); it pins the
+  checker and a chain checker with goldens (`../bintana-giac/corpus`); it pins the
   `implicitdiff` argument order, the `arctan`/`atan` spelling and the two
   known-wrong chains (`dsolve`, the quintic), which the dialogs refuse.
 - Done: decimals found a crash in the pinned host build (`2.5+2.5` killed the

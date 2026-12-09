@@ -7365,7 +7365,7 @@ class MathPaperTest extends Test {
                "a definition removes the condition");
     }
 
-    /* The chain-level check (tools/steps/chains.py) ported for the dialog: a
+    /* The chain-level check (../bintana-giac/corpus/chains.py) ported for the dialog: a
      * wrong start, a last line that misses the answer, or a "no real
      * solution" beside a real root means no steps are shown.  The probe is
      * GiAC's evaluator; here it is a function that answers the few texts the

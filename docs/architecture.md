@@ -483,7 +483,7 @@ and Qalculate remains the evaluator.
 
 ### `StepSource.js`
 
-The bridge for the step-by-step work (`tools/steps`): a step engine (FlowCE on
+The bridge for the step-by-step work (`../bintana-giac/corpus`): a step engine (FlowCE on
 GiAC) writes its math in GiAC syntax, and `StepSource.source` parses it with
 `MathAst` and answers the paper's own source.  It answers null for what the
 paper does not have -- a `±` root, a series' `...`, the `order_size` of a
