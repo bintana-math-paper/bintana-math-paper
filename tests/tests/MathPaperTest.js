@@ -42,6 +42,39 @@ class MathPaperTest extends Test {
         this.Check(document.regions[3].error === "", document.regions[3].error);
     }
 
+    /* What Qalculate answers with no message but is not a value: a sum of
+     * different dimensions and a division by zero are errors; a name
+     * nothing defines is a warning, written without Qalculate's quotes.
+     * Compatible units, complex numbers and angles stay values. */
+    testSilentAnswers() {
+        const document = this.doc();
+        const sources = ["2 kg + 3 s =", "1/0 =", "2 m + 3 =", "w*3 =",
+                         "1 m + 1 ft =", "2 + 3i =", "2 rad + 3 =",
+                         "bad := 2 kg + 3 s", "1/0.5 ="];
+        for (const source of sources)
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Check(r[0].error.indexOf("units do not match") >= 0, r[0].error);
+        this.Eq(r[1].error, "division by zero");
+        this.Check(r[2].error.indexOf("units do not match") >= 0, r[2].error);
+        this.Eq(r[3].error, "");
+        this.Eq(r[3].result, "3w");
+        this.Eq(r[3].warning, "not defined, kept as a symbol: w");
+        this.Eq(r[4].error, "");
+        this.Eq(r[4].result, "1.3048 m");
+        this.Eq(r[5].error, "");
+        this.Eq(r[6].error, "");
+        this.Check(r[7].error.indexOf("units do not match") >= 0, r[7].error);
+        this.Eq(r[8].result, "2");
+
+        this.Eq(Engine.topTerms("2 kg + (3 s − 1) − −4"),
+                ["2 kg", "(3 s − 1)", "−4"]);
+        this.Eq(Engine.lastSide("200 ∕ 3 = 66 + 2 ∕ 3 ≈ 66.66666667"),
+                "66.66666667");
+        this.Eq(Engine.lastSide("x = 2 || x = 3"), "");
+    }
+
     /* Calculus as it is typed: a limit in either order (the palette
      * writes limit(f, x, a), Qalculate reads limit(f, a, x)); a bound
      * variable that is a unit or a constant to Qalculate (t the tonne, θ

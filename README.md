@@ -281,7 +281,12 @@ the qalculate library and starts the application.
   selected formula (an equation's left side or a definition's right side).
 - **Unknown functions are named**: Qalculate reads `sinn(x)` as `sinn` times
   `x`; the answer is kept, drawn in amber, counted as a warning in the
-  status bar and listed by **View > Problems…**.
+  status bar and listed by **View > Problems…**.  So is a name nothing
+  defines: `w*3 =` answers `3w`, drawn in amber, with *not defined, kept as
+  a symbol: w*.
+- **No quiet wrong answers**: a sum whose units do not match (`2 kg + 3 s`,
+  `2 m + 3`) and a division by zero are errors in their region, not a value
+  Qalculate left as it was.  Angles count as dimensionless (`2 rad + 3`).
 - **Definitions in dependency order**: a definition can use a value written
   below it; cycles are reported per region.
 - **Significant digits** in the strip above the sheet: results, formatted

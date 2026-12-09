@@ -120,6 +120,16 @@ polish because a calculation paper must not answer wrongly and quietly.
 | E20 | **Two implementations of the persisted shape**: `Document.parse` and `regionData` repeat every field and default; a field added to one and forgotten in the other still passes the round-trip test. | `Document.js` | M | **Done**: `Document.kinds` is the one normalizer both read |
 | E21 | **`examples/odes.mpaper` is never evaluated by the suite**, and the PDF tests only assert `Size > 0`. | `tests/` | S | **Done**: the ODE paper's twelve regions evaluate, its nine dsolve answers and both curves sample, and its PDF keeps five pages |
 
+## F. Stabilization review (December 2026)
+
+A pass with feature work stopped: the suite, the templates and examples
+opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
+
+| ID | Issue | Evidence | Effort | Status |
+|---|---|---|---|---|
+| F1 | **A letter after a number replaced the number.** `a:3m` gave `a := m`, `c:12 kg/2` gave `c := kg/2`; a name typed after a Space selection replaced the selection (`v*2` Space `s` became `s`). The most common input of the paper lost data without a word. | `MathEdit.typeAt`; `MathRegion.js`, Space | S | **Done**: an implicit product (`3 m`), a lone number and a space wait for the unit; `tests/typing.sh`, `tests/editing.sh` |
+| F2 | **Answers Qalculate leaves without a message were shown as values**: `2 kg + 3 s =` answered `2 kg + 3 s`, `1/0 =` answered `1 ∕ 0`, `w*3 =` answered `3'w'`. | `Engine.evaluate` | S | **Done**: mismatched units and division by zero are errors; an undefined name is a warning without the quotes (`testSilentAnswers`) |
+
 ## Suggested order
 
 1. **B11**, the last guide item: the curve of two parametric surfaces (or of
