@@ -330,7 +330,10 @@ what a region is.
   `integrate(f, a, b, x)` to Giac's argument order, splits a step's facts at
   top-level commas and refuses an answer that does not read back.
 - Done: **Show steps** typesets the answer and each rule with `MathLayout`,
-  numbers the rules, and refuses a chain it cannot explain.  **Insert in the
+  numbers the rules, and refuses a chain it cannot explain; `StepSource.verify`
+  also refuses a chain that starts from another operation, whose last line
+  misses the answer, or that calls a real root "no real solution" (the
+  corpus's `chains.py` rules on the live engine).  **Insert in the
   paper** appends the derivation as text and math regions, which then save,
   edit and evaluate like any other region.
 - Done: **What is this?** gives the region's kind, source and result, the
@@ -342,6 +345,9 @@ what a region is.
   checker and a chain checker with goldens (`tools/steps`); it pins the
   `implicitdiff` argument order, the `arctan`/`atan` spelling and the two
   known-wrong chains (`dsolve`, the quintic), which the dialogs refuse.
+- Done: decimals found a crash in the pinned host build (`2.5+2.5` killed the
+  process); the plugin writes each decimal as its exact fraction before GiAC
+  parses it, so a step on `1.5*x^2` works and is exact.
 - Limits: Giac is unitless, so a formula with units is outside the step engine
   and is refused rather than dropped; assumptions such as `a ≠ 0` are not
   carried into the steps; the native half is built for Linux (its mutex is

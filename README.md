@@ -68,7 +68,11 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   the engine as `x^3 + x*y`), the paper's calculus is written in GiAC's
   argument order and names on the way in (`integrate(f, a, b, x)` becomes
   `integrate(f, x, a, b)`, `arctan` becomes `atan`) and read back in the
-  paper's on the way out.  **Insert in the paper** appends the derivation
+  paper's on the way out.  A chain that does not begin from the operation
+  asked, whose last line does not reach the answer, or that calls a real root
+  "no real solution" is refused rather than shown (`StepSource.verify`, the
+  corpus's `chains.py` check on the live engine).  **Insert in the paper**
+  appends the derivation
   as ordinary regions -- each rule's name as text and its formula as math --
   so the steps are saved, edited and evaluated like anything else on the
   sheet.  `lib/giac` carries the library's JavaScript; `tools/giac-plugin`

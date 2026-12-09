@@ -200,6 +200,7 @@ equation step, a limit value). `results/` is ignored; the goldens in
 4. More coverage: the AM II `guide-examples.mpaper` needs its definitions
    expanded before the corpus can read it, and the PDF items the fraction
    layout made ambiguous are still hand-corrected.
-5. The dialogs refuse a chain `chains.py` would call wrong; running the same
-   checks from `Giac.Eval` before a chain is shown would make that refusal the
-   application's, not the corpus's.
+5. The dialogs run the same chain checks as `chains.py` through `Giac.Eval`
+   (`StepSource.verify`): over the corpus they find the same two problems and
+   nothing else.  A decimal literal used to kill the host build; the plugin
+   writes it as an exact fraction first.

@@ -33,9 +33,23 @@ export class StepsForm extends Form {
             result = { ok: false, steps: [],
                        answer: "Giac is not available: build or install the giac library" };
         }
+        /* The chain-level check: a chain that does not start, does not reach
+         * its answer, or denies a real root is not shown. */
+        let problem = null;
+        if (engine !== null && !StepsForm.broken(result) &&
+            typeof Giac !== "undefined" && Giac.Available) {
+            const problems = StepSource.verify(engine, result,
+                (expression) => Giac.Eval(expression));
+            if (problems.length)
+                problem = problems[0];
+        }
         dlg.result = result;
         if (engine === null) {
             dlg.Answer.Text = "The paper solves this one: the step engine has no derivation for it.";
+            dlg.items = [{ title: "", number: 0, depth: 0,
+                           text: "No steps for this one." }];
+        } else if (problem) {
+            dlg.Answer.Text = StepsForm.problemText(problem);
             dlg.items = [{ title: "", number: 0, depth: 0,
                            text: "No steps for this one." }];
         } else if (StepsForm.broken(result)) {
@@ -47,7 +61,7 @@ export class StepsForm extends Form {
             dlg.items = dlg.build(result);
         }
         dlg.StepsView.Height = Math.max(80, dlg.measure(dlg.items) + 8);
-        dlg.BtnInsert.Visible = !StepsForm.broken(result) &&
+        dlg.BtnInsert.Visible = !problem && !StepsForm.broken(result) &&
             result.steps && result.steps.length > 0 &&
             actions && actions.insert;
         dlg.Center();
@@ -118,6 +132,19 @@ export class StepsForm extends Form {
             if (bad(step.math))
                 return true;
         return false;
+    }
+
+    /* Why a chain the engine wrote is not shown: it does not start from the
+     * operation asked, its last line does not reach the answer, or it denies a
+     * real solution the answer has. */
+    static problemText(problem) {
+        if (!problem)
+            return "The chain was not shown.";
+        if (problem.kind === "wrong-start")
+            return "The steps do not begin from this operation: they are not shown.";
+        if (problem.kind === "claim-vs-answer")
+            return "The steps say there is no real solution, but the answer has one: they are not shown.";
+        return "The last step does not reach the answer: the steps are not shown.";
     }
 
     StepsView_Draw(p, width, height) {
