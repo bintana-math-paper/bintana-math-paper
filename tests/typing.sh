@@ -104,6 +104,17 @@ type '*t^2'; enter
 xdotool key d; sleep 0.7
 type '(3.5)='; enter
 
+# w:3 m/s and q:2kg -- a letter after a number is its unit, not its
+# replacement, with or without the space
+xdotool key w; sleep 0.7
+type ':3 m/s'; enter
+xdotool key q; sleep 0.7
+type ':2kg'; enter
+
+# 2 kg= in a new region: a lone number and a space waits for its unit
+xdotool key 2; sleep 0.7
+type ' kg='; enter
+
 xdotool key --window "$WID" --clearmodifiers ctrl+s
 sleep 1.5
 
@@ -121,6 +132,9 @@ check '9.8' "the value of acc"
 check '"source": "acc / 2 \* t \^ 2 ="' "the product after Space"
 check '"source": "d(t) := 1600 + acc / 2 \* t \^ 2"' "the function definition"
 check '"source": "d(3.5) ="' "the function evaluation"
+check '"source": "w := 3 m / s"' "the number before its unit"
+check '"source": "q := 2 kg"' "the unit typed with no space"
+check '"source": "2 kg ="' "a lone number, a space and its unit"
 
 if [[ $fail -ne 0 ]]; then
     cat "$TMP/typing.mpaper" >&2

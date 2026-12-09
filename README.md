@@ -151,7 +151,9 @@ the qalculate library and starts the application.
 - **Edit the way Chapter 4 describes**: Space grows the selection one
   expression at a time and one more returns to where it started (on a lone
   variable it turns the region into text, keeps the space and goes on typing
-  after it), Insert moves the editing line to
+  after it), a name typed then multiplies the selection instead of replacing
+  it (`v*2` Space `s` is `v · 2 s`), a letter after a number is its unit
+  with or without the space (`3m`, `2 kg`), Insert moves the editing line to
   the other side, a minus there is negation, `/` moves what follows the caret
   into the denominator, Backspace just after an operator selects it so typing
   replaces it, `'` puts parentheses around the selection, and `\` inserts a

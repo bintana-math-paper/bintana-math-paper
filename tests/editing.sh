@@ -132,6 +132,13 @@ xdotool key plus; sleep 0.4
 xdotool key ctrl+shift+p; sleep 0.5
 xdotool key Escape; sleep 0.5
 
+# v*2 [Space] s = -> the name multiplies what Space selected
+place 1100 288
+xdotool type --delay 70 'v*2'; sleep 0.5
+xdotool key space; sleep 0.3
+xdotool type --delay 70 's='; sleep 0.6
+xdotool key Escape; sleep 0.5
+
 xdotool key --window "$WID" --clearmodifiers ctrl+s
 sleep 1.5
 
@@ -151,6 +158,7 @@ check '"source": "(a + b)"' "the single quote around the sum"
 check '"source": "sqrt(x)"' "the backslash square root"
 check '"source": "φ + π"' "the Greek shortcut and pi"
 check '"source": "φ"' "the Greek shortcut in prose"
+check '"source": "v \* 2 s ="' "the name after a Space selection"
 
 if [[ $fail -ne 0 ]]; then
     cat "$TMP/editing.mpaper" >&2

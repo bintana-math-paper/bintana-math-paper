@@ -5176,6 +5176,22 @@ class MathPaperTest extends Test {
         edited = MathEdit.typeAt(root, number, "0", 0);
         this.Eq(number.text, "0123");
 
+        /* a letter after a number is a unit or a factor, never its
+         * replacement: 3m, a := 12 kg / 2 */
+        root = MathAst.parse("a := 3");
+        edited = MathEdit.typeAt(root, root.value, "m", 1);
+        this.Eq(MathAst.source(edited.root), "a := 3 m");
+        this.Eq(edited.target.name, "m");
+        edited = MathEdit.typeAt(edited.root, edited.target, "s", 1);
+        this.Eq(MathAst.source(edited.root), "a := 3 ms");
+        root = MathAst.parse("12");
+        edited = MathEdit.typeAt(root, root, "k", 2);
+        edited = MathEdit.typeAt(edited.root, edited.target, "g", 1);
+        this.Eq(MathAst.source(edited.root), "12 kg");
+        root = MathAst.parse("acc / 2");
+        edited = MathEdit.implicitProduct(root, root, "s");
+        this.Eq(MathAst.source(edited.root), "(acc / 2) s");
+
         root = MathAst.parse("(a + b)/(c - 2)");
         const numerator = root.left;
         const path = MathEdit.path(root, numerator);

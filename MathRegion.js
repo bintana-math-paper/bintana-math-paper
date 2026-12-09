@@ -1473,6 +1473,8 @@ class MathRegion extends Component {
             return false;
         const keypad = key.indexOf("KP_") === 0;
         key = MathEdit.normalizeKey(key);
+        /* a selection Space made: a name typed now multiplies it */
+        const spaced = !!this.spaceStart;
         if (key !== "space")
             this.spaceStart = null;
 
@@ -1570,7 +1572,10 @@ class MathRegion extends Component {
             return false;
         }
         if (key === "space" && this.ast) {
-            if (this.isSingleLeaf() && this.onToText) {
+            /* a lone name and a space is prose; a lone number and a space
+             * is waiting for its unit (`2 kg`) */
+            if (this.isSingleLeaf() && this.ast.type !== "num" &&
+                this.onToText) {
                 this.onToText();
                 return true;
             }
@@ -1961,7 +1966,15 @@ class MathRegion extends Component {
             return true;
         const at = this.cursor && this.cursor.kind === "leaf" ? this.caret : 0;
         this.recordEdit();
-        const result = MathEdit.typeAt(this.ast, target, text, at);
+        /* Space took the selection out to an expression; a letter now is
+         * what multiplies it (`v*2 [Space] s` is v·2 s), not its
+         * replacement: Space never deletes what it selected. */
+        const product = spaced && MathEdit.isLetter(text) &&
+                        target.type !== "empty" && target.type !== "assign" &&
+                        target.type !== "eval" && target.type !== "convert";
+        const result = product
+                     ? MathEdit.implicitProduct(this.ast, target, text)
+                     : MathEdit.typeAt(this.ast, target, text, at);
         this.ast = result.root;
         this.cursor = { node: result.target, kind: "leaf" };
         this.anchor = this.cursor;

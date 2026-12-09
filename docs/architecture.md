@@ -824,7 +824,8 @@ reads it as.  A result Qalculate writes with bars, `ln(|x|)`, is read as
 Pure tree mutations for the editor:
 
 - `target(slot)` resolves a slot to the node it edits;
-- `replace`, `typeAt`, `backspaceAt`, `clone`, `copy` and `move`;
+- `replace`, `typeAt` (a letter after a number makes an implicit product,
+  `implicitProduct`), `backspaceAt`, `clone`, `copy` and `move`;
 - `parentOf`, `commonAncestor`, `contains`, `firstLeaf`;
 - `matrixContext`/`matrixChange` for rows and columns;
 - name and parameter editing.
