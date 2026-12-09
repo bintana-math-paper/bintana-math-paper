@@ -11,21 +11,21 @@
   },
   "children": [
     {
-      "type": "Label",
-      "name": "Expression",
+      "type": "DrawingArea",
+      "name": "ExpressionView",
       "properties": {
-        "Selectable": true,
-        "Wrap": true,
-        "Style": "dim-label"
+        "HExpand": true,
+        "Width": 700,
+        "Height": 40
       }
     },
     {
-      "type": "Label",
-      "name": "Answer",
+      "type": "DrawingArea",
+      "name": "AnswerView",
       "properties": {
-        "Selectable": true,
-        "Wrap": true,
-        "Style": "dim-label"
+        "HExpand": true,
+        "Width": 700,
+        "Height": 44
       }
     },
     {

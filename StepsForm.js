@@ -16,7 +16,7 @@ export class StepsForm extends Form {
         dlg.actions = actions || null;
         const source = new Regex(/=\s*$/).Replace(
             region && region.source ? region.source : "", "").trim();
-        dlg.Expression.Text = source;
+        dlg.expression = source;
         const expanded = StepSource.expanded(source);
         const engine = StepSource.engine(expanded);
         let result;
@@ -45,19 +45,19 @@ export class StepsForm extends Form {
         }
         dlg.result = result;
         if (engine === null) {
-            dlg.Answer.Text = "The paper solves this one: the step engine has no derivation for it.";
+            dlg.note = "The paper solves this one: the step engine has no derivation for it.";
             dlg.items = [{ title: "", number: 0, depth: 0,
                            text: "No steps for this one." }];
         } else if (problem) {
-            dlg.Answer.Text = StepsForm.problemText(problem);
+            dlg.note = StepsForm.problemText(problem);
             dlg.items = [{ title: "", number: 0, depth: 0,
                            text: "No steps for this one." }];
         } else if (StepsForm.broken(result)) {
-            dlg.Answer.Text = "The engine could not explain this one.";
+            dlg.note = "The engine could not explain this one.";
             dlg.items = [{ title: "", number: 0, depth: 0,
                            text: "No steps for this one." }];
         } else {
-            dlg.Answer.Text = result.answer ? "Answer: " + result.answer : "";
+            dlg.answer = result.answer || "";
             dlg.items = dlg.build(result);
         }
         dlg.StepsView.Height = Math.max(80, dlg.measure(dlg.items) + 8);
@@ -66,6 +66,8 @@ export class StepsForm extends Form {
             actions && actions.insert;
         dlg.Center();
         dlg.Show();
+        dlg.ExpressionView.Redraw();
+        dlg.AnswerView.Redraw();
         dlg.StepsView.Redraw();
         return dlg;
     }
@@ -145,6 +147,43 @@ export class StepsForm extends Form {
         if (problem.kind === "claim-vs-answer")
             return "The steps say there is no real solution, but the answer has one: they are not shown.";
         return "The last step does not reach the answer: the steps are not shown.";
+    }
+
+    /* The formula as the paper writes it, in a quieter color, and the answer
+     * typeset beside its label; a refusal is a sentence. */
+    ExpressionView_Draw(p, width, height) {
+        if (!this.expression)
+            return;
+        const box = MathLayout.layout(this.expression, null,
+                                      { color: "#666666" });
+        if (box)
+            MathLayout.drawBox(p, box, 2,
+                Math.max(2, (height - Math.min(box.h, height - 4)) / 2),
+                width - 4, height - 4);
+        else {
+            p.Font = "Sans 9";
+            p.Text(this.expression, 2, height / 2 + 3);
+        }
+    }
+
+    AnswerView_Draw(p, width, height) {
+        if (this.note) {
+            p.Font = "Sans 9";
+            p.Text(this.note, 2, height - 12);
+            return;
+        }
+        if (!this.answer)
+            return;
+        p.Font = "Sans 9";
+        p.Text("Answer:", 2, height / 2 + 3);
+        const source = StepSource.source(this.answer);
+        const box = MathLayout.layout(source !== null ? source : this.answer);
+        if (box)
+            MathLayout.drawBox(p, box, 56,
+                Math.max(2, (height - Math.min(box.h, height - 4)) / 2),
+                width - 58, height - 4);
+        else
+            p.Text(this.answer, 56, height / 2 + 3);
     }
 
     StepsView_Draw(p, width, height) {
