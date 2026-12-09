@@ -1658,9 +1658,11 @@ class MathRegion extends Component {
 
             /* Just after an operator (or just before it) Backspace/Delete
              * puts the editing line on the sign, so typing replaces it; a
-             * second Backspace deletes it. */
+             * second Backspace deletes it.  A conversion's `to` is such a
+             * sign; its empty target has no text to put the line before. */
             if (this.cursor &&
-                (this.cursor.kind === "leaf" || this.cursor.kind === "empty")) {
+                (this.cursor.kind === "leaf" || this.cursor.kind === "empty") &&
+                target.type !== "empty") {
                 let node = target;
                 let parent = MathEdit.parentOf(this.ast, node);
                 while (parent) {
@@ -1680,6 +1682,20 @@ class MathRegion extends Component {
                         MathCanvas.Redraw();
                         return true;
                     }
+                    if (parent.type === "convert" &&
+                        ((key === "BackSpace" && this.caret === 0 &&
+                          parent.unit &&
+                          MathEdit.firstLeaf(parent.unit) === target) ||
+                         (key === "Delete" && atEnd &&
+                          parent.value &&
+                          MathEdit.lastLeaf(parent.value) === target))) {
+                        this.cursor = { node: parent, kind: "convert.op" };
+                        this.anchor = this.cursor;
+                        this.caret = 0;
+                        this.updateMatrixTools();
+                        MathCanvas.Redraw();
+                        return true;
+                    }
                     if (parent === this.ast)
                         break;
                     node = parent;
@@ -1692,11 +1708,22 @@ class MathRegion extends Component {
             if (this.cursor &&
                 (this.cursor.kind === "binary.op" ||
                  this.cursor.kind === "fraction.op" ||
-                 this.cursor.kind === "eval.op")) {
+                 this.cursor.kind === "eval.op" ||
+                 this.cursor.kind === "convert.op")) {
                 const node = this.cursor.node;
                 if (node && node.type === "eval") {
                     this.recordEdit();
                     this.ast = MathEdit.replace(this.ast, node, node.value);
+                    this.cursor = this.firstCursor();
+                    this.anchor = this.cursor;
+                    this.caret = 0;
+                    this.syncFromAst();
+                    return true;
+                }
+                if (node && node.type === "convert") {
+                    this.recordEdit();
+                    this.ast = MathEdit.replace(this.ast, node,
+                                                node.value || MathEdit.empty());
                     this.cursor = this.firstCursor();
                     this.anchor = this.cursor;
                     this.caret = 0;
@@ -1717,7 +1744,8 @@ class MathRegion extends Component {
             }
 
             /* Backspace in the empty side of a binary removes the sign and
-             * leaves the other side: this is how `1 + 2 =` loses its `=`. */
+             * leaves the other side: this is how `1 + 2 =` loses its `=`.  A
+             * conversion with no target yet loses its `to` the same way. */
             if (target.type === "empty") {
                 const parent = MathEdit.parentOf(this.ast, target);
                 if (parent && parent.type === "binary" &&
@@ -1725,6 +1753,20 @@ class MathRegion extends Component {
                      (key === "Delete" && parent.left === target))) {
                     const keep = parent.right === target ? parent.left
                                                           : parent.right;
+                    this.recordEdit();
+                    this.ast = MathEdit.replace(this.ast, parent,
+                                                keep || MathEdit.empty());
+                    this.cursor = this.firstCursor();
+                    this.anchor = this.cursor;
+                    this.caret = 0;
+                    this.syncFromAst();
+                    return true;
+                }
+                if (parent && parent.type === "convert" &&
+                    ((key === "BackSpace" && parent.unit === target) ||
+                     (key === "Delete" && parent.value === target))) {
+                    const keep = parent.unit === target ? parent.value
+                                                        : parent.unit;
                     this.recordEdit();
                     this.ast = MathEdit.replace(this.ast, parent,
                                                 keep || MathEdit.empty());
@@ -1766,6 +1808,21 @@ class MathRegion extends Component {
 
         if (text.length !== 1 || text === " ")
             return false;
+
+        /* The cursor on a conversion's `to`: what it asks for is the unit, so
+         * typing fills the target instead of replacing the conversion with
+         * the letter. */
+        if (this.cursor && this.cursor.kind === "convert.op" &&
+            text !== "=") {
+            const node = this.cursor.node;
+            const unit = node && node.type === "convert" ? node.unit : null;
+            if (unit) {
+                this.cursor = { node: unit,
+                                kind: unit.type === "empty" ? "empty" : "leaf" };
+                this.anchor = this.cursor;
+                this.caret = MathEdit.textOf(unit).length;
+            }
+        }
 
         /* `:` after a name starts a definition. */
         if (text === ":") {

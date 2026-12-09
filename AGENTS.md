@@ -99,6 +99,10 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac/build/lib:$PWD/../bintana-qalcul
 # Ctrl+G and Ctrl+Shift+P)
 ./tests/editing.sh
 
+# A conversion with no unit: the error it reports, and Backspace on the empty
+# target taking the `to` away
+./tests/conversion.sh
+
 # The Chapter 4 math styles (Format > Equation, a user style on a name)
 ./tests/equation.sh
 

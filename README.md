@@ -264,9 +264,12 @@ the qalculate library and starts the application.
 - **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
   `3 m/s^2`, `1 m + 1 ft`, results such as `6 N`.  `2 m to ft` converts, and
   `2 m -> ft` and `2 m → ft` are read as the same conversion and saved back
-  as `to`; the word is drawn upright, and the value and the unit are both
-  slots of the 2D editor.  The Units palette has a **to** button that inserts
-  the conversion with two slots, and a math region's context menu has
+  as `to`; the word is drawn upright, and the value, the word and the unit are
+  slots of the 2D editor, so a click on `to` or on the unit it has not got yet
+  plus `Backspace` takes the conversion away.  A conversion with no unit is
+  reported (*a conversion needs a unit after `to`*) instead of being read as
+  the word `to` times the value.  The Units palette has a **to** button that
+  inserts the conversion with two slots, and a math region's context menu has
   **Convert to…**, which lists the units of the result's quantity and appends
   `to <unit>`, replacing an earlier target.
 - **Symbolic factors**: `factor(x^2 - 1)` is `[(x + 1) (x − 1)]`; Insert >

@@ -1845,6 +1845,23 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[0].error, "");
         this.Check(document.regions[0].result.indexOf("ft") > 0,
                    document.regions[0].result);
+
+        /* A conversion with no unit yet -- `2 m to` is what the editor
+         * leaves while the unit is being typed, and a saved paper can hold
+         * it.  It parses to an empty target, and the region says what is
+         * missing instead of answering `2 m "to"`. */
+        const pending = MathAst.parse("2 m to");
+        this.Check(pending !== null && pending.type === "convert",
+                   "a conversion with no unit parses");
+        this.Eq(pending.unit.type, "empty");
+        this.Eq(MathAst.source(pending), "2 m to ");
+
+        const lacking = this.doc();
+        this.math(lacking, "2 m to  =");
+        this.engine.evaluateDocument(lacking);
+        this.Check(lacking.regions[0].error.indexOf("needs a unit") >= 0,
+                   lacking.regions[0].error);
+        this.Eq(lacking.regions[0].result, "");
     }
 
     /* An unknown `name(...)` is read by Qalculate as the variable "name"
@@ -4937,6 +4954,8 @@ class MathPaperTest extends Test {
                 conversion.unit);
         this.Eq(MathEdit.target({ kind: "convert.value", node: conversion }),
                 conversion.value);
+        this.Eq(MathEdit.target({ kind: "convert.op", node: conversion }),
+                conversion);
         const converted = MathEdit.replace(conversion, conversion.unit,
                                            { type: "sym", name: "cm" });
         this.Eq(MathAst.source(converted), "2 m to cm");
@@ -5137,6 +5156,17 @@ class MathPaperTest extends Test {
                    "the value before to is a slot");
         this.Check(this.hasSlot(conversion, "convert.unit"),
                    "the unit after to is a slot");
+        this.Check(this.hasSlot(conversion, "convert.op"),
+                   "the word to is a slot");
+
+        /* The unit slot is still there when the unit has not been typed:
+         * the empty box and the word are both reachable, so the conversion
+         * can be filled or taken away. */
+        const pending = MathLayout.layout("2 m to");
+        this.Check(this.hasSlot(pending, "convert.op"),
+                   "an unfinished conversion keeps its to");
+        this.Check(this.hasSlot(pending, "empty"),
+                   "the missing unit is an empty slot");
 
         this.Eq(MathLayout.MathConstants.AxisHeight, 0.258);
         this.Eq(MathLayout.MathConstants.ScriptPercentScaleDown, 0.70);
