@@ -1864,10 +1864,46 @@ class MathPaperTest extends Test {
         this.Eq(lacking.regions[0].result, "");
     }
 
+    /* The rectangle a formula draws in: the result after `=` belongs to it,
+     * and so does an error line under the source.  The sheet's selectable
+     * box is measured from this, so it covers what is drawn and no more. */
+    testMathInkBox() {
+        const document = this.doc();
+        this.math(document, "circ(100 mm) =");
+        this.math(document, "circ(r) := 2 * pi * r");
+        this.math(document, "2 m to");
+        this.engine.evaluateDocument(document);
+        const styles = document.mathStyles;
+
+        const evaluation = Pdf.mathInk(document.regions[0], styles);
+        this.Check(evaluation.result !== null, "an evaluation draws its result");
+        this.Check(evaluation.result.after === true,
+                   "the result follows the = on the same line");
+        const evaluationSize = Pdf.mathInkSize(evaluation);
+        const beside = evaluation.source.w + 10 + evaluation.result.box.w;
+        this.Check(Math.abs(evaluationSize.width - beside) < 0.01,
+                   "the result after = is part of the width (" +
+                   evaluationSize.width + " vs " + beside + ")");
+
+        const definition = Pdf.mathInk(document.regions[1], styles);
+        this.Check(definition.result === null,
+                   "a definition shows no result of its own");
+        this.Check(Math.abs(Pdf.mathInkSize(definition).width -
+                            definition.source.w) < 0.01,
+                   "a definition is as wide as its source");
+
+        const error = Pdf.mathInk(document.regions[2], styles);
+        this.Check(error.result !== null, "an error is drawn");
+        this.Check(error.result.after === false,
+                   "an error on a line with no = goes under the source");
+        const errorSize = Pdf.mathInkSize(error);
+        this.Check(errorSize.height > error.source.h + error.result.box.h,
+                   "the error line adds its height (" + errorSize.height + ")");
+    }
+
     /* An unknown `name(...)` is read by Qalculate as the variable "name"
      * times the argument; the region keeps the answer but says so. */
-    testUnknownFunctionWarning() {
-        const document = this.doc();
+    testUnknownFunctionWarning() {        const document = this.doc();
         this.math(document, "sinn(x) =");
         this.math(document, "sqrt(4) =");
         this.math(document, "f(x) := x^2");

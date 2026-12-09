@@ -1758,26 +1758,22 @@ class PaperForm extends Form {
         return size.pad + (page - 1) * (size.height * zoom + size.gap);
     }
 
-    /* A formula is as wide as its ink, not as wide as the page: its
-     * selectable rectangle follows the source and result. */
-    regionContentWidth(region) {
+    /* A formula is as wide and as tall as its ink, not as wide as the page:
+     * its selectable rectangle follows the source and the result, drawn
+     * beside the `=` or, for an error, under it.  The page's own drawing
+     * records the box it drew with (`region.inkBox`, in page points, from
+     * Pdf.mathInk), so the box, the drawing and the hit area are one shape;
+     * before the first paint, Pdf.mathInkSize estimates it.  Three points of
+     * air, and no more: a formula is boxed as it is set. */
+    regionContent(region) {
         if (region.type !== "math")
             return null;
         try {
-            let width = 0;
-            const style = Document.mathStyleFor(region,
-                                                this.document.mathStyles);
-            const resultStyle = Document.resultStyle(this.document.mathStyles);
-            const source = Pdf.mathBox(region.source || "", style);
-            if (source)
-                width = source.w;
-            const result = Pdf.result(region);
-            if (result) {
-                const box = Pdf.mathBox(region.latex || result, resultStyle);
-                if (box)
-                    width = Math.max(width, 12 + box.w);
-            }
-            return width + 8;
+            const size = region.inkBox || Pdf.mathInkSize(
+                Pdf.mathInk(region, this.document.mathStyles));
+            if (!(size.width > 0))
+                return null;
+            return { width: size.width + 3, height: size.height + 3 };
         } catch (error) {
             return null;
         }
@@ -1896,8 +1892,8 @@ class PaperForm extends Form {
      * drawn width, a paragraph's longest line; a plot or a table all of it. */
     regionLeastWidth(region, width) {
         if (region.type === "math") {
-            const content = this.regionContentWidth(region);
-            return content ? Math.min(width, Math.max(60, content)) : width;
+            const content = this.regionContent(region);
+            return content ? Math.min(width, Math.max(60, content.width)) : width;
         }
         if (region.type === "text") {
             try {
@@ -1916,11 +1912,14 @@ class PaperForm extends Form {
         if (!geometry)
             return null;
         let width = geometry.width;
-        const content = this.regionContentWidth(region);
-        if (content && content < width)
-            width = Math.max(60, content);
+        let height = geometry.height;
+        const content = this.regionContent(region);
+        if (content) {
+            width = Math.max(60, content.width);
+            height = Math.max(12, content.height);
+        }
         return { page: geometry.page, x: geometry.x, y: geometry.y,
-                 width: width, height: geometry.height };
+                 width: width, height: height };
     }
 
     /* The screen rectangle of one placed region. */
@@ -2316,8 +2315,11 @@ class PaperForm extends Form {
                 geometry.page !== page)
                 continue;
             const rect = this.regionRect(i);
-            if (lx >= rect.x && lx <= rect.x + rect.width &&
-                ly >= rect.y && ly <= rect.y + rect.height)
+            /* a formula is a line of ink: a few points of reach around it,
+             * so the click does not have to land on a glyph */
+            const reach = region.type === "math" ? 4 : 0;
+            if (lx >= rect.x - reach && lx <= rect.x + rect.width + reach &&
+                ly >= rect.y - reach && ly <= rect.y + rect.height + reach)
                 return { index: i, geometry: geometry };
         }
         return null;

@@ -168,7 +168,9 @@ the qalculate library and starts the application.
 - **Text, math, data, matrix, plot, 3D plot, solve and ODE regions** placed on a
   sheet.  The sheet is the editor: click selects, drag moves (anywhere on the
   page: a formula or a paragraph laid out to the margin gives up the width
-  it does not draw in as it nears the right edge), the handle resizes a plot
+  it does not draw in as it nears the right edge), a formula is boxed by its
+  ink (its source and the result drawn after the `=`, not the page width), the
+  handle resizes a plot
   or a text block, and `Delete` removes.  A moved region is **drawn to the
   margins** (which hold it twice as far as anything else), to the first line
   of content, to the other regions' left and right edges, to the tops of

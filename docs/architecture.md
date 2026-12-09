@@ -1208,6 +1208,18 @@ their equations and answer, ODEs show their curves, a table uses
 taller than a page before `pageMap`, so every line prints.  The same module
 writes from the window and from a `main` project.
 
+`Pdf.mathInk` is where a math region's ink goes: the source box, the height of
+its line, and the result with the box it is set in -- after the `=` on the same
+line, or under the source when the line has no `=` and the answer is an error.
+`Pdf.kinds` draws from it, and `Pdf.mathInkSize` gives the rectangle it covers.
+The painter measures a face character by character and `MathLayout` alone
+estimates it, so the draw records its own rectangle on the region
+(`region.inkBox`, page points, never saved) and `PaperForm.regionContent`
+reads that, falling back to `Pdf.mathInkSize` before the first paint; the
+selection box, the hit area (with a few points of reach) and the editor's
+green ring are the ink that is drawn -- the source and its result -- never the
+stored width or the page's.
+
 `Pdf.exportOptions` is what `Drawing.SavePdf` writes beside the pages: the
 title/author/subject/keywords metadata, an outline item for the title and every
 `heading` text region (each also a named destination), and one link rectangle
