@@ -83,6 +83,12 @@ an implicit derivative, and an evaluation.
   writes globals; every call takes a `pthread_mutex_t`, and the plugin
   declares `BTA_PLUGIN_WORKER_SAFE` so a `Task` can call it too.  The
   `pthread` lock is the Linux prototype's; Windows needs one of its own.
+- **Decimals, written as exact fractions.** The host build segfaults on a
+  decimal literal in its input (`Giac.Eval("2.5+2.5")` killed the process);
+  the corpus is integers and fractions, so nothing had shown it.  Every entry
+  point now rewrites each decimal as the fraction it names before GiAC parses
+  it (`0.5` is `(1/2)`, `1e-3` is `(1/1000)`), so the arithmetic is exact
+  where it used to be decimal.  The paper's step verification relies on it.
 - **No units.** The host build trades them away; the paper normalizes units
   around the engine.
 - **GPL-3.0-or-later**, because it links FlowCE's `steps.cc` and Giac.  The

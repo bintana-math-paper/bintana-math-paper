@@ -52,6 +52,16 @@ class GiacTest extends Test {
         this.Check(first.ok && second.ok, "two calls in a row");
     }
 
+    /* The host build dies on a decimal literal in its input; the plugin
+     * writes the decimal as its exact fraction first. */
+    testDecimals() {
+        this.Eq(Giac.Eval("2.5+2.5"), "5");
+        this.Eq(Giac.Eval("subst(x^2,x,0.5)"), "1/4");
+        const r = Giac.Steps("diff(1.5*x^2,x)");
+        this.Check(r.ok, "a decimal source has steps");
+        this.Check(r.steps.length > 0, "and its steps");
+    }
+
     testEval() {
         this.Eq(Giac.Eval("2+2"), "4");
     }
