@@ -38,8 +38,9 @@ Read, in this order, before changing anything:
 | `tests/` | a `main` Bintana project; the library test suite |
 | `docs/` | architecture, plan and this repository's agent notes |
 
-The application project is `project.btp`; it uses `mathpaper`, the optional
-`giac` library and the runtime's `dialog` (`Confirm`, `AboutBox`).  The
+The application project is `project.btp`; it uses `mathpaper`, the runtime's
+`dialog` (`Confirm`, `AboutBox`) and the optional `giac` library (named
+`giac?` in `uses`, so a checkout without it still starts).  The
 library project is `lib/mathpaper/project.btp`.  A library names its
 dependencies in `uses`; this one uses `qalculate`.  The `giac` library is the
 sibling `../bintana-giac`: its interface is enough for the application to

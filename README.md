@@ -370,9 +370,10 @@ the qalculate library and starts the application.
 ## Requirements and run
 
 The application needs the **qalculate** library from
-[`bintana-qalculate`](../bintana-qalculate), which is GPL, and the **giac**
-library from [`bintana-giac`](../bintana-giac).  Build both once, or install
-them.  The giac JavaScript interface is enough to start the paper; its native
+[`bintana-qalculate`](../bintana-qalculate), which is GPL.  The **giac**
+library from [`bintana-giac`](../bintana-giac) is optional: without it the
+paper starts with the step actions absent.  Build both once, or install them;
+the giac JavaScript interface is enough to start the paper, and its native
 half adds **Show steps** and **What is this?**:
 
 ```sh
@@ -390,8 +391,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac/build/lib:$PWD/../bintana-qalcul
 ```
 
 `BINTANA_LIB_PATH=.../bintana-giac/lib` (the source tree, without building)
-also starts the paper, with the step actions absent.  If both libraries are
-installed in the normal Bintana search path, simply:
+also starts the paper, with the step actions absent.  Without `giac` at all,
+`uses: ["giac?"]` leaves it out.  If both libraries are installed in the
+normal Bintana search path, simply:
 
 ```sh
 bintana-gui .

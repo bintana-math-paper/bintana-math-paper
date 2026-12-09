@@ -31,12 +31,12 @@ if [[ ! -d $GIAC_LIB/giac ]]; then
     GIAC_LIB=$(dirname "$ROOT")/bintana-giac/lib
 fi
 if [[ ! -d $GIAC_LIB/giac ]]; then
-    echo "run.sh: no giac library at $GIAC_LIB/giac" >&2
-    echo "  expected the sibling checkout ../bintana-giac" >&2
-    exit 2
+    GIAC_LIB=
 fi
 
-export BINTANA_LIB_PATH="$ROOT/lib:$GIAC_LIB${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB_PATH:+:$BINTANA_LIB_PATH}"
+# `giac?` in project.btp is optional; the step actions are simply absent when
+# the sibling is not there.
+export BINTANA_LIB_PATH="$ROOT/lib${GIAC_LIB:+:$GIAC_LIB}${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB_PATH:+:$BINTANA_LIB_PATH}"
 
 "$BINTANA" check "$ROOT"
 "$BINTANA" check "$ROOT/tests"
