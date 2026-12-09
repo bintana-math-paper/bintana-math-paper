@@ -33,7 +33,7 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
-- a widget-free `lib/mathpaper` with a console test suite (147 tests).
+- a widget-free `lib/mathpaper` with a console test suite (150 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -315,9 +315,47 @@ curve they meet in, its orientation) without leaving the paper.
 **Acceptance:** the five exercises draw from their equations alone, with
 their notable values exact where they are exact.  (All hold.)
 
+### 8. Step-by-step and the facts card (done, with limits)
+
+**Goal:** the paper explains a formula the way a course writes it, and says
+what a region is.
+
+- Done: FlowCE's step engine on Giac as an optional native plugin
+  (`tools/giac-plugin`, `lib/giac/giac.so`, GPL-3) with `Steps`, `Eval` and
+  `Analyze`; every call takes a mutex and the plugin declares
+  `BTA_PLUGIN_WORKER_SAFE`, so a `Task` can call it beside the window.
+- Done: `StepSource` bridges the engine and the paper: it writes the paper's
+  functions out from `Compiled.functions` before the engine sees them,
+  translates `arctan`/`arctg` to `atan`, reorders the paper's
+  `integrate(f, a, b, x)` to Giac's argument order, splits a step's facts at
+  top-level commas and refuses an answer that does not read back.
+- Done: **Show steps** typesets the answer and each rule with `MathLayout`,
+  numbers the rules, and refuses a chain it cannot explain.  **Insert in the
+  paper** appends the derivation as text and math regions, which then save,
+  edit and evaluate like any other region.
+- Done: **What is this?** gives the region's kind, source and result, the
+  quantity of a result, and, for a function, the domain, intercepts,
+  symmetry, asymptotes and holes, monotonicity, extrema, concavity and
+  inflection points, each formula the paper reads typeset.  Its Derivative,
+  Integral and Plot buttons add that region at the end of the paper.
+- Done: a corpus of the AM I and AM II guides, an oracle runner, a clause
+  checker and a chain checker with goldens (`tools/steps`); it pins the
+  `implicitdiff` argument order, the `arctan`/`atan` spelling and the two
+  known-wrong chains (`dsolve`, the quintic), which the dialogs refuse.
+- Limits: Giac is unitless, so a formula with units is outside the step engine
+  and is refused rather than dropped; assumptions such as `a ≠ 0` are not
+  carried into the steps; the native half is built for Linux (its mutex is
+  `pthread`), and Windows needs a lock and a build of its own; coverage is the
+  corpus's, not every integrand.
+
+**Acceptance:** the guide's integration, substitution and implicit
+differentiation exercises produce a chain whose clauses check, and a chain
+the engine gets wrong shows no steps.  (Holds for the corpus; the two known
+wrong chains are refused.)
+
 ## Next plan
 
-The six increments above are done.  The next plan is:
+The eight increments above are done.  The next plan is:
 
 ### 1. Solve constraints (done)
 
