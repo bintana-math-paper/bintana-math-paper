@@ -206,6 +206,7 @@ equation step, a limit value). `results/` is ignored; the goldens in
    expanded before the corpus can read it, and the PDF items the fraction
    layout made ambiguous are still hand-corrected.
 5. The dialogs run the same chain checks as `chains.py` through `Giac.Eval`
-   (`StepSource.verify`): over the corpus they find the same two problems and
-   nothing else.  A decimal literal used to kill the host build; the plugin
-   writes it as an exact fraction first.
+   (`StepSource.verify`), plus the numeric part of `check.py`
+   (`StepSource.wrongLine`): over the corpus, 1 046 lines evaluated, the same
+   two problems and no false line.  A decimal literal used to kill the host
+   build; the plugin writes it as an exact fraction first.

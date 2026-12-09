@@ -336,8 +336,10 @@ what a region is.
   not the coulomb, and a variable `a` is not the are).
   numbers the rules, and refuses a chain it cannot explain; `StepSource.verify`
   also refuses a chain that starts from another operation, whose last line
-  misses the answer, or that calls a real root "no real solution" (the
-  corpus's `chains.py` rules on the live engine).  **Insert in the
+  misses the answer, that calls a real root "no real solution" (the
+  corpus's `chains.py` rules on the live engine), or that has a line whose two
+  sides differ by a number (`StepSource.wrongLine`, the numeric part of
+  `check.py`; a symbolic difference is unproved, not wrong).  **Insert in the
   paper** places the derivation under the formula as text and math regions,
   moving what follows, or at the end of the paper when that page has no room;
   they then save, edit and evaluate like any other region.

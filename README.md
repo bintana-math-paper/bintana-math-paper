@@ -69,9 +69,10 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
   argument order and names on the way in (`integrate(f, a, b, x)` becomes
   `integrate(f, x, a, b)`, `arctan` becomes `atan`) and read back in the
   paper's on the way out.  A chain that does not begin from the operation
-  asked, whose last line does not reach the answer, or that calls a real root
-  "no real solution" is refused rather than shown (`StepSource.verify`, the
-  corpus's `chains.py` check on the live engine); a formula whose result has a
+  asked, whose last line does not reach the answer, that calls a real root
+  "no real solution", or that has a line whose two sides differ by a number,
+  is refused rather than shown (`StepSource.verify`, the corpus's
+  `chains.py` check on the live engine plus a numeric line check); a formula whose result has a
   unit says the engine has none rather than showing unitless steps; and a
   parameter the steps may quietly assume something about -- one being divided
   by, an exponent, the inside of a logarithm or a square root, a symbolic

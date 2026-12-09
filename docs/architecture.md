@@ -523,7 +523,11 @@ The conditions are detected, not modelled: no assumption is passed to GiAC.
 must begin from the operation asked, its last non-check line must reach the
 answer (`Giac.Eval` of the difference, zero or numeric), and a "no real
 solution" claim must not sit beside a real root; a chain that fails is refused
-with the reason instead of shown.  When
+with the reason instead of shown.  `StepSource.wrongLine` adds the line check
+`check.py` does to the dialog: each `A=B` in a step is evaluated as
+`evalf(A-B)`, and only a non-zero *number* is refused -- a symbolic
+difference may be an identity GiAC did not reduce, so it stays unproved --
+with the same skip list (`±`, `...`, inequalities, units, series order).  When
 the engine explains the formula, **Insert in the paper** places the steps
 under it: `PaperForm.placeStepsUnder` writes each rule's name as a text region
 and each clause as a math region, lays them out from the formula's bottom

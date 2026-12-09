@@ -150,6 +150,8 @@ export class StepsForm extends Form {
             return "The steps do not begin from this operation: they are not shown.";
         if (problem.kind === "claim-vs-answer")
             return "The steps say there is no real solution, but the answer has one: they are not shown.";
+        if (problem.kind === "wrong-line")
+            return "A line in the steps does not hold: they are not shown.";
         return "The last step does not reach the answer: the steps are not shown.";
     }
 

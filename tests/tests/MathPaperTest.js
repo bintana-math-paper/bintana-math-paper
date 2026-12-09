@@ -7103,6 +7103,25 @@ class MathPaperTest extends Test {
         const refused = StepSource.verify("integrate(x^2,x)",
             { ok: false, steps: integral.steps, answer: "" }, () => "2");
         this.Eq(refused.length, 0, "a refused chain is not checked");
+
+        /* A line that is numerically false is refused; a symbolic one the
+         * probe cannot reduce is unproved. */
+        const line = StepSource.verify("2+2", {
+            ok: true, answer: "",
+            steps: [{ title: "", math: "2+2=(5)" }]
+        }, () => "1");
+        this.Eq(line.length, 1, "a false line is a problem");
+        this.Eq(line[0].kind, "wrong-line");
+        const goodLine = StepSource.verify("2+2", {
+            ok: true, answer: "",
+            steps: [{ title: "", math: "2+2=(4)" }]
+        }, () => "0");
+        this.Eq(goodLine.length, 0, "a true line passes");
+        const symbolic = StepSource.verify("2+2", {
+            ok: true, answer: "",
+            steps: [{ title: "", math: "x=x+1" }]
+        }, () => "1");
+        this.Eq(symbolic.length, 0, "a symbolic disagreement is unproved");
     }
 
     /* The step engine's math lines: the paper reads one when MathAst can
