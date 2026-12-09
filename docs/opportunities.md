@@ -122,14 +122,14 @@ polish because a calculation paper must not answer wrongly and quietly.
 
 ## Suggested order
 
-1. **Structure**: C2 (split the window) and C6 (a test hook that invokes a
-   command by name).
-2. **Discovery**: A17 (completion on the 2D canvas and hover help), B2 (page
-   thumbnails) and B8 (a New-from-template chooser).
-3. **Scale**: B1 (groups and z-order), B9 (`.xlsx` import), C8 (CI) and B12
-   (packaging).
+1. **B11**, the last guide item: the curve of two parametric surfaces (or of
+   a body and a surface), which needs an approach chosen.
+2. **Structure and tests**: C2 (split `PaperForm`/`Engine`/`MathRegion`) and
+   C6 (a test hook that invokes a command by name).
+3. **Scale**: B9 (`.xlsx` import), C8 (CI) and B12 (packaging).
 4. **Calculation**: E11 (samples outside the window's thread).
-5. **Deferred**: the Spanish catalogue (A18/B4) and a CAS for
+5. **Small docs**: D3's screenshot and D4's remaining shortcut audit.
+6. **Deferred**: the Spanish catalogue (A18/B4) and a CAS for
    `simplify`/`expand` (B7).
 
 Every item that changes what a person sees should land with its README line,
