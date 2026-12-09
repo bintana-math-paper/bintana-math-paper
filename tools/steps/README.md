@@ -6,7 +6,9 @@ answers, so a parser and a renderer can be built against real output before any
 of it is linked into the application.
 
 It is not part of the application and not part of `tests/run.sh`: it needs an
-external binary.
+external binary.  The application uses the same engine through
+`tools/giac-plugin` and `lib/mathpaper/StepSource.js`, with the checks below
+(start, end, claim and numeric line) in the dialog.
 
 ## The oracle
 
@@ -22,8 +24,10 @@ SAN= bash tools/hostgiac/build.sh worktree     # $HG_BUILD/bin/hostgiac-worktree
 `hostgiac -S -e "integrate(x*sin(x),x)"` prints the steps, one per line, then
 the answer. The prototype only *runs* that binary; nothing of FlowCE is linked
 or shipped. The engine is unitless in the host build, so `corpus/units.txt`
-records what happens to expressions with units (today: no steps): units are the
-paper's own problem to solve around the engine.
+records what happens to expressions with units (today: no steps).  The
+application carries a literal unit as a safe constant factor when it can
+(`3 m/s^2 * x^2` differentiates with the unit along) and refuses it in the
+limits, in a function, in an exponent or in a solve.
 
 ## The step contract
 

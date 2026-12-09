@@ -5637,6 +5637,9 @@ class PaperForm extends Form {
         Precision.SetFocus();
     }
 
+    /* Math > Show steps: the same dialog the formula's context menu opens. */
+    MnuMathSteps_Click() { this.MnuCtxSteps_Click(); }
+
     /* Math > Factor: the selected formula wrapped in factor(), keeping an
      * equation's right side or a definition's name.  With no formula
      * selected it starts one with factor(). */
@@ -5756,7 +5759,8 @@ class PaperForm extends Form {
                 items.push({ name: "MnuCtxFromMathml", text: "From MathML…" });
                 if (typeof Giac !== "undefined" && Giac.Available)
                     items.push({ name: "MnuCtxSteps", text: "Show steps" });
-                if (Engine.resultQuantity(region.result))
+                if (Engine.resultUnit(region.result) &&
+                    Engine.resultQuantity(region.result))
                     items.push({ name: "MnuCtxConvert", text: "Convert to…" });
                 const view = this.views[index];
                 items.push({ name: "MnuCtxPick",
@@ -5867,7 +5871,6 @@ class PaperForm extends Form {
         this.updateSelectionInfo();
         this.updateStatus();
     }
-    MnuCtxTextStyles_Click() { this.MnuFormatText_Click(); }
     MnuCtxSource_Click() {
         const index = this.pageSelection;
         const region = this.selectedRegion();
@@ -5909,24 +5912,26 @@ class PaperForm extends Form {
             }
         }, { Title: "From MathML" });
     }
-    /* Convert to: the region's value with `to <unit>`, over the units of
-     * the quantity its result already has. */
-
     MnuCtxFacts_Click() {
         const index = this.pageSelection;
         if (!this.document || index < 0 ||
             index >= this.document.regions.length)
             return;
         const region = this.document.regions[index];
-        if (region)
-            FactsForm.show(region, {
+        if (region) {
+            /* A read-only example shows the facts and the steps; its next
+             * moves would write to the paper, so there are none. */
+            const actions = this.readOnly ? null : {
                 derivative: (expr) => this.addMathFrom(
                     "diff(" + expr + ", x) =", "Derivative"),
                 integral: (expr) => this.addMathFrom(
                     "integrate(" + expr + ", x) =", "Integral"),
                 plot: (expr) => this.addPlotFrom(expr),
                 insert: (result) => this.addSteps(region, result)
-            }, this.document.mathStyles, this.definedNames());
+            };
+            FactsForm.show(region, actions, this.document.mathStyles,
+                           this.definedNames());
+        }
     }
 
     MnuCtxSteps_Click() {
@@ -5936,7 +5941,7 @@ class PaperForm extends Form {
             return;
         const region = this.document.regions[index];
         if (region && region.type === "math")
-            StepsForm.show(region, {
+            StepsForm.show(region, this.readOnly ? null : {
                 insert: (result) => this.addSteps(region, result)
             }, this.document.mathStyles, this.definedNames());
     }
@@ -6063,6 +6068,14 @@ class PaperForm extends Form {
             } catch (error) {
                 height = 0;
             }
+            /* A clause that asks for its value shows the result on the same
+             * line, which is taller than the source alone: the paper has
+             * not evaluated it yet when this is measured. */
+            const source = String(spec.source || "");
+            if (spec.type === "math" &&
+                new Regex(/=\s*$/).IsMatch(source) &&
+                !new Regex(/(:=|>=|<=|!=)\s*$/).IsMatch(source))
+                height += 12;
             spec.height = Math.max(spec.type === "text" ? 16 : 30, height || 0);
             spec.page = base.page;
             spec.x = x;
@@ -6073,6 +6086,9 @@ class PaperForm extends Form {
         const height = y - gap - top;
         if (top + height > bottom)
             return false;
+        /* The block starts 8 points under the formula; what follows keeps its
+         * own gap after that whole footprint. */
+        const footprint = height + 8;
 
         /* What is under the formula on this page must still fit after it. */
         for (let i = 0; i < this.document.regions.length; i++) {
@@ -6083,7 +6099,7 @@ class PaperForm extends Form {
             if (!geometry || geometry.page !== base.page ||
                 geometry.y < base.y + base.height - 1)
                 continue;
-            if (geometry.y + height + geometry.height > bottom)
+            if (geometry.y + footprint + geometry.height > bottom)
                 return false;
         }
 
@@ -6096,7 +6112,7 @@ class PaperForm extends Form {
             const geometry = Document.geometryOf(other);
             if (geometry && geometry.page === base.page &&
                 geometry.y >= base.y + base.height - 1)
-                other.y += height;
+                other.y += footprint;
         }
 
         this.rebuild();
@@ -6130,19 +6146,16 @@ class PaperForm extends Form {
     }
 
     /* Convert to: the region's value with `to <unit>`, over the units of
-     * the quantity its result already has. */
-
-    /* Convert to: the region's value with `to <unit>`, over the units of
-     * the quantity its result already has. */
-
-    /* Convert to: the region's value with `to <unit>`, over the units of
-     * the quantity its result already has. */
+     * the quantity its result already has.  `resultUnit` first: a result
+     * that is an expression ending in a variable is not the unit that
+     * variable's letter also names. */
     MnuCtxConvert_Click() {
         const index = this.pageSelection;
         const region = this.selectedRegion();
         if (!region || region.type !== "math")
             return;
-        const quantity = Engine.resultQuantity(region.result);
+        const unit = Engine.resultUnit(region.result);
+        const quantity = unit ? Engine.resultQuantity(region.result) : "";
         if (!quantity) {
             this.Status.Text = "The result has no unit to convert";
             return;

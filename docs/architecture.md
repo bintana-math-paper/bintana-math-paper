@@ -33,6 +33,7 @@ lib/mathpaper
       ├── MathAst ── MathLatex
       ├── MathLayout ← MathEdit
       ├── OdeSolve
+      ├── StepSource (the optional giac engine's bridge)
       ├── Plot ── Plane
       ├── Scene3D ── Plot3D
       └── Pdf

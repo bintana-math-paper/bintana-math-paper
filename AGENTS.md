@@ -30,16 +30,22 @@ Read, in this order, before changing anything:
 | `Plot3DForm`, `Plot3DRegion` | a 3D plot's settings (with a preview that turns) and its region view; the geometry is `lib/mathpaper/Scene3D.js`, the drawing `Plot3D.js` |
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
+| `StepsForm.form`, `StepsForm.js`, `FactsForm.form`, `FactsForm.js` | Show steps and What is this?, over the optional `giac` library |
+| `lib/giac/` | the optional library's JavaScript; its native `giac.so` is built locally and ignored |
 | `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
+| `tools/steps/` | the step corpus, its oracle runner and the line and chain checkers |
+| `tools/giac-plugin/` | builds the native half (FlowCE's engine on Giac, GPL-3) and runs its own tests |
 | `templates/` | starting points for **File > Templates**: a blank paper, units and conversions, a solve block, an ODE, data and a plot |
 | `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, exercises on surfaces given as X = F(u, v), curves and bodies; `plane.mpaper`, plane curves, regions and fields; `odes.mpaper`, differential equations in closed form; `guide-examples.mpaper`, the guide's worked examples as exercises |
 | `tests/` | a `main` Bintana project; the library test suite |
 | `docs/` | architecture, plan and this repository's agent notes |
 
-The application project is `project.btp`; it uses `mathpaper` and the
-runtime's `dialog` (`Confirm`, `AboutBox`).  The library project is
-`lib/mathpaper/project.btp`.  A library names its dependencies in `uses`; this
-one uses `qalculate`.
+The application project is `project.btp`; it uses `mathpaper`, the optional
+`giac` library and the runtime's `dialog` (`Confirm`, `AboutBox`).  The
+library project is `lib/mathpaper/project.btp`.  A library names its
+dependencies in `uses`; this one uses `qalculate`.  The `giac` native half is
+not in the repository: build it with `tools/giac-plugin`, or the step actions
+are absent (`Giac.Available` false).
 
 ## Commands
 
@@ -51,6 +57,9 @@ cd ../bintana-math-papper
 
 # Run the suite (checks the app and tests projects, then the library tests)
 ./tests/run.sh
+
+# Every menu item names its handler, without a window
+./tests/menus.sh
 
 # Run against another runtime or qalculate build
 BINTANA=/path/to/bintana ./tests/run.sh
@@ -119,6 +128,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
 
 # Which declared icons this desktop has
 BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
+
+# The giac plugin's own tests (needs the `.so` built; not part of run.sh)
+BINTANA=../bintana/build/bintana tools/giac-plugin/test/run.sh
 
 # The optional native glyph outline plugin (real STIX radical variants)
 ./lib/mathglyph/build.sh
@@ -221,6 +233,12 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   substituted back and refused when it fails.
 - An error belongs to its region; one bad region must not stop the others,
   except a failed `Qalculate.Reset`, which fails the whole pass.
+- The step engine is optional and unitless.  `StepSource` writes the paper's
+  calculus in GiAC's orders and names and back, checks the chain before the
+  dialog shows it (start, end, claim, and each line's numeric difference), and
+  refuses a chain whose parameters carry an unstated condition.  A literal
+  unit is a safe constant factor or a refusal; never a GiAC symbol that may be
+  `C` or `T`.  The corpus and its checkers are in `tools/steps`.
 
 ## Tests and verification
 

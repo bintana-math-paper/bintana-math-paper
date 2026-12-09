@@ -29,6 +29,7 @@ export BINTANA_LIB_PATH="$ROOT/lib${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB
 "$BINTANA" check "$ROOT"
 "$BINTANA" check "$ROOT/tests"
 "$BINTANA" test "$ROOT/tests"
+"$ROOT/tests/menus.sh"
 
 "$ROOT/tests/golden.sh"
 

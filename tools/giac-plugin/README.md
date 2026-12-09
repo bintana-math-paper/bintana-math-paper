@@ -73,9 +73,10 @@ FLOWCE=... T=... BINTANA_INC=... \
 BINTANA=/path/to/bintana ./test/run.sh
 ```
 
-The project links `test/lib/giac` to the built directory and runs five checks:
-an integral's steps, a factorisation, a refusal (a non-elementary integral),
-an implicit derivative, and an evaluation.
+The project links `test/lib/giac` to the built directory and runs eight
+checks: an integral's steps, a factorisation, a refusal (a non-elementary
+integral), an implicit derivative, an analysis, two calls in a row, decimal
+sources (a decimal on its own and one in a substitution) and an evaluation.
 
 ## What it is not
 

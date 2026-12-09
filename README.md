@@ -110,7 +110,8 @@ the qalculate library and starts the application.
   ordinary regions, saved, edited and evaluated like anything else on the
   sheet.  `lib/giac` carries the library's JavaScript; `tools/giac-plugin`
   builds the native half (GPL-3) as `lib/giac/giac.so`.  Without that half the
-  action is absent, and the library answers that it is not available.
+  formula's context-menu action is absent, and the dialog says the library is
+  not available.
 - **What is this?** (a region's context menu): the region's kind, source and
   result, the quantity of a result, and, with the optional `giac` library, a
   function's analysis: domain, intercepts, symmetry, asymptotes and holes,
@@ -935,9 +936,12 @@ Plot3DRegion         a 3D plot's view in the region list
 Plot3DForm           a 3D plot's settings and the preview that turns
 SolveRegion          equations, variables and answer
 OdeRegion            ODE, range and curves
+StepsForm            Show steps: formula, answer, rules and Insert in the paper
+FactsForm            What is this?: a region's facts and a function's analysis
 lib/mathpaper/       the widget-free library
   Document.js          document shape, cloning and clipboard payloads
   Engine.js            Qalculate, dependency order, solve and ODE
+  StepSource.js        the optional step engine's math <-> the paper's source
   Data.js              CSV parsing, statistics and the linear fit
   Rich.js              **bold**, *italic*, `- ` items and links: source <-> model
   TextEdit.js          caret, selection and typing over that model
