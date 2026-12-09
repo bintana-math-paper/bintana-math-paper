@@ -729,9 +729,10 @@ others hold, so a cylinder, a cone and a disc make a closed cup; the edges
 where two pieces meet are drawn dark, and Normals draws the outward ones
 (the gradient of left side − right side of each inequality written as left
 side `<=` right side).  It must be plain arithmetic, and a body is not one
-of the two surfaces of a curve.  This is a first version: the components
-must be plain arithmetic, and two parametric surfaces have no curve drawn
-yet (the region says so).  A closed curve seen edge on from +z,
+of the two surfaces of a curve.  The components may use a function the paper defines (evaluated through
+Qalculate, slower than the compiled path); the ranges and the `G` stay plain
+arithmetic, and two parametric surfaces have no curve drawn yet (the region
+says so).  A closed curve seen edge on from +z,
 such as the circle where a cone along x meets a sphere, is oriented seen
 from +x or +y instead, and the key says which.
 `examples/parametric-surfaces.mpaper` has nine exercises (a helix that is

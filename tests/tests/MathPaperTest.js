@@ -5633,6 +5633,36 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
+    /* A parametric surface's components may need Qalculate: a defined
+     * function the compiler does not know is evaluated in batches, and the
+     * mesh keeps the values. */
+    testPlot3DParametricQalculate() {
+        const document = this.doc();
+        this.math(document, "f(x) := lambertw(x)");
+        const plot = this.plot3d([
+            { equation: "X = (u, v, f(u)), 0 <= u <= 1, 0 <= v <= 1" }
+        ], { range: { x: [0, 1], y: [0, 1], z: [0, 1] }, curve: null });
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        this.Eq(plot.error, "");
+        const surface = plot.scene.surfaces[0];
+        this.Eq(surface.kind, "parametric");
+        this.Check(surface.qalculate === true, "the components use Qalculate");
+        const q = surface.meshes[0].at(1, 0);
+        this.Check(q && Math.abs(q[2] - 0.5671432904) < 1e-6,
+                   q ? q[2] + "" : "no point");
+        this.Check(Number.isFinite(surface.meshes[0].rows[20][10][2]) ||
+                   surface.meshes[0].rows[20][10][2] === null,
+                   "the mesh has values");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-parametric-qalculate.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 10000, "the surface draws");
+        File.Delete(png);
+    }
+
     /* A parametric surface may also give its equation (G): that G cuts the
      * surfaces it crosses, even though its own mesh is parametric. */
     testPlot3DParametricG() {
@@ -6241,7 +6271,7 @@ class MathPaperTest extends Test {
         this.Check(errors([{ equation: "X = (u, v, u), 0 <= u <= v, 0 <= v <= 1" }], { curve: null })
                        .indexOf("two numbers") >= 0, "u between numbers");
         this.Check(errors([{ equation: "X = (u, v, 2 m), 0 <= u <= 1, 0 <= v <= 1" }], { curve: null })
-                       .indexOf("plain arithmetic") >= 0, "a unit");
+                       .indexOf("units") >= 0, "a unit");
     }
 
     /* The boundary of a body given by inequalities, as the guides write
