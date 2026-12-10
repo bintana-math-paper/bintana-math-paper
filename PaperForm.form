@@ -12,1214 +12,1447 @@
   },
   "children": [
     {
-      "type": "Panel",
-      "name": "Toolbar",
+      "type": "Switcher",
+      "name": "Pages",
       "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 2,
+        "Current": 0,
         "HAlign": "Fill",
-        "Height": 38,
-        "Margin": 4
-      },
-      "children": [
-        {
-          "type": "Button",
-          "name": "BtnNew",
-          "properties": {
-            "Icon": "document-new-symbolic",
-            "Tooltip": "New paper (Ctrl+N)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnOpen",
-          "properties": {
-            "Icon": "folder-open-symbolic",
-            "Tooltip": "Open a .mpaper document (Ctrl+O)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnSave",
-          "properties": {
-            "Icon": "document-save-symbolic",
-            "Tooltip": "Save this paper (Ctrl+S)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnEditExample",
-          "properties": {
-            "Text": "Edit",
-            "Icon": "document-edit-symbolic",
-            "Tooltip": "Edit a copy of this read-only example",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 68,
-            "Height": 32,
-            "Visible": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnPdf",
-          "properties": {
-            "Icon": "document-print",
-            "Tooltip": "Export as PDF (Ctrl+E)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32
-          }
-        },
-        {
-          "type": "Separator",
-          "properties": {
-            "Orientation": "Vertical",
-            "Width": 12,
-            "Height": 24,
-            "VAlign": "Center"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnCopyPage",
-          "properties": {
-            "Icon": "edit-copy-symbolic",
-            "Tooltip": "Copy the page",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnPasteRegion",
-          "properties": {
-            "Icon": "edit-paste-symbolic",
-            "Tooltip": "Paste a copied region",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32
-          }
-        },
-        {
-          "type": "Separator",
-          "properties": {
-            "Orientation": "Vertical",
-            "Width": 12,
-            "Height": 24,
-            "VAlign": "Center"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnUndo",
-          "properties": {
-            "Icon": "edit-undo-symbolic",
-            "Tooltip": "Undo",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnRedo",
-          "properties": {
-            "Icon": "edit-redo-symbolic",
-            "Tooltip": "Redo",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32
-          }
-        },
-        {
-          "type": "Separator",
-          "properties": {
-            "Orientation": "Vertical",
-            "Width": 12,
-            "Height": 24
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnMath",
-          "properties": {
-            "Tooltip": "Add a math region (Ctrl+M)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "accessories-calculator-symbolic"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnText",
-          "properties": {
-            "Tooltip": "Add a text region (Ctrl+T)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "text-x-generic-symbolic"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnPlot",
-          "properties": {
-            "Tooltip": "Add a plot",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "x-office-presentation-symbolic"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnData",
-          "properties": {
-            "Tooltip": "Add a data table",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "x-office-spreadsheet-symbolic"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnMatrix",
-          "properties": {
-            "Tooltip": "Add a matrix",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "view-grid-symbolic"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnSolve",
-          "properties": {
-            "Tooltip": "Add a solve block: equations and their unknowns",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 44,
-            "Height": 32,
-            "Text": "x=?"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnOde",
-          "properties": {
-            "Tooltip": "Add an ODE: a differential equation and its initial values",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 40,
-            "Height": 32,
-            "Text": "y′"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnPageBreak",
-          "properties": {
-            "Tooltip": "Start a new page",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "view-paged-symbolic"
-          }
-        },
-        {
-          "type": "Separator",
-          "properties": {
-            "Orientation": "Vertical",
-            "Width": 12,
-            "Height": 24
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnFunction",
-          "properties": {
-            "Tooltip": "Insert a function (F2, Ctrl+Shift+F)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 44,
-            "Height": 32,
-            "Text": "f(x)"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnUnit",
-          "properties": {
-            "Tooltip": "Insert a unit (F4, Ctrl+U)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 40,
-            "Height": 32,
-            "Text": "kg"
-          }
-        },
-        {
-          "type": "Label",
-          "name": "ToolbarSpacer",
-          "properties": {
-            "Text": "",
-            "HExpand": true
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnFind",
-          "properties": {
-            "Tooltip": "Find in the paper (Ctrl+F)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "edit-find-symbolic"
-          }
-        },
-        {
-          "type": "Separator",
-          "properties": {
-            "Orientation": "Vertical",
-            "Width": 12,
-            "Height": 24
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnCalculate",
-          "properties": {
-            "Tooltip": "Calculate now (F9, Ctrl+R)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "view-refresh-symbolic"
-          }
-        },
-        {
-          "type": "ToggleButton",
-          "name": "AutoCalc",
-          "properties": {
-            "Text": "Auto",
-            "Active": true,
-            "Focusable": false,
-            "Tooltip": "Automatic calculation: recalculate after every edit",
-            "Height": 32
-          }
-        },
-        {
-          "type": "Separator",
-          "properties": {
-            "Orientation": "Vertical",
-            "Width": 12,
-            "Height": 24
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnZoomOut",
-          "properties": {
-            "Tooltip": "Zoom out",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 30,
-            "Height": 32,
-            "Icon": "zoom-out-symbolic"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnZoomMenu",
-          "properties": {
-            "Tooltip": "Zoom presets",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 60,
-            "Height": 32,
-            "Text": "100%"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnZoomIn",
-          "properties": {
-            "Tooltip": "Zoom in",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 30,
-            "Height": 32,
-            "Icon": "zoom-in-symbolic"
-          }
-        },
-        {
-          "type": "Separator",
-          "properties": {
-            "Orientation": "Vertical",
-            "Width": 12,
-            "Height": 24
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnSidebar",
-          "properties": {
-            "Tooltip": "Hide the sidebar",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "sidebar-show-symbolic"
-          }
-        }
-      ]
-    },
-    {
-      "type": "Panel",
-      "name": "FormatBar",
-      "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 8,
-        "HAlign": "Fill",
-        "Height": 44,
-        "Margin": 4
-      },
-      "children": [
-        {
-          "type": "ComboBox",
-          "name": "FmtStyle",
-          "properties": {
-            "Items": [
-              "Body",
-              "Heading",
-              "Title"
-            ],
-            "Index": 0,
-            "Width": 130,
-            "Tooltip": "Text style of the selected or edited paragraph",
-            "AccessibleName": "Text style",
-            "Enabled": false
-          }
-        },
-        {
-          "type": "Button",
-          "name": "FmtBold",
-          "properties": {
-            "Tooltip": "Bold (Ctrl+B)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "format-text-bold-symbolic"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "FmtItalic",
-          "properties": {
-            "Tooltip": "Italic (Ctrl+I)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "format-text-italic-symbolic"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "FmtList",
-          "properties": {
-            "Tooltip": "List item (Ctrl+Shift+L)",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Text": "•≡"
-          }
-        },
-        {
-          "type": "Separator",
-          "properties": {
-            "Orientation": "Vertical",
-            "Width": 12,
-            "Height": 24
-          }
-        },
-        {
-          "type": "Button",
-          "name": "FmtAlignLeft",
-          "properties": {
-            "Tooltip": "Align left",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "format-justify-left-symbolic"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "FmtAlignCenter",
-          "properties": {
-            "Tooltip": "Center",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "format-justify-center-symbolic"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "FmtAlignRight",
-          "properties": {
-            "Tooltip": "Align right",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32,
-            "Icon": "format-justify-right-symbolic"
-          }
-        },
-        {
-          "type": "Separator",
-          "properties": {
-            "Orientation": "Vertical",
-            "Width": 12,
-            "Height": 24
-          }
-        },
-        {
-          "type": "Label",
-          "name": "LblFmtResult",
-          "properties": {
-            "Text": "Result",
-            "Style": "dim-label",
-            "VAlign": "Center"
-          }
-        },
-        {
-          "type": "ComboBox",
-          "name": "FmtResult",
-          "properties": {
-            "Items": [
-              "General",
-              "Decimal",
-              "Scientific",
-              "Engineering"
-            ],
-            "Index": 0,
-            "Width": 130,
-            "Tooltip": "Result format of the selected formula",
-            "AccessibleName": "Result format",
-            "Enabled": false
-          }
-        },
-        {
-          "type": "Label",
-          "name": "PrecisionLabel",
-          "properties": {
-            "Text": "digits",
-            "Style": "dim-label",
-            "VAlign": "Center"
-          }
-        },
-        {
-          "type": "SpinBox",
-          "name": "Precision",
-          "properties": {
-            "Min": 1,
-            "Max": 15,
-            "Value": 10,
-            "Step": 1,
-            "Decimals": 0,
-            "Width": 84,
-            "Tooltip": "Significant digits in results",
-            "AccessibleName": "Significant digits"
-          }
-        },
-        {
-          "type": "Label",
-          "name": "PageInfo",
-          "properties": {
-            "Text": "",
-            "Style": "dim-label",
-            "HExpand": true,
-            "HAlign": "End",
-            "VAlign": "Center",
-            "Tooltip": "Page size and margins; edit them in File > Document properties"
-          }
-        },
-        {
-          "type": "Button",
-          "name": "BtnDocProperties",
-          "properties": {
-            "Icon": "document-page-setup-symbolic",
-            "Tooltip": "Document properties",
-            "AccessibleName": "Document properties",
-            "Focusable": false,
-            "Style": "flat",
-            "Width": 34,
-            "Height": 32
-          }
-        }
-      ]
-    },
-    {
-      "type": "Split",
-      "name": "Workspace",
-      "properties": {
-        "Arrangement": "Horizontal",
-        "Position": 250,
         "HExpand": true,
-        "VExpand": true
+        "Height": 694,
+        "Strip": "None",
+        "Tabs": [
+          "Welcome",
+          "Paper"
+        ],
+        "VAlign": "Fill",
+        "VExpand": true,
+        "Width": 1240
+      },
+      "design": {
+        "Current": 1
       },
       "children": [
         {
-          "type": "Notebook",
-          "name": "SideTabs",
+          "type": "Panel",
+          "name": "WelcomeBox",
           "properties": {
-            "Current": 0,
-            "Width": 270,
-            "VExpand": true,
-            "Tabs": [
-              "Math",
-              "Paper",
-              "Properties",
-              "Pages"
-            ]
+            "Arrangement": "Vertical",
+            "HAlign": "Fill",
+            "HExpand": true,
+            "Padding": "24",
+            "VAlign": "Fill",
+            "VExpand": true
           },
           "children": [
             {
-              "type": "Scroller",
-              "name": "PaletteScroller",
-              "properties": {
-                "VExpand": true,
-                "HExpand": true,
-                "Arrangement": "Vertical"
-              },
-              "children": [
-                {
-                  "type": "Panel",
-                  "name": "PaletteHost",
-                  "properties": {
-                    "Arrangement": "Vertical",
-                    "Spacing": 4,
-                    "Margin": 8
-                  }
-                }
-              ]
-            },
-            {
               "type": "Panel",
-              "name": "PgPaper",
+              "name": "WelcomeRow",
               "properties": {
-                "Arrangement": "Vertical",
-                "Spacing": 6,
-                "Margin": 8
+                "Arrangement": "Horizontal",
+                "HAlign": "Center",
+                "Spacing": 24,
+                "VAlign": "Center",
+                "VExpand": true
               },
               "children": [
                 {
-                  "type": "Label",
-                  "name": "LblRegions",
+                  "type": "Image",
+                  "name": "ImgWelcome",
                   "properties": {
-                    "Text": "Regions",
-                    "Style": "heading",
-                    "HAlign": "Start"
+                    "AccessibleHidden": true,
+                    "Icon": "accessories-calculator-symbolic",
+                    "Size": 96,
+                    "VAlign": "Start"
                   }
                 },
-                {
-                  "type": "ListBox",
-                  "name": "Outline",
-                  "properties": {
-                    "HExpand": true,
-                    "ActivateOnSingleClick": false,
-                    "Tooltip": "Select a region; double-click to edit it",
-                    "VExpand": true
-                  }
-                },
-                {
-                  "type": "Label",
-                  "name": "LblVariables",
-                  "properties": {
-                    "Text": "Variables",
-                    "Style": "heading",
-                    "HAlign": "Start"
-                  }
-                },
-                {
-                  "type": "ListBox",
-                  "name": "Variables",
-                  "properties": {
-                    "VExpand": true,
-                    "HExpand": true,
-                    "Tooltip": "Definitions and their values; double-click to edit one"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "Scroller",
-              "name": "PropsScroller",
-              "properties": {
-                "VExpand": true,
-                "HExpand": true,
-                "Arrangement": "Vertical"
-              },
-              "children": [
                 {
                   "type": "Panel",
-                  "name": "Sidebar",
+                  "name": "WelcomeCol",
                   "properties": {
                     "Arrangement": "Vertical",
-                    "Spacing": 4,
-                    "Margin": 8,
-                    "HAlign": "Fill"
+                    "Spacing": 8,
+                    "Width": 440
                   },
                   "children": [
                     {
                       "type": "Label",
-                      "name": "LblSelection",
+                      "name": "LblWelcome",
                       "properties": {
-                        "Text": "Selection",
-                        "HAlign": "Fill",
-                        "Style": "dim-label",
-                        "Font": "Bold 9"
+                        "Style": "title-1",
+                        "Text": "Math Papper"
                       }
                     },
                     {
                       "type": "Label",
-                      "name": "PropType",
+                      "name": "LblWelcomeHint",
                       "properties": {
-                        "Text": "Nothing selected",
-                        "Font": "Bold 10",
-                        "HAlign": "Fill",
+                        "Style": "dim-label",
+                        "Text": "Prose, live math with units, plots, solve blocks and ODEs. Open a calculation paper, or start a new one.",
                         "Wrap": true
                       }
                     },
                     {
-                      "type": "Label",
-                      "name": "PropPage",
-                      "properties": {
-                        "Text": "",
-                        "Style": "dim-label",
-                        "HAlign": "Fill"
-                      }
-                    },
-                    {
-                      "type": "Label",
-                      "name": "PropSize",
-                      "properties": {
-                        "Text": "",
-                        "Style": "dim-label",
-                        "HAlign": "Fill"
-                      }
-                    },
-                    {
-                      "type": "Label",
-                      "name": "PropPos",
-                      "properties": {
-                        "Text": "",
-                        "Style": "dim-label",
-                        "HAlign": "Fill"
-                      }
-                    },
-                    {
                       "type": "Panel",
-                      "name": "TextStyleRow",
+                      "name": "WelcomeButtons",
                       "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4,
-                        "Visible": false
+                        "Arrangement": "Vertical",
+                        "Spacing": 8
                       },
                       "children": [
                         {
-                          "type": "Label",
-                          "name": "LblTextStyle",
+                          "type": "Button",
+                          "name": "BtnWelcomeNew",
                           "properties": {
-                            "Text": "Style",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
+                            "Height": 38,
+                            "Icon": "document-new-symbolic",
+                            "Style": "suggested-action",
+                            "Text": "New paper"
                           }
                         },
                         {
-                          "type": "ComboBox",
-                          "name": "RegionTextStyle",
+                          "type": "Button",
+                          "name": "BtnWelcomeOpen",
                           "properties": {
-                            "Items": [
-                              "Body",
-                              "Heading",
-                              "Title"
-                            ],
-                            "Index": 0,
-                            "HExpand": true,
-                            "Enabled": false,
-                            "AccessibleName": "Text style"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "type": "Panel",
-                      "name": "TextAlignRow",
-                      "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4,
-                        "Visible": false
-                      },
-                      "children": [
-                        {
-                          "type": "Label",
-                          "name": "LblTextAlign",
-                          "properties": {
-                            "Text": "Align",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
+                            "Height": 38,
+                            "Icon": "folder-open-symbolic",
+                            "Text": "Open a paper…"
                           }
                         },
                         {
-                          "type": "ComboBox",
-                          "name": "RegionTextAlign",
+                          "type": "Button",
+                          "name": "BtnWelcomeExample",
                           "properties": {
-                            "Items": [
-                              "Left",
-                              "Center",
-                              "Right"
-                            ],
-                            "Index": 0,
-                            "HExpand": true,
-                            "Enabled": false,
-                            "AccessibleName": "Text alignment"
+                            "HAlign": "Start",
+                            "Height": 30,
+                            "Icon": "x-office-document-symbolic",
+                            "Style": "flat",
+                            "Text": "Open the example paper"
                           }
                         }
                       ]
-                    },
-                    {
-                      "type": "Button",
-                      "name": "BtnRegionSettings",
-                      "properties": {
-                        "Text": "Region settings…",
-                        "Tooltip": "Edit this region in a dialog",
-                        "Focusable": false,
-                        "Style": "flat",
-                        "Height": 28,
-                        "HAlign": "Fill"
-                      }
-                    },
-                    {
-                      "type": "Separator",
-                      "properties": {
-                        "Orientation": "Horizontal",
-                        "Height": 8
-                      }
                     },
                     {
                       "type": "Label",
-                      "name": "LblResultFormat",
+                      "name": "LblWelcomeRecent",
                       "properties": {
-                        "Text": "Result format",
-                        "Style": "dim-label",
-                        "Font": "Bold 9",
-                        "HAlign": "Fill"
+                        "Style": "heading",
+                        "Text": "Recent"
                       }
                     },
                     {
-                      "type": "Panel",
-                      "name": "ResultModeRow",
+                      "type": "ListBox",
+                      "name": "WelcomeRecent",
                       "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4
-                      },
-                      "children": [
-                        {
-                          "type": "Label",
-                          "name": "LblMode",
-                          "properties": {
-                            "Text": "Mode",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
-                          }
-                        },
-                        {
-                          "type": "ComboBox",
-                          "name": "ResultMode",
-                          "properties": {
-                            "Items": [
-                              "General",
-                              "Decimal",
-                              "Scientific",
-                              "Engineering"
-                            ],
-                            "Index": 0,
-                            "HExpand": true,
-                            "Enabled": false,
-                            "AccessibleName": "Result format mode"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "type": "Panel",
-                      "name": "ResultPlacesRow",
-                      "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4
-                      },
-                      "children": [
-                        {
-                          "type": "Label",
-                          "name": "LblPlaces",
-                          "properties": {
-                            "Text": "Places",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
-                          }
-                        },
-                        {
-                          "type": "SpinBox",
-                          "name": "ResultPlaces",
-                          "properties": {
-                            "Min": 0,
-                            "Max": 12,
-                            "Value": 3,
-                            "Decimals": 0,
-                            "Width": 70,
-                            "Enabled": false,
-                            "AccessibleName": "Result decimal places"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "type": "Panel",
-                      "name": "ResultThresholdRow",
-                      "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4
-                      },
-                      "children": [
-                        {
-                          "type": "Label",
-                          "name": "LblThreshold",
-                          "properties": {
-                            "Text": "Exp ≥",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
-                          }
-                        },
-                        {
-                          "type": "SpinBox",
-                          "name": "ResultThreshold",
-                          "properties": {
-                            "Min": 0,
-                            "Max": 15,
-                            "Value": 3,
-                            "Decimals": 0,
-                            "Width": 70,
-                            "Enabled": false,
-                            "AccessibleName": "Exponential threshold"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "type": "CheckButton",
-                      "name": "ResultTrailing",
-                      "properties": {
-                        "Text": "Trailing zeros",
-                        "Enabled": false,
-                        "Focusable": true
+                        "Height": 140,
+                        "Style": "frame"
                       }
-                    },
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "WorkBox",
+          "properties": {
+            "Arrangement": "Vertical",
+            "HAlign": "Fill",
+            "HExpand": true,
+            "Padding": "0",
+            "VAlign": "Fill",
+            "VExpand": true
+          },
+          "children": [
+            {
+              "type": "Panel",
+              "name": "Toolbar",
+              "properties": {
+                "Arrangement": "Horizontal",
+                "Spacing": 2,
+                "HAlign": "Fill",
+                "Height": 38,
+                "Margin": 4
+              },
+              "children": [
+                {
+                  "type": "Button",
+                  "name": "BtnNew",
+                  "properties": {
+                    "Icon": "document-new-symbolic",
+                    "Tooltip": "New paper (Ctrl+N)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnOpen",
+                  "properties": {
+                    "Icon": "folder-open-symbolic",
+                    "Tooltip": "Open a .mpaper document (Ctrl+O)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnSave",
+                  "properties": {
+                    "Icon": "document-save-symbolic",
+                    "Tooltip": "Save this paper (Ctrl+S)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnEditExample",
+                  "properties": {
+                    "Text": "Edit",
+                    "Icon": "document-edit-symbolic",
+                    "Tooltip": "Edit a copy of this read-only example",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 68,
+                    "Height": 32,
+                    "Visible": false
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnPdf",
+                  "properties": {
+                    "Icon": "document-print",
+                    "Tooltip": "Export as PDF (Ctrl+E)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 12,
+                    "Height": 24,
+                    "VAlign": "Center"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnCopyPage",
+                  "properties": {
+                    "Icon": "edit-copy-symbolic",
+                    "Tooltip": "Copy the page",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnPasteRegion",
+                  "properties": {
+                    "Icon": "edit-paste-symbolic",
+                    "Tooltip": "Paste a copied region",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 12,
+                    "Height": 24,
+                    "VAlign": "Center"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnUndo",
+                  "properties": {
+                    "Icon": "edit-undo-symbolic",
+                    "Tooltip": "Undo",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnRedo",
+                  "properties": {
+                    "Icon": "edit-redo-symbolic",
+                    "Tooltip": "Redo",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 12,
+                    "Height": 24
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnMath",
+                  "properties": {
+                    "Tooltip": "Add a math region (Ctrl+M)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "accessories-calculator-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnText",
+                  "properties": {
+                    "Tooltip": "Add a text region (Ctrl+T)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "text-x-generic-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnPlot",
+                  "properties": {
+                    "Tooltip": "Add a plot",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "x-office-presentation-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnData",
+                  "properties": {
+                    "Tooltip": "Add a data table",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "x-office-spreadsheet-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnMatrix",
+                  "properties": {
+                    "Tooltip": "Add a matrix",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "view-grid-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnSolve",
+                  "properties": {
+                    "Tooltip": "Add a solve block: equations and their unknowns",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 44,
+                    "Height": 32,
+                    "Text": "x=?"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnOde",
+                  "properties": {
+                    "Tooltip": "Add an ODE: a differential equation and its initial values",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 40,
+                    "Height": 32,
+                    "Text": "y′"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnPageBreak",
+                  "properties": {
+                    "Tooltip": "Start a new page",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "view-paged-symbolic"
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 12,
+                    "Height": 24
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnFunction",
+                  "properties": {
+                    "Tooltip": "Insert a function (F2, Ctrl+Shift+F)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 44,
+                    "Height": 32,
+                    "Text": "f(x)"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnUnit",
+                  "properties": {
+                    "Tooltip": "Insert a unit (F4, Ctrl+U)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 40,
+                    "Height": 32,
+                    "Text": "kg"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "ToolbarSpacer",
+                  "properties": {
+                    "Text": "",
+                    "HExpand": true
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnFind",
+                  "properties": {
+                    "Tooltip": "Find in the paper (Ctrl+F)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "edit-find-symbolic"
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 12,
+                    "Height": 24
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnCalculate",
+                  "properties": {
+                    "Tooltip": "Calculate now (F9, Ctrl+R)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "view-refresh-symbolic"
+                  }
+                },
+                {
+                  "type": "ToggleButton",
+                  "name": "AutoCalc",
+                  "properties": {
+                    "Text": "Auto",
+                    "Active": true,
+                    "Focusable": false,
+                    "Tooltip": "Automatic calculation: recalculate after every edit",
+                    "Height": 32
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 12,
+                    "Height": 24
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnZoomOut",
+                  "properties": {
+                    "Tooltip": "Zoom out",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 30,
+                    "Height": 32,
+                    "Icon": "zoom-out-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnZoomMenu",
+                  "properties": {
+                    "Tooltip": "Zoom presets",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 60,
+                    "Height": 32,
+                    "Text": "100%"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnZoomIn",
+                  "properties": {
+                    "Tooltip": "Zoom in",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 30,
+                    "Height": 32,
+                    "Icon": "zoom-in-symbolic"
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 12,
+                    "Height": 24
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnSidebar",
+                  "properties": {
+                    "Tooltip": "Hide the sidebar",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "sidebar-show-symbolic"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Panel",
+              "name": "FormatBar",
+              "properties": {
+                "Arrangement": "Horizontal",
+                "Spacing": 8,
+                "HAlign": "Fill",
+                "Height": 44,
+                "Margin": 4
+              },
+              "children": [
+                {
+                  "type": "ComboBox",
+                  "name": "FmtStyle",
+                  "properties": {
+                    "Items": [
+                      "Body",
+                      "Heading",
+                      "Title"
+                    ],
+                    "Index": 0,
+                    "Width": 130,
+                    "Tooltip": "Text style of the selected or edited paragraph",
+                    "AccessibleName": "Text style",
+                    "Enabled": false
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtBold",
+                  "properties": {
+                    "Tooltip": "Bold (Ctrl+B)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "format-text-bold-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtItalic",
+                  "properties": {
+                    "Tooltip": "Italic (Ctrl+I)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "format-text-italic-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtList",
+                  "properties": {
+                    "Tooltip": "List item (Ctrl+Shift+L)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Text": "•≡"
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 12,
+                    "Height": 24
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtAlignLeft",
+                  "properties": {
+                    "Tooltip": "Align left",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "format-justify-left-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtAlignCenter",
+                  "properties": {
+                    "Tooltip": "Center",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "format-justify-center-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtAlignRight",
+                  "properties": {
+                    "Tooltip": "Align right",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "format-justify-right-symbolic"
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 12,
+                    "Height": 24
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblFmtResult",
+                  "properties": {
+                    "Text": "Result",
+                    "Style": "dim-label",
+                    "VAlign": "Center"
+                  }
+                },
+                {
+                  "type": "ComboBox",
+                  "name": "FmtResult",
+                  "properties": {
+                    "Items": [
+                      "General",
+                      "Decimal",
+                      "Scientific",
+                      "Engineering"
+                    ],
+                    "Index": 0,
+                    "Width": 130,
+                    "Tooltip": "Result format of the selected formula",
+                    "AccessibleName": "Result format",
+                    "Enabled": false
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "PrecisionLabel",
+                  "properties": {
+                    "Text": "digits",
+                    "Style": "dim-label",
+                    "VAlign": "Center"
+                  }
+                },
+                {
+                  "type": "SpinBox",
+                  "name": "Precision",
+                  "properties": {
+                    "Min": 1,
+                    "Max": 15,
+                    "Value": 10,
+                    "Step": 1,
+                    "Decimals": 0,
+                    "Width": 84,
+                    "Tooltip": "Significant digits in results",
+                    "AccessibleName": "Significant digits"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "PageInfo",
+                  "properties": {
+                    "Text": "",
+                    "Style": "dim-label",
+                    "HExpand": true,
+                    "HAlign": "End",
+                    "VAlign": "Center",
+                    "Tooltip": "Page size and margins; edit them in File > Document properties"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnDocProperties",
+                  "properties": {
+                    "Icon": "document-page-setup-symbolic",
+                    "Tooltip": "Document properties",
+                    "AccessibleName": "Document properties",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Split",
+              "name": "Workspace",
+              "properties": {
+                "Arrangement": "Horizontal",
+                "Position": 250,
+                "HExpand": true,
+                "VExpand": true
+              },
+              "children": [
+                {
+                  "type": "Notebook",
+                  "name": "SideTabs",
+                  "properties": {
+                    "Current": 0,
+                    "Width": 270,
+                    "VExpand": true,
+                    "Tabs": [
+                      "Math",
+                      "Paper",
+                      "Properties",
+                      "Pages"
+                    ]
+                  },
+                  "children": [
                     {
-                      "type": "Button",
-                      "name": "ResultReset",
+                      "type": "Scroller",
+                      "name": "PaletteScroller",
                       "properties": {
-                        "Text": "Use the default",
-                        "Style": "flat",
-                        "HAlign": "Fill",
-                        "Enabled": false,
-                        "Focusable": false
-                      }
-                    },
-                    {
-                      "type": "Separator",
-                      "properties": {
-                        "Orientation": "Horizontal",
-                        "Height": 8
-                      }
-                    },
-                    {
-                      "type": "Label",
-                      "name": "LblPlot",
-                      "properties": {
-                        "Text": "Plot",
-                        "Style": "dim-label",
-                        "Font": "Bold 9",
-                        "HAlign": "Fill"
-                      }
-                    },
-                    {
-                      "type": "Panel",
-                      "name": "PlotXRow",
-                      "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4
+                        "VExpand": true,
+                        "HExpand": true,
+                        "Arrangement": "Vertical"
                       },
                       "children": [
                         {
-                          "type": "Label",
-                          "name": "LblPlotX",
+                          "type": "Panel",
+                          "name": "PaletteHost",
                           "properties": {
-                            "Text": "x =",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
-                          }
-                        },
-                        {
-                          "type": "TextBox",
-                          "name": "PlotXName",
-                          "properties": {
-                            "Text": "x",
-                            "HExpand": true,
-                            "Enabled": false,
-                            "AccessibleName": "Plot x expression"
+                            "Arrangement": "Vertical",
+                            "Spacing": 4,
+                            "Margin": 8
                           }
                         }
                       ]
                     },
                     {
                       "type": "Panel",
-                      "name": "PlotYRow",
+                      "name": "PgPaper",
                       "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4
+                        "Arrangement": "Vertical",
+                        "Spacing": 6,
+                        "Margin": 8
                       },
                       "children": [
                         {
                           "type": "Label",
-                          "name": "LblPlotY",
+                          "name": "LblRegions",
                           "properties": {
-                            "Text": "y =",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
+                            "Text": "Regions",
+                            "Style": "heading",
+                            "HAlign": "Start"
                           }
                         },
                         {
-                          "type": "TextBox",
-                          "name": "PlotExpression",
+                          "type": "ListBox",
+                          "name": "Outline",
                           "properties": {
-                            "Text": "",
                             "HExpand": true,
-                            "Enabled": false,
-                            "AccessibleName": "Plot y expression"
+                            "ActivateOnSingleClick": false,
+                            "Tooltip": "Select a region; double-click to edit it",
+                            "VExpand": true
+                          }
+                        },
+                        {
+                          "type": "Label",
+                          "name": "LblVariables",
+                          "properties": {
+                            "Text": "Variables",
+                            "Style": "heading",
+                            "HAlign": "Start"
+                          }
+                        },
+                        {
+                          "type": "ListBox",
+                          "name": "Variables",
+                          "properties": {
+                            "VExpand": true,
+                            "HExpand": true,
+                            "Tooltip": "Definitions and their values; double-click to edit one"
                           }
                         }
                       ]
                     },
                     {
-                      "type": "Panel",
-                      "name": "PlotRangeRow",
+                      "type": "Scroller",
+                      "name": "PropsScroller",
                       "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4
+                        "VExpand": true,
+                        "HExpand": true,
+                        "Arrangement": "Vertical"
                       },
                       "children": [
                         {
-                          "type": "Label",
-                          "name": "LblPlotRange",
+                          "type": "Panel",
+                          "name": "Sidebar",
                           "properties": {
-                            "Text": "x",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
-                          }
-                        },
-                        {
-                          "type": "TextBox",
-                          "name": "PlotXMin",
-                          "properties": {
-                            "Text": "0",
-                            "Width": 64,
-                            "Enabled": false,
-                            "AccessibleName": "Plot x minimum"
-                          }
-                        },
-                        {
-                          "type": "Label",
-                          "name": "LblPlotTo",
-                          "properties": {
-                            "Text": "to",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
-                          }
-                        },
-                        {
-                          "type": "TextBox",
-                          "name": "PlotXMax",
-                          "properties": {
-                            "Text": "6.283185307",
-                            "Width": 84,
-                            "Enabled": false,
-                            "AccessibleName": "Plot x maximum"
-                          }
+                            "Arrangement": "Vertical",
+                            "Spacing": 4,
+                            "Margin": 8,
+                            "HAlign": "Fill"
+                          },
+                          "children": [
+                            {
+                              "type": "Label",
+                              "name": "LblSelection",
+                              "properties": {
+                                "Text": "Selection",
+                                "HAlign": "Fill",
+                                "Style": "dim-label",
+                                "Font": "Bold 9"
+                              }
+                            },
+                            {
+                              "type": "Label",
+                              "name": "PropType",
+                              "properties": {
+                                "Text": "Nothing selected",
+                                "Font": "Bold 10",
+                                "HAlign": "Fill",
+                                "Wrap": true
+                              }
+                            },
+                            {
+                              "type": "Label",
+                              "name": "PropPage",
+                              "properties": {
+                                "Text": "",
+                                "Style": "dim-label",
+                                "HAlign": "Fill"
+                              }
+                            },
+                            {
+                              "type": "Label",
+                              "name": "PropSize",
+                              "properties": {
+                                "Text": "",
+                                "Style": "dim-label",
+                                "HAlign": "Fill"
+                              }
+                            },
+                            {
+                              "type": "Label",
+                              "name": "PropPos",
+                              "properties": {
+                                "Text": "",
+                                "Style": "dim-label",
+                                "HAlign": "Fill"
+                              }
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "TextStyleRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4,
+                                "Visible": false
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblTextStyle",
+                                  "properties": {
+                                    "Text": "Style",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "ComboBox",
+                                  "name": "RegionTextStyle",
+                                  "properties": {
+                                    "Items": [
+                                      "Body",
+                                      "Heading",
+                                      "Title"
+                                    ],
+                                    "Index": 0,
+                                    "HExpand": true,
+                                    "Enabled": false,
+                                    "AccessibleName": "Text style"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "TextAlignRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4,
+                                "Visible": false
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblTextAlign",
+                                  "properties": {
+                                    "Text": "Align",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "ComboBox",
+                                  "name": "RegionTextAlign",
+                                  "properties": {
+                                    "Items": [
+                                      "Left",
+                                      "Center",
+                                      "Right"
+                                    ],
+                                    "Index": 0,
+                                    "HExpand": true,
+                                    "Enabled": false,
+                                    "AccessibleName": "Text alignment"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Button",
+                              "name": "BtnRegionSettings",
+                              "properties": {
+                                "Text": "Region settings…",
+                                "Tooltip": "Edit this region in a dialog",
+                                "Focusable": false,
+                                "Style": "flat",
+                                "Height": 28,
+                                "HAlign": "Fill"
+                              }
+                            },
+                            {
+                              "type": "Separator",
+                              "properties": {
+                                "Orientation": "Horizontal",
+                                "Height": 8
+                              }
+                            },
+                            {
+                              "type": "Label",
+                              "name": "LblResultFormat",
+                              "properties": {
+                                "Text": "Result format",
+                                "Style": "dim-label",
+                                "Font": "Bold 9",
+                                "HAlign": "Fill"
+                              }
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "ResultModeRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblMode",
+                                  "properties": {
+                                    "Text": "Mode",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "ComboBox",
+                                  "name": "ResultMode",
+                                  "properties": {
+                                    "Items": [
+                                      "General",
+                                      "Decimal",
+                                      "Scientific",
+                                      "Engineering"
+                                    ],
+                                    "Index": 0,
+                                    "HExpand": true,
+                                    "Enabled": false,
+                                    "AccessibleName": "Result format mode"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "ResultPlacesRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblPlaces",
+                                  "properties": {
+                                    "Text": "Places",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "SpinBox",
+                                  "name": "ResultPlaces",
+                                  "properties": {
+                                    "Min": 0,
+                                    "Max": 12,
+                                    "Value": 3,
+                                    "Decimals": 0,
+                                    "Width": 70,
+                                    "Enabled": false,
+                                    "AccessibleName": "Result decimal places"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "ResultThresholdRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblThreshold",
+                                  "properties": {
+                                    "Text": "Exp ≥",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "SpinBox",
+                                  "name": "ResultThreshold",
+                                  "properties": {
+                                    "Min": 0,
+                                    "Max": 15,
+                                    "Value": 3,
+                                    "Decimals": 0,
+                                    "Width": 70,
+                                    "Enabled": false,
+                                    "AccessibleName": "Exponential threshold"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "CheckButton",
+                              "name": "ResultTrailing",
+                              "properties": {
+                                "Text": "Trailing zeros",
+                                "Enabled": false,
+                                "Focusable": true
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "name": "ResultReset",
+                              "properties": {
+                                "Text": "Use the default",
+                                "Style": "flat",
+                                "HAlign": "Fill",
+                                "Enabled": false,
+                                "Focusable": false
+                              }
+                            },
+                            {
+                              "type": "Separator",
+                              "properties": {
+                                "Orientation": "Horizontal",
+                                "Height": 8
+                              }
+                            },
+                            {
+                              "type": "Label",
+                              "name": "LblPlot",
+                              "properties": {
+                                "Text": "Plot",
+                                "Style": "dim-label",
+                                "Font": "Bold 9",
+                                "HAlign": "Fill"
+                              }
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "PlotXRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblPlotX",
+                                  "properties": {
+                                    "Text": "x =",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "PlotXName",
+                                  "properties": {
+                                    "Text": "x",
+                                    "HExpand": true,
+                                    "Enabled": false,
+                                    "AccessibleName": "Plot x expression"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "PlotYRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblPlotY",
+                                  "properties": {
+                                    "Text": "y =",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "PlotExpression",
+                                  "properties": {
+                                    "Text": "",
+                                    "HExpand": true,
+                                    "Enabled": false,
+                                    "AccessibleName": "Plot y expression"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "PlotRangeRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblPlotRange",
+                                  "properties": {
+                                    "Text": "x",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "PlotXMin",
+                                  "properties": {
+                                    "Text": "0",
+                                    "Width": 64,
+                                    "Enabled": false,
+                                    "AccessibleName": "Plot x minimum"
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblPlotTo",
+                                  "properties": {
+                                    "Text": "to",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "PlotXMax",
+                                  "properties": {
+                                    "Text": "6.283185307",
+                                    "Width": 84,
+                                    "Enabled": false,
+                                    "AccessibleName": "Plot x maximum"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "TextBox",
+                              "name": "PlotLabel",
+                              "properties": {
+                                "Text": "",
+                                "Placeholder": "Legend label",
+                                "Enabled": false,
+                                "AccessibleName": "Plot legend label"
+                              }
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "PlotStyleRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblPlotStyle",
+                                  "properties": {
+                                    "Text": "Line",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "ComboBox",
+                                  "name": "PlotStyle",
+                                  "properties": {
+                                    "Items": [
+                                      "Solid",
+                                      "Dashed",
+                                      "Dotted"
+                                    ],
+                                    "Index": 0,
+                                    "HExpand": true,
+                                    "Enabled": false,
+                                    "AccessibleName": "Plot line style"
+                                  }
+                                },
+                                {
+                                  "type": "SpinBox",
+                                  "name": "PlotWidth",
+                                  "properties": {
+                                    "Min": 1,
+                                    "Max": 6,
+                                    "Value": 2,
+                                    "Width": 58,
+                                    "Enabled": false,
+                                    "AccessibleName": "Plot line width"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "PlotColorRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblPlotColor",
+                                  "properties": {
+                                    "Text": "Color",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "ComboBox",
+                                  "name": "PlotColor",
+                                  "properties": {
+                                    "Items": [
+                                      "Blue",
+                                      "Orange",
+                                      "Green",
+                                      "Red",
+                                      "Purple",
+                                      "Black"
+                                    ],
+                                    "Index": 0,
+                                    "HExpand": true,
+                                    "Enabled": false,
+                                    "AccessibleName": "Plot line color"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "PlotLegendRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 4
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblPlotLegend",
+                                  "properties": {
+                                    "Text": "Legend",
+                                    "Style": "dim-label",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "ComboBox",
+                                  "name": "PlotLegend",
+                                  "properties": {
+                                    "Items": [
+                                      "Top left",
+                                      "Top right",
+                                      "Bottom left",
+                                      "Bottom right",
+                                      "None"
+                                    ],
+                                    "Index": 0,
+                                    "HExpand": true,
+                                    "Enabled": false,
+                                    "AccessibleName": "Plot legend position"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     },
                     {
-                      "type": "TextBox",
-                      "name": "PlotLabel",
+                      "type": "Scroller",
+                      "name": "PagesScroller",
                       "properties": {
-                        "Text": "",
-                        "Placeholder": "Legend label",
-                        "Enabled": false,
-                        "AccessibleName": "Plot legend label"
-                      }
-                    },
-                    {
-                      "type": "Panel",
-                      "name": "PlotStyleRow",
-                      "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4
+                        "VExpand": true,
+                        "HExpand": true,
+                        "Arrangement": "Vertical"
                       },
                       "children": [
                         {
-                          "type": "Label",
-                          "name": "LblPlotStyle",
+                          "type": "Panel",
+                          "name": "PagesHost",
                           "properties": {
-                            "Text": "Line",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
-                          }
-                        },
-                        {
-                          "type": "ComboBox",
-                          "name": "PlotStyle",
-                          "properties": {
-                            "Items": [
-                              "Solid",
-                              "Dashed",
-                              "Dotted"
-                            ],
-                            "Index": 0,
-                            "HExpand": true,
-                            "Enabled": false,
-                            "AccessibleName": "Plot line style"
-                          }
-                        },
-                        {
-                          "type": "SpinBox",
-                          "name": "PlotWidth",
-                          "properties": {
-                            "Min": 1,
-                            "Max": 6,
-                            "Value": 2,
-                            "Width": 58,
-                            "Enabled": false,
-                            "AccessibleName": "Plot line width"
+                            "Arrangement": "Vertical",
+                            "Spacing": 8,
+                            "Margin": 8,
+                            "HAlign": "Fill"
                           }
                         }
                       ]
-                    },
+                    }
+                  ]
+                },
+                {
+                  "type": "Scroller",
+                  "name": "Scroll",
+                  "properties": {
+                    "Arrangement": "Vertical",
+                    "HExpand": true,
+                    "VExpand": true,
+                    "Scrollbars": "Vertical",
+                    "FollowFocus": false
+                  },
+                  "children": [
                     {
                       "type": "Panel",
-                      "name": "PlotColorRow",
+                      "name": "Body",
                       "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4
+                        "Arrangement": "Vertical",
+                        "Spacing": 0,
+                        "HExpand": true
                       },
                       "children": [
                         {
-                          "type": "Label",
-                          "name": "LblPlotColor",
+                          "type": "Panel",
+                          "name": "Regions",
                           "properties": {
-                            "Text": "Color",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
+                            "Arrangement": "Vertical",
+                            "Spacing": 8,
+                            "HAlign": "Fill"
                           }
                         },
                         {
-                          "type": "ComboBox",
-                          "name": "PlotColor",
+                          "type": "Panel",
+                          "name": "PageSurface",
                           "properties": {
-                            "Items": [
-                              "Blue",
-                              "Orange",
-                              "Green",
-                              "Red",
-                              "Purple",
-                              "Black"
-                            ],
-                            "Index": 0,
-                            "HExpand": true,
-                            "Enabled": false,
-                            "AccessibleName": "Plot line color"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "type": "Panel",
-                      "name": "PlotLegendRow",
-                      "properties": {
-                        "Arrangement": "Horizontal",
-                        "Spacing": 4
-                      },
-                      "children": [
-                        {
-                          "type": "Label",
-                          "name": "LblPlotLegend",
-                          "properties": {
-                            "Text": "Legend",
-                            "Style": "dim-label",
-                            "VAlign": "Center"
-                          }
-                        },
-                        {
-                          "type": "ComboBox",
-                          "name": "PlotLegend",
-                          "properties": {
-                            "Items": [
-                              "Top left",
-                              "Top right",
-                              "Bottom left",
-                              "Bottom right",
-                              "None"
-                            ],
-                            "Index": 0,
-                            "HExpand": true,
-                            "Enabled": false,
-                            "AccessibleName": "Plot legend position"
-                          }
+                            "Arrangement": "Fixed",
+                            "Visible": false,
+                            "HAlign": "Center"
+                          },
+                          "children": [
+                            {
+                              "type": "DrawingArea",
+                              "name": "PageCanvas",
+                              "properties": {
+                                "Focusable": true,
+                                "AcceptFiles": true,
+                                "Height": 900,
+                                "Width": 643
+                              }
+                            }
+                          ]
                         }
                       ]
                     }
@@ -1228,93 +1461,18 @@
               ]
             },
             {
-              "type": "Scroller",
-              "name": "PagesScroller",
+              "type": "Label",
+              "name": "Status",
               "properties": {
-                "VExpand": true,
-                "HExpand": true,
-                "Arrangement": "Vertical"
-              },
-              "children": [
-                {
-                  "type": "Panel",
-                  "name": "PagesHost",
-                  "properties": {
-                    "Arrangement": "Vertical",
-                    "Spacing": 8,
-                    "Margin": 8,
-                    "HAlign": "Fill"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "Scroller",
-          "name": "Scroll",
-          "properties": {
-            "Arrangement": "Vertical",
-            "HExpand": true,
-            "VExpand": true,
-            "Scrollbars": "Vertical",
-            "FollowFocus": false
-          },
-          "children": [
-            {
-              "type": "Panel",
-              "name": "Body",
-              "properties": {
-                "Arrangement": "Vertical",
-                "Spacing": 0,
-                "HExpand": true
-              },
-              "children": [
-                {
-                  "type": "Panel",
-                  "name": "Regions",
-                  "properties": {
-                    "Arrangement": "Vertical",
-                    "Spacing": 8,
-                    "HAlign": "Fill"
-                  }
-                },
-                {
-                  "type": "Panel",
-                  "name": "PageSurface",
-                  "properties": {
-                    "Arrangement": "Fixed",
-                    "Visible": false,
-                    "HAlign": "Center"
-                  },
-                  "children": [
-                    {
-                      "type": "DrawingArea",
-                      "name": "PageCanvas",
-                      "properties": {
-                        "Focusable": true,
-                        "AcceptFiles": true,
-                        "Height": 900,
-                        "Width": 643
-                      }
-                    }
-                  ]
-                }
-              ]
+                "Style": "dim-label",
+                "HAlign": "Fill",
+                "Wrap": true,
+                "Margin": 4
+              }
             }
           ]
         }
       ]
-    },
-    {
-      "type": "Label",
-      "name": "Status",
-      "properties": {
-        "Style": "dim-label",
-        "HAlign": "Fill",
-        "Wrap": true,
-        "Margin": 4
-      }
     },
     {
       "type": "DrawingArea",

@@ -3,7 +3,7 @@
 #
 # A paragraph typed in place, then Close paper: the question appears; Escape
 # keeps the paper and its file as they were, and Save writes the change and
-# starts a new blank paper.
+# returns to the welcome page, with nothing open.
 #
 #   ./tests/unsaved.sh
 set -euo pipefail
@@ -95,7 +95,7 @@ if grep -q 'cambio' "$PAPER"; then
 fi
 
 # Save: the focus starts on Save, so Return presses it.  The paper is written
-# and File > Close paper leaves a new blank one.
+# and File > Close paper returns to the welcome page.
 xdotool mousemove 700 308 click 1; sleep 0.3
 xdotool key ctrl+w; sleep 1.2
 xdotool key Return; sleep 2.5
@@ -111,9 +111,9 @@ if [[ -z $WID ]]; then
 fi
 name=$(xdotool getwindowname "$WID")
 case "$name" in
-    Untitled*) ;;
+    "Math Papper") ;;
     *)
-        echo "unsaved: Save did not start a blank paper (title '$name')" >&2
+        echo "unsaved: Save did not return to the welcome page (title '$name')" >&2
         exit 1
         ;;
 esac

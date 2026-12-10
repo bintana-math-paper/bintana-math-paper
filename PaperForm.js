@@ -15,6 +15,13 @@
  */
 "use strict";
 
+/* The two things the window can be, as pages of `Pages` -- a `Switcher` with
+ * no strip, so one of them is on screen and there is nothing to click between
+ * them.  A window with no paper shows `PAGE_WELCOME`, the ways in; a paper
+ * shows `PAGE_WORK`, the sheet and its tools. */
+const PAGE_WELCOME = 0;
+const PAGE_WORK    = 1;
+
 class PaperForm extends Form {
 
     /* The selected regions: `pageSelection` is the primary and `selection`
@@ -251,6 +258,7 @@ class PaperForm extends Form {
         this.mathmlPath = "";
         this.pdfPath = "";
         this.checkFlag = false;
+        this.checkWelcomeFlag = false;
         this.readOnly = false;
         this.examplePath = "";
         this.templateFiles = [];
@@ -266,6 +274,8 @@ class PaperForm extends Form {
                 this.pdfPath = argument.slice(6);
             else if (argument === "--check")
                 this.checkFlag = true;
+            else if (argument === "--check-welcome")
+                this.checkWelcomeFlag = true;
             else if (argument.indexOf("--check=") === 0) {
                 this.checkFlag = true;
                 this.checkPath = argument.slice(8);
@@ -291,6 +301,14 @@ class PaperForm extends Form {
                 if (this.document)
                     this.dropFiles(this.dropArgs, this.dropPoint());
             });
+
+        /* The empty-start check is about the window with nothing named, so it
+         * neither opens a path nor reopens the last paper. */
+        if (this.checkWelcomeFlag) {
+            this.showWelcome();
+            Timer.After(150, () => this.checkWelcome());
+            return;
+        }
 
         try {
             let given = Application.Arguments[0];
@@ -321,14 +339,137 @@ class PaperForm extends Form {
                 return;
             }
         }
-        this.newDocument(Document.example(), "");
+        this.showWelcome();
         Timer.After(150, () => this.offerUntitledRecovery());
         if (this.startPage)
             Timer.After(300, () => this.startPageView());
         this.scheduleOutput();
     }
 
+    /*
+     * **A window with no paper is the welcome page**, not the workspace with
+     * nothing in it: a toolbar whose every button needs a document, a sheet
+     * of no regions and a status line that has to say "No paper".  What it
+     * shows instead is what it can do -- start a paper, open one, go back to
+     * a recent one, or look at the example (`PAGE_WELCOME`).  The sheet is
+     * the other page (`PAGE_WORK`), and opening or starting a paper brings it
+     * up (`newDocument`).
+     *
+     * The menu bar is on the window and not on the page, so the commands that
+     * need a paper are greyed here (`documentCommands`) rather than left to
+     * crash.  Nothing returns to this page when a paper is open; Close paper
+     * is the way back.
+     */
+    showWelcome() {
+        this.clearSheet();
+        /* A pass, a plane trace or a 3D scene still running belongs to the
+         * paper that is going away; closing to the welcome page is not a
+         * pause, and its answer must not land on the next paper. */
+        if (this.timer) {
+            this.timer.Stop();
+            this.timer = null;
+        }
+        if (this.planeJobs) {
+            this.planeJobs.forEach((job) => job.task.Stop({ KillAfter: 0 }));
+            this.planeJobs.clear();
+            if (this.planeWindow)
+                this.planeWindow.clear();
+        }
+        if (this.passJob) {
+            this.passJob.task.Stop({ KillAfter: 0 });
+            this.passJob = null;
+            Engine.passing = false;
+            this.passAgain = false;
+            this.passWaiters = [];
+        }
+        this.cancelScenes();
+        this.document = null;
+        this.path = "";
+        this.readOnly = false;
+        this.examplePath = "";
+        this.dirty = false;
+        this.views = [];
+        if (this.undo) {
+            this.undo.Clear();
+            this.undo.MarkClean();
+            this.updateUndo();
+        }
+        this.committed = "";
+        this.currentState = null;
+        this.pageSelection = -1;
+        Pages.Current = PAGE_WELCOME;
+        this.documentCommands(false);
+        this.updateTitle();
+        Status.Text = "No paper open";
+        this.showRecent();
+        Timer.After(0, () => {
+            if (this.recentFiles && this.recentFiles.length)
+                BtnWelcomeOpen.SetFocus();
+            else
+                BtnWelcomeNew.SetFocus();
+        });
+    }
+
+    /* The workspace, which is where the window goes as soon as there is a
+     * paper to show. */
+    showWork() {
+        Pages.Current = PAGE_WORK;
+        this.documentCommands(true);
+    }
+
+    /* The commands that need an open paper.  One list, because the menu bar
+     * is on the window and a command left enabled on the welcome page would
+     * reach a document that is not there.  Undo and Redo follow the history
+     * instead (`updateUndo`), and New, Open, the recents, Templates, Examples
+     * and Preferences are always available. */
+    documentCommands(on) {
+        for (const name of [
+            "MnuFileSave", "MnuFileSaveAs", "MnuFileProperties",
+            "MnuFileImport", "MnuFilePdf", "MnuFilePrint",
+            "MnuLatex", "MnuMathml", "MnuPng", "MnuFileClose",
+            "MnuEditCut", "MnuEditCopyRegion", "MnuEditCopyImage",
+            "MnuEditPaste", "MnuEditDuplicate", "MnuEditDelete",
+            "MnuEditCopy", "MnuEditFind", "MnuEditFindNext",
+            "MnuViewGrid", "MnuViewMargins", "MnuViewZoomIn",
+            "MnuViewZoomOut", "MnuViewZoomReset",
+            "MnuViewZoomWidth", "MnuViewPage", "MnuViewProblems",
+            "MnuViewZoom",
+            "MnuInsertMath", "MnuInsertText", "MnuInsertPlot",
+            "MnuInsertPlot3d", "MnuInsertData", "MnuInsertTable",
+            "MnuInsertImage", "MnuInsertMatrix",
+            "MnuInsertMatrixFormula", "MnuInsertSolve",
+            "MnuInsertOde", "MnuInsertFunction", "MnuInsertUnit",
+            "MnuInsertGreek", "MnuInsertPage",
+            "MnuFormatResult", "MnuFormatPlot", "MnuFormatCrop",
+            "MnuFormatEquation", "MnuFormatText", "MnuFormatBold",
+            "MnuFormatItalic", "MnuFormatList",
+            "MnuFormatAlignLeft", "MnuFormatAlignCenter",
+            "MnuFormatAlignRight",
+            "MnuFormatRegionsLeft", "MnuFormatRegionsTop",
+            "MnuFormatDistributeH", "MnuFormatDistributeV",
+            "MnuFormatSeparate",
+            "MnuFormatGroup", "MnuFormatUngroup", "MnuFormatFront",
+            "MnuFormatBack",
+            "MnuMathCalculate", "MnuMathAuto", "MnuMathSteps",
+            "MnuMathPrecision", "MnuMathFactor"]) {
+            const item = this[name];
+            if (item)
+                item.Enabled = on;
+            else
+                Logger.Warning("math-papper: no menu item " + name);
+        }
+    }
+
+    /* Close paper, and the window goes back to offering the ways in: the
+     * paper's own widgets go with it, so nothing keeps editing a document
+     * that is no longer open. */
+    closePaper() {
+        this.showWelcome();
+    }
+
     startPageView() {
+        if (!this.document)
+            return;
         if (this.startInline >= 0)
             Timer.After(250, () => this.startSheetEdit(this.startInline));
     }
@@ -344,6 +485,11 @@ class PaperForm extends Form {
          * are applied, and a control is captured once GTK has laid it out */
         Timer.After(1200, () => this.whenCalculated(() => Timer.After(100, () => {
             if (this.checkFlag) {
+                if (!this.document) {
+                    Console.WriteLine("ok: no paper to check");
+                    Application.Quit(0);
+                    return;
+                }
                 const problems = [];
                 const dropped = this.document.dropped || [];
                 if (dropped.length)
@@ -375,15 +521,17 @@ class PaperForm extends Form {
             }
             if (this.mathmlPath) {
                 try {
-                    File.Save(this.mathmlPath,
-                              Mathml.document(this.document));
+                    if (this.document)
+                        File.Save(this.mathmlPath,
+                                  Mathml.document(this.document));
                 } catch (error) {
                     Logger.Warning("math-papper MathML: " + error.message);
                 }
             }
             if (this.pdfPath) {
                 try {
-                    Pdf.write(this.pdfPath, this.document, this.engine);
+                    if (this.document)
+                        Pdf.write(this.pdfPath, this.document, this.engine);
                 } catch (error) {
                     Logger.Warning("math-papper PDF: " + error.message);
                 }
@@ -399,6 +547,7 @@ class PaperForm extends Form {
         this.path = path || "";
         this.readOnly = false;
         this.examplePath = "";
+        this.showWork();
         if (this.BtnEditExample)
             this.BtnEditExample.Visible = false;
         /* An old flow paper is placed after it has been evaluated: the
@@ -511,20 +660,7 @@ class PaperForm extends Form {
         const scrollY = Scroll.ScrollY;
         if (this.document)
             Document.placeFlow(this.document);
-        if (this.sheetEdit) {
-            this.sheetEdit.view.Remove();
-            this.sheetEdit.host.Remove();
-            if (this.sheetEdit.ring)
-                for (let i = 0; i < this.sheetEdit.ring.length; i++)
-                    this.sheetEdit.ring[i].Remove();
-            this.sheetEdit = null;
-        }
-        this.sheetResize = null;
-        this.sheetDrag = null;
-        this.sheetInsert = null;
-        this.sheetCrop = null;
-        this.views = [];
-        Regions.Clear();
+        this.clearSheet();
 
         /* An editor per region is made the first time one is needed
          * (`viewAt`): they are hidden until a region is edited in place, and
@@ -546,6 +682,31 @@ class PaperForm extends Form {
         Scroll.ScrollY = Math.max(0, scrollY);
         this.refreshOutline();
         this.schedulePages();
+    }
+
+    /* The in-place editor and the region views go: a rebuild makes them
+     * again, and a window with no paper (`showWelcome`) has nothing for them
+     * to show.  The text editor's blinking stops with its host, or it would
+     * keep a timer on a widget that is gone. */
+    clearSheet() {
+        if (this.sheetEdit) {
+            const edit = this.sheetEdit;
+            if (edit.text && edit.view.stopEditing)
+                edit.view.stopEditing();
+            this.sheetEdit = null;
+            edit.view.onBareEscape = null;
+            edit.view.Remove();
+            edit.host.Remove();
+            if (edit.ring)
+                for (let i = 0; i < edit.ring.length; i++)
+                    edit.ring[i].Remove();
+        }
+        this.sheetResize = null;
+        this.sheetDrag = null;
+        this.sheetInsert = null;
+        this.sheetCrop = null;
+        this.views = [];
+        Regions.Clear();
     }
 
     /* A pass is a worker's (`EvalTask`): the window resets the calculator,
@@ -4647,12 +4808,25 @@ class PaperForm extends Form {
         this.syncZoomMenu();
     }
 
+    /* One decision for the menu's Open recent and the welcome page's list:
+     * the same papers, in the same order, with the folder beside a name that
+     * two papers can share.  **With nothing to go back to, the door to
+     * suggest is the other one** -- a first run's blue button is New, while
+     * after one paper it is Open. */
     showRecent() {
         const items = this.recentFiles.slice(0, this.prefs.recent);
-        this.MnuFileRecent.Items = items.length
-            ? items.map((path) => Path.Name(path) + "  —  " + Path.Parent(path))
-            : [];
+        const labels = items.map((path) =>
+            Path.Name(path) + "  —  " + Path.Parent(path));
+        this.MnuFileRecent.Items = labels;
         this.MnuFileRecent.Enabled = items.length > 0;
+
+        const empty = items.length === 0;
+        WelcomeRecent.Items = empty ? [Locale.Text("(none yet)")] : labels;
+        LblWelcomeRecent.Visible = !empty;
+        WelcomeRecent.Visible    = !empty;
+        WelcomeRecent.Enabled    = !empty;
+        BtnWelcomeOpen.Style = empty ? "" : "suggested-action";
+        BtnWelcomeNew.Style  = empty ? "suggested-action" : "";
     }
 
     /* The papers that show what the program does, from the project's
@@ -4691,7 +4865,21 @@ class PaperForm extends Form {
         this.showRecent();
     }
 
-    MnuFileRecent_Click(index) {
+    MnuFileRecent_Click(index) { this.openRecent(index); }
+
+    /* A row of the welcome page's list is the menu's entry of the same
+     * index, so it opens the same paper.  The selection is dropped
+     * afterwards: choosing the paper that is already chosen is not a change,
+     * and GTK rightly does not report one -- so the same row twice would do
+     * nothing the second time. */
+    WelcomeRecent_Select() {
+        const index = WelcomeRecent.Index;
+        WelcomeRecent.Index = -1;
+        if (index >= 0)
+            this.openRecent(index);
+    }
+
+    openRecent(index) {
         const path = this.recentFiles[index];
         if (!path)
             return;
@@ -4857,12 +5045,7 @@ class PaperForm extends Form {
     /* ---------------------------------------------------------- File menu */
 
     MnuFileClose_Click() {
-        this.whenSaved(() => {
-            const blank = new Document("");
-            blank.precision = this.prefs.precision;
-            this.newDocument(blank, "");
-            this.Status.Text = "A new paper";
-        });
+        this.whenSaved(() => this.closePaper());
     }
 
     /* ---------------------------------------------------------- Edit menu */
@@ -6714,6 +6897,18 @@ class PaperForm extends Form {
         this.commit("Precision");
     }
 
+    /* The welcome page's doors are the commands the toolbar and the menu
+     * already carry: the page exists because a window with no paper has
+     * nowhere else to put them, not because they are different commands. */
+    BtnWelcomeNew_Click()     { this.BtnNew_Click(); }
+    BtnWelcomeOpen_Click()    { this.BtnOpen_Click(); }
+    BtnWelcomeExample_Click() {
+        this.whenSaved(() => {
+            this.newDocument(Document.example(), "");
+            this.Status.Text = "The example paper";
+        });
+    }
+
     BtnNew_Click() {
         this.whenSaved(() => {
             const blank = new Document("");
@@ -6802,6 +6997,111 @@ class PaperForm extends Form {
 
     BtnUndo_Click() { this.undoStep(); }
     BtnRedo_Click() { this.redoStep(); }
+
+    /* `--check-welcome`, without a person: the page a start with no paper
+     * lands on, the commands a paper owns greyed, and the ways in working.
+     * The values are the assertion, as in `--check`; there is no golden. */
+    checkWelcome() {
+        let ok = true;
+        const eq = (what, got, want) => {
+            const same = got === want;
+            Console.WriteLine("welcome " + what + ": " + got +
+                              (same ? " ok" : " (want " + want + ") FAILED"));
+            return same;
+        };
+        try {
+            /* A bare stack, not a notebook: there is nothing to click between
+             * a paper and no paper, and a strip over an empty workspace would
+             * be a tab strip with nothing in it. */
+            ok = eq("the pages are a bare stack", Pages.Strip, "None") && ok;
+            ok = eq("with two of them", Pages.Count, 2) && ok;
+
+            /* A start with nothing named leaves nothing open, which is the
+             * one thing the page exists to say. */
+            ok = eq("no paper is loaded", this.document, null) && ok;
+            ok = eq("and the page is the welcome one", Pages.Current,
+                    PAGE_WELCOME) && ok;
+
+            /* The menu bar is on the window, so the commands that need a
+             * paper have to be greyed here or they would be a crash rather
+             * than a grey line; New and Open stay. */
+            ok = eq("Save is greyed", this.MnuFileSave.Enabled, false) && ok;
+            ok = eq("Save as", this.MnuFileSaveAs.Enabled, false) && ok;
+            ok = eq("Export PNG", this.MnuPng.Enabled, false) && ok;
+            ok = eq("Close paper", this.MnuFileClose.Enabled, false) && ok;
+            ok = eq("Insert Math", this.MnuInsertMath.Enabled, false) && ok;
+            ok = eq("Format Group", this.MnuFormatGroup.Enabled, false) && ok;
+            ok = eq("Calculate", this.MnuMathCalculate.Enabled, false) && ok;
+            ok = eq("Find", this.MnuEditFind.Enabled, false) && ok;
+            ok = eq("while New", this.MnuFileNew.Enabled, true) && ok;
+            ok = eq("and Open", this.MnuFileOpen.Enabled, true) && ok;
+            ok = eq("and Preferences", this.MnuEditPreferences.Enabled,
+                    true) && ok;
+
+            /* The list, empty and not: one place decides whether there is
+             * anything to open, so the menu and the page cannot disagree. */
+            this.recentFiles = [];
+            this.showRecent();
+            ok = eq("an empty list says so", WelcomeRecent.Items[0],
+                    Locale.Text("(none yet)")) && ok;
+            ok = eq("the menu is out of reach", this.MnuFileRecent.Enabled,
+                    false) && ok;
+            ok = eq("and so is the page's", WelcomeRecent.Enabled, false) && ok;
+            ok = eq("with no heading over it", LblWelcomeRecent.Visible,
+                    false) && ok;
+            ok = eq("and no empty box", WelcomeRecent.Visible, false) && ok;
+            ok = eq("New is the door suggested", BtnWelcomeNew.Style,
+                    "suggested-action") && ok;
+            ok = eq("and Open is not", BtnWelcomeOpen.Style, "") && ok;
+
+            /* Two papers, so the folder beside the name is what tells them
+             * apart -- two papers called `paper.mpaper` are two papers. */
+            const one = Path.Join(Application.Directory, "examples", "plane.mpaper");
+            const two = Path.Join(Application.Directory, "examples", "odes.mpaper");
+            this.recentFiles = [one, two];
+            this.showRecent();
+            ok = eq("both are listed", WelcomeRecent.Count, 2) && ok;
+            ok = eq("with the folder beside the name", WelcomeRecent.Items[0],
+                    Path.Name(one) + "  —  " + Path.Parent(one)) && ok;
+            ok = eq("and the heading is there", LblWelcomeRecent.Visible,
+                    true) && ok;
+            ok = eq("and the list is there", WelcomeRecent.Visible,
+                    true) && ok;
+            ok = eq("and the list can be chosen from", WelcomeRecent.Enabled,
+                    true) && ok;
+            ok = eq("and the menu agrees", this.MnuFileRecent.Enabled,
+                    true) && ok;
+            ok = eq("Open is the door suggested", BtnWelcomeOpen.Style,
+                    "suggested-action") && ok;
+            ok = eq("and New is not", BtnWelcomeNew.Style, "") && ok;
+
+            /* A door opens the workspace and gives it back its commands. */
+            this.BtnWelcomeExample_Click();
+            ok = eq("the example brings the workspace up", Pages.Current,
+                    PAGE_WORK) && ok;
+            ok = eq("with a paper in it", this.document !== null, true) && ok;
+            ok = eq("and Save back", this.MnuFileSave.Enabled, true) && ok;
+
+            /* Close paper is the way back, and the window is empty again. */
+            this.closePaper();
+            ok = eq("Close paper returns to the welcome page", Pages.Current,
+                    PAGE_WELCOME) && ok;
+            ok = eq("with nothing open again", this.document, null) && ok;
+            ok = eq("and the commands greyed again",
+                    this.MnuFileSave.Enabled, false) && ok;
+
+            /* New is the other door, and it opens a blank paper. */
+            this.BtnWelcomeNew_Click();
+            ok = eq("New brings the workspace up", Pages.Current,
+                    PAGE_WORK) && ok;
+            ok = eq("with a blank paper", this.document !== null, true) && ok;
+            ok = eq("and nothing to save yet", this.dirty, false) && ok;
+        } catch (error) {
+            Console.WriteLine("welcome FAILED: " + error.message);
+            ok = false;
+        }
+        Application.Quit(ok ? 0 : 1);
+    }
 
     /* Returning true keeps the window open: a paper with unsaved changes
      * asks first.  The debug flags close without asking. */

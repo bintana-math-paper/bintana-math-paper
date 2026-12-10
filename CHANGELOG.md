@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The window opens on a **welcome page** with New, Open, the recent papers and
+  the example, instead of a paper nobody asked for.  Close paper returns to
+  it, and the commands that need a paper are greyed while nothing is open.
+
 ## 0.1 — 2026-12-08
 
 The first usable slice of the calculation paper.

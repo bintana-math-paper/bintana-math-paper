@@ -29,8 +29,12 @@ JSON.  Every result, 2D view, curve and PDF is recomputed from that source.
 
 ## Getting started
 
-The window opens a small example paper.  Click a formula and type; `Enter`
-evaluates the line, `:=` defines a name and a trailing `=` shows the result:
+The window opens on a **welcome page**: it offers a new paper, a paper to
+open, the papers opened recently and the example, and the sheet and its tools
+arrive when one of them is taken.  **Close paper** (`Ctrl+W`) returns there,
+with nothing open.  Once a paper is on the sheet, click a formula and type;
+`Enter` evaluates the line, `:=` defines a name and a trailing `=` shows the
+result:
 
 ```text
 mass := 2 kg
@@ -53,9 +57,10 @@ the qalculate library and starts the application.
   text styles, bold/italic/list, text alignment, *Align and distribute regions*, group/ungroup and *Separate
   overlapping regions*), **Math** (Calculate now, Automatic calculation, Factor) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
-  **File > New paper** starts a blank sheet; the first window opens a small
-  example paper.  The window title names the paper and marks it with `•`
-  while it has unsaved changes.  A paper with unsaved changes asks before it
+  **File > New paper** starts a blank sheet; a window with no paper is the
+  welcome page, which offers New, Open, the papers opened recently and the
+  example, and **Close paper** goes back to it.  The window title names the
+  paper and marks it with `•` while it has unsaved changes.  A paper with unsaved changes asks before it
   is closed, replaced or the window goes, and that question can **save** the
   paper, discard the changes or cancel the action.  A paper's changes are
   also copied to a `.autosave` beside it every half minute, and a paper that
@@ -483,9 +488,12 @@ bintana-gui . paper.mpaper --check
 ```
 
 The same run writes `--capture=<dir>/window.png` or `--mathml=<file>.html`
-instead, and closes.
+instead, and closes.  `--check-welcome` starts with no paper and asserts the
+welcome page: nothing is open, the commands that need a paper are greyed, and
+New, Open and the recents are the ways in.
 
-The app opens a small example paper.  **Notation** opens a sheet with every
+The app opens on the welcome page, whose *Open the example paper* door starts
+the small example.  **Notation** opens a sheet with every
 form the 2D typesetter knows.  **Help > Keyboard shortcuts** (F1) lists every
 key of the sheet, the formula editor and the text editor.
 
@@ -1080,7 +1088,9 @@ check the saved document; `tests/undo.sh` checks that text typed in place
 survives Undo/Redo and that a move is undone after a snapshot restore;
 `tests/unsaved.sh` checks that the unsaved-changes question saves, discards or
 cancels; `tests/untitled.sh` seeds the cache with an unsaved paper, checks
-that Discard removes it and Recover opens it; `tests/drop.sh` drops a CSV
+that Discard removes it and Recover opens it; `tests/welcome.sh` checks the
+page a start with no paper lands on, with its greyed commands and its ways in;
+`tests/drop.sh` drops a CSV
 onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
 picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;

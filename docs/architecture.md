@@ -686,10 +686,19 @@ sidebar's Result format card edits the selected region; the Format menu
 reveals it.  A math region without `=` is displayed without a result, which is
 Mathcad's rule: `=` is what asks for the value.
 
-### The sheet
+### The welcome page and the sheet
 
-The window opens on the sheet: one `PageCanvas` draws the pages and the
-regions are **objects with a place**, `{ page, x, y, width, height }` in
+The window has two pages in a `Switcher` with no strip: **the welcome page**
+(`WelcomeBox`) and the workspace (`WorkBox`, the toolbars, the split and the
+status).  A start with no paper named shows the welcome page instead of a
+sheet nobody asked for; its doors are New, Open, the recent papers and the
+example, and `documentCommands(false)` greys every menu item that needs a
+document.  `newDocument` is the one place that switches to the workspace, and
+`MnuFileClose_Click` is the way back.  The recent list is one decision for the
+menu and the page (`showRecent`), so the two cannot disagree.
+
+Once a paper is open, the window is the sheet: one `PageCanvas` draws the
+pages and the regions are **objects with a place**, `{ page, x, y, width, height }` in
 points.  The document is the only state.  `Pdf.write` draws the same objects
 at the same coordinates, so the sheet and the PDF agree by construction, and
 moving a plot is a geometry change that never invalidates a result
