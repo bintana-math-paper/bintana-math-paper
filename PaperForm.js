@@ -246,10 +246,15 @@ class PaperForm extends Form {
 
         this.loadPreferences();
         Workspace.Position = this.sidebarWidth;
-        /* Letting the divider go keeps the width it was left at. */
-        Workspace.On("MouseUp", () => this.rememberSidebarWidth());
         this.buildPalette();
         this.buildMenus();
+        /* **A `Split` has no event for its divider moving** (the handle takes
+         * the drag, and the control's own `MouseUp` never sees it), so the
+         * palette's column count is kept in step by looking at the width.  A
+         * fifth of a second is the same beat the window already uses for its
+         * own timers, and it costs one comparison. */
+        this.paletteAt = Math.round(this.sidebarWidth);
+        this.paletteTimer = Timer.Every(200, () => this.watchPalette());
         /* the sheet has the keyboard from the start: left to GTK, the first
          * entry took it, and the digits field kept its text selected */
         PageCanvas.SetFocus();
@@ -1860,10 +1865,12 @@ class PaperForm extends Form {
         this.updateUndo();
     }
 
-    /* The desk follows the window's width. */
+    /* The sheet's view follows the window's width, and a narrow window may
+     * clamp the divider: both the page and the palette are remeasured. */
     Form_Resize() {
         if (this.document)
             this.renderPageView();
+        this.fitPalette();
     }
 
     /* --------------------------------------------------------------- sheet */
@@ -2528,20 +2535,26 @@ class PaperForm extends Form {
     }
 
     /* The palette is built from `Catalog.palette`: a folding section per
-     * group, a flowing row of buttons in each. */
+     * group, a wrapping flow of buttons in each. */
     buildPalette() {
+        this.paletteFlows = [];
         const groups = Catalog.palette;
         const open = ["Calculator", "Evaluation", "Calculus", "Greek"];
         for (let g = 0; g < groups.length; g++) {
             const section = new Expander();
             section.Text = groups[g].name;
             section.Expanded = open.indexOf(groups[g].name) >= 0;
-            const flow = new Grid();
+            /* **A Flow, and the tab's one Scroller is around the whole
+             * palette.** A Flow does not scroll itself (the runtime's
+             * `build_flow` is the flow box, nothing else); in an Expander's
+             * Fixed slot it is given the width it asks for, so it is told the
+             * sidebar's own (`fitPalette`). */
+            const flow = new Flow();
             flow.ColumnSpacing = 2;
             flow.RowSpacing = 2;
-            flow.Homogeneous = true;
-            const greek = groups[g].name === "Greek";
-            flow.Columns = greek ? 5 : 4;
+            flow.Width = this.paletteWidth();
+            this.paletteFlows.push({ flow: flow, section: section });
+            section.On("Toggle", () => this.fitPalette());
             for (let k = 0; k < groups[g].buttons.length; k++) {
                 const spec = groups[g].buttons[k];
                 const button = new Button();
@@ -2549,14 +2562,70 @@ class PaperForm extends Form {
                 button.Tooltip = spec.tip;
                 button.Focusable = false;
                 button.Style = "flat";
+                button.HAlign = "Start";
                 button.Height = 28;
-                button.Width = greek ? 38 : 48;
+                button.Width = 48;
                 button.On("Click", () => this.paletteInsert(spec.insert));
                 flow.Add(button);
             }
             section.Add(flow);
             PaletteHost.Add(section);
         }
+        this.fitPalette();
+    }
+
+    /* How wide a palette flow is: the sidebar less its scrollbar and the
+     * expander's own margin. */
+    paletteWidth() {
+        return Math.max(80, Math.round(this.sidebarWidth) - 26);
+    }
+
+    /* The Expanders hold Fixed slots, so a flow is told the width of the
+     * sidebar when it changes (`watchPalette`); its height is measured after
+     * it is laid out (`measurePalette`).  One Scroller for the whole tab,
+     * never one per group. */
+    fitPalette(width) {
+        if (!this.paletteFlows)
+            return;
+        const content = width === undefined
+                      ? this.paletteWidth()
+                      : Math.max(80, Math.round(width) - 26);
+        for (const entry of this.paletteFlows)
+            if (entry.flow.Width !== content)
+                entry.flow.Width = content;
+    }
+
+    /* **The Expander's slot is a Fixed, so it does not ask a Flow for its
+     * height-for-width.**  The Flow is laid out at the width it was given,
+     * and the height it settled on is then the room the section asks for --
+     * reading it afterwards is the only measurement that knows how many rows
+     * the wrapping made. */
+    measurePalette() {
+        if (!this.paletteFlows)
+            return;
+        for (const entry of this.paletteFlows) {
+            let total = 0;
+            if (entry.section.Expanded) {
+                const height = entry.flow.Bounds().Height;
+                if (!(height > 0))
+                    continue;
+                total = height + 24;
+            }
+            if (entry.section.Height !== total)
+                entry.section.Height = total;
+        }
+    }
+
+    /* The divider moved: the flows take the width the sidebar has now. */
+    watchPalette() {
+        const width = Math.round(Workspace.Position);
+        if (!this.sidebarVisible || width <= 0)
+            return;
+        if (width !== this.paletteAt) {
+            this.paletteAt = width;
+            this.fitPalette(width);
+        }
+        this.measurePalette();
     }
 
     /* A palette button, an Insert dialog's choice or a menu's Greek letter.
@@ -3557,18 +3626,24 @@ class PaperForm extends Form {
                                      : "Show the sidebar";
         if (visible && SideTabs.Current === 3)
             this.refreshPages();
+        this.fitPalette();
     }
 
     /* What the divider was left at: `Split.Position` reads back where the
      * person dragged it, and the choice is remembered with the rest. */
     rememberSidebarWidth() {
-        if (!this.sidebarVisible)
+        /* The person's window, not a `--check`, a capture or a test's
+         * `--no-sidebar`: those have no choice to remember. */
+        if (!this.sidebarVisible || this.captureDirectory || this.mathmlPath ||
+            this.pdfPath || this.checkFlag || this.checkWelcomeFlag ||
+            this.checkPagesFlag || this.checkSplitFlag)
             return;
         const width = Math.round(Workspace.Position);
         if (width > 0 && width !== this.sidebarWidth) {
             this.sidebarWidth = width;
             this.savePreference("sidebarWidth", width);
         }
+        this.fitPalette(width);
     }
 
     /* A key typed on blank paper starts a region at the crosshair, the way
@@ -7279,6 +7354,8 @@ class PaperForm extends Form {
             return true;
         }
         this.rememberSidebarWidth();
+        if (this.paletteTimer)
+            this.paletteTimer.Stop();
         if (this.timer)
             this.timer.Stop();
         if (this.recoveryTimer)

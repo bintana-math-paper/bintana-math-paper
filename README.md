@@ -90,8 +90,10 @@ the qalculate library and starts the application.
   places, exponential threshold and trailing zeros) and the selected plot's
   x/y expressions, range, line style, width, color and legend position.
   *Pages* shows a thumbnail of every page, each with a hairline edge and the
-  one in view in blue; click one to go there.  The **divider** between the
-  sidebar and the sheet can be dragged to any width, and the width is
+  one in view in blue; click one to go there.  The palette's **buttons wrap**
+  with the sidebar: a `Flow` whose width follows it, with one scroll for the
+  whole tab.  The **divider** between the sidebar and the
+  sheet can be dragged as narrow or wide as the room allows, and the width is
   remembered; hiding the sidebar and showing it again keeps it.
 - **Show steps** (Math > Show steps…, and the formula's context menu, with the
   optional `giac` library): FlowCE's step engine on Giac typesets the formula,

@@ -627,7 +627,13 @@ F1/Ctrl+?), because a desktop may take the bare key.
 The body is a `Split`: the sidebar and the sheet.  The sidebar is a
 `Notebook` (`SideTabs`) of four pages.  **Math** is the palette, built in
 `buildPalette` from `Catalog.palette`: an `Expander` per group holding a
-`Grid` of buttons.  A button's `insert` is a template (linear source with `■`
+`Flow` of buttons.  The Flow does not scroll itself; it is told the sidebar's
+width (`fitPalette`) so it wraps, and its height is measured after it is laid
+out (`measurePalette`) because the Expander's Fixed slot does not ask for
+height-for-width.  The whole tab keeps the one `PaletteScroller`.  A
+fifth-of-a-second timer (`watchPalette`) notices a divider drag, which a
+`Split` does not raise an event for.  A button's `insert` is a template
+(linear source with `■`
 for each slot) or an editing action (`@fraction`, `@sum`, `@plot`,
 `@function`…); `paletteInsert` sends it to the open formula
 (`MathRegion.paletteAction`, which places a template with

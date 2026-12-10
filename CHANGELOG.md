@@ -14,6 +14,8 @@
 - The **sidebar divider** can be dragged again (the sheet's view width had
   left the split nothing to give), its width is remembered, and it survives
   hiding and showing the sidebar.
+- The **Math palette's buttons wrap** with the sidebar: a `Flow` whose width
+  follows it, and the tab keeps one scroll instead of one per group.
 
 ## 0.1 — 2026-12-08
 

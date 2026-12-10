@@ -764,6 +764,7 @@
                   "name": "SideTabs",
                   "properties": {
                     "Current": 0,
+                    "Width": 160,
                     "VExpand": true,
                     "Tabs": [
                       "Math",
