@@ -31,8 +31,7 @@
             "Focusable": false,
             "Style": "flat",
             "Width": 34,
-            "Height": 32,
-            "Shortcut": "<Control>n"
+            "Height": 32
           }
         },
         {
@@ -44,8 +43,7 @@
             "Focusable": false,
             "Style": "flat",
             "Width": 34,
-            "Height": 32,
-            "Shortcut": "<Control>o"
+            "Height": 32
           }
         },
         {
@@ -57,8 +55,7 @@
             "Focusable": false,
             "Style": "flat",
             "Width": 34,
-            "Height": 32,
-            "Shortcut": "<Control>s"
+            "Height": 32
           }
         },
         {
@@ -84,8 +81,7 @@
             "Focusable": false,
             "Style": "flat",
             "Width": 34,
-            "Height": 32,
-            "Shortcut": "<Control>e"
+            "Height": 32
           }
         },
         {
@@ -171,8 +167,7 @@
             "Style": "flat",
             "Width": 34,
             "Height": 32,
-            "Icon": "accessories-calculator-symbolic",
-            "Shortcut": "<Control>m"
+            "Icon": "accessories-calculator-symbolic"
           }
         },
         {
@@ -184,8 +179,7 @@
             "Style": "flat",
             "Width": 34,
             "Height": 32,
-            "Icon": "text-x-generic-symbolic",
-            "Shortcut": "<Control>t"
+            "Icon": "text-x-generic-symbolic"
           }
         },
         {
@@ -228,24 +222,24 @@
           "type": "Button",
           "name": "BtnSolve",
           "properties": {
-            "Tooltip": "Add a solve block",
+            "Tooltip": "Add a solve block: equations and their unknowns",
             "Focusable": false,
             "Style": "flat",
-            "Width": 34,
+            "Width": 44,
             "Height": 32,
-            "Icon": "system-search-symbolic"
+            "Text": "x=?"
           }
         },
         {
           "type": "Button",
           "name": "BtnOde",
           "properties": {
-            "Tooltip": "Add an ODE",
+            "Tooltip": "Add an ODE: a differential equation and its initial values",
             "Focusable": false,
             "Style": "flat",
-            "Width": 34,
+            "Width": 40,
             "Height": 32,
-            "Icon": "media-playback-start-symbolic"
+            "Text": "y′"
           }
         },
         {
@@ -257,7 +251,7 @@
             "Style": "flat",
             "Width": 34,
             "Height": 32,
-            "Icon": "document-page-setup-symbolic"
+            "Icon": "view-paged-symbolic"
           }
         },
         {
@@ -1301,8 +1295,7 @@
                         "Focusable": true,
                         "AcceptFiles": true,
                         "Height": 900,
-                        "Width": 643,
-                        "Tooltip": "The printed page. Click selects; double-click edits; Ctrl+click opens settings."
+                        "Width": 643
                       }
                     }
                   ]
@@ -1341,15 +1334,18 @@
       "children": [
         {
           "name": "MnuFileNew",
-          "text": "New paper…"
+          "text": "New paper…",
+          "shortcut": "<Control>n"
         },
         {
           "name": "MnuFileOpen",
-          "text": "Open…"
+          "text": "Open…",
+          "shortcut": "<Control>o"
         },
         {
           "name": "MnuFileSave",
-          "text": "Save"
+          "text": "Save",
+          "shortcut": "<Control>s"
         },
         {
           "name": "MnuFileSaveAs",
@@ -1384,7 +1380,8 @@
         },
         {
           "name": "MnuFilePdf",
-          "text": "Export PDF…"
+          "text": "Export PDF…",
+          "shortcut": "<Control>e"
         },
         {
           "name": "MnuFilePrint",
@@ -1600,11 +1597,13 @@
       "children": [
         {
           "name": "MnuInsertMath",
-          "text": "Math"
+          "text": "Math",
+          "shortcut": "<Control>m"
         },
         {
           "name": "MnuInsertText",
-          "text": "Text"
+          "text": "Text",
+          "shortcut": "<Control>t"
         },
         {
           "name": "MnuInsertPlot",

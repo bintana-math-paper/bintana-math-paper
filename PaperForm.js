@@ -2810,10 +2810,19 @@ class PaperForm extends Form {
         }
         this.updateSelectionInfo();
         PageCanvas.Redraw();
-        this.Status.Text = "Region " + (hit.index + 1) + " · page " +
+        /* what was selected, and what is wrong with it: an error or a
+         * warning is otherwise only drawn in red or amber */
+        const picked = this.document.regions[hit.index];
+        const problem = this.regionError(picked) || this.regionWarning(picked);
+        const settings = picked && picked.type !== "math" &&
+                         picked.type !== "text" && picked.type !== "pagebreak";
+        this.Status.Text = this.regionLabel(picked) + " · page " +
                            hit.geometry.page +
                            (ctrl ? " · opening settings"
-                                 : hit.geometry ? " · double-click to edit" : "");
+                                 : problem ? " · " + problem
+                                 : " · double-click to edit" +
+                                   (settings ? ", Ctrl+click for settings"
+                                             : ""));
 
         if (hit.geometry && this.document.regions[hit.index].type === "plot") {
             const rect = this.sheetRect(hit.index);

@@ -4,7 +4,7 @@
   "precision": 10,
   "regions": [
     { "type": "text", "style": "title", "source": "Units and conversions" },
-    { "type": "text", "source": "Qalculate carries the units through the arithmetic.  A trailing to converts." },
+    { "type": "text", "source": "Qalculate carries the units through the arithmetic, and a formula that ends in “to lbf” converts its result." },
     { "type": "math", "source": "mass := 2 kg" },
     { "type": "math", "source": "accel := 3 m/s^2" },
     { "type": "math", "source": "force := mass*accel" },
