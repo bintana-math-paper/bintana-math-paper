@@ -3489,6 +3489,22 @@ class MathPaperTest extends Test {
         this.Eq(MathLayout.mathItalic("i"), "\u{1D456}");
     }
 
+    /* A long summary line is broken after a comma outside brackets, so a
+     * fit's standard errors and intervals stay inside the margin. */
+    testWrapLines() {
+        const line = "se = [0.1826654501, 0.05507570547], 95% = [[-0.2680242822, " +
+                     "0.4480242822], [1.862051617, 2.077948383]], residual sd = 0.174164673";
+        const lines = Pdf.wrapLines("short\n" + line, 499, 8);
+        this.Eq(lines[0], "short");
+        this.Check(lines.length >= 3, String(lines.length));
+        const most = Math.floor(499 / (0.62 * 8));
+        for (const piece of lines)
+            this.Check(piece.length <= most, piece);
+        this.Eq(lines[1], "se = [0.1826654501, 0.05507570547],");
+        this.Check(lines[2].indexOf("  95% = ") === 0, lines[2]);
+        this.Eq(lines.slice(1).map((piece) => piece.trim()).join(" "), line);
+    }
+
     /* Units wear a style of their own only when the paper gives them one:
      * a unit after its number, under a quantity or after `to`; a name in
      * the same place that is no unit, or a unit name alone, stays a name. */

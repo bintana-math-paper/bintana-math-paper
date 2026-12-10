@@ -136,6 +136,7 @@ opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
 | F8 | **The sheet's tooltip covered the paper** whenever the pointer rested on it, which is always. | `PaperForm.form` | XS | **Done**: removed; selecting a region names its kind, and its error or warning, in the status bar |
 | F9 | **Three toolbar icons said something else**: Solve was Find's magnifier, ODE a play button beside Calculate, New page the Document properties icon. | `PaperForm.form` | XS | **Done**: `x=?`, `y′` and a pages icon |
 | F10 | **The menus hid the main shortcuts**: Ctrl+N/O/S/E/M/T belonged to toolbar buttons, so File and Insert did not show them. | `PaperForm.form` | XS | **Done**: they belong to the menu items |
+| F11 | **A data fit's summary ran past the right margin** (standard errors and intervals on one line), and a long matrix summary could too. | `Pdf.wrapLines` | XS | **Done**: broken after a comma outside brackets, for the sheet, the measure and the PDF |
 | F2 | **Answers Qalculate leaves without a message were shown as values**: `2 kg + 3 s =` answered `2 kg + 3 s`, `1/0 =` answered `1 ∕ 0`, `w*3 =` answered `3'w'`. | `Engine.evaluate` | S | **Done**: mismatched units and division by zero are errors; an undefined name is a warning without the quotes (`testSilentAnswers`) |
 
 ## Suggested order
