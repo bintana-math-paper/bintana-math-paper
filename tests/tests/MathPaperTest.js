@@ -68,6 +68,15 @@ class MathPaperTest extends Test {
         this.Check(r[7].error.indexOf("units do not match") >= 0, r[7].error);
         this.Eq(r[8].result, "2");
 
+        /* numbers a space apart are one number to Qalculate; the sheet
+         * draws a product, so the region says which number it read */
+        this.Eq(Engine.joinedNumbers("4 1/s ="), "4 1 is read as 41");
+        this.Eq(Engine.joinedNumbers("x^2 3 ="), "2 3 is read as 23");
+        this.Eq(Engine.joinedNumbers("f(2.5 3)"), "2.5 3 is read as 2.53");
+        this.Eq(Engine.joinedNumbers("[1 2; 3 4]"), "", "a matrix's columns");
+        this.Eq(Engine.joinedNumbers("x2 3"), "", "a name's digits are no number");
+        this.Eq(Engine.joinedNumbers("2 kg + 3 kg ="), "");
+
         this.Eq(Engine.topTerms("2 kg + (3 s − 1) − −4"),
                 ["2 kg", "(3 s − 1)", "−4"]);
         this.Eq(Engine.lastSide("200 ∕ 3 = 66 + 2 ∕ 3 ≈ 66.66666667"),
@@ -94,6 +103,28 @@ class MathPaperTest extends Test {
             this.Eq(document.regions[i].error, "", sources[i][0]);
             this.Eq(document.regions[i].result, sources[i][1], sources[i][0]);
         }
+    }
+
+    /* A slash divides the way Qalculate reads it, so the sheet draws the
+     * value it computes: spaced, by the juxtaposition after it; tight, by
+     * a number with its unit, but a plain fraction between two numbers. */
+    testDivisionReading() {
+        const read = (text) => MathAst.source(MathAst.parse(text));
+        this.Eq(read("6 / 3 m"), "6 / (3 m)");
+        this.Eq(read("x / 2 y"), "x / (2 y)");
+        this.Eq(read("6/3 m"), "(6 / 3) m");
+        this.Eq(read("x/2 y"), "(x / 2) y");
+        this.Eq(read("2.010 kg/0.010 kg"), "2.010 kg / (0.010 kg)");
+        this.Eq(read("3 m/s"), "3 m / s");
+        this.Eq(read("a / b * c"), "a / b * c");
+        this.Eq(read("3 m ∕ s"), "3 m / s", "a result Qalculate wrote");
+        /* and what is drawn is what Qalculate computes */
+        const document = this.doc();
+        this.math(document, "6 / 3 m * 1 m =");
+        this.math(document, "(2.010 kg/0.010 kg) =");
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[0].result, "2");
+        this.Eq(document.regions[1].result, "201");
     }
 
     /* A single letter the paper does not define is a name, unless it is an

@@ -295,6 +295,15 @@ the qalculate library and starts the application.
   grays, sieverts or katals (`(3 m/s)^2`, `g h`, `2 mol/s`) is given in base
   units, `9 m²/s²`, unless the formula writes that unit or asks for one
   with `to`.
+- **A slash is drawn the way it is computed**: with a space on each side it
+  divides by the whole product after it (`6 / 3 m` is 6/(3 m)); written
+  tight, by a number with its unit (`2.010 kg/0.010 kg` is a ratio of
+  masses), and between two plain numbers it is a fraction (`6/3 m` is
+  (6/3) m).  The sheet draws the same grouping, and the source written back
+  carries the parentheses.
+- **Numbers side by side are one number** to Qalculate, a thousands gap:
+  `4 1/s` is 41/s and `x^2 3` is x^23 while the sheet draws a product, so
+  the region warns `4 1 is read as 41 (write * for a product)`.
 - **No quiet wrong answers**: a sum whose units do not match (`2 kg + 3 s`,
   `2 m + 3`) and a division by zero are errors in their region, not a value
   Qalculate left as it was.  Angles count as dimensionless (`2 rad + 3`).
