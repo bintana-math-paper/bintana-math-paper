@@ -13,6 +13,7 @@
   "sources": [
     "PaperForm.js",
     "DocumentForm.js",
+    "ResultFormatForm.js",
     "EquationForm.js",
     "TextStyleForm.js",
     "MathRegion.js",

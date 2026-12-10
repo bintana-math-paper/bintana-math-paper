@@ -16,6 +16,9 @@
   hiding and showing the sidebar.
 - The **Math palette's buttons wrap** with the sidebar: a `Flow` whose width
   follows it, and the tab keeps one scroll instead of one per group.
+- The **Properties tab is gone**: the selection's type, page, size and
+  position is a line under the Paper lists, the detailed result format is a
+  dialog (Format > Result format), and plots keep their settings dialog.
 
 ## 0.1 — 2026-12-08
 

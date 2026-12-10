@@ -79,20 +79,18 @@ the qalculate library and starts the application.
   an untitled copy; the example file is never written.  The
   `physics-sampler.mpaper` example is a seven-problem tour of a first physics
   course, with drawings, live graphs and an English text.
-- A **sidebar with four tabs**.  *Math* is the palette in folding groups
+- A **sidebar with three tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Matrix, Functions, Units,
   Greek, Graph), built from `Catalog`; a button goes into the open formula,
   types a letter into open prose, or **starts a new formula at the
   crosshair** with empty slots, as in Mathcad.  *Paper* lists the regions and
   the **variables** with their values (a function with its definition);
-  clicking one selects its region, double-clicking edits it.  *Properties* has
-  the selection's page and size, and the selected result's format (General, Decimal, Scientific or Engineering,
-  places, exponential threshold and trailing zeros) and the selected plot's
-  x/y expressions, range, line style, width, color and legend position.
-  *Pages* shows a thumbnail of every page, each with a hairline edge and the
-  one in view in blue; click one to go there.  The palette's **buttons wrap**
-  with the sidebar: a `Flow` whose width follows it, with one scroll for the
-  whole tab.  The **divider** between the sidebar and the
+  clicking one selects its region, double-clicking edits it.  Under those
+  lists, a dim line names the **selection**: its type, page, size and
+  position.  *Pages* shows a thumbnail of every page, each with a hairline
+  edge and the one in view in blue; click one to go there.  The palette's
+  **buttons wrap** with the sidebar: a `Flow` whose width follows it, with one
+  scroll for the whole tab.  The **divider** between the sidebar and the
   sheet can be dragged as narrow or wide as the room allows, and the width is
   remembered; hiding the sidebar and showing it again keeps it.
 - **Show steps** (Math > Show steps…, and the formula's context menu, with the
@@ -1034,6 +1032,7 @@ InsertUnitForm       Insert > Unit: search, quantity, value in base units
 PreferencesForm      Edit > Preferences, kept in Settings
 ShortcutsForm        Help > Keyboard shortcuts
 DocumentForm         page, margins, header, footer, grid and watermark
+ResultFormatForm     places, exponent threshold and trailing zeros of a result
 TextStyleForm        the named text styles and their bases
 MathRegion           linear source, 2D canvas and result
 TextRegion           prose, edited on its own drawing
@@ -1108,6 +1107,8 @@ moves and narrows; `tests/drop.sh` drops a CSV
 onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
 picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;
+`tests/resultformat.sh` edits the detailed result format in its dialog and
+reads the places back from the saved paper;
 `tests/complete.sh` types a name in the 2D editor and takes the completion;
 `tests/example.sh` opens a shipped example read-only and checks the Edit copy;
 `tests/group.sh` groups two regions and checks that they move and stack

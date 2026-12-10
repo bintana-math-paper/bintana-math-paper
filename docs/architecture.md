@@ -642,8 +642,11 @@ new formula at the crosshair with `Catalog.templateOf(insert)`.  **Paper** is
 the outline of the regions and the **variables** (`refreshVariables`, after
 every evaluation: a definition's name and value); `Outline_Select` and
 `Variables_Select` select and reveal a region, their `Activate` edits it.
-**Properties** is the selection's type, page, size and position, the text
-style and alignment, the result format card and the plot card.  **Pages**
+Under the lists, a dim line names the selection's type, page, size and
+position.  The detailed result format -- places, exponent threshold, trailing
+zeros -- is a dialog (`ResultFormatForm`, Format > Result format); the format
+bar keeps the mode and the digits, and a plot's settings are its own dialog.
+**Pages**
 draws a quarter-size thumbnail of every page (`Pdf.pageBitmap`), each with a
 hairline edge and the current one in blue, and a click goes to it (`goToPage`);
 the tab builds

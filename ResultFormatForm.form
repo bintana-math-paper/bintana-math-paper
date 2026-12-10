@@ -1,0 +1,178 @@
+{
+  "format": "bintana-form/1",
+  "class": "ResultFormatForm",
+  "properties": {
+    "Text": "Result format",
+    "Arrangement": "Vertical",
+    "Spacing": 0,
+    "Padding": 0,
+    "Width": 440,
+    "Height": 290,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Panel",
+      "name": "Body",
+      "properties": {
+        "Arrangement": "Vertical",
+        "Spacing": 10,
+        "Padding": "16",
+        "HAlign": "Fill",
+        "HExpand": true,
+        "VAlign": "Fill",
+        "VExpand": true
+      },
+      "children": [
+        {
+          "type": "Panel",
+          "name": "ModeRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblMode",
+              "properties": {
+                "Text": "Mode",
+                "Width": 120,
+                "VAlign": "Center",
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "ComboBox",
+              "name": "CmbMode",
+              "properties": {
+                "Items": [
+                  "General",
+                  "Decimal",
+                  "Scientific",
+                  "Engineering"
+                ],
+                "Index": 0,
+                "HExpand": true,
+                "AccessibleName": "Result format"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "PlacesRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblPlaces",
+              "properties": {
+                "Text": "Places",
+                "Width": 120,
+                "VAlign": "Center",
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "SpinBox",
+              "name": "SpnPlaces",
+              "properties": {
+                "Min": 0,
+                "Max": 12,
+                "Value": 3,
+                "Step": 1,
+                "Decimals": 0,
+                "Width": 84,
+                "AccessibleName": "Decimal places"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "ThresholdRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblThreshold",
+              "properties": {
+                "Text": "Exponent from",
+                "Width": 120,
+                "VAlign": "Center",
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "SpinBox",
+              "name": "SpnThreshold",
+              "properties": {
+                "Min": 0,
+                "Max": 15,
+                "Value": 3,
+                "Step": 1,
+                "Decimals": 0,
+                "Width": 84,
+                "AccessibleName": "Exponent threshold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "CheckButton",
+          "name": "ChkTrailing",
+          "properties": {
+            "Text": "Keep trailing zeros",
+            "HAlign": "Start"
+          }
+        },
+        {
+          "type": "Panel",
+          "name": "Spacer",
+          "properties": {
+            "VExpand": true,
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Panel",
+          "name": "Buttons",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "End"
+          },
+          "children": [
+            {
+              "type": "Button",
+              "name": "BtnReset",
+              "properties": {
+                "Text": "Use the default",
+                "Height": 34
+              }
+            },
+            {
+              "type": "Button",
+              "name": "BtnClose",
+              "properties": {
+                "Text": "Close",
+                "Height": 34,
+                "Style": "suggested-action"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

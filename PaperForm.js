@@ -259,7 +259,7 @@ class PaperForm extends Form {
          * entry took it, and the digits field kept its text selected */
         PageCanvas.SetFocus();
         SideTabs.On("Switch", (index) => {
-            if (index === 3)
+            if (index === 2)
                 this.refreshPages();
         });
 
@@ -2751,11 +2751,14 @@ class PaperForm extends Form {
             this.sheetEdit.view.SetFocusHere();
             return;
         }
-        this.syncingTextStyle = true;
-        RegionTextStyle.Items = names;
-        RegionTextStyle.Index = FmtStyle.Index;
-        this.syncingTextStyle = false;
-        this.RegionTextStyle_Select();
+        region.style = style;
+        const view = this.views[index];
+        if (view && view.Load)
+            view.Load(region);
+        this.dirty = true;
+        this.renderPageView();
+        this.commit("Text style");
+        this.updateStatus();
     }
 
     FmtBold_Click()   { this.textFormat("bold"); }
@@ -2789,11 +2792,13 @@ class PaperForm extends Form {
         if (!region || region.type !== "math")
             return;
         this.flushEdits();
-        this.syncingFormat = true;
-        ResultMode.Index = FmtResult.Index;
-        this.syncingFormat = false;
-        this.applyResultFormat();
-        this.updateFormatControls(region);
+        const modes = ["general", "decimal", "scientific", "engineering"];
+        const current = ResultFormat.of(region.format) ||
+                        { mode: "general", places: 3, threshold: 3,
+                          trailing: false };
+        current.mode = modes[FmtResult.Index || 0];
+        region.format = ResultFormat.of(current);
+        this.resultFormatChanged(region);
         this.commit("Result format");
     }
 
@@ -3626,7 +3631,7 @@ class PaperForm extends Form {
         this.MnuViewSidebar.Value = visible;
         BtnSidebar.Tooltip = visible ? "Hide the sidebar"
                                      : "Show the sidebar";
-        if (visible && SideTabs.Current === 3)
+        if (visible && SideTabs.Current === 2)
             this.refreshPages();
         this.fitPalette();
     }
@@ -4062,52 +4067,22 @@ class PaperForm extends Form {
         this.updatePickButton();
         const index = this.pageSelection;
         if (index < 0 || index >= this.document.regions.length) {
-            PropType.Text = "Nothing selected";
-            PropPage.Text = "";
-            PropSize.Text = "";
-            PropPos.Text = "";
-            BtnRegionSettings.Enabled = false;
-            TextStyleRow.Visible = false;
-            TextAlignRow.Visible = false;
-            RegionTextStyle.Enabled = false;
-            RegionTextAlign.Enabled = false;
-            this.updateFormatControls(null);
-            this.updatePlotControls(null);
+            LblSelection.Text = "Nothing selected";
             this.updatePalette();
             return;
         }
         const region = this.document.regions[index];
         const geometry = Document.geometryOf(region);
         const count = this.selectedIndices().length;
-        PropType.Text = count > 1
-                      ? count + " regions selected · " + this.regionLabel(region)
-                      : this.regionLabel(region);
-        PropPage.Text = geometry ? "Page " + geometry.page : "";
-        PropSize.Text = geometry
-            ? Math.round(geometry.width) + " × " +
-              Math.round(geometry.height) + " pt" : "";
-        PropPos.Text = geometry
-            ? "x " + Math.round(geometry.x) + ", y " +
-              Math.round(geometry.y) : "";
-        BtnRegionSettings.Enabled = true;
-        const text = region.type === "text";
-        TextStyleRow.Visible = text;
-        TextAlignRow.Visible = text;
-        RegionTextStyle.Enabled = text;
-        RegionTextAlign.Enabled = text;
-        if (text) {
-            const names = Document.textStyleNames(this.document.textStyles);
-            this.syncingTextStyle = true;
-            RegionTextStyle.Items = names;
-            RegionTextStyle.Index = Math.max(0, names.indexOf(region.style));
-            RegionTextAlign.Index = ["left", "center", "right"]
-                                    .indexOf(Document.textAlign(region.align));
-            if (RegionTextAlign.Index < 0)
-                RegionTextAlign.Index = 0;
-            this.syncingTextStyle = false;
-        }
-        this.updateFormatControls(region);
-        this.updatePlotControls(region);
+        let info = count > 1
+                 ? count + " regions selected · " + this.regionLabel(region)
+                 : this.regionLabel(region);
+        if (geometry)
+            info += " · page " + geometry.page + " · " +
+                    Math.round(geometry.width) + " × " +
+                    Math.round(geometry.height) + " pt · x " +
+                    Math.round(geometry.x) + ", y " + Math.round(geometry.y);
+        LblSelection.Text = info;
         this.updatePalette();
         if (!this.syncingOutline) {
             this.syncingOutline = true;
@@ -4117,123 +4092,6 @@ class PaperForm extends Form {
             }
             this.syncingOutline = false;
         }
-    }
-
-    updateFormatControls(region) {
-        const math = region && region.type === "math";
-        ResultMode.Enabled = math;
-        ResultPlaces.Enabled = math;
-        ResultThreshold.Enabled = math;
-        ResultTrailing.Enabled = math;
-        ResultReset.Enabled = math;
-        this.syncingFormat = true;
-        const modes = ["general", "decimal", "scientific", "engineering"];
-        const format = math ? ResultFormat.of(region.format) : null;
-        ResultMode.Index = format ? Math.max(0, modes.indexOf(format.mode)) : 0;
-        ResultPlaces.Value = format ? format.places : 3;
-        ResultThreshold.Value = format ? format.threshold : 3;
-        ResultTrailing.Active = format ? format.trailing : false;
-        this.syncingFormat = false;
-    }
-
-    updatePlotControls(region) {
-        const plot = region && region.type === "plot";
-        PlotXName.Enabled = plot;
-        PlotExpression.Enabled = plot;
-        PlotXMin.Enabled = plot;
-        PlotXMax.Enabled = plot;
-        PlotLabel.Enabled = plot;
-        PlotStyle.Enabled = plot;
-        PlotWidth.Enabled = plot;
-        PlotColor.Enabled = plot;
-        PlotLegend.Enabled = plot;
-        this.syncingPlot = true;
-        if (!plot) {
-            PlotXName.Text = "x";
-            PlotExpression.Text = "";
-            PlotXMin.Text = "0";
-            PlotXMax.Text = "6.283185307";
-            PlotLabel.Text = "";
-            PlotStyle.Index = 0;
-            PlotWidth.Value = 2;
-            PlotColor.Index = 0;
-            PlotLegend.Index = 4;
-        } else {
-            PlotXName.Text = region.xname || "x";
-            PlotExpression.Text = region.expression || "";
-            PlotXMin.Text = String(region.xmin);
-            PlotXMax.Text = String(region.xmax);
-            PlotLabel.Text = region.labels || "";
-            PlotStyle.Index = ["solid", "dashed", "dotted"]
-                .indexOf(region.style || "solid");
-            PlotWidth.Value = region.lineWidth || 2;
-            const color = ["#3584e4", "#e5a50a", "#2ec27e",
-                           "#c64600", "#813d9c", "#1a1a1a"]
-                .indexOf(region.color);
-            PlotColor.Index = color >= 0 ? color : 0;
-            PlotLegend.Index = ["top-left", "top-right", "bottom-left",
-                                "bottom-right", "none"]
-                .indexOf(region.legend || "none");
-        }
-        this.syncingPlot = false;
-    }
-
-    applyPlot() {
-        if (!this.canEdit()) return;
-        if (this.syncingPlot || !this.document)
-            return;
-        const index = this.pageSelection;
-        if (index < 0 || index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (region.type !== "plot")
-            return;
-        const xmin = Number(PlotXMin.Text);
-        const xmax = Number(PlotXMax.Text);
-        if (!Document.finite(xmin) || !Document.finite(xmax) || !(xmin < xmax)) {
-            this.Status.Text = "The plot range must be two numbers with min < max";
-            return;
-        }
-        region.xname = PlotXName.Text.trim() || "x";
-        region.expression = PlotExpression.Text;
-        region.xmin = xmin;
-        region.xmax = xmax;
-        region.labels = PlotLabel.Text;
-        region.style = ["solid", "dashed", "dotted"][PlotStyle.Index || 0];
-        region.lineWidth = PlotWidth.Value;
-        region.color = ["#3584e4", "#e5a50a", "#2ec27e",
-                        "#c64600", "#813d9c", "#1a1a1a"][PlotColor.Index || 0];
-        region.legend = ["top-left", "top-right", "bottom-left",
-                         "bottom-right", "none"][PlotLegend.Index || 0];
-        this.dirty = true;
-        this.refreshRegion(region);
-        this.renderPageView();
-        this.updateStatus();
-    }
-
-    PlotXName_Change()      { this.applyPlot(); }
-    PlotExpression_Change() { this.applyPlot(); }
-    PlotXMin_Change()       { this.applyPlot(); }
-    PlotXMax_Change()       { this.applyPlot(); }
-    PlotLabel_Change()      { this.applyPlot(); }
-    PlotStyle_Select()      { this.applyPlot(); }
-    PlotWidth_Change()      { this.applyPlot(); }
-    PlotColor_Select()      { this.applyPlot(); }
-    PlotLegend_Select()     { this.applyPlot(); }
-
-    showPlotCard(index, focus) {
-        this.pageSelection = index;
-        this.updateSelectionInfo();
-        this.setSidebar(true);
-        SideTabs.Current = 2;
-        Timer.After(0, () => {
-            if (focus === "y")
-                PlotExpression.SetFocus();
-            else
-                PlotXName.SetFocus();
-            PropsScroller.ScrollY = PropsScroller.ScrollMaxY;
-        });
-        this.Status.Text = "Plot settings for region " + (index + 1);
     }
 
     /* Format > Equation: the Math Styles of Chapter 4.  A name or number
@@ -4344,34 +4202,6 @@ class PaperForm extends Form {
         this.openRegionSettings(index);
     }
 
-    applyResultFormat() {
-        if (!this.canEdit()) return;
-        if (this.syncingFormat || !this.document)
-            return;
-        const index = this.pageSelection;
-        if (index < 0 || index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (region.type !== "math")
-            return;
-        const modes = ["general", "decimal", "scientific", "engineering"];
-        region.format = ResultFormat.of({
-            mode: modes[ResultMode.Index || 0],
-            places: ResultPlaces.Value,
-            threshold: ResultThreshold.Value,
-            trailing: ResultTrailing.Active === true
-        });
-        this.dirty = true;
-        /* A format asks the unit unprefixed, so the answer's text is new: the
-         * region's cached answer would keep the prefix it was computed with,
-         * and the pass that spells it again is not optional. */
-        region.cache = null;
-        this.recalculate();
-        this.refreshRegion(region);
-        this.renderPageView();
-        this.updateStatus();
-    }
-
     refreshRegion(region) {
         for (let i = 0; i < this.views.length; i++) {
             const view = this.views[i];
@@ -4388,69 +4218,6 @@ class PaperForm extends Form {
         }
     }
 
-    RegionTextAlign_Select() {
-        if (this.syncingTextStyle || !this.document)
-            return;
-        const index = this.pageSelection;
-        if (index < 0 || index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (region.type !== "text")
-            return;
-        region.align = ["left", "center", "right"][RegionTextAlign.Index || 0] ||
-                       "left";
-        const view = this.views[index];
-        if (view && view.Load)
-            view.Load(region);
-        this.dirty = true;
-        this.renderPageView();
-        this.commit("Align text");
-        this.updateStatus();
-    }
-
-    RegionTextStyle_Select() {
-        if (!this.canEdit()) return;
-        if (this.syncingTextStyle || !this.document)
-            return;
-        const index = this.pageSelection;
-        if (index < 0 || index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (region.type !== "text")
-            return;
-        const names = Document.textStyleNames(this.document.textStyles);
-        region.style = names[RegionTextStyle.Index || 0] || "body";
-        const view = this.views[index];
-        if (view && view.Load)
-            view.Load(region);
-        this.dirty = true;
-        this.renderPageView();
-        this.commit("Text style");
-        this.updateStatus();
-    }
-
-    ResultMode_Select()      { this.applyResultFormat(); }
-    ResultPlaces_Change()    { this.applyResultFormat(); }
-    ResultThreshold_Change() { this.applyResultFormat(); }
-    ResultTrailing_Click()   { this.applyResultFormat(); }
-
-    ResultReset_Click() {
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (region.type !== "math")
-            return;
-        delete region.format;
-        this.dirty = true;
-        this.updateFormatControls(region);
-        this.refreshRegion(region);
-        this.commit("Reset the result format");
-        this.renderPageView();
-        this.updateStatus();
-    }
-
     MnuFormatResult_Click() {
         const index = this.pageSelection;
         if (!this.document || index < 0 ||
@@ -4459,17 +4226,26 @@ class PaperForm extends Form {
             this.Status.Text = "Select a math region to format its result";
             return;
         }
-        this.setSidebar(true);
-        SideTabs.Current = 2;
-        Timer.After(0, () => {
-            ResultMode.SetFocus();
-            /* Both rectangles are in the window's coordinates. */
-            const at = ResultMode.Bounds(), view = PropsScroller.Bounds();
-            if (at && view)
-                PropsScroller.ScrollY = Math.max(0, at.Y - view.Y +
-                                                    PropsScroller.ScrollY - 60);
-        });
+        const region = this.document.regions[index];
+        this.flushEdits();
+        ResultFormatForm.edit(region,
+            () => this.resultFormatChanged(region),
+            () => this.commit("Result format"));
         this.Status.Text = "Result format for region " + (index + 1);
+    }
+
+    /* The dialog edits `region.format` itself; a change asks the pass for a
+     * new spelling and the unit is asked unprefixed. */
+    resultFormatChanged(region) {
+        if (!this.canEdit())
+            return;
+        region.cache = null;
+        this.dirty = true;
+        this.recalculate();
+        this.refreshRegion(region);
+        this.renderPageView();
+        this.updatePalette();
+        this.updateStatus();
     }
 
     revealRegion(index) {
@@ -4507,11 +4283,6 @@ class PaperForm extends Form {
             this.startSheetEdit(index);
         else
             this.openRegionSettings(index);
-    }
-
-    BtnRegionSettings_Click() {
-        if (this.pageSelection >= 0)
-            this.openRegionSettings(this.pageSelection);
     }
 
     MnuFileNew_Click()  { this.BtnNew_Click(); }
@@ -5487,7 +5258,6 @@ class PaperForm extends Form {
     }
     MnuViewPalette_Click()    { this.showSideTab(0); }
     MnuViewPaper_Click()      { this.showSideTab(1); }
-    MnuViewProperties_Click() { this.showSideTab(2); }
 
     showSideTab(index) {
         this.setSidebar(true);
@@ -5496,10 +5266,10 @@ class PaperForm extends Form {
             this.refreshPages();
     }
 
-    MnuViewPages_Click() { this.showSideTab(3); }
+    MnuViewPages_Click() { this.showSideTab(2); }
 
     pagesVisible() {
-        return this.sidebarVisible && SideTabs.Current === 3;
+        return this.sidebarVisible && SideTabs.Current === 2;
     }
 
     /* A thumbnail per page, drawn at a quarter size; the current page has a
@@ -7269,9 +7039,8 @@ class PaperForm extends Form {
             const pages = Math.max(1, Pdf.pageCount(this.document));
             ok = eq("with more than one page", pages > 1, true) && ok;
 
-            /* The tab is the sidebar's fourth, and showing it draws one
-             * thumbnail per page. */
-            this.showSideTab(3);
+            /* Showing the Pages tab draws one thumbnail per page. */
+            this.showSideTab(2);
             ok = eq("a thumbnail per page", this.pageThumbs.length, pages) && ok;
 
             const at = Math.min(3, pages);

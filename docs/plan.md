@@ -547,8 +547,9 @@ selected, like an inserted derivation.
   slots, a Greek letter), Format (bold/italic/list, Align and distribute
   regions, Separate regions), Math (Calculate now, Automatic calculation) and
   Help (keyboard shortcuts, function reference, About); a format bar that
-  follows the selection; a sidebar of four tabs (palette, page thumbnails,
-  regions and variables, properties); Insert Function and Insert Unit dialogs
+  follows the selection; a sidebar of three tabs (palette, regions and
+  variables with the selection's details, page thumbnails); Insert Function
+  and Insert Unit dialogs
   over `Catalog`; Find, zoom and matrix popovers; Preferences in `Settings`; a
   question before unsaved changes are lost.  `tests/palette.sh` drives the palette and
   Insert unit.
