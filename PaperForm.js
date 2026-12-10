@@ -2551,6 +2551,7 @@ class PaperForm extends Form {
              * Fixed slot it is given the width it asks for, so it is told the
              * sidebar's own (`fitPalette`). */
             const flow = new Flow();
+            flow.Style = "body";
             flow.ColumnSpacing = 2;
             flow.RowSpacing = 2;
             flow.Width = this.paletteWidth();
