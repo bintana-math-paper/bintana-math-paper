@@ -75,6 +75,27 @@ class MathPaperTest extends Test {
         this.Eq(Engine.lastSide("x = 2 || x = 3"), "");
     }
 
+    /* A quantity Qalculate would name by a radiation dose or a catalytic
+     * activity is given in base units, unless the source writes that unit
+     * or asks for one; literal subscripts evaluate as names. */
+    testBaseUnits() {
+        const document = this.doc();
+        const sources = [["(3 m/s)^2 =", "9 m² ∕ s²"],
+                         ["1/(9.81 m/s^2) =", "0.1019367992 s² ∕ m"],
+                         ["2 mol/s =", "2 mol ∕ s"],
+                         ["2 Gy =", "2 Gy"],
+                         ["(3 m/s)^2 to J/kg =", "9 J ∕ kg"],
+                         ["v_0 := 3 m/s", "3 m ∕ s"],
+                         ["v_0 * 2 s =", "6 m"]];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        for (let i = 0; i < sources.length; i++) {
+            this.Eq(document.regions[i].error, "", sources[i][0]);
+            this.Eq(document.regions[i].result, sources[i][1], sources[i][0]);
+        }
+    }
+
     /* A single letter the paper does not define is a name, unless it is an
      * SI unit a letter writes or it is written as a unit (after its
      * number, under a quantity, after `to`); a definition always wins, and
@@ -5416,6 +5437,18 @@ class MathPaperTest extends Test {
         root = MathAst.parse("a e");
         this.Check(MathEdit.exponentSign(root, root.right, 1) === null,
                    "a name times e is no mantissa");
+
+        /* a literal subscript: `.` or `_` at the end of a name, as Mathcad's
+         * period; the name is v_0, never replaced by the number 0. */
+        root = MathAst.parse("v");
+        edited = MathEdit.typeAt(root, root, ".", 1);
+        this.Eq(edited.target.name, "v_");
+        edited = MathEdit.typeAt(edited.root, edited.target, "0", 2);
+        this.Eq(MathAst.source(edited.root), "v_0");
+        edited = MathEdit.typeAt(edited.root, edited.target, "_", 3);
+        this.Eq(MathAst.source(edited.root), "v_0", "one subscript");
+        this.Check(Mathml.node(MathAst.parse("v_0")).indexOf("<msub>") === 0,
+                   Mathml.node(MathAst.parse("v_0")));
 
         root = MathAst.parse("acc / 2");
         edited = MathEdit.implicitProduct(root, root, "s");

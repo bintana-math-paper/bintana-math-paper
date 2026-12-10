@@ -153,7 +153,9 @@ the qalculate library and starts the application.
   variable it turns the region into text, keeps the space and goes on typing
   after it), a name typed then multiplies the selection instead of replacing
   it (`v*2` Space `s` is `v · 2 s`), a letter after a number is its unit
-  with or without the space (`3m`, `2 kg`), `2e5` and `2.5e-3` are numbers
+  with or without the space (`3m`, `2 kg`), `.` or `_` at the end of a
+  name starts its literal subscript as Mathcad's period does (`v.0` is
+  `v_0`, drawn v₀), `2e5` and `2.5e-3` are numbers
   as the linear source reads them (`2e` alone is 2·e), Insert moves the editing line to
   the other side, a minus there is negation, `/` moves what follows the caret
   into the denominator, Backspace just after an operator selects it so typing
@@ -289,6 +291,10 @@ the qalculate library and starts the application.
   status bar and listed by **View > Problems…**.  So is a name nothing
   defines: `w*3 =` answers `3w`, drawn in amber, with *not defined, kept as
   a symbol: w*.
+- **Base units over a stranger's unit**: a result Qalculate would name in
+  grays, sieverts or katals (`(3 m/s)^2`, `g h`, `2 mol/s`) is given in base
+  units, `9 m²/s²`, unless the formula writes that unit or asks for one
+  with `to`.
 - **No quiet wrong answers**: a sum whose units do not match (`2 kg + 3 s`,
   `2 m + 3`) and a division by zero are errors in their region, not a value
   Qalculate left as it was.  Angles count as dimensionless (`2 rad + 3`).
