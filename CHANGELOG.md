@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The **data settings dialog** is in sections -- Data, Chart and Preview --
+  with the chart, model, degree, bins and palette on rows of their own
+  instead of one long row, and the larger dialog size.
 - The **solve settings dialog** is in sections -- Problem, Start and limits,
   Result -- with aligned labels and a taller equations box.  The region
   settings dialogs now **show the result** (they showed none), the last one

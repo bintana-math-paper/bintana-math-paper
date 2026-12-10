@@ -6637,7 +6637,8 @@ class PaperForm extends Form {
         dlg.Text = this.regionLabel(region) + " settings";
         dlg.Modal = true;
         /* a plot and an ODE have a preview to see: the larger dialog */
-        const wide = region.type === "plot" || region.type === "ode";
+        const wide = region.type === "plot" || region.type === "ode" ||
+                     region.type === "data";
         const dlgWidth = wide ? 700 : 660;
         const dlgHeight = wide ? 760 : 620;
         dlg.Width = dlgWidth;
