@@ -5,6 +5,9 @@
 - The window opens on a **welcome page** with New, Open, the recent papers and
   the example, instead of a paper nobody asked for.  Close paper returns to
   it, and the commands that need a paper are greyed while nothing is open.
+- The **Pages** thumbnails have a hairline edge, and the page a thumbnail
+  opens is the one marked: a scroll that landed exactly on a fractional page
+  top used to leave the mark (and the status) on the page before.
 
 ## 0.1 — 2026-12-08
 

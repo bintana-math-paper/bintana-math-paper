@@ -638,8 +638,9 @@ every evaluation: a definition's name and value); `Outline_Select` and
 `Variables_Select` select and reveal a region, their `Activate` edits it.
 **Properties** is the selection's type, page, size and position, the text
 style and alignment, the result format card and the plot card.  **Pages**
-draws a quarter-size thumbnail of every page (`Pdf.pageBitmap`), the current
-one with a blue border, and a click goes to it (`goToPage`); the tab builds
+draws a quarter-size thumbnail of every page (`Pdf.pageBitmap`), each with a
+hairline edge and the current one in blue, and a click goes to it (`goToPage`);
+the tab builds
 them when shown, not on every keystroke.  The split position is 270; hiding
 the sidebar sets it to 0.  The sheet's canvas is at
 least as wide as the view (`renderPageView`, again on `Form_Resize`), so the

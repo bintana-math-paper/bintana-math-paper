@@ -89,7 +89,8 @@ the qalculate library and starts the application.
   the selection's page and size, and the selected result's format (General, Decimal, Scientific or Engineering,
   places, exponential threshold and trailing zeros) and the selected plot's
   x/y expressions, range, line style, width, color and legend position.
-  *Pages* shows a thumbnail of every page; click one to go there.
+  *Pages* shows a thumbnail of every page, each with a hairline edge and the
+  one in view in blue; click one to go there.
 - **Show steps** (Math > Show steps…, and the formula's context menu, with the
   optional `giac` library): FlowCE's step engine on Giac typesets the formula,
   its answer and the rules that reach it, one formula per step, with the paper's own
@@ -490,7 +491,9 @@ bintana-gui . paper.mpaper --check
 The same run writes `--capture=<dir>/window.png` or `--mathml=<file>.html`
 instead, and closes.  `--check-welcome` starts with no paper and asserts the
 welcome page: nothing is open, the commands that need a paper are greyed, and
-New, Open and the recents are the ways in.
+New, Open and the recents are the ways in.  `--check-pages` opens a
+multi-page paper and asserts that every page has a thumbnail and that the one
+a page opens is the one marked.
 
 The app opens on the welcome page, whose *Open the example paper* door starts
 the small example.  **Notation** opens a sheet with every
@@ -1090,7 +1093,8 @@ survives Undo/Redo and that a move is undone after a snapshot restore;
 cancels; `tests/untitled.sh` seeds the cache with an unsaved paper, checks
 that Discard removes it and Recover opens it; `tests/welcome.sh` checks the
 page a start with no paper lands on, with its greyed commands and its ways in;
-`tests/drop.sh` drops a CSV
+`tests/pages.sh` checks that every page has a thumbnail and that opening one
+marks the page it opened; `tests/drop.sh` drops a CSV
 onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
 picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;

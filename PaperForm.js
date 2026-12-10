@@ -259,6 +259,7 @@ class PaperForm extends Form {
         this.pdfPath = "";
         this.checkFlag = false;
         this.checkWelcomeFlag = false;
+        this.checkPagesFlag = false;
         this.readOnly = false;
         this.examplePath = "";
         this.templateFiles = [];
@@ -276,6 +277,8 @@ class PaperForm extends Form {
                 this.checkFlag = true;
             else if (argument === "--check-welcome")
                 this.checkWelcomeFlag = true;
+            else if (argument === "--check-pages")
+                this.checkPagesFlag = true;
             else if (argument.indexOf("--check=") === 0) {
                 this.checkFlag = true;
                 this.checkPath = argument.slice(8);
@@ -316,6 +319,11 @@ class PaperForm extends Form {
                 File.Exists(this.checkPath))
                 given = this.checkPath;
             if (given && File.Exists(given) && this.open(given)) {
+                if (this.checkPagesFlag) {
+                    Timer.After(600, () => this.whenCalculated(
+                        () => this.checkPages()));
+                    return;
+                }
                 if (this.startPage)
                     Timer.After(300, () => this.startPageView());
                 this.scheduleOutput();
@@ -1369,8 +1377,14 @@ class PaperForm extends Form {
         const stride = size.height * this.sheetZoom() + size.gap;
         const pages = Math.max(1, Pdf.pageCount(this.document));
         const y = Scroll.ScrollY + 20;
+        /* **A page top is a fraction of a pixel away from the scroll's
+         * integer position.** `sheetPageY` is fractional and `ScrollY` is
+         * read back rounded, so a scroll exactly at a page's top can land
+         * 0.04 px above it -- and `floor` then answered the page before.
+         * A page whose top is within a pixel of the reference line is the
+         * page in view. */
         return Math.max(1, Math.min(pages,
-                   Math.floor((y - size.pad) / stride) + 1));
+                   Math.floor((y - size.pad + 1) / stride) + 1));
     }
 
     pasteRegion() {
@@ -5405,6 +5419,13 @@ class PaperForm extends Form {
                 p.Fill();
                 if (bitmap)
                     p.Image(bitmap, 0, 0, width, height);
+                /* Every page has a hairline edge, or a white thumbnail on the
+                 * sidebar's own background is a page nobody can see the shape
+                 * of; the page in view takes the blue one. */
+                p.Color = "#b6b6b6";
+                p.LineWidth = 1;
+                p.Rectangle(1, 1, width - 2, height - 2);
+                p.Stroke();
                 if (this.currentPageNumber() === at) {
                     p.Color = "#3584e4";
                     p.LineWidth = 2;
@@ -6998,17 +7019,21 @@ class PaperForm extends Form {
     BtnUndo_Click() { this.undoStep(); }
     BtnRedo_Click() { this.redoStep(); }
 
+    /* One line per assertion, for the `--check-*` runs: the value is the
+     * assertion and there is no golden. */
+    checkValue(prefix, what, got, want) {
+        const same = got === want;
+        Console.WriteLine(prefix + " " + what + ": " + got +
+                          (same ? " ok" : " (want " + want + ") FAILED"));
+        return same;
+    }
+
     /* `--check-welcome`, without a person: the page a start with no paper
      * lands on, the commands a paper owns greyed, and the ways in working.
      * The values are the assertion, as in `--check`; there is no golden. */
     checkWelcome() {
         let ok = true;
-        const eq = (what, got, want) => {
-            const same = got === want;
-            Console.WriteLine("welcome " + what + ": " + got +
-                              (same ? " ok" : " (want " + want + ") FAILED"));
-            return same;
-        };
+        const eq = (what, got, want) => this.checkValue("welcome", what, got, want);
         try {
             /* A bare stack, not a notebook: there is nothing to click between
              * a paper and no paper, and a strip over an empty workspace would
@@ -7098,6 +7123,54 @@ class PaperForm extends Form {
             ok = eq("and nothing to save yet", this.dirty, false) && ok;
         } catch (error) {
             Console.WriteLine("welcome FAILED: " + error.message);
+            ok = false;
+        }
+        Application.Quit(ok ? 0 : 1);
+    }
+
+    /* `--check-pages`, without a person: a thumbnail per page, and the page
+     * a thumbnail opens is the one marked -- including a scroll that lands
+     * exactly on a fractional page top, where the integers of `ScrollY` used
+     * to answer the page before.  Needs a paper of more than one page. */
+    checkPages() {
+        let ok = true;
+        const eq = (what, got, want) => this.checkValue("pages", what, got, want);
+        try {
+            ok = eq("there is a paper", this.document !== null, true) && ok;
+            if (!this.document) {
+                Application.Quit(1);
+                return;
+            }
+            const pages = Math.max(1, Pdf.pageCount(this.document));
+            ok = eq("with more than one page", pages > 1, true) && ok;
+
+            /* The tab is the sidebar's fourth, and showing it draws one
+             * thumbnail per page. */
+            this.showSideTab(3);
+            ok = eq("a thumbnail per page", this.pageThumbs.length, pages) && ok;
+
+            const at = Math.min(3, pages);
+            this.goToPage(at);
+            ok = eq("the sheet shows the page asked for",
+                    this.currentPageNumber(), at) && ok;
+            ok = eq("and its thumbnail is the marked one",
+                    this.pagesAt, at) && ok;
+
+            /* The regression: a page top is fractional and `ScrollY` reads
+             * back rounded, so a scroll exactly at the top of page N used to
+             * answer N - 1. */
+            const size = this.sheetSize();
+            const stride = size.height * this.sheetZoom() + size.gap;
+            Scroll.ScrollY = size.pad + (at - 1) * stride - 20;
+            ok = eq("a scroll exactly at a page top is that page",
+                    this.pageAtTop(), at) && ok;
+
+            this.goToPage(1);
+            ok = eq("and back to the first page",
+                    this.currentPageNumber(), 1) && ok;
+            ok = eq("marking the first page", this.pagesAt, 1) && ok;
+        } catch (error) {
+            Console.WriteLine("pages FAILED: " + error.message);
             ok = false;
         }
         Application.Quit(ok ? 0 : 1);
