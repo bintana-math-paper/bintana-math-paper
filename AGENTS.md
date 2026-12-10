@@ -206,7 +206,12 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   `PaperForm.nextScene`), and a new pass cancels those not built yet.  An
   answer whose inputs changed meanwhile is dropped for another pass.
 - `Engine.definition` recognises a name or a function signature; function
-  parameters are local names and are excluded from dependency edges.
+  parameters are local names and are excluded from dependency edges.  A name
+  may start with a Greek letter.
+- A single letter the paper does not define is a name, not a non-SI unit or
+  a Qalculate constant (`Engine.symbolSource`), unless the source writes it
+  as a unit; a division by zero and a sum of different dimensions are errors
+  (`Engine.resultProblem`), never a value Qalculate left as it was.
 - Solve blocks are numeric by default.  Linear square systems use Gaussian
   elimination; overdetermined systems use normal equations (weighted when
   `weights` is present).  Nonlinear systems use Newton/Gauss-Newton with

@@ -75,6 +75,43 @@ class MathPaperTest extends Test {
         this.Eq(Engine.lastSide("x = 2 || x = 3"), "");
     }
 
+    /* A single letter the paper does not define is a name, unless it is an
+     * SI unit a letter writes or it is written as a unit (after its
+     * number, under a quantity, after `to`); a definition always wins, and
+     * a Greek letter is a name a paper defines. */
+    testSingleLetters() {
+        const document = this.doc();
+        const sources = [
+            ["b + 1 =", "b + 1", "b"],
+            ["a*b =", "a ⋅ b", "a, b"],
+            ["h =", "h", "h"],
+            ["φ =", "φ", "φ"],
+            ["2 h =", "7200 s", ""],
+            ["60 km/h to m/s =", "16.66666667 m ∕ s", ""],
+            ["m =", "1 m", ""],
+            ["e =", "2.718281828", ""],
+            ["ρ := 1000 kg/m^3", "1000 kg ∕ m³", ""],
+            ["ρ*2 m^3 =", "2000 kg", ""],
+            ["t := 5 s", "5 s", ""],
+            ["3 t =", "15 s", ""],
+            ["ω(x) := 2 x", null, ""],
+            ["ω(3) =", "6", ""],
+            ["diff(u^2, u) =", "2u", ""]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        for (let i = 0; i < sources.length; i++) {
+            const region = document.regions[i];
+            this.Eq(region.error, "", sources[i][0]);
+            if (sources[i][1] !== null)
+                this.Eq(region.result, sources[i][1], sources[i][0]);
+            this.Eq(region.warning, sources[i][2]
+                ? "not defined, kept as a symbol: " + sources[i][2] : "",
+                sources[i][0]);
+        }
+    }
+
     /* Calculus as it is typed: a limit in either order (the palette
      * writes limit(f, x, a), Qalculate reads limit(f, a, x)); a bound
      * variable that is a unit or a constant to Qalculate (t the tonne, θ

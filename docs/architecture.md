@@ -348,6 +348,28 @@ restored instead of recalculated; definitions are always defined again
 because Qalculate's table was reset.  The cache is computed state, never
 saved.  `Engine.evaluated` and `Engine.reused` count the two paths.
 
+### Names, units and answers Qalculate leaves alone
+
+Qalculate keeps variables, units and constants in one table, and reads a
+name nothing defines as whatever it has under that name.  A calculation
+paper reads it the way Mathcad does, with a shorter list:
+
+- a name the paper defines always wins (`t := 5 s` makes `3 t` 15 s);
+- `Engine.symbolSource` gives a single letter Qalculate would read as a
+  non-SI unit or as a constant (`a b d h l o t u B D P R U`, `α γ δ θ ρ σ τ
+  φ Π Σ`) a name of its own (`papersymt`), unless the source writes it as a
+  unit: right after its number (`3 t`, `2 h`), under a quantity's fraction
+  bar (`60 km/h`) or after `to`.  The SI letters (`m g s A K N J W V C F H T
+  L S Ω`) and `e i π c G` keep Qalculate's meaning; a calculus call keeps its
+  own letters (`calculusSource`).  `Engine.unsymbol` writes the letter back
+  and the region warns *not defined, kept as a symbol*;
+- a name may start with a Greek letter (`Engine.start`), so `ρ := …` defines
+  the density and not Qalculate's plastic number;
+- `Engine.resultProblem` refuses what Qalculate answers without a message: a
+  division by zero, and a sum whose terms are numbers once their units are
+  stripped but whose quotient is not a number (`2 kg + 3 s`); angles count
+  as dimensionless.
+
 ### The pass in a worker
 
 The window does not evaluate.  `PaperForm.recalculate` resets Qalculate on

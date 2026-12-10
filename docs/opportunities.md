@@ -128,6 +128,8 @@ opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
 | ID | Issue | Evidence | Effort | Status |
 |---|---|---|---|---|
 | F1 | **A letter after a number replaced the number.** `a:3m` gave `a := m`, `c:12 kg/2` gave `c := kg/2`; a name typed after a Space selection replaced the selection (`v*2` Space `s` became `s`). The most common input of the paper lost data without a word. | `MathEdit.typeAt`; `MathRegion.js`, Space | S | **Done**: an implicit product (`3 m`), a lone number and a space wait for the unit; `tests/typing.sh`, `tests/editing.sh` |
+| F3 | **A Greek name could not be defined**: `ρ := 1000 kg/m^3` was refused (*not a variable or function name*), and `ρ*2 =` then answered with Qalculate's plastic number, 2.649, with no word.  The same for `φ` (golden ratio), `σ` (Stefan), `α`, `γ`, `τ`, `θ`, `δ`, and every other Greek letter of the palette. | `Engine.start` | XS | **Done** |
+| F4 | **A lone letter was whatever Qalculate has under it**: `t` a tonne, `h` an hour, `d` a day, `a·b` an are times a barn (`0.01 μm⁴`), `φ` 1.618. | `Engine.symbolSource` | S | **Done**: a name with a warning, unless it is an SI letter or written as a unit (`testSingleLetters`) |
 | F2 | **Answers Qalculate leaves without a message were shown as values**: `2 kg + 3 s =` answered `2 kg + 3 s`, `1/0 =` answered `1 ∕ 0`, `w*3 =` answered `3'w'`. | `Engine.evaluate` | S | **Done**: mismatched units and division by zero are errors; an undefined name is a warning without the quotes (`testSilentAnswers`) |
 
 ## Suggested order

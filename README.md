@@ -287,6 +287,14 @@ the qalculate library and starts the application.
 - **No quiet wrong answers**: a sum whose units do not match (`2 kg + 3 s`,
   `2 m + 3`) and a division by zero are errors in their region, not a value
   Qalculate left as it was.  Angles count as dimensionless (`2 rad + 3`).
+- **A single letter is a name unless it is written as a unit.**  A letter
+  the paper does not define is an SI unit only if it is one of
+  `m g s A K N J W V C F H T L S Ω`; `t`, `h`, `d`, `l`, `a`, `b`, `u` and
+  the Greek `φ`, `ρ`, `σ`, `α`, `γ`, `τ`, `θ`, `δ` are names (with the
+  *not defined* warning) unless they follow their number (`3 t`, `2 h`),
+  sit under a quantity (`60 km/h`) or follow `to`.  `e`, `i`, `π`, `c`
+  and `G` keep their meaning, and a definition always wins.  Greek names can
+  be defined (`ρ := 1000 kg/m^3`).
 - **Definitions in dependency order**: a definition can use a value written
   below it; cycles are reported per region.
 - **Significant digits** in the strip above the sheet: results, formatted
