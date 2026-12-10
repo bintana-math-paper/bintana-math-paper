@@ -145,7 +145,10 @@ the qalculate library and starts the application.
   calculation, the delay after typing, the digits of a new paper, the sidebar
   at start, reopening the last paper and the number of recent papers.
   **Format > Result format…** brings the result card into view;
-  **Format > Plot format…** opens the plot settings dialog; **Format >
+  **Format > Plot format…** opens the plot settings dialog, with one tab per
+  curve and whose x and y
+  range ends take a number or a formula (`2*pi`, `-π/2`) and whose x axis can be
+  marked in multiples of π; **Format >
   Equation format…** and **Format > Text styles…** open the style dialogs.  **File >
   Document properties…** (or the page-setup button) edits the page size and
   orientation, the four margins (in millimetres), the header and footer with

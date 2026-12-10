@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- The **plot settings dialog** is laid out in sections -- Curves, Axes
+  and Preview -- with the labels in one aligned column, and a note under the axes that
+  says why a bad x range or a half-filled y range is not being used.
+- The plot settings dialog has **one tab per curve**, each with its formula and
+  its legend name, and `+` and `×` in the tab strip; the paper still stores one
+  formula per line and the names comma separated.
+- Each curve has **its own line**: style, width and colour (automatic, or one
+  of six) sit in its tab and are saved as `lines`, one entry per formula.
+  The plot's single `style`, `lineWidth` and `color` are gone.
+- A plot's curves are no longer **cut at the frame**: `sin(x)` at 1 and −1 was
+  clipped through the middle of its line, so the clip is the frame grown by
+  half the widest line.
+- A curve whose formula cannot be read as any kind of line is marked **⚠ on its
+  tab** and says why under the tabs.  The legend turns on by itself (top left)
+  when a plot gets a second curve or its first legend name, once, and can be
+  turned off again; the x range is labelled with the plot's variable.
+- A plot's x axis can be marked **in multiples of π** (0, π/2, π, 3π/2, 2π),
+  for angles in radians; a curve's tab is named by its legend name when it
+  has one.
+- The ends of a plot's **x and y range are formulas**: `2*pi`, `-π/2` or
+  `sqrt(3)` are read and drawn, and the dialog keeps what was typed.
+
 - The window opens on a **welcome page** with New, Open, the recent papers and
   the example, instead of a paper nobody asked for.  Close paper returns to
   it, and the commands that need a paper are greyed while nothing is open.

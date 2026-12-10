@@ -6630,14 +6630,18 @@ class PaperForm extends Form {
         const dlg = new Form();
         dlg.Text = this.regionLabel(region) + " settings";
         dlg.Modal = true;
-        dlg.Width = 660;
-        dlg.Height = 620;
+        /* a plot has a preview to see, so its dialog is the taller one */
+        const wide = region.type === "plot";
+        const dlgWidth = wide ? 700 : 660;
+        const dlgHeight = wide ? 760 : 620;
+        dlg.Width = dlgWidth;
+        dlg.Height = dlgHeight;
 
         const host = new Panel();
         host.X = 0;
         host.Y = 0;
-        host.Width = 660;
-        host.Height = 620;
+        host.Width = dlgWidth;
+        host.Height = dlgHeight;
         host.Arrangement = "Vertical";
         host.Spacing = 6;
         host.Margin = 8;
@@ -6648,7 +6652,7 @@ class PaperForm extends Form {
         scroller.Scrollbars = "Vertical";
         scroller.HExpand = true;
         scroller.VExpand = true;
-        view.Width = 632;
+        view.Width = dlgWidth - 28;
         view.HExpand = true;
         scroller.Add(view);
         host.Add(scroller);

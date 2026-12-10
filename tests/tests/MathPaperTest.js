@@ -501,6 +501,30 @@ class MathPaperTest extends Test {
             { type: "plot", expression: "sin(x)", xmin: 0, xmax: 1, ymin: 2, ymax: 1 }] })).regions;
         this.Check(plot[0].ymin === -1 && plot[0].ymax === 1 && plot[0].equal === true, JSON.stringify(plot[0]));
         this.Check(plot[1].ymin === undefined && plot[1].equal === undefined, JSON.stringify(plot[1]));
+        /* a range end is a formula: its value, and the text kept beside it */
+        this.Check(Math.abs(Plot.bound("2*pi") - 2 * Math.PI) < 1e-12, "2*pi");
+        this.Check(Math.abs(Plot.bound("-π/2") + Math.PI / 2) < 1e-12, "-π/2");
+        this.Check(Plot.bound("1,5") === 1.5 && Plot.bound("−3") === -3, "plain numbers");
+        this.Check(Number.isNaN(Plot.bound("")) && Number.isNaN(Plot.bound("two")), "not a number");
+        const texts = Document.parse(JSON.stringify({ format: "bintana-mathpaper/1", regions: [
+            { type: "plot", expression: "sin(x)", xmin: 0, xmax: 6.28, xmaxText: " 2*pi ", ymin: -1, ymax: 1, ymaxText: "1" }] })).regions[0];
+        this.Check(texts.xmaxText === "2*pi" && texts.xminText === undefined && texts.ymaxText === "1", JSON.stringify(texts));
+        /* a line that cannot be read says why; a good one, or none, says nothing */
+        this.Check(Plot.lineProblem("sin(x)") === "" && Plot.lineProblem("") === "" &&
+                   Plot.lineProblem("x^2 + y^2 = 1") === "", "good lines");
+        for (const bad of ["field (1", "(cos(t), sin(t), 3), 0 <= t <= 1", "x^2 + y^2 = 1, 1"]) {
+            const why = Plot.lineProblem(bad);
+            this.Check(why !== "", "no problem reported for " + bad + ": " + why);
+        }
+        /* the x axis in radians */
+        const pt = Plot.piTicks(0, 2 * Math.PI, 5);
+        this.Check(pt && pt.map((v) => Plot.piText(v)).join(" ") === "0 π/2 π 3π/2 2π", JSON.stringify(pt));
+        this.Check(Plot.piText(-Math.PI / 3) === "−π/3" && Plot.piText(5 * Math.PI / 12) === "5π/12" &&
+                   Plot.piText(1.5) === "1.5", "piText");
+        this.Check(Plot.piTicks(0, 0.5, 5) === null, "a narrow span keeps the plain marks");
+        const radians = Document.parse(JSON.stringify({ format: "bintana-mathpaper/1", regions: [
+            { type: "plot", expression: "sin(x)", xmin: 0, xmax: 6.28, xpi: true }] })).regions[0];
+        this.Check(radians.xpi === true && Plot.regionOptions(radians).xpi === true, JSON.stringify(radians));
         const png = Drawing.ToPng(400, 300, (p, w, h) =>
             Plot.draw(p, w, h, this.engine, "x^2 + y^2 <= 4, y >= x\nfield (-y, x) through (1, 0)", -3, 3,
                       240, "", "x", "", Plot.regionOptions(plot[0])));
@@ -7445,7 +7469,7 @@ class MathPaperTest extends Test {
             type: "plot", expression: "t^2", xname: "t",
             xmin: 0, xmax: 2, labels: "Squared", xlabel: "", ylabel: "",
             ymin: -1, ymax: 5, equal: true,
-            style: "dashed", lineWidth: 3, color: "#c64600",
+            lines: [{ style: "dashed", width: 3, color: "#c64600" }, { color: "red" }, {}],
             legend: "bottom-right"
         });
         const parsed = Document.parse(document.toJSON());
@@ -7454,9 +7478,11 @@ class MathPaperTest extends Test {
         this.Eq(plot.ymin, -1);
         this.Eq(plot.ymax, 5);
         this.Eq(plot.equal, true);
-        this.Eq(plot.style, "dashed");
-        this.Eq(plot.lineWidth, 3);
-        this.Eq(plot.color, "#c64600");
+        this.Eq(JSON.stringify(plot.lines),
+                JSON.stringify([{ color: "#c64600", style: "dashed", width: 3 }]));
+        const look = Plot.regionOptions(plot).lines[0];
+        this.Check(look.color === "#c64600" && look.width === 3 && look.dash.length > 0,
+                   JSON.stringify(look));
         this.Eq(plot.legend, "bottom-right");
 
         const png = Path.Join(Application.CacheDirectory,
@@ -7464,9 +7490,7 @@ class MathPaperTest extends Test {
         Drawing.Save(png, 320, 180, (p, width, height) => {
             Plot.draw(p, width, height, this.engine, "t^2", 0, 2, 80,
                       "Squared", "t", "t^2",
-                      { variable: "t", color: "#c64600", width: 3,
-                        ymin: -1, ymax: 5, equal: true,
-                        dash: Plot.dash("dashed"), legend: "bottom-right" });
+                      Plot.regionOptions(plot));
         });
         this.Check(File.Info(png).Size > 0, "the styled plot drew a PNG");
         File.Delete(png);
