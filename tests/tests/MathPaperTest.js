@@ -3527,6 +3527,16 @@ class MathPaperTest extends Test {
         this.Eq(MathLayout.mathItalic("h"), "\u210E");
         this.Eq(MathLayout.mathItalic("g"), "\u{1D454}");
         this.Eq(MathLayout.mathItalic("i"), "\u{1D456}");
+
+        /* pi and infinity, spelled in ASCII, are drawn as their signs */
+        const shown = (source) => {
+            const box = MathLayout.layout(source, null, null);
+            return (box.slots || []).filter((slot) => slot.kind === "leaf")
+                .map((slot) => slot.text).join(" ");
+        };
+        this.Check(shown("sin(pi/6)").indexOf("π") >= 0, shown("sin(pi/6)"));
+        this.Check(Mathml.node(MathAst.parse("pi")).indexOf("π") >= 0,
+                   "MathML writes π");
     }
 
     /* A long summary line is broken after a comma outside brackets, so a
