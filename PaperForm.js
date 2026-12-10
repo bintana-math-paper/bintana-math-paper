@@ -2543,6 +2543,7 @@ class PaperForm extends Form {
         for (let g = 0; g < groups.length; g++) {
             const section = new Expander();
             section.Text = groups[g].name;
+            section.Style = "heading";
             section.Expanded = open.indexOf(groups[g].name) >= 0;
             /* **A Flow, and the tab's one Scroller is around the whole
              * palette.** A Flow does not scroll itself (the runtime's
