@@ -51,6 +51,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# A private HOME and config keep the person's recent list and sidebar width
+# out of a test window that is killed, which still closes and remembers.
+export HOME="$TMP/home"
+export XDG_CONFIG_HOME="$TMP/config"
+mkdir -p "$HOME" "$XDG_CONFIG_HOME"
+
 PAPER=$TMP/palette.mpaper
 cat > "$PAPER" <<'JSON'
 {
