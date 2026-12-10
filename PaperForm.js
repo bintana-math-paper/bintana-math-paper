@@ -6679,7 +6679,8 @@ class PaperForm extends Form {
         });
         row.Add(cancel);
         const close = new Button();
-        close.Text = "Close";
+        close.Text = "OK";
+        close.Default = true;
         close.Width = 110;
         close.Height = 34;
         close.On("Click", () => dlg.Close());

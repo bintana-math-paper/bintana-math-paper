@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The plot, ODE, solve, data and matrix settings dialogs end in **Cancel and
+  OK** (OK is the default button), as the 3D plot, table and image dialogs
+  do; "Close" was the one dialog button that did not say it kept the changes.
 - The **matrix settings dialog** is in sections -- Matrix, Operation and
   Result -- with the labels aligned.
 - The **data settings dialog** is in sections -- Data, Chart and Preview --
