@@ -75,21 +75,23 @@ if ! xdotool search --name "^3D plot settings$" >/dev/null 2>&1; then
     exit 1
 fi
 
-# S2 (the paraboloid) seen through, with its normals.
-xdotool mousemove 502 144 click 1; sleep 0.5
-xdotool mousemove 884 405 click 1; sleep 0.6
+# S2 (the paraboloid) seen through (Surfaces tab); then the Marks tab, for
+# its normals and the points box.
+xdotool mousemove 487 223 click 1; sleep 0.5
+xdotool mousemove 214 78 click 1; sleep 0.6
+xdotool mousemove 236 271 click 1; sleep 0.6
 xdotool key Down Return; sleep 0.6
 
 # A helix in the points box, a curve X = g(t).
-xdotool mousemove 300 600 click 1; sleep 0.3
+xdotool mousemove 300 450 click 1; sleep 0.3
 xdotool type --delay 20 'H: (2cos(t), 2sin(t), t/2), 0 <= t <= 2pi'; sleep 0.8
 
-# Drag the preview (540..996, 48..378) to turn the view, then OK.
-xdotool mousemove 770 220 mousedown 1; sleep 0.2
-xdotool mousemove 750 205; sleep 0.2
-xdotool mousemove 720 190; sleep 0.2
-xdotool mousemove 700 180 mouseup 1; sleep 1.0
-xdotool mousemove 946 621 click 1; sleep 3
+# Drag the preview (596..1010, 48..470) to turn the view, then OK.
+xdotool mousemove 800 250 mousedown 1; sleep 0.2
+xdotool mousemove 780 235; sleep 0.2
+xdotool mousemove 750 220; sleep 0.2
+xdotool mousemove 730 210 mouseup 1; sleep 1.0
+xdotool mousemove 955 612 click 1; sleep 3
 
 # Save.
 xdotool mousemove 87 47 click 1; sleep 1.5

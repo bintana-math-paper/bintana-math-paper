@@ -4,1063 +4,1285 @@
   "properties": {
     "Text": "3D plot settings",
     "Width": 1010,
-    "Height": 652,
-    "Resizable": false
+    "Height": 640,
+    "Resizable": false,
+    "Arrangement": "Horizontal",
+    "Spacing": 20,
+    "Padding": 14
   },
   "children": [
     {
-      "type": "Label",
-      "name": "LblTitle",
-      "properties": {
-        "X": 14,
-        "Y": 14,
-        "Width": 90,
-        "Height": 30,
-        "Text": "Title",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "TxtTitle",
-      "properties": {
-        "X": 110,
-        "Y": 14,
-        "Width": 410,
-        "Height": 34,
-        "Placeholder": "Drawn at the top left (optional)",
-        "AccessibleName": "Title"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblSurfaces",
-      "properties": {
-        "X": 14,
-        "Y": 54,
-        "Width": 420,
-        "Height": 30,
-        "Text": "Surfaces: an equation in x, y and z; one without z is a cylinder over the xy plane",
-        "VAlign": "Center",
-        "Style": "dim-label",
-        "Wrap": true
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblSeeThrough",
-      "properties": {
-        "X": 440,
-        "Y": 54,
-        "Width": 90,
-        "Height": 30,
-        "Text": "see-through",
-        "VAlign": "Center",
-        "Alignment": "Right",
-        "Style": "dim-label"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblS1",
-      "properties": {
-        "X": 14,
-        "Y": 88,
-        "Width": 30,
-        "Height": 30,
-        "Text": "S1",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "Eq1",
-      "properties": {
-        "X": 48,
-        "Y": 88,
-        "Width": 250,
-        "Height": 34,
-        "Placeholder": "x + y + z = 5",
-        "AccessibleName": "Surface 1 equation",
-        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "Name1",
-      "properties": {
-        "X": 304,
-        "Y": 88,
-        "Width": 90,
-        "Height": 34,
-        "Placeholder": "label",
-        "AccessibleName": "Surface 1 label"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "Dom1",
-      "properties": {
-        "X": 400,
-        "Y": 88,
-        "Width": 88,
-        "Height": 34,
-        "Items": [
-          "Square",
-          "Disc",
-          "Implicit"
-        ],
-        "Index": 0,
-        "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
-        "AccessibleName": "Surface 1 domain"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "See1",
-      "properties": {
-        "X": 494,
-        "Y": 88,
-        "Width": 30,
-        "Height": 34,
-        "Tooltip": "See through S1: translucent; opaque, what it covers is dashed or faint",
-        "AccessibleName": "Surface 1 translucent"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblS2",
-      "properties": {
-        "X": 14,
-        "Y": 128,
-        "Width": 30,
-        "Height": 30,
-        "Text": "S2",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "Eq2",
-      "properties": {
-        "X": 48,
-        "Y": 128,
-        "Width": 250,
-        "Height": 34,
-        "Placeholder": "x^2/4 + y^2 = 2y",
-        "AccessibleName": "Surface 2 equation",
-        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "Name2",
-      "properties": {
-        "X": 304,
-        "Y": 128,
-        "Width": 90,
-        "Height": 34,
-        "Placeholder": "label",
-        "AccessibleName": "Surface 2 label"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "Dom2",
-      "properties": {
-        "X": 400,
-        "Y": 128,
-        "Width": 88,
-        "Height": 34,
-        "Items": [
-          "Square",
-          "Disc",
-          "Implicit"
-        ],
-        "Index": 0,
-        "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
-        "AccessibleName": "Surface 2 domain"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "See2",
-      "properties": {
-        "X": 494,
-        "Y": 128,
-        "Width": 30,
-        "Height": 34,
-        "Tooltip": "See through S2: translucent; opaque, what it covers is dashed or faint",
-        "AccessibleName": "Surface 2 translucent"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblS3",
-      "properties": {
-        "X": 14,
-        "Y": 168,
-        "Width": 30,
-        "Height": 30,
-        "Text": "S3",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "Eq3",
-      "properties": {
-        "X": 48,
-        "Y": 168,
-        "Width": 250,
-        "Height": 34,
-        "Placeholder": "optional",
-        "AccessibleName": "Surface 3 equation",
-        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "Name3",
-      "properties": {
-        "X": 304,
-        "Y": 168,
-        "Width": 90,
-        "Height": 34,
-        "Placeholder": "label",
-        "AccessibleName": "Surface 3 label"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "Dom3",
-      "properties": {
-        "X": 400,
-        "Y": 168,
-        "Width": 88,
-        "Height": 34,
-        "Items": [
-          "Square",
-          "Disc",
-          "Implicit"
-        ],
-        "Index": 0,
-        "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
-        "AccessibleName": "Surface 3 domain"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "See3",
-      "properties": {
-        "X": 494,
-        "Y": 168,
-        "Width": 30,
-        "Height": 34,
-        "Tooltip": "See through S3: translucent; opaque, what it covers is dashed or faint",
-        "AccessibleName": "Surface 3 translucent"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkCurve",
-      "properties": {
-        "X": 14,
-        "Y": 212,
-        "Width": 214,
-        "Height": 34,
-        "Text": "Curve: the intersection of",
-        "AccessibleName": "Draw the intersection curve"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "CurveA",
-      "properties": {
-        "X": 230,
-        "Y": 212,
-        "Width": 70,
-        "Height": 34,
-        "Items": [
-          "S1",
-          "S2",
-          "S3"
-        ],
-        "Index": 0,
-        "AccessibleName": "First surface"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblAnd",
-      "properties": {
-        "X": 304,
-        "Y": 212,
-        "Width": 32,
-        "Height": 30,
-        "Text": "and",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "CurveB",
-      "properties": {
-        "X": 338,
-        "Y": 212,
-        "Width": 70,
-        "Height": 34,
-        "Items": [
-          "S1",
-          "S2",
-          "S3"
-        ],
-        "Index": 1,
-        "AccessibleName": "Second surface"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblNamed",
-      "properties": {
-        "X": 414,
-        "Y": 212,
-        "Width": 42,
-        "Height": 30,
-        "Text": "name",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "CurveName",
-      "properties": {
-        "X": 458,
-        "Y": 212,
-        "Width": 62,
-        "Height": 34,
-        "Placeholder": "C",
-        "AccessibleName": "Curve name"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblOrientation",
-      "properties": {
-        "X": 14,
-        "Y": 252,
-        "Width": 90,
-        "Height": 30,
-        "Text": "Orientation",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "Orientation",
-      "properties": {
-        "X": 110,
-        "Y": 252,
-        "Width": 410,
-        "Height": 34,
-        "Items": [
-          "Counterclockwise seen from +z",
-          "Clockwise seen from +z"
-        ],
-        "Index": 0,
-        "AccessibleName": "Orientation"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblFrom",
-      "properties": {
-        "X": 14,
-        "Y": 292,
-        "Width": 90,
-        "Height": 30,
-        "Text": "From",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "CurveFrom",
-      "properties": {
-        "X": 110,
-        "Y": 292,
-        "Width": 170,
-        "Height": 34,
-        "Placeholder": "x, y, z",
-        "AccessibleName": "Open curve start"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblTo",
-      "properties": {
-        "X": 286,
-        "Y": 292,
-        "Width": 24,
-        "Height": 30,
-        "Text": "to",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "CurveTo",
-      "properties": {
-        "X": 314,
-        "Y": 292,
-        "Width": 206,
-        "Height": 34,
-        "Placeholder": "x, y, z (an open curve)",
-        "AccessibleName": "Open curve end"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblRange",
-      "properties": {
-        "X": 14,
-        "Y": 338,
-        "Width": 90,
-        "Height": 30,
-        "Text": "Range",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblX",
-      "properties": {
-        "X": 14,
-        "Y": 370,
-        "Width": 18,
-        "Height": 30,
-        "Text": "x",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "XMin",
-      "properties": {
-        "X": 34,
-        "Y": 370,
-        "Width": 72,
-        "Height": 34,
-        "AccessibleName": "x from"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "XMax",
-      "properties": {
-        "X": 110,
-        "Y": 370,
-        "Width": 72,
-        "Height": 34,
-        "AccessibleName": "x to"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblY",
-      "properties": {
-        "X": 190,
-        "Y": 370,
-        "Width": 18,
-        "Height": 30,
-        "Text": "y",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "YMin",
-      "properties": {
-        "X": 210,
-        "Y": 370,
-        "Width": 72,
-        "Height": 34,
-        "AccessibleName": "y from"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "YMax",
-      "properties": {
-        "X": 286,
-        "Y": 370,
-        "Width": 72,
-        "Height": 34,
-        "AccessibleName": "y to"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblZ",
-      "properties": {
-        "X": 366,
-        "Y": 370,
-        "Width": 18,
-        "Height": 30,
-        "Text": "z",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "ZMin",
-      "properties": {
-        "X": 386,
-        "Y": 370,
-        "Width": 72,
-        "Height": 34,
-        "AccessibleName": "z from"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "ZMax",
-      "properties": {
-        "X": 462,
-        "Y": 370,
-        "Width": 58,
-        "Height": 34,
-        "AccessibleName": "z to"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkAxes",
-      "properties": {
-        "X": 14,
-        "Y": 414,
-        "Width": 130,
-        "Height": 34,
-        "Text": "Axes from O",
-        "AccessibleName": "Axes from the origin"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkProjection",
-      "properties": {
-        "X": 150,
-        "Y": 414,
-        "Width": 180,
-        "Height": 34,
-        "Text": "Projection on z = 0",
-        "AccessibleName": "Projection of the curve"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkExtrema",
-      "properties": {
-        "X": 332,
-        "Y": 414,
-        "Width": 188,
-        "Height": 34,
-        "Text": "Vertices of surfaces",
-        "AccessibleName": "Mark the vertices of the surfaces"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblPlanes",
-      "properties": {
-        "X": 14,
-        "Y": 452,
-        "Width": 90,
-        "Height": 30,
-        "Text": "Planes",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "Planes",
-      "properties": {
-        "X": 110,
-        "Y": 452,
-        "Width": 410,
-        "Height": 34,
-        "Items": [
-          "Coordinate planes through O",
-          "Their positive halves",
-          "No coordinate planes"
-        ],
-        "Index": 0,
-        "AccessibleName": "Coordinate planes"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblMarks",
-      "properties": {
-        "X": 14,
-        "Y": 490,
-        "Width": 50,
-        "Height": 30,
-        "Text": "Mark",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkStart",
-      "properties": {
-        "X": 64,
-        "Y": 490,
-        "Width": 72,
-        "Height": 34,
-        "Text": "start",
-        "AccessibleName": "Mark the curve's start"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkEnd",
-      "properties": {
-        "X": 138,
-        "Y": 490,
-        "Width": 60,
-        "Height": 34,
-        "Text": "end",
-        "AccessibleName": "Mark the curve's end"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkCenter",
-      "properties": {
-        "X": 200,
-        "Y": 490,
-        "Width": 84,
-        "Height": 34,
-        "Text": "centre",
-        "AccessibleName": "Mark the curve's centre"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkZmax",
-      "properties": {
-        "X": 286,
-        "Y": 490,
-        "Width": 80,
-        "Height": 34,
-        "Text": "z max",
-        "AccessibleName": "Mark the curve's z max"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkZmin",
-      "properties": {
-        "X": 368,
-        "Y": 490,
-        "Width": 80,
-        "Height": 34,
-        "Text": "z min",
-        "AccessibleName": "Mark the curve's z min"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkTNB",
-      "properties": {
-        "X": 456,
-        "Y": 490,
-        "Width": 84,
-        "Height": 34,
-        "Text": "T, N, B",
-        "Tooltip": "Tangent, normal and binormal at the middle of each curve",
-        "AccessibleName": "Draw the Frenet frame"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblPanel",
-      "properties": {
-        "X": 14,
-        "Y": 528,
-        "Width": 90,
-        "Height": 30,
-        "Text": "Side panel",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "SidePanel",
-      "properties": {
-        "X": 110,
-        "Y": 528,
-        "Width": 410,
-        "Height": 34,
-        "Items": [
-          "Projection on the xy plane",
-          "Cut with the plane y = 0",
-          "Level curves on the xy plane",
-          "No panel"
-        ],
-        "Index": 0,
-        "AccessibleName": "Side panel"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblPoints",
-      "properties": {
-        "X": 14,
-        "Y": 568,
-        "Width": 90,
-        "Height": 44,
-        "Text": "Points, curves",
-        "VAlign": "Center",
-        "Wrap": true
-      }
-    },
-    {
-      "type": "TextEditor",
-      "name": "PointsText",
-      "properties": {
-        "X": 110,
-        "Y": 568,
-        "Width": 410,
-        "Height": 70,
-        "Wrap": false,
-        "Font": "Monospace 10",
-        "AccessibleName": "Points and curves, one per line: label: x, y, z or label: (x(t), y(t), z(t)), a <= t <= b",
-        "Tooltip": "One per line: P: x, y, z (each a Qalculate expression), or a curve C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi; write 1 >= t >= -1 to run it from 1 down"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblPreview",
-      "properties": {
-        "X": 540,
-        "Y": 14,
-        "Width": 456,
-        "Height": 30,
-        "Text": "Preview: drag to turn the view",
-        "VAlign": "Center",
-        "Style": "heading"
-      }
-    },
-    {
-      "type": "DrawingArea",
-      "name": "Preview",
-      "properties": {
-        "X": 540,
-        "Y": 48,
-        "Width": 456,
-        "Height": 330,
-        "Tooltip": "Drag to turn the view",
-        "AccessibleName": "3D plot preview"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkAutoView",
-      "properties": {
-        "X": 540,
-        "Y": 388,
-        "Width": 160,
-        "Height": 34,
-        "Text": "Automatic view",
-        "AccessibleName": "Automatic view"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblNormals",
-      "properties": {
-        "X": 708,
-        "Y": 388,
-        "Width": 62,
-        "Height": 34,
-        "Text": "Normals",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "Normal1",
-      "properties": {
-        "X": 772,
-        "Y": 388,
-        "Width": 72,
-        "Height": 34,
-        "Items": [
-          "S1 —",
-          "S1 n",
-          "S1 −n"
-        ],
-        "Index": 0,
-        "Tooltip": "Arrows of S1's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them",
-        "AccessibleName": "Surface 1 normals"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "Normal2",
-      "properties": {
-        "X": 848,
-        "Y": 388,
-        "Width": 72,
-        "Height": 34,
-        "Items": [
-          "S2 —",
-          "S2 n",
-          "S2 −n"
-        ],
-        "Index": 0,
-        "Tooltip": "Arrows of S2's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them",
-        "AccessibleName": "Surface 2 normals"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "Normal3",
-      "properties": {
-        "X": 924,
-        "Y": 388,
-        "Width": 72,
-        "Height": 34,
-        "Items": [
-          "S3 —",
-          "S3 n",
-          "S3 −n"
-        ],
-        "Index": 0,
-        "Tooltip": "Arrows of S3's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them",
-        "AccessibleName": "Surface 3 normals"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblRotX",
-      "properties": {
-        "X": 540,
-        "Y": 428,
-        "Width": 76,
-        "Height": 30,
-        "Text": "Elevation",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "SpinBox",
-      "name": "RotX",
-      "properties": {
-        "X": 618,
-        "Y": 428,
-        "Width": 150,
-        "Height": 34,
-        "Min": 0,
-        "Max": 180,
-        "Step": 5,
-        "Value": 64,
-        "AccessibleName": "Elevation in degrees"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblRotZ",
-      "properties": {
-        "X": 786,
-        "Y": 428,
-        "Width": 56,
-        "Height": 30,
-        "Text": "Turn",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "SpinBox",
-      "name": "RotZ",
-      "properties": {
-        "X": 846,
-        "Y": 428,
-        "Width": 150,
-        "Height": 34,
-        "Min": 0,
-        "Max": 359,
-        "Step": 5,
-        "Value": 118,
-        "Wrap": true,
-        "AccessibleName": "Turn in degrees"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkLevels",
-      "properties": {
-        "X": 540,
-        "Y": 474,
-        "Width": 150,
-        "Height": 34,
-        "Text": "Level curves of",
-        "AccessibleName": "Draw level curves"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "LevelsOf",
-      "properties": {
-        "X": 692,
-        "Y": 474,
-        "Width": 70,
-        "Height": 34,
-        "Items": [
-          "S1",
-          "S2",
-          "S3"
-        ],
-        "Index": 0,
-        "Tooltip": "An explicit surface z = f(x, y)",
-        "AccessibleName": "Surface of the level curves"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblLevelsAt",
-      "properties": {
-        "X": 768,
-        "Y": 474,
-        "Width": 52,
-        "Height": 30,
-        "Text": "at c =",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "LevelValues",
-      "properties": {
-        "X": 822,
-        "Y": 474,
-        "Width": 174,
-        "Height": 34,
-        "Placeholder": "automatic",
-        "Tooltip": "Values separated by commas; empty for five to eleven round ones",
-        "AccessibleName": "Level values"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblGradient",
-      "properties": {
-        "X": 540,
-        "Y": 514,
-        "Width": 92,
-        "Height": 30,
-        "Text": "Gradient at",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "GradientAt",
-      "properties": {
-        "X": 634,
-        "Y": 514,
-        "Width": 130,
-        "Height": 34,
-        "Placeholder": "x, y",
-        "Tooltip": "A point of the xy plane where the gradient is drawn; empty for none",
-        "AccessibleName": "Gradient point"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkCritical",
-      "properties": {
-        "X": 774,
-        "Y": 514,
-        "Width": 222,
-        "Height": 34,
-        "Text": "Critical points",
-        "Tooltip": "Where the gradient is zero, as max, min or saddle by the Hessian",
-        "AccessibleName": "Mark the critical points"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkGradientField",
-      "properties": {
-        "X": 540,
-        "Y": 554,
-        "Width": 190,
-        "Height": 30,
-        "Text": "Gradient field",
-        "Tooltip": "A grid of gradient arrows on the base plane",
-        "AccessibleName": "Draw a gradient field"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "ChkBoundary",
-      "properties": {
-        "X": 740,
-        "Y": 554,
-        "Width": 252,
-        "Height": 30,
-        "Text": "Boundary points",
-        "Tooltip": "Critical points on the four edges of the range (Lagrange)",
-        "AccessibleName": "Mark the critical points on the boundary"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "PreviewStatus",
-      "properties": {
-        "X": 540,
-        "Y": 586,
-        "Width": 456,
-        "Height": 22,
-        "Text": "",
-        "Wrap": true,
-        "VAlign": "Start",
-        "Style": "dim-label"
-      }
-    },
-    {
       "type": "Panel",
-      "name": "Buttons",
+      "name": "LeftColumn",
       "properties": {
-        "X": 776,
-        "Y": 612,
-        "Width": 220,
-        "Height": 34,
-        "Arrangement": "Horizontal",
-        "Spacing": 8,
-        "HAlign": "End"
+        "Arrangement": "Vertical",
+        "Spacing": 12,
+        "HAlign": "Fill",
+        "Width": 520,
+        "VExpand": true
       },
       "children": [
         {
-          "type": "Button",
-          "name": "BtnCancel",
+          "type": "Panel",
+          "name": "TitleRow",
           "properties": {
-            "Width": 100,
-            "Text": "Cancel",
-            "Cancel": true
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblTitle",
+              "properties": {
+                "Width": 60,
+                "Text": "Title",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "TxtTitle",
+              "properties": {
+                "Height": 34,
+                "Placeholder": "Drawn at the top left (optional)",
+                "AccessibleName": "Title",
+                "HExpand": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "Notebook",
+          "name": "Sections",
+          "properties": {
+            "Tabs": [
+              "Surfaces",
+              "Space",
+              "Marks",
+              "Level curves"
+            ],
+            "HExpand": true,
+            "VExpand": true
+          },
+          "children": [
+            {
+              "type": "Panel",
+              "name": "SurfacesPage",
+              "properties": {
+                "Arrangement": "Vertical",
+                "Spacing": 8,
+                "HAlign": "Fill",
+                "Margin": 12,
+                "HExpand": true,
+                "VExpand": true
+              },
+              "children": [
+                {
+                  "type": "Label",
+                  "name": "LblSurfaces",
+                  "properties": {
+                    "Text": "An equation in x, y and z; one without z is a cylinder over the xy plane.",
+                    "VAlign": "Center",
+                    "Style": "dim-label",
+                    "Wrap": true,
+                    "HExpand": true
+                  }
+                },
+                {
+                  "type": "Panel",
+                  "name": "SurfacesHeader",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 6,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "HdrNum",
+                      "properties": {
+                        "Text": "",
+                        "VAlign": "Center",
+                        "HAlign": "Start",
+                        "Width": 30
+                      }
+                    },
+                    {
+                      "type": "Label",
+                      "name": "HdrEq",
+                      "properties": {
+                        "Text": "equation",
+                        "VAlign": "Center",
+                        "HAlign": "Start",
+                        "Width": 220,
+                        "Style": "dim-label"
+                      }
+                    },
+                    {
+                      "type": "Label",
+                      "name": "HdrName",
+                      "properties": {
+                        "Text": "label",
+                        "VAlign": "Center",
+                        "HAlign": "Start",
+                        "Width": 90,
+                        "Style": "dim-label"
+                      }
+                    },
+                    {
+                      "type": "Label",
+                      "name": "HdrDom",
+                      "properties": {
+                        "Text": "domain",
+                        "VAlign": "Center",
+                        "HAlign": "Start",
+                        "Width": 88,
+                        "Style": "dim-label"
+                      }
+                    },
+                    {
+                      "type": "Label",
+                      "name": "LblSeeThrough",
+                      "properties": {
+                        "Width": 80,
+                        "Text": "see-through",
+                        "VAlign": "Center",
+                        "Alignment": "Right",
+                        "Style": "dim-label"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "Surface1",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 6,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblS1",
+                      "properties": {
+                        "Width": 30,
+                        "Text": "S1",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "Eq1",
+                      "properties": {
+                        "Width": 220,
+                        "Height": 34,
+                        "Placeholder": "x + y + z = 5",
+                        "AccessibleName": "Surface 1 equation",
+                        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "Name1",
+                      "properties": {
+                        "Width": 90,
+                        "Height": 34,
+                        "Placeholder": "label",
+                        "AccessibleName": "Surface 1 label"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "Dom1",
+                      "properties": {
+                        "Width": 88,
+                        "Height": 34,
+                        "Items": [
+                          "Square",
+                          "Disc",
+                          "Implicit"
+                        ],
+                        "Index": 0,
+                        "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
+                        "AccessibleName": "Surface 1 domain"
+                      }
+                    },
+                    {
+                      "type": "CheckButton",
+                      "name": "See1",
+                      "properties": {
+                        "Width": 80,
+                        "Tooltip": "See through S1: translucent; opaque, what it covers is dashed or faint",
+                        "AccessibleName": "Surface 1 translucent"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "Surface2",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 6,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblS2",
+                      "properties": {
+                        "Width": 30,
+                        "Text": "S2",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "Eq2",
+                      "properties": {
+                        "Width": 220,
+                        "Height": 34,
+                        "Placeholder": "x^2/4 + y^2 = 2y",
+                        "AccessibleName": "Surface 2 equation",
+                        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "Name2",
+                      "properties": {
+                        "Width": 90,
+                        "Height": 34,
+                        "Placeholder": "label",
+                        "AccessibleName": "Surface 2 label"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "Dom2",
+                      "properties": {
+                        "Width": 88,
+                        "Height": 34,
+                        "Items": [
+                          "Square",
+                          "Disc",
+                          "Implicit"
+                        ],
+                        "Index": 0,
+                        "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
+                        "AccessibleName": "Surface 2 domain"
+                      }
+                    },
+                    {
+                      "type": "CheckButton",
+                      "name": "See2",
+                      "properties": {
+                        "Width": 80,
+                        "Tooltip": "See through S2: translucent; opaque, what it covers is dashed or faint",
+                        "AccessibleName": "Surface 2 translucent"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "Surface3",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 6,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblS3",
+                      "properties": {
+                        "Width": 30,
+                        "Text": "S3",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "Eq3",
+                      "properties": {
+                        "Width": 220,
+                        "Height": 34,
+                        "Placeholder": "optional",
+                        "AccessibleName": "Surface 3 equation",
+                        "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "Name3",
+                      "properties": {
+                        "Width": 90,
+                        "Height": 34,
+                        "Placeholder": "label",
+                        "AccessibleName": "Surface 3 label"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "Dom3",
+                      "properties": {
+                        "Width": 88,
+                        "Height": 34,
+                        "Items": [
+                          "Square",
+                          "Disc",
+                          "Implicit"
+                        ],
+                        "Index": 0,
+                        "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
+                        "AccessibleName": "Surface 3 domain"
+                      }
+                    },
+                    {
+                      "type": "CheckButton",
+                      "name": "See3",
+                      "properties": {
+                        "Width": 80,
+                        "Tooltip": "See through S3: translucent; opaque, what it covers is dashed or faint",
+                        "AccessibleName": "Surface 3 translucent"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Label",
+                  "name": "CurveHeading",
+                  "properties": {
+                    "Text": "Curve",
+                    "VAlign": "Center",
+                    "HAlign": "Start",
+                    "Style": "heading"
+                  }
+                },
+                {
+                  "type": "Panel",
+                  "name": "CurveRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 6,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkCurve",
+                      "properties": {
+                        "Width": 190,
+                        "Height": 34,
+                        "Text": "Curve: the intersection of",
+                        "AccessibleName": "Draw the intersection curve"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "CurveA",
+                      "properties": {
+                        "Width": 70,
+                        "Height": 34,
+                        "Items": [
+                          "S1",
+                          "S2",
+                          "S3"
+                        ],
+                        "Index": 0,
+                        "AccessibleName": "First surface"
+                      }
+                    },
+                    {
+                      "type": "Label",
+                      "name": "LblAnd",
+                      "properties": {
+                        "Width": 28,
+                        "Text": "and",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "CurveB",
+                      "properties": {
+                        "Width": 70,
+                        "Height": 34,
+                        "Items": [
+                          "S1",
+                          "S2",
+                          "S3"
+                        ],
+                        "Index": 1,
+                        "AccessibleName": "Second surface"
+                      }
+                    },
+                    {
+                      "type": "Label",
+                      "name": "LblNamed",
+                      "properties": {
+                        "Width": 40,
+                        "Text": "name",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "CurveName",
+                      "properties": {
+                        "Width": 56,
+                        "Height": 34,
+                        "Placeholder": "C",
+                        "AccessibleName": "Curve name"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "OrientationRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblOrientation",
+                      "properties": {
+                        "Width": 90,
+                        "Text": "Orientation",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "Orientation",
+                      "properties": {
+                        "Height": 34,
+                        "Items": [
+                          "Counterclockwise seen from +z",
+                          "Clockwise seen from +z"
+                        ],
+                        "Index": 0,
+                        "AccessibleName": "Orientation",
+                        "HExpand": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "FromToRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblFrom",
+                      "properties": {
+                        "Width": 90,
+                        "Text": "From",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "CurveFrom",
+                      "properties": {
+                        "Height": 34,
+                        "Placeholder": "x, y, z",
+                        "AccessibleName": "Open curve start",
+                        "HExpand": true
+                      }
+                    },
+                    {
+                      "type": "Label",
+                      "name": "LblTo",
+                      "properties": {
+                        "Width": 24,
+                        "Text": "to",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "CurveTo",
+                      "properties": {
+                        "Height": 34,
+                        "Placeholder": "x, y, z (an open curve)",
+                        "AccessibleName": "Open curve end",
+                        "HExpand": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Panel",
+              "name": "SpacePage",
+              "properties": {
+                "Arrangement": "Vertical",
+                "Spacing": 8,
+                "HAlign": "Fill",
+                "Margin": 12,
+                "HExpand": true,
+                "VExpand": true
+              },
+              "children": [
+                {
+                  "type": "Label",
+                  "name": "RangeHeading",
+                  "properties": {
+                    "Text": "Range",
+                    "VAlign": "Center",
+                    "HAlign": "Start",
+                    "Style": "heading"
+                  }
+                },
+                {
+                  "type": "Panel",
+                  "name": "RangeRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 4,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblX",
+                      "properties": {
+                        "Width": 18,
+                        "Text": "x",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "XMin",
+                      "properties": {
+                        "Width": 64,
+                        "Height": 34,
+                        "AccessibleName": "x from"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "XMax",
+                      "properties": {
+                        "Width": 64,
+                        "Height": 34,
+                        "AccessibleName": "x to"
+                      }
+                    },
+                    {
+                      "type": "Label",
+                      "name": "LblY",
+                      "properties": {
+                        "Width": 18,
+                        "Text": "y",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "YMin",
+                      "properties": {
+                        "Width": 64,
+                        "Height": 34,
+                        "AccessibleName": "y from"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "YMax",
+                      "properties": {
+                        "Width": 64,
+                        "Height": 34,
+                        "AccessibleName": "y to"
+                      }
+                    },
+                    {
+                      "type": "Label",
+                      "name": "LblZ",
+                      "properties": {
+                        "Width": 18,
+                        "Text": "z",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "ZMin",
+                      "properties": {
+                        "Width": 64,
+                        "Height": 34,
+                        "AccessibleName": "z from"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "ZMax",
+                      "properties": {
+                        "Width": 64,
+                        "Height": 34,
+                        "AccessibleName": "z to"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Label",
+                  "name": "ShowHeading",
+                  "properties": {
+                    "Text": "Show",
+                    "VAlign": "Center",
+                    "HAlign": "Start",
+                    "Style": "heading"
+                  }
+                },
+                {
+                  "type": "Panel",
+                  "name": "ShowRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkAxes",
+                      "properties": {
+                        "Width": 170,
+                        "Height": 34,
+                        "Text": "Axes from O",
+                        "AccessibleName": "Axes from the origin"
+                      }
+                    },
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkExtrema",
+                      "properties": {
+                        "Width": 220,
+                        "Height": 34,
+                        "Text": "Vertices of surfaces",
+                        "AccessibleName": "Mark the vertices of the surfaces"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "ShowRow2",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkProjection",
+                      "properties": {
+                        "Width": 220,
+                        "Height": 34,
+                        "Text": "Projection on z = 0",
+                        "AccessibleName": "Projection of the curve"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "PlanesRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblPlanes",
+                      "properties": {
+                        "Width": 90,
+                        "Text": "Planes",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "Planes",
+                      "properties": {
+                        "Height": 34,
+                        "Items": [
+                          "Coordinate planes through O",
+                          "Their positive halves",
+                          "No coordinate planes"
+                        ],
+                        "Index": 0,
+                        "AccessibleName": "Coordinate planes",
+                        "HExpand": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "PanelRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblPanel",
+                      "properties": {
+                        "Width": 90,
+                        "Text": "Side panel",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "SidePanel",
+                      "properties": {
+                        "Height": 34,
+                        "Items": [
+                          "Projection on the xy plane",
+                          "Cut with the plane y = 0",
+                          "Level curves on the xy plane",
+                          "No panel"
+                        ],
+                        "Index": 0,
+                        "AccessibleName": "Side panel",
+                        "HExpand": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Panel",
+              "name": "MarksPage",
+              "properties": {
+                "Arrangement": "Vertical",
+                "Spacing": 8,
+                "HAlign": "Fill",
+                "Margin": 12,
+                "HExpand": true,
+                "VExpand": true
+              },
+              "children": [
+                {
+                  "type": "Label",
+                  "name": "MarksHeading",
+                  "properties": {
+                    "Text": "Mark on the curve",
+                    "VAlign": "Center",
+                    "HAlign": "Start",
+                    "Style": "heading"
+                  }
+                },
+                {
+                  "type": "Panel",
+                  "name": "MarksRow1",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkStart",
+                      "properties": {
+                        "Width": 110,
+                        "Height": 34,
+                        "Text": "start",
+                        "AccessibleName": "Mark the curve's start"
+                      }
+                    },
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkEnd",
+                      "properties": {
+                        "Width": 110,
+                        "Height": 34,
+                        "Text": "end",
+                        "AccessibleName": "Mark the curve's end"
+                      }
+                    },
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkCenter",
+                      "properties": {
+                        "Width": 110,
+                        "Height": 34,
+                        "Text": "centre",
+                        "AccessibleName": "Mark the curve's centre"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "MarksRow2",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkZmax",
+                      "properties": {
+                        "Width": 110,
+                        "Height": 34,
+                        "Text": "z max",
+                        "AccessibleName": "Mark the curve's z max"
+                      }
+                    },
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkZmin",
+                      "properties": {
+                        "Width": 110,
+                        "Height": 34,
+                        "Text": "z min",
+                        "AccessibleName": "Mark the curve's z min"
+                      }
+                    },
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkTNB",
+                      "properties": {
+                        "Width": 110,
+                        "Height": 34,
+                        "Text": "T, N, B",
+                        "Tooltip": "Tangent, normal and binormal at the middle of each curve",
+                        "AccessibleName": "Draw the Frenet frame"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Label",
+                  "name": "NormalsHeading",
+                  "properties": {
+                    "Text": "Surface normals",
+                    "VAlign": "Center",
+                    "HAlign": "Start",
+                    "Style": "heading"
+                  }
+                },
+                {
+                  "type": "Panel",
+                  "name": "NormalsRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblNormals",
+                      "properties": {
+                        "Width": 70,
+                        "Text": "Normals",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "Normal1",
+                      "properties": {
+                        "Width": 80,
+                        "Height": 34,
+                        "Items": [
+                          "S1 —",
+                          "S1 n",
+                          "S1 −n"
+                        ],
+                        "Index": 0,
+                        "Tooltip": "Arrows of S1's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them",
+                        "AccessibleName": "Surface 1 normals"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "Normal2",
+                      "properties": {
+                        "Width": 80,
+                        "Height": 34,
+                        "Items": [
+                          "S2 —",
+                          "S2 n",
+                          "S2 −n"
+                        ],
+                        "Index": 0,
+                        "Tooltip": "Arrows of S2's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them",
+                        "AccessibleName": "Surface 2 normals"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "Normal3",
+                      "properties": {
+                        "Width": 80,
+                        "Height": 34,
+                        "Items": [
+                          "S3 —",
+                          "S3 n",
+                          "S3 −n"
+                        ],
+                        "Index": 0,
+                        "Tooltip": "Arrows of S3's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them",
+                        "AccessibleName": "Surface 3 normals"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Label",
+                  "name": "PointsHeading",
+                  "properties": {
+                    "Text": "Points and curves",
+                    "VAlign": "Center",
+                    "HAlign": "Start",
+                    "Style": "heading"
+                  }
+                },
+                {
+                  "type": "Panel",
+                  "name": "PointsFrame",
+                  "properties": {
+                    "Arrangement": "Vertical",
+                    "Style": "frame",
+                    "HAlign": "Fill",
+                    "HExpand": true,
+                    "VExpand": true,
+                    "Padding": 2
+                  },
+                  "children": [
+                    {
+                      "type": "TextEditor",
+                      "name": "PointsText",
+                      "properties": {
+                        "Height": 120,
+                        "Wrap": true,
+                        "Font": "Monospace 10",
+                        "AccessibleName": "Points and curves, one per line: label: x, y, z or label: (x(t), y(t), z(t)), a <= t <= b",
+                        "Tooltip": "One per line: P: x, y, z (each a Qalculate expression), or a curve C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi; write 1 >= t >= -1 to run it from 1 down",
+                        "HExpand": true,
+                        "HAlign": "Fill",
+                        "VExpand": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Panel",
+              "name": "LevelsPage",
+              "properties": {
+                "Arrangement": "Vertical",
+                "Spacing": 8,
+                "HAlign": "Fill",
+                "Margin": 12,
+                "HExpand": true,
+                "VExpand": true
+              },
+              "children": [
+                {
+                  "type": "Panel",
+                  "name": "LevelsRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkLevels",
+                      "properties": {
+                        "Width": 150,
+                        "Height": 34,
+                        "Text": "Level curves of",
+                        "AccessibleName": "Draw level curves"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "LevelsOf",
+                      "properties": {
+                        "Width": 70,
+                        "Height": 34,
+                        "Items": [
+                          "S1",
+                          "S2",
+                          "S3"
+                        ],
+                        "Index": 0,
+                        "Tooltip": "An explicit surface z = f(x, y)",
+                        "AccessibleName": "Surface of the level curves"
+                      }
+                    },
+                    {
+                      "type": "Label",
+                      "name": "LblLevelsAt",
+                      "properties": {
+                        "Width": 52,
+                        "Text": "at c =",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "LevelValues",
+                      "properties": {
+                        "Height": 34,
+                        "Placeholder": "automatic",
+                        "Tooltip": "Values separated by commas; empty for five to eleven round ones",
+                        "AccessibleName": "Level values",
+                        "HExpand": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "GradientRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblGradient",
+                      "properties": {
+                        "Width": 92,
+                        "Text": "Gradient at",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "GradientAt",
+                      "properties": {
+                        "Width": 130,
+                        "Height": 34,
+                        "Placeholder": "x, y",
+                        "Tooltip": "A point of the xy plane where the gradient is drawn; empty for none",
+                        "AccessibleName": "Gradient point"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "CheckButton",
+                  "name": "ChkCritical",
+                  "properties": {
+                    "Height": 34,
+                    "Text": "Critical points",
+                    "Tooltip": "Where the gradient is zero, as max, min or saddle by the Hessian",
+                    "AccessibleName": "Mark the critical points",
+                    "HAlign": "Start"
+                  }
+                },
+                {
+                  "type": "CheckButton",
+                  "name": "ChkGradientField",
+                  "properties": {
+                    "Height": 34,
+                    "Text": "Gradient field",
+                    "Tooltip": "A grid of gradient arrows on the base plane",
+                    "AccessibleName": "Draw a gradient field"
+                  }
+                },
+                {
+                  "type": "CheckButton",
+                  "name": "ChkBoundary",
+                  "properties": {
+                    "Height": 34,
+                    "Text": "Boundary points",
+                    "Tooltip": "Critical points on the four edges of the range (Lagrange)",
+                    "AccessibleName": "Mark the critical points on the boundary"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "RightColumn",
+      "properties": {
+        "Arrangement": "Vertical",
+        "Spacing": 10,
+        "HAlign": "Fill",
+        "Width": 440,
+        "VExpand": true
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblPreview",
+          "properties": {
+            "Text": "Preview: drag to turn the view",
+            "VAlign": "Center",
+            "Style": "heading"
           }
         },
         {
-          "type": "Button",
-          "name": "BtnOk",
+          "type": "DrawingArea",
+          "name": "Preview",
           "properties": {
-            "Width": 100,
-            "Text": "OK",
-            "Default": true
+            "Height": 330,
+            "Tooltip": "Drag to turn the view",
+            "AccessibleName": "3D plot preview",
+            "HExpand": true,
+            "VExpand": true
           }
+        },
+        {
+          "type": "Panel",
+          "name": "ViewRow1",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "CheckButton",
+              "name": "ChkAutoView",
+              "properties": {
+                "Width": 200,
+                "Height": 34,
+                "Text": "Automatic view",
+                "AccessibleName": "Automatic view"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "ViewRow2",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblRotX",
+              "properties": {
+                "Width": 76,
+                "Text": "Elevation",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "SpinBox",
+              "name": "RotX",
+              "properties": {
+                "Width": 120,
+                "Height": 34,
+                "Min": 0,
+                "Max": 180,
+                "Step": 5,
+                "Value": 64,
+                "AccessibleName": "Elevation in degrees"
+              }
+            },
+            {
+              "type": "Label",
+              "name": "LblRotZ",
+              "properties": {
+                "Width": 50,
+                "Text": "Turn",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "SpinBox",
+              "name": "RotZ",
+              "properties": {
+                "Width": 120,
+                "Height": 34,
+                "Min": 0,
+                "Max": 359,
+                "Step": 5,
+                "Value": 118,
+                "Wrap": true,
+                "AccessibleName": "Turn in degrees"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Label",
+          "name": "PreviewStatus",
+          "properties": {
+            "Text": "",
+            "Wrap": true,
+            "VAlign": "Start",
+            "Style": "dim-label",
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Panel",
+          "name": "Buttons",
+          "properties": {
+            "Height": 34,
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "End"
+          },
+          "children": [
+            {
+              "type": "Button",
+              "name": "BtnCancel",
+              "properties": {
+                "Width": 100,
+                "Text": "Cancel",
+                "Cancel": true
+              }
+            },
+            {
+              "type": "Button",
+              "name": "BtnOk",
+              "properties": {
+                "Width": 100,
+                "Text": "OK",
+                "Default": true
+              }
+            }
+          ]
         }
       ]
     }

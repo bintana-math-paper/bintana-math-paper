@@ -144,7 +144,14 @@ class PlotRegion extends Component {
         editor.AccessibleName = "Curve formula";
         editor.Tooltip = "e.g. sin(x), or (cos(t), sin(t)), or x^2 + y^2 = 1";
         editor.Text = formula;
-        page.Add(editor);
+        /* a frame: the editor's white is the page's, and it would not show */
+        const frame = new Panel();
+        frame.Arrangement = "Vertical";
+        frame.Style = "frame";
+        frame.HAlign = "Fill";
+        frame.Padding = 2;
+        frame.Add(editor);
+        page.Add(frame);
         const row = new Panel();
         row.Arrangement = "Horizontal";
         row.Spacing = 8;

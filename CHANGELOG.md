@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The **3D plot settings dialog** is laid out with panels instead of fixed
+  coordinates, in four tabs -- Surfaces (with the curve), Space (range and
+  what is shown), Marks (marks, normals, points) and Level curves -- beside a
+  preview that takes the room and a column header that says what the
+  see-through boxes are.  The curve editors of the plot and 3D plot dialogs
+  have a frame.
 - The plot, ODE, solve, data and matrix settings dialogs end in **Cancel and
   OK** (OK is the default button), as the 3D plot, table and image dialogs
   do; "Close" was the one dialog button that did not say it kept the changes.
