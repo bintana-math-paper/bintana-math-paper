@@ -2,7 +2,9 @@
   "format": "bintana-mathpaper/1",
   "title": "Clipboard test",
   "regions": [
-    { "type": "math", "source": "a := 1 + 2" },
-    { "type": "math", "source": "0" }
+    { "type": "math", "source": "a := 1 + 2",
+      "page": 1, "x": 48, "y": 79, "width": 499.28, "height": 22 },
+    { "type": "math", "source": "0",
+      "page": 1, "x": 48, "y": 129, "width": 499.28, "height": 22 }
   ]
 }
