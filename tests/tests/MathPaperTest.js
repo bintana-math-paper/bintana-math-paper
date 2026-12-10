@@ -6398,6 +6398,64 @@ class MathPaperTest extends Test {
         this.Check(gaining > 0, "some paragraph gains a line a tenth narrower");
     }
 
+    /* A surface is not cut where its formula has a removable singularity:
+     * sin(x)/x is 1 at 0, and the grid fills the one line it cannot ask for
+     * from the two sides; 1/x keeps its hole. */
+    testPlot3DRemovableSingularity() {
+        const document = this.doc();
+        const region = this.plot3d([{ equation: "z = sin(x)/x" }],
+            { range: { x: [-6, 6], y: [-4, 4], z: [-0.5, 1.2] },
+              panel: "cut-y0" });
+        region.curve = null;
+        document.regions.push(region);
+        this.engine.evaluateDocument(document);
+        this.Eq(region.error, "");
+        const rows = region.scene.surfaces[0].meshes[0].rows;
+        const middle = rows[Math.floor(rows.length / 2)];
+        this.Check(this.near(middle[0][0], 0, 1e-9), "the line is x = 0");
+        let filled = 0;
+        for (const q of middle) {
+            this.Check(q[2] !== null && Number.isFinite(q[2]),
+                       "the line x = 0 is drawn");
+            if (this.near(q[2], 1, 1e-2))
+                filled++;
+        }
+        this.Eq(filled, middle.length);
+        const atZero = region.scene.cuts[0].points.find((q) => Math.abs(q[0]) < 1e-9);
+        this.Check(atZero && this.near(atZero[1], 1, 1e-2),
+                   "the cut is whole at x = 0");
+
+        /* The singularity may be along y instead: then the x sides are still
+         * undefined and the y sides are the ones that meet. */
+        const column = this.doc();
+        const across = this.plot3d([{ equation: "z = sin(y)/y" }],
+            { range: { x: [-4, 4], y: [-6, 6], z: [-0.5, 1.2] } });
+        across.curve = null;
+        column.regions.push(across);
+        this.engine.evaluateDocument(column);
+        this.Eq(across.error, "");
+        const acrossRows = across.scene.surfaces[0].meshes[0].rows;
+        let drawnY = 0;
+        for (const row of acrossRows)
+            if (row[32][2] !== null && this.near(row[32][2], 1, 1e-2))
+                drawnY++;
+        this.Eq(drawnY, acrossRows.length);
+
+        /* A pole has no limit: the two sides do not agree and the hole is
+         * honest. */
+        const pole = this.doc();
+        const singular = this.plot3d([{ equation: "z = 1/x" }],
+            { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] } });
+        singular.curve = null;
+        pole.regions.push(singular);
+        this.engine.evaluateDocument(pole);
+        this.Eq(singular.error, "");
+        const poleRow = singular.scene.surfaces[0].meshes[0].rows[
+            Math.floor(singular.scene.surfaces[0].meshes[0].rows.length / 2)];
+        for (const q of poleRow)
+            this.Eq(q[2], null);
+    }
+
     /* examples/parametric-surfaces.mpaper: nine exercises, each statement
      * followed by its figure, what it shows and a solution sketch; every
      * figure has a parametric surface, a curve or a body and is calculated

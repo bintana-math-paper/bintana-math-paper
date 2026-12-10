@@ -746,7 +746,10 @@ is the equation as it is written: `x + y + z = 5`, `z = sqrt(x^2 + y^2)`,
 `x^2/4 + y^2 = 2y`.  Qalculate solves one with `z` for `z`; one without `z`
 is a cylinder over the xy plane.  An explicit surface is sampled over the
 square range or, for a surface of revolution, a disc around the z axis; it
-may use the paper's definitions.  A surface with no single explicit piece is
+may use the paper's definitions.  Where the expression is undefined at a
+sample but both sides approach the same value -- `sin(x)/x` on `x = 0` -- the
+grid fills it with that limit, so the surface is not cut; a pole or a jump
+(`1/x`, `sign(x)`) stays a hole.  A surface with no single explicit piece is
 **implicit**: `F(x, y, z) = 0` meshed in the whole box (marching
 tetrahedra).  That is automatic when `z` comes in two branches (a sphere, a
 torus, `x^4 + y^4 + z^4 = 16`) or cannot be solved for (`z^3 + z = x`,

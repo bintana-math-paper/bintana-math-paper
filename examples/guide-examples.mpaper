@@ -197,7 +197,7 @@
     },
     {
       "type": "text",
-      "source": "y does not appear in the formula: the curve z = sin(x)/x is repeated for every y, a cylindrical surface. f is not defined on the line x = 0, where the drawing leaves its grid line out; defined there as 1, its limit, it is continuous."
+      "source": "y does not appear in the formula: the curve z = sin(x)/x is repeated for every y, a cylindrical surface. f is not defined on the line x = 0, but both sides approach 1, and the drawing fills the line with that limit; defined there as 1, the function is continuous."
     },
     {
       "type": "math",

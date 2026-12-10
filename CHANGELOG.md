@@ -8,6 +8,9 @@
 - The **Pages** thumbnails have a hairline edge, and the page a thumbnail
   opens is the one marked: a scroll that landed exactly on a fractional page
   top used to leave the mark (and the status) on the page before.
+- A **3D surface** is no longer cut at a removable singularity: `sin(x)/x` on
+  `x = 0` is filled from the limit of its two sides, while a pole or a jump
+  stays a hole.
 
 ## 0.1 — 2026-12-08
 

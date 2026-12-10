@@ -1008,7 +1008,12 @@ over the z range in 8 levels (tall quads are enough: `Plot3D` cuts a quad
 where another surface crosses it).  An explicit piece that compiles is sampled 64 × 64 (32 ×
 96 on a disc), one through Qalculate 32 × 32 (16 × 48); `Plot3D.rowNormals`
 gives each grid point a normal from its neighbours and a quad is shaded by
-its corners'.  An implicit surface is meshed by marching tetrahedra
+its corners'.  A sample the expression leaves undefined is `null`, which
+`Plot3D` leaves out; one whose two sides approach the same value --
+`sin(x)/x` at 0 -- is filled with that limit from a thousandth of a cell
+away, so a removable singularity is not a slot in the surface, while a pole
+or a jump stays a hole (`Scene3D.filled`).  An implicit surface is meshed by
+marching tetrahedra
 (`implicitMesh`): the box in cubes, 26 along its longest side
 (`Scene3D.implicitCells`), each cube in six tetrahedra around its main
 diagonal, one or two triangles where `F` changes sign; a vertex on a grid
