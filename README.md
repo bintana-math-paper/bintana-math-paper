@@ -675,8 +675,11 @@ y >= x` (a region, shaded where every inequality holds, its edge dashed where
 one is strict, as the natural domain of a function or an integration region
 is drawn), and `field (2y - x, x) through (1, 0), (0, 1)` (a direction field
 and its field lines through those points, oriented by the field).  Beside the
-x range a plot takes a **y range** (empty fits the curves) and **equal
-units**, so a circle is round.  Every line but a graph is plain arithmetic
+x range a plot takes a **y range** (empty fits the curves and ends on round
+values) and **equal units**, so a circle is round.  The grid lines fall on
+round values (1, 2 or 5 times a power of ten) and both axes write them; a
+data region's scatter does the same, so its fitted line reaches the last
+point.  Every line but a graph is plain arithmetic
 with the paper's constants.  A graph written in that plain arithmetic is
 sampled by its compiled form, not one calculator call per point; a unit or
 a function with no compiled form keeps the calculator.  `examples/plane.mpaper` has six exercises drawn

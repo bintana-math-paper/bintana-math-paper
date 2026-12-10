@@ -7137,6 +7137,13 @@ class MathPaperTest extends Test {
         const fitted = Plot.yRange(series, {}, 0, 2, 100, 100);
         this.Eq(fitted.lo, 0);
         this.Eq(fitted.hi, 2);
+        /* an automatic range ends on round values, and the grid marks them */
+        const sine = Plot.yRange([[-0.99998, 0.3, 0.99998]], {}, 0, 6.28, 400, 180);
+        this.Eq(sine.lo, -1);
+        this.Eq(sine.hi, 1);
+        this.Eq(Plot.ticks(-1, 1, 4), [-1, -0.5, 0, 0.5, 1]);
+        this.Eq(Plot.ticks(0, 6.283185307, 6), [0, 1, 2, 3, 4, 5, 6]);
+        this.Eq(Plot.ticks(0.1, 0.3, 2), [0.1, 0.2, 0.3]);
         const fixed = Plot.yRange(series, { ymin: -5, ymax: 5 }, 0, 2, 100, 100);
         this.Eq(fixed.lo, -5);
         this.Eq(fixed.hi, 5);
