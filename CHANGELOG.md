@@ -11,6 +11,9 @@
 - A **3D surface** is no longer cut at a removable singularity: `sin(x)/x` on
   `x = 0` is filled from the limit of its two sides, while a pole or a jump
   stays a hole.
+- The **sidebar divider** can be dragged again (the sheet's view width had
+  left the split nothing to give), its width is remembered, and it survives
+  hiding and showing the sidebar.
 
 ## 0.1 — 2026-12-08
 

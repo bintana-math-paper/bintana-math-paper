@@ -753,7 +753,8 @@
               "name": "Workspace",
               "properties": {
                 "Arrangement": "Horizontal",
-                "Position": 250,
+                "Position": 270,
+                "Grows": "End",
                 "HExpand": true,
                 "VExpand": true
               },
@@ -763,7 +764,6 @@
                   "name": "SideTabs",
                   "properties": {
                     "Current": 0,
-                    "Width": 270,
                     "VExpand": true,
                     "Tabs": [
                       "Math",
@@ -1409,6 +1409,7 @@
                   "name": "Scroll",
                   "properties": {
                     "Arrangement": "Vertical",
+                    "Background": "#e8e8e8",
                     "HExpand": true,
                     "VExpand": true,
                     "Scrollbars": "Vertical",

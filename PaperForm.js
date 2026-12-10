@@ -185,6 +185,7 @@ class PaperForm extends Form {
         this.dirty     = false;
         this.pageSelection = -1;
         this.sidebarVisible = true;
+        this.sidebarWidth = 270;
         this.syncingOutline = false;
         this.syncingFormat = false;
         this.syncingPlot = false;
@@ -244,6 +245,9 @@ class PaperForm extends Form {
         this.undo.OnChange = () => this.updateUndo();
 
         this.loadPreferences();
+        Workspace.Position = this.sidebarWidth;
+        /* Letting the divider go keeps the width it was left at. */
+        Workspace.On("MouseUp", () => this.rememberSidebarWidth());
         this.buildPalette();
         this.buildMenus();
         /* the sheet has the keyboard from the start: left to GTK, the first
@@ -260,6 +264,7 @@ class PaperForm extends Form {
         this.checkFlag = false;
         this.checkWelcomeFlag = false;
         this.checkPagesFlag = false;
+        this.checkSplitFlag = false;
         this.readOnly = false;
         this.examplePath = "";
         this.templateFiles = [];
@@ -279,6 +284,8 @@ class PaperForm extends Form {
                 this.checkWelcomeFlag = true;
             else if (argument === "--check-pages")
                 this.checkPagesFlag = true;
+            else if (argument === "--check-split")
+                this.checkSplitFlag = true;
             else if (argument.indexOf("--check=") === 0) {
                 this.checkFlag = true;
                 this.checkPath = argument.slice(8);
@@ -322,6 +329,11 @@ class PaperForm extends Form {
                 if (this.checkPagesFlag) {
                     Timer.After(600, () => this.whenCalculated(
                         () => this.checkPages()));
+                    return;
+                }
+                if (this.checkSplitFlag) {
+                    Timer.After(600, () => this.whenCalculated(
+                        () => this.checkSplit()));
                     return;
                 }
                 if (this.startPage)
@@ -1923,11 +1935,21 @@ class PaperForm extends Form {
         return { width: page.width, height: page.height, gap: 24, pad: 24 };
     }
 
+    /* What the sheet's canvas was really given.  `Width` is the minimum the
+     * Scroller is handed (the sheet's own); the fixed surface is centred in
+     * the view at that width, and the drawing and every hit test work in the
+     * canvas's own coordinates.  `Bounds()` answers the allocation once it
+     * has been laid out. */
+    canvasWidth() {
+        const bounds = PageCanvas.Bounds();
+        return bounds && bounds.Width > 0 ? bounds.Width : PageCanvas.Width;
+    }
+
     sheetX0() {
         const size = this.sheetSize();
         const zoom = this.sheetZoom();
         return Math.max(size.pad,
-                        (PageCanvas.Width - size.width * zoom) / 2);
+                        (this.canvasWidth() - size.width * zoom) / 2);
     }
 
     sheetPageY(page) {
@@ -2147,10 +2169,12 @@ class PaperForm extends Form {
         const size = this.sheetSize();
         const zoom = this.sheetZoom();
         const pages = this.sheetPages();
-        /* As wide as the view at least, so the grey desk fills it and the
-         * page sits in its middle (the drawing centres it). */
-        const view = Scroll.Width > 0 ? Scroll.Width - 2 : 0;
-        const width = Math.max(Math.round(size.width * zoom) + 2 * size.pad, view);
+        /* **As wide as the sheet, not as the view.** The Scroller hands its
+         * child its minimum width, and the fixed surface is centred in the
+         * view at that width, so the sheet's own width still centres the page
+         * and lets the divider move. A minimum as wide as the view left the
+         * Split nothing to give and froze the sidebar. */
+        const width = Math.round(size.width * zoom) + 2 * size.pad;
         const height = Math.round(pages * (size.height * zoom + size.gap) +
                                   2 * size.pad);
         PageSurface.Width = width;
@@ -2480,7 +2504,7 @@ class PaperForm extends Form {
         const pageW = size.width, pageH = size.height;
         const gap = size.gap, pad = size.pad;
         const pages = this.sheetPages();
-        const x0 = Math.max(pad, (PageCanvas.Width - pageW * zoom) / 2);
+        const x0 = this.sheetX0();
         const page = Math.floor((y - pad) / (pageH * zoom + gap)) + 1;
         if (page < 1 || page > pages)
             return null;
@@ -2708,8 +2732,7 @@ class PaperForm extends Form {
         const size = this.sheetSize();
         const zoom = this.sheetZoom();
         const pages = this.sheetPages();
-        const x0 = Math.max(size.pad,
-                            (PageCanvas.Width - size.width * zoom) / 2);
+        const x0 = this.sheetX0();
         const page = Math.floor((y - size.pad) /
                                 (size.height * zoom + size.gap)) + 1;
         if (page < 1 || page > pages)
@@ -3515,14 +3538,37 @@ class PaperForm extends Form {
     BtnSidebar_Click() { this.setSidebar(!this.sidebarVisible); }
 
     setSidebar(on) {
-        this.sidebarVisible = on !== false;
-        SideTabs.Visible = this.sidebarVisible;
-        Workspace.Position = this.sidebarVisible ? 270 : 0;
-        this.MnuViewSidebar.Value = this.sidebarVisible;
-        BtnSidebar.Tooltip = this.sidebarVisible ? "Hide the sidebar"
-                                                 : "Show the sidebar";
-        if (this.sidebarVisible && SideTabs.Current === 3)
+        const visible = on !== false;
+        const was = this.sidebarVisible;
+        /* **The divider's width is the person's**, not a constant: hiding the
+         * sidebar keeps the width it was dragged to, and showing it again
+         * puts it back.  Switching tabs while it is open (`showSideTab`)
+         * leaves the position alone. */
+        if (was && !visible)
+            this.rememberSidebarWidth();
+        this.sidebarVisible = visible;
+        SideTabs.Visible = visible;
+        if (visible && !was)
+            Workspace.Position = this.sidebarWidth;
+        else if (!visible)
+            Workspace.Position = 0;
+        this.MnuViewSidebar.Value = visible;
+        BtnSidebar.Tooltip = visible ? "Hide the sidebar"
+                                     : "Show the sidebar";
+        if (visible && SideTabs.Current === 3)
             this.refreshPages();
+    }
+
+    /* What the divider was left at: `Split.Position` reads back where the
+     * person dragged it, and the choice is remembered with the rest. */
+    rememberSidebarWidth() {
+        if (!this.sidebarVisible)
+            return;
+        const width = Math.round(Workspace.Position);
+        if (width > 0 && width !== this.sidebarWidth) {
+            this.sidebarWidth = width;
+            this.savePreference("sidebarWidth", width);
+        }
     }
 
     /* A key typed on blank paper starts a region at the crosshair, the way
@@ -3724,8 +3770,7 @@ class PaperForm extends Form {
             return;
         const zoom = this.sheetZoom();
         const size = this.sheetSize();
-        const x0 = Math.max(size.pad,
-                            (PageCanvas.Width - size.width * zoom) / 2);
+        const x0 = this.sheetX0();
         const y0 = size.pad + (geometry.page - 1) *
                              (size.height * zoom + size.gap);
         const edit = this.sheetEdit;
@@ -4793,6 +4838,9 @@ class PaperForm extends Form {
                 if (typeof recent[i] === "string" && recent[i])
                     this.recentFiles.push(recent[i]);
         this.autoCalc = this.prefs.auto;
+        const width = Number(get("sidebarWidth", 270));
+        this.sidebarWidth = Math.max(160, Math.min(600,
+            Number.isFinite(width) ? width : 270));
     }
 
     savePreference(key, value) {
@@ -7176,6 +7224,49 @@ class PaperForm extends Form {
         Application.Quit(ok ? 0 : 1);
     }
 
+    /* `--check-split`, without a person: the divider moves, the sidebar
+     * takes the width, the sheet begins after it, and the sheet's canvas is
+     * its own width -- the minimum the Scroller is handed, not the view, or
+     * the split would have nothing to give.  Needs a paper, so there is a
+     * sheet with a width. */
+    checkSplit() {
+        let ok = true;
+        const eq = (what, got, want) => this.checkValue("split", what, got, want);
+        const size = this.sheetSize();
+        const content = Math.round(size.width * this.sheetZoom()) + 2 * size.pad;
+        try {
+            Workspace.Position = 380;
+            Timer.After(200, () => {
+                try {
+                    ok = eq("the divider moved", Math.round(SideTabs.Bounds().Width),
+                            380) && ok;
+                    ok = eq("the sheet begins after it", Math.round(Scroll.Bounds().X),
+                            381) && ok;
+                    ok = eq("the canvas is the sheet's own width",
+                            this.canvasWidth(), content) && ok;
+                    /* Below the 270 the form used to pin it to. */
+                    Workspace.Position = 220;
+                    Timer.After(200, () => {
+                        try {
+                            ok = eq("and it can go narrower",
+                                    Math.round(SideTabs.Bounds().Width), 220) && ok;
+                        } catch (error) {
+                            Console.WriteLine("split FAILED: " + error.message);
+                            ok = false;
+                        }
+                        Application.Quit(ok ? 0 : 1);
+                    });
+                } catch (error) {
+                    Console.WriteLine("split FAILED: " + error.message);
+                    Application.Quit(1);
+                }
+            });
+        } catch (error) {
+            Console.WriteLine("split FAILED: " + error.message);
+            Application.Quit(1);
+        }
+    }
+
     /* Returning true keeps the window open: a paper with unsaved changes
      * asks first.  The debug flags close without asking. */
     Form_Close() {
@@ -7187,6 +7278,7 @@ class PaperForm extends Form {
             });
             return true;
         }
+        this.rememberSidebarWidth();
         if (this.timer)
             this.timer.Stop();
         if (this.recoveryTimer)

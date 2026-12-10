@@ -641,10 +641,15 @@ style and alignment, the result format card and the plot card.  **Pages**
 draws a quarter-size thumbnail of every page (`Pdf.pageBitmap`), each with a
 hairline edge and the current one in blue, and a click goes to it (`goToPage`);
 the tab builds
-them when shown, not on every keystroke.  The split position is 270; hiding
-the sidebar sets it to 0.  The sheet's canvas is at
-least as wide as the view (`renderPageView`, again on `Form_Resize`), so the
-grey desk fills it and the page is centred.
+them when shown, not on every keystroke.  The divider is the `Split`'s and can
+be dragged; the width it is left at is kept in `Settings` (`sidebarWidth`) and
+put back when the sidebar is shown again, and hiding sets `Position` to `0`.
+The sheet's canvas is as wide as the sheet itself, not the view
+(`renderPageView`, again on `Form_Resize`): a `Scroller` hands its child its
+minimum width, so a minimum as wide as the view left the `Split` nothing to
+give and froze the divider.  The fixed surface is centred in the view and the
+scroller has the same grey as the desk, so the view is one colour and the page
+is centred.
 
 The document's array order is the stacking order: **Bring to front** and
 **Send to back** move the selected regions to its end or its start
