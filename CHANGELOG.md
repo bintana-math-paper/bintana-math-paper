@@ -16,9 +16,12 @@
   hiding and showing the sidebar.
 - The **Math palette's buttons wrap** with the sidebar: a `Flow` whose width
   follows it, and the tab keeps one scroll instead of one per group.
-- The **Properties tab is gone**: the selection's type, page, size and
-  position is a line under the Paper lists, the detailed result format is a
-  dialog (Format > Result format), and plots keep their settings dialog.
+- The **Properties tab is gone**: the detailed result format is a dialog
+  (Format > Result format), and plots keep their settings dialog.
+- The **Paper tab is gone** too; the sidebar is Math and Pages.  The status
+  names the selection's type, page, size and position, and a name the paper
+  defines twice is a **warning** in View > Problems, as Mathcad flags a
+  redefinition.
 
 ## 0.1 — 2026-12-08
 

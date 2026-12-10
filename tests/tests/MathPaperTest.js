@@ -693,6 +693,26 @@ class MathPaperTest extends Test {
                    document.regions[1].error);
     }
 
+    /* A name the paper defines twice: Mathcad flags the second definition,
+     * and the window names the first it replaced. */
+    testRedefinitions() {
+        const document = this.doc();
+        this.math(document, "x := 1");
+        this.math(document, "x := 2");
+        this.math(document, "f(t) := t");
+        this.math(document, "f(t) := t + 1");
+
+        const found = Engine.redefinitions(document);
+        this.Eq(found.length, 2);
+        this.Eq(found[0].name, "x");
+        this.Eq(found[0].index, 1);
+        this.Eq(found[0].first.index, 0);
+        this.Eq(found[0].region, document.regions[1]);
+        this.Eq(found[1].name, "f");
+        this.Eq(found[1].index, 3);
+        this.Eq(found[1].first.index, 2);
+    }
+
     testSolveBlock() {
         const document = this.doc();
         document.regions.push({

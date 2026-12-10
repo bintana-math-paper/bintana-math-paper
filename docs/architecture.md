@@ -625,7 +625,7 @@ alternative (F9/Ctrl+R, F2/Ctrl+Shift+F, F4/Ctrl+U, F3/Ctrl+Shift+G,
 F1/Ctrl+?), because a desktop may take the bare key.
 
 The body is a `Split`: the sidebar and the sheet.  The sidebar is a
-`Notebook` (`SideTabs`) of four pages.  **Math** is the palette, built in
+`Notebook` (`SideTabs`) of two pages.  **Math** is the palette, built in
 `buildPalette` from `Catalog.palette`: an `Expander` per group holding a
 `Flow` of buttons.  The Flow does not scroll itself; it is told the sidebar's
 width (`fitPalette`) so it wraps, and its height is measured after it is laid
@@ -638,11 +638,10 @@ for each slot) or an editing action (`@fraction`, `@sum`, `@plot`,
 `@function`…); `paletteInsert` sends it to the open formula
 (`MathRegion.paletteAction`, which places a template with
 `MathEdit.placeTemplate`), to open prose (a letter or a symbol), or starts a
-new formula at the crosshair with `Catalog.templateOf(insert)`.  **Paper** is
-the outline of the regions and the **variables** (`refreshVariables`, after
-every evaluation: a definition's name and value); `Outline_Select` and
-`Variables_Select` select and reveal a region, their `Activate` edits it.
-Under the lists, a dim line names the selection's type, page, size and
+new formula at the crosshair with `Catalog.templateOf(insert)`.
+`Engine.redefinitions` names a definition the paper gives twice; the later
+one wears the warning, and `refreshRedefinitions` puts it in the status and
+View > Problems.  The status bar names the selection's type, page, size and
 position.  The detailed result format -- places, exponent threshold, trailing
 zeros -- is a dialog (`ResultFormatForm`, Format > Result format); the format
 bar keeps the mode and the digits, and a plot's settings are its own dialog.

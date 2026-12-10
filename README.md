@@ -79,20 +79,19 @@ the qalculate library and starts the application.
   an untitled copy; the example file is never written.  The
   `physics-sampler.mpaper` example is a seven-problem tour of a first physics
   course, with drawings, live graphs and an English text.
-- A **sidebar with three tabs**.  *Math* is the palette in folding groups
+- A **sidebar with two tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Matrix, Functions, Units,
   Greek, Graph), built from `Catalog`; a button goes into the open formula,
   types a letter into open prose, or **starts a new formula at the
-  crosshair** with empty slots, as in Mathcad.  *Paper* lists the regions and
-  the **variables** with their values (a function with its definition);
-  clicking one selects its region, double-clicking edits it.  Under those
-  lists, a dim line names the **selection**: its type, page, size and
-  position.  *Pages* shows a thumbnail of every page, each with a hairline
-  edge and the one in view in blue; click one to go there.  The palette's
-  **buttons wrap** with the sidebar: a `Flow` whose width follows it, with one
-  scroll for the whole tab.  The **divider** between the sidebar and the
-  sheet can be dragged as narrow or wide as the room allows, and the width is
-  remembered; hiding the sidebar and showing it again keeps it.
+  crosshair** with empty slots, as in Mathcad.  *Pages* shows a thumbnail of
+  every page, each with a hairline edge and the one in view in blue; click one
+  to go there.  The palette's **buttons wrap** with the sidebar: a `Flow`
+  whose width follows it, with one scroll for the whole tab.  The **divider**
+  between the sidebar and the sheet can be dragged as narrow or wide as the
+  room allows, and the width is remembered; hiding the sidebar and showing it
+  again keeps it.  The status bar names the **selection** (type, page, size
+  and position), and a name the paper defines twice is a **warning** in View >
+  Problems and in the status, as Mathcad flags a redefinition.
 - **Show steps** (Math > Show steps…, and the formula's context menu, with the
   optional `giac` library): FlowCE's step engine on Giac typesets the formula,
   its answer and the rules that reach it, one formula per step, with the paper's own

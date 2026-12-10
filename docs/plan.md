@@ -41,7 +41,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (176 tests).
+- a widget-free `lib/mathpaper` with a console test suite (177 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -547,9 +547,9 @@ selected, like an inserted derivation.
   slots, a Greek letter), Format (bold/italic/list, Align and distribute
   regions, Separate regions), Math (Calculate now, Automatic calculation) and
   Help (keyboard shortcuts, function reference, About); a format bar that
-  follows the selection; a sidebar of three tabs (palette, regions and
-  variables with the selection's details, page thumbnails); Insert Function
-  and Insert Unit dialogs
+  follows the selection; a sidebar of two tabs (palette, page thumbnails);
+  the selection's details and a redefinition warning in the status and
+  View > Problems; Insert Function and Insert Unit dialogs
   over `Catalog`; Find, zoom and matrix popovers; Preferences in `Settings`; a
   question before unsaved changes are lost.  `tests/palette.sh` drives the palette and
   Insert unit.

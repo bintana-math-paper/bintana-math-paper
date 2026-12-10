@@ -768,7 +768,6 @@
                     "VExpand": true,
                     "Tabs": [
                       "Math",
-                      "Paper",
                       "Pages"
                     ]
                   },
@@ -789,64 +788,6 @@
                             "Arrangement": "Vertical",
                             "Spacing": 4,
                             "Margin": 8
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "type": "Panel",
-                      "name": "PgPaper",
-                      "properties": {
-                        "Arrangement": "Vertical",
-                        "Spacing": 6,
-                        "Margin": 8
-                      },
-                      "children": [
-                        {
-                          "type": "Label",
-                          "name": "LblRegions",
-                          "properties": {
-                            "Text": "Regions",
-                            "Style": "heading",
-                            "HAlign": "Start"
-                          }
-                        },
-                        {
-                          "type": "ListBox",
-                          "name": "Outline",
-                          "properties": {
-                            "HExpand": true,
-                            "ActivateOnSingleClick": false,
-                            "Tooltip": "Select a region; double-click to edit it",
-                            "VExpand": true
-                          }
-                        },
-                        {
-                          "type": "Label",
-                          "name": "LblSelection",
-                          "properties": {
-                            "Text": "",
-                            "Style": "dim-label",
-                            "HAlign": "Start",
-                            "Wrap": true
-                          }
-                        },
-                        {
-                          "type": "Label",
-                          "name": "LblVariables",
-                          "properties": {
-                            "Text": "Variables",
-                            "Style": "heading",
-                            "HAlign": "Start"
-                          }
-                        },
-                        {
-                          "type": "ListBox",
-                          "name": "Variables",
-                          "properties": {
-                            "VExpand": true,
-                            "HExpand": true,
-                            "Tooltip": "Definitions and their values; double-click to edit one"
                           }
                         }
                       ]
@@ -1152,15 +1093,10 @@
           "shortcut": "<Control>1"
         },
         {
-          "name": "MnuViewPaper",
-          "text": "Regions and variables",
-          "shortcut": "<Control>2"
-        },
-        {
           "name": "MnuViewPages",
           "text": "Pages",
           "shortcut": [
-            "<Control>3"
+            "<Control>2"
           ]
         },
         {

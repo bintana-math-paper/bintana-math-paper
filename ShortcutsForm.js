@@ -16,7 +16,7 @@ export class ShortcutsForm extends Form {
                 ["Ctrl+P", "Print"], ["Ctrl+W", "Close the paper"], ["Ctrl+Q", "Quit"],
                 ["Ctrl+F", "Find"], ["F3 / Ctrl+Shift+G", "Find next"], ["F9 / Ctrl+R", "Calculate now"],
                 ["Ctrl+Plus / Ctrl+Minus / Ctrl+0", "Zoom in, out, actual size"],
-                ["Ctrl+1 / 2 / 3", "Palette, regions and variables, pages"],
+                ["Ctrl+1 / 2", "Palette, pages"],
                 ["Ctrl+,", "Preferences"], ["F1 / Ctrl+?", "This list"]]],
             ["On the sheet", [
                 ["Click", "Select a region, or put the crosshair on blank paper"],

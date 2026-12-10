@@ -186,7 +186,6 @@ class PaperForm extends Form {
         this.pageSelection = -1;
         this.sidebarVisible = true;
         this.sidebarWidth = 270;
-        this.syncingOutline = false;
         this.syncingFormat = false;
         this.syncingPlot = false;
         this.syncingTextStyle = false;
@@ -259,7 +258,7 @@ class PaperForm extends Form {
          * entry took it, and the digits field kept its text selected */
         PageCanvas.SetFocus();
         SideTabs.On("Switch", (index) => {
-            if (index === 2)
+            if (index === 1)
                 this.refreshPages();
         });
 
@@ -701,11 +700,11 @@ class PaperForm extends Form {
         this.updatePageInfo();
         this.updatePickButton();
         this.pageSelection = -1;
+        this.updateSelectionInfo();
         this.applyPageView();
         /* A rebuild (an editor closing, a settings dialog, formatting) must
          * not take the sheet back to the top. */
         Scroll.ScrollY = Math.max(0, scrollY);
-        this.refreshOutline();
         this.schedulePages();
     }
 
@@ -741,6 +740,7 @@ class PaperForm extends Form {
      * in tasks, a qalculate.so built before it -- the pass is the window's,
      * as before (`recalculateHere`). */
     recalculate() {
+        this.refreshRedefinitions();
         if (this.timer) {
             this.timer.Stop();
             this.timer = null;
@@ -888,7 +888,6 @@ class PaperForm extends Form {
         }
         this.renderPageView();
         this.updateSelectionInfo();
-        this.refreshVariables();
         this.updateStatus();
 
         if (!this.sceneWork.length)
@@ -3631,7 +3630,7 @@ class PaperForm extends Form {
         this.MnuViewSidebar.Value = visible;
         BtnSidebar.Tooltip = visible ? "Hide the sidebar"
                                      : "Show the sidebar";
-        if (visible && SideTabs.Current === 2)
+        if (visible && SideTabs.Current === 1)
             this.refreshPages();
         this.fitPalette();
     }
@@ -4037,61 +4036,25 @@ class PaperForm extends Form {
         return PaperForm.regionLabels.get(region.type) || "Region";
     }
 
-    refreshOutline() {
+    /* A name the paper defines twice: the later definition is the one that
+     * replaces the first, as Mathcad flags a redefinition. */
+    refreshRedefinitions() {
+        this.redefinitions = new Map();
         if (!this.document)
             return;
-        this.syncingOutline = true;
-        Outline.Clear();
-        for (let i = 0; i < this.document.regions.length; i++) {
-            const region = this.document.regions[i];
-            const geometry = Document.geometryOf(region);
-            let text = (i + 1) + ". " + this.regionLabel(region);
-            const source = region.source || region.expression ||
-                           region.equations ||
-                           (region.type === "plot3d" && region.surfaces && region.surfaces[0]
-                            ? region.surfaces[0].equation : "") || "";
-            if (source)
-                text += "  " + (source.length > 24
-                              ? source.slice(0, 24) + "…" : source);
-            if (geometry)
-                text += "  · p" + geometry.page;
-            Outline.Add(text, String(i));
+        for (const item of Engine.redefinitions(this.document)) {
+            this.redefinitions.set(item.region,
+                item.name + " is already defined in region " +
+                (item.first.index + 1) + "; this definition replaces it");
         }
-        this.syncingOutline = false;
-        this.updateSelectionInfo();
     }
 
     updateSelectionInfo() {
         if (!this.document)
             return;
         this.updatePickButton();
-        const index = this.pageSelection;
-        if (index < 0 || index >= this.document.regions.length) {
-            LblSelection.Text = "Nothing selected";
-            this.updatePalette();
-            return;
-        }
-        const region = this.document.regions[index];
-        const geometry = Document.geometryOf(region);
-        const count = this.selectedIndices().length;
-        let info = count > 1
-                 ? count + " regions selected · " + this.regionLabel(region)
-                 : this.regionLabel(region);
-        if (geometry)
-            info += " · page " + geometry.page + " · " +
-                    Math.round(geometry.width) + " × " +
-                    Math.round(geometry.height) + " pt · x " +
-                    Math.round(geometry.x) + ", y " + Math.round(geometry.y);
-        LblSelection.Text = info;
         this.updatePalette();
-        if (!this.syncingOutline) {
-            this.syncingOutline = true;
-            if (index < Outline.Count) {
-                Outline.Select(index);
-                Outline.Reveal(index);
-            }
-            this.syncingOutline = false;
-        }
+        this.updateStatus();
     }
 
     /* Format > Equation: the Math Styles of Chapter 4.  A name or number
@@ -4255,34 +4218,6 @@ class PaperForm extends Form {
         if (!geometry)
             return;
         Scroll.ScrollY = Math.max(0, this.sheetPageY(geometry.page) - 40);
-    }
-
-    Outline_Select() {
-        if (this.syncingOutline || !this.document)
-            return;
-        const key = Outline.Key;
-        const index = Number(key);
-        if (!Document.finite(index) || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        this.pageSelection = index;
-        this.updateSelectionInfo();
-        this.renderPageView();
-        this.revealRegion(index);
-    }
-
-    Outline_Activate() {
-        if (!this.document)
-            return;
-        const index = Number(Outline.Key);
-        if (!Document.finite(index) || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (region.type === "math" || region.type === "text")
-            this.startSheetEdit(index);
-        else
-            this.openRegionSettings(index);
     }
 
     MnuFileNew_Click()  { this.BtnNew_Click(); }
@@ -5257,7 +5192,6 @@ class PaperForm extends Form {
         this.setSidebar(on === undefined ? !this.sidebarVisible : on !== false);
     }
     MnuViewPalette_Click()    { this.showSideTab(0); }
-    MnuViewPaper_Click()      { this.showSideTab(1); }
 
     showSideTab(index) {
         this.setSidebar(true);
@@ -5266,10 +5200,10 @@ class PaperForm extends Form {
             this.refreshPages();
     }
 
-    MnuViewPages_Click() { this.showSideTab(2); }
+    MnuViewPages_Click() { this.showSideTab(1); }
 
     pagesVisible() {
-        return this.sidebarVisible && SideTabs.Current === 2;
+        return this.sidebarVisible && SideTabs.Current === 1;
     }
 
     /* A thumbnail per page, drawn at a quarter size; the current page has a
@@ -5783,53 +5717,6 @@ class PaperForm extends Form {
             return;
         }
         this.setMathSource(index, source, "Factor");
-    }
-
-    /* ------------------------------------------------------------ variables */
-
-    /* The paper's definitions and their values, in the order evaluated. */
-    refreshVariables() {
-        if (!this.document)
-            return;
-        const items = [];
-        this.variableRegions = [];
-        for (let i = 0; i < this.document.regions.length; i++) {
-            const region = this.document.regions[i];
-            if (region.type !== "math")
-                continue;
-            let definition = null;
-            try {
-                definition = Engine.definition(String(region.source || ""));
-            } catch (error) {
-                definition = null;
-            }
-            if (!definition)
-                continue;
-            /* A function shows its definition; a variable its value. */
-            const fn = definition.name.indexOf("(") > 0;
-            const value = region.error ? "⚠ " + region.error
-                        : fn ? definition.rhs : (region.result || definition.rhs);
-            items.push(definition.name + (fn ? " := " : " = ") + value);
-            this.variableRegions.push(i);
-        }
-        Variables.Items = items;
-    }
-
-    Variables_Select() {
-        const at = Variables.Index;
-        if (!this.variableRegions || at < 0 || at >= this.variableRegions.length)
-            return;
-        const index = this.variableRegions[at];
-        this.pageSelection = index;
-        this.updateSelectionInfo();
-        this.renderPageView();
-        this.revealRegion(index);
-    }
-
-    Variables_Activate() {
-        const at = Variables.Index;
-        if (this.variableRegions && at >= 0 && at < this.variableRegions.length)
-            this.startSheetEdit(this.variableRegions[at], true);
     }
 
     /* ------------------------------------------------------------ Help menu */
@@ -6581,7 +6468,6 @@ class PaperForm extends Form {
                 this.recalculate();
                 this.dirty = true;
                 this.commit("3D plot settings");
-                this.refreshOutline();
                 this.updateSelectionInfo();
                 this.updateStatus();
             });
@@ -6712,7 +6598,12 @@ class PaperForm extends Form {
      * kept on the region for its inputs, so a status update does not compute
      * a matrix again on every keystroke. */
     regionWarning(region) {
-        return region && region.warning ? region.warning : "";
+        const warning = region && region.warning ? region.warning : "";
+        const redefinition = region && this.redefinitions
+                           ? this.redefinitions.get(region) : "";
+        if (warning && redefinition)
+            return warning + " · " + redefinition;
+        return redefinition || warning;
     }
 
     regionError(region) {
@@ -6770,6 +6661,18 @@ class PaperForm extends Form {
         let text = "Page " + page + " of " + pages + " · " +
                    this.document.regions.length + " region" +
                    (this.document.regions.length === 1 ? "" : "s");
+        const selected = this.pageSelection;
+        if (selected >= 0 && selected < this.document.regions.length) {
+            const region = this.document.regions[selected];
+            const geometry = Document.geometryOf(region);
+            text += " · " + this.regionLabel(region);
+            if (geometry)
+                text += " · p" + geometry.page + " · " +
+                        Math.round(geometry.width) + " × " +
+                        Math.round(geometry.height) + " at " +
+                        Math.round(geometry.x) + ", " +
+                        Math.round(geometry.y);
+        }
         let stale = 0;
         for (let i = 0; i < this.document.regions.length; i++) {
             const region = this.document.regions[i];
@@ -7040,7 +6943,7 @@ class PaperForm extends Form {
             ok = eq("with more than one page", pages > 1, true) && ok;
 
             /* Showing the Pages tab draws one thumbnail per page. */
-            this.showSideTab(2);
+            this.showSideTab(1);
             ok = eq("a thumbnail per page", this.pageThumbs.length, pages) && ok;
 
             const at = Math.min(3, pages);
