@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The **solve settings dialog** is in sections -- Problem, Start and limits,
+  Result -- with aligned labels and a taller equations box.  The region
+  settings dialogs now **show the result** (they showed none), the last one
+  when they open and the next after every calculation while they stay open.
 - The **ODE settings dialog** has the plot's layout: Equation, Solver and
   Preview, with the labels in one aligned column, a taller equation box, the
   interval on one row and a hint for the events.

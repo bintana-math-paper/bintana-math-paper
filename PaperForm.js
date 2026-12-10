@@ -894,6 +894,8 @@ class PaperForm extends Form {
             if (this.sheetEdit && this.sheetEdit.view === view)
                 this.presentView(view);
         }
+        if (this.settingsView)
+            this.presentView(this.settingsView);
         this.renderPageView();
         this.updateSelectionInfo();
         this.updateStatus();
@@ -6626,6 +6628,10 @@ class PaperForm extends Form {
          * the sheet's; in its settings a × beside Cancel and Close would
          * read as one of them */
         view.Header.Visible = false;
+        /* the dialog shows the last result, and the next pass's: it is
+         * presented after every pass while it is open (`calculated`) */
+        this.settingsView = view;
+        this.presentView(view);
 
         const dlg = new Form();
         dlg.Text = this.regionLabel(region) + " settings";
@@ -6681,6 +6687,7 @@ class PaperForm extends Form {
 
         dlg.Add(host);
         dlg.On("Close", () => {
+            this.settingsView = null;
             if (cancelled && before)
                 this.document.regions[index] = before;
             this.dirty = cancelled ? wasDirty : true;
