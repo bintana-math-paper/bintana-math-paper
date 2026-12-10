@@ -497,7 +497,9 @@ variables: x, y
 answers `x = 2, y = 1`.  Linear systems are solved exactly; more equations
 than variables use weighted least squares when `weights` is present.  A
 nonlinear system uses Newton/Gauss-Newton from deterministic seeds and reports
-all distinct roots:
+all distinct roots.  A seed where an equation has no real value (`sqrt(x)` at
+x < 0) is given up rather than the block, and when no seed finds a root in the
+domain the block says there is no real solution:
 
 ```text
 x^2 = 4

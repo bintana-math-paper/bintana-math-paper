@@ -915,6 +915,25 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A seed or a step where an equation has no real value is given up,
+     * not the block; a root is polished past the convergence threshold;
+     * and no real solution says so. */
+    testSolveDomain() {
+        const document = this.doc();
+        const blocks = [["sqrt(x) + y = 3\nx - y = 1", "x, y"],
+                        ["asin(x) = 0.5", "x"],
+                        ["sqrt(x) = -1", "x"]];
+        for (const block of blocks)
+            document.regions.push({ type: "solve", equations: block[0],
+                                    variables: block[1] });
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[0].error, "");
+        this.Eq(r[0].result, "x = 2.438447187, y = 1.438447187");
+        this.Eq(r[1].result, "x = 0.4794255386");
+        this.Check(r[2].error.indexOf("no real solution") >= 0, r[2].error);
+    }
+
     testSolveResidual() {
         const linear = this.doc();
         linear.regions.push({
