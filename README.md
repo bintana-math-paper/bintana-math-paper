@@ -166,7 +166,11 @@ the qalculate library and starts the application.
   equation color, and any number of user styles; a new style can be renamed
   and deleted.  Choosing a style with a name or number selected assigns it to
   that name or number, and the paper draws the name in its own font while
-  computed results stay in Constants.
+  computed results stay in Constants.  A fourth style, **Units**, is
+  optional: until it is changed a unit is drawn as a name; its font can make
+  units upright (as ISO prints them) and, with Units chosen, the color row
+  gives them their own color.  A unit is what the formula writes as one:
+  after its number (`2 kg`), under a quantity (`60 km/h`) or after `to`.
 - **Text, math, data, matrix, plot, 3D plot, solve and ODE regions** placed on a
   sheet.  The sheet is the editor: click selects, drag moves (anywhere on the
   page: a formula or a paragraph laid out to the margin gives up the width

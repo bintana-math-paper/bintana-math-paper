@@ -3481,6 +3481,64 @@ class MathPaperTest extends Test {
         this.Eq(parsed.regions[0].nameStyles.x, "Vectors");
         this.Eq(parsed.regions[0].numberStyles["2"], "Vectors");
         this.Eq(parsed.mathStyles.variables.italic, true);
+
+        /* the italic h is U+210E: U+1D455 is a hole in the block and drew
+         * a missing-glyph box */
+        this.Eq(MathLayout.mathItalic("h"), "\u210E");
+        this.Eq(MathLayout.mathItalic("g"), "\u{1D454}");
+        this.Eq(MathLayout.mathItalic("i"), "\u{1D456}");
+    }
+
+    /* Units wear a style of their own only when the paper gives them one:
+     * a unit after its number, under a quantity or after `to`; a name in
+     * the same place that is no unit, or a unit name alone, stays a name. */
+    testUnitStyle() {
+        const document = this.doc();
+        this.Check(document.mathStyles.units === undefined &&
+                   document.mathStyles.unitColor === undefined,
+                   "a new paper has no unit style");
+        this.Check(document.toJSON().indexOf("unitColor") < 0,
+                   "and does not write one");
+
+        const marked = (source) => {
+            const names = [];
+            for (const node of MathLayout.unitNodesOf(MathAst.parse(source)))
+                names.push(node.name);
+            return names.join(" ");
+        };
+        this.Eq(marked("F := 3 kg m/s^2"), "kg m s");
+        this.Eq(marked("v := 60 km/h to m/s ="), "km h m s");
+        this.Eq(marked("x := 2 μm + 5 kV"), "μm kV");
+        this.Eq(marked("m * g + 3 x"), "", "a lone name or a factor is no unit");
+
+        document.mathStyles.units = { family: "STIX Two Math", size: 11,
+                                      bold: false, italic: false };
+        document.mathStyles.unitColor = "#1a5fb4";
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.mathStyles.units.italic, false);
+        this.Eq(parsed.mathStyles.unitColor, "#1a5fb4");
+
+        /* a two-letter unit is upright in the Units style; a two-letter
+         * name keeps the italic face of Variables */
+        const fontOf = (style, source, name) => {
+            const box = MathLayout.layout(source, null, style);
+            for (const slot of box.slots || [])
+                if (slot.node && slot.node.name === name)
+                    return slot.font || "";
+            return "";
+        };
+        const style = Document.mathStyleFor(null, parsed.mathStyles);
+        this.Check(fontOf(style, "x := ab + 2 kg", "kg").indexOf("Italic") < 0,
+                   fontOf(style, "x := ab + 2 kg", "kg"));
+        this.Check(fontOf(style, "x := ab + 2 kg", "ab").indexOf("Italic") > 0,
+                   fontOf(style, "x := ab + 2 kg", "ab"));
+        const plain = Document.mathStyleFor(null, document.mathStyles);
+        delete plain.units;
+        delete plain.unitColor;
+        this.Check(fontOf(plain, "x := ab + 2 kg", "kg").indexOf("Italic") > 0,
+                   "without a Units style a unit is drawn as a name");
+        this.Check(MathLayout.unitNodes === null,
+                   "the marks do not outlive the layout");
     }
 
     testDocumentProperties() {

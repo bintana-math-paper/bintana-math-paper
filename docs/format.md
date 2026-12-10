@@ -542,6 +542,19 @@ font object.  A math region's `nameStyles`/`numberStyles` values may name
 `Variables`, `Constants`, `Math Text Font` or any key of `user`.  Computed
 results always use the `constants` style.
 
+Two optional keys style units, and are written only when set:
+
+```json
+"units": { "family": "STIX Two Math", "size": 11, "bold": false, "italic": false },
+"unitColor": "#1a5fb4"
+```
+
+`units` is the font of a unit the formula writes as one -- after its
+number (`2 kg`), under a quantity's fraction bar (`60 km/h`) or after `to`,
+a unit the catalog knows with or without an SI prefix -- in the source and
+in the result; `unitColor` is its colour.  Without them a unit is drawn as a
+name.  `Units` is not a value for `nameStyles`.
+
 ## Math source
 
 `source` is linear, Qalculate-style text.  The whole paper is one variable

@@ -58,7 +58,7 @@
         "Width": 112,
         "Height": 34,
         "Text": "Delete style",
-        "Tooltip": "Remove a user style; names wearing it return to Variables"
+        "Tooltip": "Remove a user style (names wearing it return to Variables); on Units, units are drawn as names again"
       }
     },
     {

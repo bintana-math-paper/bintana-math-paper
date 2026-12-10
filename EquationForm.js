@@ -3,7 +3,9 @@
  *
  * Variables, Constants and Math Text Font are the three styles the guide
  * makes permanent; any number of user styles can be made, renamed and
- * deleted.  The document keeps the font of each style and one equation color;
+ * deleted.  Units is a fourth, optional one: until it is changed a unit is
+ * drawn as a name; its font can make units upright and the color row, with
+ * Units chosen, gives them a color of their own.  Delete puts both back.  The document keeps the font of each style and one equation color;
  * a region keeps the style worn by a name or a number, so `x` in Vectors is
  * drawn in Vectors while the rest of the formula keeps Variables.
  *
@@ -51,7 +53,7 @@ export class EquationForm extends Form {
     }
 
     styles() {
-        const names = ["Variables", "Constants", "Math Text Font"];
+        const names = ["Variables", "Constants", "Math Text Font", "Units"];
         const styles = this.document.mathStyles || {};
         const user = styles.user || {};
         for (const key in user)
@@ -83,6 +85,8 @@ export class EquationForm extends Form {
             return styles.constants;
         if (name === "Math Text Font")
             return styles.text;
+        if (name === "Units")
+            return styles.units || styles.variables;
         return styles.user ? styles.user[name] : null;
     }
 
@@ -96,13 +100,15 @@ export class EquationForm extends Form {
             styles.constants = spec;
         else if (name === "Math Text Font")
             styles.text = spec;
+        else if (name === "Units")
+            styles.units = spec;
         else
             styles.user[name] = spec;
     }
 
     isUser(name) {
         return name !== "Variables" && name !== "Constants" &&
-               name !== "Math Text Font";
+               name !== "Math Text Font" && name !== "Units";
     }
 
     fillFields() {
@@ -110,12 +116,15 @@ export class EquationForm extends Form {
         this.syncing = true;
         TxtName.Text = this.isUser(name) ? name : "";
         TxtName.Enabled = this.isUser(name);
-        BtnDelete.Enabled = this.isUser(name);
+        const styles = this.document.mathStyles || {};
+        const units = name === "Units";
+        BtnDelete.Enabled = this.isUser(name) ||
+                            (units && !!(styles.units || styles.unitColor));
         const spec = this.spec(name) || Document.defaultMathStyles().variables;
         FontValue.Value = Document.fontValue(spec);
-        const color = this.document.mathStyles
-                    ? this.document.mathStyles.color : "";
-        ColValue.Value = color || "#333333";
+        LblColor.Text = units ? "Unit color" : "Equation color";
+        ColValue.Value = (units ? styles.unitColor : "") || styles.color ||
+                         "#333333";
         const how = this.document.mathStyles
                   ? this.document.mathStyles.multiplication : "dot";
         Multiply.Index = how === "times" ? 1 : how === "space" ? 2 : 0;
@@ -143,7 +152,8 @@ export class EquationForm extends Form {
      * selected; with nothing selected the document styles are just edited. */
     assign(name) {
         const region = this.target.region;
-        if (!region || region.type !== "math")
+        /* Units is where a formula writes a unit, not a style a name wears */
+        if (!region || region.type !== "math" || name === "Units")
             return;
         if (this.target.names.length) {
             if (!region.nameStyles)
@@ -277,6 +287,13 @@ export class EquationForm extends Form {
 
     BtnDelete_Click() {
         this.commitName();
+        if (this.current === "Units") {
+            delete this.document.mathStyles.units;
+            delete this.document.mathStyles.unitColor;
+            this.fillFields();
+            this.changed();
+            return;
+        }
         if (!this.isUser(this.current))
             return;
         const name = this.current;
@@ -302,13 +319,20 @@ export class EquationForm extends Form {
     ColValue_Change() {
         if (this.syncing)
             return;
-        this.document.mathStyles.color = ColValue.Value || "#333333";
+        if (this.current === "Units") {
+            this.document.mathStyles.unitColor = ColValue.Value || "";
+            BtnDelete.Enabled = true;
+        } else
+            this.document.mathStyles.color = ColValue.Value || "#333333";
         Preview.Redraw();
         this.changed();
     }
 
     BtnColorReset_Click() {
-        this.document.mathStyles.color = "#333333";
+        if (this.current === "Units")
+            delete this.document.mathStyles.unitColor;
+        else
+            this.document.mathStyles.color = "#333333";
         this.fillFields();
         this.changed();
     }
@@ -338,12 +362,15 @@ export class EquationForm extends Form {
 
         const style = Document.mathStyleFor(this.target.region,
                                             this.document.mathStyles);
-        if (this.current && this.current !== "Variables")
+        const units = this.current === "Units";
+        if (this.current && this.current !== "Variables" && !units)
             style.names["x"] = this.current;
         p.Color = "#666666";
         p.Font = "Cantarell 8";
-        p.Text("x wears " + this.current, 10, 14);
+        p.Text(units ? "units after a number, under a quantity or after to"
+                     : "x wears " + this.current, 10, 14);
         MathLayout.draw(p, 12, 26, "x + 2 = 5", width - 24, 34, style);
-        MathLayout.draw(p, 12, 72, "f(x) := a * x^2 + 1", width - 24, 40, style);
+        MathLayout.draw(p, 12, 62, "f(x) := a * x^2 + 1", width - 24, 34, style);
+        MathLayout.draw(p, 12, 98, "F := 3 kg m/s^2", width - 24, 36, style);
     }
 }
