@@ -3,9 +3,8 @@
   "class": "OdeRegion",
   "properties": {
     "Arrangement": "Vertical",
-    "Spacing": 4,
-    "Margin": 8,
-    "Style": "frame",
+    "Spacing": 14,
+    "Margin": 6,
     "HAlign": "Fill"
   },
   "children": [
@@ -75,270 +74,408 @@
     },
     {
       "type": "Panel",
-      "name": "ExpressionRow",
+      "name": "EquationSection",
       "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 6,
+        "Arrangement": "Vertical",
+        "Spacing": 8,
         "HAlign": "Fill"
       },
       "children": [
         {
           "type": "Label",
-          "name": "ExpressionLabel",
+          "name": "EquationHeading",
           "properties": {
-            "Text": "y' =",
-            "Style": "dim-label",
-            "VAlign": "Center"
+            "Text": "Equation",
+            "Style": "heading",
+            "HAlign": "Start"
           }
         },
         {
-          "type": "TextEditor",
-          "name": "Expression",
+          "type": "Panel",
+          "name": "ExpressionRow",
           "properties": {
-            "HExpand": true,
-            "Height": 58,
-            "Wrap": true,
-            "Font": "Monospace 11",
-            "AccessibleName": "ODE right-hand side"
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "ExpressionLabel",
+              "properties": {
+                "Text": "y' =",
+                "Style": "dim-label",
+                "VAlign": "Start",
+                "Width": 80,
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "TextEditor",
+              "name": "Expression",
+              "properties": {
+                "HExpand": true,
+                "Height": 64,
+                "Wrap": true,
+                "Font": "Monospace 11",
+                "AccessibleName": "ODE right-hand side"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "ModeRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "OrderLabel",
+              "properties": {
+                "Text": "order",
+                "Style": "dim-label",
+                "VAlign": "Center",
+                "HAlign": "Start",
+                "Width": 80,
+                "For": "OrderBox"
+              }
+            },
+            {
+              "type": "ComboBox",
+              "name": "OrderBox",
+              "properties": {
+                "Width": 80,
+                "AccessibleName": "ODE order",
+                "Tooltip": "The order: the highest derivative the equation gives"
+              }
+            },
+            {
+              "type": "CheckButton",
+              "name": "Stiff",
+              "properties": {
+                "Text": "stiff",
+                "Tooltip": "implicit Euler; steps is the step count",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "CheckButton",
+              "name": "Dae",
+              "properties": {
+                "Text": "DAE",
+                "Tooltip": "index-1 equations F(x, y, y') = 0, one per line",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "ComboBox",
+              "name": "Reduce",
+              "properties": {
+                "Width": 110,
+                "Tooltip": "Differentiate the algebraic constraints once or twice",
+                "AccessibleName": "DAE reduction"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "Range",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "X0Label",
+              "properties": {
+                "Text": "x from",
+                "Style": "dim-label",
+                "VAlign": "Center",
+                "HAlign": "Start",
+                "Width": 80,
+                "For": "X0"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "X0",
+              "properties": {
+                "Text": "0",
+                "Width": 110,
+                "Alignment": "Right",
+                "Tooltip": "A number or a formula (2*pi), with a unit if x has one"
+              }
+            },
+            {
+              "type": "Label",
+              "name": "X1Label",
+              "properties": {
+                "Text": "to",
+                "Style": "dim-label",
+                "VAlign": "Center",
+                "HAlign": "Start",
+                "For": "X1"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "X1",
+              "properties": {
+                "Text": "2",
+                "Width": 110,
+                "Alignment": "Right",
+                "Tooltip": "A number or a formula (2*pi), with a unit if x has one"
+              }
+            },
+            {
+              "type": "Label",
+              "name": "StepsLabel",
+              "properties": {
+                "Text": "steps",
+                "Style": "dim-label",
+                "VAlign": "Center",
+                "HAlign": "Start",
+                "For": "Steps"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "Steps",
+              "properties": {
+                "Text": "40",
+                "Width": 80,
+                "Alignment": "Right"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "StartRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "Y0Label",
+              "properties": {
+                "Text": "y0",
+                "Style": "dim-label",
+                "VAlign": "Center",
+                "HAlign": "Start",
+                "Width": 80,
+                "For": "Y0"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "Y0",
+              "properties": {
+                "Text": "1",
+                "Width": 110,
+                "Alignment": "Right",
+                "Tooltip": "The starting value of y at x0"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "DerivativeRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill",
+            "Visible": false
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "DY0Label",
+              "properties": {
+                "Text": "y'0",
+                "Style": "dim-label",
+                "VAlign": "Center",
+                "For": "DY0",
+                "Width": 80,
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "DY0",
+              "properties": {
+                "Text": "",
+                "Alignment": "Right",
+                "Placeholder": "comma separated, e.g. 0, 1",
+                "HExpand": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "SolverSection",
+      "properties": {
+        "Arrangement": "Vertical",
+        "Spacing": 8,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "SolverHeading",
+          "properties": {
+            "Text": "Solver",
+            "Style": "heading",
+            "HAlign": "Start"
+          }
+        },
+        {
+          "type": "Panel",
+          "name": "ToleranceRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "ToleranceLabel",
+              "properties": {
+                "Text": "tolerance",
+                "Style": "dim-label",
+                "VAlign": "Center",
+                "For": "Tolerance",
+                "Width": 80,
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "Tolerance",
+              "properties": {
+                "Text": "",
+                "HExpand": true,
+                "Font": "Monospace 11",
+                "Placeholder": "optional; adaptive steps, e.g. 1e-8",
+                "AccessibleName": "ODE adaptive tolerance"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "EventRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "EventLabel",
+              "properties": {
+                "Text": "event",
+                "Style": "dim-label",
+                "VAlign": "Start",
+                "For": "Event",
+                "Width": 80,
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "TextEditor",
+              "name": "Event",
+              "properties": {
+                "Text": "",
+                "HExpand": true,
+                "Height": 48,
+                "Wrap": true,
+                "Font": "Monospace 11",
+                "AccessibleName": "ODE event expressions",
+                "Tooltip": "optional; one per line, e.g. y - 0.5, down: y - 0.9 or record: y - 0.5"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Label",
+          "name": "EventHint",
+          "properties": {
+            "Text": "One event per line: y - 0.5, down: y - 0.9, or record: y - 0.5 to mark a crossing without stopping.",
+            "Style": "dim-label",
+            "HAlign": "Start",
+            "Wrap": true
           }
         }
       ]
     },
     {
       "type": "Panel",
-      "name": "Range",
+      "name": "PreviewSection",
       "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 6,
-        "HAlign": "Fill"
-      },
-      "children": [
-        {
-          "type": "Label",
-          "name": "X0Label",
-          "properties": {
-            "Text": "x0",
-            "Style": "dim-label",
-            "VAlign": "Center",
-            "For": "X0"
-          }
-        },
-        {
-          "type": "TextBox",
-          "name": "X0",
-          "properties": { "Text": "0", "Width": 70, "Alignment": "Right" }
-        },
-        {
-          "type": "Label",
-          "name": "Y0Label",
-          "properties": {
-            "Text": "y0",
-            "Style": "dim-label",
-            "VAlign": "Center",
-            "For": "Y0"
-          }
-        },
-        {
-          "type": "TextBox",
-          "name": "Y0",
-          "properties": { "Text": "1", "Width": 70, "Alignment": "Right" }
-        },
-        {
-          "type": "Label",
-          "name": "X1Label",
-          "properties": {
-            "Text": "x1",
-            "Style": "dim-label",
-            "VAlign": "Center",
-            "For": "X1"
-          }
-        },
-        {
-          "type": "TextBox",
-          "name": "X1",
-          "properties": { "Text": "2", "Width": 70, "Alignment": "Right",
-                          "Tooltip": "The end of the run; two ends a, b around x0 run both ways" }
-        },
-        {
-          "type": "Label",
-          "name": "StepsLabel",
-          "properties": {
-            "Text": "steps",
-            "Style": "dim-label",
-            "VAlign": "Center",
-            "For": "Steps"
-          }
-        },
-        {
-          "type": "TextBox",
-          "name": "Steps",
-          "properties": { "Text": "40", "Width": 70, "Alignment": "Right" }
-        },
-        {
-          "type": "CheckButton",
-          "name": "Stiff",
-          "properties": {
-            "Text": "stiff",
-            "Tooltip": "implicit Euler; steps is the step count",
-            "VAlign": "Center"
-          }
-        },
-        {
-          "type": "ComboBox",
-          "name": "OrderBox",
-          "properties": {
-            "Width": 70,
-            "AccessibleName": "ODE order",
-            "Tooltip": "The order: the highest derivative the equation gives"
-          }
-        },
-        {
-          "type": "CheckButton",
-          "name": "Dae",
-          "properties": {
-            "Text": "DAE",
-            "Tooltip": "index-1 equations F(x, y, y') = 0, one per line",
-            "VAlign": "Center"
-          }
-        },
-        {
-          "type": "ComboBox",
-          "name": "Reduce",
-          "properties": {
-            "Width": 110,
-            "Tooltip": "Differentiate the algebraic constraints once or twice",
-            "AccessibleName": "DAE reduction"
-          }
-        }
-      ]
-    },
-    {
-      "type": "Panel",
-      "name": "DerivativeRow",
-      "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 6,
+        "Arrangement": "Vertical",
+        "Spacing": 8,
         "HAlign": "Fill",
-        "Visible": false
+        "VExpand": true
       },
       "children": [
         {
           "type": "Label",
-          "name": "DY0Label",
+          "name": "PreviewHeading",
           "properties": {
-            "Text": "y'0",
-            "Style": "dim-label",
-            "VAlign": "Center",
-            "For": "DY0"
+            "Text": "Preview",
+            "Style": "heading",
+            "HAlign": "Start"
           }
         },
         {
-          "type": "TextBox",
-          "name": "DY0",
+          "type": "DrawingArea",
+          "name": "Curve",
           "properties": {
-            "Text": "",
-            "Width": 100,
-            "Alignment": "Right",
-            "Placeholder": "comma separated, e.g. 0, 1"
-          }
-        }
-      ]
-    },
-    {
-      "type": "Panel",
-      "name": "ToleranceRow",
-      "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 6,
-        "HAlign": "Fill"
-      },
-      "children": [
-        {
-          "type": "Label",
-          "name": "ToleranceLabel",
-          "properties": {
-            "Text": "tolerance",
-            "Style": "dim-label",
-            "VAlign": "Center",
-            "For": "Tolerance"
-          }
-        },
-        {
-          "type": "TextBox",
-          "name": "Tolerance",
-          "properties": {
-            "Text": "",
+            "Height": 180,
             "HExpand": true,
-            "Font": "Monospace 11",
-            "Placeholder": "optional; adaptive steps, e.g. 1e-8",
-            "AccessibleName": "ODE adaptive tolerance"
-          }
-        }
-      ]
-    },
-    {
-      "type": "Panel",
-      "name": "EventRow",
-      "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 6,
-        "HAlign": "Fill"
-      },
-      "children": [
-        {
-          "type": "Label",
-          "name": "EventLabel",
-          "properties": {
-            "Text": "event",
-            "Style": "dim-label",
-            "VAlign": "Center",
-            "For": "Event"
+            "VExpand": true
           }
         },
         {
-          "type": "TextEditor",
-          "name": "Event",
+          "type": "Label",
+          "name": "Result",
           "properties": {
-            "Text": "",
-            "HExpand": true,
-            "Height": 44,
+            "HAlign": "Start",
             "Wrap": true,
-            "Font": "Monospace 11",
-            "AccessibleName": "ODE event expressions",
-            "Tooltip": "optional; one per line, e.g. y - 0.5, down: y - 0.9 or record: y - 0.5"
+            "Selectable": true,
+            "Font": "Monospace 11"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "Records",
+          "properties": {
+            "Text": "",
+            "HAlign": "Start",
+            "Wrap": true,
+            "Selectable": true,
+            "Font": "Monospace 10",
+            "Visible": false
           }
         }
       ]
-    },
-    {
-      "type": "DrawingArea",
-      "name": "Curve",
-      "properties": {
-        "Height": 170,
-        "HExpand": true
-      }
-    },
-    {
-      "type": "Label",
-      "name": "Result",
-      "properties": {
-        "HAlign": "Start",
-        "Wrap": true,
-        "Selectable": true,
-        "Font": "Monospace 11"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "Records",
-      "properties": {
-        "Text": "",
-        "HAlign": "Start",
-        "Wrap": true,
-        "Selectable": true,
-        "Font": "Monospace 10",
-        "Visible": false
-      }
     }
   ]
 }

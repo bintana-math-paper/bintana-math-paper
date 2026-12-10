@@ -79,12 +79,13 @@ class OdeRegion extends Component {
         ExpressionLabel.Text = dae
             ? "F = 0"
             : "y" + "'".repeat(order) + " =";
+        OrderLabel.Visible = !dae;
         OrderBox.Visible = !dae;
         Stiff.Visible = !dae;
         ToleranceRow.Visible = true;
         EventRow.Visible = true;
         DerivativeRow.Visible = !dae && order > 1;
-        DY0Label.Text = order > 1 ? "initial derivatives" : "y'0";
+        DY0Label.Text = order > 1 ? "derivatives" : "y′0";
     }
 
     changed() {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The **ODE settings dialog** has the plot's layout: Equation, Solver and
+  Preview, with the labels in one aligned column, a taller equation box, the
+  interval on one row and a hint for the events.
 - The **plot settings dialog** is laid out in sections -- Curves, Axes
   and Preview -- with the labels in one aligned column, and a note under the axes that
   says why a bad x range or a half-filled y range is not being used.
