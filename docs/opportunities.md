@@ -20,8 +20,8 @@ the rest are ordered by what they cost against what they return.
 
 ## Where the project is strong
 
-- The suite is an executable contract: 163 library tests, the golden PDF, and
-  twenty-two scripts that drive the real window.  It passes.
+- The suite is an executable contract: 177 library tests, the golden PDF, and
+  twenty-eight scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
   right shape; most work below builds on them rather than replacing them.
@@ -50,6 +50,7 @@ the rest are ordered by what they cost against what they return.
 | A15 | **The settings dialogs for data, matrix, solve, ODE and plot have only Close**, no Cancel: every change is already in the region. | `PaperForm.js`, `openRegionSettings()` | M | **Done**: Cancel puts the region back as it was; Close keeps the changes |
 | A16 | **Plot ranges are read with `Number()` and no validation**; a bad bound leaves a blank plot with no message. | `Plot.rangeError`, checked by `Plot.draw` and the region's `changed()` | S | **Done** |
 | A17 | **No inline completion or hover help** for functions, units and defined variables. | `MathRegion.form`/`MathRegion.js` | M | **Done**: the linear editor and the 2D canvas complete functions, units, constants and the paper's definitions; hovering an argument shows the function's signature and a unit its quantity |
+| A22 | **A definition was only in the removed Variables list**: a name's value and the region that defines it were not reachable from a formula, and the palette and Problems were menus away. | `MathRegion.js`, `PaperForm.js` | M | **Done**: hover a name for its value and region, Ctrl+click to go to the definition; a palette filter; the status opens Problems on a click; `tests/definition.sh` |
 | A21 | **The Paper tab was a second sidebar tab with an outline and a variables list**: useful for a long paper, but it competed with the palette, had no window test, and Mathcad's model is Find plus redefinition warnings, not a document tab. | `PaperForm.form`, `PaperForm.js`, `Engine.redefinitions` | S | **Done**: two tabs (Math, Pages); the selection is in the status; a redefinition is a warning in View > Problems; `testRedefinitions` |
 | A20 | **The Properties tab was a fourth sidebar tab with two editors for what the format bar and the region dialogs already edit**: 51 controls, a whole tab, and a second source of truth for the text style, the result format and a plot. | `PaperForm.form`, `PaperForm.js` | S | **Done**: three tabs; the selection is a line under the Paper lists; `ResultFormatForm` is the detailed result format dialog; plot and per-type settings keep their dialogs |
 | A19 | **A window with no paper was the whole workspace with nothing in it**: a toolbar whose every button needs a document, a sheet of no regions and a status line that had to say “No paper”. A start with nothing named opened the example nobody asked for, and Close paper opened a blank one. | `PaperForm.form`, `PaperForm.js`, `Form_Open()` | S | **Done**: a welcome page (New, Open, the recents and the example) with the document commands greyed; Close paper returns there; `tests/welcome.sh` |

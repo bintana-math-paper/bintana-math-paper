@@ -85,13 +85,16 @@ the qalculate library and starts the application.
   types a letter into open prose, or **starts a new formula at the
   crosshair** with empty slots, as in Mathcad.  *Pages* shows a thumbnail of
   every page, each with a hairline edge and the one in view in blue; click one
-  to go there.  The palette's **buttons wrap** with the sidebar: a `Flow`
+  to go there.  The palette has a **filter** at its top: a word in it shows
+  the buttons whose label or description matches and opens their group.  Its
+  **buttons wrap** with the sidebar: a `Flow`
   whose width follows it, with one scroll for the whole tab.  The **divider**
   between the sidebar and the sheet can be dragged as narrow or wide as the
   room allows, and the width is remembered; hiding the sidebar and showing it
   again keeps it.  The status bar names the **selection** (type, page, size
   and position), and a name the paper defines twice is a **warning** in View >
-  Problems and in the status, as Mathcad flags a redefinition.
+  Problems and in the status, as Mathcad flags a redefinition; when there is a
+  warning or an error, a click on the status opens **Problems**.
 - **Show steps** (Math > Show steps…, and the formula's context menu, with the
   optional `giac` library): FlowCE's step engine on Giac typesets the formula,
   its answer and the rules that reach it, one formula per step, with the paper's own
@@ -739,7 +742,9 @@ theorem, field lines and a circulation along a half circle.  The optional **labe
 field takes one comma-separated label per curve, so `velocity, position` names
 the two curves above.  **Drag** the canvas to pan and **scroll** over it to
 zoom around the pointer; the range fields follow and are saved with the
-document.
+document.  The plot's **settings** (Ctrl+click the region, or its menu) carry
+the same canvas as a **live preview**: an expression or a range takes effect
+as it is typed, and Cancel puts the region back.
 
 ### 3D plots
 
@@ -925,8 +930,11 @@ number for a character caret), type, and use:
   arrows are the local 2D history;
 - `Escape` or **Text** for the linear editor; it completes function
   names, units, constants and the paper's definitions as you type.  The 2D
-  canvas offers the same list after two letters (`Ctrl+Space` forces it), and
-  hovering a function's argument shows its signature or a unit its quantity.
+  canvas offers the same list after two letters (`Ctrl+Space` forces it);
+  hovering a function's argument shows its signature or a unit its quantity,
+  and hovering a name the paper defines shows its value and region.  A
+  **Ctrl+click** on that name goes to the definition (a Ctrl+drag still moves
+  it).
 
 When the cursor is in a matrix, `row+`, `col+`, `row−` and `col−` edit its
 shape.  Clicking an assignment name edits it; a function signature exposes its
@@ -1116,7 +1124,9 @@ checks that every menu item names its handler, with no window;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold word, a
 list and a literal star; `tests/palette.sh` starts a square root from the
-palette at a crosshair and puts a unit after a number with Insert unit;
+filtered palette at a crosshair and puts a unit after a number with Insert
+unit; `tests/definition.sh` Ctrl+clicks a name in a formula and deletes the
+definition it went to;
 `tests/snap.sh` drags a paragraph onto the margin, moves it with Shift and
 nudges it with the arrows; `tests/plot3d.sh` inserts a 3D plot, turns its
 preview by dragging, turns it on the sheet with Ctrl+arrows, gives it back

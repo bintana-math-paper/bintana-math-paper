@@ -247,6 +247,10 @@ class PaperForm extends Form {
         Workspace.Position = this.sidebarWidth;
         this.buildPalette();
         this.buildMenus();
+        Status.On("MouseDown", () => {
+            if (this.problemsCount)
+                this.showProblems();
+        });
         /* **A `Split` has no event for its divider moving** (the handle takes
          * the drag, and the control's own `MouseUp` never sees it), so the
          * palette's column count is kept in step by looking at the width.  A
@@ -671,6 +675,10 @@ class PaperForm extends Form {
         view.onCopyRegion = () => this.copyRegion(view);
         view.onDuplicate = () => this.duplicateRegion(view);
         view.onRemove = () => this.removeRegion(view);
+        if (data.type === "math") {
+            view.definitionOf = (name) => this.definitionOf(name);
+            view.onDefinition = (name) => this.goToDefinition(name);
+        }
 
         if (view.setEngine)
             view.setEngine(this.engine);
@@ -2537,6 +2545,12 @@ class PaperForm extends Form {
      * group, a wrapping flow of buttons in each. */
     buildPalette() {
         this.paletteFlows = [];
+        const search = new TextBox();
+        search.Placeholder = "Filter the palette";
+        search.Tooltip = "Show the buttons whose label or description matches";
+        search.On("Change", () => this.filterPalette(search.Text));
+        PaletteHost.Add(search);
+        this.paletteSearch = search;
         const groups = Catalog.palette;
         const open = ["Calculator", "Evaluation", "Calculus", "Greek"];
         for (let g = 0; g < groups.length; g++) {
@@ -2554,7 +2568,8 @@ class PaperForm extends Form {
             flow.ColumnSpacing = 2;
             flow.RowSpacing = 2;
             flow.Width = this.paletteWidth();
-            this.paletteFlows.push({ flow: flow, section: section });
+            const entry = { flow: flow, section: section, items: [] };
+            this.paletteFlows.push(entry);
             section.On("Toggle", () => this.fitPalette());
             for (let k = 0; k < groups[g].buttons.length; k++) {
                 const spec = groups[g].buttons[k];
@@ -2568,11 +2583,47 @@ class PaperForm extends Form {
                 button.Width = 48;
                 button.On("Click", () => this.paletteInsert(spec.insert));
                 flow.Add(button);
+                entry.items.push({ button: button, spec: spec });
             }
             section.Add(flow);
             PaletteHost.Add(section);
         }
         this.fitPalette();
+    }
+
+    /* **The search shows the buttons whose label, tooltip or insert text
+     * matches**, and opens the group that has one; clearing it puts the
+     * groups and their folds back. */
+    filterPalette(text) {
+        if (!this.paletteFlows)
+            return;
+        const query = String(text || "").trim().toLowerCase();
+        for (const entry of this.paletteFlows) {
+            let shown = 0;
+            for (const item of entry.items) {
+                const hay = (item.spec.label + " " + item.spec.tip + " " +
+                             item.spec.insert).toLowerCase();
+                const match = !query || hay.indexOf(query) >= 0;
+                if (item.button.Visible !== match)
+                    item.button.Visible = match;
+                if (match)
+                    shown++;
+            }
+            const visible = shown > 0;
+            if (entry.section.Visible !== visible)
+                entry.section.Visible = visible;
+            if (query) {
+                if (entry.wasExpanded === undefined)
+                    entry.wasExpanded = entry.section.Expanded;
+                if (visible && !entry.section.Expanded)
+                    entry.section.Expanded = true;
+            } else if (entry.wasExpanded !== undefined) {
+                entry.section.Expanded = entry.wasExpanded;
+                entry.wasExpanded = undefined;
+            }
+        }
+        this.fitPalette();
+        Timer.After(0, () => this.measurePalette());
     }
 
     /* How wide a palette flow is: the sidebar less its scrollbar and the
@@ -4049,6 +4100,55 @@ class PaperForm extends Form {
         }
     }
 
+    /* The last definition of a name, and what it is worth: the hover of a
+     * formula and Ctrl+click on a name both ask here. */
+    definitionRegion(name) {
+        if (!this.document || !name)
+            return null;
+        const key = Engine.baseName(name);
+        let found = null;
+        for (let i = 0; i < this.document.regions.length; i++) {
+            const region = this.document.regions[i];
+            if (region.type !== "math")
+                continue;
+            let definition = null;
+            try {
+                definition = Engine.definition(String(region.source || ""));
+            } catch (error) {
+                continue;
+            }
+            if (definition && Engine.baseName(definition.name) === key)
+                found = { region: region, index: i, definition: definition };
+        }
+        return found;
+    }
+
+    definitionOf(name) {
+        const found = this.definitionRegion(name);
+        if (!found)
+            return "";
+        const fn = found.definition.name.indexOf("(") > 0;
+        const value = found.region.error
+                    ? "⚠ " + found.region.error
+                    : fn ? found.definition.rhs
+                    : (found.region.result || found.definition.rhs);
+        return found.definition.name + (fn ? " := " : " = ") + value +
+               " · region " + (found.index + 1);
+    }
+
+    goToDefinition(name) {
+        const found = this.definitionRegion(name);
+        if (!found)
+            return;
+        if (this.sheetEdit)
+            this.finishSheetEdit();
+        this.pageSelection = found.index;
+        this.updateSelectionInfo();
+        this.renderPageView();
+        this.revealRegion(found.index);
+        this.Status.Text = name + " is defined in region " + (found.index + 1);
+    }
+
     updateSelectionInfo() {
         if (!this.document)
             return;
@@ -5398,11 +5498,16 @@ class PaperForm extends Form {
             list.Arrangement = "Vertical";
             list.Spacing = 2;
             list.HAlign = "Fill";
+            list.HExpand = true;
+            list.Width = 400;
             const scroller = new Scroller();
             scroller.Scrollbars = "Vertical";
+            scroller.HExpand = true;
+            scroller.Width = 400;
             scroller.Height = 300;
             scroller.Add(list);
             panel.Add(scroller);
+            this.problemsScroller = scroller;
             const nav = new Panel();
             nav.Arrangement = "Horizontal";
             nav.Spacing = 6;
@@ -5445,7 +5550,7 @@ class PaperForm extends Form {
             const region = this.document.regions[problem.index];
             const button = new Button();
             button.Text = "Region " + (problem.index + 1) + " · " +
-                          this.regionLabel(region);
+                          this.regionLabel(region) + " — " + problem.error;
             button.Tooltip = problem.error;
             button.Style = "flat";
             button.HAlign = "Fill";
@@ -5454,6 +5559,10 @@ class PaperForm extends Form {
             button.On("Click", () => this.jumpToProblem(problem));
             list.Add(button);
         }
+        /* A popover tall enough for its list and no taller: one problem
+         * should not leave 300 points of blank paper under it. */
+        this.problemsScroller.Height =
+            Math.min(300, Math.max(56, problems.length * 34 + 8));
         this.problems = problems;
         this.problemAt = -1;
         Popover.Show(this.problemsPanel,
@@ -6636,6 +6745,8 @@ class PaperForm extends Form {
     updateStatus() {
         this.updateTitle();
         if (!this.document) {
+            this.problemsCount = 0;
+            Status.Tooltip = "";
             Status.Text = "No paper";
             return;
         }
@@ -6648,6 +6759,8 @@ class PaperForm extends Form {
                 warnings++;
         }
 
+        this.problemsCount = errors + warnings;
+        Status.Tooltip = this.problemsCount ? "Click to see the problems" : "";
         const page = this.currentPageNumber();
         const pages = Math.max(1, Pdf.pageCount(this.document));
         const top = this.pageAtTop();

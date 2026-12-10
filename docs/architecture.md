@@ -638,10 +638,15 @@ for each slot) or an editing action (`@fraction`, `@sum`, `@plot`,
 `@function`…); `paletteInsert` sends it to the open formula
 (`MathRegion.paletteAction`, which places a template with
 `MathEdit.placeTemplate`), to open prose (a letter or a symbol), or starts a
-new formula at the crosshair with `Catalog.templateOf(insert)`.
+new formula at the crosshair with `Catalog.templateOf(insert)`.  A filter
+at the top of the palette (`filterPalette`) hides the buttons whose label and
+description do not match and opens the group that does.
+`MathRegion.hoverHelpAt` asks the paper's `definitionOf` for a name the paper
+defines, and a Ctrl+click on it (a press that does not become a drag) calls
+`goToDefinition`, which selects and reveals the defining region.
 `Engine.redefinitions` names a definition the paper gives twice; the later
 one wears the warning, and `refreshRedefinitions` puts it in the status and
-View > Problems.  The status bar names the selection's type, page, size and
+View > Problems, where a click on the status opens it.  The status bar names the selection's type, page, size and
 position.  The detailed result format -- places, exponent threshold, trailing
 zeros -- is a dialog (`ResultFormatForm`, Format > Result format); the format
 bar keeps the mode and the digits, and a plot's settings are its own dialog.
@@ -686,7 +691,9 @@ from `Plot.regionOptions`, draws the x name at the bottom and the first y
 expression at the left (the axis placeholders), finds the y limits from the
 samples, and draws the legend in the chosen corner.  The sheet and the PDF share it.  The sidebar's Plot card and the Format menu edit the
 selected plot; double-clicking the graph (or one of its axis labels) opens
-the plot settings dialog.
+the plot settings dialog, which embeds the same `PlotRegion` with its live
+`Canvas`, so an expression or a range is drawn as it is typed and Cancel
+restores the region.
 
 ### Result format
 

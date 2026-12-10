@@ -91,8 +91,16 @@ PY2
 
 # The square root from the palette's Calculator group, at a crosshair.
 xdotool mousemove 900 468 click 1; sleep 0.5
-xdotool mousemove 152 208 click 1; sleep 0.8
+xdotool mousemove 152 252 click 1; sleep 0.8
 xdotool type --delay 80 '16'; sleep 0.3
+xdotool key Escape; sleep 0.6
+
+# The filter narrows the palette to the square root; type the argument there.
+xdotool mousemove 900 468 click 1; sleep 0.5
+xdotool mousemove 130 192 click 1; sleep 0.4
+xdotool type --delay 80 'sqrt'; sleep 0.7
+xdotool mousemove 55 254 click 1; sleep 0.8
+xdotool type --delay 80 '25'; sleep 0.3
 xdotool key Escape; sleep 0.6
 
 # A number at another crosshair, then Insert unit and "kg".
@@ -106,7 +114,7 @@ save
 
 fail=0
 got=$(sources)
-for want in "sqrt(16)" "3 kg"; do
+for want in "sqrt(16)" "sqrt(25)" "3 kg"; do
     if ! grep -qxF "$want" <<<"$got"; then
         echo "palette: no formula \"$want\" (formulas: $(tr '\n' '|' <<<"$got"))" >&2
         fail=1

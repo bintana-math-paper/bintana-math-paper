@@ -49,6 +49,8 @@ export class ShortcutsForm extends Form {
                 ["Insert", "Swap the caret to the other side"],
                 ["Ctrl+G", "Greek letter of the Roman one before the caret"],
                 ["Ctrl+Shift+P", "π"], ["Ctrl+Space", "Complete a name"],
+                ["Hover a name", "Its value and the region that defines it"],
+                ["Ctrl+click a name", "Go to its definition"],
                 ["Ctrl+C / X / V", "Copy, cut, paste"],
                 ["Ctrl+Z / Ctrl+Y", "Undo, redo"], ["Enter", "Done; crosshair on the next line"],
                 ["Esc", "Done"]]],

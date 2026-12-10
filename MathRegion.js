@@ -30,6 +30,7 @@ class MathRegion extends Component {
         if (this.baseTooltip === undefined)
             this.baseTooltip = MathCanvas.Tooltip || "";
         this.data = data;
+        this.pendingDefinition = null;
         this.mode = "text";
         this.ast = null;
         this.cursor = null;
@@ -1349,6 +1350,21 @@ class MathRegion extends Component {
         this.updateMatrixTools();
         MathCanvas.SetFocus();
 
+        /* **Ctrl+click a defined name goes to its definition; Ctrl+drag
+         * still moves it.**  The press waits: a movement starts the drag, a
+         * release without one asks the paper. */
+        if (ctrl && !shift && this.onDefinition) {
+            const source = this.selectionTarget();
+            const name = source && (source.type === "sym" || source.type === "call")
+                       ? source.name : "";
+
+            if (name && this.definitionOf && this.definitionOf(name)) {
+                this.pendingDefinition = { name: name, source: source,
+                                           x: x, y: y };
+                MathCanvas.Redraw();
+                return;
+            }
+        }
         if (ctrl) {
             const source = this.selectionTarget();
             if (source) {
@@ -1366,6 +1382,18 @@ class MathRegion extends Component {
     }
 
     MathCanvas_MouseMove(x, y) {
+        if (this.pendingDefinition) {
+            const pending = this.pendingDefinition;
+            if (Math.abs(x - pending.x) + Math.abs(y - pending.y) > 3) {
+                this.pendingDefinition = null;
+                this.moving = true;
+                this.copying = false;
+                this.dragNode = pending.source;
+                this.dropSlot = null;
+                this.dragAt = { x: x, y: y };
+                this.dragging = false;
+            }
+        }
         if (!this.resizing && !this.moving && !this.dragging) {
             const help = this.hoverHelpAt(x, y);
             const want = help || this.baseTooltip || "";
@@ -1407,6 +1435,15 @@ class MathRegion extends Component {
     }
 
     MathCanvas_MouseUp(x, y) {
+        if (this.pendingDefinition) {
+            const name = this.pendingDefinition.name;
+            this.pendingDefinition = null;
+            if (this.onDefinition)
+                this.onDefinition(name);
+            MathCanvas.SetFocus();
+            MathCanvas.Redraw();
+            return;
+        }
         if (this.resizing) {
             this.resizing = null;
             MathCanvas.Redraw();
@@ -1433,6 +1470,11 @@ class MathRegion extends Component {
             return;
         }
         this.dragging = false;
+    }
+
+    MathCanvas_MouseCancel() {
+        this.pendingDefinition = null;
+        this.pan = null;
     }
 
     moveNode(source, slot) {
@@ -2117,19 +2159,34 @@ class MathRegion extends Component {
         let node = MathEdit.target(slot);
         if (!node)
             return "";
-        if (node.type === "call")
-            return Catalog.help(node.name);
+        /* A name the paper defines answers with its value and region, and a
+         * unit or constant with Catalog's help. */
+        if (node.type === "sym" && this.definitionOf) {
+            const defined = this.definitionOf(node.name);
+            if (defined)
+                return defined;
+        }
+        if (node.type === "call") {
+            const defined = this.definitionOf && this.definitionOf(node.name);
+            return defined || Catalog.help(node.name);
+        }
         let parent = MathEdit.parentOf(this.ast, node);
         while (parent) {
-            if (parent.type === "call")
-                return Catalog.help(parent.name);
+            if (parent.type === "call") {
+                const defined = this.definitionOf && this.definitionOf(parent.name);
+                return defined || Catalog.help(parent.name);
+            }
             if (parent === this.ast)
                 break;
             node = parent;
             parent = MathEdit.parentOf(this.ast, node);
         }
-        if (slot.kind === "leaf" && slot.node && slot.node.type === "sym")
+        if (slot.kind === "leaf" && slot.node && slot.node.type === "sym") {
+            const defined = this.definitionOf && this.definitionOf(slot.node.name);
+            if (defined)
+                return defined;
             return Catalog.help(slot.node.name);
+        }
         return "";
     }
 

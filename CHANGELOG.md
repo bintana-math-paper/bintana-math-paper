@@ -22,6 +22,12 @@
   names the selection's type, page, size and position, and a name the paper
   defines twice is a **warning** in View > Problems, as Mathcad flags a
   redefinition.
+- **Hovering a name** in a formula shows its value and region, and a
+  **Ctrl+click** goes to the definition; the **palette has a filter**, and
+  clicking the status when it counts a problem opens **Problems**.
+- The **plot settings** carry the same canvas as a **live preview**: an
+  expression or a range takes effect as it is typed, and Cancel puts the
+  region back.
 
 ## 0.1 — 2026-12-08
 
