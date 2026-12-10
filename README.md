@@ -484,7 +484,9 @@ as `mass`, `accel` and `force`; Qalculate's variable table resolves them.
 ### Solve blocks
 
 A solve region has equations (one per line), comma-separated variables, and
-optional `guess`, `bounds` and `weights`.
+optional `guess`, `bounds` and `weights`.  The sheet and the PDF set the
+equations and the answer as formulas, in the paper's math style, with a
+row per root; the residual and the diagnostics are small print.
 
 ```text
 x + y = 3
@@ -557,6 +559,9 @@ A square system has no residual degrees of freedom, and symbolic/unit answers
 omit the diagnostics.
 
 ### ODE regions
+
+The sheet and the PDF set a single equation as a formula (`y′ = −y`,
+`y″ = …`); a system and a DAE are written out.
 
 ```text
 y' = -y

@@ -140,6 +140,7 @@ opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
 | F12 | **A plot's axes wrote only their two ends** (`-1.000`, `6.283`) over a grid in quarters, and a data fit stopped short of the last point because the frame ended on the largest value. | `Plot.ticks`, `Plot.yRange`, `Data.draw` | S | **Done**: grid and numbers at round values, an automatic range ends on them; the golden text follows |
 | F13 | **Scientific notation could not be typed in 2D**: `2e5` became `2 · e5`, while the linear source reads it as 200000. | `MathEdit.mantissaOf`/`exponentSign` | XS | **Done** |
 | F14 | **Formulas stood far apart**: a one-line formula (12 pt of ink) reserved 42 pt, so a template, an old flow paper and lines typed with Enter read as islands rather than lines. | `Pdf.heights` (math) | XS | **Done**: the ink and 8 pt of air, at least 22 pt; `tests/clipboard.mpaper` now places its regions |
+| F15 | **Solve and ODE blocks were monospaced source** beside typeset math regions, and a plot legend's labels sat half a row under their swatches. | `Pdf.solveRows`, `Pdf.odeEquation`, `Plot.drawLegend` | S | **Done**: equations and answers set as formulas; a system, a DAE or an unreadable line stays text |
 | F2 | **Answers Qalculate leaves without a message were shown as values**: `2 kg + 3 s =` answered `2 kg + 3 s`, `1/0 =` answered `1 ∕ 0`, `w*3 =` answered `3'w'`. | `Engine.evaluate` | S | **Done**: mismatched units and division by zero are errors; an undefined name is a warning without the quotes (`testSilentAnswers`) |
 
 ## Suggested order

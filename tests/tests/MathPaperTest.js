@@ -3505,6 +3505,35 @@ class MathPaperTest extends Test {
         this.Eq(lines.slice(1).map((piece) => piece.trim()).join(" "), line);
     }
 
+    /* A solve block's equations and answer are set as formulas, a row per
+     * root; an error or a line the layout cannot read stays text.  An ODE's
+     * single equation is y′ = …; a system is written out. */
+    testTypesetBlocks() {
+        const styles = Document.defaultMathStyles();
+        const rows = Pdf.solveRows({ type: "solve", equations: "x + y = 3\nx - y = 1",
+                                     result: "x = 2, y = 1" }, styles);
+        this.Eq(rows.map((row) => row.kind).join(" "), "math math answer");
+        this.Eq(rows[2].pieces, ["x = 2", "y = 1"]);
+        const roots = Pdf.solveRows({ type: "solve", equations: "x^2 = 4",
+                                      result: "x = 2; x = -2" }, styles);
+        this.Eq(roots.map((row) => row.kind).join(" "), "math answer answer");
+        const failed = Pdf.solveRows({ type: "solve", equations: "x = 1 +",
+                                       error: "no solution" }, styles);
+        this.Eq(failed.map((row) => row.kind).join(" "), "code result");
+        this.Check(Pdf.height({ type: "solve", equations: "x = 1",
+                                result: "x = 1" }, 499, styles) > 30,
+                   "the measure reads the rows");
+
+        this.Eq(Pdf.odeEquation({ expression: "-y" }), "y′ = -y");
+        this.Eq(Pdf.odeEquation({ expression: "-y", order: 2 }), "y″ = -y");
+        this.Eq(Pdf.odeEquation({ expression: "y2, -y1" }), "");
+        this.Eq(Pdf.odeEquation({ expression: "max(y, 1)" }), "y′ = max(y, 1)");
+        this.Eq(Pdf.odeEquation({ dae: true, expression: "y" }), "");
+        this.Check(Pdf.odeLift({ expression: "-y/(1 + x^2)", order: 2 }, styles) > 0,
+                   "a fraction moves the curve down");
+        this.Eq(Pdf.odeLift({ expression: "-y" }, styles), 0);
+    }
+
     /* Units wear a style of their own only when the paper gives them one:
      * a unit after its number, under a quantity or after `to`; a name in
      * the same place that is no unit, or a unit name alone, stays a name. */
