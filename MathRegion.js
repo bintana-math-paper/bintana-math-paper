@@ -1919,6 +1919,20 @@ class MathRegion extends Component {
             }
         }
 
+        /* `2e-3` is a number, as the linear source reads it */
+        if (text === "-" && this.cursor && this.cursor.kind === "leaf") {
+            const target = this.selectionTarget();
+            const sign = MathEdit.exponentSign(this.ast, target, this.caret);
+            if (sign) {
+                this.recordEdit();
+                this.ast = sign.root;
+                this.cursor = { node: sign.target, kind: "leaf" };
+                this.anchor = this.cursor;
+                this.caret = sign.index;
+                this.syncFromAst();
+                return true;
+            }
+        }
         if (text === "-") {
             this.minus();
             return true;

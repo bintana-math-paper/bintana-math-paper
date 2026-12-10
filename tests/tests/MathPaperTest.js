@@ -5332,6 +5332,26 @@ class MathPaperTest extends Test {
         edited = MathEdit.typeAt(root, root, "k", 2);
         edited = MathEdit.typeAt(edited.root, edited.target, "g", 1);
         this.Eq(MathAst.source(edited.root), "12 kg");
+        /* scientific notation typed: 2e5 and 2.5e-3 are numbers, as the
+         * linear source reads them; 2 e alone stays 2 times e */
+        root = MathAst.parse("2");
+        edited = MathEdit.typeAt(root, root, "e", 1);
+        this.Eq(MathAst.source(edited.root), "2 e");
+        edited = MathEdit.typeAt(edited.root, edited.target, "5", 1);
+        this.Eq(MathAst.source(edited.root), "2e5");
+        this.Eq(edited.target.type, "num");
+        root = MathAst.parse("x := 2.5");
+        edited = MathEdit.typeAt(root, root.value, "e", 3);
+        edited = MathEdit.exponentSign(edited.root, edited.target, 1);
+        edited = MathEdit.typeAt(edited.root, edited.target, "3",
+                                 edited.index);
+        this.Eq(MathAst.source(edited.root), "x := 2.5e-3");
+        edited = MathEdit.typeAt(edited.root, edited.target, ".", 7);
+        this.Eq(edited.target.text, "2.5e-3", "no point in an exponent");
+        root = MathAst.parse("a e");
+        this.Check(MathEdit.exponentSign(root, root.right, 1) === null,
+                   "a name times e is no mantissa");
+
         root = MathAst.parse("acc / 2");
         edited = MathEdit.implicitProduct(root, root, "s");
         this.Eq(MathAst.source(edited.root), "(acc / 2) s");

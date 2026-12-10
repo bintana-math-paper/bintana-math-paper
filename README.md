@@ -153,7 +153,8 @@ the qalculate library and starts the application.
   variable it turns the region into text, keeps the space and goes on typing
   after it), a name typed then multiplies the selection instead of replacing
   it (`v*2` Space `s` is `v · 2 s`), a letter after a number is its unit
-  with or without the space (`3m`, `2 kg`), Insert moves the editing line to
+  with or without the space (`3m`, `2 kg`), `2e5` and `2.5e-3` are numbers
+  as the linear source reads them (`2e` alone is 2·e), Insert moves the editing line to
   the other side, a minus there is negation, `/` moves what follows the caret
   into the denominator, Backspace just after an operator selects it so typing
   replaces it, `'` puts parentheses around the selection, and `\` inserts a

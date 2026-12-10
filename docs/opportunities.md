@@ -138,6 +138,7 @@ opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
 | F10 | **The menus hid the main shortcuts**: Ctrl+N/O/S/E/M/T belonged to toolbar buttons, so File and Insert did not show them. | `PaperForm.form` | XS | **Done**: they belong to the menu items |
 | F11 | **A data fit's summary ran past the right margin** (standard errors and intervals on one line), and a long matrix summary could too. | `Pdf.wrapLines` | XS | **Done**: broken after a comma outside brackets, for the sheet, the measure and the PDF |
 | F12 | **A plot's axes wrote only their two ends** (`-1.000`, `6.283`) over a grid in quarters, and a data fit stopped short of the last point because the frame ended on the largest value. | `Plot.ticks`, `Plot.yRange`, `Data.draw` | S | **Done**: grid and numbers at round values, an automatic range ends on them; the golden text follows |
+| F13 | **Scientific notation could not be typed in 2D**: `2e5` became `2 · e5`, while the linear source reads it as 200000. | `MathEdit.mantissaOf`/`exponentSign` | XS | **Done** |
 | F2 | **Answers Qalculate leaves without a message were shown as values**: `2 kg + 3 s =` answered `2 kg + 3 s`, `1/0 =` answered `1 ∕ 0`, `w*3 =` answered `3'w'`. | `Engine.evaluate` | S | **Done**: mismatched units and division by zero are errors; an undefined name is a warning without the quotes (`testSilentAnswers`) |
 
 ## Suggested order

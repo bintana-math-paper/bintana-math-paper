@@ -111,6 +111,12 @@ type ':3 m/s'; enter
 xdotool key q; sleep 0.7
 type ':2kg'; enter
 
+# k:2e5 and n:3e-2 m -- scientific notation, as the linear source reads it
+xdotool key k; sleep 0.7
+type ':2e5'; enter
+xdotool key n; sleep 0.7
+type ':3e-2 m'; enter
+
 # 2 kg= in a new region: a lone number and a space waits for its unit
 xdotool key 2; sleep 0.7
 type ' kg='; enter
@@ -135,6 +141,8 @@ check '"source": "d(3.5) ="' "the function evaluation"
 check '"source": "w := 3 m / s"' "the number before its unit"
 check '"source": "q := 2 kg"' "the unit typed with no space"
 check '"source": "2 kg ="' "a lone number, a space and its unit"
+check '"source": "k := 2e5"' "scientific notation"
+check '"source": "n := 3e-2 m"' "a negative exponent before a unit"
 
 if [[ $fail -ne 0 ]]; then
     cat "$TMP/typing.mpaper" >&2
