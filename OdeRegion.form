@@ -187,8 +187,9 @@
           "type": "ComboBox",
           "name": "OrderBox",
           "properties": {
-            "Width": 60,
-            "AccessibleName": "ODE order"
+            "Width": 70,
+            "AccessibleName": "ODE order",
+            "Tooltip": "The order: the highest derivative the equation gives"
           }
         },
         {

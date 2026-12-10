@@ -190,19 +190,19 @@
             "Text": "equal units",
             "Tooltip": "The same scale on both axes, so a circle is round"
           }
-        },
-        {
-          "type": "Label",
-          "name": "KindsHint",
-          "properties": {
-            "Text": "lines: y = f(x), (x(t), y(t)), r = f(θ), F(x, y) = 0, inequalities, field (P, Q)",
-            "Style": "dim-label",
-            "VAlign": "Center",
-            "Expand": true,
-            "Ellipsize": "End"
-          }
         }
       ]
+    },
+    {
+      "type": "Label",
+      "name": "KindsHint",
+      "properties": {
+        "Text": "One curve per line: y = f(x), (x(t), y(t)), r = f(θ), F(x, y) = 0, inequalities, field (P, Q)",
+        "Style": "dim-label",
+        "HAlign": "Start",
+        "HExpand": true,
+        "Wrap": true
+      }
     },
     {
       "type": "Panel",

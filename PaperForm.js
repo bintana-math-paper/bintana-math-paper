@@ -6528,6 +6528,10 @@ class PaperForm extends Form {
         view.onChange = () => this.edited();
         if (view.setEngine)
             view.setEngine(this.engine);
+        /* the region's own header -- Pick, copy, duplicate and remove -- is
+         * the sheet's; in its settings a × beside Cancel and Close would
+         * read as one of them */
+        view.Header.Visible = false;
 
         const dlg = new Form();
         dlg.Text = this.regionLabel(region) + " settings";

@@ -28,7 +28,8 @@ class OdeRegion extends Component {
         Tolerance.Text = data.tolerance || "";
         Event.Text = data.event || "";
         Stiff.Active = data.stiff === true;
-        OrderBox.Items = ["1", "2", "3", "4", "5", "6"];
+        /* the box says what it chooses: a bare "1" beside "stiff" did not */
+        OrderBox.Items = ["y′", "y″", "y‴", "y⁽⁴⁾", "y⁽⁵⁾", "y⁽⁶⁾"];
         OrderBox.Index = Math.max(0, Math.min(5, (data.order || 1) - 1));
         Dae.Active = data.dae === true;
         Reduce.Items = ["none", "once", "twice"];
