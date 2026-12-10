@@ -239,6 +239,9 @@ class PaperForm extends Form {
         this.loadPreferences();
         this.buildPalette();
         this.buildMenus();
+        /* the sheet has the keyboard from the start: left to GTK, the first
+         * entry took it, and the digits field kept its text selected */
+        PageCanvas.SetFocus();
         SideTabs.On("Switch", (index) => {
             if (index === 3)
                 this.refreshPages();
