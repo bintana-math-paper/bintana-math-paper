@@ -7922,6 +7922,13 @@ class MathPaperTest extends Test {
         this.Eq(StepSource.agrees("1 ∕ 3 ≈ 0.3333333333", "1/3", null), true);
         this.Eq(StepSource.agrees("1 ∕ 3 ≈ 0.3333333333", "1/2", null), false);
         this.Eq(StepSource.agrees("2", "x+1...", null), null, "unreadable");
+        /* a constant keeps its value: the engine's symbol against the
+         * paper's number */
+        Qalculate.Define("ℊ", Engine.constants["ℊ"], { Format: "text" });
+        this.Eq(StepSource.agrees("(196133 ∕ 20000)t m ∕ s²", "ℊ*2*t/2", null),
+                true, "diff(ℊ t^2/2, t)");
+        this.Eq(StepSource.agrees("(196133 ∕ 20000)t m ∕ s²", "ℊ*t^2/2", null),
+                false, "another answer, units and all");
     }
 
     testStepEngine() {
