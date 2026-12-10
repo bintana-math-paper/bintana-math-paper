@@ -7827,8 +7827,24 @@ class MathPaperTest extends Test {
      * adapter rewrites each call before the engine sees it, and refuses the
      * operations the paper solves itself. */
     testStepEngine() {
+        /* GiAC gets every product with its sign */
+        const explicit = (node) => {
+            if (!node || typeof node !== "object")
+                return node;
+            if (node.type === "binary" && node.op === "*")
+                node.implicit = false;
+            for (const key in node)
+                explicit(node[key]);
+            return node;
+        };
         const same = (source, expected) =>
-            StepSource.engine(source) === MathAst.source(MathAst.parse(expected));
+            StepSource.engine(source) ===
+                MathAst.source(explicit(MathAst.parse(expected)));
+        this.Eq(StepSource.engine("diff(x^2 sin(x), x)"),
+                "diff(x ^ 2 * sin(x), x)",
+                "x^2 sin(x) is a product, not x^(2 sin(x))");
+        this.Eq(StepSource.engine("integrate(x e^x, x)"),
+                "integrate(x * e ^ x, x)");
         this.Check(same("integrate(x^2, 0, 1, x)",
                         "integrate(x^2, x, 0, 1)"),
                    "a definite integral's variable moves second");

@@ -248,7 +248,10 @@ export class StepsForm extends Form {
     ExpressionView_Draw(p, width, height) {
         if (!this.expression)
             return;
-        const box = MathLayout.layout(this.expression, null,
+        /* measured by this painter, as the steps are: the estimate set
+         * x ² and sin ( x ) apart */
+        const box = MathLayout.layout(this.expression,
+                                      MathLayout.painterMeasure(p),
                                       StepsForm.withColor(this.styles, "#666666"));
         if (box)
             MathLayout.drawBox(p, box, 2,
@@ -269,10 +272,10 @@ export class StepsForm extends Form {
         if (!this.answer)
             return;
         p.Font = "Sans 9";
-        p.Text("Answer:", 2, height / 2 + 3);
+        p.Text("Answer:", 2, (height - p.TextHeight("Answer:")) / 2);
         const source = StepSource.source(this.answer);
         const box = MathLayout.layout(source !== null ? source : this.answer,
-                                      null, this.styles);
+                                      MathLayout.painterMeasure(p), this.styles);
         if (box)
             MathLayout.drawBox(p, box, 56,
                 Math.max(2, (height - Math.min(box.h, height - 4)) / 2),
