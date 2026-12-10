@@ -247,7 +247,10 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   calculus in GiAC's orders and names and back; `StepsTask` runs the chain in
   a worker (the engine's timeout is cooperative, so the window stays alive);
   `Giac.Verify` in the sibling library checks the chain before the dialog
-  shows it (start, end, claim, and each line's numeric difference); and
+  shows it (start, end, claim, and each line's numeric difference);
+  `StepSource.agrees` checks the engine's answer against the paper's own
+  Qalculate result at sample points, since a consistent chain may answer
+  another problem a translation slip sent it; and
   `StepSource` refuses a chain whose parameters carry an unstated condition.  A literal
   unit is a safe constant factor or a refusal; never a GiAC symbol that may be
   `C` or `T`.  The corpus and its checkers are in the sibling

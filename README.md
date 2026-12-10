@@ -96,7 +96,9 @@ the qalculate library and starts the application.
   asked, whose last line does not reach the answer, that calls a real root
   "no real solution", or that has a line whose two sides differ by a number,
   is refused rather than shown (`Giac.Verify`, the corpus's chain check on the
-  live engine in the sibling library, plus its numeric line check); a literal
+  live engine in the sibling library, plus its numeric line check), and so is
+  one whose answer is not the paper's own value at sample points
+  (`StepSource.agrees`; an antiderivative may differ by a constant); a literal
   unit (`3 m/s^2`) is written to the unitless engine as a safe constant
   factor, and the dialog says so, when it sits outside functions, exponents
   and the limits -- in a limit, a function, an exponent or a solve it is

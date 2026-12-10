@@ -113,6 +113,15 @@ export class StepsForm extends Form {
                 }
             }
         }
+        /* the chain is checked against itself; this checks it reached the
+         * paper's own answer, so a translation slip cannot explain another
+         * problem.  Qalculate is the window's only while no pass runs. */
+        if (!refusal && !problem && !state.renamed && region &&
+            region.result && !region.error &&
+            !(Engine.passing || Engine.sceneTasks > 0) &&
+            StepSource.agrees(region.result, result.answer, defined) === false)
+            refusal = "The engine's answer is not the one the paper computed: " +
+                      "the steps are not shown.";
         dlg.result = result;
         if (refusal) {
             dlg.note = refusal;

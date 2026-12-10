@@ -7867,6 +7867,23 @@ class MathPaperTest extends Test {
      * fourth diff argument as a nested call, and does not know arctan; the
      * adapter rewrites each call before the engine sees it, and refuses the
      * operations the paper solves itself. */
+    /* The engine's answer is checked against the paper's own: a slip
+     * that sent it another problem is caught, an antiderivative may differ
+     * by a constant, and what cannot be told is not refused. */
+    testStepAgreement() {
+        const derivative = "cos(x) ⋅ x² + 2 ⋅ sin(x) ⋅ x";
+        this.Eq(StepSource.agrees(derivative, "2*x*sin(x)+x^2*cos(x)", null), true);
+        this.Eq(StepSource.agrees(derivative,
+                    "2*(cos(x)*ln(x)+sin(x)/x)*x^(2*sin(x))", null), false,
+                "the derivative of x^(2 sin(x)) is another problem's");
+        const antiderivative = "e^x ⋅ x − e^x + C";
+        this.Eq(StepSource.agrees(antiderivative, "x*exp(x)-exp(x)+5", null), true);
+        this.Eq(StepSource.agrees(antiderivative, "x*exp(x)", null), false);
+        this.Eq(StepSource.agrees("1 ∕ 3 ≈ 0.3333333333", "1/3", null), true);
+        this.Eq(StepSource.agrees("1 ∕ 3 ≈ 0.3333333333", "1/2", null), false);
+        this.Eq(StepSource.agrees("2", "x+1...", null), null, "unreadable");
+    }
+
     testStepEngine() {
         /* GiAC gets every product with its sign */
         const explicit = (node) => {
