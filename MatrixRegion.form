@@ -3,9 +3,8 @@
   "class": "MatrixRegion",
   "properties": {
     "Arrangement": "Vertical",
-    "Spacing": 4,
-    "Margin": 8,
-    "Style": "frame",
+    "Spacing": 14,
+    "Margin": 6,
     "HAlign": "Fill"
   },
   "children": [
@@ -74,85 +73,150 @@
       ]
     },
     {
-      "type": "TextEditor",
-      "name": "Input",
-      "properties": {
-        "HExpand": true,
-        "Height": 100,
-        "Wrap": true,
-        "Font": "Monospace 11",
-        "AccessibleName": "Matrix rows"
-      }
-    },
-    {
       "type": "Panel",
-      "name": "OperationRow",
+      "name": "MatrixSection",
       "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 6,
+        "Arrangement": "Vertical",
+        "Spacing": 8,
         "HAlign": "Fill"
       },
       "children": [
         {
           "type": "Label",
-          "name": "OperationLabel",
+          "name": "MatrixHeading",
           "properties": {
-            "Text": "operation",
-            "Style": "dim-label",
-            "VAlign": "Center"
+            "Text": "Matrix",
+            "Style": "heading",
+            "HAlign": "Start"
           }
         },
         {
-          "type": "ComboBox",
-          "name": "Operation",
+          "type": "TextEditor",
+          "name": "Input",
           "properties": {
-            "Width": 180,
-            "AccessibleName": "Matrix operation"
-          }
-        }
-      ]
-    },
-    {
-      "type": "Panel",
-      "name": "RightRow",
-      "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 6,
-        "HAlign": "Fill"
-      },
-      "children": [
-        {
-          "type": "Label",
-          "name": "RightLabel",
-          "properties": {
-            "Text": "right side / B",
-            "Style": "dim-label",
-            "VAlign": "Center",
-            "For": "Right"
-          }
-        },
-        {
-          "type": "TextBox",
-          "name": "Right",
-          "properties": {
-            "Text": "",
             "HExpand": true,
+            "Height": 110,
+            "Wrap": true,
             "Font": "Monospace 11",
-            "Placeholder": "solve: one number per row; multiply: a matrix",
-            "AccessibleName": "Matrix right-hand side"
+            "AccessibleName": "Matrix rows"
           }
         }
       ]
     },
     {
-      "type": "Label",
-      "name": "Result",
+      "type": "Panel",
+      "name": "OperationSection",
       "properties": {
-        "HAlign": "Start",
-        "Wrap": true,
-        "Selectable": true,
-        "Font": "Monospace 10"
-      }
+        "Arrangement": "Vertical",
+        "Spacing": 8,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "OperationHeading",
+          "properties": {
+            "Text": "Operation",
+            "Style": "heading",
+            "HAlign": "Start"
+          }
+        },
+        {
+          "type": "Panel",
+          "name": "OperationRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "OperationLabel",
+              "properties": {
+                "Text": "operation",
+                "Style": "dim-label",
+                "VAlign": "Center",
+                "Width": 96,
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "ComboBox",
+              "name": "Operation",
+              "properties": {
+                "Width": 180,
+                "AccessibleName": "Matrix operation"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "RightRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "RightLabel",
+              "properties": {
+                "Text": "right side",
+                "Style": "dim-label",
+                "VAlign": "Center",
+                "For": "Right",
+                "Width": 96,
+                "HAlign": "Start",
+                "Tooltip": "solve: one number per row; multiply: a matrix"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "Right",
+              "properties": {
+                "Text": "",
+                "HExpand": true,
+                "Font": "Monospace 11",
+                "Placeholder": "solve: one number per row; multiply: a matrix",
+                "AccessibleName": "Matrix right-hand side"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "ResultSection",
+      "properties": {
+        "Arrangement": "Vertical",
+        "Spacing": 8,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "ResultHeading",
+          "properties": {
+            "Text": "Result",
+            "Style": "heading",
+            "HAlign": "Start"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "Result",
+          "properties": {
+            "HAlign": "Start",
+            "Wrap": true,
+            "Selectable": true,
+            "Font": "Monospace 10"
+          }
+        }
+      ]
     }
   ]
 }

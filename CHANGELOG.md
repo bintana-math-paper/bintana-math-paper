@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The **matrix settings dialog** is in sections -- Matrix, Operation and
+  Result -- with the labels aligned.
 - The **data settings dialog** is in sections -- Data, Chart and Preview --
   with the chart, model, degree, bins and palette on rows of their own
   instead of one long row, and the larger dialog size.
