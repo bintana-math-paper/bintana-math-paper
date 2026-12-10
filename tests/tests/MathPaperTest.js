@@ -3551,6 +3551,23 @@ class MathPaperTest extends Test {
         this.Check(Pdf.odeLift({ expression: "-y/(1 + x^2)", order: 2 }, styles) > 0,
                    "a fraction moves the curve down");
         this.Eq(Pdf.odeLift({ expression: "-y" }, styles), 0);
+
+        /* a matrix region in a textbook's notation */
+        const matrix = (operation, right) => Pdf.matrixRows(
+            { type: "matrix", source: "1, 2\n3, 4", operation: operation,
+              right: right || "" }, styles);
+        this.Eq(matrix("determinant")[0].text, "A = [1, 2; 3, 4]");
+        this.Eq(matrix("determinant")[1].pieces, ["det(A) = -2"]);
+        this.Eq(matrix("inverse")[1].pieces, ["A^-1 = [-2, 1; 1.5, -0.5]"]);
+        this.Eq(matrix("eigenvalues")[1].pieces,
+                ["λ₁ = -0.3722813233", "λ₂ = 5.372281323"]);
+        this.Eq(matrix("solve", "5, 6").map((row) => row.text || row.pieces[0]),
+                ["A = [1, 2; 3, 4]", "b = [5; 6]", "x = [-4; 4.5]"]);
+        this.Eq(matrix("lu").length, 4, "A, then L, U and P");
+        const singular = Pdf.matrixRows({ type: "matrix", source: "1, 2\n2, 4",
+                                          operation: "inverse" }, styles);
+        this.Eq(singular[0].kind, "math", "the matrix is set though it failed");
+        this.Eq(singular[1].kind, "result");
     }
 
     /* Units wear a style of their own only when the paper gives them one:

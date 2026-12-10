@@ -3676,8 +3676,9 @@ class PaperForm extends Form {
         return region;
     }
 
-    /* A formula and a paragraph grow with their content; a plot or a data
-     * block keeps the size the person gave it. */
+    /* A formula and a paragraph grow with their content; a matrix or a
+     * solve block grows to its set formulas but keeps a taller size the
+     * person gave it; a plot or a data block keeps its size. */
     fitSheetGeometry() {
         if (!this.document)
             return;
@@ -3686,12 +3687,14 @@ class PaperForm extends Form {
             const geometry = Document.geometryOf(region);
             if (!geometry)
                 continue;
-            if (region.type === "math" || region.type === "text" ||
-                region.type === "table") {
+            const fits = region.type === "math" || region.type === "text" ||
+                         region.type === "table";
+            if (fits || region.type === "matrix" || region.type === "solve") {
                 const height = Pdf.height(region, geometry.width,
                                           this.document.mathStyles,
                                           this.document.textStyles);
-                if (height > 0 && height !== geometry.height)
+                if (height > 0 && (fits ? height !== geometry.height
+                                        : height > geometry.height))
                     region.height = height;
             }
         }

@@ -370,7 +370,10 @@ the qalculate library and starts the application.
   `pi` or `1/2`) and determinant, inverse, eigenvalues
   (real or complex), trace, rank, transpose, LU, QR, SVD, matrix
   multiplication or a linear solve with a residual, with the result drawn in
-  the region and the PDF.
+  the region and the PDF the way a textbook writes it: `A = [·]` (and `b` or
+  `B`), then `det(A)`, `A⁻¹`, `Aᵀ`, `rank(A)`, `tr(A)`, `λ₁ …`, `x = [·]`,
+  `A B`, or L U P, Q R, S U V, each matrix in brackets.  A failed operation
+  still sets its matrix, with the error under it.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; with a region selected, **Ctrl+C**, **Ctrl+X**,
   **Ctrl+V** and **Ctrl+D** do the same and **Ctrl+Z**/**Ctrl+Shift+Z** undo
