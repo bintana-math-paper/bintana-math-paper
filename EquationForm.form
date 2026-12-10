@@ -180,7 +180,7 @@
         "Y": 236,
         "Width": 516,
         "Height": 40,
-        "Text": "Click a name or number first: choosing a style assigns it.  Variables, Constants and Math Text Font are permanent; user styles can be renamed or deleted.",
+        "Text": "Click a name or number first: choosing a style assigns it.  Variables, Constants and Math Text Font are permanent; Units styles every unit and Delete puts it back; user styles can be renamed or deleted.",
         "Style": "dim-label",
         "Wrap": true
       }
