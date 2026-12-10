@@ -127,6 +127,42 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[1].result, "201");
     }
 
+    /* ℊ, the palette's script g, is standard gravity everywhere the
+     * paper computes; g alone stays the gram.  It is drawn as its sign. */
+    testStandardGravity() {
+        const document = this.doc();
+        this.math(document, "2 kg ℊ =");
+        this.math(document, "g =");
+        this.math(document, "sqrt(2 * 20 m / ℊ) =");
+        document.regions.push({ type: "solve", equations: "m ℊ = 98.0665 N",
+                                variables: "m [kg]" });
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[0].result, "19.6133 N");
+        this.Eq(r[1].result, "1 g");
+        this.Eq(r[2].error, "");
+        this.Check(r[2].result.indexOf("2.0196") >= 0, r[2].result);
+        this.Check(String(r[3].result).indexOf("10") >= 0, r[3].result + r[3].error);
+        this.Eq(Catalog.help("ℊ"), "standard gravity · 9.80665 m/s²");
+        const box = MathLayout.layout("2 kg ℊ", null, null);
+        const slot = (box.slots || []).filter((s) => s.node && s.node.name === "ℊ")[0];
+        this.Check(slot && slot.markup !== true && slot.text === "ℊ",
+                   "drawn as its sign, not markup");
+
+        /* a definition that hides a unit the paper also writes as one says
+         * so, and so does the formula that wrote it; F, defined and never
+         * written as a unit, says nothing */
+        const hidden = this.doc();
+        this.math(hidden, "m := 2 kg");
+        this.math(hidden, "d := 2 * 20 m");
+        this.math(hidden, "F := m ℊ");
+        this.engine.evaluateDocument(hidden);
+        this.Check(hidden.regions[0].warning.indexOf("m is also the metre") === 0,
+                   hidden.regions[0].warning);
+        this.Eq(hidden.regions[1].warning, "m is the paper's m, not the metre");
+        this.Eq(hidden.regions[2].warning, "");
+    }
+
     /* A single letter the paper does not define is a name, unless it is an
      * SI unit a letter writes or it is written as a unit (after its
      * number, under a quantity, after `to`); a definition always wins, and
@@ -144,8 +180,9 @@ class MathPaperTest extends Test {
             ["e =", "2.718281828", ""],
             ["ρ := 1000 kg/m^3", "1000 kg ∕ m³", ""],
             ["ρ*2 m^3 =", "2000 kg", ""],
-            ["t := 5 s", "5 s", ""],
-            ["3 t =", "15 s", ""],
+            ["t := 5 s", "5 s",
+             "=t is also the tonne: in this paper t is this value, also after a number"],
+            ["3 t =", "15 s", "=t is the paper's t, not the tonne"],
             ["ω(x) := 2 x", null, ""],
             ["ω(3) =", "6", ""],
             ["diff(u^2, u) =", "2u", ""]
@@ -158,9 +195,12 @@ class MathPaperTest extends Test {
             this.Eq(region.error, "", sources[i][0]);
             if (sources[i][1] !== null)
                 this.Eq(region.result, sources[i][1], sources[i][0]);
-            this.Eq(region.warning, sources[i][2]
-                ? "not defined, kept as a symbol: " + sources[i][2] : "",
-                sources[i][0]);
+            /* `=…` is the whole warning; a name is an undefined one */
+            const warning = sources[i][2];
+            this.Eq(region.warning, !warning ? ""
+                    : warning[0] === "=" ? warning.slice(1)
+                    : "not defined, kept as a symbol: " + warning,
+                    sources[i][0]);
         }
     }
 

@@ -195,7 +195,8 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 
 ## Evaluation contracts
 
-- `Qalculate.Reset()` is called once per document pass; the Qalculate variable
+- `Engine.resetCalculator()` (Qalculate.Reset and the paper's constants) is
+  called once per document pass; the Qalculate variable
   table does not leak between papers.  The window calls it before it hands the
   paper to the worker (`EvalTask`), never the worker: the reset builds a
   calculator, and libqalculate's constructor sets the process's locale.
@@ -208,6 +209,9 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - `Engine.definition` recognises a name or a function signature; function
   parameters are local names and are excluded from dependency edges.  A name
   may start with a Greek letter.
+- `Engine.resetCalculator` is the reset: Qalculate's, then the paper's own
+  constants (ℊ, standard gravity); call it, not `Qalculate.Reset`, before a
+  pass.
 - A single letter the paper does not define is a name, not a non-SI unit or
   a Qalculate constant (`Engine.symbolSource`), unless the source writes it
   as a unit; a division by zero and a sum of different dimensions are errors

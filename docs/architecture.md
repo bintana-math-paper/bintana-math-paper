@@ -365,6 +365,13 @@ paper reads it the way Mathcad does, with a shorter list:
   and the region warns *not defined, kept as a symbol*;
 - a name may start with a Greek letter (`Engine.start`), so `ρ := …` defines
   the density and not Qalculate's plastic number;
+- `Engine.resetCalculator` defines the paper's own constants after every
+  reset (`Engine.constants`: ℊ is standard gravity, 9.80665 m/s²), so every
+  path that asks Qalculate knows them; `MathLayout.signs` draws them as
+  their glyph;
+- `Engine.warnHiddenUnits`, after the pass, warns a definition whose name is
+  a catalog unit the paper also writes after a number, and the formula that
+  wrote it (`MathLayout.unitNodesOf` finds the unit positions);
 - `Engine.resultProblem` refuses what Qalculate answers without a message: a
   division by zero, and a sum whose terms are numbers once their units are
   stripped but whose quotient is not a number (`2 kg + 3 s`); angles count

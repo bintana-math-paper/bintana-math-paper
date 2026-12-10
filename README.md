@@ -309,6 +309,15 @@ the qalculate library and starts the application.
 - **No quiet wrong answers**: a sum whose units do not match (`2 kg + 3 s`,
   `2 m + 3`) and a division by zero are errors in their region, not a value
   Qalculate left as it was.  Angles count as dimensionless (`2 rad + 3`).
+- **Standard gravity is ℊ**, the script g on the Calculator palette:
+  9.80665 m/s² wherever the paper computes (formulas, solve blocks, ODEs,
+  plots), drawn as its own slanted sign, so `g` alone stays the gram and a
+  name a paper may define.
+- **A definition that hides a unit says so** when the paper also writes
+  that name as a unit: after `m := 2 kg`, a later `20 m` is 20 times the
+  mass, and both regions warn (`m is the paper's m, not the metre`).  A name
+  such as `F` or `t`, defined and never written after a number, says
+  nothing.
 - **A single letter is a name unless it is written as a unit.**  A letter
   the paper does not define is an SI unit only if it is one of
   `m g s A K N J W V C F H T L S Ω`; `t`, `h`, `d`, `l`, `a`, `b`, `u` and

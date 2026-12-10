@@ -579,7 +579,7 @@ class PaperForm extends Form {
             message = Engine.passMessage(this.document);
             /* on this thread: the reset builds a calculator, and its
              * constructor sets the process's locale */
-            Qalculate.Reset();
+            Engine.resetCalculator();
         } catch (error) {
             this.recalculateHere();
             return;
