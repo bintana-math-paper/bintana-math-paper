@@ -117,6 +117,10 @@ type ':2e5'; enter
 xdotool key n; sleep 0.7
 type ':3e-2 m'; enter
 
+# v.0:3 -- a period in a name is a literal subscript (v_0)
+xdotool key v; sleep 0.7
+type '.0:3'; enter
+
 # 2 kg= in a new region: a lone number and a space waits for its unit
 xdotool key 2; sleep 0.7
 type ' kg='; enter
@@ -142,6 +146,7 @@ check '"source": "w := 3 m / s"' "the number before its unit"
 check '"source": "q := 2 kg"' "the unit typed with no space"
 check '"source": "2 kg ="' "a lone number, a space and its unit"
 check '"source": "k := 2e5"' "scientific notation"
+check '"source": "v_0 := 3"' "a literal subscript typed with a period"
 check '"source": "n := 3e-2 m"' "a negative exponent before a unit"
 
 if [[ $fail -ne 0 ]]; then

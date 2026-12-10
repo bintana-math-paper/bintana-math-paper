@@ -1809,6 +1809,7 @@ class MathRegion extends Component {
         else if (key === "comma") text = ",";
         else if (key === "semicolon") text = ";";
         else if (key === "apostrophe") text = "'";
+        else if (key === "underscore") text = "_";
         else if (key === "space") text = " ";
 
         if (text.length !== 1 || text === " ")
