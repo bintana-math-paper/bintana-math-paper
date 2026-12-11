@@ -3857,6 +3857,25 @@ class MathPaperTest extends Test {
                    .indexOf("code") >= 0,
                    "a made style is listed");
 
+        /* the built-in styles derive from the three fonts, so they follow a
+         * paper that changes Body or Heading, and a made style cannot take
+         * their names */
+        const built = Document.textStyleNames(parsed.textStyles);
+        for (const name of ["subtitle", "subheading", "caption", "quote",
+                            "note", "code"])
+            this.Check(built.indexOf(name) >= 0, name + " is listed");
+        this.Eq(Document.textStyleOf(parsed, "subheading").size, 13);
+        this.Eq(Document.textStyleOf(parsed, "subheading").bold, true);
+        this.Eq(Document.textStyleOf(parsed, "quote").italic, true);
+        this.Eq(Document.textStyleOf(parsed, "quote").family, "Cantarell");
+        this.Eq(Document.textStyleOf(parsed, "caption").size, 9);
+        this.Eq(Document.textStyleOf(parsed, "note").size, 9.5);
+        this.Eq(Document.customTextStyleName("caption"), "");
+        this.Eq(Document.customTextStyleName("Margin"), "Margin");
+        const fresh = Document.parse(new Document("Fresh").toJSON());
+        this.Eq(Document.textStyleOf(fresh, "subtitle").size, 14);
+        this.Eq(Document.textStyleOf(fresh, "subtitle").italic, true);
+
         const body = { type: "text", source: "A line", style: "body" };
         const title = { type: "text", source: "A line", style: "title" };
         this.Check(Pdf.height(title, 499, undefined, parsed.textStyles) >

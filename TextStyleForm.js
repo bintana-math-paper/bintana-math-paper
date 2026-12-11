@@ -46,7 +46,7 @@ export class TextStyleForm extends Form {
     }
 
     isCustom(name) {
-        return name !== "body" && name !== "heading" && name !== "title";
+        return !Document.builtinTextStyleName(name);
     }
 
     fillStyles() {

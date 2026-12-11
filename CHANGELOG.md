@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **More text styles**: Subtitle, Subheading, Caption, Quote, Note and Code
+  join Body, Heading and Title.  They derive from Body or Heading (so they
+  follow a change to those) and are edited in Format > Text styles like the
+  others; a style you make cannot take their names.
 - A result's unit over a power (`3.27 m/s²`) is laid out as the value beside
   the fraction of the unit, not the value and `m` over `s²`: Qalculate writes
   the power as one name and the layout did not read it as a unit.

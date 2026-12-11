@@ -211,9 +211,11 @@ the qalculate library and starts the application.
   the region back as it was; **Close** keeps the changes.  A **Pg** region starts an
   explicit page.
   A text region wears a **text style** chosen in the sidebar or the context
-  menu: **Body**, **Heading**, **Title**, or any style made in **Format >
-  Text styles…**; its **alignment** (Left, Center, Right) is in the sidebar
-  and in the context menu's Align submenu.  That dialog edits the three defaults and creates styles
+  menu: **Body**, **Heading**, **Title**, **Subtitle**, **Subheading**,
+  **Caption**, **Quote**, **Note** and **Code**, or any style made in
+  **Format > Text styles…**; its **alignment** (Left, Center, Right) is in the sidebar
+  and in the context menu's Align submenu.  That dialog edits the built-in styles (the last six derive from Body or
+  Heading, so they follow a change to those) and creates styles
   derived from an existing one (change the base or the font); deleting a style
   returns its regions to its base.  A heading is a `\section*` in the LaTeX
   export.  A paragraph is **typed where it prints**: double-click it and the
@@ -987,7 +989,8 @@ A `.mpaper` document is JSON:
     "heading": { "family": "Cantarell", "size": 16,
                  "bold": true, "italic": false },
     "title": { "family": "Cantarell", "size": 20,
-               "bold": true, "italic": false }
+               "bold": true, "italic": false },
+    "caption": { "base": "body", "size": 9, "italic": true }
   },
   "regions": [
     { "type": "text", "source": "A calculation paper",
