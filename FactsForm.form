@@ -13,7 +13,9 @@
     {
       "type": "Label",
       "name": "Kind",
-      "properties": { "Selectable": true }
+      "properties": {
+        "Selectable": true
+      }
     },
     {
       "type": "Label",
@@ -46,7 +48,8 @@
       "name": "Scroll",
       "properties": {
         "VExpand": true,
-        "HExpand": true
+        "HExpand": true,
+        "Style": "frame"
       },
       "children": [
         {
@@ -72,22 +75,30 @@
         {
           "type": "Button",
           "name": "BtnDerivative",
-          "properties": { "Text": "Derivative" }
+          "properties": {
+            "Text": "Derivative"
+          }
         },
         {
           "type": "Button",
           "name": "BtnIntegral",
-          "properties": { "Text": "Integral" }
+          "properties": {
+            "Text": "Integral"
+          }
         },
         {
           "type": "Button",
           "name": "BtnPlot",
-          "properties": { "Text": "Plot" }
+          "properties": {
+            "Text": "Plot"
+          }
         },
         {
           "type": "Button",
           "name": "BtnSteps",
-          "properties": { "Text": "Show steps" }
+          "properties": {
+            "Text": "Show steps"
+          }
         },
         {
           "type": "Button",

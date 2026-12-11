@@ -35,7 +35,8 @@
           "properties": {
             "Width": 180,
             "VExpand": true,
-            "Arrangement": "Vertical"
+            "Arrangement": "Vertical",
+            "Style": "frame"
           },
           "children": [
             {
@@ -55,7 +56,8 @@
           "properties": {
             "HExpand": true,
             "VExpand": true,
-            "Arrangement": "Vertical"
+            "Arrangement": "Vertical",
+            "Style": "frame"
           },
           "children": [
             {

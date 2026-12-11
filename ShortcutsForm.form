@@ -16,7 +16,8 @@
       "properties": {
         "VExpand": true,
         "HExpand": true,
-        "Arrangement": "Vertical"
+        "Arrangement": "Vertical",
+        "Style": "frame"
       },
       "children": [
         {
