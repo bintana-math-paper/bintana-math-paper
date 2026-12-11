@@ -115,13 +115,20 @@ export class StepsForm extends Form {
         }
         /* the chain is checked against itself; this checks it reached the
          * paper's own answer, so a translation slip cannot explain another
-         * problem.  Qalculate is the window's only while no pass runs. */
+         * problem.  Qalculate is the window's only while no pass runs.  An
+         * answer that rests on a choice the engine did not prove (its
+         * warnings) is shown only when the paper's agrees with it. */
+        const rests = StepSource.warnings(result.warnings);
+        let agreed = null;
         if (!refusal && !problem && !state.renamed && region &&
             region.result && !region.error &&
-            !(Engine.passing || Engine.sceneTasks > 0) &&
-            StepSource.agrees(region.result, result.answer, defined) === false)
+            !(Engine.passing || Engine.sceneTasks > 0))
+            agreed = StepSource.agrees(region.result, result.answer, defined);
+        if (!refusal && !problem && agreed === false)
             refusal = "The engine's answer is not the one the paper computed: " +
                       "the steps are not shown.";
+        else if (!refusal && !problem && rests.unproved && agreed !== true)
+            refusal = rests.unproved;
         dlg.result = result;
         if (refusal) {
             dlg.note = refusal;
@@ -134,9 +141,12 @@ export class StepsForm extends Form {
         } else {
             dlg.answer = result.answer || "";
             dlg.items = dlg.build(result);
-            if (state.unitNote)
+            const notes = state.unitNote ? [state.unitNote] : [];
+            for (const note of rests.notes)
+                notes.push(note);
+            for (let i = notes.length - 1; i >= 0; i--)
                 dlg.items.unshift({ title: "", number: 0, depth: 0,
-                                    text: state.unitNote });
+                                    text: notes[i] });
         }
         dlg.StepsView.Height = Math.max(80, dlg.measure(dlg.items) + 8);
         dlg.BtnInsert.Visible = !refusal && !problem &&

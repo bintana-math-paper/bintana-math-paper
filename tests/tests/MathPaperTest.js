@@ -8366,6 +8366,38 @@ class MathPaperTest extends Test {
      * fourth diff argument as a nested call, and does not know arctan; the
      * adapter rewrites each call before the engine sees it, and refuses the
      * operations the paper solves itself. */
+    /* giac-flow's warning codes: a condition a right answer holds under is
+     * a note, once per code; a choice the engine did not prove asks the
+     * paper's agreement; an unknown code and GiAC's text are not read. */
+    testStepWarnings() {
+        const none = StepSource.warnings(undefined);
+        this.Eq(none.notes.length, 0);
+        this.Eq(none.unproved, "");
+        const abs = StepSource.warnings([
+            { code: "constant-sign", text: "Warning, integration of abs or sign ..." },
+            { code: "constant-sign", text: "the same code again" }]);
+        this.Eq(abs.notes.length, 1, "one note per code");
+        this.Check(abs.notes[0].indexOf("abs or sign") >= 0, abs.notes[0]);
+        this.Eq(abs.unproved, "");
+        const root = StepSource.warnings([
+            { code: "assumption", text: "Warning, assuming x>0" },
+            { code: "root-choice", text: "Warning, choosing root of [1,0,-4,0,%%%{4,[4]%%%}]" }]);
+        this.Eq(root.notes.length, 1);
+        this.Check(root.unproved.indexOf("chose a root") >= 0, root.unproved);
+        this.Check(root.unproved.indexOf("%%%") < 0, "GiAC's text is never shown");
+        for (const code of ["root-sign", "unchecked-solutions", "approximate"])
+            this.Check(StepSource.warnings([{ code: code, text: "" }]).unproved !== "", code);
+        const unknown = StepSource.warnings([{ code: "other", text: "Warning, ..." },
+                                             { code: "a-later-code" }, null, "text"]);
+        this.Eq(unknown.notes.length + unknown.unproved.length, 0,
+                "an unknown code is neither a note nor a refusal");
+        for (const key in StepSource.warningNotes)
+            this.Check(StepSource.warningNotes[key].length <= 110, key + " fits one line");
+        for (const key in StepSource.warningChoices)
+            this.Check(StepSource.warnings([{ code: key }]).unproved.length <= 110,
+                       key + " fits one line");
+    }
+
     /* The engine's answer is checked against the paper's own: a slip
      * that sent it another problem is caught, an antiderivative may differ
      * by a constant, and what cannot be told is not refused. */

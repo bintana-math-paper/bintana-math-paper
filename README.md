@@ -112,7 +112,13 @@ the qalculate library and starts the application.
   is refused rather than shown (`GiacFlow.Verify`, the corpus's chain check on the
   live engine in the sibling library, plus its numeric line check), and so is
   one whose answer is not the paper's own value at sample points
-  (`StepSource.agrees`; an antiderivative may differ by a constant); a literal
+  (`StepSource.agrees`; an antiderivative may differ by a constant); an
+  answer the engine reached by a choice it did not prove (a root picked at
+  sample values, solutions not checked, floating point: giac-flow's warning
+  codes) is shown only when that comparison ran and agreed, and a condition a
+  right answer holds under (an antiderivative of `abs` that holds by
+  intervals, one that jumps where the integrand is undefined, an assumption)
+  is a note above the steps (`StepSource.warnings`); a literal
   unit (`3 m/s^2`) is written to the unitless engine as a safe constant
   factor, and the dialog says so, when it sits outside functions, exponents
   and the limits -- in a limit, a function, an exponent or a solve it is

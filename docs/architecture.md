@@ -599,7 +599,16 @@ is refused with the reason instead of shown.  It also checks each line: each
 `A=B` in a step is evaluated as `evalf(A-B)`, and only a non-zero *number* is
 refused -- a symbolic difference may be an identity GiAC did not reduce, so it
 stays unproved -- with the same skip list (`±`, `...`, inequalities, units,
-series order).  `StepSource` keeps the paper side around it: the translated
+series order).  Every giac-flow answer also says what it rests on, as
+warning codes (`warnings`, `[{code, text}]`), and `StepSource.warnings` reads
+the codes, never GiAC's text: `root-choice`, `root-sign`,
+`unchecked-solutions` and `approximate` are a choice the engine did not
+prove, and such an answer is shown only when `StepSource.agrees` ran and
+answered true (a pass in progress, or units renamed for the engine, leave it
+unchecked, and then the steps are refused); `constant-sign`, `discontinuity`
+and `assumption` are conditions a right answer holds under, which no sample
+point sees, and each is a note above the steps, beside the unit note.  A code
+the paper does not know is neither.  `StepSource` keeps the paper side around it: the translated
 input, the expanded functions, the units and the parameter conditions.  When
 the engine explains the formula, **Insert in the paper** places the steps
 under it: `PaperForm.placeStepsUnder` writes each rule's name as a text region

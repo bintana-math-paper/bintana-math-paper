@@ -261,7 +261,11 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   shows it (start, end, claim, and each line's numeric difference);
   `StepSource.agrees` checks the engine's answer against the paper's own
   Qalculate result at sample points, since a consistent chain may answer
-  another problem a translation slip sent it; and
+  another problem a translation slip sent it; `StepSource.warnings` reads
+  giac-flow's warning codes, never GiAC's text: a choice the engine did not
+  prove (`root-choice`, `root-sign`, `unchecked-solutions`, `approximate`)
+  needs that agreement, and a condition a right answer holds under
+  (`constant-sign`, `discontinuity`, `assumption`) is a note; and
   `StepSource` refuses a chain whose parameters carry an unstated condition.  A literal
   unit is a safe constant factor or a refusal; never a GiAC symbol that may be
   `C` or `T`.  The corpus and its checkers are in the sibling
