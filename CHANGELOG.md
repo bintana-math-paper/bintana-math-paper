@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The **watermark** is centred on the page: it was centred across but sat
+  about a third of the page too low, because its height was guessed from the
+  font size and the text is placed by its top.
 - The document's **scroll view** and the text editors of the settings dialogs
   wear the `frame` class, so their edge shows.
 - The **table settings** dialog says how a table is typed: one row per line,
