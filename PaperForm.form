@@ -1326,6 +1326,10 @@
         {
           "name": "MnuInsertPage",
           "text": "Page break"
+        },
+        {
+          "name": "MnuInsertToc",
+          "text": "Table of contents"
         }
       ]
     },

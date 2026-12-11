@@ -53,7 +53,7 @@ the qalculate library and starts the application.
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
-  matrix of slots in a formula, a Greek letter, page break), **Format** (result, plot, equation and
+  matrix of slots in a formula, a Greek letter, page break, table of contents), **Format** (result, plot, equation and
   text styles, bold/italic/underline/strikethrough/superscript/subscript, bullet and numbered
   lists, text colour and highlight, links and region tags, text alignment, *Align and distribute
   regions*, group/ungroup and *Separate overlapping regions*), **Math** (Calculate now, Automatic
@@ -248,6 +248,12 @@ the qalculate library and starts the application.
   graph with its x and y expressions drawn at the axes (click them to edit),
   automatic y limits, a line style, width, color and legend; double-click the
   graph for its card.
+- **A live table of contents** (**Insert > Table of contents**): the paper's
+  title and every heading, each a link to its own place, with the page at the
+  right of the column as in a book's index.  Double-click it for its own
+  heading (**Contents** by default, empty to hide it); the entries regenerate
+  on open, after an edit and before an export, so a renamed heading updates
+  its text and its link.  Tagged regions that are not headings stay out.
 - **Calculus as it is typed**: a limit from the palette or LaTeX
   (`limit(f, x, a)`, "lim x→a") or in Qalculate's order (`limit(f, a, x)`);
   any letter as the variable of a derivative, an integral, a limit, a sum
@@ -1086,6 +1092,7 @@ ResultFormatForm     places, exponent threshold and trailing zeros of a result
 TextStyleForm        the named text styles and their bases
 TagForm              the tag of the selected region
 LinkForm             the address and tag of a prose selection
+TocForm              the heading of a table of contents
 MathRegion           linear source, 2D canvas and result
 TextRegion           prose, edited on its own drawing
 DataRegion           CSV table and its summary
@@ -1170,7 +1177,8 @@ checks that every menu item names its handler, with no window;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold and underlined word, a bullet list, a
 numbered list and a literal star; `tests/tags.sh` tags a region, links prose
-to the tag and to a web page, and Ctrl+clicks the tag link;
+to the tag and to a web page, and Ctrl+clicks the tag link; `tests/toc.sh`
+inserts a table of contents, titles it and checks its generated links;
 `tests/palette.sh` starts a square root from the
 filtered palette at a crosshair and puts a unit after a number with Insert
 unit; `tests/definition.sh` Ctrl+clicks a name in a formula and deletes the

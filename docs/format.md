@@ -182,6 +182,15 @@ numbered lists.
 | `style` | string | `"body"` | a name from `textStyles`, normally `body`, `heading` or `title` |
 | `align` | string | `"left"` | `left`, `center` or `right` |
 | `rich` | boolean | `false` | read the inline markers in `source` |
+| `toc` | boolean | `false` | this text region is a table of contents; its `source` is generated |
+| `tocTitle` | string | `"Contents"` | the contents' own heading; `""` hides it.  Only read with `toc: true` |
+
+A table of contents is generated from the paper's title and every `heading`
+text region: one `[heading](#anchor)` per entry and the page number in a
+column at the right.  It is not edited in place; double-click it for its own
+heading.  Its `source` is refreshed when the paper opens, after a rebuild and
+before a PDF or PNG, and a region tag does not add an entry.  It is not part
+of the outline itself, even if its style is changed to `heading`.
 
 With `rich: false` the source is literal text.  With `rich: true`:
 

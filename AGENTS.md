@@ -118,6 +118,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac/build/lib:$PWD/../bintana-qalcul
 # A region tag, prose links to it and to a web page, and Ctrl+click
 ./tests/tags.sh
 
+# Insert > Table of contents, its custom heading and generated links
+./tests/toc.sh
+
 # The palette at a crosshair and Insert unit (runs with the sidebar)
 ./tests/palette.sh
 

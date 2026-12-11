@@ -8062,6 +8062,90 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A live table of contents: its source follows the title and headings,
+     * links to their own anchors, ignores tagged regions and is saved. */
+    testTableOfContents() {
+        const document = this.doc();
+        document.title = "Informe";
+        document.regions.push({
+            type: "text", style: "title", source: "Informe",
+            page: 1, x: 48, y: 48, width: 450, height: 30
+        });
+        document.regions.push({
+            type: "text", style: "heading", source: "Método",
+            page: 1, x: 48, y: 100, width: 450, height: 28
+        });
+        document.regions.push({
+            type: "math", source: "detalle := 1", tag: "detalle",
+            page: 1, x: 48, y: 140, width: 450, height: 28
+        });
+        document.regions.push({
+            type: "text", toc: true, rich: true, source: "stale",
+            page: 1, x: 48, y: 180, width: 450, height: 30
+        });
+
+        this.Check(Pdf.refreshToc(document), "the contents were refreshed");
+        this.Check(document.regions[3].source.indexOf("**Contents**") === 0,
+                   document.regions[3].source);
+        this.Check(document.regions[3].source.indexOf(
+                       "[Informe](#informe)") > 0,
+                   document.regions[3].source);
+        this.Eq(JSON.stringify(document.regions[3].tocPages),
+                "[null,1,1]");
+        const tocLayout = Pdf.textLayout(document.regions[3], 450,
+                                         document.textStyles);
+        this.Eq(tocLayout.blocks.length, 3);
+        this.Eq(tocLayout.blocks[0].tocPage, null);
+        this.Eq(tocLayout.blocks[1].tocPage, 1);
+        this.Check(document.regions[3].source.indexOf("detalle") < 0,
+                   "a tag is not an entry");
+        this.Check(document.regions[3].height > 30,
+                   "the contents region follows its lines");
+        const tocSource = document.regions[3].source;
+
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[3].toc, true);
+        this.Eq(parsed.regions[3].source, tocSource);
+
+        /* A heading edit renames its anchor, and a tag stays out of the
+         * contents. */
+        document.regions[1].source = "Nuevo método";
+        Pdf.refreshToc(document);
+        this.Check(document.regions[3].source.indexOf(
+                       "[Nuevo método](#nuevo-metodo)") > 0,
+                   document.regions[3].source);
+        this.Check(document.regions[3].source.indexOf("detalle") < 0,
+                   "a tagged region that is not a heading is not an entry");
+
+        const options = Pdf.exportOptions(document);
+        const destinations = options.Links.map((link) => link.Dest || "");
+        this.Check(destinations.indexOf("informe") >= 0,
+                   "the title entry is a link");
+        this.Check(destinations.indexOf("nuevo-metodo") >= 0,
+                   "the heading entry is a link");
+
+        document.regions[3].tocTitle = "Índice";
+        Pdf.refreshToc(document);
+        this.Check(document.regions[3].source.indexOf("**Índice**") === 0,
+                   document.regions[3].source);
+        document.regions[3].tocTitle = "";
+        Pdf.refreshToc(document);
+        this.Check(document.regions[3].source.indexOf("**") < 0,
+                   "an empty title hides the heading");
+
+        const empty = this.doc();
+        empty.regions.push({
+            type: "text", toc: true, tocTitle: "Contenido", rich: true,
+            source: "", page: 1, x: 48, y: 48, width: 450, height: 30
+        });
+        Pdf.refreshToc(empty);
+        this.Eq(empty.regions[0].source,
+                "**Contenido**\n[Test](#title)");
+        this.Eq(JSON.stringify(empty.regions[0].tocPages), "[null,1]");
+        const custom = Document.parse(empty.toJSON());
+        this.Eq(custom.regions[0].tocTitle, "Contenido");
+    }
+
     /* A paper's own facts in the PDF: metadata, a bookmark per title/heading,
      * and the external, bookmark and page links a paragraph carries. */
     testPdfMetadataAndLinks() {

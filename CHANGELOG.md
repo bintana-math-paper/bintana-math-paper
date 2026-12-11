@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **A live table of contents** (**Insert > Table of contents**): the paper's
+  title and every `heading` region, one link per entry, with the page in a
+  right-hand column.  Double-click it for its own heading (**Contents** by
+  default; leave it empty to hide it).  The entries and their page numbers
+  are regenerated when the paper opens, after an edit and before a PDF or a
+  PNG; a tagged region that is not a heading does not enter the index.  The
+  TOC is a text region (`toc`, `tocTitle` in the file), so it moves, styles
+  and deletes like any other.
 - A link in a **plain** text region (`rich: false`) is drawn blue and
   underlined like one in a rich paragraph; it used to keep the highlight only
   in a rich region, even though the PDF annotation was already there.  The

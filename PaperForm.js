@@ -723,8 +723,10 @@ class PaperForm extends Form {
     rebuild() {
         this.findHit = null;
         const scrollY = Scroll.ScrollY;
-        if (this.document)
+        if (this.document) {
+            Pdf.refreshToc(this.document);
             Document.placeFlow(this.document);
+        }
         this.clearSheet();
 
         /* An editor per region is made the first time one is needed
@@ -1203,6 +1205,7 @@ class PaperForm extends Form {
             const title = Document.titleRegion(this.document);
             if (title && this.document.title !== title.source)
                 this.document.title = title.source || "";
+            Pdf.refreshToc(this.document);
         }
         this.dirty = true;
         this.updateTitle();
@@ -1339,6 +1342,46 @@ class PaperForm extends Form {
         else if (index >= 0)
             Timer.After(0, () => this.openRegionSettings(index));
     }
+
+    /* Insert a table of contents: an ordinary text region whose source is
+     * generated from the paper's title, headings and tags on every rebuild. */
+    insertToc() {
+        if (!this.canEdit() || !this.document)
+            return;
+        this.flushEdits();
+        const data = { type: "text", source: "", style: "body",
+                       align: "left", rich: true, toc: true,
+                       tocTitle: "Contents" };
+        this.document.regions.push(data);
+        Pdf.refreshToc(this.document);
+        if (this.sheetInsert) {
+            const page = this.pageSize();
+            const margins = this.pageMargins();
+            const x = Math.min(this.sheetInsert.x,
+                               page.width - margins.right - 120);
+            const width = page.width - x - margins.right;
+            data.page = this.sheetInsert.page;
+            data.x = Math.max(0, x);
+            data.y = this.sheetInsert.y;
+            data.width = Math.max(120, width);
+            data.height = Math.max(30, Pdf.height(data, data.width, null,
+                                                  this.document.textStyles));
+            this.sheetInsert = null;
+        } else {
+            this.placeNewRegion(data);
+        }
+        this.rebuild();
+        this.recalculate();
+        this.dirty = true;
+        this.commit("Insert a table of contents");
+        const index = this.document.regions.indexOf(data);
+        this.pageSelection = index;
+        this.renderPageView();
+        this.revealRegion(index);
+        this.Status.Text = "Table of contents inserted; it follows the headings and tags";
+    }
+
+    MnuInsertToc_Click() { this.insertToc(); }
 
     copyRegion(view) {
         const text = Document.regionPayload(view.data);
@@ -1557,8 +1600,10 @@ class PaperForm extends Form {
         const copy = Document.cloneRegion(view.data);
         if (!copy)
             return;
-        /* A tag names one region; the copy asks for its own. */
+        /* A tag names one region, and one table of contents is the paper's;
+         * the copy is ordinary prose. */
         delete copy.tag;
+        delete copy.toc;
         const page = this.pageSize();
         Document.nudgeGeometry(copy, 12, 12, page.width, page.height);
 
@@ -2858,6 +2903,7 @@ class PaperForm extends Form {
             region.style = style;
             this.sheetEdit.view.styleName = style;
             this.sheetEdit.view.applyStyle();
+            Pdf.refreshToc(this.document);
             this.recalculate();
             this.commit("Text style");
             this.sheetEdit.view.SetFocusHere();
@@ -2867,6 +2913,7 @@ class PaperForm extends Form {
         const view = this.views[index];
         if (view && view.Load)
             view.Load(region);
+        Pdf.refreshToc(this.document);
         this.dirty = true;
         this.renderPageView();
         this.commit("Text style");
@@ -3916,12 +3963,55 @@ class PaperForm extends Form {
         this.Status.Text = "Ready for the next region · page " + page;
     }
 
+    /* The table of contents' own heading.  The entries are not edited here:
+     * they are the title and the headings of the paper. */
+    openTocSettings(index) {
+        if (!this.canEdit() || !this.document)
+            return;
+        const region = this.document.regions[index];
+        if (!region || region.toc !== true)
+            return;
+        this.flushEdits();
+        TocForm.edit(region.tocTitle, (title) => {
+            region.tocTitle = title;
+            this.dirty = true;
+            Pdf.refreshToc(this.document);
+            this.rebuild();
+            this.pageSelection = index;
+            this.updateSelectionInfo();
+            this.renderPageView();
+            this.commit("Table of contents");
+            this.Status.Text = "Table of contents updated";
+        });
+    }
+
+    /* Regenerate a table of contents from the paper as it is now. */
+    updateToc(index) {
+        if (!this.canEdit() || !this.document)
+            return;
+        this.flushEdits();
+        Pdf.refreshToc(this.document);
+        this.rebuild();
+        this.recalculate();
+        this.pageSelection = index;
+        this.updateSelectionInfo();
+        this.renderPageView();
+        this.revealRegion(index);
+        this.commit("Update the table of contents");
+        this.Status.Text = "Table of contents updated";
+    }
+
     /* Edit a math region on its own sheet, with no panel: the live editor is
      * the formula, and the palette above the sheet acts on it. */
     startSheetEdit(index, atEnd, point) {
         if (!this.canEdit()) return;
         if (!this.document)
             return;
+        const target = this.document.regions[index];
+        if (target && target.type === "text" && target.toc === true) {
+            this.openTocSettings(index);
+            return;
+        }
         if (this.sheetEdit)
             this.finishSheetEdit();
         const region = this.document.regions[index];
@@ -4218,6 +4308,8 @@ class PaperForm extends Form {
     regionLabel(region) {
         if (!region)
             return "Region";
+        if (region.type === "text" && region.toc === true)
+            return "Table of contents";
         return PaperForm.regionLabels.get(region.type) || "Region";
     }
 
@@ -4562,9 +4654,11 @@ class PaperForm extends Form {
             else
                 delete region.tag;
             this.dirty = true;
+            this.rebuild();
+            this.pageSelection = index;
+            this.updateSelectionInfo();
             this.renderPageView();
             this.commit(tag ? "Tag a region" : "Remove a region's tag");
-            this.updateSelectionInfo();
             this.Status.Text = tag
                 ? this.regionLabel(region) + " is tagged #" + tag
                 : "The tag was removed";
@@ -6264,7 +6358,12 @@ class PaperForm extends Form {
             items.push({ name: "MnuCtxDoc",
                          text: "Document properties…" });
         } else {
-            if (region.type === "math" || region.type === "text")
+            if (region.type === "text" && region.toc === true) {
+                items.push({ name: "MnuCtxToc",
+                             text: "Table of contents…" });
+                items.push({ name: "MnuCtxTocUpdate",
+                             text: "Update table of contents" });
+            } else if (region.type === "math" || region.type === "text")
                 items.push({ name: "MnuCtxEdit", text: "Edit in place" });
             else if (region.type === "plot")
                 items.push({ name: "MnuCtxPlot", text: "Plot settings…" });
@@ -6939,6 +7038,14 @@ class PaperForm extends Form {
     MnuCtxTag_Click() {
         if (this.pageSelection >= 0)
             this.openTagDialog(this.pageSelection);
+    }
+    MnuCtxToc_Click() {
+        if (this.pageSelection >= 0)
+            this.openTocSettings(this.pageSelection);
+    }
+    MnuCtxTocUpdate_Click() {
+        if (this.pageSelection >= 0)
+            this.updateToc(this.pageSelection);
     }
     MnuCtxTextStyles_Click() { this.MnuFormatText_Click(); }
     MnuCtxBold_Click()       { this.MnuFormatBold_Click(); }

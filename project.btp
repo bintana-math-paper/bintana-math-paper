@@ -39,6 +39,7 @@
     "PreferencesForm.js",
     "TagForm.js",
     "LinkForm.js",
+    "TocForm.js",
     "ShortcutsForm.js",
     "StepsForm.js",
     "FactsForm.js"

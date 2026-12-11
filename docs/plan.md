@@ -222,6 +222,13 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   destination for every tag and an annotation for every link; the title and
   headings keep their own bookmarks.  `tests/tags.sh` tags a region, links
   prose to it and to a web page, and Ctrl+clicks the tag link.
+- Done: **a live table of contents**: **Insert > Table of contents** makes a
+  text region generated from the paper's title and `heading` regions, one
+  link per entry with the page in a right-hand column.  Double-click it for
+  its own heading (`Contents` by default, empty to hide it); it regenerates
+  on open, after a rebuild and before a PDF or a bitmap, and never adds a
+  tag or a non-heading region.  `tests/toc.sh` inserts it from the menu,
+  retitles it and checks the generated links.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
   per-curve labels already exist.
 

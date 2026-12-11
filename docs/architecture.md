@@ -66,7 +66,7 @@ The region kinds are:
 | type | persisted fields |
 |---|---|
 | `math` | `source`, `nameStyles`, `numberStyles`, `evaluate` (`false` is display-only) |
-| `text` | `source`, `style` (a name from `textStyles`), `align`, `rich` |
+| `text` | `source`, `style` (a name from `textStyles`), `align`, `rich`; `toc` and `tocTitle` for a generated table of contents |
 | `data` | `source` (CSV text), `xcolumn`, `ycolumn`, `chart` |
 | `matrix` | `source`, `operation`, `right` |
 | `table` | `rows` (array of string arrays), `header`, `align`, `border`, `style` |
@@ -287,6 +287,12 @@ of its own, indented by `Pdf.listIndent` with its bullet or number right
 aligned a `Pdf.markerGap` before its first character, so both kinds of list
 line up; each block knows its `start`..`end` in the model, and a numbered one
 counts its run.
+A table of contents is a text region with `toc: true`: one block per line,
+its entries are `[heading](#anchor)` and its page number is drawn in a
+column of its own at the region's right, so the link stays on the label.
+`Pdf.refreshToc` regenerates it from `Pdf.tocEntries` (the title and every
+heading, never a tag) and stores the pages in the runtime `tocPages`, which
+is not saved.
 `Pdf.textCaret`, `Pdf.textIndexAt` and `Pdf.textSelection` answer the caret,
 the offset under a point and a selection's rectangles on that same layout
 (`Text.Caret`, `Text.IndexAt` and `Text.Bounds`), from the region's top-left.
@@ -692,8 +698,9 @@ on one selects the whole group and a drag moves it together; the field is
 display-only and stays out of the result cache.
 
 Dialogs are forms with a `static` entry point and `Modal`: `InsertFunctionForm`
-and `InsertUnitForm` list `Catalog` entries; `TagForm` names a region and
-`LinkForm` links a prose selection, offering the paper's tags;
+and `InsertUnitForm` list `Catalog` entries; `TagForm` names a region,
+`LinkForm` links a prose selection, offering the paper's tags, and `TocForm`
+titles a table of contents;
 `PreferencesForm` edits what `Settings` keeps (automatic calculation, the
 delay, a new paper's digits, the sidebar at start, reopening the last paper,
 the number of recent papers); `ShortcutsForm` lists the keys; About is `AboutBox` from `lib/dialog`.  The
@@ -1331,8 +1338,10 @@ tagged region, and one link rectangle per `[label](target)` in a text region.
 links to it and `#page:3` to a page.  The window follows the same links on a
 Ctrl+click -- `Desktop.OpenUri` for a web or mail address, the region for a
 tag -- with a link pointer and the target in the status bar while the pointer
-is over one, while the text editor opens the link dialog on Ctrl+K.  The runtime
-applies the options to cairo's PDF surface and tags each page.
+is over one, while the text editor opens the link dialog on Ctrl+K.  A table
+of contents is refreshed before the page count and the options, so its links
+and page numbers are current.  The runtime applies the options to cairo's PDF
+surface and tags each page.
 
 ## Application layer
 
