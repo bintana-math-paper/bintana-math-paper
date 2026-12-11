@@ -1892,7 +1892,9 @@ class MathPaperTest extends Test {
         document.regions.push({ type: "text", source: "A formula." });
         document.regions.push({
             type: "text", rich: true,
-            source: "**bold** and *italic* and [a link](https://example.com)"
+            source: "**bold** and *italic* and __under__ and ~~gone~~ " +
+                    "[color=#ff0000]red[/color] [bg=#ffff00]mark[/bg] " +
+                    "and [a link](https://example.com)\n1. one\n2. two"
         });
         this.math(document, "1/2 + sqrt(x)");
         document.regions.push({ type: "data", source: "x, y\n1, 2\n2, 4",
@@ -1915,6 +1917,16 @@ class MathPaperTest extends Test {
                    "rich bold is HTML");
         this.Check(html.indexOf("<em>italic</em>") > 0,
                    "rich italic is HTML");
+        this.Check(html.indexOf("<u>under</u>") > 0,
+                   "rich underline is HTML");
+        this.Check(html.indexOf("<s>gone</s>") > 0,
+                   "rich strike is HTML");
+        this.Check(html.indexOf("<span style=\"color:#ff0000;\">red</span>") > 0,
+                   "a text colour is HTML");
+        this.Check(html.indexOf("<span style=\"background:#ffff00;\">mark</span>") > 0,
+                   "a highlight is HTML");
+        this.Check(html.indexOf("1. one<br>2. two") > 0,
+                   "a numbered list is HTML");
         this.Check(html.indexOf("<a href=\"https://example.com\">a link</a>") > 0,
                    "a link is HTML");
         this.Check(html.indexOf("<section class=\"region\">MathML paper") < 0,
@@ -4396,11 +4408,23 @@ class MathPaperTest extends Test {
                    Rich.markup("- one\n- two"));
         this.Eq(Rich.pango("***both***"), "<b><i>both</i></b>");
         this.Eq(Rich.pango("- a & b"), "- a &amp; b");
+        this.Eq(Rich.pango("__u__ ~~s~~"), "<u>u</u> <s>s</s>");
+        this.Eq(Rich.pango("[color=#ff0000]r[/color] [bg=#ffff00]h[/bg]"),
+                '<span foreground="#ff0000">r</span> ' +
+                '<span background="#ffff00">h</span>');
+        this.Eq(Rich.color("rgb(224, 27, 36)"), "#e01b24");
+        this.Eq(Rich.color("RGBA(255,255,0,0.5)"), "#ffff00");
+        this.Eq(Rich.color("#AbC"), "#aabbcc");
+        this.Eq(Rich.color("not a colour"), "");
 
         const document = this.doc();
         document.regions.push({ type: "text",
                                 source: "A **bold** and *italic* line.",
                                 rich: true });
+        document.regions.push({
+            type: "text", rich: true,
+            source: "[bg=#ffff00]marked[/bg] and [color=#ff0000]red[/color], " +
+                    "__under__ and ~~gone~~." });
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].rich, true);
         const tex = Latex.document(document);
@@ -4415,6 +4439,20 @@ class MathPaperTest extends Test {
         this.Check(listTex.indexOf("\\begin{itemize}") > 0, listTex);
         this.Check(listTex.indexOf("\\item one") > 0, listTex);
         this.Check(listTex.indexOf("\\item two") > 0, listTex);
+
+        const formatsDocument = this.doc();
+        formatsDocument.regions.push({
+            type: "text", rich: true,
+            source: "__under__ ~~gone~~ [color=#ff0000]red[/color]\n" +
+                    "1. first\n2. second" });
+        const formatsTex = Latex.document(formatsDocument);
+        this.Check(formatsTex.indexOf("\\underline{under}") > 0, formatsTex);
+        this.Check(formatsTex.indexOf("\\sout{gone}") > 0, formatsTex);
+        this.Check(formatsTex.indexOf("\\textcolor[rgb]{255,0,0}{red}") > 0,
+                   formatsTex);
+        this.Check(formatsTex.indexOf("\\begin{enumerate}") > 0, formatsTex);
+        this.Check(formatsTex.indexOf("\\item first") > 0, formatsTex);
+        this.Check(formatsTex.indexOf("\\item second") > 0, formatsTex);
 
         const path = Path.Join(Application.CacheDirectory,
                                "math-rich-test.pdf");
@@ -4437,6 +4475,19 @@ class MathPaperTest extends Test {
                    Pdf.height(richBody, 300, null, document.textStyles),
                    "a rich title is taller than the same text in body");
 
+        const coloredLayout = Pdf.textLayout(document.regions[1], 300,
+                                             document.textStyles);
+        this.Check(coloredLayout.blocks[0].text.indexOf(
+                       'background="#ffff00"') >= 0,
+                   coloredLayout.blocks[0].text);
+        this.Check(coloredLayout.blocks[0].text.indexOf(
+                       'foreground="#ff0000"') >= 0,
+                   coloredLayout.blocks[0].text);
+        this.Check(coloredLayout.blocks[0].text.indexOf("<u>under</u>") >= 0,
+                   coloredLayout.blocks[0].text);
+        this.Check(coloredLayout.blocks[0].text.indexOf("<s>gone</s>") >= 0,
+                   coloredLayout.blocks[0].text);
+
         const list = { type: "text", rich: true,
                        source: "Intro **line**.\n- one\n- two" };
         const listLayout = Pdf.textLayout(list, 300, document.textStyles);
@@ -4447,6 +4498,18 @@ class MathPaperTest extends Test {
         this.Eq(listLayout.blocks[1].indent, Pdf.bulletIndent);
         this.Eq(listLayout.blocks[2].y,
                 listLayout.blocks[1].y + listLayout.blocks[1].height);
+
+        const numbered = { type: "text", rich: true,
+                           source: "1. one\n2. two\n10. ten" };
+        const numberedLayout = Pdf.textLayout(numbered, 300,
+                                              document.textStyles);
+        this.Eq(numberedLayout.blocks.length, 3);
+        this.Eq(numberedLayout.blocks[0].marker, "1.");
+        this.Eq(numberedLayout.blocks[1].marker, "2.");
+        this.Eq(numberedLayout.blocks[2].marker, "3.");
+        this.Check(numberedLayout.blocks[0].number, "the item is numbered");
+        this.Eq(numberedLayout.blocks[0].indent, Pdf.numberIndent);
+        this.Eq(Pdf.textCaret(numberedLayout, 0).x, Pdf.numberIndent);
 
         const png = Path.Join(Application.CacheDirectory,
                               "math-rich-test.png");
@@ -4521,6 +4584,49 @@ class MathPaperTest extends Test {
         this.Eq(boldLink.marks[0], Rich.Bold);
         this.Eq(Rich.serialize(boldLink, true),
                 "**[sitio](https://x.test)**");
+
+        /* Underline, strike, colour and a highlight round-trip. */
+        const decorated = Rich.parse(
+            "__under__ ~~gone~~ [color=#ff0000]red[/color] " +
+            "[bg=#ffff00]mark[/bg]", true);
+        this.Eq(decorated.text, "under gone red mark");
+        this.Eq(decorated.marks[0], Rich.Underline);
+        this.Eq(decorated.marks[6], Rich.Strike);
+        this.Eq(decorated.colors[11], "#ff0000");
+        this.Eq(decorated.bgs[15], "#ffff00");
+        this.Eq(Rich.serialize(decorated, true),
+                "__under__ ~~gone~~ [color=#ff0000]red[/color] " +
+                "[bg=#ffff00]mark[/bg]");
+        this.Eq(Rich.markupRange(decorated, 0, decorated.text.length),
+                '<u>under</u> <s>gone</s> ' +
+                '<span foreground="#ff0000">red</span> ' +
+                '<span background="#ffff00">mark</span>');
+        const nested = Rich.parse(
+            "[color=#ff0000]a[bg=#ffff00]b[/bg]c[/color] d", true);
+        this.Eq(nested.colors[1], "#ff0000");
+        this.Eq(nested.bgs[1], "#ffff00");
+        this.Eq(nested.colors[2], "#ff0000");
+        this.Eq(nested.colors[3], "");
+        this.Eq(Rich.serialize(nested, true),
+                "[color=#ff0000]a[bg=#ffff00]b[/bg]c[/color] d");
+
+        /* Numbered items: consecutive lines count from one, a bullet or the
+         * prose starts a new list, and a paragraph that only looks numbered
+         * is escaped. */
+        const ordered = Rich.parse("1. one\n2. two\n- bullet\n1. again", true);
+        this.Eq(ordered.text, "one\ntwo\nbullet\nagain");
+        this.Eq(ordered.numbers.join(","), "true,true,false,true");
+        this.Eq(ordered.bullets.join(","), "false,false,true,false");
+        this.Eq(Rich.serialize(ordered, true),
+                "1. one\n2. two\n- bullet\n1. again");
+        const year = { text: "2026. was a year", marks: [],
+                       bullets: [false], numbers: [false] };
+        for (let i = 0; i < year.text.length; i++)
+            year.marks.push(0);
+        const yearSource = Rich.serialize(year, true);
+        this.Eq(yearSource, "2026\\. was a year");
+        this.Eq(Rich.parse(yearSource, true).text, "2026. was a year");
+        this.Eq(Rich.markup("1. one\n2. two"), "1. one\n2. two");
     }
 
     testTextEdit() {
@@ -4612,6 +4718,56 @@ class MathPaperTest extends Test {
         across.moveTo(across.text.length, true);
         across.deleteSelection();
         this.Eq(across.source, "- a");
+
+        /* Underline and strike toggle like bold. */
+        const marks = new TextEdit("one two", true);
+        marks.selectWord(5);
+        marks.toggle(Rich.Underline);
+        this.Eq(marks.source, "one __two__");
+        this.Check(marks.active(Rich.Underline), "the selection is underlined");
+        marks.toggle(Rich.Underline);
+        marks.toggle(Rich.Strike);
+        this.Eq(marks.source, "one ~~two~~");
+        marks.toggle(Rich.Strike);
+        this.Eq(marks.source, "one two");
+
+        /* A colour or highlight covers the selection; with no selection it is
+         * the colour typed next. */
+        const colored = new TextEdit("red blue", true);
+        colored.moveTo(0);
+        colored.moveTo(3, true);
+        colored.setColor("color", "rgb(255, 0, 0)");
+        this.Eq(colored.source, "[color=#ff0000]red[/color] blue");
+        this.Eq(colored.activeColor("color"), "#ff0000");
+        colored.setColor("color", "");
+        this.Eq(colored.source, "red blue");
+        colored.moveTo(colored.text.length);
+        colored.setColor("bg", "#ffff00");
+        colored.insert("!");
+        this.Eq(colored.source, "red blue[bg=#ffff00]![/bg]");
+        this.Eq(colored.activeColor("bg"), "#ffff00");
+
+        /* A numbered list: "1. " starts it, Return continues the count and
+         * BackSpace at its start takes the number away. */
+        const ordered = new TextEdit("", true);
+        ordered.insert("1. ");
+        this.Check(ordered.autoBullet(), "a typed number and space is an item");
+        ordered.insert("one");
+        ordered.newline();
+        ordered.insert("two");
+        this.Eq(ordered.source, "1. one\n2. two");
+        ordered.newline();
+        ordered.newline();
+        ordered.insert("after");
+        this.Eq(ordered.source, "1. one\n2. two\nafter");
+        ordered.moveTo(ordered.text.indexOf("two"));
+        ordered.backspace(false);
+        this.Eq(ordered.source, "1. one\ntwo\nafter");
+        ordered.selectAll();
+        ordered.toggleNumbers();
+        this.Eq(ordered.source, "1. one\n2. two\n3. after");
+        ordered.toggleNumbers();
+        this.Eq(ordered.source, "one\ntwo\nafter");
 
         /* An undo puts a source back and keeps the caret in range. */
         const undo = new TextEdit("long text", false);

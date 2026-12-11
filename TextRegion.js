@@ -299,7 +299,10 @@ class TextRegion extends Component {
             if (k === "v") { this.paste(); return true; }
             if (k === "b") { this.formatAction("bold"); return true; }
             if (k === "i") { this.formatAction("italic"); return true; }
+            if (k === "d" && shift) { this.formatAction("underline"); return true; }
+            if (k === "x" && shift) { this.formatAction("strike"); return true; }
             if (k === "l" && shift) { this.formatAction("list"); return true; }
+            if (k === "o" && shift) { this.formatAction("numbers"); return true; }
             if (k === "g" && !shift) { this.greek(); return true; }
             if (k === "p" && shift) { this.type("π"); return true; }
         }
@@ -363,8 +366,8 @@ class TextRegion extends Component {
         this.restartBlink();
     }
 
-    /* Bold, italic or a list item, as one undo step: from Ctrl+B, Ctrl+I,
-     * Ctrl+Shift+L or the Format menu. */
+    /* Bold, italic, underline, strike or a list item, as one undo step: from
+     * the shortcuts or the Format menu. */
     formatAction(kind) {
         this.closeGroup();
         this.beginChange();
@@ -378,8 +381,24 @@ class TextRegion extends Component {
             edit.toggle(Rich.Bold);
         else if (kind === "italic")
             edit.toggle(Rich.Italic);
+        else if (kind === "underline")
+            edit.toggle(Rich.Underline);
+        else if (kind === "strike")
+            edit.toggle(Rich.Strike);
         else if (kind === "list")
             edit.toggleBullets();
+        else if (kind === "numbers")
+            edit.toggleNumbers();
+    }
+
+    /* A text colour or a highlight, on the selection or on what is typed
+     * next, as one undo step. */
+    colorAction(kind, value) {
+        this.closeGroup();
+        this.beginChange();
+        this.edit.setColor(kind, value);
+        this.closeGroup();
+        this.changed();
     }
 
     /* Up and Down keep the caret's x on the next line, as long as the

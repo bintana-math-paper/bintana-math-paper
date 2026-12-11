@@ -206,9 +206,14 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   alignment, the bold/italic runs and the height are one Pango layout in the
   region's style (`Pdf.textLayout`), so a large or serif style no longer
   outgrows its region and a rich paragraph keeps its style's font.
-- Done: `**bold**`, `*italic*` and `- ` bullets inside a text block, edited
-  as they print (Ctrl+B, Ctrl+I, `- `, Ctrl+Shift+L, Format menu), PDF runs
-  and LaTeX `\textbf`/`\textit`/`itemize`.
+- Done: **the full inline formatting of a text block**: `**bold**`,
+  `*italic*`, `__underline__`, `~~strikethrough~~`, `- ` bullets, `1. `
+  numbers, a text colour (`[color=#rrggbb]…[/color]`) and a highlight
+  (`[bg=#rrggbb]…[/bg]`), edited as they print (the format bar, the Format
+  menu, Ctrl+B/I/Shift+D/Shift+X/Shift+L/Shift+O, `- ` and `1. ` + Space), in
+  the PDF through Pango markup and in LaTeX with
+  `\textbf`/`\textit`/`\underline`/`\sout`/`\textcolor`/`\colorbox` and
+  `itemize`/`enumerate`.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
   per-curve labels already exist.
 
@@ -544,7 +549,8 @@ selected, like an inserted derivation.
 - Done: the **window in the Mathcad/SMath shape**: File (recent papers,
   Export, Close), Edit (region clipboard, Find, Preferences), View (bars on
   and off, zoom presets, fit width), Insert (Function…, Unit…, a matrix of
-  slots, a Greek letter), Format (bold/italic/list, Align and distribute
+  slots, a Greek letter), Format (bold/italic/underline/strike, bullet and
+  numbered lists, colour and highlight, Align and distribute
   regions, Separate regions), Math (Calculate now, Automatic calculation) and
   Help (keyboard shortcuts, function reference, About); a format bar that
   follows the selection; a sidebar of two tabs (palette, page thumbnails);

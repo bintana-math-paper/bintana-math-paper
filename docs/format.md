@@ -171,8 +171,8 @@ it wants the metadata title on the page.
 
 ### `text`
 
-Prose.  One text region can hold paragraphs, inline bold and italic, and
-lists.
+Prose.  One text region can hold paragraphs, inline bold, italic, underline,
+strikethrough and coloured runs, and bullet or numbered lists.
 
 | field | type | default | meaning |
 |---|---|---|---|
@@ -183,14 +183,22 @@ lists.
 
 With `rich: false` the source is literal text.  With `rich: true`:
 
-- `**bold**` and `*italic*` toggle;
-- a line that starts with `- ` is a list item (a bullet before the item);
-- `\*`, `\-`, `\[`, `\]` and `\\` are a literal `*`, `-`, `[`, `]` and `\`;
+- `**bold**`, `*italic*`, `__underline__` and `~~strikethrough~~` toggle;
+- `[color=#rrggbb]…[/color]` and `[bg=#rrggbb]…[/bg]` set a run's text colour
+  and its background (a highlight); both may nest, and the application writes
+  the colour as `#rrggbb`;
+- a line that starts with `- ` is a bullet item, and one that starts with
+  `1. ` a numbered item.  Consecutive numbered paragraphs count from one; a
+  bullet or prose starts a new count, and the number in the source is rewritten
+  to the one the page shows;
+- `\*`, `\-`, `\_`, `\~`, `\.`, `\[`, `\]` and `\\` are the literal character;
 - markers toggle within the prose; the application closes them at the end of
   each paragraph, and a list item starts with no marks.
 
-Bold, italic and list items also make a region rich when edited in the
-application, so `rich` is an input, not a decoration.
+Bold, italic, underline, strike, colour, a highlight and a list also make a
+region rich when edited in the application, so `rich` is an input, not a
+decoration.  A paragraph that only looks like a list marker is escaped:
+`\- not an item` and `2026\. was a year`.
 
 A link is `[label](target)` in either mode; it draws the label blue and
 underlined and becomes a PDF annotation.  `target` is a full `https:` or
@@ -713,8 +721,9 @@ application places every region in order.
    `"y' = -y"`.
 5. Quote the ODE's `x0`, `y0`, `x1` and `steps`; they are strings in the
    format.
-6. Set `rich: true` if a text region uses `**bold**`, `*italic*` or `- `
-   items; otherwise they print literally.  `[label](target)` links work in
+6. Set `rich: true` if a text region uses any of the inline markers above
+   (bold, italic, underline, strike, colour, highlight, bullet or numbered
+   items); otherwise they print literally.  `[label](target)` links work in
    either mode.
 7. End a page with `{ "type": "pagebreak" }` in flow mode, or give the next
    region a higher `page` when every region has geometry.

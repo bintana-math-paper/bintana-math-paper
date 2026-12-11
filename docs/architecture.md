@@ -255,28 +255,36 @@ resolution, so the measurement holds without a painter.
 
 ### `Rich.js`
 
-The source of a rich region is the file's: `**bold**`, `*italic*`, `- `
-items and `[label](target)` links, and a backslash before a marker for the
-literal character.  `Rich.parse(source, rich)` turns it into the **model** that
-is read and edited -- `{ text, marks, bullets, links }`: the visible text with
-its paragraphs joined by `\n`, a `Rich.Bold | Rich.Italic` mark per character,
-a flag per paragraph and a `{ start, end, target }` per link -- and
+The source of a rich region is the file's: `**bold**`, `*italic*`,
+`__underline__`, `~~strikethrough~~`, `[color=#rrggbb]…[/color]`,
+`[bg=#rrggbb]…[/bg]`, `- ` bullets, `1. ` numbers and `[label](target)` links,
+and a backslash before a marker for the literal character.  `Rich.parse(source,
+rich)` turns it into the **model** that is read and edited -- `{ text, marks,
+bullets, numbers, colors, bgs, links }`: the visible text with its paragraphs
+joined by `\n`, a `Rich.Bold | Rich.Italic | Rich.Underline | Rich.Strike` mark
+per character, a bullet and a number flag per paragraph, a `#rrggbb` colour and
+background per character, and a `{ start, end, target }` per link -- and
 `Rich.serialize(model, rich)` writes it back, closing the markers at each
 paragraph's end and escaping what would read as one.  A plain region's model is
 its source, with links still read.  `Rich.markupRange(model, from, to)` is the
 Pango markup whose laid-out text is exactly that slice, with the link label
-underlined and in `Rich.LinkColor`, so an index into a block is an index into
+underlined and in `Rich.LinkColor`, the runs bold, italic, underlined, struck
+through, coloured or highlighted, so an index into a block is an index into
 the model.  `Rich.runs`/`plain`/`pango` read a source directly (the LaTeX
-exporter uses them).  `TextEdit` moves and trims `links` with the text.
+exporter uses them).  `TextEdit` moves and trims `links`, `colors` and `bgs`
+with the text, and a numbered or bullet paragraph that is split or joined keeps
+its marker.
 
 `Pdf.textLayout(region, width, styles, [model], [underline])` builds the blocks
 from the model: a run of prose paragraphs is one block and each item a block
-of its own, indented by `Pdf.bulletIndent` with its bullet before its first
-character; each block knows its `start`..`end` in the model.
+of its own, indented by `Pdf.bulletIndent` or `Pdf.numberIndent` with its
+bullet or number before its first character; each block knows its
+`start`..`end` in the model, and a numbered one counts its run.
 `Pdf.textCaret`, `Pdf.textIndexAt` and `Pdf.textSelection` answer the caret,
 the offset under a point and a selection's rectangles on that same layout
 (`Text.Caret`, `Text.IndexAt` and `Text.Bounds`), from the region's top-left.
-LaTeX writes an `itemize` list.
+LaTeX writes an `itemize` or `enumerate` list, and `\underline`, `\sout`,
+`\textcolor` and `\colorbox` for the runs.
 
 ### `Catalog.js`
 
@@ -299,11 +307,13 @@ instead of reporting an error, which is how `kWh`, `BTU`, `trace` and
 What a text region is while it is edited: the model, a caret and an anchor,
 and the operations -- insert over the selection, BackSpace/Delete by character
 (never half a surrogate pair) or word, Return (an item continues the list; on
-an empty item it ends it), `- ` + Space as a new item, BackSpace at an item's
-start removing its bullet, bold/italic on a selection or as the style of what
-is typed next, list items on the selected paragraphs.  A typed character takes
-the marks of the one before it in its paragraph.  Bold, italic or a list turns
-a plain region rich (its literal stars are escaped, never read).  Moves that
+an empty item it ends it), `- ` + Space or `1. ` + Space as a new item,
+BackSpace at an item's start removing its marker, bold, italic, underline,
+strike and a colour on a selection or as the style of what is typed next,
+bullet or numbered items on the selected paragraphs.  A typed character takes
+the marks and colour of the one before it in its paragraph.  A mark, a colour
+or a list turns a plain region rich (its literal stars are escaped, never
+read).  Moves that
 need lines (Up/Down, Home/End) are the view's, through the layout.
 
 ### `Mathml.js`
@@ -615,7 +625,8 @@ stylesheet or draw its own glyphs.
 the desktop and draws.
 
 Under the toolbar, `FormatBar` follows the selection or the open editor
-(`updatePalette`): a paragraph's style, bold, italic, list and alignment act
+(`updatePalette`): a paragraph's style, bold, italic, underline, strike,
+bullet or numbered list, text colour, highlight and alignment act
 on the open text editor's selection or on the whole selected region; a
 formula's result mode; the paper's precision.  Menu shortcuts are window
 accelerators, which GTK runs **before** the focused widget, so no menu item

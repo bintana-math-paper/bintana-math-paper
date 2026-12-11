@@ -2,10 +2,10 @@
 # Text is typed where it prints, through the desktop's input method.
 #
 # A text region started with `"` takes a dead-key accent as one character,
-# Ctrl+Left and Ctrl+Shift+Right select a word and Ctrl+B makes it bold,
-# Return starts a paragraph, "- " makes it a list item that Return continues
-# and a second Return ends, and a literal `*` survives in a rich region.
-# The saved document is the assertion.
+# Ctrl+Left and Ctrl+Shift+Right select a word, Ctrl+B makes it bold and
+# Ctrl+Shift+D underlines it, Return starts a paragraph, "- " and "1. " make
+# list items that Return continue and a second Return ends, and a literal `*`
+# survives in a rich region.  The saved document is the assertion.
 #
 #   ./tests/textedit.sh
 set -euo pipefail
@@ -111,11 +111,20 @@ xdotool key Return Return; sleep 0.2
 xdotool type --delay 80 'acci'
 xdotool key dead_acute; sleep 0.1
 xdotool type --delay 80 'on 2*3'; sleep 0.4
+xdotool key Home; sleep 0.2
+xdotool key ctrl+shift+Right; sleep 0.2
+xdotool key ctrl+shift+d; sleep 0.3
+xdotool key End Return; sleep 0.3
+xdotool type --delay 80 '1. uno'; sleep 0.2
+xdotool key Return; sleep 0.2
+xdotool type --delay 80 'dos'; sleep 0.2
+xdotool key Return Return; sleep 0.2
+xdotool type --delay 80 'tres'; sleep 0.4
 xdotool key Escape; sleep 0.8
 save
 
 expect rich true "Ctrl+B did not make the region rich"
-expect source '"Hola **mundo**\n- uno\n- dos\nacción 2\\*3"' \
+expect source '"Hola **mundo**\n- uno\n- dos\n__acción__ 2\\*3\n1. uno\n2. dos\ntres"' \
     "the typed paragraph is not what was typed"
 
 # Ctrl+Z inside the open editor takes back the last burst of typing and
@@ -127,7 +136,7 @@ xdotool key ctrl+z; sleep 0.6
 xdotool type --delay 60 '!'; sleep 0.4
 xdotool key Escape; sleep 0.8
 save
-expect source '"Hola **mundo**\n- uno\n- dos\nacción 2\\*3!"' \
+expect source '"Hola **mundo**\n- uno\n- dos\n__acción__ 2\\*3\n1. uno\n2. dos\ntres!"' \
     "Ctrl+Z in the editor did not take back only the last burst"
 
 if [[ $fail -ne 0 ]]; then

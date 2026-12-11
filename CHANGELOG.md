@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The rest of the text formatting**: underline (`__…__`), strikethrough
+  (`~~…~~`), numbered lists (`1. …`), a text colour
+  (`[color=#rrggbb]…[/color]`) and a highlight (`[bg=#rrggbb]…[/bg]`), with the
+  buttons in the format bar, the Format menu and its context submenu, the
+  colour pickers, `Ctrl+Shift+D`/`Ctrl+Shift+X`/`Ctrl+Shift+O` and `1. ` +
+  Space.  The PDF draws them as Pango underline, strike, colour and
+  background; the LaTeX export as `\underline`, `\sout`, `\textcolor`,
+  `\colorbox` and `enumerate`.  Consecutive numbered items count from one and
+  a bullet or prose starts a new count.
 - The text styles are **listed in order** (Title, Subtitle, Heading,
   Subheading, Body, Caption, Quote, Note, Code) and shown with a capital in
   the style lists, the format bar and the dialogs; the option lists of the

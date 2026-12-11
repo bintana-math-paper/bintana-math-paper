@@ -2788,8 +2788,9 @@ class PaperForm extends Form {
             this.sheetEdit.view.insertTemplate(template);
     }
 
-    /* The format bar follows the selection: text style, bold, italic, list
-     * and alignment for prose; the result format for a formula. */
+    /* The format bar follows the selection: text style, bold, italic,
+     * underline, strike, lists, colour and alignment for prose; the result
+     * format for a formula. */
     updatePalette() {
         if (!this.document)
             return;
@@ -2800,15 +2801,31 @@ class PaperForm extends Form {
         const math = !!region && region.type === "math";
         this.syncingFormatBar = true;
         FmtStyle.Enabled = text;
-        for (const button of [FmtBold, FmtItalic, FmtList, FmtAlignLeft,
-                              FmtAlignCenter, FmtAlignRight])
+        for (const button of [FmtBold, FmtItalic, FmtUnderline, FmtStrike,
+                              FmtList, FmtNumbers, FmtColor, FmtHighlight,
+                              FmtAlignLeft, FmtAlignCenter, FmtAlignRight])
             button.Enabled = text;
         if (text) {
             const names = Document.textStyleNames(this.document.textStyles);
             FmtStyle.Items = Document.textStyleLabels(names);
             const at = names.indexOf(region.style || "body");
             FmtStyle.Index = at >= 0 ? at : names.indexOf("body");
+            let edit = null;
+            if (this.sheetEdit && this.sheetEdit.text && this.sheetEdit.view)
+                edit = this.sheetEdit.view.edit;
+            if (!edit)
+                edit = new TextEdit(region.source || "", region.rich === true);
+            if (!this.sheetEdit || !this.sheetEdit.text) {
+                edit.selectAll();
+            }
+            FmtColor.Value = edit.activeColor("color");
+            FmtHighlight.Value = edit.activeColor("bg");
+        } else {
+            FmtColor.Value = "";
+            FmtHighlight.Value = "";
         }
+        this.formatColor = Rich.color(FmtColor.Value);
+        this.formatHighlight = Rich.color(FmtHighlight.Value);
         FmtResult.Enabled = math;
         if (math) {
             const modes = ["general", "decimal", "scientific", "engineering"];
@@ -2847,12 +2864,33 @@ class PaperForm extends Form {
         this.updateStatus();
     }
 
-    FmtBold_Click()   { this.textFormat("bold"); }
-    FmtItalic_Click() { this.textFormat("italic"); }
-    FmtList_Click()   { this.textFormat("list"); }
+    FmtBold_Click()      { this.textFormat("bold"); }
+    FmtItalic_Click()    { this.textFormat("italic"); }
+    FmtUnderline_Click() { this.textFormat("underline"); }
+    FmtStrike_Click()    { this.textFormat("strike"); }
+    FmtList_Click()      { this.textFormat("list"); }
+    FmtNumbers_Click()   { this.textFormat("numbers"); }
     FmtAlignLeft_Click()   { this.alignFromBar("left"); }
     FmtAlignCenter_Click() { this.alignFromBar("center"); }
     FmtAlignRight_Click()  { this.alignFromBar("right"); }
+
+    FmtColor_Change() {
+        const value = Rich.color(FmtColor.Value);
+        if (this.syncingFormatBar || value === this.formatColor ||
+            !this.canEdit() || !this.document)
+            return;
+        this.formatColor = value;
+        this.textColor("color", value);
+    }
+
+    FmtHighlight_Change() {
+        const value = Rich.color(FmtHighlight.Value);
+        if (this.syncingFormatBar || value === this.formatHighlight ||
+            !this.canEdit() || !this.document)
+            return;
+        this.formatHighlight = value;
+        this.textColor("bg", value);
+    }
 
     alignFromBar(align) {
         if (this.sheetEdit && this.sheetEdit.text) {
@@ -4241,12 +4279,23 @@ class PaperForm extends Form {
                          : "Equation format for the whole paper";
     }
 
-    MnuFormatBold_Click()   { this.textFormat("bold"); }
-    MnuFormatItalic_Click() { this.textFormat("italic"); }
-    MnuFormatList_Click()   { this.textFormat("list"); }
+    MnuFormatBold_Click()      { this.textFormat("bold"); }
+    MnuFormatItalic_Click()    { this.textFormat("italic"); }
+    MnuFormatUnderline_Click() { this.textFormat("underline"); }
+    MnuFormatStrike_Click()    { this.textFormat("strike"); }
+    MnuFormatList_Click()      { this.textFormat("list"); }
+    MnuFormatNumbers_Click()   { this.textFormat("numbers"); }
 
-    /* Bold, italic or a list item: on the selection of the text being
-     * edited, or on the whole of a selected text region. */
+    textFormatLabel(kind) {
+        return kind === "bold" ? "Bold"
+             : kind === "italic" ? "Italic"
+             : kind === "underline" ? "Underline"
+             : kind === "strike" ? "Strikethrough"
+             : kind === "numbers" ? "Numbered list" : "Bullet list";
+    }
+
+    /* Bold, italic, underline, strike or a list: on the selection of the text
+     * being edited, or on the whole of a selected text region. */
     textFormat(kind) {
         if (!this.canEdit()) return;
         if (!this.document)
@@ -4268,10 +4317,86 @@ class PaperForm extends Form {
         region.source = edit.source;
         region.rich = edit.rich;
         this.recalculate();
-        this.commit(kind === "bold" ? "Bold" : kind === "italic" ? "Italic"
-                                                                 : "List item");
+        this.commit(this.textFormatLabel(kind));
         this.dirty = true;
     }
+
+    /* A text colour or a highlight: on the selection of the text being
+     * edited, or on the whole of a selected text region. */
+    textColor(kind, value) {
+        if (!this.canEdit() || !this.document)
+            return;
+        if (this.sheetEdit && this.sheetEdit.text) {
+            this.sheetEdit.view.colorAction(kind, value);
+            this.colorBar(kind, value);
+            this.sheetEdit.view.SetFocusHere();
+            return;
+        }
+        const region = this.document.regions[this.pageSelection];
+        if (!region || region.type !== "text") {
+            this.Status.Text = "Select a text region, or edit one to colour it";
+            return;
+        }
+        this.flushEdits();
+        const edit = new TextEdit(region.source || "", region.rich === true);
+        edit.selectAll();
+        edit.setColor(kind, value);
+        region.source = edit.source;
+        region.rich = true;
+        this.recalculate();
+        this.commit(kind === "bg" ? "Highlight" : "Text color");
+        this.dirty = true;
+        this.colorBar(kind, value);
+    }
+
+    /* The format bar's swatch follows a colour chosen from the menu or a
+     * dialog; setting it here is not another change. */
+    colorBar(kind, value) {
+        this.syncingFormatBar = true;
+        if (kind === "bg") {
+            this.formatHighlight = Rich.color(value);
+            FmtHighlight.Value = value;
+        } else {
+            this.formatColor = Rich.color(value);
+            FmtColor.Value = value;
+        }
+        this.syncingFormatBar = false;
+    }
+
+    colorAtSelection(kind) {
+        const region = this.document &&
+                       this.document.regions[this.pageSelection];
+        if (!region || region.type !== "text")
+            return "";
+        const edit = new TextEdit(region.source || "", region.rich === true);
+        edit.selectAll();
+        return edit.activeColor(kind);
+    }
+
+    MnuFormatColor_Click() {
+        if (!this.canEdit() || !this.document)
+            return;
+        const current = this.sheetEdit && this.sheetEdit.text
+                      ? this.sheetEdit.view.edit.activeColor("color")
+                      : this.colorAtSelection("color");
+        Dialog.Color("Text color", { Current: current }, (value) => {
+            this.textColor("color", value);
+        });
+    }
+
+    MnuFormatHighlight_Click() {
+        if (!this.canEdit() || !this.document)
+            return;
+        const current = this.sheetEdit && this.sheetEdit.text
+                      ? this.sheetEdit.view.edit.activeColor("bg")
+                      : this.colorAtSelection("bg");
+        Dialog.Color("Highlight", { Current: current }, (value) => {
+            this.textColor("bg", value);
+        });
+    }
+
+    MnuFormatNoColor_Click()      { this.textColor("color", ""); }
+    MnuFormatNoHighlight_Click()  { this.textColor("bg", ""); }
 
     MnuFormatText_Click() {
         if (!this.canEdit()) return;
@@ -5947,6 +6072,18 @@ class PaperForm extends Form {
             if (region.type === "text") {
                 items.push({ name: "MnuCtxTextStyles",
                              text: "Text styles…" });
+                items.push({ name: "MnuCtxFormat", text: "Format", children: [
+                    { name: "MnuCtxBold", text: "Bold" },
+                    { name: "MnuCtxItalic", text: "Italic" },
+                    { name: "MnuCtxUnderline", text: "Underline" },
+                    { name: "MnuCtxStrike", text: "Strikethrough" },
+                    { name: "MnuCtxBullets", text: "Bullet list" },
+                    { name: "MnuCtxNumbers", text: "Numbered list" },
+                    { name: "MnuCtxColor", text: "Text color…" },
+                    { name: "MnuCtxHighlight", text: "Highlight…" },
+                    { name: "MnuCtxNoColor", text: "Remove text color" },
+                    { name: "MnuCtxNoHighlight", text: "Remove highlight" }
+                ] });
                 items.push({ name: "MnuCtxAlign", text: "Align", children: [
                     { name: "MnuCtxAlignLeft", text: "Left" },
                     { name: "MnuCtxAlignCenter", text: "Center" },
@@ -6549,6 +6686,16 @@ class PaperForm extends Form {
     }
 
     MnuCtxTextStyles_Click() { this.MnuFormatText_Click(); }
+    MnuCtxBold_Click()       { this.MnuFormatBold_Click(); }
+    MnuCtxItalic_Click()     { this.MnuFormatItalic_Click(); }
+    MnuCtxUnderline_Click()  { this.MnuFormatUnderline_Click(); }
+    MnuCtxStrike_Click()     { this.MnuFormatStrike_Click(); }
+    MnuCtxBullets_Click()    { this.MnuFormatList_Click(); }
+    MnuCtxNumbers_Click()    { this.MnuFormatNumbers_Click(); }
+    MnuCtxColor_Click()      { this.MnuFormatColor_Click(); }
+    MnuCtxHighlight_Click()  { this.MnuFormatHighlight_Click(); }
+    MnuCtxNoColor_Click()    { this.MnuFormatNoColor_Click(); }
+    MnuCtxNoHighlight_Click() { this.MnuFormatNoHighlight_Click(); }
     MnuCtxAlignLeft_Click() { this.setTextAlign("left"); }
     MnuCtxAlignCenter_Click() { this.setTextAlign("center"); }
     MnuCtxAlignRight_Click() { this.setTextAlign("right"); }

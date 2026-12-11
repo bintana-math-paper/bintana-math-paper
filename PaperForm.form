@@ -562,7 +562,7 @@
               "name": "FormatBar",
               "properties": {
                 "Arrangement": "Horizontal",
-                "Spacing": 8,
+                "Spacing": 6,
                 "HAlign": "Fill",
                 "Height": 44,
                 "Margin": 4
@@ -610,14 +610,70 @@
                 },
                 {
                   "type": "Button",
+                  "name": "FmtUnderline",
+                  "properties": {
+                    "Tooltip": "Underline (Ctrl+Shift+D)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "format-text-underline-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtStrike",
+                  "properties": {
+                    "Tooltip": "Strikethrough (Ctrl+Shift+X)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "format-text-strikethrough-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
                   "name": "FmtList",
                   "properties": {
-                    "Tooltip": "List item (Ctrl+Shift+L)",
+                    "Tooltip": "Bullet list (Ctrl+Shift+L)",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 34,
                     "Height": 32,
                     "Text": "•≡"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtNumbers",
+                  "properties": {
+                    "Tooltip": "Numbered list (Ctrl+Shift+O)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Text": "1≡"
+                  }
+                },
+                {
+                  "type": "ColorButton",
+                  "name": "FmtColor",
+                  "properties": {
+                    "Tooltip": "Text color",
+                    "Focusable": false,
+                    "Width": 38,
+                    "Height": 32
+                  }
+                },
+                {
+                  "type": "ColorButton",
+                  "name": "FmtHighlight",
+                  "properties": {
+                    "Tooltip": "Highlight",
+                    "Focusable": false,
+                    "Width": 38,
+                    "Height": 32
                   }
                 },
                 {
@@ -1276,8 +1332,36 @@
           "text": "Italic (Ctrl+I)"
         },
         {
+          "name": "MnuFormatUnderline",
+          "text": "Underline (Ctrl+Shift+D)"
+        },
+        {
+          "name": "MnuFormatStrike",
+          "text": "Strikethrough (Ctrl+Shift+X)"
+        },
+        {
           "name": "MnuFormatList",
-          "text": "List item (Ctrl+Shift+L)"
+          "text": "Bullet list (Ctrl+Shift+L)"
+        },
+        {
+          "name": "MnuFormatNumbers",
+          "text": "Numbered list (Ctrl+Shift+O)"
+        },
+        {
+          "name": "MnuFormatColor",
+          "text": "Text color…"
+        },
+        {
+          "name": "MnuFormatHighlight",
+          "text": "Highlight…"
+        },
+        {
+          "name": "MnuFormatNoColor",
+          "text": "Remove text color"
+        },
+        {
+          "name": "MnuFormatNoHighlight",
+          "text": "Remove highlight"
         },
         {
           "name": "MnuFormatAlign",

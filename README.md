@@ -54,7 +54,8 @@ the qalculate library and starts the application.
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break), **Format** (result, plot, equation and
-  text styles, bold/italic/list, text alignment, *Align and distribute regions*, group/ungroup and *Separate
+  text styles, bold/italic/underline/strikethrough, bullet and numbered lists, text colour and
+  highlight, text alignment, *Align and distribute regions*, group/ungroup and *Separate
   overlapping regions*), **Math** (Calculate now, Automatic calculation, Factor) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
   **File > New paper** starts a blank sheet; a window with no paper is the
@@ -70,7 +71,8 @@ the qalculate library and starts the application.
 - An **icon toolbar** (document, clipboard, undo, every region type, Insert
   function `f(x)` and unit `kg`, Find, Calculate, an *Auto* toggle for
   automatic calculation and a zoom popover) and a **format bar** that follows
-  the selection: a paragraph's style, bold, italic, list and alignment; a
+  the selection: a paragraph's style, bold, italic, underline, strikethrough,
+  bullet and numbered lists, text colour, highlight and alignment; a
   formula's result format; the paper's significant digits.
 - **Templates and examples**, apart.  **File > Templates** opens a starting
   point (units, a solve block, an ODE, data, a plot or a blank paper) as an
@@ -221,11 +223,15 @@ the qalculate library and starts the application.
   export.  A paragraph is **typed where it prints**: double-click it and the
   page's own drawing of it takes a caret, so the font, the line breaks and
   the alignment are the printed ones at any zoom.  Accents from a dead key
-  and an input method work.  **Ctrl+B** and **Ctrl+I** (or **Format > Bold**,
-  **Italic**) make the selection bold or italic, `- ` at the start of a
-  paragraph or **Ctrl+Shift+L** makes it a list item that Return continues
-  and a second Return ends; the file keeps `**bold**`, `*italic*` and `- `
-  lines, with `\*` for a literal star.  A paragraph can also carry links:
+  and an input method work.  **Ctrl+B** and **Ctrl+I** make the selection
+  bold or italic, **Ctrl+Shift+D** underlines it, **Ctrl+Shift+X** strikes it
+  through, and the format bar or **Format** also sets a **text colour** and a
+  **highlight**; `- ` at the start of a paragraph or **Ctrl+Shift+L** makes a
+  bullet item, and `1. ` or **Ctrl+Shift+O** a numbered one, that Return
+  continues and a second Return ends.  The file keeps `**bold**`, `*italic*`,
+  `__underline__`, `~~strikethrough~~`, `[color=#e01b24]…[/color]`,
+  `[bg=#fff3a3]…[/bg]`, `- ` and `1. ` markers, with a backslash for a
+  literal one.  A paragraph can also carry links:
   `[label](https://example.com)` opens outside, `[label](#metodo)` goes to
   the bookmark of that title or heading and `[label](#page:3)` to a page;
   the label is drawn blue and underlined, and the PDF annotation is the
@@ -1090,7 +1096,7 @@ lib/mathpaper/       the widget-free library
   Engine.js            Qalculate, dependency order, solve and ODE
   StepSource.js        the optional step engine's math <-> the paper's source
   Data.js              CSV parsing, statistics and the linear fit
-  Rich.js              **bold**, *italic*, `- ` items and links: source <-> model
+  Rich.js              bold, italic, underline, strike, lists, colours and links: source <-> model
   TextEdit.js          caret, selection and typing over that model
   Catalog.js           functions, units and palette buttons, with templates
   LinearAlgebra.js     determinant, inverse and eigenvalues (real or complex)
@@ -1152,8 +1158,8 @@ reads the places back from the saved paper;
 together; `tests/xlsx.sh` imports and exports a workbook; `tests/menus.sh`
 checks that every menu item names its handler, with no window;
 `tests/textedit.sh` types a
-paragraph with a dead-key accent, a bold word, a
-list and a literal star; `tests/palette.sh` starts a square root from the
+paragraph with a dead-key accent, a bold and underlined word, a bullet list, a
+numbered list and a literal star; `tests/palette.sh` starts a square root from the
 filtered palette at a crosshair and puts a unit after a number with Insert
 unit; `tests/definition.sh` Ctrl+clicks a name in a formula and deletes the
 definition it went to;
@@ -1242,7 +1248,8 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
   selected when the editor closes.  A formula is edited at the sheet's zoom,
   so it is as large as it prints.  The formula editor still reads keys by
   name, so a dead-key accent does not reach a formula.  A paragraph that is
-  not a list item but starts with `- ` is saved as `\- `.
+  not a list item but starts with `- ` is saved as `\- `, and one that starts
+  like a number (`2026. was a year`) as `2026\. was a year`.
   The block types with settings (data, matrix, solve, ODE, plot, 3D plot)
   open a settings dialog on double-click.
 - A 3D plot refuses a surface it can neither solve for `z` nor compile (one
