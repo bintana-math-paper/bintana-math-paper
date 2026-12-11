@@ -44,6 +44,7 @@ export BINTANA_LIB_PATH="$ROOT/lib${GIAC_LIB:+:$GIAC_LIB}${QALCULATE_LIB:+:$QALC
 "$ROOT/tests/menus.sh"
 
 "$ROOT/tests/golden.sh"
+"$ROOT/tests/parity.sh"
 
 if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; then
     "$ROOT/tests/clipboard.sh"

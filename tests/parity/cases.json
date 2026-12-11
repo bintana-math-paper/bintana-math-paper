@@ -1,0 +1,2518 @@
+{
+ "format": "math-papper-parity/1",
+ "about": "Cases with independent references; written by cases.py, judged by judge.py. Do not edit by hand.",
+ "cases": [
+  {
+   "id": "arithmetic/00",
+   "group": "arithmetic",
+   "source": "200/3 =",
+   "reference": {
+    "value": "66.6666666666666666666666666667",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(200)/3"
+   }
+  },
+  {
+   "id": "arithmetic/01",
+   "group": "arithmetic",
+   "source": "1/3 =",
+   "reference": {
+    "value": "0.333333333333333333333333333333",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(1)/3"
+   }
+  },
+  {
+   "id": "arithmetic/02",
+   "group": "arithmetic",
+   "source": "1/7 =",
+   "reference": {
+    "value": "0.142857142857142857142857142857",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(1)/7"
+   }
+  },
+  {
+   "id": "arithmetic/03",
+   "group": "arithmetic",
+   "source": "0.1 + 0.2 =",
+   "reference": {
+    "value": "0.3",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf('0.3')"
+   }
+  },
+  {
+   "id": "arithmetic/04",
+   "group": "arithmetic",
+   "source": "200/3 - 66 =",
+   "reference": {
+    "value": "0.666666666666666666666666666667",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(2)/3"
+   }
+  },
+  {
+   "id": "arithmetic/05",
+   "group": "arithmetic",
+   "source": "sqrt(8) =",
+   "reference": {
+    "value": "2.82842712474619009760337744842",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.sqrt(8)"
+   }
+  },
+  {
+   "id": "arithmetic/06",
+   "group": "arithmetic",
+   "source": "2^0.5 =",
+   "reference": {
+    "value": "1.41421356237309504880168872421",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.sqrt(2)"
+   }
+  },
+  {
+   "id": "arithmetic/07",
+   "group": "arithmetic",
+   "source": "2^64 =",
+   "reference": {
+    "value": "18446744073709551616.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(2)**64"
+   }
+  },
+  {
+   "id": "arithmetic/08",
+   "group": "arithmetic",
+   "source": "3^40 =",
+   "reference": {
+    "value": "12157665459056928801.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(3)**40"
+   }
+  },
+  {
+   "id": "arithmetic/09",
+   "group": "arithmetic",
+   "source": "10^400 =",
+   "reference": {
+    "value": "1.0e+400",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(10)**400"
+   }
+  },
+  {
+   "id": "arithmetic/10",
+   "group": "arithmetic",
+   "source": "factorial(100) =",
+   "reference": {
+    "value": "9.33262154439441526816992388563e+157",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.factorial(100)"
+   }
+  },
+  {
+   "id": "arithmetic/11",
+   "group": "arithmetic",
+   "source": "exp(1000) =",
+   "reference": {
+    "value": "1.97007111401704699388887935224e+434",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.exp(1000)"
+   }
+  },
+  {
+   "id": "arithmetic/12",
+   "group": "arithmetic",
+   "source": "exp(2) =",
+   "reference": {
+    "value": "7.38905609893065022723042746058",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.exp(2)"
+   }
+  },
+  {
+   "id": "arithmetic/13",
+   "group": "arithmetic",
+   "source": "ln(8)/ln(2) =",
+   "reference": {
+    "value": "3.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(3)"
+   }
+  },
+  {
+   "id": "arithmetic/14",
+   "group": "arithmetic",
+   "source": "cos(pi/6) =",
+   "reference": {
+    "value": "0.866025403784438646763723170753",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.sqrt(3)/2"
+   }
+  },
+  {
+   "id": "arithmetic/15",
+   "group": "arithmetic",
+   "source": "sqrt(2)^2 - 2 =",
+   "reference": {
+    "value": "0.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(0)"
+   }
+  },
+  {
+   "id": "arithmetic/16",
+   "group": "arithmetic",
+   "source": "cos(pi/2) =",
+   "reference": {
+    "value": "0.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(0)"
+   }
+  },
+  {
+   "id": "arithmetic/17",
+   "group": "arithmetic",
+   "source": "(1 + 1e-20) - 1 =",
+   "reference": {
+    "value": "1.0e-20",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf('1e-20')"
+   }
+  },
+  {
+   "id": "arithmetic/18",
+   "group": "arithmetic",
+   "source": "mod(-7, 3) =",
+   "reference": {
+    "value": "2.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(2)"
+   }
+  },
+  {
+   "id": "arithmetic/19",
+   "group": "arithmetic",
+   "source": "rem(-7, 3) =",
+   "reference": {
+    "value": "-1.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(-1)"
+   }
+  },
+  {
+   "id": "arithmetic/20",
+   "group": "arithmetic",
+   "source": "2^-3 =",
+   "reference": {
+    "value": "0.125",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(1)/8"
+   }
+  },
+  {
+   "id": "arithmetic/21",
+   "group": "arithmetic",
+   "source": "-2^2 =",
+   "reference": {
+    "value": "-4.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(-4)"
+   }
+  },
+  {
+   "id": "arithmetic/22",
+   "group": "arithmetic",
+   "source": "(-8)^(1/3) ="
+  },
+  {
+   "id": "arithmetic/23",
+   "group": "arithmetic",
+   "source": "e^(i*pi) =",
+   "reference": {
+    "value": "-1.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(-1)"
+   }
+  },
+  {
+   "id": "arithmetic/sqrt-negative",
+   "group": "arithmetic",
+   "source": "sqrt(-4) =",
+   "reference": {
+    "equivalent": "2*I",
+    "vars": []
+   }
+  },
+  {
+   "id": "arithmetic/complex-product",
+   "group": "arithmetic",
+   "source": "(2 + 3i)*(1 - i) =",
+   "reference": {
+    "equivalent": "5 + I",
+    "vars": []
+   }
+  },
+  {
+   "id": "arithmetic/divide-by-zero",
+   "group": "arithmetic",
+   "source": "1/0 =",
+   "reference": {
+    "error": true
+   }
+  },
+  {
+   "id": "functions/00",
+   "group": "functions",
+   "source": "gamma(0.5) =",
+   "reference": {
+    "value": "1.77245385090551602729816748334",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.gamma(mpf('0.5'))"
+   }
+  },
+  {
+   "id": "functions/01",
+   "group": "functions",
+   "source": "erf(3) =",
+   "reference": {
+    "value": "0.99997790950300141455862722387",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.erf(3)"
+   }
+  },
+  {
+   "id": "functions/02",
+   "group": "functions",
+   "source": "sin(1e22) =",
+   "reference": {
+    "value": "-0.852200849767188801772705893753",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.sin(mpf('1e22'))"
+   }
+  },
+  {
+   "id": "functions/03",
+   "group": "functions",
+   "source": "asin(0.5) =",
+   "reference": {
+    "value": "0.523598775598298873077107230547",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.asin(mpf('0.5'))"
+   }
+  },
+  {
+   "id": "functions/04",
+   "group": "functions",
+   "source": "atan2(1, 2) =",
+   "reference": {
+    "value": "0.463647609000806116214256231461",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.atan2(1, 2)"
+   }
+  },
+  {
+   "id": "functions/05",
+   "group": "functions",
+   "source": "sinh(1) =",
+   "reference": {
+    "value": "1.1752011936438014568823818506",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.sinh(1)"
+   }
+  },
+  {
+   "id": "functions/06",
+   "group": "functions",
+   "source": "acosh(2) =",
+   "reference": {
+    "value": "1.31695789692481670862504634731",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.acosh(2)"
+   }
+  },
+  {
+   "id": "functions/07",
+   "group": "functions",
+   "source": "log10(2) =",
+   "reference": {
+    "value": "0.301029995663981195213738894724",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.log10(2)"
+   }
+  },
+  {
+   "id": "functions/08",
+   "group": "functions",
+   "source": "log(10, 3) =",
+   "reference": {
+    "value": "2.09590327428938460429656752202",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.log(10, 3)"
+   }
+  },
+  {
+   "id": "functions/09",
+   "group": "functions",
+   "source": "cbrt(2) =",
+   "reference": {
+    "value": "1.25992104989487316476721060728",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.cbrt(2)"
+   }
+  },
+  {
+   "id": "functions/10",
+   "group": "functions",
+   "source": "root(10, 5) =",
+   "reference": {
+    "value": "1.58489319246111348520210137339",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.root(10, 5)"
+   }
+  },
+  {
+   "id": "functions/11",
+   "group": "functions",
+   "source": "hypot(1e200, 1e200) =",
+   "reference": {
+    "value": "1.41421356237309504880168872421e+200",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.sqrt(2)*mpf('1e200')"
+   }
+  },
+  {
+   "id": "functions/12",
+   "group": "functions",
+   "source": "floor(-2.5) =",
+   "reference": {
+    "value": "-3.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(-3)"
+   }
+  },
+  {
+   "id": "functions/13",
+   "group": "functions",
+   "source": "ceil(-2.5) =",
+   "reference": {
+    "value": "-2.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(-2)"
+   }
+  },
+  {
+   "id": "functions/14",
+   "group": "functions",
+   "source": "trunc(-2.5) =",
+   "reference": {
+    "value": "-2.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(-2)"
+   }
+  },
+  {
+   "id": "functions/15",
+   "group": "functions",
+   "source": "frac(-2.25) ="
+  },
+  {
+   "id": "functions/16",
+   "group": "functions",
+   "source": "binomial(50, 25) =",
+   "reference": {
+    "value": "126410606437752.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.binomial(50, 25)"
+   }
+  },
+  {
+   "id": "functions/17",
+   "group": "functions",
+   "source": "gcd(462, 1071) =",
+   "reference": {
+    "value": "21.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(21)"
+   }
+  },
+  {
+   "id": "functions/18",
+   "group": "functions",
+   "source": "lcm(4, 6, 10) =",
+   "reference": {
+    "value": "60.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(60)"
+   }
+  },
+  {
+   "id": "functions/19",
+   "group": "functions",
+   "source": "tan(1.5) =",
+   "reference": {
+    "value": "14.101419947171719387646083652",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.tan(mpf('1.5'))"
+   }
+  },
+  {
+   "id": "functions/20",
+   "group": "functions",
+   "source": "sec(1) =",
+   "reference": {
+    "value": "1.8508157176809256179117532414",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.sec(1)"
+   }
+  },
+  {
+   "id": "functions/21",
+   "group": "functions",
+   "source": "mean([1, 2, 3, 10]) =",
+   "reference": {
+    "value": "4.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(4)"
+   }
+  },
+  {
+   "id": "functions/22",
+   "group": "functions",
+   "source": "stdev([2, 4, 4, 4, 5, 5, 7, 9]) ="
+  },
+  {
+   "id": "functions/23",
+   "group": "functions",
+   "source": "det([2, 1; 1, 3]) =",
+   "reference": {
+    "value": "5.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(5)"
+   }
+  },
+  {
+   "id": "functions/24",
+   "group": "functions",
+   "source": "norm([1, 2, 2]) =",
+   "reference": {
+    "value": "3.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(3)"
+   }
+  },
+  {
+   "id": "functions/25",
+   "group": "functions",
+   "source": "dot([1, 2, 3], [4, 5, 6]) =",
+   "reference": {
+    "value": "32.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(32)"
+   }
+  },
+  {
+   "id": "precision/00",
+   "group": "precision",
+   "source": "(1 + 0.05/31536000)^31536000 =",
+   "reference": {
+    "value": "1.05127109633435455501160300547",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "(1 + mpf('0.05')/31536000)**31536000"
+   }
+  },
+  {
+   "id": "precision/01",
+   "group": "precision",
+   "source": "1 - cos(0.001) =",
+   "reference": {
+    "value": "4.99999958333334722222197420635e-7",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "1 - mp.cos(mpf('0.001'))"
+   }
+  },
+  {
+   "id": "precision/02",
+   "group": "precision",
+   "source": "1 - cos(0.000001) =",
+   "reference": {
+    "value": "4.99999999999958333333333334722e-13",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "1 - mp.cos(mpf('0.000001'))"
+   }
+  },
+  {
+   "id": "precision/03",
+   "group": "precision",
+   "source": "exp(1e-6/0.025852) - 1 =",
+   "reference": {
+    "value": "3.8682474899921007407231542839e-5",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.exp(mpf('1e-6')/mpf('0.025852')) - 1"
+   }
+  },
+  {
+   "id": "precision/04",
+   "group": "precision",
+   "source": "exp(6.62607015e-34*299792458/(1.380649e-23*300)) - 1 =",
+   "reference": {
+    "value": "4.79603793123515524692786823071e-5",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.exp(mpf('6.62607015e-34')*299792458/(mpf('1.380649e-23')*300)) - 1"
+   }
+  },
+  {
+   "id": "precision/05",
+   "group": "precision",
+   "source": "1/sqrt(1 - 30^2/299792458^2) - 1 =",
+   "reference": {
+    "value": "5.00692525224132054873412713928e-15",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "1/mp.sqrt(1 - mpf(30)**2/mpf(299792458)**2) - 1"
+   }
+  },
+  {
+   "id": "precision/06",
+   "group": "precision",
+   "source": "1/sqrt(1 - 3000000^2/299792458^2) - 1 =",
+   "reference": {
+    "value": "5.00730132313128412887412133245e-5",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "1/mp.sqrt(1 - mpf(3000000)**2/mpf(299792458)**2) - 1"
+   }
+  },
+  {
+   "id": "precision/07",
+   "group": "precision",
+   "source": "6371000 - sqrt(6371000^2 - 100^2) =",
+   "reference": {
+    "value": "0.000784806152928576416392603364718",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "6371000 - mp.sqrt(mpf(6371000)**2 - 100**2)"
+   }
+  },
+  {
+   "id": "precision/08",
+   "group": "precision",
+   "source": "3.986004418e14*(1/6371000 - 1/6371001) =",
+   "reference": {
+    "value": "9.82024894566556937925756684446",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf('3.986004418e14')*(mpf(1)/6371000 - mpf(1)/6371001)"
+   }
+  },
+  {
+   "id": "precision/09",
+   "group": "precision",
+   "source": "2.5*(1 + 0.000012*0.1) - 2.5 =",
+   "reference": {
+    "value": "3.0e-6",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf('2.5')*(1 + mpf('0.000012')*mpf('0.1')) - mpf('2.5')"
+   }
+  },
+  {
+   "id": "precision/10",
+   "group": "precision",
+   "source": "ln(101325) - ln(101320) =",
+   "reference": {
+    "value": "4.93473808977734626291096231751e-5",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.log(101325) - mp.log(101320)"
+   }
+  },
+  {
+   "id": "precision/11",
+   "group": "precision",
+   "source": "sinh(0.0001) - 0.0001 =",
+   "reference": {
+    "value": "1.66666666750000000019841269844e-13",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.sinh(mpf('0.0001')) - mpf('0.0001')"
+   }
+  },
+  {
+   "id": "precision/12",
+   "group": "precision",
+   "source": "1 - cos(1e-30) =",
+   "reference": {
+    "value": "0.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "1 - mp.cos(mpf('1e-30'))"
+   }
+  },
+  {
+   "id": "precision/13",
+   "group": "precision",
+   "source": "(1 + 1e-12)^1e12 - e =",
+   "reference": {
+    "value": "-1.35914091422827673850876786193e-12",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "(1 + mpf('1e-12'))**mpf('1e12') - mp.e"
+   }
+  },
+  {
+   "id": "precision/15-00",
+   "group": "precision",
+   "source": "(1 + 0.05/31536000)^31536000 =",
+   "reference": {
+    "value": "1.05127109633435455501160300547",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "(1 + mpf('0.05')/31536000)**31536000"
+   },
+   "precision": 15
+  },
+  {
+   "id": "precision/15-01",
+   "group": "precision",
+   "source": "1 - cos(0.001) =",
+   "reference": {
+    "value": "4.99999958333334722222197420635e-7",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "1 - mp.cos(mpf('0.001'))"
+   },
+   "precision": 15
+  },
+  {
+   "id": "precision/15-02",
+   "group": "precision",
+   "source": "1 - cos(0.000001) =",
+   "reference": {
+    "value": "4.99999999999958333333333334722e-13",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "1 - mp.cos(mpf('0.000001'))"
+   },
+   "precision": 15
+  },
+  {
+   "id": "precision/15-03",
+   "group": "precision",
+   "source": "exp(1e-6/0.025852) - 1 =",
+   "reference": {
+    "value": "3.8682474899921007407231542839e-5",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.exp(mpf('1e-6')/mpf('0.025852')) - 1"
+   },
+   "precision": 15
+  },
+  {
+   "id": "precision/15-04",
+   "group": "precision",
+   "source": "exp(6.62607015e-34*299792458/(1.380649e-23*300)) - 1 =",
+   "reference": {
+    "value": "4.79603793123515524692786823071e-5",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.exp(mpf('6.62607015e-34')*299792458/(mpf('1.380649e-23')*300)) - 1"
+   },
+   "precision": 15
+  },
+  {
+   "id": "precision/15-05",
+   "group": "precision",
+   "source": "1/sqrt(1 - 30^2/299792458^2) - 1 =",
+   "reference": {
+    "value": "5.00692525224132054873412713928e-15",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "1/mp.sqrt(1 - mpf(30)**2/mpf(299792458)**2) - 1"
+   },
+   "precision": 15
+  },
+  {
+   "id": "units/00",
+   "group": "units",
+   "source": "3 min =",
+   "reference": {
+    "value": "180.0",
+    "dims": "0 0 1 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/01",
+   "group": "units",
+   "source": "3 mL =",
+   "reference": {
+    "value": "3.0e-6",
+    "dims": "3 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/02",
+   "group": "units",
+   "source": "3 L =",
+   "reference": {
+    "value": "0.003",
+    "dims": "3 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/03",
+   "group": "units",
+   "source": "3 ft =",
+   "reference": {
+    "value": "0.9144",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/04",
+   "group": "units",
+   "source": "3 yd =",
+   "reference": {
+    "value": "2.7432",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/05",
+   "group": "units",
+   "source": "3 mi =",
+   "reference": {
+    "value": "4828.032",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/06",
+   "group": "units",
+   "source": "3 kPa =",
+   "reference": {
+    "value": "3000.0",
+    "dims": "-1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/07",
+   "group": "units",
+   "source": "3 kN =",
+   "reference": {
+    "value": "3000.0",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/08",
+   "group": "units",
+   "source": "3 bar =",
+   "reference": {
+    "value": "300000.0",
+    "dims": "-1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/09",
+   "group": "units",
+   "source": "3 atm =",
+   "reference": {
+    "value": "303975.0",
+    "dims": "-1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/10",
+   "group": "units",
+   "source": "3 psi =",
+   "reference": {
+    "value": "20684.271879505084010168020336",
+    "dims": "-1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/11",
+   "group": "units",
+   "source": "3 lbf =",
+   "reference": {
+    "value": "13.3446648457815",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/12",
+   "group": "units",
+   "source": "3 cal =",
+   "reference": {
+    "value": "12.552",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/13",
+   "group": "units",
+   "source": "3 eV =",
+   "reference": {
+    "value": "4.806529902e-19",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/14",
+   "group": "units",
+   "source": "3 hp =",
+   "reference": {
+    "value": "2237.09961474681066",
+    "dims": "2 1 -3 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/15",
+   "group": "units",
+   "source": "3 Hz =",
+   "reference": {
+    "value": "3.0",
+    "dims": "0 0 -1 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/16",
+   "group": "units",
+   "source": "3 kHz =",
+   "reference": {
+    "value": "3000.0",
+    "dims": "0 0 -1 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/17",
+   "group": "units",
+   "source": "3 rpm =",
+   "reference": {
+    "value": "0.314159265358979323846264338328",
+    "dims": "0 0 -1 0 0 0 0 1",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/18",
+   "group": "units",
+   "source": "3 ° =",
+   "reference": {
+    "value": "0.0523598775598298873077107230547",
+    "dims": "0 0 0 0 0 0 0 1",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/19",
+   "group": "units",
+   "source": "3 km/h =",
+   "reference": {
+    "value": "0.833333333333333333333333333333",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/20",
+   "group": "units",
+   "source": "3 mph =",
+   "reference": {
+    "value": "1.34112",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/21",
+   "group": "units",
+   "source": "3 knot =",
+   "reference": {
+    "value": "1.54333333333333333333333333333",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/22",
+   "group": "units",
+   "source": "3 lb =",
+   "reference": {
+    "value": "1.36077711",
+    "dims": "0 1 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/23",
+   "group": "units",
+   "source": "3 oz =",
+   "reference": {
+    "value": "0.085048569375",
+    "dims": "0 1 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/24",
+   "group": "units",
+   "source": "3 t =",
+   "reference": {
+    "value": "3000.0",
+    "dims": "0 1 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/25",
+   "group": "units",
+   "source": "3 g =",
+   "reference": {
+    "value": "0.003",
+    "dims": "0 1 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/26",
+   "group": "units",
+   "source": "3 ha =",
+   "reference": {
+    "value": "30000.0",
+    "dims": "2 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/27",
+   "group": "units",
+   "source": "3 acre =",
+   "reference": {
+    "value": "12140.5692672",
+    "dims": "2 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/28",
+   "group": "units",
+   "source": "3 gal =",
+   "reference": {
+    "value": "0.011356235352",
+    "dims": "3 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/29",
+   "group": "units",
+   "source": "3 °C =",
+   "reference": {
+    "value": "276.15",
+    "dims": "0 0 0 0 1 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/30",
+   "group": "units",
+   "source": "3 °F =",
+   "reference": {
+    "value": "257.038888888888888888888888889",
+    "dims": "0 0 0 0 1 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/31",
+   "group": "units",
+   "source": "3 K =",
+   "reference": {
+    "value": "3.0",
+    "dims": "0 0 0 0 1 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/32",
+   "group": "units",
+   "source": "2 m + 1 ft =",
+   "reference": {
+    "value": "2.3048",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/33",
+   "group": "units",
+   "source": "3 kg * 9.8 m/s^2 =",
+   "reference": {
+    "value": "29.4",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/34",
+   "group": "units",
+   "source": "(3 m/s)^2 =",
+   "reference": {
+    "value": "9.0",
+    "dims": "2 0 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/35",
+   "group": "units",
+   "source": "1 km / 1 h =",
+   "reference": {
+    "value": "0.277777777777777777777777777778",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/36",
+   "group": "units",
+   "source": "5 N * 2 m =",
+   "reference": {
+    "value": "10.0",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/37",
+   "group": "units",
+   "source": "10 m / 2 s =",
+   "reference": {
+    "value": "5.0",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/38",
+   "group": "units",
+   "source": "1/(9.81 m/s^2) =",
+   "reference": {
+    "value": "0.101936799184505606523955147808",
+    "dims": "-1 0 2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/39",
+   "group": "units",
+   "source": "sqrt(4 m^2) =",
+   "reference": {
+    "value": "2.0",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/40",
+   "group": "units",
+   "source": "1 V * 1 A =",
+   "reference": {
+    "value": "1.0",
+    "dims": "2 1 -3 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/41",
+   "group": "units",
+   "source": "1 Ω * 1 A =",
+   "reference": {
+    "value": "1.0",
+    "dims": "2 1 -3 -1 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/42",
+   "group": "units",
+   "source": "1 C / 1 s =",
+   "reference": {
+    "value": "1.0",
+    "dims": "0 0 0 1 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/43",
+   "group": "units",
+   "source": "1 Wb / 1 m^2 =",
+   "reference": {
+    "value": "1.0",
+    "dims": "0 1 -2 -1 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/44",
+   "group": "units",
+   "source": "1 F * 1 V =",
+   "reference": {
+    "value": "1.0",
+    "dims": "0 0 1 1 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/45",
+   "group": "units",
+   "source": "1 H * 1 A =",
+   "reference": {
+    "value": "1.0",
+    "dims": "2 1 -2 -1 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/46",
+   "group": "units",
+   "source": "1 J / 1 s =",
+   "reference": {
+    "value": "1.0",
+    "dims": "2 1 -3 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/47",
+   "group": "units",
+   "source": "1 N / 1 m^2 =",
+   "reference": {
+    "value": "1.0",
+    "dims": "-1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/48",
+   "group": "units",
+   "source": "1 kg * 1 m^2 / 1 s^2 =",
+   "reference": {
+    "value": "1.0",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/49",
+   "group": "units",
+   "source": "1 m * 1 kg =",
+   "reference": {
+    "value": "1.0",
+    "dims": "1 1 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/50",
+   "group": "units",
+   "source": "2 m / 4 m =",
+   "reference": {
+    "value": "0.5",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/51",
+   "group": "units",
+   "source": "2 kHz * 3 ms =",
+   "reference": {
+    "value": "6.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/52",
+   "group": "units",
+   "source": "1500 W * 2 h =",
+   "reference": {
+    "value": "10800000.0",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/53",
+   "group": "units",
+   "source": "9.81 m/s^2 * 70 kg =",
+   "reference": {
+    "value": "686.7",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/54",
+   "group": "units",
+   "source": "5 m/s * 3 s =",
+   "reference": {
+    "value": "15.0",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/55",
+   "group": "units",
+   "source": "0.5 * 2 kg * (3 m/s)^2 =",
+   "reference": {
+    "value": "9.0",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/56",
+   "group": "units",
+   "source": "1 mm * 1 mm =",
+   "reference": {
+    "value": "1.0e-6",
+    "dims": "2 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/57",
+   "group": "units",
+   "source": "1 kg/m^3 =",
+   "reference": {
+    "value": "1.0",
+    "dims": "-3 1 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "units/58",
+   "group": "units",
+   "source": "2 mol/s =",
+   "reference": {
+    "value": "2.0",
+    "dims": "0 0 -1 0 0 1 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "conversions/00",
+   "group": "conversions",
+   "source": "20 °C to K =",
+   "reference": {
+    "value": "293.15",
+    "dims": "0 0 0 0 1 0 0 0",
+    "by": "definition",
+    "unit": "K"
+   }
+  },
+  {
+   "id": "conversions/01",
+   "group": "conversions",
+   "source": "68 °F to °C =",
+   "reference": {
+    "value": "293.15",
+    "dims": "0 0 0 0 1 0 0 0",
+    "by": "definition",
+    "unit": "°C"
+   }
+  },
+  {
+   "id": "conversions/02",
+   "group": "conversions",
+   "source": "300 K to °C =",
+   "reference": {
+    "value": "300.0",
+    "dims": "0 0 0 0 1 0 0 0",
+    "by": "definition",
+    "unit": "°C"
+   }
+  },
+  {
+   "id": "conversions/03",
+   "group": "conversions",
+   "source": "37 °C to °F =",
+   "reference": {
+    "value": "310.15",
+    "dims": "0 0 0 0 1 0 0 0",
+    "by": "definition",
+    "unit": "°F"
+   }
+  },
+  {
+   "id": "conversions/04",
+   "group": "conversions",
+   "source": "0 K to °C =",
+   "reference": {
+    "value": "0.0",
+    "dims": "0 0 0 0 1 0 0 0",
+    "by": "definition",
+    "unit": "°C"
+   }
+  },
+  {
+   "id": "conversions/05",
+   "group": "conversions",
+   "source": "1 atm to kPa =",
+   "reference": {
+    "value": "101325.0",
+    "dims": "-1 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "kPa"
+   }
+  },
+  {
+   "id": "conversions/06",
+   "group": "conversions",
+   "source": "1 bar to psi =",
+   "reference": {
+    "value": "100000.0",
+    "dims": "-1 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "psi"
+   }
+  },
+  {
+   "id": "conversions/07",
+   "group": "conversions",
+   "source": "60 mph to km/h =",
+   "reference": {
+    "value": "26.8224",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition",
+    "unit": "km/h"
+   }
+  },
+  {
+   "id": "conversions/08",
+   "group": "conversions",
+   "source": "1 cal to J =",
+   "reference": {
+    "value": "4.184",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "J"
+   }
+  },
+  {
+   "id": "conversions/09",
+   "group": "conversions",
+   "source": "1 eV to J =",
+   "reference": {
+    "value": "1.602176634e-19",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "J"
+   }
+  },
+  {
+   "id": "conversions/10",
+   "group": "conversions",
+   "source": "90 ° to rad =",
+   "reference": {
+    "value": "1.57079632679489661923132169164",
+    "dims": "0 0 0 0 0 0 0 1",
+    "by": "definition",
+    "unit": "rad"
+   }
+  },
+  {
+   "id": "conversions/11",
+   "group": "conversions",
+   "source": "1 rad to ° =",
+   "reference": {
+    "value": "1.0",
+    "dims": "0 0 0 0 0 0 0 1",
+    "by": "definition",
+    "unit": "°"
+   }
+  },
+  {
+   "id": "conversions/12",
+   "group": "conversions",
+   "source": "1 L to m^3 =",
+   "reference": {
+    "value": "0.001",
+    "dims": "3 0 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "m^3"
+   }
+  },
+  {
+   "id": "conversions/13",
+   "group": "conversions",
+   "source": "1 ha to m^2 =",
+   "reference": {
+    "value": "10000.0",
+    "dims": "2 0 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "m^2"
+   }
+  },
+  {
+   "id": "conversions/14",
+   "group": "conversions",
+   "source": "100 km/h to m/s =",
+   "reference": {
+    "value": "27.7777777777777777777777777778",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition",
+    "unit": "m/s"
+   }
+  },
+  {
+   "id": "conversions/15",
+   "group": "conversions",
+   "source": "1 kN to N =",
+   "reference": {
+    "value": "1000.0",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "N"
+   }
+  },
+  {
+   "id": "conversions/16",
+   "group": "conversions",
+   "source": "1 h to s =",
+   "reference": {
+    "value": "3600.0",
+    "dims": "0 0 1 0 0 0 0 0",
+    "by": "definition",
+    "unit": "s"
+   }
+  },
+  {
+   "id": "conversions/17",
+   "group": "conversions",
+   "source": "1 lbf to N =",
+   "reference": {
+    "value": "4.4482216152605",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "N"
+   }
+  },
+  {
+   "id": "conversions/18",
+   "group": "conversions",
+   "source": "1 hp to W =",
+   "reference": {
+    "value": "745.69987158227022",
+    "dims": "2 1 -3 0 0 0 0 0",
+    "by": "definition",
+    "unit": "W"
+   }
+  },
+  {
+   "id": "conversions/19",
+   "group": "conversions",
+   "source": "1 knot to m/s =",
+   "reference": {
+    "value": "0.514444444444444444444444444444",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition",
+    "unit": "m/s"
+   }
+  },
+  {
+   "id": "conversions/20",
+   "group": "conversions",
+   "source": "1 gal to L =",
+   "reference": {
+    "value": "0.003785411784",
+    "dims": "3 0 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "L"
+   }
+  },
+  {
+   "id": "conversions/21",
+   "group": "conversions",
+   "source": "1 acre to m^2 =",
+   "reference": {
+    "value": "4046.8564224",
+    "dims": "2 0 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "m^2"
+   }
+  },
+  {
+   "id": "conversions/22",
+   "group": "conversions",
+   "source": "12 in to ft =",
+   "reference": {
+    "value": "0.3048",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "ft"
+   }
+  },
+  {
+   "id": "conversions/23",
+   "group": "conversions",
+   "source": "1 mi to km =",
+   "reference": {
+    "value": "1609.344",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "km"
+   }
+  },
+  {
+   "id": "conversions/24",
+   "group": "conversions",
+   "source": "1 lb to kg =",
+   "reference": {
+    "value": "0.45359237",
+    "dims": "0 1 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "kg"
+   }
+  },
+  {
+   "id": "conversions/25",
+   "group": "conversions",
+   "source": "1 oz to g =",
+   "reference": {
+    "value": "0.028349523125",
+    "dims": "0 1 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "g"
+   }
+  },
+  {
+   "id": "conversions/26",
+   "group": "conversions",
+   "source": "1 d to h =",
+   "reference": {
+    "value": "86400.0",
+    "dims": "0 0 1 0 0 0 0 0",
+    "by": "definition",
+    "unit": "h"
+   }
+  },
+  {
+   "id": "conversions/27",
+   "group": "conversions",
+   "source": "1 m^3 to L =",
+   "reference": {
+    "value": "1.0",
+    "dims": "3 0 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "L"
+   }
+  },
+  {
+   "id": "conversions/28",
+   "group": "conversions",
+   "source": "1 mL to cm^3 =",
+   "reference": {
+    "value": "1.0e-6",
+    "dims": "3 0 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "cm^3"
+   }
+  },
+  {
+   "id": "conversions/29",
+   "group": "conversions",
+   "source": "1 GPa to MPa =",
+   "reference": {
+    "value": "1000000000.0",
+    "dims": "-1 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "MPa"
+   }
+  },
+  {
+   "id": "conversions/30",
+   "group": "conversions",
+   "source": "1 km^2 to m^2 =",
+   "reference": {
+    "value": "1000000.0",
+    "dims": "2 0 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "m^2"
+   }
+  },
+  {
+   "id": "conversions/31",
+   "group": "conversions",
+   "source": "1 m/s to km/h =",
+   "reference": {
+    "value": "1.0",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition",
+    "unit": "km/h"
+   }
+  },
+  {
+   "id": "conversions/32",
+   "group": "conversions",
+   "source": "1500 W * 2 h to kJ =",
+   "reference": {
+    "value": "10800000.0",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "kJ"
+   }
+  },
+  {
+   "id": "conversions/33",
+   "group": "conversions",
+   "source": "(3 m/s)^2 to J/kg =",
+   "reference": {
+    "value": "9.0",
+    "dims": "2 0 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "J/kg"
+   }
+  },
+  {
+   "id": "conversions/34",
+   "group": "conversions",
+   "source": "1 N * 1 m to J =",
+   "reference": {
+    "value": "1.0",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "J"
+   }
+  },
+  {
+   "id": "conversions/35",
+   "group": "conversions",
+   "source": "1 kWh to J =",
+   "reference": {
+    "value": "3600000.0",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "J"
+   }
+  },
+  {
+   "id": "conversions/36",
+   "group": "conversions",
+   "source": "1 BTU to J =",
+   "reference": {
+    "value": "1055.05585262",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition",
+    "unit": "J"
+   }
+  },
+  {
+   "id": "conversions/37",
+   "group": "conversions",
+   "source": "1 rpm to rad/s =",
+   "reference": {
+    "value": "0.104719755119659774615421446109",
+    "dims": "0 0 -1 0 0 0 0 1",
+    "by": "definition",
+    "unit": "rad/s"
+   }
+  },
+  {
+   "id": "conversions/dimension",
+   "group": "conversions",
+   "source": "2 m to s =",
+   "reference": {
+    "error": true,
+    "note": "a conversion between dimensions is an error (decision 24); Qalculate answers 2 m"
+   }
+  },
+  {
+   "id": "units/kg-plus-s",
+   "group": "errors",
+   "source": "2 kg + 3 s =",
+   "reference": {
+    "error": true
+   }
+  },
+  {
+   "id": "units/m-plus-number",
+   "group": "errors",
+   "source": "2 m + 3 =",
+   "reference": {
+    "error": true
+   }
+  },
+  {
+   "id": "units/divide-by-zero",
+   "group": "errors",
+   "source": "1 m / 0 s =",
+   "reference": {
+    "error": true
+   }
+  },
+  {
+   "id": "units/celsius-sum",
+   "group": "errors",
+   "source": "20 °C + 5 °C =",
+   "reference": {
+    "error": true,
+    "note": "two temperatures in °C do not add (decision 25); Qalculate answers 25 °C"
+   }
+  },
+  {
+   "id": "units/celsius-product",
+   "group": "errors",
+   "source": "2 * 20 °C =",
+   "reference": {
+    "error": true,
+    "note": "a temperature in °C is not multiplied (decision 25); Qalculate answers 40 °C"
+   }
+  },
+  {
+   "id": "units/celsius-difference",
+   "group": "units",
+   "source": "20 °C - 10 °C =",
+   "reference": {
+    "value": "10",
+    "dims": "0 0 0 0 1 0 0 0",
+    "by": "definition",
+    "note": "a difference of temperatures is 10 K (decision 25)"
+   }
+  },
+  {
+   "id": "units/celsius-plus-kelvin",
+   "group": "units",
+   "source": "20 °C + 5 K =",
+   "reference": {
+    "value": "298.15",
+    "dims": "0 0 0 0 1 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "symbolic/00",
+   "group": "symbolic",
+   "source": "factor(x^2 - 5x + 6) =",
+   "reference": {
+    "equivalent": "(x-2)*(x-3)",
+    "vars": [
+     "x"
+    ]
+   }
+  },
+  {
+   "id": "symbolic/01",
+   "group": "symbolic",
+   "source": "factor(x^4 - 1) =",
+   "reference": {
+    "equivalent": "x**4 - 1",
+    "vars": [
+     "x"
+    ]
+   }
+  },
+  {
+   "id": "symbolic/02",
+   "group": "symbolic",
+   "source": "expand((x + 1)^3) =",
+   "reference": {
+    "equivalent": "(x+1)**3",
+    "vars": [
+     "x"
+    ]
+   }
+  },
+  {
+   "id": "symbolic/03",
+   "group": "symbolic",
+   "source": "diff(x^3*sin(x), x) =",
+   "reference": {
+    "equivalent": "3*x**2*sin(x) + x**3*cos(x)",
+    "vars": [
+     "x"
+    ]
+   }
+  },
+  {
+   "id": "symbolic/04",
+   "group": "symbolic",
+   "source": "diff(x^3, x, 2, 1) =",
+   "reference": {
+    "value": "6.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(6)"
+   }
+  },
+  {
+   "id": "symbolic/05",
+   "group": "symbolic",
+   "source": "integrate(x*sin(x), x) =",
+   "reference": {
+    "antiderivative": "x*sin(x)",
+    "var": "x"
+   }
+  },
+  {
+   "id": "symbolic/06",
+   "group": "symbolic",
+   "source": "integrate(1/x, x) =",
+   "reference": {
+    "antiderivative": "1/x",
+    "var": "x"
+   }
+  },
+  {
+   "id": "symbolic/07",
+   "group": "symbolic",
+   "source": "integrate(x^3*tan(x)^4, x) =",
+   "reference": {
+    "antiderivative": "x**3*tan(x)**4",
+    "var": "x",
+    "note": "Giac's answer is wrong (giac-flow-bench KI-001)"
+   }
+  },
+  {
+   "id": "symbolic/08",
+   "group": "symbolic",
+   "source": "integrate(x^2, 0, 1, x) =",
+   "reference": {
+    "value": "0.333333333333333333333333333333",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(1)/3"
+   }
+  },
+  {
+   "id": "symbolic/09",
+   "group": "symbolic",
+   "source": "integrate(exp(-x^2), 0, 1, x) =",
+   "reference": {
+    "value": "0.746824132812427025399467436132",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.quad(lambda x: mp.exp(-x**2), [0, 1])"
+   }
+  },
+  {
+   "id": "symbolic/10",
+   "group": "symbolic",
+   "source": "integrate(sqrt(1 - x^2), -1, 1, x) =",
+   "reference": {
+    "value": "1.57079632679489661923132169164",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.pi/2"
+   }
+  },
+  {
+   "id": "symbolic/11",
+   "group": "symbolic",
+   "source": "limit(sin(x)/x, 0, x) =",
+   "reference": {
+    "value": "1.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(1)"
+   }
+  },
+  {
+   "id": "symbolic/12",
+   "group": "symbolic",
+   "source": "limit((1 + 1/n)^n, infinity, n) =",
+   "reference": {
+    "value": "2.71828182845904523536028747135",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.e"
+   }
+  },
+  {
+   "id": "symbolic/13",
+   "group": "symbolic",
+   "source": "sum(1/k^2, 1, infinity, k) =",
+   "reference": {
+    "value": "1.64493406684822643647241516665",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.pi**2/6"
+   }
+  },
+  {
+   "id": "symbolic/14",
+   "group": "symbolic",
+   "source": "sum(k, 1, 100, k) =",
+   "reference": {
+    "value": "5050.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(5050)"
+   }
+  },
+  {
+   "id": "symbolic/15",
+   "group": "symbolic",
+   "source": "product(k, 1, 10, k) =",
+   "reference": {
+    "value": "3628800.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.factorial(10)"
+   }
+  },
+  {
+   "id": "symbolic/16",
+   "group": "symbolic",
+   "source": "taylor(exp(x), x, 0, 4) =",
+   "reference": {
+    "equivalent": "1 + x + x**2/2 + x**3/6 + x**4/24",
+    "vars": [
+     "x"
+    ]
+   }
+  },
+  {
+   "id": "symbolic/17",
+   "group": "symbolic",
+   "source": "solve(x^2 = 4, x) =",
+   "reference": {
+    "values": [
+     "-2",
+     "2"
+    ]
+   }
+  },
+  {
+   "id": "symbolic/18",
+   "group": "symbolic",
+   "source": "solve(x^3 - 6x^2 + 11x - 6 = 0, x) =",
+   "reference": {
+    "values": [
+     "1",
+     "2",
+     "3"
+    ]
+   }
+  },
+  {
+   "id": "symbolic/19",
+   "group": "symbolic",
+   "source": "dsolve(diff(y, x) = 2x, 4, 1) =",
+   "reference": {
+    "equivalent": "x**2 + 3",
+    "vars": [
+     "x"
+    ]
+   }
+  },
+  {
+   "id": "definitions/function",
+   "group": "definitions",
+   "regions": [
+    "f(x) := x^2 + 1",
+    "f(3) ="
+   ],
+   "reference": {
+    "value": "10.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(10)"
+   }
+  },
+  {
+   "id": "definitions/force",
+   "group": "definitions",
+   "regions": [
+    "mass := 2 kg",
+    "accel := 3 m/s^2",
+    "force := mass*accel",
+    "force ="
+   ],
+   "reference": {
+    "value": "6.0",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "definitions/area",
+   "group": "definitions",
+   "regions": [
+    "r := 5 cm",
+    "A := pi*r^2",
+    "A ="
+   ],
+   "reference": {
+    "value": "0.0078539816339744830961566084582",
+    "dims": "2 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "definitions/trip",
+   "group": "definitions",
+   "regions": [
+    "v := 72 km/h",
+    "t := 30 min",
+    "dist := v*t",
+    "dist to km ="
+   ],
+   "reference": {
+    "value": "36000.0",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition",
+    "unit": "km"
+   }
+  },
+  {
+   "id": "definitions/derivative",
+   "group": "definitions",
+   "regions": [
+    "g(x) := diff(x^3, x)",
+    "g(2) ="
+   ],
+   "reference": {
+    "value": "12.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(12)"
+   }
+  },
+  {
+   "id": "definitions/gravity",
+   "group": "definitions",
+   "regions": [
+    "w := 70 kg * ℊ",
+    "w ="
+   ],
+   "reference": {
+    "value": "686.4655",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "format/p4-0",
+   "group": "format",
+   "source": "pi =",
+   "reference": {
+    "value": "3.14159265358979323846264338328",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.pi"
+   },
+   "precision": 4
+  },
+  {
+   "id": "format/p4-1",
+   "group": "format",
+   "source": "200/3 =",
+   "reference": {
+    "value": "66.6666666666666666666666666667",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(200)/3"
+   },
+   "precision": 4
+  },
+  {
+   "id": "format/p4-2",
+   "group": "format",
+   "source": "12345.6789 m =",
+   "reference": {
+    "value": "12345.6789",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   },
+   "precision": 4
+  },
+  {
+   "id": "format/p4-3",
+   "group": "format",
+   "source": "1.234e-4 m/s =",
+   "reference": {
+    "value": "0.0001234",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition"
+   },
+   "precision": 4
+  },
+  {
+   "id": "format/p4-4",
+   "group": "format",
+   "source": "2^70 =",
+   "reference": {
+    "value": "1180591620717411303424.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(2)**70"
+   },
+   "precision": 4
+  },
+  {
+   "id": "format/p10-0",
+   "group": "format",
+   "source": "pi =",
+   "reference": {
+    "value": "3.14159265358979323846264338328",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.pi"
+   },
+   "precision": 10
+  },
+  {
+   "id": "format/p10-1",
+   "group": "format",
+   "source": "200/3 =",
+   "reference": {
+    "value": "66.6666666666666666666666666667",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(200)/3"
+   },
+   "precision": 10
+  },
+  {
+   "id": "format/p10-2",
+   "group": "format",
+   "source": "12345.6789 m =",
+   "reference": {
+    "value": "12345.6789",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   },
+   "precision": 10
+  },
+  {
+   "id": "format/p10-3",
+   "group": "format",
+   "source": "1.234e-4 m/s =",
+   "reference": {
+    "value": "0.0001234",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition"
+   },
+   "precision": 10
+  },
+  {
+   "id": "format/p10-4",
+   "group": "format",
+   "source": "2^70 =",
+   "reference": {
+    "value": "1180591620717411303424.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(2)**70"
+   },
+   "precision": 10
+  },
+  {
+   "id": "format/p15-0",
+   "group": "format",
+   "source": "pi =",
+   "reference": {
+    "value": "3.14159265358979323846264338328",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.pi"
+   },
+   "precision": 15
+  },
+  {
+   "id": "format/p15-1",
+   "group": "format",
+   "source": "200/3 =",
+   "reference": {
+    "value": "66.6666666666666666666666666667",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(200)/3"
+   },
+   "precision": 15
+  },
+  {
+   "id": "format/p15-2",
+   "group": "format",
+   "source": "12345.6789 m =",
+   "reference": {
+    "value": "12345.6789",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   },
+   "precision": 15
+  },
+  {
+   "id": "format/p15-3",
+   "group": "format",
+   "source": "1.234e-4 m/s =",
+   "reference": {
+    "value": "0.0001234",
+    "dims": "1 0 -1 0 0 0 0 0",
+    "by": "definition"
+   },
+   "precision": 15
+  },
+  {
+   "id": "format/p15-4",
+   "group": "format",
+   "source": "2^70 =",
+   "reference": {
+    "value": "1180591620717411303424.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(2)**70"
+   },
+   "precision": 15
+  },
+  {
+   "id": "format/scientific-0",
+   "group": "format",
+   "source": "123456.789 N =",
+   "reference": {
+    "value": "123456.789",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   },
+   "format": {
+    "mode": "scientific",
+    "places": 3
+   }
+  },
+  {
+   "id": "format/scientific-1",
+   "group": "format",
+   "source": "0.000123456 m =",
+   "reference": {
+    "value": "0.000123456",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   },
+   "format": {
+    "mode": "scientific",
+    "places": 3
+   }
+  },
+  {
+   "id": "format/scientific-2",
+   "group": "format",
+   "source": "1/3 =",
+   "reference": {
+    "value": "0.333333333333333333333333333333",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(1)/3"
+   },
+   "format": {
+    "mode": "scientific",
+    "places": 3
+   }
+  },
+  {
+   "id": "format/engineering-0",
+   "group": "format",
+   "source": "123456.789 N =",
+   "reference": {
+    "value": "123456.789",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   },
+   "format": {
+    "mode": "engineering",
+    "places": 3
+   }
+  },
+  {
+   "id": "format/engineering-1",
+   "group": "format",
+   "source": "0.000123456 m =",
+   "reference": {
+    "value": "0.000123456",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   },
+   "format": {
+    "mode": "engineering",
+    "places": 3
+   }
+  },
+  {
+   "id": "format/engineering-2",
+   "group": "format",
+   "source": "1/3 =",
+   "reference": {
+    "value": "0.333333333333333333333333333333",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(1)/3"
+   },
+   "format": {
+    "mode": "engineering",
+    "places": 3
+   }
+  },
+  {
+   "id": "format/decimal-0",
+   "group": "format",
+   "source": "123456.789 N =",
+   "reference": {
+    "value": "123456.789",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   },
+   "format": {
+    "mode": "decimal",
+    "places": 2
+   }
+  },
+  {
+   "id": "format/decimal-1",
+   "group": "format",
+   "source": "0.000123456 m =",
+   "reference": {
+    "value": "0.000123456",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   },
+   "format": {
+    "mode": "decimal",
+    "places": 2
+   }
+  },
+  {
+   "id": "format/decimal-2",
+   "group": "format",
+   "source": "1/3 =",
+   "reference": {
+    "value": "0.333333333333333333333333333333",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(1)/3"
+   },
+   "format": {
+    "mode": "decimal",
+    "places": 2
+   }
+  },
+  {
+   "id": "format/general-0",
+   "group": "format",
+   "source": "123456.789 N =",
+   "reference": {
+    "value": "123456.789",
+    "dims": "1 1 -2 0 0 0 0 0",
+    "by": "definition"
+   },
+   "format": {
+    "mode": "general",
+    "places": 3
+   }
+  },
+  {
+   "id": "format/general-1",
+   "group": "format",
+   "source": "0.000123456 m =",
+   "reference": {
+    "value": "0.000123456",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   },
+   "format": {
+    "mode": "general",
+    "places": 3
+   }
+  },
+  {
+   "id": "format/general-2",
+   "group": "format",
+   "source": "1/3 =",
+   "reference": {
+    "value": "0.333333333333333333333333333333",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(1)/3"
+   },
+   "format": {
+    "mode": "general",
+    "places": 3
+   }
+  }
+ ]
+}

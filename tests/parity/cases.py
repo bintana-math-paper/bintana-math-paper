@@ -1,0 +1,454 @@
+#!/usr/bin/env python3
+"""The parity corpus's cases and their independent references.
+
+    python3 tests/parity/cases.py          # writes tests/parity/cases.json
+    python3 tests/parity/cases.py --check  # fails when cases.json is stale
+
+A reference never comes from the engine being judged:
+
+- a number is computed here with mpmath at 50 digits from its own
+  expression ("by": "mpmath");
+- a quantity is computed from the exact unit definitions below (NIST SP 811,
+  SI 2019), cross-checked against sympy.physics.units where it has the unit
+  ("by": "definition");
+- an expression is a SymPy expression an answer must equal at sample points
+  ("equivalent"), or the integrand an antiderivative must differentiate to
+  ("antiderivative");
+- "error": true is an answer that must be an error.  Some say so because a
+  decision of the replacement plan says so (`note`), not because Qalculate
+  does: 2 m to s is an error, though Qalculate answers 2 m.
+
+A case's `regions` are sources (or region objects) evaluated in one paper;
+the last is the one judged.  `precision` is the paper's; `format` a region
+format whose shown text is frozen too.
+"""
+import json
+import sys
+from fractions import Fraction as F
+from pathlib import Path
+
+import mpmath
+
+mpmath.mp.dps = 50
+HERE = Path(__file__).resolve().parent
+DIMS = ["L", "M", "T", "I", "Θ", "N", "J", "A"]
+
+# ---------------------------------------------------------------- units
+# symbol: (factor to SI, dimensions, prefixable).  Exact where the
+# definition is exact.
+def d(text):
+    out = [0] * 8
+    for part in text.split():
+        name, _, power = part.partition("^")
+        out[DIMS.index(name)] += int(power or 1)
+    return tuple(out)
+
+PI = mpmath.pi
+UNITS = {
+    "m": (1, d("L"), True), "g": (F(1, 1000), d("M"), True),
+    "s": (1, d("T"), True), "A": (1, d("I"), True), "K": (1, d("Θ"), True),
+    "mol": (1, d("N"), True), "cd": (1, d("J"), True),
+    "rad": (1, d("A"), True), "°": (PI / 180, d("A"), False),
+    "rpm": (2 * PI / 60, d("A T^-1"), False),
+    "min": (60, d("T"), False), "h": (3600, d("T"), False),
+    "d": (86400, d("T"), False),
+    "in": (F("0.0254"), d("L"), False), "ft": (F("0.3048"), d("L"), False),
+    "yd": (F("0.9144"), d("L"), False), "mi": (F("1609.344"), d("L"), False),
+    "nmi": (1852, d("L"), False),
+    "t": (1000, d("M"), False), "lb": (F("0.45359237"), d("M"), False),
+    "oz": (F("0.45359237") / 16, d("M"), False),
+    "N": (1, d("M L T^-2"), True), "Pa": (1, d("M L^-1 T^-2"), True),
+    "J": (1, d("M L^2 T^-2"), True), "W": (1, d("M L^2 T^-3"), True),
+    "C": (1, d("T I"), True), "V": (1, d("M L^2 T^-3 I^-1"), True),
+    "F": (1, d("M^-1 L^-2 T^4 I^2"), True), "Ω": (1, d("M L^2 T^-3 I^-2"), True),
+    "H": (1, d("M L^2 T^-2 I^-2"), True), "T": (1, d("M T^-2 I^-1"), True),
+    "Wb": (1, d("M L^2 T^-2 I^-1"), True), "Hz": (1, d("T^-1"), True),
+    "L": (F(1, 1000), d("L^3"), True), "bar": (100000, d("M L^-1 T^-2"), True),
+    "atm": (101325, d("M L^-1 T^-2"), False),
+    # lbf = lb * standard gravity; psi = lbf / in^2
+    "lbf": (F("0.45359237") * F("9.80665"), d("M L T^-2"), False),
+    "psi": (F("0.45359237") * F("9.80665") / F("0.0254") ** 2, d("M L^-1 T^-2"), False),
+    "cal": (F("4.184"), d("M L^2 T^-2"), True),
+    "eV": (F("1.602176634e-19"), d("M L^2 T^-2"), True),
+    "Wh": (3600, d("M L^2 T^-2"), True),
+    "BTU": (F("1055.05585262"), d("M L^2 T^-2"), False),
+    # mechanical horsepower: 550 ft*lbf/s
+    "hp": (550 * F("0.3048") * F("0.45359237") * F("9.80665"), d("M L^2 T^-3"), False),
+    "ha": (10000, d("L^2"), False), "acre": (F("4046.8564224"), d("L^2"), False),
+    "gal": (F("0.003785411784"), d("L^3"), False),
+    "knot": (F(1852, 3600), d("L T^-1"), False),
+    "mph": (F("1609.344") / 3600, d("L T^-1"), False),
+}
+AFFINE = {"°C": (1, F("273.15")), "°F": (F(5, 9), F("459.67") * F(5, 9))}
+PREFIXES = {"k": 3, "M": 6, "G": 9, "m": -3, "μ": -6, "µ": -6, "n": -9, "c": -2,
+            "da": 1, "h": 2}
+
+# sympy.physics.units names, for the cross-check; nmi is left out: SymPy's
+# nautical mile is 6076 ft (1851.9648 m), not the international 1852 m.
+SYMPY = {"m": "meter", "ft": "foot", "in": "inch", "yd": "yard", "mi": "mile",
+         "lb": "pound", "g": "gram", "t": "tonne", "min": "minute", "h": "hour",
+         "d": "day", "N": "newton", "Pa": "pascal", "bar": "bar", "atm": "atmosphere",
+         "psi": "psi", "J": "joule", "eV": "electronvolt", "W": "watt", "ha": "hectare",
+         "L": "liter", "V": "volt", "Ω": "ohm", "F": "farad", "H": "henry",
+         "T": "tesla", "Wb": "weber", "C": "coulomb", "Hz": "hertz"}
+
+
+def symbol(name):
+    if name in UNITS:
+        f, dims, _ = UNITS[name]
+        return mpmath.mpf(f.numerator) / f.denominator if isinstance(f, F) else mpmath.mpf(f), dims
+    for prefix, power in sorted(PREFIXES.items(), key=lambda p: -len(p[0])):
+        root = name[len(prefix):]
+        if name.startswith(prefix) and root in UNITS and UNITS[root][2]:
+            f, dims = symbol(root)
+            return f * mpmath.mpf(10) ** power, dims
+    raise KeyError(name)
+
+
+def cross_check():
+    from sympy.physics import units as u
+    from sympy.physics.units import convert_to
+    base = [u.kilogram, u.meter, u.second, u.ampere, u.kelvin, u.mole, u.candela]
+    for ours, theirs in SYMPY.items():
+        value = convert_to(1 * getattr(u, theirs), base)
+        number = float(value.as_coeff_Mul()[0])
+        mine = float(symbol(ours)[0])
+        assert abs(number - mine) <= 1e-12 * abs(mine), (ours, number, mine)
+
+
+class Q:
+    """A quantity: an mpf in SI and dimensions; `scale` for °C/°F."""
+    def __init__(self, value, dims=(0,) * 8, scale=None):
+        self.value, self.dims, self.scale = mpmath.mpf(value), tuple(dims), scale
+
+    def __mul__(self, o):
+        o = o if isinstance(o, Q) else Q(o)
+        return Q(self.value * o.value, [a + b for a, b in zip(self.dims, o.dims)])
+
+    def __truediv__(self, o):
+        o = o if isinstance(o, Q) else Q(o)
+        return Q(self.value / o.value, [a - b for a, b in zip(self.dims, o.dims)])
+
+    def __rtruediv__(self, o):
+        return Q(o) / self
+
+    __rmul__ = __mul__
+
+    def __add__(self, o):
+        o = o if isinstance(o, Q) else Q(o)
+        assert self.dims[:7] == o.dims[:7], "dimensions"
+        return Q(self.value + o.value, self.dims)
+
+    def __pow__(self, n):
+        return Q(self.value ** n, [a * n for a in self.dims])
+
+
+def quantity(source):
+    """`3 kg * 9.8 m/s^2` -> Q, with units the table defines."""
+    import re
+    text = source.replace("^", "**").replace("⋅", "*")
+    for name, (factor, offset) in AFFINE.items():
+        if name in text:
+            number = text.replace(name, "").strip()
+            return Q(mpmath.mpf(number) * (mpmath.mpf(factor.numerator) / factor.denominator)
+                     + mpmath.mpf(offset.numerator) / offset.denominator, d("Θ"), name)
+    tokens = re.findall(r"[A-Za-zμµΩ°]+|\d+\.?\d*(?:e-?\d+)?|\*\*|[-+*/()]|\S", text)
+    out = []
+    i = 0
+    while i < len(tokens):
+        token = tokens[i]
+        if re.fullmatch(r"[\d.]+(?:e-?\d+)?", token):
+            number = "mpf(%r)" % token
+            # a number and the unit right after it are one quantity:
+            # 2 m / 4 m is (2 m)/(4 m), and 2 m^2 is 2 (m^2)
+            if i + 1 < len(tokens) and tokens[i + 1] not in FUNCTIONS and \
+                    re.fullmatch(r"[A-Za-zμµΩ°]+", tokens[i + 1]):
+                symbol(tokens[i + 1])
+                unit = "U(%r)" % tokens[i + 1]
+                i += 2
+                if i + 1 < len(tokens) and tokens[i] == "**":
+                    unit += "**" + tokens[i + 1]
+                    i += 2
+                out.append("(" + number + "*" + unit + ")")
+                continue
+            out.append(number)
+        elif token in FUNCTIONS:
+            out.append(token)
+        elif re.fullmatch(r"[A-Za-zμµΩ°]+", token):
+            symbol(token)
+            out.append("U(%r)" % token)
+        else:
+            out.append(token)
+        i += 1
+    scope = {"U": lambda n: Q(*symbol(n)), "mpf": mpmath.mpf, "__builtins__": {}}
+    scope.update(FUNCTIONS)
+    return eval(" ".join(out), scope)
+
+
+FUNCTIONS = {"sqrt": lambda q: (q if isinstance(q, Q) else Q(q)) ** mpmath.mpf("0.5")}
+
+
+def dims_text(dims):
+    return " ".join(str(int(round(float(x)))) for x in dims)
+
+
+def number(value):
+    return mpmath.nstr(value, 30, min_fixed=-5, max_fixed=30).rstrip(".")
+
+
+def ref_quantity(source, unit=None, note=None):
+    q = quantity(source)
+    out = {"value": number(q.value), "dims": dims_text(q.dims), "by": "definition"}
+    if unit:
+        out["unit"] = unit
+    if note:
+        out["note"] = note
+    return out
+
+
+def ref_number(expression):
+    value = eval(expression, {"mp": mpmath, "mpf": mpmath.mpf, "pi": mpmath.pi,
+                              "e": mpmath.e, "__builtins__": {}})
+    return {"value": number(value), "dims": dims_text((0,) * 8), "by": "mpmath",
+            "expression": expression}
+
+
+def error(note=None):
+    out = {"error": True}
+    if note:
+        out["note"] = note
+    return out
+
+
+# ---------------------------------------------------------------- cases
+CASES = []
+
+
+def case(id, group, source, reference=None, **more):
+    item = {"id": id, "group": group}
+    if isinstance(source, list):
+        item["regions"] = source
+    else:
+        item["source"] = source
+    if reference is not None:
+        item["reference"] = reference
+    item.update(more)
+    CASES.append(item)
+
+
+def arithmetic():
+    g = "arithmetic"
+    for i, (source, mp) in enumerate([
+        ("200/3", "mpf(200)/3"), ("1/3", "mpf(1)/3"), ("1/7", "mpf(1)/7"),
+        ("0.1 + 0.2", "mpf('0.3')"), ("200/3 - 66", "mpf(2)/3"),
+        ("sqrt(8)", "mp.sqrt(8)"), ("2^0.5", "mp.sqrt(2)"), ("2^64", "mpf(2)**64"),
+        ("3^40", "mpf(3)**40"), ("10^400", "mpf(10)**400"),
+        ("factorial(100)", "mp.factorial(100)"), ("exp(1000)", "mp.exp(1000)"),
+        ("exp(2)", "mp.exp(2)"), ("ln(8)/ln(2)", "mpf(3)"),
+        ("cos(pi/6)", "mp.sqrt(3)/2"), ("sqrt(2)^2 - 2", "mpf(0)"),
+        ("cos(pi/2)", "mpf(0)"), ("(1 + 1e-20) - 1", "mpf('1e-20')"),
+        ("mod(-7, 3)", "mpf(2)"), ("rem(-7, 3)", "mpf(-1)"),
+        ("2^-3", "mpf(1)/8"), ("-2^2", "mpf(-4)"), ("(-8)^(1/3)", None),
+        ("e^(i*pi)", "mpf(-1)"),
+    ]):
+        case("arithmetic/%02d" % i, g, source + " =",
+             ref_number(mp) if mp else None)
+    case("arithmetic/sqrt-negative", g, "sqrt(-4) =", {"equivalent": "2*I", "vars": []})
+    case("arithmetic/complex-product", g, "(2 + 3i)*(1 - i) =",
+         {"equivalent": "5 + I", "vars": []})
+    case("arithmetic/divide-by-zero", g, "1/0 =", error())
+
+
+def functions():
+    g = "functions"
+    for i, (source, mp) in enumerate([
+        ("gamma(0.5)", "mp.gamma(mpf('0.5'))"), ("erf(3)", "mp.erf(3)"),
+        ("sin(1e22)", "mp.sin(mpf('1e22'))"), ("asin(0.5)", "mp.asin(mpf('0.5'))"),
+        ("atan2(1, 2)", "mp.atan2(1, 2)"), ("sinh(1)", "mp.sinh(1)"),
+        ("acosh(2)", "mp.acosh(2)"), ("log10(2)", "mp.log10(2)"),
+        ("log(10, 3)", "mp.log(10, 3)"), ("cbrt(2)", "mp.cbrt(2)"),
+        ("root(10, 5)", "mp.root(10, 5)"), ("hypot(1e200, 1e200)", "mp.sqrt(2)*mpf('1e200')"),
+        ("floor(-2.5)", "mpf(-3)"), ("ceil(-2.5)", "mpf(-2)"), ("trunc(-2.5)", "mpf(-2)"),
+        ("frac(-2.25)", None), ("binomial(50, 25)", "mp.binomial(50, 25)"),
+        ("gcd(462, 1071)", "mpf(21)"), ("lcm(4, 6, 10)", "mpf(60)"),
+        ("tan(1.5)", "mp.tan(mpf('1.5'))"), ("sec(1)", "mp.sec(1)"),
+        ("mean([1, 2, 3, 10])", "mpf(4)"), ("stdev([2, 4, 4, 4, 5, 5, 7, 9])", None),
+        ("det([2, 1; 1, 3])", "mpf(5)"), ("norm([1, 2, 2])", "mpf(3)"),
+        ("dot([1, 2, 3], [4, 5, 6])", "mpf(32)"),
+    ]):
+        case("functions/%02d" % i, g, source + " =", ref_number(mp) if mp else None)
+
+
+def precision():
+    """The cancellation cases of the plan's §2.4 and annex E."""
+    g = "precision"
+    rows = [
+        ("(1 + 0.05/31536000)^31536000", "(1 + mpf('0.05')/31536000)**31536000"),
+        ("1 - cos(0.001)", "1 - mp.cos(mpf('0.001'))"),
+        ("1 - cos(0.000001)", "1 - mp.cos(mpf('0.000001'))"),
+        ("exp(1e-6/0.025852) - 1", "mp.exp(mpf('1e-6')/mpf('0.025852')) - 1"),
+        ("exp(6.62607015e-34*299792458/(1.380649e-23*300)) - 1",
+         "mp.exp(mpf('6.62607015e-34')*299792458/(mpf('1.380649e-23')*300)) - 1"),
+        ("1/sqrt(1 - 30^2/299792458^2) - 1",
+         "1/mp.sqrt(1 - mpf(30)**2/mpf(299792458)**2) - 1"),
+        ("1/sqrt(1 - 3000000^2/299792458^2) - 1",
+         "1/mp.sqrt(1 - mpf(3000000)**2/mpf(299792458)**2) - 1"),
+        ("6371000 - sqrt(6371000^2 - 100^2)", "6371000 - mp.sqrt(mpf(6371000)**2 - 100**2)"),
+        ("3.986004418e14*(1/6371000 - 1/6371001)",
+         "mpf('3.986004418e14')*(mpf(1)/6371000 - mpf(1)/6371001)"),
+        ("2.5*(1 + 0.000012*0.1) - 2.5", "mpf('2.5')*(1 + mpf('0.000012')*mpf('0.1')) - mpf('2.5')"),
+        ("ln(101325) - ln(101320)", "mp.log(101325) - mp.log(101320)"),
+        ("sinh(0.0001) - 0.0001", "mp.sinh(mpf('0.0001')) - mpf('0.0001')"),
+        ("1 - cos(1e-30)", "1 - mp.cos(mpf('1e-30'))"),
+        ("(1 + 1e-12)^1e12 - e", "(1 + mpf('1e-12'))**mpf('1e12') - mp.e"),
+    ]
+    for i, (source, mp) in enumerate(rows):
+        case("precision/%02d" % i, g, source + " =", ref_number(mp))
+    for i, (source, mp) in enumerate(rows[:6]):
+        case("precision/15-%02d" % i, g, source + " =", ref_number(mp), precision=15)
+
+
+def units():
+    g = "units"
+    for i, source in enumerate([
+        "3 min", "3 mL", "3 L", "3 ft", "3 yd", "3 mi", "3 kPa", "3 kN", "3 bar",
+        "3 atm", "3 psi", "3 lbf", "3 cal", "3 eV", "3 hp", "3 Hz", "3 kHz",
+        "3 rpm", "3 °", "3 km/h", "3 mph", "3 knot", "3 lb", "3 oz", "3 t", "3 g",
+        "3 ha", "3 acre", "3 gal", "3 °C", "3 °F", "3 K",
+        "2 m + 1 ft", "3 kg * 9.8 m/s^2", "(3 m/s)^2", "1 km / 1 h", "5 N * 2 m",
+        "10 m / 2 s", "1/(9.81 m/s^2)", "sqrt(4 m^2)", "1 V * 1 A", "1 Ω * 1 A",
+        "1 C / 1 s", "1 Wb / 1 m^2", "1 F * 1 V", "1 H * 1 A", "1 J / 1 s",
+        "1 N / 1 m^2", "1 kg * 1 m^2 / 1 s^2", "1 m * 1 kg", "2 m / 4 m",
+        "2 kHz * 3 ms", "1500 W * 2 h", "9.81 m/s^2 * 70 kg", "5 m/s * 3 s",
+        "0.5 * 2 kg * (3 m/s)^2", "1 mm * 1 mm", "1 kg/m^3", "2 mol/s",
+    ]):
+        case("units/%02d" % i, g, source + " =", ref_quantity(source))
+    conversions = [
+        ("20 °C", "K"), ("68 °F", "°C"), ("300 K", "°C"), ("37 °C", "°F"),
+        ("0 K", "°C"), ("1 atm", "kPa"), ("1 bar", "psi"), ("60 mph", "km/h"),
+        ("1 cal", "J"), ("1 eV", "J"), ("90 °", "rad"), ("1 rad", "°"),
+        ("1 L", "m^3"), ("1 ha", "m^2"), ("100 km/h", "m/s"), ("1 kN", "N"),
+        ("1 h", "s"), ("1 lbf", "N"), ("1 hp", "W"), ("1 knot", "m/s"),
+        ("1 gal", "L"), ("1 acre", "m^2"), ("12 in", "ft"), ("1 mi", "km"),
+        ("1 lb", "kg"), ("1 oz", "g"), ("1 d", "h"), ("1 m^3", "L"),
+        ("1 mL", "cm^3"), ("1 GPa", "MPa"), ("1 km^2", "m^2"), ("1 m/s", "km/h"),
+        ("1500 W * 2 h", "kJ"), ("(3 m/s)^2", "J/kg"), ("1 N * 1 m", "J"),
+        ("1 kWh", "J"), ("1 BTU", "J"), ("1 rpm", "rad/s"),
+    ]
+    for i, (source, target) in enumerate(conversions):
+        case("conversions/%02d" % i, "conversions", source + " to " + target + " =",
+             ref_quantity(source, target))
+    case("conversions/dimension", "conversions", "2 m to s =",
+         error("a conversion between dimensions is an error (decision 24); "
+               "Qalculate answers 2 m"))
+    case("units/kg-plus-s", "errors", "2 kg + 3 s =", error())
+    case("units/m-plus-number", "errors", "2 m + 3 =", error())
+    case("units/divide-by-zero", "errors", "1 m / 0 s =", error())
+    case("units/celsius-sum", "errors", "20 °C + 5 °C =",
+         error("two temperatures in °C do not add (decision 25); Qalculate answers 25 °C"))
+    case("units/celsius-product", "errors", "2 * 20 °C =",
+         error("a temperature in °C is not multiplied (decision 25); Qalculate answers 40 °C"))
+    case("units/celsius-difference", g, "20 °C - 10 °C =",
+         {"value": "10", "dims": dims_text(d("Θ")), "by": "definition",
+          "note": "a difference of temperatures is 10 K (decision 25)"})
+    case("units/celsius-plus-kelvin", g, "20 °C + 5 K =", ref_quantity("25 °C"))
+
+
+def symbolic():
+    g = "symbolic"
+    rows = [
+        ("factor(x^2 - 5x + 6)", {"equivalent": "(x-2)*(x-3)", "vars": ["x"]}),
+        ("factor(x^4 - 1)", {"equivalent": "x**4 - 1", "vars": ["x"]}),
+        ("expand((x + 1)^3)", {"equivalent": "(x+1)**3", "vars": ["x"]}),
+        ("diff(x^3*sin(x), x)", {"equivalent": "3*x**2*sin(x) + x**3*cos(x)", "vars": ["x"]}),
+        ("diff(x^3, x, 2, 1)", ref_number("mpf(6)")),
+        ("integrate(x*sin(x), x)", {"antiderivative": "x*sin(x)", "var": "x"}),
+        ("integrate(1/x, x)", {"antiderivative": "1/x", "var": "x"}),
+        ("integrate(x^3*tan(x)^4, x)", {"antiderivative": "x**3*tan(x)**4", "var": "x",
+                                        "note": "Giac's answer is wrong (giac-flow-bench KI-001)"}),
+        ("integrate(x^2, 0, 1, x)", ref_number("mpf(1)/3")),
+        ("integrate(exp(-x^2), 0, 1, x)", ref_number("mp.quad(lambda x: mp.exp(-x**2), [0, 1])")),
+        ("integrate(sqrt(1 - x^2), -1, 1, x)", ref_number("mp.pi/2")),
+        ("limit(sin(x)/x, 0, x)", ref_number("mpf(1)")),
+        ("limit((1 + 1/n)^n, infinity, n)", ref_number("mp.e")),
+        ("sum(1/k^2, 1, infinity, k)", ref_number("mp.pi**2/6")),
+        ("sum(k, 1, 100, k)", ref_number("mpf(5050)")),
+        ("product(k, 1, 10, k)", ref_number("mp.factorial(10)")),
+        ("taylor(exp(x), x, 0, 4)", {"equivalent": "1 + x + x**2/2 + x**3/6 + x**4/24", "vars": ["x"]}),
+        ("solve(x^2 = 4, x)", {"values": ["-2", "2"]}),
+        ("solve(x^3 - 6x^2 + 11x - 6 = 0, x)", {"values": ["1", "2", "3"]}),
+        ("dsolve(diff(y, x) = 2x, 4, 1)", {"equivalent": "x**2 + 3", "vars": ["x"]}),
+    ]
+    for i, (source, reference) in enumerate(rows):
+        case("symbolic/%02d" % i, g, source + " =", reference)
+
+
+def definitions():
+    g = "definitions"
+    case("definitions/function", g, ["f(x) := x^2 + 1", "f(3) ="], ref_number("mpf(10)"))
+    case("definitions/force", g, ["mass := 2 kg", "accel := 3 m/s^2",
+                                  "force := mass*accel", "force ="], ref_quantity("6 N"))
+    case("definitions/area", g, ["r := 5 cm", "A := pi*r^2", "A ="],
+         {"value": number(mpmath.pi * mpmath.mpf("0.05") ** 2), "dims": dims_text(d("L^2")),
+          "by": "definition"})
+    case("definitions/trip", g, ["v := 72 km/h", "t := 30 min", "dist := v*t", "dist to km ="],
+         ref_quantity("36000 m", "km"))
+    case("definitions/derivative", g, ["g(x) := diff(x^3, x)", "g(2) ="], ref_number("mpf(12)"))
+    case("definitions/gravity", g, ["w := 70 kg * ℊ", "w ="], ref_quantity("70 kg * 9.80665 m/s^2"))
+
+
+def formats():
+    g = "format"
+    for precision in (4, 10, 15):
+        for i, (source, reference) in enumerate([
+            ("pi", ref_number("mp.pi")), ("200/3", ref_number("mpf(200)/3")),
+            ("12345.6789 m", ref_quantity("12345.6789 m")),
+            ("1.234e-4 m/s", ref_quantity("0.0001234 m/s")),
+            ("2^70", ref_number("mpf(2)**70")),
+        ]):
+            case("format/p%d-%d" % (precision, i), g, source + " =", reference, precision=precision)
+    for i, (mode, places) in enumerate([("scientific", 3), ("engineering", 3),
+                                        ("decimal", 2), ("general", 3)]):
+        for j, (source, reference) in enumerate([
+            ("123456.789 N", ref_quantity("123456.789 N")),
+            ("0.000123456 m", ref_quantity("0.000123456 m")),
+            ("1/3", ref_number("mpf(1)/3")),
+        ]):
+            case("format/%s-%d" % (mode, j), g, source + " =", reference,
+                 format={"mode": mode, "places": places})
+
+
+def build():
+    CASES.clear()
+    arithmetic()
+    functions()
+    precision()
+    units()
+    symbolic()
+    definitions()
+    formats()
+    ids = [c["id"] for c in CASES]
+    assert len(ids) == len(set(ids)), "duplicate ids"
+    return {"format": "math-papper-parity/1",
+            "about": "Cases with independent references; written by cases.py, "
+                     "judged by judge.py. Do not edit by hand.",
+            "cases": CASES}
+
+
+def main():
+    cross_check()
+    text = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
+    path = HERE / "cases.json"
+    if "--check" in sys.argv:
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            print("cases.json is stale: run python3 tests/parity/cases.py")
+            return 1
+        print("cases.json: %d cases, current" % len(CASES))
+        return 0
+    path.write_text(text, encoding="utf-8")
+    print("cases.json: %d cases" % len(CASES))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

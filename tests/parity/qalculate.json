@@ -1,0 +1,2516 @@
+{
+  "format": "math-papper-parity-results/1",
+  "engine": "Qalculate 5.9.0",
+  "answers": {
+    "arithmetic/00": {
+      "result": "66 + 2 ∕ 3 ≈ 66.66666667",
+      "error": "",
+      "linear": "66 + 2 / 3",
+      "si": {
+        "value": 66.66666667,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/01": {
+      "result": "0.3333333333",
+      "error": "",
+      "linear": "0.3333333333",
+      "si": {
+        "value": 0.3333333333,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/02": {
+      "result": "0.1428571429",
+      "error": "",
+      "linear": "0.1428571429",
+      "si": {
+        "value": 0.1428571429,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/03": {
+      "result": "0.3",
+      "error": "",
+      "linear": "0.3",
+      "si": {
+        "value": 0.3,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/04": {
+      "result": "2 ∕ 3 ≈ 0.6666666667",
+      "error": "",
+      "linear": "2 / 3",
+      "si": {
+        "value": 0.6666666667,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/05": {
+      "result": "2 ⋅ √(2) ≈ 2.828427125",
+      "error": "",
+      "linear": "2 ⋅ √(2)",
+      "si": {
+        "value": 2.828427125,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/06": {
+      "result": "1.414213562",
+      "error": "",
+      "linear": "1.414213562",
+      "si": {
+        "value": 1.414213562,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/07": {
+      "result": "1.844674407E19",
+      "error": "",
+      "linear": "1.844674407E19",
+      "si": {
+        "value": 18446744070000000000,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/08": {
+      "result": "1.215766546E19",
+      "error": "",
+      "linear": "1.215766546E19",
+      "si": {
+        "value": 12157665460000000000,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/09": {
+      "result": "1E400",
+      "error": "",
+      "linear": "1E400"
+    },
+    "arithmetic/10": {
+      "result": "9.332621544E157",
+      "error": "",
+      "linear": "9.332621544E157",
+      "si": {
+        "value": 9.332621544e+157,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/11": {
+      "result": "e^1000 ≈ 1.970071114E434",
+      "error": "",
+      "linear": "e ^ 1000"
+    },
+    "arithmetic/12": {
+      "result": "e² ≈ 7.389056099",
+      "error": "",
+      "linear": "e²",
+      "si": {
+        "value": 7.389056099,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/13": {
+      "result": "3",
+      "error": "",
+      "linear": "3",
+      "si": {
+        "value": 3,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/14": {
+      "result": "√(3) ∕ 2 ≈ 0.8660254038",
+      "error": "",
+      "linear": "√(3) / 2",
+      "si": {
+        "value": 0.8660254038,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/15": {
+      "result": "0",
+      "error": "",
+      "linear": "0",
+      "si": {
+        "value": 0,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/16": {
+      "result": "0",
+      "error": "",
+      "linear": "0",
+      "si": {
+        "value": 0,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/17": {
+      "result": "1E−20",
+      "error": "",
+      "linear": "1 E−20",
+      "si": {
+        "value": 1e-20,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/18": {
+      "result": "2",
+      "error": "",
+      "linear": "2",
+      "si": {
+        "value": 2,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/19": {
+      "result": "−1",
+      "error": "",
+      "linear": "-1",
+      "si": {
+        "value": -1,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/20": {
+      "result": "1 ∕ 8 = 0.125",
+      "error": "",
+      "linear": "0.125",
+      "si": {
+        "value": 0.125,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/21": {
+      "result": "−4",
+      "error": "",
+      "linear": "-4",
+      "si": {
+        "value": -4,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/22": {
+      "result": "i ⋅ √(3) + 1 ≈ 1 + 1.732050808i",
+      "error": "",
+      "linear": "i ⋅ √(3) + 1"
+    },
+    "arithmetic/23": {
+      "result": "−1",
+      "error": "",
+      "linear": "-1",
+      "si": {
+        "value": -1,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/sqrt-negative": {
+      "result": "2i",
+      "error": "",
+      "linear": "2 i"
+    },
+    "arithmetic/complex-product": {
+      "result": "5 + i",
+      "error": "",
+      "linear": "5 + i"
+    },
+    "arithmetic/divide-by-zero": {
+      "result": "",
+      "error": "division by zero"
+    },
+    "functions/00": {
+      "result": "1.772453851",
+      "error": "",
+      "linear": "1.772453851",
+      "si": {
+        "value": 1.772453851,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/01": {
+      "result": "0.9999779095",
+      "error": "",
+      "linear": "0.9999779095",
+      "si": {
+        "value": 0.9999779095,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/02": {
+      "result": "sin(1E22) ≈ −0.8522008498",
+      "error": "",
+      "linear": "sin(1E22)",
+      "si": {
+        "value": -0.8522008498,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/03": {
+      "result": "0.5235987756",
+      "error": "",
+      "linear": "0.5235987756",
+      "si": {
+        "value": 0.5235987756,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/04": {
+      "result": "arctan(1 ∕ 2) ≈ 0.4636476090",
+      "error": "",
+      "linear": "arctan(1 / 2)",
+      "si": {
+        "value": 0.463647609,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/05": {
+      "result": "1.175201194",
+      "error": "",
+      "linear": "1.175201194",
+      "si": {
+        "value": 1.175201194,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/06": {
+      "result": "1.316957897",
+      "error": "",
+      "linear": "1.316957897",
+      "si": {
+        "value": 1.316957897,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/07": {
+      "result": "ln(2) ∕ ln(10) ≈ 0.3010299957",
+      "error": "",
+      "linear": "ln(2) / ln(10)",
+      "si": {
+        "value": 0.3010299957,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/08": {
+      "result": "ln(10) ∕ ln(3) ≈ 2.095903274",
+      "error": "",
+      "linear": "ln(10) / ln(3)",
+      "si": {
+        "value": 2.095903274,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/09": {
+      "result": "1.259921050",
+      "error": "",
+      "linear": "1.259921050",
+      "si": {
+        "value": 1.25992105,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/10": {
+      "result": "1.584893192",
+      "error": "",
+      "linear": "1.584893192",
+      "si": {
+        "value": 1.584893192,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/11": {
+      "result": "1E200 ⋅ √(2) ≈ 1.414213562E200",
+      "error": "",
+      "linear": "1E200 ⋅ √(2)",
+      "si": {
+        "value": 1.414213562e+200,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/12": {
+      "result": "−3",
+      "error": "",
+      "linear": "-3",
+      "si": {
+        "value": -3,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/13": {
+      "result": "−2",
+      "error": "",
+      "linear": "-2",
+      "si": {
+        "value": -2,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/14": {
+      "result": "−2",
+      "error": "",
+      "linear": "-2",
+      "si": {
+        "value": -2,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/15": {
+      "result": "−0.25",
+      "error": "",
+      "linear": "-0.25",
+      "si": {
+        "value": -0.25,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/16": {
+      "result": "1.264106064E14",
+      "error": "",
+      "linear": "1.264106064E14",
+      "si": {
+        "value": 126410606400000,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/17": {
+      "result": "21",
+      "error": "",
+      "linear": "21",
+      "si": {
+        "value": 21,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/18": {
+      "result": "60",
+      "error": "",
+      "linear": "60",
+      "si": {
+        "value": 60,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/19": {
+      "result": "14.10141995",
+      "error": "",
+      "linear": "14.10141995",
+      "si": {
+        "value": 14.10141995,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/20": {
+      "result": "1 ∕ cos(1) ≈ 1.850815718",
+      "error": "",
+      "linear": "1 / cos(1)",
+      "si": {
+        "value": 1.850815718,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/21": {
+      "result": "4",
+      "error": "",
+      "linear": "4",
+      "si": {
+        "value": 4,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/22": {
+      "result": "(4 ∕ 7) ⋅ √(14) ≈ 2.138089935",
+      "error": "",
+      "linear": "(4 / 7) ⋅ √(14)",
+      "si": {
+        "value": 2.138089935,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/23": {
+      "result": "5",
+      "error": "",
+      "linear": "5",
+      "si": {
+        "value": 5,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/24": {
+      "result": "3",
+      "error": "",
+      "linear": "3",
+      "si": {
+        "value": 3,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "functions/25": {
+      "result": "32",
+      "error": "",
+      "linear": "32",
+      "si": {
+        "value": 32,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/00": {
+      "result": "1.051271096",
+      "error": "",
+      "linear": "1.051271096",
+      "si": {
+        "value": 1.051271096,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/01": {
+      "result": "0.0000004999999583",
+      "error": "",
+      "linear": "0.0000004999999583",
+      "si": {
+        "value": 4.999999583e-7,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/02": {
+      "result": "5.000000000E−13",
+      "error": "",
+      "linear": "5.000000000 E−13",
+      "si": {
+        "value": 5e-13,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/03": {
+      "result": "0.00003868247490",
+      "error": "",
+      "linear": "0.00003868247490",
+      "si": {
+        "value": 0.0000386824749,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/04": {
+      "result": "0.00004796037931",
+      "error": "",
+      "linear": "0.00004796037931",
+      "si": {
+        "value": 0.00004796037931,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/05": {
+      "result": "5.006925252E−15",
+      "error": "",
+      "linear": "5.006925252 E−15",
+      "si": {
+        "value": 5.006925252e-15,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/06": {
+      "result": "0.00005007301323",
+      "error": "",
+      "linear": "0.00005007301323",
+      "si": {
+        "value": 0.00005007301323,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/07": {
+      "result": "6371000 − 300 ⋅ √(450996011) ≈ 0.0007848061529",
+      "error": "",
+      "linear": "6371000 - 300 ⋅ √(450996011)",
+      "si": {
+        "value": 0.0007848061529,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/08": {
+      "result": "9.820248946",
+      "error": "",
+      "linear": "9.820248946",
+      "si": {
+        "value": 9.820248946,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/09": {
+      "result": "0.000003",
+      "error": "",
+      "linear": "0.000003",
+      "si": {
+        "value": 0.000003,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/10": {
+      "result": "0.00004934738090",
+      "error": "",
+      "linear": "0.00004934738090",
+      "si": {
+        "value": 0.0000493473809,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/11": {
+      "result": "1.666666668E−13",
+      "error": "",
+      "linear": "1.666666668 E−13",
+      "si": {
+        "value": 1.666666668e-13,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/12": {
+      "result": "1 − cos(1 ∕ 1E30) ≈ 4.6E−41±4.6E−41",
+      "error": "",
+      "linear": "1 - cos(1 / 1E30)",
+      "si": {
+        "value": 4.6e-41,
+        "dims": "0 0 0 0 0 0 0 0",
+        "spread": 4.6e-41
+      }
+    },
+    "precision/13": {
+      "result": "1000000000001^1000000000000 ∕ 1000000000000^1000000000000 − e ≈ 1000000000001^1000000000000 ∕ 1000000000000^1000000000000 − 2.718281828",
+      "error": "",
+      "linear": "1000000000001 ^ 1000000000000 / 1000000000000 ^ 1000000000000 - e"
+    },
+    "precision/15-00": {
+      "result": "1.05127109633435",
+      "error": "",
+      "linear": "1.05127109633435",
+      "si": {
+        "value": 1.05127109633435,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/15-01": {
+      "result": "0.000000499999958333335",
+      "error": "",
+      "linear": "0.000000499999958333335",
+      "si": {
+        "value": 4.99999958333335e-7,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/15-02": {
+      "result": "0.000000000000499999999999958",
+      "error": "",
+      "linear": "0.000000000000499999999999958",
+      "si": {
+        "value": 4.99999999999958e-13,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/15-03": {
+      "result": "0.0000386824748999210",
+      "error": "",
+      "linear": "0.0000386824748999210",
+      "si": {
+        "value": 0.000038682474899921,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/15-04": {
+      "result": "0.0000479603793123516",
+      "error": "",
+      "linear": "0.0000479603793123516",
+      "si": {
+        "value": 0.0000479603793123516,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "precision/15-05": {
+      "result": "149896229 ∕ (2 ⋅ √(5617219867105054)) − 1 ≈ 5.00692525224132E−15",
+      "error": "",
+      "linear": "149896229 / (2 ⋅ √(5617219867105054)) - 1",
+      "si": {
+        "value": 5.00692525224132e-15,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "units/00": {
+      "result": "180 s",
+      "error": "",
+      "linear": "180 s",
+      "si": {
+        "value": 180,
+        "dims": "0 0 1 0 0 0 0 0"
+      }
+    },
+    "units/01": {
+      "result": "3 mL",
+      "error": "",
+      "linear": "3 mL",
+      "si": {
+        "value": 0.000003,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "units/02": {
+      "result": "3000000 mm³",
+      "error": "",
+      "linear": "3000000 mm³",
+      "si": {
+        "value": 0.003,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "units/03": {
+      "result": "914.4 mm",
+      "error": "",
+      "linear": "914.4 mm",
+      "si": {
+        "value": 0.9144,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units/04": {
+      "result": "2.7432 m",
+      "error": "",
+      "linear": "2.7432 m",
+      "si": {
+        "value": 2.7432,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units/05": {
+      "result": "4.828032 km",
+      "error": "",
+      "linear": "4.828032 km",
+      "si": {
+        "value": 4828.032,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units/06": {
+      "result": "3 kPa",
+      "error": "",
+      "linear": "3 kPa",
+      "si": {
+        "value": 3000,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/07": {
+      "result": "3 kN",
+      "error": "",
+      "linear": "3 kN",
+      "si": {
+        "value": 3000,
+        "dims": "1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/08": {
+      "result": "300 kPa",
+      "error": "",
+      "linear": "300 kPa",
+      "si": {
+        "value": 300000,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/09": {
+      "result": "303.975 kPa",
+      "error": "",
+      "linear": "303.975 kPa",
+      "si": {
+        "value": 303975,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/10": {
+      "result": "20.68427188 kPa",
+      "error": "",
+      "linear": "20.68427188 kPa",
+      "si": {
+        "value": 20684.27188,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/11": {
+      "result": "13.34466485 N",
+      "error": "",
+      "linear": "13.34466485 N",
+      "si": {
+        "value": 13.34466485,
+        "dims": "1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/12": {
+      "result": "12.552 J",
+      "error": "",
+      "linear": "12.552 J",
+      "si": {
+        "value": 12.552,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/13": {
+      "result": "480.6529902 zJ",
+      "error": "",
+      "linear": "480.6529902 zJ",
+      "si": {
+        "value": 4.806529901999999e-19,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/14": {
+      "result": "2.237099961 kW",
+      "error": "",
+      "linear": "2.237099961 kW",
+      "si": {
+        "value": 2237.0999610000003,
+        "dims": "2 1 -3 0 0 0 0 0"
+      }
+    },
+    "units/15": {
+      "result": "3 Hz",
+      "error": "",
+      "linear": "3 Hz",
+      "si": {
+        "value": 3,
+        "dims": "0 0 -1 0 0 0 0 0"
+      }
+    },
+    "units/16": {
+      "result": "3 kHz",
+      "error": "",
+      "linear": "3 kHz",
+      "si": {
+        "value": 3000,
+        "dims": "0 0 -1 0 0 0 0 0"
+      }
+    },
+    "units/17": {
+      "result": "0.3141592654 rad ∕ s",
+      "error": "",
+      "linear": "0.3141592654 rad / s",
+      "si": {
+        "value": 0.3141592654,
+        "dims": "0 0 -1 0 0 0 0 1"
+      }
+    },
+    "units/18": {
+      "result": "0.05235987756 rad",
+      "error": "",
+      "linear": "0.05235987756 rad",
+      "si": {
+        "value": 0.05235987756,
+        "dims": "0 0 0 0 0 0 0 1"
+      }
+    },
+    "units/19": {
+      "result": "3 km ∕ h",
+      "error": "",
+      "linear": "3 km / h",
+      "si": {
+        "value": 0.8333333333333334,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "units/20": {
+      "result": "1.34112 m ∕ s",
+      "error": "",
+      "linear": "1.34112 m / s",
+      "si": {
+        "value": 1.34112,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "units/21": {
+      "result": "1.543333333 m ∕ s",
+      "error": "",
+      "linear": "1.543333333 m / s",
+      "si": {
+        "value": 1.543333333,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "units/22": {
+      "result": "1.36077711 kg",
+      "error": "",
+      "linear": "1.36077711 kg",
+      "si": {
+        "value": 1.36077711,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "units/23": {
+      "result": "85.04856938 g",
+      "error": "",
+      "linear": "85.04856938 g",
+      "si": {
+        "value": 0.08504856938000001,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "units/24": {
+      "result": "3000 kg",
+      "error": "",
+      "linear": "3000 kg",
+      "si": {
+        "value": 3000,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "units/25": {
+      "result": "3 g",
+      "error": "",
+      "linear": "3 g",
+      "si": {
+        "value": 0.003,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "units/26": {
+      "result": "30000 m²",
+      "error": "",
+      "linear": "30000 m²",
+      "si": {
+        "value": 30000,
+        "dims": "2 0 0 0 0 0 0 0"
+      }
+    },
+    "units/27": {
+      "result": "12140.56927 m²",
+      "error": "",
+      "linear": "12140.56927 m²",
+      "si": {
+        "value": 12140.56927,
+        "dims": "2 0 0 0 0 0 0 0"
+      }
+    },
+    "units/28": {
+      "result": "0.01135623535 m³",
+      "error": "",
+      "linear": "0.01135623535 m³",
+      "si": {
+        "value": 0.01135623535,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "units/29": {
+      "result": "37.4 °F",
+      "error": "",
+      "linear": "37.4 °F",
+      "si": {
+        "value": 276.15,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "units/30": {
+      "result": "−16.11111111 °C",
+      "error": "",
+      "linear": "-16.11111111 °C",
+      "si": {
+        "value": 257.03888888999995,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "units/31": {
+      "result": "3 K",
+      "error": "",
+      "linear": "3 K",
+      "si": {
+        "value": 3,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "units/32": {
+      "result": "2.3048 m",
+      "error": "",
+      "linear": "2.3048 m",
+      "si": {
+        "value": 2.3048,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units/33": {
+      "result": "29.4 N",
+      "error": "",
+      "linear": "29.4 N",
+      "si": {
+        "value": 29.4,
+        "dims": "1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/34": {
+      "result": "9 m² ∕ s²",
+      "error": "",
+      "linear": "9 m² / s²",
+      "si": {
+        "value": 9,
+        "dims": "2 0 -2 0 0 0 0 0"
+      }
+    },
+    "units/35": {
+      "result": "1 km ∕ h",
+      "error": "",
+      "linear": "1 km / h",
+      "si": {
+        "value": 0.2777777777777778,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "units/36": {
+      "result": "10 J",
+      "error": "",
+      "linear": "10 J",
+      "si": {
+        "value": 10,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/37": {
+      "result": "5 m ∕ s",
+      "error": "",
+      "linear": "5 m / s",
+      "si": {
+        "value": 5,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "units/38": {
+      "result": "0.1019367992 s² ∕ m",
+      "error": "",
+      "linear": "0.1019367992 s² / m",
+      "si": {
+        "value": 0.1019367992,
+        "dims": "-1 0 2 0 0 0 0 0"
+      }
+    },
+    "units/39": {
+      "result": "2 m",
+      "error": "",
+      "linear": "2 m",
+      "si": {
+        "value": 2,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units/40": {
+      "result": "1 W",
+      "error": "",
+      "linear": "1 W",
+      "si": {
+        "value": 1,
+        "dims": "2 1 -3 0 0 0 0 0"
+      }
+    },
+    "units/41": {
+      "result": "1 V",
+      "error": "",
+      "linear": "1 V",
+      "si": {
+        "value": 1,
+        "dims": "2 1 -3 -1 0 0 0 0"
+      }
+    },
+    "units/42": {
+      "result": "1 A",
+      "error": "",
+      "linear": "1 A",
+      "si": {
+        "value": 1,
+        "dims": "0 0 0 1 0 0 0 0"
+      }
+    },
+    "units/43": {
+      "result": "1 T",
+      "error": "",
+      "linear": "1 T",
+      "si": {
+        "value": 1,
+        "dims": "0 1 -2 -1 0 0 0 0"
+      }
+    },
+    "units/44": {
+      "result": "1 C",
+      "error": "",
+      "linear": "1 C",
+      "si": {
+        "value": 1,
+        "dims": "0 0 1 1 0 0 0 0"
+      }
+    },
+    "units/45": {
+      "result": "1 Wb",
+      "error": "",
+      "linear": "1 Wb",
+      "si": {
+        "value": 1,
+        "dims": "2 1 -2 -1 0 0 0 0"
+      }
+    },
+    "units/46": {
+      "result": "1 W",
+      "error": "",
+      "linear": "1 W",
+      "si": {
+        "value": 1,
+        "dims": "2 1 -3 0 0 0 0 0"
+      }
+    },
+    "units/47": {
+      "result": "1 Pa",
+      "error": "",
+      "linear": "1 Pa",
+      "si": {
+        "value": 1,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/48": {
+      "result": "1 J",
+      "error": "",
+      "linear": "1 J",
+      "si": {
+        "value": 1,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/49": {
+      "result": "1 kg⋅m",
+      "error": "",
+      "linear": "1 kg⋅m",
+      "si": {
+        "value": 1,
+        "dims": "1 1 0 0 0 0 0 0"
+      }
+    },
+    "units/50": {
+      "result": "1 ∕ 2 = 0.5",
+      "error": "",
+      "linear": "0.5",
+      "si": {
+        "value": 0.5,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "units/51": {
+      "result": "6",
+      "error": "",
+      "linear": "6",
+      "si": {
+        "value": 6,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "units/52": {
+      "result": "10.8 MJ",
+      "error": "",
+      "linear": "10.8 MJ",
+      "si": {
+        "value": 10800000,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/53": {
+      "result": "686.7 N",
+      "error": "",
+      "linear": "686.7 N",
+      "si": {
+        "value": 686.7,
+        "dims": "1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/54": {
+      "result": "15 m",
+      "error": "",
+      "linear": "15 m",
+      "si": {
+        "value": 15,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units/55": {
+      "result": "9 J",
+      "error": "",
+      "linear": "9 J",
+      "si": {
+        "value": 9,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "units/56": {
+      "result": "1 mm²",
+      "error": "",
+      "linear": "1 mm²",
+      "si": {
+        "value": 0.000001,
+        "dims": "2 0 0 0 0 0 0 0"
+      }
+    },
+    "units/57": {
+      "result": "1 kg ∕ m³",
+      "error": "",
+      "linear": "1 kg / m³",
+      "si": {
+        "value": 1,
+        "dims": "-3 1 0 0 0 0 0 0"
+      }
+    },
+    "units/58": {
+      "result": "2 mol ∕ s",
+      "error": "",
+      "linear": "2 mol / s",
+      "si": {
+        "value": 2,
+        "dims": "0 0 -1 0 0 1 0 0"
+      }
+    },
+    "conversions/00": {
+      "result": "293.15 K",
+      "error": "",
+      "linear": "293.15 K",
+      "si": {
+        "value": 293.15,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "conversions/01": {
+      "result": "20 °C",
+      "error": "",
+      "linear": "20 °C",
+      "si": {
+        "value": 293.15,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "conversions/02": {
+      "result": "26.85 °C",
+      "error": "",
+      "linear": "26.85 °C",
+      "si": {
+        "value": 300,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "conversions/03": {
+      "result": "98.6 °F",
+      "error": "",
+      "linear": "98.6 °F",
+      "si": {
+        "value": 310.15,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "conversions/04": {
+      "result": "−273.15 °C",
+      "error": "",
+      "linear": "-273.15 °C",
+      "si": {
+        "value": 0,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "conversions/05": {
+      "result": "101.325 kPa",
+      "error": "",
+      "linear": "101.325 kPa",
+      "si": {
+        "value": 101325,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "conversions/06": {
+      "result": "14.50377377 psi",
+      "error": "",
+      "linear": "14.50377377 psi",
+      "si": {
+        "value": 99999.99997917148,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "conversions/07": {
+      "result": "96.56064 km ∕ h",
+      "error": "",
+      "linear": "96.56064 km / h",
+      "si": {
+        "value": 26.822400000000002,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "conversions/08": {
+      "result": "4.184 J",
+      "error": "",
+      "linear": "4.184 J",
+      "si": {
+        "value": 4.184,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "conversions/09": {
+      "result": "1.602176634E−19 J",
+      "error": "",
+      "linear": "1.602176634 E−19 J",
+      "si": {
+        "value": 1.602176634e-19,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "conversions/10": {
+      "result": "1.570796327 rad",
+      "error": "",
+      "linear": "1.570796327 rad",
+      "si": {
+        "value": 1.570796327,
+        "dims": "0 0 0 0 0 0 0 1"
+      }
+    },
+    "conversions/11": {
+      "result": "57.29577951°",
+      "error": "",
+      "linear": "57.29577951 °",
+      "si": {
+        "value": 0.9999999999462034,
+        "dims": "0 0 0 0 0 0 0 1"
+      }
+    },
+    "conversions/12": {
+      "result": "0.001 m³",
+      "error": "",
+      "linear": "0.001 m³",
+      "si": {
+        "value": 0.001,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "conversions/13": {
+      "result": "10000 m²",
+      "error": "",
+      "linear": "10000 m²",
+      "si": {
+        "value": 10000,
+        "dims": "2 0 0 0 0 0 0 0"
+      }
+    },
+    "conversions/14": {
+      "result": "27.77777778 m ∕ s",
+      "error": "",
+      "linear": "27.77777778 m / s",
+      "si": {
+        "value": 27.77777778,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "conversions/15": {
+      "result": "1000 N",
+      "error": "",
+      "linear": "1000 N",
+      "si": {
+        "value": 1000,
+        "dims": "1 1 -2 0 0 0 0 0"
+      }
+    },
+    "conversions/16": {
+      "result": "3600 s",
+      "error": "",
+      "linear": "3600 s",
+      "si": {
+        "value": 3600,
+        "dims": "0 0 1 0 0 0 0 0"
+      }
+    },
+    "conversions/17": {
+      "result": "4.448221615 N",
+      "error": "",
+      "linear": "4.448221615 N",
+      "si": {
+        "value": 4.448221615,
+        "dims": "1 1 -2 0 0 0 0 0"
+      }
+    },
+    "conversions/18": {
+      "result": "745.6999872 W",
+      "error": "",
+      "linear": "745.6999872 W",
+      "si": {
+        "value": 745.6999872,
+        "dims": "2 1 -3 0 0 0 0 0"
+      }
+    },
+    "conversions/19": {
+      "result": "0.5144444444 m ∕ s",
+      "error": "",
+      "linear": "0.5144444444 m / s",
+      "si": {
+        "value": 0.5144444444,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "conversions/20": {
+      "result": "3.785411784 L",
+      "error": "",
+      "linear": "3.785411784 L",
+      "si": {
+        "value": 0.003785411784,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "conversions/21": {
+      "result": "4046.856422 m²",
+      "error": "",
+      "linear": "4046.856422 m²",
+      "si": {
+        "value": 4046.856422,
+        "dims": "2 0 0 0 0 0 0 0"
+      }
+    },
+    "conversions/22": {
+      "result": "1 ft",
+      "error": "",
+      "linear": "1 ft",
+      "si": {
+        "value": 0.3048,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "conversions/23": {
+      "result": "1.609344 km",
+      "error": "",
+      "linear": "1.609344 km",
+      "si": {
+        "value": 1609.344,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "conversions/24": {
+      "result": "0.45359237 kg",
+      "error": "",
+      "linear": "0.45359237 kg",
+      "si": {
+        "value": 0.45359237,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "conversions/25": {
+      "result": "28.34952313 g",
+      "error": "",
+      "linear": "28.34952313 g",
+      "si": {
+        "value": 0.028349523130000002,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "conversions/26": {
+      "result": "24 h",
+      "error": "",
+      "linear": "24 h",
+      "si": {
+        "value": 86400,
+        "dims": "0 0 1 0 0 0 0 0"
+      }
+    },
+    "conversions/27": {
+      "result": "1000 L",
+      "error": "",
+      "linear": "1000 L",
+      "si": {
+        "value": 1,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "conversions/28": {
+      "result": "1 cm³",
+      "error": "",
+      "linear": "1 cm³",
+      "si": {
+        "value": 0.0000010000000000000002,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "conversions/29": {
+      "result": "1000 MPa",
+      "error": "",
+      "linear": "1000 MPa",
+      "si": {
+        "value": 1000000000,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "conversions/30": {
+      "result": "1000000 m²",
+      "error": "",
+      "linear": "1000000 m²",
+      "si": {
+        "value": 1000000,
+        "dims": "2 0 0 0 0 0 0 0"
+      }
+    },
+    "conversions/31": {
+      "result": "3.6 km ∕ h",
+      "error": "",
+      "linear": "3.6 km / h",
+      "si": {
+        "value": 1,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "conversions/32": {
+      "result": "10800 kJ",
+      "error": "",
+      "linear": "10800 kJ",
+      "si": {
+        "value": 10800000,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "conversions/33": {
+      "result": "9 J ∕ kg",
+      "error": "",
+      "linear": "9 J / kg",
+      "si": {
+        "value": 9,
+        "dims": "2 0 -2 0 0 0 0 0"
+      }
+    },
+    "conversions/34": {
+      "result": "1 J",
+      "error": "",
+      "linear": "1 J",
+      "si": {
+        "value": 1,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "conversions/35": {
+      "result": "\"kWh\" J",
+      "error": ""
+    },
+    "conversions/36": {
+      "result": "\"BTU\" J",
+      "error": ""
+    },
+    "conversions/37": {
+      "result": "0.1047197551 rad ∕ s",
+      "error": "",
+      "linear": "0.1047197551 rad / s",
+      "si": {
+        "value": 0.1047197551,
+        "dims": "0 0 -1 0 0 0 0 1"
+      }
+    },
+    "conversions/dimension": {
+      "result": "2 m",
+      "error": "",
+      "linear": "2 m",
+      "si": {
+        "value": 2,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units/kg-plus-s": {
+      "result": "",
+      "error": "the units do not match: 2 kg and 3 s cannot be added"
+    },
+    "units/m-plus-number": {
+      "result": "",
+      "error": "the units do not match: 2 m and 3 cannot be added"
+    },
+    "units/divide-by-zero": {
+      "result": "",
+      "error": "division by zero"
+    },
+    "units/celsius-sum": {
+      "result": "25 °C",
+      "error": "",
+      "linear": "25 °C",
+      "si": {
+        "value": 298.15,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "units/celsius-product": {
+      "result": "40 °C",
+      "error": "",
+      "linear": "40 °C",
+      "si": {
+        "value": 313.15,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "units/celsius-difference": {
+      "result": "10 °C",
+      "error": "",
+      "linear": "10 °C",
+      "si": {
+        "value": 283.15,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "units/celsius-plus-kelvin": {
+      "result": "298.15 K",
+      "error": "",
+      "linear": "298.15 K",
+      "si": {
+        "value": 298.15,
+        "dims": "0 0 0 0 1 0 0 0"
+      }
+    },
+    "symbolic/00": {
+      "result": "[(x − 2)  (x − 3)]",
+      "error": "",
+      "linear": "[(x - 2) (x - 3)]"
+    },
+    "symbolic/01": {
+      "result": "[(x² + 1)  (x + 1)  (x − 1)]",
+      "error": "",
+      "linear": "[(x² + 1) (x + 1) (x - 1)]"
+    },
+    "symbolic/02": {
+      "result": "\"expand\" ⋅ x³ + 3 \"expand\" ⋅ x² + 3 \"expand\" ⋅ x + \"expand\"",
+      "error": "",
+      "warning": "not a known function: expand (read as multiplication)"
+    },
+    "symbolic/03": {
+      "result": "cos(x) ⋅ x³ + 3 ⋅ sin(x) ⋅ x²",
+      "error": "",
+      "linear": "cos(x) ⋅ x³ + 3 ⋅ sin(x) ⋅ x²"
+    },
+    "symbolic/04": {
+      "result": "6",
+      "error": "",
+      "linear": "6",
+      "si": {
+        "value": 6,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/05": {
+      "result": "sin(x) − cos(x) ⋅ x + C",
+      "error": "",
+      "linear": "sin(x) - cos(x) ⋅ x + C"
+    },
+    "symbolic/06": {
+      "result": "ln(|x|) + C",
+      "error": ""
+    },
+    "symbolic/07": {
+      "result": "∫(tan(x)⁴ ⋅ x³)",
+      "error": "",
+      "linear": "∫(tan(x) ⁴ ⋅ x³)"
+    },
+    "symbolic/08": {
+      "result": "1 ∕ 3 ≈ 0.3333333333",
+      "error": "",
+      "linear": "1 / 3",
+      "si": {
+        "value": 0.3333333333,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/09": {
+      "result": "(√(π) ⋅ erf(1)) ∕ 2 ≈ 0.7468241328",
+      "error": "",
+      "linear": "(√(π) ⋅ erf(1)) / 2",
+      "si": {
+        "value": 0.7468241328,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/10": {
+      "result": "π ∕ 2 ≈ 1.570796327",
+      "error": "",
+      "linear": "π / 2",
+      "si": {
+        "value": 1.570796327,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/11": {
+      "result": "1",
+      "error": "",
+      "linear": "1",
+      "si": {
+        "value": 1,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/12": {
+      "result": "e ≈ 2.718281828",
+      "error": "",
+      "linear": "e",
+      "si": {
+        "value": 2.718281828,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/13": {
+      "result": "Σ(1 ∕ k², 1, +∞)",
+      "error": "",
+      "linear": "Σ(1 / k², 1, +∞)"
+    },
+    "symbolic/14": {
+      "result": "5050",
+      "error": "",
+      "linear": "5050",
+      "si": {
+        "value": 5050,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/15": {
+      "result": "3628800",
+      "error": "",
+      "linear": "3628800",
+      "si": {
+        "value": 3628800,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/16": {
+      "result": "x⁴ ∕ 24 + x³ ∕ 6 + x² ∕ 2 + x + 1",
+      "error": "",
+      "linear": "x⁴ / 24 + x³ / 6 + x² / 2 + x + 1"
+    },
+    "symbolic/17": {
+      "result": "[2  −2]",
+      "error": "",
+      "linear": "[2 - 2]"
+    },
+    "symbolic/18": {
+      "result": "[1  2  3]",
+      "error": "",
+      "linear": "[1 2 3]"
+    },
+    "symbolic/19": {
+      "result": "x² + 3",
+      "error": "",
+      "linear": "x² + 3"
+    },
+    "definitions/function": {
+      "result": "10",
+      "error": "",
+      "linear": "10",
+      "si": {
+        "value": 10,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "definitions/force": {
+      "result": "6 N",
+      "error": "",
+      "linear": "6 N",
+      "si": {
+        "value": 6,
+        "dims": "1 1 -2 0 0 0 0 0"
+      }
+    },
+    "definitions/area": {
+      "result": "7853.981634 mm²",
+      "error": "",
+      "linear": "7853.981634 mm²",
+      "si": {
+        "value": 0.007853981634,
+        "dims": "2 0 0 0 0 0 0 0"
+      }
+    },
+    "definitions/trip": {
+      "result": "36 km",
+      "error": "",
+      "linear": "36 km",
+      "si": {
+        "value": 36000,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "definitions/derivative": {
+      "result": "12",
+      "error": "",
+      "linear": "12",
+      "si": {
+        "value": 12,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "definitions/gravity": {
+      "result": "686.4655 N",
+      "error": "",
+      "linear": "686.4655 N",
+      "si": {
+        "value": 686.4655,
+        "dims": "1 1 -2 0 0 0 0 0"
+      }
+    },
+    "format/p4-0": {
+      "result": "3.142",
+      "error": "",
+      "linear": "3.142",
+      "si": {
+        "value": 3.142,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p4-1": {
+      "result": "66 + 2 ∕ 3 ≈ 66.67",
+      "error": "",
+      "linear": "66 + 2 / 3",
+      "si": {
+        "value": 66.67,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p4-2": {
+      "result": "12.35 km",
+      "error": "",
+      "linear": "12.35 km",
+      "si": {
+        "value": 12350,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p4-3": {
+      "result": "123.4 μm ∕ s",
+      "error": "",
+      "linear": "123.4 μm / s",
+      "si": {
+        "value": 0.0001234,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "format/p4-4": {
+      "result": "1.181E21",
+      "error": "",
+      "linear": "1.181E21",
+      "si": {
+        "value": 1.181e+21,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p10-0": {
+      "result": "3.141592654",
+      "error": "",
+      "linear": "3.141592654",
+      "si": {
+        "value": 3.141592654,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p10-1": {
+      "result": "66 + 2 ∕ 3 ≈ 66.66666667",
+      "error": "",
+      "linear": "66 + 2 / 3",
+      "si": {
+        "value": 66.66666667,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p10-2": {
+      "result": "12.3456789 km",
+      "error": "",
+      "linear": "12.3456789 km",
+      "si": {
+        "value": 12345.678899999999,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p10-3": {
+      "result": "123.4 μm ∕ s",
+      "error": "",
+      "linear": "123.4 μm / s",
+      "si": {
+        "value": 0.0001234,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "format/p10-4": {
+      "result": "1.180591621E21",
+      "error": "",
+      "linear": "1.180591621E21",
+      "si": {
+        "value": 1.180591621e+21,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p15-0": {
+      "result": "3.14159265358979",
+      "error": "",
+      "linear": "3.14159265358979",
+      "si": {
+        "value": 3.14159265358979,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p15-1": {
+      "result": "66 + 2 ∕ 3 ≈ 66.6666666666667",
+      "error": "",
+      "linear": "66 + 2 / 3",
+      "si": {
+        "value": 66.6666666666667,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p15-2": {
+      "result": "12.3456789 km",
+      "error": "",
+      "linear": "12.3456789 km",
+      "si": {
+        "value": 12345.678899999999,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "format/p15-3": {
+      "result": "123.4 μm ∕ s",
+      "error": "",
+      "linear": "123.4 μm / s",
+      "si": {
+        "value": 0.0001234,
+        "dims": "1 0 -1 0 0 0 0 0"
+      }
+    },
+    "format/p15-4": {
+      "result": "1.18059162071741E21",
+      "error": "",
+      "linear": "1.18059162071741E21",
+      "si": {
+        "value": 1.18059162071741e+21,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "format/scientific-0": {
+      "result": "123.456789 kN",
+      "error": "",
+      "linear": "123.456789 kN",
+      "si": {
+        "value": 123456.789,
+        "dims": "1 1 -2 0 0 0 0 0"
+      },
+      "shown": "1.235×10^2 kN"
+    },
+    "format/scientific-1": {
+      "result": "123.456 μm",
+      "error": "",
+      "linear": "123.456 μm",
+      "si": {
+        "value": 0.000123456,
+        "dims": "1 0 0 0 0 0 0 0"
+      },
+      "shown": "1.235×10^2 μm"
+    },
+    "format/scientific-2": {
+      "result": "0.3333333333",
+      "error": "",
+      "linear": "0.3333333333",
+      "si": {
+        "value": 0.3333333333,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "shown": "3.333×10^-1"
+    },
+    "format/engineering-0": {
+      "result": "123.456789 kN",
+      "error": "",
+      "linear": "123.456789 kN",
+      "si": {
+        "value": 123456.789,
+        "dims": "1 1 -2 0 0 0 0 0"
+      },
+      "shown": "123.457 kN"
+    },
+    "format/engineering-1": {
+      "result": "123.456 μm",
+      "error": "",
+      "linear": "123.456 μm",
+      "si": {
+        "value": 0.000123456,
+        "dims": "1 0 0 0 0 0 0 0"
+      },
+      "shown": "123.456 μm"
+    },
+    "format/engineering-2": {
+      "result": "0.3333333333",
+      "error": "",
+      "linear": "0.3333333333",
+      "si": {
+        "value": 0.3333333333,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "shown": "333.333×10^-3"
+    },
+    "format/decimal-0": {
+      "result": "123.456789 kN",
+      "error": "",
+      "linear": "123.456789 kN",
+      "si": {
+        "value": 123456.789,
+        "dims": "1 1 -2 0 0 0 0 0"
+      },
+      "shown": "123.46 kN"
+    },
+    "format/decimal-1": {
+      "result": "123.456 μm",
+      "error": "",
+      "linear": "123.456 μm",
+      "si": {
+        "value": 0.000123456,
+        "dims": "1 0 0 0 0 0 0 0"
+      },
+      "shown": "123.46 μm"
+    },
+    "format/decimal-2": {
+      "result": "0.3333333333",
+      "error": "",
+      "linear": "0.3333333333",
+      "si": {
+        "value": 0.3333333333,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "shown": "0.33"
+    },
+    "format/general-0": {
+      "result": "123.456789 kN",
+      "error": "",
+      "linear": "123.456789 kN",
+      "si": {
+        "value": 123456.789,
+        "dims": "1 1 -2 0 0 0 0 0"
+      },
+      "shown": "123.456789 kN"
+    },
+    "format/general-1": {
+      "result": "123.456 μm",
+      "error": "",
+      "linear": "123.456 μm",
+      "si": {
+        "value": 0.000123456,
+        "dims": "1 0 0 0 0 0 0 0"
+      },
+      "shown": "123.456 μm"
+    },
+    "format/general-2": {
+      "result": "0.3333333333",
+      "error": "",
+      "linear": "0.3333333333",
+      "si": {
+        "value": 0.3333333333,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "shown": "0.3333333333"
+    },
+    "examples/guide-examples.mpaper#12": {
+      "result": "\"if(\\x>=0,\\x^2+\\y^2,(-1)*\\x^2+\\y^2)\"",
+      "error": "",
+      "source": "h(x, y) := cases([x^2 + y^2, x >= 0; -x^2 + y^2])"
+    },
+    "examples/guide-examples.mpaper#30": {
+      "result": "1",
+      "error": "",
+      "linear": "1",
+      "si": {
+        "value": 1,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "limit(sin(x)/x, x, 0) ="
+    },
+    "examples/guide-examples.mpaper#34": {
+      "result": "\"\\x^3+\\x*\\y\"",
+      "error": "",
+      "source": "f(x, y) := x^3 + x*y"
+    },
+    "examples/guide-examples.mpaper#35": {
+      "result": "3x² + y",
+      "error": "",
+      "linear": "3 x² + y",
+      "source": "diff(f(x, y), x) ="
+    },
+    "examples/guide-examples.mpaper#36": {
+      "result": "x",
+      "error": "",
+      "linear": "x",
+      "source": "diff(f(x, y), y) ="
+    },
+    "examples/guide-examples.mpaper#37": {
+      "result": "6x",
+      "error": "",
+      "linear": "6 x",
+      "source": "diff(f(x, y), x, 2) ="
+    },
+    "examples/guide-examples.mpaper#38": {
+      "result": "0",
+      "error": "",
+      "linear": "0",
+      "si": {
+        "value": 0,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "diff(diff(diff(f(x, y), x), x), y) ="
+    },
+    "examples/guide-examples.mpaper#43": {
+      "result": "\"[\\x^2 sin(\\x rad)]\"",
+      "error": "",
+      "source": "g(u) := [u^2, sin(u)]"
+    },
+    "examples/guide-examples.mpaper#44": {
+      "result": "[2u  cos(u)]",
+      "error": "",
+      "linear": "[2 u cos(u)]",
+      "source": "diff(g(u), u) ="
+    },
+    "examples/guide-examples.mpaper#48": {
+      "result": "47",
+      "error": "",
+      "linear": "47",
+      "si": {
+        "value": 47,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "diff(f(2 + 3t, 1 + 4t), t, 1, 0) ="
+    },
+    "examples/guide-examples.mpaper#50": {
+      "result": "\"[3*\\x^2+\\y \\x]\"",
+      "error": "",
+      "source": "G(x, y) := grad(f(x, y), [x, y])"
+    },
+    "examples/guide-examples.mpaper#51": {
+      "result": "[13  2]",
+      "error": "",
+      "linear": "[13 2]",
+      "source": "G(2, 1) ="
+    },
+    "examples/guide-examples.mpaper#52": {
+      "result": "47",
+      "error": "",
+      "linear": "47",
+      "si": {
+        "value": 47,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "dot(G(2, 1), [3, 4]) ="
+    },
+    "examples/guide-examples.mpaper#56": {
+      "result": "sin(x) ⋅ x + cos(x) + C",
+      "error": "",
+      "linear": "sin(x) ⋅ x + cos(x) + C",
+      "source": "integrate(x*cos(x), x) ="
+    },
+    "examples/guide-examples.mpaper#57": {
+      "result": "π ∕ 2 − 1 ≈ 0.5707963268",
+      "error": "",
+      "linear": "π / 2 - 1",
+      "si": {
+        "value": 0.5707963268,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "integrate(x*cos(x), 0, π/2, x) ="
+    },
+    "examples/guide-examples.mpaper#61": {
+      "result": "(π ⋅ sin((π ⋅ a) ∕ 2)) ∕ (2a) + (cos((π ⋅ a) ∕ 2) − 1) ∕ a²",
+      "error": "",
+      "linear": "(π ⋅ sin((π ⋅ a) / 2)) / (2 a) + (cos((π ⋅ a) / 2) - 1) / a²",
+      "source": "integrate(x*cos(a*x), 0, π/2, x) ="
+    },
+    "examples/guide-examples.mpaper#63": {
+      "result": "\"pi*sin(pi*\\x*2^-1 rad)*(2*\\x)^-1+(cos(pi*\\x*2^-1 rad)+(-1)*1)*(\\x^2)^-1\"",
+      "error": "",
+      "source": "I(a) := integrate(x*cos(a*x), 0, π/2, x)"
+    },
+    "examples/guide-examples.mpaper#64": {
+      "result": "π ∕ 2 − 1 ≈ 0.5707963268",
+      "error": "",
+      "linear": "π / 2 - 1",
+      "si": {
+        "value": 0.5707963268,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "I(1) ="
+    },
+    "examples/guide-examples.mpaper#65": {
+      "result": "−π ∕ 6 − 1 ∕ 9 ≈ −0.6347098867",
+      "error": "",
+      "linear": "-π / 6 - 1 / 9",
+      "si": {
+        "value": -0.6347098867,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "I(3) ="
+    },
+    "examples/guide-examples.mpaper#66": {
+      "result": "−π ∕ 6 − 1 ∕ 9 ≈ −0.6347098867",
+      "error": "",
+      "linear": "-π / 6 - 1 / 9",
+      "si": {
+        "value": -0.6347098867,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "integrate(x*cos(3x), 0, π/2, x) ="
+    },
+    "examples/guide-examples.mpaper#67": {
+      "result": "π² ∕ 8 ≈ 1.233700550",
+      "error": "",
+      "linear": "π² / 8",
+      "si": {
+        "value": 1.23370055,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "limit(I(a), a, 0) ="
+    },
+    "examples/guide-examples.mpaper#72": {
+      "result": "√(π) ≈ 1.772453851",
+      "error": "",
+      "linear": "√(π)",
+      "si": {
+        "value": 1.772453851,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "integrate(e^(-x^2), -∞, ∞, x) ="
+    },
+    "examples/guide-examples.mpaper#76": {
+      "result": "1 ∕ 4 = 0.25",
+      "error": "",
+      "linear": "0.25",
+      "si": {
+        "value": 0.25,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "integrate(integrate(x^2 - y, x, 2x, y), 1, 2, x) ="
+    },
+    "examples/guide-examples.mpaper#78": {
+      "result": "1 ∕ 12 ≈ 0.08333333333",
+      "error": "",
+      "linear": "1 / 12",
+      "si": {
+        "value": 0.08333333333,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "integrate(integrate(integrate(x*y, x + y, 2, z), 0, x, y), 0, 1, x) ="
+    },
+    "examples/guide-examples.mpaper#80": {
+      "result": "(4 ∕ 3) ⋅ π + 3 ⋅ √(3) ≈ 9.384942627",
+      "error": "",
+      "linear": "(4 / 3) ⋅ π + 3 ⋅ √(3)",
+      "si": {
+        "value": 9.384942627,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "integrate(integrate(1, -sqrt(4 - y^2), 2 - y^2, x), -sqrt(3), sqrt(3), y) ="
+    },
+    "examples/guide-examples.mpaper#85": {
+      "result": "2x − 2x^2 + 2e^(2x) − 3 + 2 ∕ e^x",
+      "error": "",
+      "linear": "2 x - 2 x ^ 2 + 2 e ^ (2 x) - 3 + 2 / e ^ x",
+      "source": "dsolve(diff(y, x, 2) - diff(y, x) - 2y = 4x^2, [1, 4], 0) ="
+    },
+    "examples/guide-examples.mpaper#86": {
+      "result": "\"2*\\x+(-1)*(2*\\x^2)+2*exp(2*\\x)+(-1)*3+2*exp(\\x)^-1\"",
+      "error": "",
+      "source": "Y(x) := dsolve(diff(y, x, 2) - diff(y, x) - 2y = 4x^2, [1, 4], 0)"
+    },
+    "examples/guide-examples.mpaper#87": {
+      "result": "2e² − 3 + 2 ∕ e ≈ 12.51387108",
+      "error": "",
+      "linear": "2 e² - 3 + 2 / e",
+      "si": {
+        "value": 12.51387108,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "Y(1) ="
+    },
+    "examples/guide-examples.mpaper#92": {
+      "result": "diff(y, x) = y",
+      "error": "",
+      "linear": "y",
+      "source": "diffeq(y = C*e^x, C) ="
+    },
+    "examples/guide-examples.mpaper#94": {
+      "result": "C1 = y² ∕ 2 + x",
+      "error": "",
+      "linear": "y² / 2 + x",
+      "source": "orthogonal(y = C*e^x, C) ="
+    },
+    "examples/guide-examples.mpaper#100": {
+      "result": "y(-1) = 3; y(1) = 3",
+      "error": "",
+      "source": ""
+    },
+    "examples/guide-examples.mpaper#102": {
+      "result": "y(0.5) = 2.25",
+      "error": "",
+      "source": ""
+    },
+    "examples/guide-examples.mpaper#104": {
+      "result": "x² + 2",
+      "error": "",
+      "linear": "x² + 2",
+      "source": "dsolve(diff(y, x) = 2x, 2, 0) ="
+    },
+    "examples/odes.mpaper#8": {
+      "result": "e^(x^2) ⋅ C1 ⋅ x",
+      "error": "",
+      "linear": "e ^ (x ^ 2) ⋅ C1 ⋅ x",
+      "source": "dsolve(x*diff(y, x) - y = 2x^2*y) ="
+    },
+    "examples/odes.mpaper#12": {
+      "result": "√(x⁶ + 12x⁴ + 48x² + 64) ∕ 6 − 1 ∕ 3",
+      "error": "",
+      "linear": "√(x⁶ + 12 x⁴ + 48 x² + 64) / 6 - 1 / 3",
+      "source": "dsolve((x^2 + 4)*diff(y, x) - 3x*y = x, 1, 0) ="
+    },
+    "examples/odes.mpaper#17": {
+      "result": "1 ∕ ((1 − ln(|x|)) ∕ x)",
+      "error": "",
+      "source": "dsolve(diff(y, x) = y/x + y^2/x^2, 1, 1) ="
+    },
+    "examples/odes.mpaper#21": {
+      "result": "2y − y² ⋅ x² = −2x − 1",
+      "error": "",
+      "linear": "-2 x - 1",
+      "source": "dsolve(diff(y, x) = (x*y^2 - 1)/(1 - x^2*y), 1, -1) ="
+    },
+    "examples/odes.mpaper#25": {
+      "result": "C1 = sin(x) ⋅ y⁵ + y⁴",
+      "error": "",
+      "linear": "sin(x) ⋅ y⁵ + y⁴",
+      "source": "dsolve(y^2*cos(x) + (4 + 5y*sin(x))*diff(y, x) = 0) ="
+    },
+    "examples/odes.mpaper#30": {
+      "result": "e^x ⋅ C2 − (e^x ⋅ x^2) ∕ 2 + e^(2x) ⋅ C1 + x − e^x ⋅ x + 3 ∕ 2",
+      "error": "",
+      "linear": "e ^ x ⋅ C2 - (e ^ x ⋅ x ^ 2) / 2 + e ^ (2 x) ⋅ C1 + x - e ^ x ⋅ x + 3 / 2",
+      "source": "dsolve(diff(y, x, 2) - 3diff(y, x) + 2y = x*e^x + 2x) ="
+    },
+    "examples/odes.mpaper#34": {
+      "result": "\"sin(2*\\x rad)*10^-1+(-1)*(3*10^-1*cos(2*\\x rad))+(3*cos(\\x rad)+11*sin(\\x rad))*(10*exp(\\x))^-1\"",
+      "error": "",
+      "source": "Y(x) := dsolve(diff(y, x, 2) + 2diff(y, x) + 2y = sin(2x) + cos(2x), [0, 1], 0)"
+    },
+    "examples/odes.mpaper#35": {
+      "result": "sin(2x) ∕ 10 − (3 ∕ 10) ⋅ cos(2x) + (3 ⋅ cos(x) + 11 ⋅ sin(x)) ∕ (10e^x) ≈ 0.3000000000 ⋅ 0.3678794412^x ⋅ cos(x) + 1.100000000 ⋅ 0.3678794412^x ⋅ sin(x) − 0.3000000000 ⋅ cos(2x) + 0.1000000000 ⋅ sin(2x)",
+      "error": "",
+      "linear": "sin(2 x) / 10 - (3 / 10) ⋅ cos(2 x) + (3 ⋅ cos(x) + 11 ⋅ sin(x)) / (10 e ^ x)",
+      "source": "Y(x) ="
+    },
+    "examples/odes.mpaper#41": {
+      "result": "1 ∕ 20 − (5 ⋅ cos(5t) + 2 ⋅ sin(5t)) ∕ (100e^(2t))",
+      "error": "",
+      "linear": "1 / 20 - (5 ⋅ cos(5 t) + 2 ⋅ sin(5 t)) / (100 e ^ (2 t))",
+      "source": "dsolve(3diff(x, t, 2) + 12diff(x, t) + 87x = 4.35, [0, 0], 0) ="
+    },
+    "examples/odes.mpaper#42": {
+      "result": "\"1*20^-1+(-1)*((5*cos(5*\\x rad)+2*sin(5*\\x rad))*(100*exp(2*\\x))^-1)\"",
+      "error": "",
+      "source": "X(t) := dsolve(3diff(x, t, 2) + 12diff(x, t) + 87x = 4.35, [0, 0], 0)"
+    },
+    "examples/odes.mpaper#47": {
+      "result": "(e^((√(k^2 − 36) ⋅ t) ∕ 2 − (k ⋅ t) ∕ 2) − e^(−(k ⋅ t) ∕ 2 − (√(k^2 − 36) ⋅ t) ∕ 2)) ∕ √(k^2 − 36)",
+      "error": "",
+      "linear": "(e ^ ((√(k ^ 2 - 36) ⋅ t) / 2 - (k ⋅ t) / 2) - e ^ (-(k ⋅ t) / 2 - (√(k ^ 2 - 36) ⋅ t) / 2)) / √(k ^ 2 - 36)",
+      "source": "dsolve(diff(v, t, 2) + k*diff(v, t) + 9v = 0, [0, 1], 0) ="
+    },
+    "examples/odes.mpaper#52": {
+      "result": "[(−(171 ∕ 170) ⋅ e^(4t) − 1 ∕ 2 − (5 ∕ 17) ⋅ cos(t) − (3 ∕ 17) ⋅ sin(t) − 1 ∕ (5e^t)); ((114 ∕ 85) ⋅ e^(4t) + cos(t) ∕ 17 + (4 ∕ 17) ⋅ sin(t) − 2 ∕ (5e^t))]",
+      "error": "",
+      "linear": "[(-(171 / 170) ⋅ e ^ (4 t) - 1 / 2 - (5 / 17) ⋅ cos(t) - (3 / 17) ⋅ sin(t) - 1 / (5 e ^ t)); ((114 / 85) ⋅ e ^ (4 t) + cos(t) / 17 + (4 / 17) ⋅ sin(t) - 2 / (5 e ^ t))]",
+      "source": "dsolve([diff(x, t) + diff(y, t) = e^(-t) + y; 2diff(x, t) + diff(y, t) = sin(t) - 2y], [-2, 1], 0) ="
+    },
+    "examples/physics-sampler.mpaper#12": {
+      "result": "",
+      "error": "",
+      "source": "align([R, v₀^2*sin(2*θ)/g; H, v₀^2*sin(θ)^2/(2*g)])"
+    },
+    "examples/physics-sampler.mpaper#14": {
+      "result": "40 m",
+      "error": "",
+      "linear": "40 m",
+      "si": {
+        "value": 40,
+        "dims": "1 0 0 0 0 0 0 0"
+      },
+      "source": "R = (20 m/s)^2*sin(pi/2)/(10 m/s^2) ="
+    },
+    "examples/physics-sampler.mpaper#22": {
+      "result": "",
+      "error": "",
+      "source": "align([a, g*(sin(θ) - μ*cos(θ)); v, sqrt(2*a*L)])"
+    },
+    "examples/physics-sampler.mpaper#25": {
+      "result": "3.267949192 m ∕ s²",
+      "error": "",
+      "linear": "3.267949192 m / s²",
+      "si": {
+        "value": 3.267949192,
+        "dims": "1 0 -2 0 0 0 0 0"
+      },
+      "source": "a = 10 m/s^2*(sin(pi/6) - 0.2*cos(pi/6)) ="
+    },
+    "examples/physics-sampler.mpaper#26": {
+      "result": "4.427414595 m ∕ s",
+      "error": "",
+      "linear": "4.427414595 m / s",
+      "si": {
+        "value": 4.427414595,
+        "dims": "1 0 -1 0 0 0 0 0"
+      },
+      "source": "v = sqrt(2*3.267 m/s^2*3 m) ="
+    },
+    "examples/physics-sampler.mpaper#33": {
+      "result": "",
+      "error": "",
+      "source": "v = (M + m)/m*sqrt(2*g*height)"
+    },
+    "examples/physics-sampler.mpaper#36": {
+      "result": "402 m ∕ s",
+      "error": "",
+      "linear": "402 m / s",
+      "si": {
+        "value": 402,
+        "dims": "1 0 -1 0 0 0 0 0"
+      },
+      "source": "v = (2.010 kg/0.010 kg)*sqrt(2*10 m/s^2*0.20 m) ="
+    },
+    "examples/physics-sampler.mpaper#43": {
+      "result": "",
+      "error": "",
+      "source": "align([ω, sqrt(k/m); T, 2*π/ω; x(t), A*cos(ω*t)])"
+    },
+    "examples/physics-sampler.mpaper#45": {
+      "result": "10 rad ∕ s",
+      "error": "",
+      "linear": "10 rad / s",
+      "si": {
+        "value": 10,
+        "dims": "0 0 -1 0 0 0 0 1"
+      },
+      "source": "ω = sqrt(200/2)*1 rad/s ="
+    },
+    "examples/physics-sampler.mpaper#53": {
+      "result": "",
+      "error": "",
+      "source": "align([d, λ/2; N, L/d + 1])"
+    },
+    "examples/physics-sampler.mpaper#55": {
+      "result": "500 mm",
+      "error": "",
+      "linear": "500 mm",
+      "si": {
+        "value": 0.5,
+        "dims": "1 0 0 0 0 0 0 0"
+      },
+      "source": "d = 100 cm/2 ="
+    },
+    "examples/physics-sampler.mpaper#63": {
+      "result": "",
+      "error": "",
+      "source": "align([v, sqrt(2*g*hole); x, 2*sqrt(hole*(level-hole))])"
+    },
+    "examples/physics-sampler.mpaper#65": {
+      "result": "3.162277660 m ∕ s",
+      "error": "",
+      "linear": "3.162277660 m / s",
+      "si": {
+        "value": 3.16227766,
+        "dims": "1 0 -1 0 0 0 0 0"
+      },
+      "source": "v = sqrt(2*10 m/s^2*0.5 m) ="
+    },
+    "examples/physics-sampler.mpaper#73": {
+      "result": "",
+      "error": "",
+      "source": "align([1/s + 1/s′, 1/f; m, -s′/s])"
+    },
+    "examples/physics-sampler.mpaper#76": {
+      "result": "150 mm",
+      "error": "",
+      "linear": "150 mm",
+      "si": {
+        "value": 0.15,
+        "dims": "1 0 0 0 0 0 0 0"
+      },
+      "source": "s′ = (10 cm*30 cm)/(30 cm - 10 cm) ="
+    },
+    "examples/physics-sampler.mpaper#77": {
+      "result": "−1 ∕ 2 = −0.5",
+      "error": "",
+      "linear": "-0.5",
+      "si": {
+        "value": -0.5,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "mag = -15 cm/(30 cm) ="
+    },
+    "examples/physics-sampler.mpaper#78": {
+      "result": "−100 mm",
+      "error": "",
+      "linear": "-100 mm",
+      "si": {
+        "value": -0.1,
+        "dims": "1 0 0 0 0 0 0 0"
+      },
+      "source": "s′ = (10 cm*5 cm)/(5 cm - 10 cm) ="
+    },
+    "examples/physics-sampler.mpaper#79": {
+      "result": "2",
+      "error": "",
+      "linear": "2",
+      "si": {
+        "value": 2,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "mag = -(-10 cm)/(5 cm) ="
+    },
+    "templates/ode.mpaper#2": {
+      "result": "y(2) = 0.1353352979",
+      "error": "",
+      "source": ""
+    },
+    "templates/solve.mpaper#2": {
+      "result": "x = 2, y = 1",
+      "error": "",
+      "residual": "max residual 0",
+      "source": ""
+    },
+    "templates/units.mpaper#2": {
+      "result": "2 kg",
+      "error": "",
+      "linear": "2 kg",
+      "si": {
+        "value": 2,
+        "dims": "0 1 0 0 0 0 0 0"
+      },
+      "source": "mass := 2 kg"
+    },
+    "templates/units.mpaper#3": {
+      "result": "3 m ∕ s²",
+      "error": "",
+      "linear": "3 m / s²",
+      "si": {
+        "value": 3,
+        "dims": "1 0 -2 0 0 0 0 0"
+      },
+      "source": "accel := 3 m/s^2"
+    },
+    "templates/units.mpaper#4": {
+      "result": "6 N",
+      "error": "",
+      "linear": "6 N",
+      "si": {
+        "value": 6,
+        "dims": "1 1 -2 0 0 0 0 0"
+      },
+      "source": "force := mass*accel"
+    },
+    "templates/units.mpaper#5": {
+      "result": "6 N",
+      "error": "",
+      "linear": "6 N",
+      "si": {
+        "value": 6,
+        "dims": "1 1 -2 0 0 0 0 0"
+      },
+      "source": "force ="
+    },
+    "templates/units.mpaper#6": {
+      "result": "1.348853659 lbf",
+      "error": "",
+      "linear": "1.348853659 lbf",
+      "si": {
+        "value": 6.000000001787015,
+        "dims": "1 1 -2 0 0 0 0 0"
+      },
+      "source": "force to lbf ="
+    }
+  }
+}

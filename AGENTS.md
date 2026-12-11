@@ -67,6 +67,20 @@ cd ../bintana-math-papper
 BINTANA=/path/to/bintana ./tests/run.sh
 QALCULATE_LIB=/path/to/lib ./tests/run.sh
 
+# The parity corpus (part of run.sh): the engine reproduces the answers frozen
+# in tests/parity/qalculate.json, case by case
+./tests/parity.sh
+
+# Whether answers are right: judged against references no engine wrote (mpmath,
+# unit definitions, SymPy); --against compares two engines, and `giac` puts the
+# cases GiAC can take to it (python3 with mpmath and sympy)
+python3 tests/parity/judge.py tests/parity/qalculate.json --show wrong
+./tests/parity.sh run /tmp/answers.json
+python3 tests/parity/judge.py /tmp/answers.json --against tests/parity/qalculate.json
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
+    ../bintana/build/bintana tests/parity giac "$PWD" /tmp/giac.json
+python3 tests/parity/cases.py   # rewrites cases.json from its references
+
 # The library's costs with no display (not part of run.sh): compiled closures,
 # a paper's pass and Scene3D builds, Plot3D over a silent painter, the PDF
 ./tests/perf.sh

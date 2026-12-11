@@ -1,0 +1,9 @@
+{
+  "id": "io.github.getbintana.MathPapper.Parity",
+  "name": "math-papper-parity",
+  "main": "Main",
+  "uses": ["mathpaper", "giacflow?"],
+  "version": "0.1",
+  "description": "The parity corpus: every case evaluated by the paper's engine, written so another engine's answers can be compared and judged",
+  "sources": ["Main.js"]
+}
