@@ -27,10 +27,22 @@
         "X": 14,
         "Y": 40,
         "Width": 592,
-        "Height": 360,
+        "Height": 330,
         "Wrap": false,
         "Font": "Monospace 11",
         "AccessibleName": "Table rows"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblRowsHint",
+      "properties": {
+        "X": 14,
+        "Y": 376,
+        "Width": 592,
+        "Height": 24,
+        "Text": "One row per line; separate the cells with |  (for example: Name | Mass | Speed)",
+        "Style": "dim-label"
       }
     },
     {

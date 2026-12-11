@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The **table settings** dialog says how a table is typed: one row per line,
+  the cells separated by `|`.
 - The **document properties** dialog names its Header and footer and its
   Background (the squared paper) instead of leaving them under separators.
 - The **3D plot settings dialog** is laid out with panels instead of fixed
