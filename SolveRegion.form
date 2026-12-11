@@ -98,7 +98,8 @@
             "Height": 104,
             "Wrap": true,
             "Font": "Monospace 11",
-            "AccessibleName": "Solve block equations"
+            "AccessibleName": "Solve block equations",
+            "Style": "frame"
           }
         },
         {

@@ -969,32 +969,19 @@
                   }
                 },
                 {
-                  "type": "Panel",
-                  "name": "PointsFrame",
+                  "type": "TextEditor",
+                  "name": "PointsText",
                   "properties": {
-                    "Arrangement": "Vertical",
-                    "Style": "frame",
-                    "HAlign": "Fill",
+                    "Height": 120,
+                    "Wrap": true,
+                    "Font": "Monospace 10",
+                    "AccessibleName": "Points and curves, one per line: label: x, y, z or label: (x(t), y(t), z(t)), a <= t <= b",
+                    "Tooltip": "One per line: P: x, y, z (each a Qalculate expression), or a curve C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi; write 1 >= t >= -1 to run it from 1 down",
                     "HExpand": true,
+                    "HAlign": "Fill",
                     "VExpand": true,
-                    "Padding": 2
-                  },
-                  "children": [
-                    {
-                      "type": "TextEditor",
-                      "name": "PointsText",
-                      "properties": {
-                        "Height": 120,
-                        "Wrap": true,
-                        "Font": "Monospace 10",
-                        "AccessibleName": "Points and curves, one per line: label: x, y, z or label: (x(t), y(t), z(t)), a <= t <= b",
-                        "Tooltip": "One per line: P: x, y, z (each a Qalculate expression), or a curve C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi; write 1 >= t >= -1 to run it from 1 down",
-                        "HExpand": true,
-                        "HAlign": "Fill",
-                        "VExpand": true
-                      }
-                    }
-                  ]
+                    "Style": "frame"
+                  }
                 }
               ]
             },

@@ -98,7 +98,8 @@
             "Height": 110,
             "Wrap": true,
             "Font": "Monospace 11",
-            "AccessibleName": "Matrix rows"
+            "AccessibleName": "Matrix rows",
+            "Style": "frame"
           }
         }
       ]

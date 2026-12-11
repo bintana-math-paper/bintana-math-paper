@@ -118,7 +118,8 @@
                 "Height": 64,
                 "Wrap": true,
                 "Font": "Monospace 11",
-                "AccessibleName": "ODE right-hand side"
+                "AccessibleName": "ODE right-hand side",
+                "Style": "frame"
               }
             }
           ]
@@ -408,7 +409,8 @@
                 "Wrap": true,
                 "Font": "Monospace 11",
                 "AccessibleName": "ODE event expressions",
-                "Tooltip": "optional; one per line, e.g. y - 0.5, down: y - 0.9 or record: y - 0.5"
+                "Tooltip": "optional; one per line, e.g. y - 0.5, down: y - 0.9 or record: y - 0.5",
+                "Style": "frame"
               }
             }
           ]

@@ -131,7 +131,8 @@
             "Height": 130,
             "Wrap": true,
             "Font": "Monospace 11",
-            "AccessibleName": "CSV data"
+            "AccessibleName": "CSV data",
+            "Style": "frame"
           }
         },
         {

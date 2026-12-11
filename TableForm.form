@@ -30,7 +30,8 @@
         "Height": 330,
         "Wrap": false,
         "Font": "Monospace 11",
-        "AccessibleName": "Table rows"
+        "AccessibleName": "Table rows",
+        "Style": "frame"
       }
     },
     {
