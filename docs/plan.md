@@ -385,8 +385,13 @@ what a region is.
   `implicitdiff` argument order, the `arctan`/`atan` spelling and the two
   known-wrong chains (`dsolve`, the quintic), which the dialogs refuse.
 - Done: decimals found a crash in the pinned host build (`2.5+2.5` killed the
-  process); the plugin writes each decimal as its exact fraction before GiAC
-  parses it, so a step on `1.5*x^2` works and is exact.
+  process); each decimal is read as its exact fraction before Giac parses it
+  (giac-flow does it now), so a step on `1.5*x^2` works and is exact.
+- Done: the engine is giac-flow (`getbintana/giac-flow`): FlowCE's step
+  engine on GeoGebra's desktop Giac, behind a JSON C API with a list of the
+  functions an expression may use and a cooperative timeout, built and tested
+  on Linux, macOS and Windows; `../bintana-giac`'s plugin is a thin layer over
+  it.
 - Done: literal units (`3 m/s^2 * x^2`) reach the unitless engine as safe
   constant symbols and come back as the paper wrote them, with a line in the
   dialog saying they are taken as nonzero constant factors; units in the
