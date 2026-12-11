@@ -277,9 +277,10 @@ its marker.
 
 `Pdf.textLayout(region, width, styles, [model], [underline])` builds the blocks
 from the model: a run of prose paragraphs is one block and each item a block
-of its own, indented by `Pdf.bulletIndent` or `Pdf.numberIndent` with its
-bullet or number before its first character; each block knows its
-`start`..`end` in the model, and a numbered one counts its run.
+of its own, indented by `Pdf.listIndent` with its bullet or number right
+aligned a `Pdf.markerGap` before its first character, so both kinds of list
+line up; each block knows its `start`..`end` in the model, and a numbered one
+counts its run.
 `Pdf.textCaret`, `Pdf.textIndexAt` and `Pdf.textSelection` answer the caret,
 the offset under a point and a selection's rectangles on that same layout
 (`Text.Caret`, `Text.IndexAt` and `Text.Bounds`), from the region's top-left.

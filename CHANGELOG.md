@@ -10,7 +10,8 @@
   Space.  The PDF draws them as Pango underline, strike, colour and
   background; the LaTeX export as `\underline`, `\sout`, `\textcolor`,
   `\colorbox` and `enumerate`.  Consecutive numbered items count from one and
-  a bullet or prose starts a new count.
+  a bullet or prose starts a new count; a bullet list lines up on the same
+  text column as a numbered one, with its mark right aligned.
 - The text styles are **listed in order** (Title, Subtitle, Heading,
   Subheading, Body, Caption, Quote, Note, Code) and shown with a capital in
   the style lists, the format bar and the dialogs; the option lists of the

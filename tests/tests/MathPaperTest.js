@@ -4510,6 +4510,11 @@ class MathPaperTest extends Test {
         this.Check(numberedLayout.blocks[0].number, "the item is numbered");
         this.Eq(numberedLayout.blocks[0].indent, Pdf.numberIndent);
         this.Eq(Pdf.textCaret(numberedLayout, 0).x, Pdf.numberIndent);
+        /* A bullet list lines up on the same text column as a numbered one. */
+        this.Eq(listLayout.blocks[1].indent, numberedLayout.blocks[0].indent);
+        this.Eq(listLayout.blocks[1].marker, "•");
+        this.Check(listLayout.blocks[1].markerWidth > 0,
+                   "the bullet has a width to align by");
 
         const png = Path.Join(Application.CacheDirectory,
                               "math-rich-test.png");
