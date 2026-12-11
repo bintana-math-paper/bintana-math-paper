@@ -33,7 +33,8 @@ Read, in this order, before changing anything:
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
 | `StepsForm.form`, `StepsForm.js`, `FactsForm.form`, `FactsForm.js` | Show steps and What is this?, over the optional `giacflow` library |
 | `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
-| `../bintana-giac-flow/` | the `giacflow` library: giac-flow (FlowCE's step engine on Giac, GPL-3) as a native plugin, and the step corpus; a sibling checkout |
+| `../bintana-giac-flow/` | the `giacflow` library: giac-flow (FlowCE's step engine on Giac, GPL-3) as a native plugin; a sibling checkout |
+| `../giac-flow/` | the step engine itself (a C API over Giac) and the step corpus with its checkers; a sibling checkout, and a submodule of `../bintana-giac-flow` |
 | `templates/` | starting points for **File > Templates**: a blank paper, units and conversions, a solve block, an ODE, data and a plot |
 | `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, exercises on surfaces given as X = F(u, v), curves and bodies; `plane.mpaper`, plane curves, regions and fields; `odes.mpaper`, differential equations in closed form; `physics-sampler.mpaper`, seven classic physics problems with drawings and live graphs; `guide-examples.mpaper`, the guide's worked examples as exercises |
 | `tests/` | a `main` Bintana project; the library test suite |
@@ -264,7 +265,7 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   `StepSource` refuses a chain whose parameters carry an unstated condition.  A literal
   unit is a safe constant factor or a refusal; never a GiAC symbol that may be
   `C` or `T`.  The corpus and its checkers are in the sibling
-  `../bintana-giac-flow/corpus`.
+  `../giac-flow/corpus`.
 
 ## Tests and verification
 

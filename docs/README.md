@@ -12,7 +12,7 @@ The documentation is deliberately small and kept beside the code it explains.
   risks.
 - [Opportunities](opportunities.md) — usability, features, correctness and
   process opportunities, with evidence and status.
-- [Step corpus](../../bintana-giac-flow/corpus/README.md) — the step engine's
+- [Step corpus](../../giac-flow/corpus/README.md) — the step engine's
   corpus, oracle runner and its line and chain checkers.
 - [giac-flow for Bintana](../../bintana-giac-flow/README.md) — the optional library and
   native half: build, API and limits.
