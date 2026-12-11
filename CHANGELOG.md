@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The text styles are **listed in order** (Title, Subtitle, Heading,
+  Subheading, Body, Caption, Quote, Note, Code) and shown with a capital in
+  the style lists, the format bar and the dialogs; the option lists of the
+  data, ODE, solve, matrix and table dialogs start with a capital too.  The
+  stored names are unchanged.
 - **More text styles**: Subtitle, Subheading, Caption, Quote, Note and Code
   join Body, Heading and Title.  They derive from Body or Heading (so they
   follow a change to those) and are edited in Format > Text styles like the

@@ -29,9 +29,9 @@
         "Width": 220,
         "Height": 34,
         "Items": [
-          "body",
-          "heading",
-          "title"
+          "Body",
+          "Heading",
+          "Title"
         ],
         "Index": 0,
         "AccessibleName": "Text style"

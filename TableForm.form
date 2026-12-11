@@ -91,9 +91,9 @@
         "Width": 120,
         "Height": 34,
         "Items": [
-          "left",
-          "center",
-          "right"
+          "Left",
+          "Center",
+          "Right"
         ],
         "Index": 0,
         "AccessibleName": "Table alignment"
@@ -120,7 +120,7 @@
         "Width": 180,
         "Height": 34,
         "Items": [
-          "body"
+          "Body"
         ],
         "Index": 0,
         "AccessibleName": "Table text style"

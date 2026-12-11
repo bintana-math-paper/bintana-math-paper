@@ -3876,6 +3876,12 @@ class MathPaperTest extends Test {
         this.Eq(Document.textStyleOf(fresh, "subtitle").size, 14);
         this.Eq(Document.textStyleOf(fresh, "subtitle").italic, true);
 
+        /* the built-ins are listed with each title next to its subtitle */
+        this.Eq(built.slice(0, 5).join(","), "title,subtitle,heading,subheading,body");
+
+        this.Eq(Document.textStyleLabel("subtitle"), "Subtitle");
+        this.Eq(Document.textStyleLabel("Margin"), "Margin");
+
         const body = { type: "text", source: "A line", style: "body" };
         const title = { type: "text", source: "A line", style: "title" };
         this.Check(Pdf.height(title, 499, undefined, parsed.textStyles) >

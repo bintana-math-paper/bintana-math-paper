@@ -20,7 +20,7 @@ class SolveRegion extends Component {
         this.data = null;
         Equations.Text = data.equations || "";
         Variables.Text = data.variables || "";
-        Mode.Items = ["find", "minerr"];
+        Mode.Items = ["Find", "Minimise the error"];
         Mode.Index = data.mode === "minerr" ? 1 : 0;
         Constraints.Text = data.constraints || "";
         this.updateMode();

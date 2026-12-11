@@ -32,7 +32,7 @@ class OdeRegion extends Component {
         OrderBox.Items = ["y′", "y″", "y‴", "y⁽⁴⁾", "y⁽⁵⁾", "y⁽⁶⁾"];
         OrderBox.Index = Math.max(0, Math.min(5, (data.order || 1) - 1));
         Dae.Active = data.dae === true;
-        Reduce.Items = ["none", "once", "twice"];
+        Reduce.Items = ["None", "Once", "Twice"];
         Reduce.Index = data.reduce === "twice" ? 2
                      : (data.reduce === true || data.reduce === "once") ? 1 : 0;
         DY0.Text = data.dy0 || "";

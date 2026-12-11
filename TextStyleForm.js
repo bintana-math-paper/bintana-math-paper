@@ -54,10 +54,10 @@ export class TextStyleForm extends Form {
         let at = names.indexOf(this.current);
         if (at < 0) {
             this.current = "body";
-            at = 0;
+            at = Math.max(0, names.indexOf("body"));
         }
         this.syncing = true;
-        StyleList.Items = names;
+        StyleList.Items = Document.textStyleLabels(names);
         StyleList.Index = at;
         this.syncing = false;
     }
@@ -73,7 +73,8 @@ export class TextStyleForm extends Form {
         for (let i = 0; i < names.length; i++)
             if (names[i] !== this.current)
                 bases.push(names[i]);
-        BaseStyle.Items = bases;
+        this.baseNames = bases;
+        BaseStyle.Items = Document.textStyleLabels(bases);
         const base = this.styles[this.current].base;
         BaseStyle.Index = base ? Math.max(0, bases.indexOf(base)) : 0;
         BaseStyle.Enabled = custom;
@@ -134,7 +135,7 @@ export class TextStyleForm extends Form {
     BaseStyle_Select() {
         if (this.syncing || !this.isCustom(this.current))
             return;
-        const base = BaseStyle.Items[BaseStyle.Index] || "None";
+        const base = this.baseNames[BaseStyle.Index] || "None";
         if (base === "None")
             delete this.styles[this.current].base;
         else

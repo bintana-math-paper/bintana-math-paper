@@ -21,11 +21,11 @@ class TextRegion extends Component {
         this.align = Document.textAlign(data.align);
         this.syncingStyle = true;
         const names = Document.textStyleNames(this.textStyles);
-        TextStyle.Items = names;
+        TextStyle.Items = Document.textStyleLabels(names);
         TextStyle.Index = names.indexOf(this.styleName);
         if (TextStyle.Index < 0) {
             this.styleName = "body";
-            TextStyle.Index = 0;
+            TextStyle.Index = Math.max(0, names.indexOf("body"));
         }
         TextAlign.Index = ["left", "center", "right"].indexOf(this.align);
         if (TextAlign.Index < 0)

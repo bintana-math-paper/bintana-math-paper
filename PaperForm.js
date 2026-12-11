@@ -2805,8 +2805,9 @@ class PaperForm extends Form {
             button.Enabled = text;
         if (text) {
             const names = Document.textStyleNames(this.document.textStyles);
-            FmtStyle.Items = names;
-            FmtStyle.Index = Math.max(0, names.indexOf(region.style || "body"));
+            FmtStyle.Items = Document.textStyleLabels(names);
+            const at = names.indexOf(region.style || "body");
+            FmtStyle.Index = at >= 0 ? at : names.indexOf("body");
         }
         FmtResult.Enabled = math;
         if (math) {

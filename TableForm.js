@@ -29,14 +29,16 @@ export class TableForm extends Form {
         this.Header.Active = region.header === true;
         this.Borders.Active = region.border !== false;
 
-        this.AlignList.Items = ["left", "center", "right"];
-        let align = this.AlignList.Items.indexOf(region.align);
+        this.alignNames = ["left", "center", "right"];
+        this.AlignList.Items = ["Left", "Center", "Right"];
+        let align = this.alignNames.indexOf(region.align);
         this.AlignList.Index = align < 0 ? 0 : align;
 
         const names = Document.textStyleNames(textStyles);
-        this.StyleList.Items = names;
+        this.styleNames = names;
+        this.StyleList.Items = Document.textStyleLabels(names);
         let style = names.indexOf(region.style || "body");
-        this.StyleList.Index = style < 0 ? 0 : style;
+        this.StyleList.Index = style < 0 ? Math.max(0, names.indexOf("body")) : style;
     }
 
     BtnOk_Click() {
@@ -52,8 +54,8 @@ export class TableForm extends Form {
         this.region.rows = rows;
         this.region.header = this.Header.Active === true;
         this.region.border = this.Borders.Active === true;
-        this.region.align = this.AlignList.Items[this.AlignList.Index] || "left";
-        this.region.style = this.StyleList.Items[this.StyleList.Index] || "body";
+        this.region.align = this.alignNames[this.AlignList.Index] || "left";
+        this.region.style = this.styleNames[this.StyleList.Index] || "body";
         if (this.onChanged)
             this.onChanged();
         this.Close();

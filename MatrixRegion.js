@@ -10,9 +10,9 @@ class MatrixRegion extends Component {
     Load(data) {
         this.data = null;
         Input.Text = data.source || "";
-        Operation.Items = ["determinant", "inverse", "eigenvalues", "trace",
-                           "rank", "transpose", "solve", "lu", "qr", "svd",
-                           "multiply", "residual"];
+        Operation.Items = ["Determinant", "Inverse", "Eigenvalues", "Trace",
+                           "Rank", "Transpose", "Solve", "LU", "QR", "SVD",
+                           "Multiply", "Residual"];
         Operation.Index = data.operation === "inverse" ? 1
                         : data.operation === "eigenvalues" ? 2
                         : data.operation === "trace" ? 3

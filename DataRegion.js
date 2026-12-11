@@ -13,22 +13,22 @@ class DataRegion extends Component {
         Input.Text = data.source || "";
         XColumn.Text = data.xcolumn || "";
         YColumn.Text = data.ycolumn || "";
-        ChartMode.Items = ["scatter", "histogram", "box", "residuals"];
+        ChartMode.Items = ["Scatter", "Histogram", "Box", "Residuals"];
         ChartMode.Index = data.chart === "histogram" ? 1
                         : data.chart === "box" ? 2
                         : data.chart === "residuals" ? 3 : 0;
-        Model.Items = ["polynomial", "exponential", "power", "logistic"];
+        Model.Items = ["Polynomial", "Exponential", "Power", "Logistic"];
         Model.Index = data.model === "exponential" ? 1
                     : data.model === "power" ? 2
                     : data.model === "logistic" ? 3 : 0;
         FitDegree.Value = data.degree === undefined ? 1 : data.degree;
         Bins.Value = data.bins === undefined ? 0 : data.bins;
-        BandMode.Items = ["none", "confidence", "prediction", "both"];
+        BandMode.Items = ["None", "Confidence", "Prediction", "Both"];
         BandMode.Index = data.band === "prediction" ? 2
                        : data.band === "both" ? 3
                        : (data.band === "confidence" || data.band === true)
                          ? 1 : 0;
-        Palette.Items = ["default", "warm", "cool", "mono"];
+        Palette.Items = ["Default", "Warm", "Cool", "Mono"];
         Palette.Index = data.palette === "warm" ? 1
                       : data.palette === "cool" ? 2
                       : data.palette === "mono" ? 3 : 0;
