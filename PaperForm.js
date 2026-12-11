@@ -1529,6 +1529,11 @@ class PaperForm extends Form {
                 regions[i].page = geometry.page + shift;
             Document.nudgeGeometry(regions[i], 12, 12,
                                    page.width, page.height);
+            /* A tag names one region: a pasted copy that repeats one already
+             * here arrives without it. */
+            const tag = Document.tagValue(regions[i].tag);
+            if (tag && Document.documentTags(this.document).indexOf(tag) >= 0)
+                delete regions[i].tag;
             this.document.regions.push(regions[i]);
         }
         this.rebuild();
@@ -1552,6 +1557,8 @@ class PaperForm extends Form {
         const copy = Document.cloneRegion(view.data);
         if (!copy)
             return;
+        /* A tag names one region; the copy asks for its own. */
+        delete copy.tag;
         const page = this.pageSize();
         Document.nudgeGeometry(copy, 12, 12, page.width, page.height);
 
@@ -3144,6 +3151,14 @@ class PaperForm extends Form {
             }
         }
 
+        if (button === 1 && ctrl) {
+            const target = this.linkAtSheetPoint(x, y);
+            if (target !== null) {
+                this.followLink(target);
+                return;
+            }
+        }
+
         if (button === 3) {
             const hit = this.pageHit(x, y);
             this.pageSelection = hit ? hit.index : -1;
@@ -3220,8 +3235,10 @@ class PaperForm extends Form {
         const problem = this.regionError(picked) || this.regionWarning(picked);
         const settings = picked && picked.type !== "math" &&
                          picked.type !== "text" && picked.type !== "pagebreak";
+        const pickedTag = Document.tagValue(picked && picked.tag);
         this.Status.Text = this.regionLabel(picked) + " · page " +
                            hit.geometry.page +
+                           (pickedTag ? " · #" + pickedTag : "") +
                            (ctrl ? " · opening settings"
                                  : problem ? " · " + problem
                                  : " · double-click to edit" +
@@ -3501,13 +3518,29 @@ class PaperForm extends Form {
     updateSheetCursor(x, y) {
         if (!this.document)
             return;
+        const target = this.linkAtSheetPoint(x, y);
         const hit = this.pageHit(x, y);
         const region = hit ? this.document.regions[hit.index] : null;
         const editable = !this.readOnly && region &&
                          (region.type === "text" || region.type === "math");
-        const want = editable ? "Text" : "Arrow";
+        const want = target ? "Link" : editable ? "Text" : "Arrow";
         if (PageCanvas.Cursor !== want)
             PageCanvas.Cursor = want;
+        if (target !== this.hoverTarget) {
+            this.hoverTarget = target;
+            if (target)
+                this.Status.Text = this.linkHint(target);
+            else
+                this.updateStatus();
+        }
+    }
+
+    /* What the status bar says while the pointer is over a link. */
+    linkHint(target) {
+        const text = String(target || "");
+        if (text[0] === "#")
+            return "Ctrl+click to go to " + text;
+        return "Ctrl+click to open " + text;
     }
 
     /* A press that never reached its MouseUp (a second finger, a drag that
@@ -3658,6 +3691,13 @@ class PaperForm extends Form {
             }
             if (k === "u" && shift) {
                 this.ungroupSelected();
+                return true;
+            }
+            if (k === "t" && shift) {
+                if (this.pageSelection >= 0)
+                    this.openTagDialog(this.pageSelection);
+                else
+                    this.Status.Text = "Select a region to tag";
                 return true;
             }
         }
@@ -3955,6 +3995,15 @@ class PaperForm extends Form {
         } else {
             view.onTextEdit = (before, after) => this.recordTextEdit(view, before, after);
             view.onResize = () => this.placeSheetEditor();
+            view.onFollowLink = (target) => this.followLink(target);
+            view.onLink = () => this.openLinkDialog();
+            view.onTag = () => this.openTagDialog(index);
+            view.onHoverLink = (target) => {
+                if (target)
+                    this.Status.Text = this.linkHint(target);
+                else
+                    this.updateStatus();
+            };
         }
         this.applyPageView();
         /* The scroller no longer follows the focus (`FollowFocus` is off), so
@@ -4234,6 +4283,102 @@ class PaperForm extends Form {
         this.updateStatus();
     }
 
+    /* The link under a point of the sheet, for Ctrl+click: the text region
+     * there, laid out as the page lays it out, and the link whose range holds
+     * the offset under the point. */
+    linkAtSheetPoint(x, y) {
+        if (!this.document)
+            return null;
+        const hit = this.pageHit(x, y);
+        if (!hit)
+            return null;
+        const region = this.document.regions[hit.index];
+        if (!region || region.type !== "text")
+            return null;
+        const geometry = Document.geometryOf(region);
+        const point = geometry ? this.sheetPoint(x, y) : null;
+        if (!geometry || !point || point.page !== geometry.page)
+            return null;
+        const model = Rich.parse(region.source || "", region.rich === true);
+        if (!model.links || !model.links.length)
+            return null;
+        const layout = Pdf.textLayout(region, geometry.width,
+                                      this.document.textStyles, model);
+        const offset = Pdf.textIndexAt(layout, point.x - geometry.x,
+                                       point.y - geometry.y);
+        for (let i = 0; i < model.links.length; i++) {
+            const link = model.links[i];
+            if (link.start <= offset && offset < link.end)
+                return link.target;
+        }
+        return null;
+    }
+
+    /* A link's target: a web or mail address opens outside, `#tag` goes to
+     * the tagged region (or a heading or the title), and `#page:3` to a
+     * page.  The same targets the PDF annotation carries. */
+    followLink(target) {
+        if (!this.document)
+            return false;
+        const text = String(target === undefined || target === null
+                            ? "" : target).trim();
+        if (!text)
+            return false;
+        if (text[0] === "#") {
+            if (text.slice(0, 6) === "#page:") {
+                const page = Number(text.slice(6));
+                if (page >= 1) {
+                    this.goToPage(page);
+                    this.Status.Text = "Page " + Math.floor(page);
+                    return true;
+                }
+            }
+            const tag = Document.tagValue(text.slice(1));
+            const tagged = Document.taggedRegions(this.document, tag);
+            if (tagged.length) {
+                if (this.sheetEdit)
+                    this.finishSheetEdit();
+                this.pageSelection = tagged[0];
+                this.updateSelectionInfo();
+                this.renderPageView();
+                this.revealRegion(tagged[0]);
+                this.Status.Text = "Region " + (tagged[0] + 1) + " · #" + tag;
+                return true;
+            }
+            const anchors = Pdf.outlineOf(this.document).anchors;
+            const name = text.slice(1);
+            if (Dictionary.Has(anchors, name)) {
+                const anchor = anchors[name];
+                if (this.sheetEdit)
+                    this.finishSheetEdit();
+                this.pageSelection = -1;
+                for (let i = 0; i < this.document.regions.length; i++) {
+                    const geometry = Document.geometryOf(this.document.regions[i]);
+                    if (geometry && geometry.page === anchor.page &&
+                        Math.abs(geometry.x - anchor.x) < 0.01 &&
+                        Math.abs(geometry.y - anchor.y) < 0.01) {
+                        this.pageSelection = i;
+                        break;
+                    }
+                }
+                Scroll.ScrollY = Math.max(0, this.sheetPageY(anchor.page) - 40);
+                this.updateSelectionInfo();
+                this.renderPageView();
+                this.Status.Text = anchor.label + " · " + text;
+                return true;
+            }
+            this.Status.Text = "There is no region tagged " + text + ".";
+            return false;
+        }
+        if (Pdf.externalLink(text)) {
+            Desktop.OpenUri(text);
+            this.Status.Text = "Opening " + text;
+            return true;
+        }
+        this.Status.Text = "Not a web address: " + text;
+        return false;
+    }
+
     /* Format > Equation: the Math Styles of Chapter 4.  A name or number
      * under the editing lines takes the style chosen in the dialog; with
      * nothing selected the dialog edits the document's own styles. */
@@ -4356,6 +4501,68 @@ class PaperForm extends Form {
         this.colorBar(kind, value);
     }
 
+    /* The selected words of the text being edited become a link: a web or
+     * mail address, a #tag of this paper or a page.  The dialog offers the
+     * paper's tags so a name does not have to be remembered. */
+    openLinkDialog() {
+        if (!this.canEdit() || !this.document)
+            return;
+        if (!(this.sheetEdit && this.sheetEdit.text)) {
+            this.Status.Text = "Edit a paragraph and select the words to link";
+            return;
+        }
+        const view = this.sheetEdit.view;
+        const edit = view.edit;
+        if (!edit.hasSelection) {
+            this.Status.Text = "Select the words to link";
+            return;
+        }
+        const tags = Document.documentTags(this.document, -1);
+        const anchors = Pdf.outlineOf(this.document).anchors;
+        const known = Dictionary.Keys(anchors).sort();
+        LinkForm.edit(edit.selectedText, edit.linkAtSelection(), tags, known,
+                      (target) => {
+            if (!view.applyLink(target)) {
+                this.Status.Text = "Select the words to link";
+                return;
+            }
+            view.SetFocusHere();
+            this.dirty = true;
+            this.Status.Text = target ? "Linked the selection to " + target
+                                      : "Removed the link";
+        });
+    }
+
+    /* Edit or remove the selected region's tag, the name its `#tag` links
+     * use. */
+    openTagDialog(index) {
+        if (!this.canEdit() || !this.document)
+            return;
+        const region = this.document.regions[index];
+        if (!region)
+            return;
+        if (!Document.geometryOf(region)) {
+            this.Status.Text = "A page break has no region to tag; link to a page";
+            return;
+        }
+        this.flushEdits();
+        const current = Document.tagValue(region.tag);
+        const used = Document.documentTags(this.document, index);
+        TagForm.edit(current, used, (tag) => {
+            if (tag)
+                region.tag = tag;
+            else
+                delete region.tag;
+            this.dirty = true;
+            this.renderPageView();
+            this.commit(tag ? "Tag a region" : "Remove a region's tag");
+            this.updateSelectionInfo();
+            this.Status.Text = tag
+                ? this.regionLabel(region) + " is tagged #" + tag
+                : "The tag was removed";
+        });
+    }
+
     /* The format bar's swatch follows a colour chosen from the menu or a
      * dialog; setting it here is not another change. */
     colorBar(kind, value) {
@@ -4404,6 +4611,23 @@ class PaperForm extends Form {
 
     MnuFormatNoColor_Click()      { this.textColor("color", ""); }
     MnuFormatNoHighlight_Click()  { this.textColor("bg", ""); }
+    MnuFormatLink_Click()         { this.openLinkDialog(); }
+    MnuFormatUnlink_Click() {
+        if (this.sheetEdit && this.sheetEdit.text) {
+            if (this.sheetEdit.view.applyLink(""))
+                this.Status.Text = "Removed the link";
+            else
+                this.Status.Text = "Select the linked words";
+            return;
+        }
+        this.Status.Text = "Edit a paragraph and select the linked words";
+    }
+    MnuFormatTag_Click() {
+        if (this.pageSelection >= 0)
+            this.openTagDialog(this.pageSelection);
+        else
+            this.Status.Text = "Select a region to tag";
+    }
 
     MnuFormatText_Click() {
         if (!this.canEdit()) return;
@@ -6031,6 +6255,9 @@ class PaperForm extends Form {
                 items.push({ name: "MnuCtxPlot", text: "Plot settings…" });
             else
                 items.push({ name: "MnuCtxSettings", text: "Settings…" });
+            const tag = Document.tagValue(region.tag);
+            items.push({ name: "MnuCtxTag",
+                         text: tag ? "Tag… (#" + tag + ")" : "Tag…" });
             if (region.type === "math")
                 items.push({ name: "MnuCtxResult",
                              text: "Result format…" });
@@ -6694,6 +6921,10 @@ class PaperForm extends Form {
         this.Status.Text = "Region " + (index + 1) + " on page " + page;
     }
 
+    MnuCtxTag_Click() {
+        if (this.pageSelection >= 0)
+            this.openTagDialog(this.pageSelection);
+    }
     MnuCtxTextStyles_Click() { this.MnuFormatText_Click(); }
     MnuCtxBold_Click()       { this.MnuFormatBold_Click(); }
     MnuCtxItalic_Click()     { this.MnuFormatItalic_Click(); }
@@ -6984,6 +7215,9 @@ class PaperForm extends Form {
             const region = this.document.regions[selected];
             const geometry = Document.geometryOf(region);
             text += " · " + this.regionLabel(region);
+            const selectedTag = Document.tagValue(region.tag);
+            if (selectedTag)
+                text += " · #" + selectedTag;
             if (geometry)
                 text += " · p" + geometry.page + " · " +
                         Math.round(geometry.width) + " × " +

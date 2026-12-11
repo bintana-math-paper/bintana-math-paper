@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- A link in a **plain** text region (`rich: false`) is drawn blue and
+  underlined like one in a rich paragraph; it used to keep the highlight only
+  in a rich region, even though the PDF annotation was already there.  The
+  pointer becomes a **link pointer** over a link and the status bar says
+  where Ctrl+click goes, in the sheet and in the in-place editor.
+- **Tags on regions and links to them or to a web page**: every region can
+  carry a tag (Ctrl+Shift+T or the context menu's Tag…), and Ctrl+K on a
+  prose selection links it to `#tag`, a `#page:3`, a website or a `mailto:`
+  address; the dialog offers the paper's tags.  Ctrl+click follows a link in
+  the window, the PDF has a destination for every tag and an annotation for
+  every link, and a tag wins over a heading with the same bookmark name.  A
+  duplicate tag is refused, a duplicated region loses its tag, and the
+  status bar shows the selected region's tag.
 - **The rest of the text formatting**: underline (`__…__`), strikethrough
   (`~~…~~`), superscript (`^…^`), subscript (`~…~`), numbered lists (`1. …`),
   a text colour (`[color=#rrggbb]…[/color]`) and a highlight

@@ -305,6 +305,17 @@ class TextRegion extends Component {
             if (k === "Down" && shift) { this.formatAction("subscript"); return true; }
             if (k === "l" && shift) { this.formatAction("list"); return true; }
             if (k === "o" && shift) { this.formatAction("numbers"); return true; }
+            if (k === "k" && !shift) {
+                if (this.onLink)
+                    this.onLink();
+                return true;
+            }
+            if (k === "k" && shift) { this.applyLink(""); return true; }
+            if (k === "t" && shift) {
+                if (this.onTag)
+                    this.onTag();
+                return true;
+            }
             if (k === "g" && !shift) { this.greek(); return true; }
             if (k === "p" && shift) { this.type("π"); return true; }
         }
@@ -407,6 +418,17 @@ class TextRegion extends Component {
         this.changed();
     }
 
+    /* The selection becomes a link to `target`; an empty target removes the
+     * links over it, as one undo step. */
+    applyLink(target) {
+        this.closeGroup();
+        this.beginChange();
+        const linked = this.edit.link(target);
+        this.closeGroup();
+        this.changed();
+        return linked;
+    }
+
     /* Up and Down keep the caret's x on the next line, as long as the
      * paragraph has one. */
     vertical(direction, extend) {
@@ -445,9 +467,16 @@ class TextRegion extends Component {
     TextCanvas_MouseDown(x, y, button, ctrl, shift) {
         if (!this.edit || button !== 1)
             return;
+        const offset = this.pointAt(x, y);
+        if (ctrl) {
+            const link = this.edit.linkAt(offset);
+            if (link && this.onFollowLink) {
+                this.onFollowLink(link.target);
+                return;
+            }
+        }
         TextCanvas.SetFocus();
         this.closeGroup();
-        const offset = this.pointAt(x, y);
         /* A third click soon after a double click takes the paragraph. */
         if (this.doubleAt && Date.now() - this.doubleAt < 450) {
             this.doubleAt = 0;
@@ -474,8 +503,17 @@ class TextRegion extends Component {
     }
 
     TextCanvas_MouseMove(x, y) {
-        if (!this.dragging)
+        if (!this.dragging) {
+            const link = this.edit.linkAt(this.pointAt(x, y));
+            const target = link ? link.target : "";
+            if (target !== this.hoverTarget) {
+                this.hoverTarget = target;
+                TextCanvas.Cursor = target ? "Link" : "Text";
+                if (this.onHoverLink)
+                    this.onHoverLink(target || null);
+            }
             return;
+        }
         this.edit.moveTo(this.pointAt(x, y), true);
         this.restartBlink();
     }

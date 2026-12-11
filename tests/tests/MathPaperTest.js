@@ -4482,6 +4482,19 @@ class MathPaperTest extends Test {
                    Pdf.height(richBody, 300, null, document.textStyles),
                    "a rich title is taller than the same text in body");
 
+        /* A plain paragraph keeps its literal stars, and still draws a link
+         * label blue and underlined. */
+        const plainLink = { type: "text", rich: false,
+                            source: "2*3 y [el sitio](https://x.test)." };
+        const plainLayout = Pdf.textLayout(plainLink, 300,
+                                           document.textStyles);
+        this.Check(plainLayout.blocks[0].text.indexOf("2*3") >= 0,
+                   plainLayout.blocks[0].text);
+        this.Check(plainLayout.blocks[0].text.indexOf("<u>el sitio</u>") >= 0,
+                   plainLayout.blocks[0].text);
+        this.Check(plainLayout.blocks[0].text.indexOf(Rich.LinkColor) >= 0,
+                   plainLayout.blocks[0].text);
+
         const coloredLayout = Pdf.textLayout(document.regions[1], 300,
                                              document.textStyles);
         this.Check(coloredLayout.blocks[0].text.indexOf(
@@ -4811,6 +4824,17 @@ class MathPaperTest extends Test {
         this.Eq(ordered.source, "1. one\n2. two\n3. after");
         ordered.toggleNumbers();
         this.Eq(ordered.source, "one\ntwo\nafter");
+
+        /* A selection becomes a link, and an empty address takes it away. */
+        const linked = new TextEdit("one two", false);
+        linked.selectWord(5);
+        this.Check(linked.link("#detalle"), "the selection was linked");
+        this.Eq(linked.source, "one [two](#detalle)");
+        this.Eq(linked.linkAtSelection(), "#detalle");
+        this.Eq(linked.linkAt(5).target, "#detalle");
+        linked.link("");
+        this.Eq(linked.source, "one two");
+        this.Eq(linked.linkAtSelection(), "");
 
         /* An undo puts a source back and keeps the caret in range. */
         const undo = new TextEdit("long text", false);
@@ -8059,7 +8083,7 @@ class MathPaperTest extends Test {
         document.regions.push({
             type: "text",
             source: "Ver [el sitio](https://example.com) y [el método](#metodo),\n" +
-                    "la [página 2](#page:2) y [nada](#falta).",
+                    "la [página 2](#page:2), [el detalle](#detalle) y [nada](#falta).",
             style: "body", align: "left", rich: true,
             page: 1, x: 48, y: 155, width: 450, height: 80
         });
@@ -8068,11 +8092,23 @@ class MathPaperTest extends Test {
             align: "left", rich: false, page: 2, x: 48, y: 70,
             width: 450, height: 28
         });
+        document.regions.push({
+            type: "math", source: "detalle := 1", tag: "detalle",
+            page: 2, x: 48, y: 110, width: 450, height: 28
+        });
 
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.author, "Matías");
         this.Eq(parsed.subject, "Examen");
         this.Eq(parsed.keywords, "cálculo, examen");
+        this.Eq(parsed.regions[4].tag, "detalle");
+        this.Eq(Document.tagValue(" #Intro "), "Intro");
+        this.Eq(Document.tagValue("a'b"), "");
+        this.Eq(Document.tagValue("#page:2"), "");
+        this.Eq(Document.regionKey(parsed.regions[4]),
+                Document.regionKey({ type: "math", source: "detalle := 1" }));
+        this.Eq(Document.documentTags(parsed).join(","), "detalle");
+        this.Eq(Document.taggedRegions(parsed, "detalle").join(","), "4");
 
         const used = {};
         this.Eq(Pdf.anchorName("Método", used), "metodo");
@@ -8090,12 +8126,16 @@ class MathPaperTest extends Test {
         this.Eq(options.Outline[2].Page, 2);
         this.Eq(options.Destinations[1].Name, "metodo");
         this.Eq(options.Destinations[1].Page, 1);
+        this.Eq(options.Destinations[3].Name, "detalle");
+        this.Eq(options.Destinations[3].Page, 2);
 
-        let uri = null, dest = null, page = null;
+        let uri = null, dest = null, page = null, tag = null;
         for (let i = 0; i < options.Links.length; i++) {
             const link = options.Links[i];
             if (link.Uri)
                 uri = link;
+            else if (link.Dest === "detalle")
+                tag = link;
             else if (link.Dest)
                 dest = link;
             else if (link.ToPage)
@@ -8105,9 +8145,10 @@ class MathPaperTest extends Test {
         this.Eq(uri.Uri, "https://example.com");
         this.Check(dest !== null, "the bookmark link is an annotation");
         this.Eq(dest.Dest, "metodo");
+        this.Check(tag !== null, "the tag link is an annotation");
         this.Check(page !== null, "the page link is an annotation");
         this.Eq(page.ToPage, 2);
-        this.Eq(options.Links.length, 3);
+        this.Eq(options.Links.length, 4);
 
         const mixed = this.doc();
         mixed.regions.push({

@@ -1396,6 +1396,21 @@
           "text": "Remove highlight"
         },
         {
+          "separator": true
+        },
+        {
+          "name": "MnuFormatLink",
+          "text": "Link… (Ctrl+K)"
+        },
+        {
+          "name": "MnuFormatUnlink",
+          "text": "Remove link (Ctrl+Shift+K)"
+        },
+        {
+          "name": "MnuFormatTag",
+          "text": "Tag this region… (Ctrl+Shift+T)"
+        },
+        {
           "name": "MnuFormatAlign",
           "text": "Align text",
           "children": [

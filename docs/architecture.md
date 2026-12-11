@@ -57,6 +57,10 @@ Defines `bintana-mathpaper/1`:
 }
 ```
 
+Every region may also carry the document-local `tag` a `#tag` link reaches.
+It is read by `Document.parse` and `Document.regionData`, so it is saved and
+cloned, and left out of `regionKey`/`resultKey`, since it changes no result.
+
 The region kinds are:
 
 | type | persisted fields |
@@ -688,10 +692,11 @@ on one selects the whole group and a drag moves it together; the field is
 display-only and stays out of the result cache.
 
 Dialogs are forms with a `static` entry point and `Modal`: `InsertFunctionForm`
-and `InsertUnitForm` list `Catalog` entries; `PreferencesForm` edits what
-`Settings` keeps (automatic calculation, the delay, a new paper's digits, the
-sidebar at start, reopening the last paper, the number of recent papers);
-`ShortcutsForm` lists the keys; About is `AboutBox` from `lib/dialog`.  The
+and `InsertUnitForm` list `Catalog` entries; `TagForm` names a region and
+`LinkForm` links a prose selection, offering the paper's tags;
+`PreferencesForm` edits what `Settings` keeps (automatic calculation, the
+delay, a new paper's digits, the sidebar at start, reopening the last paper,
+the number of recent papers); `ShortcutsForm` lists the keys; About is `AboutBox` from `lib/dialog`.  The
 zoom presets, the matrix size and Find are popovers built in code
 (`Popover.Show`).  `whenSaved(then)` asks with `Confirm` before a paper with
 unsaved changes is closed or replaced, and `Form_Close` returns true to keep
@@ -1320,10 +1325,14 @@ stored width or the page's.
 
 `Pdf.exportOptions` is what `Drawing.SavePdf` writes beside the pages: the
 title/author/subject/keywords metadata, an outline item for the title and every
-`heading` text region (each also a named destination), and one link rectangle
-per `[label](target)` in a text region.  `Pdf.anchorName` is the heading's
-bookmark name; `#name` links to it and `#page:3` to a page.  The runtime applies
-the options to cairo's PDF surface and tags each page.
+`heading` text region, a named destination for each of those and for every
+tagged region, and one link rectangle per `[label](target)` in a text region.
+`Pdf.anchorName` gives a heading or a tag its PDF destination name; `#name`
+links to it and `#page:3` to a page.  The window follows the same links on a
+Ctrl+click -- `Desktop.OpenUri` for a web or mail address, the region for a
+tag -- with a link pointer and the target in the status bar while the pointer
+is over one, while the text editor opens the link dialog on Ctrl+K.  The runtime
+applies the options to cairo's PDF surface and tags each page.
 
 ## Application layer
 

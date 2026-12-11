@@ -37,6 +37,8 @@
     "InsertFunctionForm.js",
     "InsertUnitForm.js",
     "PreferencesForm.js",
+    "TagForm.js",
+    "LinkForm.js",
     "ShortcutsForm.js",
     "StepsForm.js",
     "FactsForm.js"

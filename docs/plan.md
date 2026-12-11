@@ -215,6 +215,13 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   `1. ` + Space), in the PDF through Pango markup and in LaTeX with
   `\textbf`/`\textit`/`\underline`/`\sout`/`\textsuperscript`/
   `\textsubscript`/`\textcolor`/`\colorbox` and `itemize`/`enumerate`.
+- Done: **region tags and links**: any region has a `tag`, set with
+  Ctrl+Shift+T or the context menu's Tag…, and a prose selection is linked
+  with Ctrl+K to a `#tag`, a `#page:3`, a website or a `mailto:` address.
+  A Ctrl+click follows the link in the window, and the PDF has a named
+  destination for every tag and an annotation for every link; the title and
+  headings keep their own bookmarks.  `tests/tags.sh` tags a region, links
+  prose to it and to a web page, and Ctrl+clicks the tag link.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
   per-curve labels already exist.
 

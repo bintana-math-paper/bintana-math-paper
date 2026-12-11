@@ -102,6 +102,7 @@ A region is one JSON object.  Every region has:
 | `type` | string | one of the kinds below; unknown kinds are dropped |
 | `page`, `x`, `y`, `width`, `height` | numbers | optional geometry in PDF points |
 | `format` | object | optional result spelling; see [Result format](#result-format) |
+| `tag` | string | optional name a `#tag` link reaches; see [Links and tags](#links-and-tags).  Case-sensitive, at most 64 characters, unique in the paper; it is display-only and not part of the cache key |
 | `group` | string | optional name shared by regions that select and move together; a click on one selects them all.  It is display-only and not part of the cache key |
 
 The region's *inputs* are the type-specific fields listed below.  Anything
@@ -204,12 +205,23 @@ and a list also make a region rich when edited in the application, so `rich`
 is an input, not a decoration.  A paragraph that only looks like a list marker is escaped:
 `\- not an item` and `2026\. was a year`.
 
+### Links and tags
+
 A link is `[label](target)` in either mode; it draws the label blue and
-underlined and becomes a PDF annotation.  `target` is a full `https:` or
-`mailto:` URI, `#name` for a bookmark, or `#page:3` for a page.  A bookmark's
-`name` is the title or heading text in lower-case ASCII with hyphens (`Método`
-is `metodo`); the title and every `heading` text region become PDF bookmarks.
-A target may contain its own parentheses; `\)` and `\(` make them literal.
+underlined, turns the pointer into a link pointer with the target in the
+status bar, follows a **Ctrl+click** in the window and becomes a PDF
+annotation.  `target` is a full `https:` or `mailto:` URI, `#name` for a
+bookmark or a region tag, or `#page:3` for a page.  A bookmark's `name` is the
+title or heading text in lower-case ASCII with hyphens (`Método` is `metodo`);
+the title and every `heading` text region become PDF bookmarks.
+
+Any region may carry a `tag`, which is the name a `#tag` link uses.  It is
+case-sensitive, may have spaces and is unique in the paper; the application
+sets it with **Ctrl+Shift+T** or the context menu's **Tag…**, and refuses a
+name another region already has.  A tagged region is a named PDF destination
+but not an outline entry.  A tag that shares a name with a heading's bookmark
+wins, since it is the explicit one.  A target may contain its own parentheses;
+`\)` and `\(` make them literal.
 
 ### `math`
 

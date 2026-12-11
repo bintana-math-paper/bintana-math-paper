@@ -115,6 +115,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac/build/lib:$PWD/../bintana-qalcul
 # Text typed where it prints: a dead-key accent, a bold word, a list
 ./tests/textedit.sh
 
+# A region tag, prose links to it and to a web page, and Ctrl+click
+./tests/tags.sh
+
 # The palette at a crosshair and Insert unit (runs with the sidebar)
 ./tests/palette.sh
 

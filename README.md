@@ -55,8 +55,9 @@ the qalculate library and starts the application.
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break), **Format** (result, plot, equation and
   text styles, bold/italic/underline/strikethrough/superscript/subscript, bullet and numbered
-  lists, text colour and highlight, text alignment, *Align and distribute regions*, group/ungroup and *Separate
-  overlapping regions*), **Math** (Calculate now, Automatic calculation, Factor) and
+  lists, text colour and highlight, links and region tags, text alignment, *Align and distribute
+  regions*, group/ungroup and *Separate overlapping regions*), **Math** (Calculate now, Automatic
+  calculation, Factor) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
   **File > New paper** starts a blank sheet; a window with no paper is the
   welcome page, which offers New, Open, the papers opened recently and the
@@ -236,9 +237,14 @@ the qalculate library and starts the application.
   with a backslash for a literal one.  A paragraph can also carry links:
   `[label](https://example.com)` opens outside, `[label](#metodo)` goes to
   the bookmark of that title or heading and `[label](#page:3)` to a page;
-  the label is drawn blue and underlined, and the PDF annotation is the
-  same rectangle.  Only `http:`, `https:` and `mailto:` targets become
-  clickable annotations; another scheme is left without a click.  A plot is an X-Y
+  any region can instead carry a **tag** (**Ctrl+Shift+T** or the context
+  menu's **Tag…**), and `[label](#tag)` goes to it.  Select the words and
+  **Ctrl+K** opens the link dialog, which offers the paper's tags and takes
+  a web address; **Ctrl+click** follows a link in the window, the pointer
+  becomes a link pointer over one and the status bar says where it goes.
+  The label is drawn blue and underlined in a plain or rich paragraph, with
+  the same rectangle as the PDF annotation.  Only `http:`, `https:` and `mailto:` targets become clickable
+  annotations; another scheme is left without a click.  A plot is an X-Y
   graph with its x and y expressions drawn at the axes (click them to edit),
   automatic y limits, a line style, width, color and legend; double-click the
   graph for its card.
@@ -1078,6 +1084,8 @@ ShortcutsForm        Help > Keyboard shortcuts
 DocumentForm         page, margins, header, footer, grid and watermark
 ResultFormatForm     places, exponent threshold and trailing zeros of a result
 TextStyleForm        the named text styles and their bases
+TagForm              the tag of the selected region
+LinkForm             the address and tag of a prose selection
 MathRegion           linear source, 2D canvas and result
 TextRegion           prose, edited on its own drawing
 DataRegion           CSV table and its summary
@@ -1161,7 +1169,9 @@ together; `tests/xlsx.sh` imports and exports a workbook; `tests/menus.sh`
 checks that every menu item names its handler, with no window;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold and underlined word, a bullet list, a
-numbered list and a literal star; `tests/palette.sh` starts a square root from the
+numbered list and a literal star; `tests/tags.sh` tags a region, links prose
+to the tag and to a web page, and Ctrl+clicks the tag link;
+`tests/palette.sh` starts a square root from the
 filtered palette at a crosshair and puts a unit after a number with Insert
 unit; `tests/definition.sh` Ctrl+clicks a name in a formula and deletes the
 definition it went to;
