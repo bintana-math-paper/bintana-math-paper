@@ -578,7 +578,7 @@
                       "Title"
                     ],
                     "Index": 0,
-                    "Width": 110,
+                    "Width": 100,
                     "Tooltip": "Text style of the selected or edited paragraph",
                     "AccessibleName": "Text style",
                     "Enabled": false
@@ -686,7 +686,7 @@
                   "properties": {
                     "Tooltip": "Text color",
                     "Focusable": false,
-                    "Width": 32,
+                    "Width": 30,
                     "Height": 32
                   }
                 },
@@ -696,8 +696,20 @@
                   "properties": {
                     "Tooltip": "Highlight",
                     "Focusable": false,
-                    "Width": 32,
+                    "Width": 30,
                     "Height": 32
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtLink",
+                  "properties": {
+                    "Tooltip": "Link the selected words (Ctrl+K)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 30,
+                    "Height": 32,
+                    "Icon": "insert-link-symbolic"
                   }
                 },
                 {
@@ -772,7 +784,7 @@
                       "Engineering"
                     ],
                     "Index": 0,
-                    "Width": 110,
+                    "Width": 100,
                     "Tooltip": "Result format of the selected formula",
                     "AccessibleName": "Result format",
                     "Enabled": false
@@ -796,7 +808,7 @@
                     "Value": 10,
                     "Step": 1,
                     "Decimals": 0,
-                    "Width": 84,
+                    "Width": 76,
                     "Tooltip": "Significant digits in results",
                     "AccessibleName": "Significant digits"
                   }

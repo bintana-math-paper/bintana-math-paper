@@ -73,8 +73,8 @@ the qalculate library and starts the application.
   function `f(x)` and unit `kg`, Find, Calculate, an *Auto* toggle for
   automatic calculation and a zoom popover) and a **format bar** that follows
   the selection: a paragraph's style, bold, italic, underline, strikethrough,
-  superscript, subscript, bullet and numbered lists, text colour, highlight
-  and alignment; a
+  superscript, subscript, bullet and numbered lists, text colour, highlight,
+  a link to the selected words and alignment; a
   formula's result format; the paper's significant digits.
 - **Templates and examples**, apart.  **File > Templates** opens a starting
   point (units, a solve block, an ODE, data, a plot or a blank paper) as an

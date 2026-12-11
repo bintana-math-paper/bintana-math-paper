@@ -15,7 +15,9 @@
   every link, and a tag wins over a heading with the same bookmark name.  A
   duplicate tag is refused, a duplicated region loses its tag, and the
   status bar shows the selected region's tag.  Following a link scrolls the
-  sheet to the target's own line, not only to the top of its page.
+  sheet to the target's own line, not only to the top of its page.  A
+  **Link** button in the format bar opens the same dialog for the selected
+  words.
 - **The rest of the text formatting**: underline (`__…__`), strikethrough
   (`~~…~~`), superscript (`^…^`), subscript (`~…~`), numbered lists (`1. …`),
   a text colour (`[color=#rrggbb]…[/color]`) and a highlight

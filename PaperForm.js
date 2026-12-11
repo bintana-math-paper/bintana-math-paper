@@ -2811,7 +2811,8 @@ class PaperForm extends Form {
         for (const button of [FmtBold, FmtItalic, FmtUnderline, FmtStrike,
                               FmtSuperscript, FmtSubscript,
                               FmtList, FmtNumbers, FmtColor, FmtHighlight,
-                              FmtAlignLeft, FmtAlignCenter, FmtAlignRight])
+                              FmtLink, FmtAlignLeft, FmtAlignCenter,
+                              FmtAlignRight])
             button.Enabled = text;
         if (text) {
             const names = Document.textStyleNames(this.document.textStyles);
@@ -2883,6 +2884,8 @@ class PaperForm extends Form {
     FmtAlignLeft_Click()   { this.alignFromBar("left"); }
     FmtAlignCenter_Click() { this.alignFromBar("center"); }
     FmtAlignRight_Click()  { this.alignFromBar("right"); }
+
+    FmtLink_Click() { this.openLinkDialog(); }
 
     FmtColor_Change() {
         const value = Rich.color(FmtColor.Value);

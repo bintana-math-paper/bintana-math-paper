@@ -635,9 +635,9 @@ the desktop and draws.
 
 Under the toolbar, `FormatBar` follows the selection or the open editor
 (`updatePalette`): a paragraph's style, bold, italic, underline, strike,
-superscript, subscript, bullet or numbered list, text colour, highlight and
-alignment act on the open text editor's selection or on the whole selected
-region; a
+superscript, subscript, bullet or numbered list, text colour, highlight, a
+link and alignment act on the open text editor's selection or on the whole
+selected region; a
 formula's result mode; the paper's precision.  Menu shortcuts are window
 accelerators, which GTK runs **before** the focused widget, so no menu item
 takes a key the editors use (Ctrl+B/I/Z/Y/C/X/V/A/G); Bold and friends show

@@ -207,10 +207,11 @@ is an input, not a decoration.  A paragraph that only looks like a list marker i
 
 ### Links and tags
 
-A link is `[label](target)` in either mode; it draws the label blue and
-underlined, turns the pointer into a link pointer with the target in the
-status bar, follows a **Ctrl+click** in the window and becomes a PDF
-annotation.  `target` is a full `https:` or `mailto:` URI, `#name` for a
+A link is `[label](target)` in either mode; the format bar's link button,
+**Format > Link…** or **Ctrl+K** over a selection writes it.  It draws the
+label blue and underlined, turns the pointer into a link pointer with the
+target in the status bar, follows a **Ctrl+click** in the window and becomes a
+PDF annotation.  `target` is a full `https:` or `mailto:` URI, `#name` for a
 bookmark or a region tag, or `#page:3` for a page.  A bookmark's `name` is the
 title or heading text in lower-case ASCII with hyphens (`Método` is `metodo`);
 the title and every `heading` text region become PDF bookmarks.
