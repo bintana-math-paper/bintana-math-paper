@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The document's **scroll view** and the text editors of the settings dialogs
+  wear the `frame` class, so their edge shows.
 - The **table settings** dialog says how a table is typed: one row per line,
   the cells separated by `|`.
 - The **document properties** dialog names its Header and footer and its
