@@ -172,7 +172,8 @@ it wants the metadata title on the page.
 ### `text`
 
 Prose.  One text region can hold paragraphs, inline bold, italic, underline,
-strikethrough and coloured runs, and bullet or numbered lists.
+strikethrough, superscript, subscript and coloured runs, and bullet or
+numbered lists.
 
 | field | type | default | meaning |
 |---|---|---|---|
@@ -183,7 +184,9 @@ strikethrough and coloured runs, and bullet or numbered lists.
 
 With `rich: false` the source is literal text.  With `rich: true`:
 
-- `**bold**`, `*italic*`, `__underline__` and `~~strikethrough~~` toggle;
+- `**bold**`, `*italic*`, `__underline__`, `~~strikethrough~~`,
+  `^superscript^` and `~subscript~` toggle; superscript and subscript replace
+  each other;
 - `[color=#rrggbb]…[/color]` and `[bg=#rrggbb]…[/bg]` set a run's text colour
   and its background (a highlight); both may nest, and the application writes
   the colour as `#rrggbb`;
@@ -191,13 +194,14 @@ With `rich: false` the source is literal text.  With `rich: true`:
   `1. ` a numbered item.  Consecutive numbered paragraphs count from one; a
   bullet or prose starts a new count, and the number in the source is rewritten
   to the one the page shows;
-- `\*`, `\-`, `\_`, `\~`, `\.`, `\[`, `\]` and `\\` are the literal character;
+- `\*`, `\-`, `\_`, `\~`, `\^`, `\.`, `\[`, `\]` and `\\` are the literal
+  character;
 - markers toggle within the prose; the application closes them at the end of
   each paragraph, and a list item starts with no marks.
 
-Bold, italic, underline, strike, colour, a highlight and a list also make a
-region rich when edited in the application, so `rich` is an input, not a
-decoration.  A paragraph that only looks like a list marker is escaped:
+Bold, italic, underline, strike, superscript, subscript, colour, a highlight
+and a list also make a region rich when edited in the application, so `rich`
+is an input, not a decoration.  A paragraph that only looks like a list marker is escaped:
 `\- not an item` and `2026\. was a year`.
 
 A link is `[label](target)` in either mode; it draws the label blue and

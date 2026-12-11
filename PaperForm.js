@@ -2802,6 +2802,7 @@ class PaperForm extends Form {
         this.syncingFormatBar = true;
         FmtStyle.Enabled = text;
         for (const button of [FmtBold, FmtItalic, FmtUnderline, FmtStrike,
+                              FmtSuperscript, FmtSubscript,
                               FmtList, FmtNumbers, FmtColor, FmtHighlight,
                               FmtAlignLeft, FmtAlignCenter, FmtAlignRight])
             button.Enabled = text;
@@ -2868,6 +2869,8 @@ class PaperForm extends Form {
     FmtItalic_Click()    { this.textFormat("italic"); }
     FmtUnderline_Click() { this.textFormat("underline"); }
     FmtStrike_Click()    { this.textFormat("strike"); }
+    FmtSuperscript_Click() { this.textFormat("superscript"); }
+    FmtSubscript_Click()   { this.textFormat("subscript"); }
     FmtList_Click()      { this.textFormat("list"); }
     FmtNumbers_Click()   { this.textFormat("numbers"); }
     FmtAlignLeft_Click()   { this.alignFromBar("left"); }
@@ -4283,6 +4286,8 @@ class PaperForm extends Form {
     MnuFormatItalic_Click()    { this.textFormat("italic"); }
     MnuFormatUnderline_Click() { this.textFormat("underline"); }
     MnuFormatStrike_Click()    { this.textFormat("strike"); }
+    MnuFormatSuperscript_Click() { this.textFormat("superscript"); }
+    MnuFormatSubscript_Click()   { this.textFormat("subscript"); }
     MnuFormatList_Click()      { this.textFormat("list"); }
     MnuFormatNumbers_Click()   { this.textFormat("numbers"); }
 
@@ -4291,6 +4296,8 @@ class PaperForm extends Form {
              : kind === "italic" ? "Italic"
              : kind === "underline" ? "Underline"
              : kind === "strike" ? "Strikethrough"
+             : kind === "superscript" ? "Superscript"
+             : kind === "subscript" ? "Subscript"
              : kind === "numbers" ? "Numbered list" : "Bullet list";
     }
 
@@ -6077,6 +6084,8 @@ class PaperForm extends Form {
                     { name: "MnuCtxItalic", text: "Italic" },
                     { name: "MnuCtxUnderline", text: "Underline" },
                     { name: "MnuCtxStrike", text: "Strikethrough" },
+                    { name: "MnuCtxSuperscript", text: "Superscript" },
+                    { name: "MnuCtxSubscript", text: "Subscript" },
                     { name: "MnuCtxBullets", text: "Bullet list" },
                     { name: "MnuCtxNumbers", text: "Numbered list" },
                     { name: "MnuCtxColor", text: "Text color…" },
@@ -6690,6 +6699,8 @@ class PaperForm extends Form {
     MnuCtxItalic_Click()     { this.MnuFormatItalic_Click(); }
     MnuCtxUnderline_Click()  { this.MnuFormatUnderline_Click(); }
     MnuCtxStrike_Click()     { this.MnuFormatStrike_Click(); }
+    MnuCtxSuperscript_Click() { this.MnuFormatSuperscript_Click(); }
+    MnuCtxSubscript_Click()  { this.MnuFormatSubscript_Click(); }
     MnuCtxBullets_Click()    { this.MnuFormatList_Click(); }
     MnuCtxNumbers_Click()    { this.MnuFormatNumbers_Click(); }
     MnuCtxColor_Click()      { this.MnuFormatColor_Click(); }

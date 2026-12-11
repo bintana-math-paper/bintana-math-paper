@@ -256,20 +256,22 @@ resolution, so the measurement holds without a painter.
 ### `Rich.js`
 
 The source of a rich region is the file's: `**bold**`, `*italic*`,
-`__underline__`, `~~strikethrough~~`, `[color=#rrggbb]…[/color]`,
-`[bg=#rrggbb]…[/bg]`, `- ` bullets, `1. ` numbers and `[label](target)` links,
-and a backslash before a marker for the literal character.  `Rich.parse(source,
-rich)` turns it into the **model** that is read and edited -- `{ text, marks,
-bullets, numbers, colors, bgs, links }`: the visible text with its paragraphs
-joined by `\n`, a `Rich.Bold | Rich.Italic | Rich.Underline | Rich.Strike` mark
-per character, a bullet and a number flag per paragraph, a `#rrggbb` colour and
+`__underline__`, `~~strikethrough~~`, `^superscript^`, `~subscript~`,
+`[color=#rrggbb]…[/color]`, `[bg=#rrggbb]…[/bg]`, `- ` bullets, `1. `
+numbers and `[label](target)` links, and a backslash before a marker for the
+literal character.  `Rich.parse(source, rich)` turns it into the **model**
+that is read and edited -- `{ text, marks, bullets, numbers, colors, bgs,
+links }`: the visible text with its paragraphs joined by `\n`, a
+`Rich.Bold | Rich.Italic | Rich.Underline | Rich.Strike | Rich.Superscript |
+Rich.Subscript` mark per character, a bullet and a number flag per paragraph,
+a `#rrggbb` colour and
 background per character, and a `{ start, end, target }` per link -- and
 `Rich.serialize(model, rich)` writes it back, closing the markers at each
 paragraph's end and escaping what would read as one.  A plain region's model is
 its source, with links still read.  `Rich.markupRange(model, from, to)` is the
 Pango markup whose laid-out text is exactly that slice, with the link label
 underlined and in `Rich.LinkColor`, the runs bold, italic, underlined, struck
-through, coloured or highlighted, so an index into a block is an index into
+through, raised or lowered, coloured or highlighted, so an index into a block is an index into
 the model.  `Rich.runs`/`plain`/`pango` read a source directly (the LaTeX
 exporter uses them).  `TextEdit` moves and trims `links`, `colors` and `bgs`
 with the text, and a numbered or bullet paragraph that is split or joined keeps
@@ -285,7 +287,8 @@ counts its run.
 the offset under a point and a selection's rectangles on that same layout
 (`Text.Caret`, `Text.IndexAt` and `Text.Bounds`), from the region's top-left.
 LaTeX writes an `itemize` or `enumerate` list, and `\underline`, `\sout`,
-`\textcolor` and `\colorbox` for the runs.
+`\textsuperscript`, `\textsubscript`, `\textcolor` and `\colorbox` for the
+runs.
 
 ### `Catalog.js`
 
@@ -310,7 +313,8 @@ and the operations -- insert over the selection, BackSpace/Delete by character
 (never half a surrogate pair) or word, Return (an item continues the list; on
 an empty item it ends it), `- ` + Space or `1. ` + Space as a new item,
 BackSpace at an item's start removing its marker, bold, italic, underline,
-strike and a colour on a selection or as the style of what is typed next,
+strike, superscript, subscript and a colour on a selection or as the style of
+what is typed next,
 bullet or numbered items on the selected paragraphs.  A typed character takes
 the marks and colour of the one before it in its paragraph.  A mark, a colour
 or a list turns a plain region rich (its literal stars are escaped, never
@@ -627,8 +631,9 @@ the desktop and draws.
 
 Under the toolbar, `FormatBar` follows the selection or the open editor
 (`updatePalette`): a paragraph's style, bold, italic, underline, strike,
-bullet or numbered list, text colour, highlight and alignment act
-on the open text editor's selection or on the whole selected region; a
+superscript, subscript, bullet or numbered list, text colour, highlight and
+alignment act on the open text editor's selection or on the whole selected
+region; a
 formula's result mode; the paper's precision.  Menu shortcuts are window
 accelerators, which GTK runs **before** the focused widget, so no menu item
 takes a key the editors use (Ctrl+B/I/Z/Y/C/X/V/A/G); Bold and friends show

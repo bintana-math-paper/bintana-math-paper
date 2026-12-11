@@ -57,6 +57,7 @@ export class ShortcutsForm extends Form {
             ["In text", [
                 ["Ctrl+B / Ctrl+I", "Bold / italic"],
                 ["Ctrl+Shift+D / Ctrl+Shift+X", "Underline / strikethrough"],
+                ["Ctrl+Shift+Up / Ctrl+Shift+Down", "Superscript / subscript"],
                 ["Ctrl+Shift+L / Ctrl+Shift+O", "Bullet / numbered list"],
                 ["- and Space", "Start a bullet item"],
                 ["1. and Space", "Start a numbered item"],

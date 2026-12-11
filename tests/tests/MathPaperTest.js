@@ -1894,7 +1894,7 @@ class MathPaperTest extends Test {
             type: "text", rich: true,
             source: "**bold** and *italic* and __under__ and ~~gone~~ " +
                     "[color=#ff0000]red[/color] [bg=#ffff00]mark[/bg] " +
-                    "and [a link](https://example.com)\n1. one\n2. two"
+                    "^2^ ~i~ and [a link](https://example.com)\n1. one\n2. two"
         });
         this.math(document, "1/2 + sqrt(x)");
         document.regions.push({ type: "data", source: "x, y\n1, 2\n2, 4",
@@ -1925,6 +1925,10 @@ class MathPaperTest extends Test {
                    "a text colour is HTML");
         this.Check(html.indexOf("<span style=\"background:#ffff00;\">mark</span>") > 0,
                    "a highlight is HTML");
+        this.Check(html.indexOf("<sup>2</sup>") > 0,
+                   "a superscript is HTML");
+        this.Check(html.indexOf("<sub>i</sub>") > 0,
+                   "a subscript is HTML");
         this.Check(html.indexOf("1. one<br>2. two") > 0,
                    "a numbered list is HTML");
         this.Check(html.indexOf("<a href=\"https://example.com\">a link</a>") > 0,
@@ -4409,6 +4413,7 @@ class MathPaperTest extends Test {
         this.Eq(Rich.pango("***both***"), "<b><i>both</i></b>");
         this.Eq(Rich.pango("- a & b"), "- a &amp; b");
         this.Eq(Rich.pango("__u__ ~~s~~"), "<u>u</u> <s>s</s>");
+        this.Eq(Rich.pango("^2^ ~i~"), "<sup>2</sup> <sub>i</sub>");
         this.Eq(Rich.pango("[color=#ff0000]r[/color] [bg=#ffff00]h[/bg]"),
                 '<span foreground="#ff0000">r</span> ' +
                 '<span background="#ffff00">h</span>');
@@ -4424,7 +4429,7 @@ class MathPaperTest extends Test {
         document.regions.push({
             type: "text", rich: true,
             source: "[bg=#ffff00]marked[/bg] and [color=#ff0000]red[/color], " +
-                    "__under__ and ~~gone~~." });
+                    "__under__, ~~gone~~, ^2^ and ~i~." });
         const parsed = Document.parse(document.toJSON());
         this.Eq(parsed.regions[0].rich, true);
         const tex = Latex.document(document);
@@ -4443,13 +4448,15 @@ class MathPaperTest extends Test {
         const formatsDocument = this.doc();
         formatsDocument.regions.push({
             type: "text", rich: true,
-            source: "__under__ ~~gone~~ [color=#ff0000]red[/color]\n" +
-                    "1. first\n2. second" });
+            source: "__under__ ~~gone~~ [color=#ff0000]red[/color] " +
+                    "^2^ ~i~\n1. first\n2. second" });
         const formatsTex = Latex.document(formatsDocument);
         this.Check(formatsTex.indexOf("\\underline{under}") > 0, formatsTex);
         this.Check(formatsTex.indexOf("\\sout{gone}") > 0, formatsTex);
         this.Check(formatsTex.indexOf("\\textcolor[rgb]{255,0,0}{red}") > 0,
                    formatsTex);
+        this.Check(formatsTex.indexOf("\\textsuperscript{2}") > 0, formatsTex);
+        this.Check(formatsTex.indexOf("\\textsubscript{i}") > 0, formatsTex);
         this.Check(formatsTex.indexOf("\\begin{enumerate}") > 0, formatsTex);
         this.Check(formatsTex.indexOf("\\item first") > 0, formatsTex);
         this.Check(formatsTex.indexOf("\\item second") > 0, formatsTex);
@@ -4486,6 +4493,10 @@ class MathPaperTest extends Test {
         this.Check(coloredLayout.blocks[0].text.indexOf("<u>under</u>") >= 0,
                    coloredLayout.blocks[0].text);
         this.Check(coloredLayout.blocks[0].text.indexOf("<s>gone</s>") >= 0,
+                   coloredLayout.blocks[0].text);
+        this.Check(coloredLayout.blocks[0].text.indexOf("<sup>2</sup>") >= 0,
+                   coloredLayout.blocks[0].text);
+        this.Check(coloredLayout.blocks[0].text.indexOf("<sub>i</sub>") >= 0,
                    coloredLayout.blocks[0].text);
 
         const list = { type: "text", rich: true,
@@ -4606,6 +4617,21 @@ class MathPaperTest extends Test {
                 '<u>under</u> <s>gone</s> ' +
                 '<span foreground="#ff0000">red</span> ' +
                 '<span background="#ffff00">mark</span>');
+        const shifted = Rich.parse("^up^ ~down~", true);
+        this.Eq(shifted.text, "up down");
+        this.Eq(shifted.marks[0], Rich.Superscript);
+        this.Eq(shifted.marks[3], Rich.Subscript);
+        this.Eq(Rich.serialize(shifted, true), "^up^ ~down~");
+        this.Eq(Rich.markupRange(shifted, 0, shifted.text.length),
+                "<sup>up</sup> <sub>down</sub>");
+        const literalShift = { text: "a^b~c", marks: [], bullets: [false],
+                               numbers: [false] };
+        for (let i = 0; i < literalShift.text.length; i++)
+            literalShift.marks.push(0);
+        const shiftSource = Rich.serialize(literalShift, true);
+        this.Eq(shiftSource, "a\\^b\\~c");
+        this.Eq(Rich.parse(shiftSource, true).text, "a^b~c");
+
         const nested = Rich.parse(
             "[color=#ff0000]a[bg=#ffff00]b[/bg]c[/color] d", true);
         this.Eq(nested.colors[1], "#ff0000");
@@ -4735,6 +4761,18 @@ class MathPaperTest extends Test {
         this.Eq(marks.source, "one ~~two~~");
         marks.toggle(Rich.Strike);
         this.Eq(marks.source, "one two");
+
+        /* Superscript and subscript replace each other. */
+        const script = new TextEdit("x2", true);
+        script.selectAll();
+        script.toggle(Rich.Superscript);
+        this.Eq(script.source, "^x2^");
+        script.toggle(Rich.Subscript);
+        this.Eq(script.source, "~x2~");
+        script.toggle(Rich.Superscript);
+        this.Eq(script.source, "^x2^");
+        script.toggle(Rich.Superscript);
+        this.Eq(script.source, "x2");
 
         /* A colour or highlight covers the selection; with no selection it is
          * the colour typed next. */

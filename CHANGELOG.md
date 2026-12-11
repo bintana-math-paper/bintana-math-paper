@@ -3,13 +3,16 @@
 ## Unreleased
 
 - **The rest of the text formatting**: underline (`__…__`), strikethrough
-  (`~~…~~`), numbered lists (`1. …`), a text colour
-  (`[color=#rrggbb]…[/color]`) and a highlight (`[bg=#rrggbb]…[/bg]`), with the
-  buttons in the format bar, the Format menu and its context submenu, the
-  colour pickers, `Ctrl+Shift+D`/`Ctrl+Shift+X`/`Ctrl+Shift+O` and `1. ` +
-  Space.  The PDF draws them as Pango underline, strike, colour and
-  background; the LaTeX export as `\underline`, `\sout`, `\textcolor`,
-  `\colorbox` and `enumerate`.  Consecutive numbered items count from one and
+  (`~~…~~`), superscript (`^…^`), subscript (`~…~`), numbered lists (`1. …`),
+  a text colour (`[color=#rrggbb]…[/color]`) and a highlight
+  (`[bg=#rrggbb]…[/bg]`), with the buttons in the format bar, the Format menu
+  and its context submenu, the colour pickers,
+  `Ctrl+Shift+D`/`Ctrl+Shift+X`/`Ctrl+Shift+Up`/`Ctrl+Shift+Down`/
+  `Ctrl+Shift+O` and `1. ` + Space.  Superscript and subscript replace each
+  other.  The PDF draws them as Pango underline, strike, colour and
+  background; the LaTeX export as `\underline`, `\sout`,
+  `\textsuperscript`, `\textsubscript`, `\textcolor`, `\colorbox` and
+  `enumerate`.  Consecutive numbered items count from one and
   a bullet or prose starts a new count; a bullet list lines up on the same
   text column as a numbered one, with its mark right aligned.
 - The text styles are **listed in order** (Title, Subtitle, Heading,

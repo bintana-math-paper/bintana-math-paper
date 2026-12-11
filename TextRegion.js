@@ -301,6 +301,8 @@ class TextRegion extends Component {
             if (k === "i") { this.formatAction("italic"); return true; }
             if (k === "d" && shift) { this.formatAction("underline"); return true; }
             if (k === "x" && shift) { this.formatAction("strike"); return true; }
+            if (k === "Up" && shift) { this.formatAction("superscript"); return true; }
+            if (k === "Down" && shift) { this.formatAction("subscript"); return true; }
             if (k === "l" && shift) { this.formatAction("list"); return true; }
             if (k === "o" && shift) { this.formatAction("numbers"); return true; }
             if (k === "g" && !shift) { this.greek(); return true; }
@@ -385,6 +387,10 @@ class TextRegion extends Component {
             edit.toggle(Rich.Underline);
         else if (kind === "strike")
             edit.toggle(Rich.Strike);
+        else if (kind === "superscript")
+            edit.toggle(Rich.Superscript);
+        else if (kind === "subscript")
+            edit.toggle(Rich.Subscript);
         else if (kind === "list")
             edit.toggleBullets();
         else if (kind === "numbers")

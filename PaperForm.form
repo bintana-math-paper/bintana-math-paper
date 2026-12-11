@@ -562,10 +562,10 @@
               "name": "FormatBar",
               "properties": {
                 "Arrangement": "Horizontal",
-                "Spacing": 6,
+                "Spacing": 2,
                 "HAlign": "Fill",
                 "Height": 44,
-                "Margin": 4
+                "Margin": 2
               },
               "children": [
                 {
@@ -578,7 +578,7 @@
                       "Title"
                     ],
                     "Index": 0,
-                    "Width": 130,
+                    "Width": 110,
                     "Tooltip": "Text style of the selected or edited paragraph",
                     "AccessibleName": "Text style",
                     "Enabled": false
@@ -591,7 +591,7 @@
                     "Tooltip": "Bold (Ctrl+B)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 34,
+                    "Width": 30,
                     "Height": 32,
                     "Icon": "format-text-bold-symbolic"
                   }
@@ -603,7 +603,7 @@
                     "Tooltip": "Italic (Ctrl+I)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 34,
+                    "Width": 30,
                     "Height": 32,
                     "Icon": "format-text-italic-symbolic"
                   }
@@ -615,7 +615,7 @@
                     "Tooltip": "Underline (Ctrl+Shift+D)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 34,
+                    "Width": 30,
                     "Height": 32,
                     "Icon": "format-text-underline-symbolic"
                   }
@@ -627,9 +627,33 @@
                     "Tooltip": "Strikethrough (Ctrl+Shift+X)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 34,
+                    "Width": 30,
                     "Height": 32,
                     "Icon": "format-text-strikethrough-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtSuperscript",
+                  "properties": {
+                    "Tooltip": "Superscript (Ctrl+Shift+Up)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 30,
+                    "Height": 32,
+                    "Text": "x²"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtSubscript",
+                  "properties": {
+                    "Tooltip": "Subscript (Ctrl+Shift+Down)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 30,
+                    "Height": 32,
+                    "Text": "x₂"
                   }
                 },
                 {
@@ -639,7 +663,7 @@
                     "Tooltip": "Bullet list (Ctrl+Shift+L)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 34,
+                    "Width": 30,
                     "Height": 32,
                     "Text": "•≡"
                   }
@@ -651,7 +675,7 @@
                     "Tooltip": "Numbered list (Ctrl+Shift+O)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 34,
+                    "Width": 30,
                     "Height": 32,
                     "Text": "1≡"
                   }
@@ -662,7 +686,7 @@
                   "properties": {
                     "Tooltip": "Text color",
                     "Focusable": false,
-                    "Width": 38,
+                    "Width": 32,
                     "Height": 32
                   }
                 },
@@ -672,7 +696,7 @@
                   "properties": {
                     "Tooltip": "Highlight",
                     "Focusable": false,
-                    "Width": 38,
+                    "Width": 32,
                     "Height": 32
                   }
                 },
@@ -691,7 +715,7 @@
                     "Tooltip": "Align left",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 34,
+                    "Width": 30,
                     "Height": 32,
                     "Icon": "format-justify-left-symbolic"
                   }
@@ -703,7 +727,7 @@
                     "Tooltip": "Center",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 34,
+                    "Width": 30,
                     "Height": 32,
                     "Icon": "format-justify-center-symbolic"
                   }
@@ -715,7 +739,7 @@
                     "Tooltip": "Align right",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 34,
+                    "Width": 30,
                     "Height": 32,
                     "Icon": "format-justify-right-symbolic"
                   }
@@ -748,7 +772,7 @@
                       "Engineering"
                     ],
                     "Index": 0,
-                    "Width": 130,
+                    "Width": 110,
                     "Tooltip": "Result format of the selected formula",
                     "AccessibleName": "Result format",
                     "Enabled": false
@@ -798,7 +822,7 @@
                     "AccessibleName": "Document properties",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 34,
+                    "Width": 30,
                     "Height": 32
                   }
                 }
@@ -1338,6 +1362,14 @@
         {
           "name": "MnuFormatStrike",
           "text": "Strikethrough (Ctrl+Shift+X)"
+        },
+        {
+          "name": "MnuFormatSuperscript",
+          "text": "Superscript (Ctrl+Shift+Up)"
+        },
+        {
+          "name": "MnuFormatSubscript",
+          "text": "Subscript (Ctrl+Shift+Down)"
         },
         {
           "name": "MnuFormatList",
