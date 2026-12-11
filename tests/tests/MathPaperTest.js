@@ -5666,6 +5666,14 @@ class MathPaperTest extends Test {
         const square = MathLayout.layout("m/s^2");
         this.Eq(MathAst.source(MathEdit.target(this.slot(square, "fraction.numerator"))),
                 "m");
+        /* a result's power comes as one name (`s²`): the unit is still a
+         * fraction of its own beside the value, not the value over `s²` */
+        const squared = MathLayout.layout("3.267949192 m ∕ s²");
+        this.Eq(MathAst.source(MathEdit.target(this.slot(squared, "fraction.numerator"))),
+                "m");
+        const ratioSquared = MathLayout.layout("a ∕ b²");
+        this.Eq(MathAst.source(MathEdit.target(this.slot(ratioSquared, "fraction.numerator"))),
+                "a");
         const unit = MathLayout.unitSplit(MathAst.parse("25 m/s"));
         this.Check(unit !== null, "25 m/s splits the unit from the value");
         this.Eq(MathAst.source(unit.rest), "25");

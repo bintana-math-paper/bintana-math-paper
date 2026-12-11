@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A result's unit over a power (`3.27 m/s²`) is laid out as the value beside
+  the fraction of the unit, not the value and `m` over `s²`: Qalculate writes
+  the power as one name and the layout did not read it as a unit.
 - **A PDF with a name on it from the command line**: `--pdf=<file>` takes
   `--watermark=<text>`, `--watermark-repeat`, `--watermark-gap`,
   `--watermark-angle`, `--watermark-opacity` (percent) and `--watermark-size`
