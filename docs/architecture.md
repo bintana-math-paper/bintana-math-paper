@@ -34,6 +34,7 @@ lib/mathpaper
       ├── MathLayout ← MathEdit
       ├── OdeSolve
       ├── StepSource (the optional giac engine's bridge)
+      ├── Units (quantities without Qalculate; not wired yet)
       ├── Plot ── Plane
       ├── Scene3D ── Plot3D
       └── Pdf
@@ -315,6 +316,33 @@ and a template with no slot multiplies it (`3` and `kg` is `3 kg`).
 an answer that comes back quoted: Qalculate quotes a name it does not know
 instead of reporting an error, which is how `kWh`, `BTU`, `trace` and
 `linspace` were found and left out.
+
+### `Units.js`
+
+Quantities with units without Qalculate, the first piece of its replacement;
+nothing calls it yet.  A `Quantity` is a value in SI, eight dimension
+exponents (the seven SI bases and the angle, which counts as dimensionless
+when two quantities are compared) and, for `°C` and `°F`, the scale.
+`Units.unit` reads a unit expression (`m/s^2`, `kg/(m*s²)`, `N m`, `1/s`); a
+symbol of its table wins over a prefix (`min`, `mol`, `cd`, `ha`), and every
+unit of `Catalog.units` reads with its catalog quantity (`testCatalog` in
+`UnitsTest`).  `add`, `subtract`, `multiply`, `divide`, `power` and `negate`
+check dimensions; `convert` is `to` (an angle the target lacks stays as rad:
+`1 rpm to Hz` is `0.1047 Hz*rad`, as Qalculate wrote it; `2 m to s` is an
+error, which Qalculate let pass).  `format` writes a result in a unit system
+whatever the source wrote: `SI` by default, `CGS` or `US`, with the system's
+named unit when one has the dimensions (`N`, `Pa`, `J`, `lbf`, `psi`,
+`BTU`...), a named unit times one base power when that is shorter (`Pa*s`,
+`N*s`), else the bases (`kg/m^3`); `prefixes: true` gives a named unit alone
+the engineering prefix that puts its number in [1, 1000) (`3 kPa`, `10.8 MJ`,
+never `m³` or `m/s`).  `°C` and `°F` take a difference (another temperature
+subtracted, a difference in K added) and a conversion; anything else is a
+`UnitError` of kind `affine`.  Errors carry a `kind` (`syntax`, `unknown`,
+`mismatch`, `conversion`, `affine`) for the evaluator to word.
+`Units.constant` has the constants the paper knows by name, with their units:
+`c`, `G` and `ℊ`.  `testUnitsAgreeWithQalculate` holds every catalog unit and
+a few combinations to Qalculate's value while both exist; horsepower is the
+one difference, Qalculate's being 1.5e-7 off 550 ft·lbf/s.
 
 ### `TextEdit.js`
 

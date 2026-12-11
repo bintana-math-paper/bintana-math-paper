@@ -29,6 +29,7 @@
     "Catalog.js",
     "Mathml.js",
     "ResultFormat.js",
+    "Units.js",
     "StepSource.js"
   ]
 }

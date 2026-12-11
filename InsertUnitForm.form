@@ -62,7 +62,7 @@
           "children": [
             {
               "type": "ListBox",
-              "name": "Units",
+              "name": "UnitList",
               "properties": {
                 "VExpand": true,
                 "HExpand": true,

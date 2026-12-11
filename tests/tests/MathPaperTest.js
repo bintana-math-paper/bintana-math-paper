@@ -4183,6 +4183,37 @@ class MathPaperTest extends Test {
 
     /* What the palette and the Insert Function/Unit dialogs offer is what
      * the engine knows: an unknown name comes back quoted, not as an error. */
+    /* Phase 1's gate in the replacement plan: every catalog unit, and the
+     * units the paper combines, is the same value in `Units` as in
+     * Qalculate, written in the unit Units.format chooses.  kWh and BTU,
+     * which Qalculate does not know, are UnitsTest's. */
+    testUnitsAgreeWithQalculate() {
+        const sources = Catalog.units.map((unit) => unit.symbol).concat([
+            "N m", "kg/m^3", "kg/(m*s)", "W/m^2", "J/(kg*K)",
+            "km/h", "mL", "μF", "kΩ", "GHz", "nmi", "mbar", "°F", "min^-1"]);
+        /* Qalculate's horsepower is 745.699987158227 W, 1.5e-7 off the
+         * definition, 550 ft*lbf/s = 745.69987158227 W; Units keeps the
+         * definition */
+        const horsepower = Units.format(Units.quantity(1, "hp")).value;
+        this.Check(Math.abs(horsepower - 550 * 0.3048 * 4.4482216152605) <
+                   1e-12 * horsepower, "hp is 550 ft*lbf/s");
+        for (const source of sources) {
+            if (source === "hp")
+                continue;
+            const shown = Units.format(Units.quantity(1, source));
+            const answer = Qalculate.Eval("1 " + source + " to " +
+                                          (shown.unit || "1"),
+                { Format: "text", Unicode: false, Precision: 15,
+                  Fraction: "decimal", Timeout: 2000 });
+            const text = Engine.asciiMinus(String(answer.Text || answer.Error || ""));
+            const value = Number(text.trim().split(" ")[0]);
+            const ok = Math.abs(value - shown.value) <=
+                       1e-9 * Math.max(1, Math.abs(shown.value));
+            this.Check(ok, source + ": Units " + shown.value + " " + shown.unit +
+                           ", Qalculate " + text);
+        }
+    }
+
     testCatalog() {
         const functions = Catalog.functions;
         this.Check(functions.length > 50, String(functions.length));

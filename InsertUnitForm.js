@@ -41,13 +41,13 @@ export class InsertUnitForm extends Form {
 
     refresh() {
         this.shown = Catalog.findUnits(Search.Text, this.quantity());
-        Units.Items = this.shown.map((unit) => unit.symbol + "    " + unit.name);
-        Units.Index = this.shown.length ? 0 : -1;
+        UnitList.Items = this.shown.map((unit) => unit.symbol + "    " + unit.name);
+        UnitList.Index = this.shown.length ? 0 : -1;
         this.details();
     }
 
     selected() {
-        const at = Units.Index;
+        const at = UnitList.Index;
         return this.shown && at >= 0 && at < this.shown.length ? this.shown[at] : null;
     }
 
@@ -91,8 +91,8 @@ export class InsertUnitForm extends Form {
     Search_Change()   { this.refresh(); }
     Search_Activate() { this.BtnInsert_Click(); }
     Quantities_Select() { this.refresh(); }
-    Units_Select()    { this.details(); }
-    Units_Activate()  { this.BtnInsert_Click(); }
+    UnitList_Select()    { this.details(); }
+    UnitList_Activate()  { this.BtnInsert_Click(); }
 
     BtnInsert_Click() {
         const unit = this.selected();

@@ -25,7 +25,7 @@ export class FactsForm extends Form {
         const unit = typeof Engine !== "undefined" && region.result
                    ? Engine.resultUnit(region.result) : "";
         const quantity = unit ? Engine.resultQuantity(region.result) : "";
-        dlg.Quantity.Text = quantity ? "Quantity: " + quantity : "";
+        dlg.QuantityLabel.Text = quantity ? "Quantity: " + quantity : "";
         dlg.analysisItems = FactsForm.analysisItems(region, quantity);
         dlg.AnalysisView.Height = Math.max(80, dlg.measure(dlg.analysisItems) + 8);
         const math = region.type === "math";
