@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The **watermark can be repeated** over the whole page, a gap apart
+  (Document properties > Watermark > Repeat it across the page, and its
+  Gap in points); the sheet and the PDF draw the same tiles.
 - The **watermark** is centred on the page: it was centred across but sat
   about a third of the page too low, because its height was guessed from the
   font size and the text is placed by its top.

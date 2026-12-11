@@ -8134,7 +8134,9 @@ class MathPaperTest extends Test {
             Pop() { calls.push("pop"); },
             Translate(x, y) { calls.push("translate " + x + " " + y); },
             Rotate(angle) { calls.push("rotate " + angle); },
+            ClipRectangle(x, y, w, h) { calls.push("clip " + x + " " + y + " " + w + " " + h); },
             TextWidth(text) { return text.length * 10; },
+            TextHeight(text) { return 20; },
             Text(text, x, y) { calls.push("text " + text + " " + x + " " + y); }
         });
 
@@ -8155,6 +8157,34 @@ class MathPaperTest extends Test {
                                  (page.height / 2)) >= 0,
                    "the mark is at the middle of the page");
 
+        /* one mark is centred both ways: half its width and height back */
+        this.Check(calls.indexOf("text DRAFT 1 -35 -10") >= 0,
+                   "the mark is centred: " + calls.join(" | "));
+
+        /* repeated: a grid a gap apart (the text is 70 wide, 20 high), all
+         * inside the page's clip */
+        document.watermark = { enabled: true, repeat: true, gap: 30,
+                               text: "DRAFT", angle: 0, opacity: 0.1, size: 72 };
+        calls.length = 0;
+        Pdf.drawChrome(painter(calls), document, 1, 1);
+        const marks = calls.filter((c) => c.indexOf("text DRAFT ") === 0)
+                           .map((c) => c.split(" ").slice(2).map(Number));
+        this.Check(marks.length > 20, "the mark is tiled: " + marks.length);
+        this.Check(calls.indexOf("clip 0 0 " + page.width + " " + page.height) >= 0,
+                   "the tiles are clipped to the page");
+        this.Check(marks.some((m) => m[0] === -25 && m[1] === -10),
+                   "one tile is at the page's middle");
+        this.Check(marks.some((m) => m[0] === -25 + 80 && m[1] === -10) &&
+                   marks.some((m) => m[0] === -25 && m[1] === -10 + 50),
+                   "the tiles are a width and a gap, and a height and a gap, apart");
+        const alone = Document.parse(Document.parse(document.toJSON()).toJSON()).watermark;
+        this.Check(alone.repeat === true && alone.gap === 30, JSON.stringify(alone));
+        this.Eq(Document.watermarkValue({ gap: -5 }).gap, 0);
+        this.Eq(Document.watermarkValue({ gap: 9000 }).gap, 400);
+        this.Check(Document.watermarkValue({}).repeat === false, "off by default");
+
+        document.watermark = { enabled: true, text: "DRAFT {page}",
+                               angle: -45, opacity: 0.1, size: 72 };
         document.watermark.enabled = false;
         calls.length = 0;
         Pdf.drawChrome(painter(calls), document, 1, 1);

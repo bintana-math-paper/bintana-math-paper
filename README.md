@@ -959,7 +959,7 @@ A `.mpaper` document is JSON:
               "align": "center" },
   "grid": { "show": false, "size": 5 },
   "watermark": { "enabled": false, "text": "DRAFT", "angle": -45,
-                 "opacity": 0.1, "size": 72 },
+                 "opacity": 0.1, "size": 72, "repeat": false, "gap": 60 },
   "textStyles": {
     "body": { "family": "Cantarell", "size": 11,
               "bold": false, "italic": false },
@@ -983,6 +983,8 @@ metadata the LaTeX and MathML exports use and follows the region's text.
 the same dialog sets is drawn on every page, on the sheet and in the PDF,
 under the writing: `text` takes `{title}`, `{page}` and `{pages}`, `angle`
 is degrees (negative reads upward), `opacity` a fraction and `size` points.
+With `repeat` the mark is tiled over the whole page, `gap` points between one
+copy and the next (0 to 400).
 
 The complete field-by-field reference — every region type, the flow layout
 used when coordinates are omitted, the math source, the styles and a headless

@@ -563,6 +563,15 @@
               }
             },
             {
+              "type": "CheckButton",
+              "name": "WatermarkRepeat",
+              "properties": {
+                "Text": "Repeat it across the page",
+                "Tooltip": "Tile the mark over the whole page, a gap apart",
+                "AccessibleName": "Repeat the watermark across the page"
+              }
+            },
+            {
               "type": "Grid",
               "name": "WatermarkGrid",
               "properties": {
@@ -635,6 +644,28 @@
                     "Decimals": 0,
                     "Value": 72,
                     "AccessibleName": "Watermark size in points"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblWmGap",
+                  "properties": {
+                    "Text": "Gap (pt)",
+                    "VAlign": "Center",
+                    "For": "WatermarkGap"
+                  }
+                },
+                {
+                  "type": "SpinBox",
+                  "name": "WatermarkGap",
+                  "properties": {
+                    "Width": 130,
+                    "Min": 0,
+                    "Max": 400,
+                    "Step": 10,
+                    "Decimals": 0,
+                    "Value": 60,
+                    "AccessibleName": "Gap between repeated watermarks in points"
                   }
                 }
               ]

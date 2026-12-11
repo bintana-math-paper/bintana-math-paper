@@ -65,6 +65,9 @@ export class DocumentForm extends Form {
         dlg.WatermarkAngle.Value = watermark.angle;
         dlg.WatermarkOpacity.Value = Math.round(watermark.opacity * 100);
         dlg.WatermarkSize.Value = watermark.size;
+        dlg.WatermarkRepeat.Active = watermark.repeat;
+        dlg.WatermarkGap.Value = watermark.gap;
+        dlg.WatermarkGap.Enabled = watermark.repeat;
         dlg.Author.Text = document.author || "";
         dlg.Subject.Text = document.subject || "";
         dlg.Keywords.Text = document.keywords || "";
@@ -80,6 +83,11 @@ export class DocumentForm extends Form {
         if (at < 0 || at >= sizes.length)
             return null;
         return Document.pageSize(sizes[at]);
+    }
+
+    /* the gap only means something when the mark is repeated */
+    WatermarkRepeat_Click() {
+        WatermarkGap.Enabled = WatermarkRepeat.Active === true;
     }
 
     PageSize_Select() {
@@ -155,7 +163,9 @@ export class DocumentForm extends Form {
             text: String(WatermarkText.Text || ""),
             angle: WatermarkAngle.Value,
             opacity: WatermarkOpacity.Value / 100,
-            size: WatermarkSize.Value
+            size: WatermarkSize.Value,
+            repeat: WatermarkRepeat.Active === true,
+            gap: WatermarkGap.Value
         };
         this.document.marginGuides = MarginGuides.Active === true;
         this.document.author = String(Author.Text || "").trim();
