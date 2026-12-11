@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The **document properties** dialog names its Header and footer and its
+  Background (the squared paper) instead of leaving them under separators.
 - The **3D plot settings dialog** is laid out with panels instead of fixed
   coordinates, in four tabs -- Surfaces (with the curve), Space (range and
   what is shown), Marks (marks, normals, points) and Level curves -- beside a

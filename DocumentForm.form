@@ -283,9 +283,12 @@
               }
             },
             {
-              "type": "Separator",
+              "type": "Label",
+              "name": "HeaderFooterHeading",
               "properties": {
-                "Orientation": "Horizontal"
+                "Text": "Header and footer",
+                "Style": "heading",
+                "HAlign": "Start"
               }
             },
             {
@@ -379,9 +382,12 @@
               }
             },
             {
-              "type": "Separator",
+              "type": "Label",
+              "name": "SquaredHeading",
               "properties": {
-                "Orientation": "Horizontal"
+                "Text": "Background",
+                "Style": "heading",
+                "HAlign": "Start"
               }
             },
             {

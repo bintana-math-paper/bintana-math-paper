@@ -73,7 +73,7 @@ xdotool mousemove 118 168 click 1; sleep 1.2
 
 # The margins on the sheet, and squared paper.
 xdotool mousemove 29 320 click 1; sleep 0.4
-xdotool mousemove 29 557 click 1; sleep 0.4
+xdotool mousemove 41 596 click 1; sleep 0.4
 # The Metadata tab: author, subject and keywords.
 xdotool mousemove 140 31 click 1; sleep 0.5
 xdotool mousemove 250 130 click 1; sleep 0.2
