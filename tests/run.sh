@@ -63,6 +63,7 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/drop.sh"
     "$ROOT/tests/paste.sh"
     "$ROOT/tests/pdf.sh"
+    "$ROOT/tests/watermark.sh"
     "$ROOT/tests/check.sh"
     "$ROOT/tests/textedit.sh"
     "$ROOT/tests/palette.sh"
@@ -96,5 +97,6 @@ else
     echo "drop: skipped (xvfb-run or xdotool not installed)"
     echo "paste: skipped (xvfb-run, xdotool, xclip or ImageMagick not installed)"
     echo "pdf: skipped (xvfb-run not installed)"
+    echo "watermark: skipped (xvfb-run not installed)"
     echo "plot3d: skipped (xvfb-run or xdotool not installed)"
 fi

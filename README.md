@@ -487,6 +487,27 @@ A paper can be written without the window, for a batch or a test:
 bintana-gui . paper.mpaper --pdf=paper.pdf
 ```
 
+A copy with somebody's name on it -- one PDF per student, so that a copy
+that is passed on says whose it was -- takes the watermark from the command
+line, over the paper's own, without changing or saving the paper:
+
+```sh
+for name in "Ana García" "Luis Pérez"; do
+  bintana-gui . exam.mpaper --pdf="exam-$name.pdf" \
+      --watermark="$name" --watermark-repeat --watermark-gap=40
+done
+```
+
+`--watermark=<text>` turns the mark on with that text (`{title}`, `{page}` and
+`{pages}` work; an empty `--watermark=` takes the paper's own away);
+`--watermark-repeat` tiles it over the page, `--watermark-gap=<pt>`,
+`--watermark-angle=<degrees>`, `--watermark-opacity=<percent>` and
+`--watermark-size=<pt>` set the rest, and any of them alone turns the paper's
+own mark on.  A number that is not one writes `error: …` on the console and
+exits 2 without a file; a paper or a file that cannot be written exits 1.
+The window opens for a moment, so on a machine with no display run it under
+`xvfb-run`.
+
 `--check` evaluates the paper instead, prints one line per region error (and
 one per region dropped on open), and exits 1 when there is any; a clean paper
 prints `ok: <paper>` and exits 0.
@@ -1118,6 +1139,7 @@ marks the page it opened; `tests/split.sh` checks that the sidebar divider
 moves and narrows; `tests/drop.sh` drops a CSV
 onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
 picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
+`tests/watermark.sh` writes one copy per student with `--watermark` and reads each name back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;
 `tests/resultformat.sh` edits the detailed result format in its dialog and
 reads the places back from the saved paper;

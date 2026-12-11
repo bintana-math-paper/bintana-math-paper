@@ -278,9 +278,12 @@ class PaperForm extends Form {
         this.templateFiles = [];
         this.checkPath = "";
         this.dropArgs = [];
+        this.watermarkArgs = [];
         for (let i = 0; i < Application.Arguments.length; i++) {
             const argument = String(Application.Arguments[i]);
-            if (argument.indexOf("--capture=") === 0)
+            if (argument.indexOf("--watermark") === 0)
+                this.watermarkArgs.push(argument);
+            else if (argument.indexOf("--capture=") === 0)
                 this.captureDirectory = argument.slice(10);
             else if (argument.indexOf("--mathml=") === 0)
                 this.mathmlPath = argument.slice(9);
@@ -556,16 +559,46 @@ class PaperForm extends Form {
                     Logger.Warning("math-papper MathML: " + error.message);
                 }
             }
-            if (this.pdfPath) {
-                try {
-                    if (this.document)
-                        Pdf.write(this.pdfPath, this.document, this.engine);
-                } catch (error) {
-                    Logger.Warning("math-papper PDF: " + error.message);
-                }
+            if (this.pdfPath && !this.writePdfFromFlags()) {
+                Application.Quit(this.pdfFailure);
+                return;
             }
             this.Close();
         })));
+    }
+
+    /* `--pdf=<file>`: the paper written without the window, with the
+     * watermark flags laid over its own (Document.watermarkFlags), for a copy
+     * with somebody's name on it.  The paper is not changed or saved.  A
+     * failure is a line on the console and a status for the shell: 2 for a
+     * flag that is not understood, 1 for the paper or the file. */
+    writePdfFromFlags() {
+        const flags = Document.watermarkFlags(this.watermarkArgs);
+        if (flags.errors.length) {
+            for (const error of flags.errors)
+                Console.WriteLine("error: " + error);
+            this.pdfFailure = 2;
+            return false;
+        }
+        if (!this.document) {
+            Console.WriteLine("error: no paper to write");
+            this.pdfFailure = 1;
+            return false;
+        }
+        const own = this.document.watermark;
+        try {
+            if (flags.values)
+                this.document.watermark =
+                    Document.watermarkWith(this.document, flags.values);
+            Pdf.write(this.pdfPath, this.document, this.engine);
+        } catch (error) {
+            Console.WriteLine("error: " + this.pdfPath + ": " + error.message);
+            this.pdfFailure = 1;
+            return false;
+        } finally {
+            this.document.watermark = own;
+        }
+        return true;
     }
 
     /* ------------------------------------------------------------ document */

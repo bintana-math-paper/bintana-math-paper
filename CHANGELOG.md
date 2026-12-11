@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A PDF with a name on it from the command line**: `--pdf=<file>` takes
+  `--watermark=<text>`, `--watermark-repeat`, `--watermark-gap`,
+  `--watermark-angle`, `--watermark-opacity` (percent) and `--watermark-size`
+  over the paper's own mark, for a copy per student.  The paper is not
+  changed; a flag that is not a number exits 2 and a file that cannot be
+  written exits 1 (the export used to log a warning and exit 0).
 - The **watermark can be repeated** over the whole page, a gap apart
   (Document properties > Watermark > Repeat it across the page, and its
   Gap in points); the sheet and the PDF draw the same tiles.

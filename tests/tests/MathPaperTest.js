@@ -8183,6 +8183,29 @@ class MathPaperTest extends Test {
         this.Eq(Document.watermarkValue({ gap: 9000 }).gap, 400);
         this.Check(Document.watermarkValue({}).repeat === false, "off by default");
 
+        /* the command line's flags, laid over the paper's own mark */
+        const flags = Document.watermarkFlags(["x.mpaper", "--pdf=a.pdf",
+            "--watermark=Ana García", "--watermark-repeat", "--watermark-gap=25",
+            "--watermark-opacity=15", "--watermark-angle=-30", "--watermark-size=20"]);
+        this.Eq(flags.errors.length, 0);
+        this.Check(flags.values.text === "Ana García" && flags.values.repeat === true &&
+                   flags.values.gap === 25 && flags.values.angle === -30 &&
+                   flags.values.size === 20 && Math.abs(flags.values.opacity - 0.15) < 1e-9,
+                   JSON.stringify(flags));
+        const base = this.doc();
+        const marked = Document.watermarkWith(base, flags.values);
+        this.Check(marked.enabled && marked.text === "Ana García" && marked.repeat &&
+                   marked.gap === 25 && marked.opacity === 0.15, JSON.stringify(marked));
+        this.Check(!Document.watermarkOf(base).enabled, "the paper's own mark is not touched");
+        this.Check(Document.watermarkFlags(["a.mpaper"]).values === null, "no flag, no values");
+        this.Check(!Document.watermarkWith(base, Document.watermarkFlags(["--watermark="]).values).enabled,
+                   "an empty --watermark= takes the mark away");
+        this.Check(Document.watermarkWith(base, Document.watermarkFlags(["--watermark-repeat"]).values).enabled,
+                   "any flag turns the mark on");
+        const bad = Document.watermarkFlags(["--watermark-gap=wide", "--watermark-size="]);
+        this.Eq(bad.errors.length, 2);
+        this.Check(bad.errors[0].indexOf("--watermark-gap needs a number") === 0, bad.errors[0]);
+
         document.watermark = { enabled: true, text: "DRAFT {page}",
                                angle: -45, opacity: 0.1, size: 72 };
         document.watermark.enabled = false;
