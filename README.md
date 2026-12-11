@@ -100,7 +100,7 @@ the qalculate library and starts the application.
   Problems and in the status, as Mathcad flags a redefinition; when there is a
   warning or an error, a click on the status opens **Problems**.
 - **Show steps** (Math > Show steps…, and the formula's context menu, with the
-  optional `giac` library): FlowCE's step engine on Giac typesets the formula,
+  optional `giacflow` library): FlowCE's step engine on Giac typesets the formula,
   its answer and the rules that reach it, one formula per step, with the paper's own
   `MathLayout`; the paper's functions are written out first (`f(x, y)` reaches
   the engine as `x^3 + x*y`), the paper's calculus is written in GiAC's
@@ -109,7 +109,7 @@ the qalculate library and starts the application.
   paper's on the way out.  A chain that does not begin from the operation
   asked, whose last line does not reach the answer, that calls a real root
   "no real solution", or that has a line whose two sides differ by a number,
-  is refused rather than shown (`Giac.Verify`, the corpus's chain check on the
+  is refused rather than shown (`GiacFlow.Verify`, the corpus's chain check on the
   live engine in the sibling library, plus its numeric line check), and so is
   one whose answer is not the paper's own value at sample points
   (`StepSource.agrees`; an antiderivative may differ by a constant); a literal
@@ -126,14 +126,15 @@ the qalculate library and starts the application.
   rule's name as text and its formula as math -- moving what follows down,
   or at the end of the paper when that page has no room; either way they are
   ordinary regions, saved, edited and evaluated like anything else on the
-  sheet.  The sibling [`bintana-giac`](../bintana-giac) carries the library's
-  JavaScript and builds the native half (GPL-3) as `build/lib/giac/giac.so`;
+  sheet.  The sibling [`bintana-giac-flow`](../bintana-giac-flow) carries the `giacflow`
+  library's JavaScript and builds the native half (giac-flow, GPL-3) as
+  `build/lib/giacflow/giacflow.so`;
   the library defers it, so the engine is mapped when the first menu or
   dialog asks, not at startup, and a `StepsTask` computes the chain off the
   window's thread.  Without that half the formula's context-menu
   action is absent, and the dialog says the library is not available.
 - **What is this?** (a region's context menu): the region's kind, source and
-  result, the quantity of a result, and, with the optional `giac` library, a
+  result, the quantity of a result, and, with the optional `giacflow` library, a
   function's analysis: domain, intercepts, symmetry, asymptotes and holes,
   monotonicity, extrema, concavity and inflection points, each formula
   typeset with `MathLayout`; its buttons add a Derivative, an Integral or a
@@ -472,7 +473,7 @@ the qalculate library and starts the application.
 
 The application needs the **qalculate** library from
 [`bintana-qalculate`](../bintana-qalculate), which is GPL.  The **giac**
-library from [`bintana-giac`](../bintana-giac) is optional: without it the
+library from [`bintana-giac-flow`](../bintana-giac-flow) is optional: without it the
 paper starts with the step actions absent.  Build both once, or install them;
 the giac JavaScript interface is enough to start the paper, and its native
 half adds **Show steps** and **What is this?**:
@@ -482,18 +483,18 @@ half adds **Show steps** and **What is this?**:
 cd ../bintana-qalculate
 cmake -S . -B build && cmake --build build
 
-cd ../bintana-giac
+cd ../bintana-giac-flow
 LIB_ONLY=1 ./build.sh      # the interface only
 # or, with FlowCE and its host tree: ./build.sh  (the step engine)
 
 cd ../bintana-math-papper
-BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac/build/lib:$PWD/../bintana-qalculate/build/lib" \
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
     ../bintana/build/bintana-gui .
 ```
 
-`BINTANA_LIB_PATH=.../bintana-giac/lib` (the source tree, without building)
-also starts the paper, with the step actions absent.  Without `giac` at all,
-`uses: ["giac?"]` leaves it out.  If both libraries are installed in the
+`BINTANA_LIB_PATH=.../bintana-giac-flow/lib` (the source tree, without building)
+also starts the paper, with the step actions absent.  Without `giacflow` at all,
+`uses: ["giacflow?"]` leaves it out.  If both libraries are installed in the
 normal Bintana search path, simply:
 
 ```sh
@@ -1298,7 +1299,8 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 
 **GPL-2.0-or-later**, because the application uses Qalculate, which is
 GPL-2.0-or-later.  The Bintana runtime is MIT and loads this application as a
-project; it does not link the application's engine.  The optional `giac`
-library and plugin (FlowCE's step engine and Giac, from `../bintana-giac`) is
+project; it does not link the application's engine.  The optional `giacflow`
+library and plugin (giac-flow: FlowCE's step engine and Giac, from
+`../bintana-giac-flow`) is
 GPL-3.0-or-later; with its native half installed the application is
 distributed under GPL-3.0-or-later.

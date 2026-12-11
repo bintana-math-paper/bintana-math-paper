@@ -31,21 +31,21 @@ Read, in this order, before changing anything:
 | `Plot3DForm`, `Plot3DRegion` | a 3D plot's settings (with a preview that turns) and its region view; the geometry is `lib/mathpaper/Scene3D.js`, the drawing `Plot3D.js` |
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
-| `StepsForm.form`, `StepsForm.js`, `FactsForm.form`, `FactsForm.js` | Show steps and What is this?, over the optional `giac` library |
+| `StepsForm.form`, `StepsForm.js`, `FactsForm.form`, `FactsForm.js` | Show steps and What is this?, over the optional `giacflow` library |
 | `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
-| `../bintana-giac/` | the `giac` library, its native plugin (FlowCE's engine on Giac, GPL-3) and the step corpus; a sibling checkout |
+| `../bintana-giac-flow/` | the `giacflow` library: giac-flow (FlowCE's step engine on Giac, GPL-3) as a native plugin, and the step corpus; a sibling checkout |
 | `templates/` | starting points for **File > Templates**: a blank paper, units and conversions, a solve block, an ODE, data and a plot |
 | `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, exercises on surfaces given as X = F(u, v), curves and bodies; `plane.mpaper`, plane curves, regions and fields; `odes.mpaper`, differential equations in closed form; `physics-sampler.mpaper`, seven classic physics problems with drawings and live graphs; `guide-examples.mpaper`, the guide's worked examples as exercises |
 | `tests/` | a `main` Bintana project; the library test suite |
 | `docs/` | architecture, plan and this repository's agent notes |
 
 The application project is `project.btp`; it uses `mathpaper`, the runtime's
-`dialog` (`Confirm`, `AboutBox`) and the optional `giac` library (named
-`giac?` in `uses`, so a checkout without it still starts).  The
+`dialog` (`Confirm`, `AboutBox`) and the optional `giacflow` library (named
+`giacflow?` in `uses`, so a checkout without it still starts).  The
 library project is `lib/mathpaper/project.btp`.  A library names its
-dependencies in `uses`; this one uses `qalculate`.  The `giac` library is the
-sibling `../bintana-giac`: its interface is enough for the application to
-start, and its native half gives the step actions (`Giac.Available` false
+dependencies in `uses`; this one uses `qalculate`.  The `giacflow` library is the
+sibling `../bintana-giac-flow`: its interface is enough for the application to
+start, and its native half gives the step actions (`GiacFlow.Available` false
 without it).
 
 ## Commands
@@ -72,11 +72,11 @@ QALCULATE_LIB=/path/to/lib ./tests/run.sh
 BINTANA=/usr/bin/bintana ./tests/perf.sh
 
 # A project check with no window
-BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac/build/lib:$PWD/../bintana-qalculate/build/lib" \
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
     ../bintana/build/bintana check .
 
 # The application, from a sibling runtime checkout
-BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac/build/lib:$PWD/../bintana-qalculate/build/lib" \
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
     ../bintana/build/bintana-gui .
 
 # Window and per-region PNGs through Widget.Capture(), on a private Xvfb
@@ -140,9 +140,9 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac/build/lib:$PWD/../bintana-qalcul
 # Which declared icons this desktop has
 BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
 
-# The giac library (sibling repo): interface, native half and its tests
-(cd ../bintana-giac && LIB_ONLY=1 ./build.sh)          # interface only
-(cd ../bintana-giac && ./build.sh && ./tests/run.sh)   # the step engine
+# The giacflow library (sibling repo): interface, native half and its tests
+(cd ../bintana-giac-flow && LIB_ONLY=1 ./build.sh)          # interface only
+(cd ../bintana-giac-flow && ./build.sh && ./tests/run.sh)   # the step engine
 
 ```
 
@@ -256,7 +256,7 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - The step engine is optional and unitless.  `StepSource` writes the paper's
   calculus in GiAC's orders and names and back; `StepsTask` runs the chain in
   a worker (the engine's timeout is cooperative, so the window stays alive);
-  `Giac.Verify` in the sibling library checks the chain before the dialog
+  `GiacFlow.Verify` in the sibling library checks the chain before the dialog
   shows it (start, end, claim, and each line's numeric difference);
   `StepSource.agrees` checks the engine's answer against the paper's own
   Qalculate result at sample points, since a consistent chain may answer
@@ -264,7 +264,7 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   `StepSource` refuses a chain whose parameters carry an unstated condition.  A literal
   unit is a safe constant factor or a refusal; never a GiAC symbol that may be
   `C` or `T`.  The corpus and its checkers are in the sibling
-  `../bintana-giac/corpus`.
+  `../bintana-giac-flow/corpus`.
 
 ## Tests and verification
 

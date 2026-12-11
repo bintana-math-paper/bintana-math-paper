@@ -24,7 +24,7 @@ PaperForm
   ├── Plot3DForm      surfaces, curve, references + a preview that turns
   ├── SolveRegion     equations + variables + numeric answer
   ├── OdeRegion       y' = f(x,y) + range + curves
-  ├── StepsForm       a step engine's answer, step by step (the optional giac library)
+  ├── StepsForm       a step engine's answer, step by step (the optional giacflow library)
   └── FactsForm       a region's kind, source, result and a function's analysis
 
 lib/mathpaper
@@ -544,7 +544,7 @@ and Qalculate remains the evaluator.
 
 ### `StepSource.js`
 
-The bridge for the step-by-step work (`../bintana-giac/corpus`): a step engine (FlowCE on
+The bridge for the step-by-step work (`../bintana-giac-flow/corpus`): a step engine (FlowCE on
 GiAC) writes its math in GiAC syntax, and `StepSource.source` parses it with
 `MathAst` and answers the paper's own source.  It answers null for what the
 paper does not have -- a `±` root, a series' `...`, the `order_size` of a
@@ -559,13 +559,13 @@ what "Insert in the paper" writes, one math region per clause.
 ### The window
 
 **Math > Show steps…** and a formula's context menu open `StepsForm` when the
-optional `giac` library is available: `StepSource.expanded` writes the paper's
+optional `giacflow` library is available: `StepSource.expanded` writes the paper's
 functions out (`diff(f(x, y), x)` reaches the engine as `diff(x^3 + x*y, x)`,
 from `Compiled.functions`), `StepSource.engine` rewrites the paper's calculus
 to GiAC's argument orders and names (`integrate(f, a, b, x)` is
 `integrate(f, x, a, b)`; `arctan`, π and ∞ are `atan`, `pi` and `infinity`;
 `diff(f, x, n, a)` is `subst(diff(f, x, n), x, a)`) and refuses dsolve, diffeq
-and orthogonal, which are `OdeSolve`'s.  It calls `Giac.Steps`, then
+and orthogonal, which are `OdeSolve`'s.  It calls `GiacFlow.Steps`, then
 `StepSource.source`/`paper` turn each line back into the paper's order and
 decide what the paper can read, and each rule's name and formula is drawn with
 `MathLayout` in the document's `mathStyles`, with the formula and its answer
@@ -591,9 +591,9 @@ text on the window, checks the units and parameters, and hands `StepsTask` the
 translated input; its result and problems come back to `StepsForm`.  The
 plugin's timeout is cooperative (GiAC's interruption flag), so a slow call
 does not freeze the window even when the engine takes a while to reach a safe
-point.  `Giac.Verify` in the sibling library is the corpus's chain check on the live
+point.  `GiacFlow.Verify` in the sibling library is the corpus's chain check on the live
 engine: the chain must begin from the operation asked, its last non-check line
-must reach the answer (`Giac.Eval` of the difference, zero or numeric), and a
+must reach the answer (`GiacFlow.Eval` of the difference, zero or numeric), and a
 "no real solution" claim must not sit beside a real root; a chain that fails
 is refused with the reason instead of shown.  It also checks each line: each
 `A=B` in a step is evaluated as `evalf(A-B)`, and only a non-zero *number* is
@@ -611,13 +611,13 @@ here is absolute geometry, and moving content across pages would reflow the
 person's layout.  Either way they are saved, moved, edited and evaluated like
 any other region.  The native half is
 FlowCE's step engine on Giac
-(the sibling `../bintana-giac`, GPL-3); its library directory is
-`build/lib/giac` there, and `Giac.Available` is false until that half is
+(the sibling `../bintana-giac-flow`, GPL-3); its library directory is
+`build/lib/giacflow` there, and `GiacFlow.Available` is false until that half is
 built.
 
 **What is this?** in a region's context menu opens `FactsForm`: its kind,
-source and result, the quantity of a result, and, with the optional `giac`
-library, `Giac.Analyze` (FlowCE's `analyze.cc`) for a function's domain,
+source and result, the quantity of a result, and, with the optional `giacflow`
+library, `GiacFlow.Analyze` (FlowCE's `analyze.cc`) for a function's domain,
 intercepts, symmetry, asymptotes and holes, monotonicity, extrema, concavity
 and inflection points; a formula the paper reads is drawn with `MathLayout`,
 and a value it cannot read (a prime, a root pair) stays text.  Its Derivative,

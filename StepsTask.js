@@ -9,18 +9,18 @@
  * is the translated GiAC input (StepSource.engine on the window), and the
  * answer is plain data the dialog draws.
  */
-import { Giac } from "giac";
+import { GiacFlow } from "giacflow";
 
 export class StepsTask extends Task {
     Run(message) {
-        if (!Giac.Available)
+        if (!GiacFlow.Available)
             return { unavailable: true };
         try {
-            const result = Giac.Steps(message.engine, message.timeout);
+            const result = GiacFlow.Steps(message.engine, message.timeout);
             let problems = [];
             if (result.ok && !result.timeout && result.steps &&
                 result.steps.length)
-                problems = Giac.Verify(message.engine, result);
+                problems = GiacFlow.Verify(message.engine, result);
             return { result: result, problems: problems };
         } catch (error) {
             return { error: String(error.message || error) };

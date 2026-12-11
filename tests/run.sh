@@ -24,17 +24,17 @@ if [[ -z ${QALCULATE_LIB:-} && -d $(dirname "$ROOT")/bintana-qalculate/build/lib
     QALCULATE_LIB=$(dirname "$ROOT")/bintana-qalculate/build/lib
 fi
 
-GIAC_LIB=${GIAC_LIB:-$(dirname "$ROOT")/bintana-giac/build/lib}
-if [[ ! -d $GIAC_LIB/giac ]]; then
+GIAC_LIB=${GIAC_LIB:-$(dirname "$ROOT")/bintana-giac-flow/build/lib}
+if [[ ! -d $GIAC_LIB/giacflow ]]; then
     # The sibling's source tree is the JavaScript interface alone: the app
     # starts, with the step actions absent, without building anything.
-    GIAC_LIB=$(dirname "$ROOT")/bintana-giac/lib
+    GIAC_LIB=$(dirname "$ROOT")/bintana-giac-flow/lib
 fi
-if [[ ! -d $GIAC_LIB/giac ]]; then
+if [[ ! -d $GIAC_LIB/giacflow ]]; then
     GIAC_LIB=
 fi
 
-# `giac?` in project.btp is optional; the step actions are simply absent when
+# `giacflow?` in project.btp is optional; the step actions are simply absent when
 # the sibling is not there.
 export BINTANA_LIB_PATH="$ROOT/lib${GIAC_LIB:+:$GIAC_LIB}${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB_PATH:+:$BINTANA_LIB_PATH}"
 

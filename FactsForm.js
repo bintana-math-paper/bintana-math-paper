@@ -1,6 +1,6 @@
 /*
  * "What is this?" -- a region's kind, its source and result, the quantity of a
- * result, and (with the optional `giac` library) the analysis of a function:
+ * result, and (with the optional `giacflow` library) the analysis of a function:
  * domain, intercepts, symmetry, asymptotes and holes, monotonicity, extrema,
  * concavity and inflection points, each formula typeset with MathLayout.
  * DeltaCE's card is the model; here the facts are the paper's own and the
@@ -29,7 +29,7 @@ export class FactsForm extends Form {
         dlg.analysisItems = FactsForm.analysisItems(region, quantity);
         dlg.AnalysisView.Height = Math.max(80, dlg.measure(dlg.analysisItems) + 8);
         const math = region.type === "math";
-        dlg.BtnSteps.Visible = math && typeof Giac !== "undefined" && Giac.Available;
+        dlg.BtnSteps.Visible = math && typeof GiacFlow !== "undefined" && GiacFlow.Available;
         dlg.BtnDerivative.Visible = math && dlg.actions && dlg.actions.derivative;
         dlg.BtnIntegral.Visible = math && dlg.actions && dlg.actions.integral;
         dlg.BtnPlot.Visible = math && dlg.actions && dlg.actions.plot;
@@ -65,8 +65,8 @@ export class FactsForm extends Form {
     static analysisItems(region, quantity) {
         if (region.type !== "math")
             return [];
-        if (typeof Giac === "undefined" || !Giac.Available)
-            return [{ text: "The giac library is not available." }];
+        if (typeof GiacFlow === "undefined" || !GiacFlow.Available)
+            return [{ text: "The giacflow library is not available." }];
         if (quantity)
             return [{ text: "The step engine has no units: no analysis for this one." }];
         const source = StepSource.engine(StepSource.expanded(
@@ -75,7 +75,7 @@ export class FactsForm extends Form {
             return [{ text: "The paper solves this one: the engine has no analysis for it." }];
         let result;
         try {
-            result = Giac.Analyze(source);
+            result = GiacFlow.Analyze(source);
         } catch (error) {
             return [{ text: String(error.message || error) }];
         }

@@ -6383,7 +6383,7 @@ class PaperForm extends Form {
                 items.push({ name: "MnuCtxSource", text: "Linear source…" });
                 items.push({ name: "MnuCtxFromLatex", text: "From LaTeX…" });
                 items.push({ name: "MnuCtxFromMathml", text: "From MathML…" });
-                if (typeof Giac !== "undefined" && Giac.Available)
+                if (typeof GiacFlow !== "undefined" && GiacFlow.Available)
                     items.push({ name: "MnuCtxSteps", text: "Show steps" });
                 if (Engine.resultUnit(region.result) &&
                     Engine.resultQuantity(region.result))

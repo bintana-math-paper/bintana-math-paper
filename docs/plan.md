@@ -33,8 +33,8 @@ The vertical slice is usable end to end:
 - 3D plots of up to three surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
-- step-by-step explanations and a function's facts on the optional `giac`
-  engine (FlowCE on Giac), each chain checked before it is shown, and a
+- step-by-step explanations and a function's facts on the optional `giacflow`
+  library (giac-flow: FlowCE's step engine on Giac), each chain checked before it is shown, and a
   derivation insertable as ordinary regions; literal units travel as constant
   factors or are refused, and a parameter the engine may assume a condition
   about is refused naming it;
@@ -349,7 +349,7 @@ their notable values exact where they are exact.  (All hold.)
 what a region is.
 
 - Done: FlowCE's step engine on Giac as an optional native plugin
-  (`../bintana-giac`, GPL-3) with `Steps`, `Eval` and
+  (`../bintana-giac-flow`, GPL-3) with `Steps`, `Eval` and
   `Analyze`; every call takes a mutex and the plugin declares
   `BTA_PLUGIN_WORKER_SAFE`, so a `Task` can call it beside the window.
 - Done: `StepSource` bridges the engine and the paper: it writes the paper's
@@ -362,11 +362,11 @@ what a region is.
   with a configurable budget (cooperative, not a hard deadline).
 - Done: **Show steps** typesets the formula, the answer and each rule with
   `MathLayout` in the document's math styles, numbers the rules, and refuses a
-  chain it cannot explain; `Giac.Verify` also refuses a chain that
+  chain it cannot explain; `GiacFlow.Verify` also refuses a chain that
   starts from another operation, whose last line misses the answer, that calls
   a real root "no real solution" (the corpus's `chains.py` rules on the live
   engine), or that has a line whose two sides differ by a number
-  (`Giac.Verify`'s line check, the numeric part of `check.py`; a symbolic
+  (`GiacFlow.Verify`'s line check, the numeric part of `check.py`; a symbolic
   difference is unproved, not wrong).  **Insert in the paper** places the
   derivation under the formula as text and math regions, moving what follows,
   or at the end of the paper when that page has no room; they then save, edit
@@ -381,7 +381,7 @@ what a region is.
   inflection points, each formula the paper reads typeset.  Its Derivative,
   Integral and Plot buttons add that region at the end of the paper.
 - Done: a corpus of the AM I and AM II guides, an oracle runner, a clause
-  checker and a chain checker with goldens (`../bintana-giac/corpus`); it pins the
+  checker and a chain checker with goldens (`../bintana-giac-flow/corpus`); it pins the
   `implicitdiff` argument order, the `arctan`/`atan` spelling and the two
   known-wrong chains (`dsolve`, the quintic), which the dialogs refuse.
 - Done: decimals found a crash in the pinned host build (`2.5+2.5` killed the
@@ -390,7 +390,7 @@ what a region is.
 - Done: the engine is giac-flow (`getbintana/giac-flow`): FlowCE's step
   engine on GeoGebra's desktop Giac, behind a JSON C API with a list of the
   functions an expression may use and a cooperative timeout, built and tested
-  on Linux, macOS and Windows; `../bintana-giac`'s plugin is a thin layer over
+  on Linux, macOS and Windows; `../bintana-giac-flow`'s plugin is a thin layer over
   it.
 - Done: literal units (`3 m/s^2 * x^2`) reach the unitless engine as safe
   constant symbols and come back as the paper wrote them, with a line in the
@@ -427,14 +427,14 @@ the nonlinear data models.  What remains, in the order worth tackling it:
 **Goal:** another machine gets Show steps by installing the application, not
 by building a plugin by hand.
 
-- A release build of `giac.so` (`-O2`, stripped, with its version) in the
-  sibling `bintana-giac` library directory, installed or found through the
+- A release build of `giacflow.so` (`-O2`, stripped, with its version) in the
+  sibling `bintana-giac-flow` library directory, installed or found through the
   library path, and the same for a Flatpak or an installer.
 - Decide whether the native half ships as a binary or is built per platform;
   the combined work is GPL-3 and the application GPL-2, as the README says.
 - Windows: a lock that is not `pthread` and a build of the pinned Giac and
   FlowCE's engine (its mutex is the Linux prototype's).
-- The library's own tests run from `../bintana-giac/tests/run.sh`; they should
+- The library's own tests run from `../bintana-giac-flow/tests/run.sh`; they should
   be part of whatever builds it, not of `tests/run.sh`.
 
 **Acceptance:** a clean install on a second machine opens a guide exercise,

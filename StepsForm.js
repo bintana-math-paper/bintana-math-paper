@@ -1,7 +1,7 @@
 /*
  * Math > Show steps, and the formula's context menu: the step engine's answer
  * and the rules that reach it, each formula typeset with MathLayout.  The
- * engine is the optional `giac` library (FlowCE's step engine, GPL-3); without
+ * engine is the optional `giacflow` library (FlowCE's step engine, GPL-3); without
  * it the dialog says so.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
@@ -16,7 +16,7 @@ export class StepsForm extends Form {
     static prepare(region, defined) {
         const source = new Regex(/=\s*$/).Replace(
             region && region.source ? region.source : "", "").trim();
-        const available = typeof Giac !== "undefined" && Giac.Available;
+        const available = typeof GiacFlow !== "undefined" && GiacFlow.Available;
         const expanded = StepSource.expanded(source);
         const units = StepSource.unitNames(expanded, defined);
         let renamed = null;
@@ -49,7 +49,7 @@ export class StepsForm extends Form {
                       ", and the engine does not state the conditions it " +
                       "assumes: they are not shown.";
         else if (!refusal && !available)
-            refusal = "Giac is not available: build or install the giac library";
+            refusal = "GiacFlow is not available: build or install the giacflow library";
         return { source: source, available: available, engine: engine,
                  renamed: renamed, unitNote: unitNote, refusal: refusal };
     }
@@ -91,7 +91,7 @@ export class StepsForm extends Form {
             }
         } else if (!refusal) {
             try {
-                result = Giac.Steps(state.engine);
+                result = GiacFlow.Steps(state.engine);
             } catch (error) {
                 result = { ok: false, steps: [],
                            answer: String(error.message || error) };
@@ -101,7 +101,7 @@ export class StepsForm extends Form {
             } else if (StepsForm.broken(result)) {
                 refusal = "The engine could not explain this one.";
             } else {
-                const problems = Giac.Verify(state.engine, result);
+                const problems = GiacFlow.Verify(state.engine, result);
                 if (problems.length) {
                     problem = problems[0];
                 } else if (state.renamed) {
