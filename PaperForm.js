@@ -3338,9 +3338,14 @@ class PaperForm extends Form {
         }
     }
 
+    /* Entering the sheet is also a move: the pointer is already over a link
+     * or an editable region before the first motion arrives. */
+    PageCanvas_MouseEnter(x, y) {
+        this.updateSheetCursor(x, y);
+    }
+
     PageCanvas_MouseMove(x, y, button, ctrl, shift) {
-        if (!this.sheetCrop && !this.sheetDrag && !this.sheetResize &&
-            !this.sheetInsert)
+        if (!this.sheetCrop && !this.sheetDrag && !this.sheetResize)
             this.updateSheetCursor(x, y);
         if (this.sheetCrop && this.sheetCrop.drag) {
             const crop = this.sheetCrop;
@@ -3523,7 +3528,7 @@ class PaperForm extends Form {
         const region = hit ? this.document.regions[hit.index] : null;
         const editable = !this.readOnly && region &&
                          (region.type === "text" || region.type === "math");
-        const want = target ? "Link" : editable ? "Text" : "Arrow";
+        const want = target ? "Hand" : editable ? "Text" : "Arrow";
         if (PageCanvas.Cursor !== want)
             PageCanvas.Cursor = want;
         if (target !== this.hoverTarget) {
@@ -4361,9 +4366,9 @@ class PaperForm extends Form {
                         break;
                     }
                 }
-                Scroll.ScrollY = Math.max(0, this.sheetPageY(anchor.page) - 40);
                 this.updateSelectionInfo();
                 this.renderPageView();
+                this.revealPoint(anchor.page, anchor.y);
                 this.Status.Text = anchor.label + " · " + text;
                 return true;
             }
@@ -4703,13 +4708,20 @@ class PaperForm extends Form {
         this.updateStatus();
     }
 
+    /* Bring a page point near the top of the view; `y` is in page points. */
+    revealPoint(page, y) {
+        const zoom = this.sheetZoom();
+        const at = this.sheetPageY(page) + (y || 0) * zoom;
+        Scroll.ScrollY = Math.max(0, at - 80);
+    }
+
     revealRegion(index) {
         if (!this.document)
             return;
         const geometry = Document.geometryOf(this.document.regions[index]);
         if (!geometry)
             return;
-        Scroll.ScrollY = Math.max(0, this.sheetPageY(geometry.page) - 40);
+        this.revealPoint(geometry.page, geometry.y);
     }
 
     MnuFileNew_Click()  { this.BtnNew_Click(); }

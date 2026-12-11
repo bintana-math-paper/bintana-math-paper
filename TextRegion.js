@@ -502,16 +502,26 @@ class TextRegion extends Component {
         this.restartBlink();
     }
 
+    hoverAt(x, y) {
+        const link = this.edit.linkAt(this.pointAt(x, y));
+        const target = link ? link.target : "";
+        if (target === this.hoverTarget)
+            return;
+        this.hoverTarget = target;
+        TextCanvas.Cursor = target ? "Hand" : "Text";
+        if (this.onHoverLink)
+            this.onHoverLink(target || null);
+    }
+
+    /* Opening or entering the editor puts the pointer over a link without a
+     * motion having arrived yet. */
+    TextCanvas_MouseEnter(x, y) {
+        this.hoverAt(x, y);
+    }
+
     TextCanvas_MouseMove(x, y) {
         if (!this.dragging) {
-            const link = this.edit.linkAt(this.pointAt(x, y));
-            const target = link ? link.target : "";
-            if (target !== this.hoverTarget) {
-                this.hoverTarget = target;
-                TextCanvas.Cursor = target ? "Link" : "Text";
-                if (this.onHoverLink)
-                    this.onHoverLink(target || null);
-            }
+            this.hoverAt(x, y);
             return;
         }
         this.edit.moveTo(this.pointAt(x, y), true);
