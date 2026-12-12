@@ -1141,6 +1141,59 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* Phase 2a: a solve block's residuals and an ODE's slopes are compiled
+     * once (Numeric.compile), not handed to Qalculate at every step. */
+    testCompiledSolvers() {
+        const original = Qalculate.Eval;
+        let calls = 0;
+        Qalculate.Eval = function (...args) {
+            calls++;
+            return original.apply(Qalculate, args);
+        };
+        try {
+            const circle = this.doc();
+            circle.regions.push({ type: "solve", equations: "x^2 + y^2 = 4\ny = x^2 - 1",
+                                  variables: "x, y" });
+            calls = 0;
+            new Engine().evaluateDocument(circle);
+            this.Eq(circle.regions[0].error, "");
+            this.Eq(calls, 0, "a nonlinear solve asks Qalculate nothing");
+
+            const ode = this.doc();
+            ode.regions.push({ type: "ode", expression: "-y", x0: "0 min", y0: "1 km",
+                               x1: "2 min", steps: "100" });
+            calls = 0;
+            new Engine().evaluateDocument(ode);
+            this.Eq(ode.regions[0].error, "");
+            this.Check(ode.regions[0].result.indexOf("y(2 min) = 0.1353352836") === 0,
+                       ode.regions[0].result);
+            this.Check(calls < 20, "100 RK4 steps with units ask Qalculate " + calls +
+                       " times, only to read x0, x1 and y0");
+        } finally {
+            Qalculate.Eval = original;
+        }
+
+        /* An integer seed made Qalculate answer `cos(1) - 1 = approx. -0.46`,
+         * which the solver could not read (found by the phase 0 baseline). */
+        const seeded = this.doc();
+        seeded.regions.push({ type: "solve", equations: "cos(x) = x", variables: "x",
+                              guess: "1" });
+        new Engine().evaluateDocument(seeded);
+        this.Eq(seeded.regions[0].error, "");
+        this.Eq(seeded.regions[0].result, "x = 0.7390851332");
+
+        /* A fit from its integer seeds; the four-point Jacobian puts it at
+         * the minimum to the digits shown (mpmath: 1.98413013952,
+         * 0.404586326541). */
+        const fit = this.doc();
+        fit.regions.push({ type: "solve", variables: "a, b",
+                           equations: "a*exp(b*0) = 2\na*exp(b*1) = 3\na*exp(b*2) = 4.4\n" +
+                                      "a*exp(b*3) = 6.7" });
+        new Engine().evaluateDocument(fit);
+        this.Eq(fit.regions[0].error, "");
+        this.Eq(fit.regions[0].result, "a = 1.98413014, b = 0.4045863265");
+    }
+
     testSolveNonlinearDiagnostics() {
         const multi = this.doc();
         multi.regions.push({

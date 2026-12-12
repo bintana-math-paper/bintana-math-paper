@@ -175,6 +175,89 @@ class NumericTest extends Test {
         this.refuses("1 m / 0 s", "division");
     }
 
+    compiled(source, variables, options) {
+        return Numeric.compile(MathAst.parse(source), variables, options);
+    }
+
+    /* Compiled's corpus, at points: the same doubles. */
+    testCompileAgreesWithCompiled() {
+        const sources = ["sqrt(x^2 + y^2) + sin(x)*cos(y)", "exp(-(x^2 + y^2)) + x/(1 + y^2)",
+                         "log(x, 2) + log10(y)", "round(x) - floor(y) + ceil(x*y)",
+                         "if(x > y, x, y)", "atan(x/y) + asin(y/10)", "(x - y)^3 / (1 + x^2)",
+                         "tanh(x) + cosh(y) - sinh(x*y/10)", "root(x, 3) + cbrt(y)", "2x + 3y",
+                         "abs(x - y)^0.5", "x % y + 5%"];
+        const points = [[1.5, 2.25], [0.1, 3], [7, 0.5], [2.5, -1.5], [9.75, 4.125]];
+        let compared = 0;
+        for (const source of sources) {
+            const old = Compiled.of(source, () => null);
+            const compiled = this.compiled(source, ["x", "y"]);
+            if (!old)
+                continue;   /* Compiled does not read it (a postfix %) */
+            compared++;
+            for (const [x, y] of points) {
+                const a = old(x, y, 0), b = compiled.fn([x, y]);
+                const same = (a === null && !Number.isFinite(b)) ||
+                             (a !== null && Math.abs(a - b) <= 1e-12 * Math.max(1, Math.abs(a)));
+                this.Check(same, source + " at " + x + ", " + y + ": " + a + " != " + b);
+            }
+        }
+        this.Check(compared >= 10, "compared " + compared + " sources");
+        this.Eq(this.compiled("x % y + 5%", ["x", "y"]).fn([50, 2]), 1.05);
+    }
+
+    testCompileUnits() {
+        const newton = this.compiled("x*3 m/s^2 - 6 N", [{ name: "x", unit: "kg" }]);
+        this.Eq(newton.fn([2]), 0);
+        this.Eq(newton.dims.join(" "), "1 1 -2 0 0 0 0 0");
+        /* an ODE's state in km and its x in min: the slope in SI */
+        const decay = this.compiled("-y", [{ name: "y", unit: "km" }, { name: "x", unit: "min" }]);
+        this.Eq(decay.fn([1, 0]), -1000);
+        this.Eq(decay.dims.join(" "), "1 0 0 0 0 0 0 0");
+        /* two temperatures: a difference, in K (decision 25) */
+        const temperature = this.compiled("T - 20 °C", [{ name: "T", unit: "°C" }]);
+        this.Check(Math.abs(temperature.fn([30]) - 10) < 1e-12, "30 °C - 20 °C");
+        this.refusesToCompile("T - 20 °C", [{ name: "T", unit: "K" }], "affine");
+        this.Eq(this.compiled("x * 1 hp", ["x"]).fn([1]), 745.69987158227022);
+        this.refusesToCompile("x + 2 m", ["x"], "mismatch");
+        this.refusesToCompile("sin(x)", [{ name: "x", unit: "m" }], "mismatch");
+        this.refusesToCompile("gamma(x)", ["x"], "function");
+        this.refusesToCompile("x + q", ["x"], "name");
+    }
+
+    testCompilePaperNames() {
+        const constant = (name) => name === "k" ? 3
+                                 : name === "g0" ? { value: 9.81, dims: Units.unit("m/s^2").dims }
+                                 : null;
+        const scaled = this.compiled("k*x^2 - 12", ["x"], { constant: constant });
+        this.Eq(scaled.fn([2]), 0);
+        const weight = this.compiled("x * g0", [{ name: "x", unit: "kg" }], { constant: constant });
+        this.Check(Math.abs(weight.fn([2]) - 19.62) < 1e-12, "2 kg * g0");
+        this.Eq(weight.dims.join(" "), "1 1 -2 0 0 0 0 0");
+        const saved = Compiled.functions;
+        Compiled.functions = new Map([["f", { params: ["t"], node: MathAst.parse("t^2 + 1") }]]);
+        try {
+            this.Eq(this.compiled("f(x) - 1", ["x"]).fn([3]), 9);
+        } finally {
+            Compiled.functions = saved;
+        }
+        /* a variable named like a unit is the variable */
+        this.Eq(this.compiled("m^2", ["m"]).fn([3]), 9);
+        /* the domain is NaN, not a throw: a solver gives the seed up */
+        this.Check(Number.isNaN(this.compiled("sqrt(x)", ["x"]).fn([-1])), "sqrt(-1)");
+    }
+
+    refusesToCompile(source, variables, kind) {
+        let error = null;
+        try {
+            this.compiled(source, variables);
+        } catch (e) {
+            error = e;
+        }
+        this.Check(error instanceof NumericError, source + " is refused");
+        if (error instanceof NumericError)
+            this.Eq(error.kind, kind, source);
+    }
+
     testNames() {
         const names = new Map([["a", "2"], ["b", "a^2 + 1"]]);
         const r = Numeric.evaluate(MathAst.parse("b * 3"), { names: names, digits: 3 });

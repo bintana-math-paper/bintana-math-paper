@@ -243,7 +243,12 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   `weights` is present).  Nonlinear systems use Newton/Gauss-Newton with
   deterministic seeds, optional `guess`, optional `bounds`, and all distinct
   roots; a seed outside an equation's real domain is given up, not the
-  block, and a root is polished past the 1e-7 test.  A unit block uses the unit-aware least-squares path (square or
+  block, and a root is polished past the 1e-7 test.  Their residuals, and an
+  ODE's slopes and events, are compiled once per pass (`Numeric.compile`,
+  `Engine.compiled`), with the paper's names read when compiled; an
+  expression that does not compile keeps the Qalculate path.  A fit stops on
+  a step 1e-12 relative to its values, and its Jacobian is a four-point
+  difference.  A unit block uses the unit-aware least-squares path (square or
   overdetermined); a missing unit is declared as `x [kg]` or inferred when it
   is the sole unknown unit in an equation, and weights may carry units.  A numeric result carries `max residual`, the largest absolute
   equation residual over its roots; a linear or nonlinear least-squares fit

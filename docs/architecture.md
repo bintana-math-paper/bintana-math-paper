@@ -159,7 +159,9 @@ derivation as notation.
   `Safe`, fraction/angle/decimal modes, LaTeX on 5.12+);
 - `Engine.solveBlock`: linear extraction, Gaussian elimination, normal
   equations for weighted least squares, Newton/Gauss-Newton with a line search
-  for nonlinear systems, deterministic seeds, optional guess/bounds, and the symbolic
+  for nonlinear systems (residuals compiled once by `Numeric.compile`, a
+  four-point Jacobian, a fit stopping on a step 1e-12 relative to its
+  values), deterministic seeds, optional guess/bounds, and the symbolic
   fallback (`solve`, or `multisolve` for a square system) that gives unit
   answers when the numeric path cannot.  An overdetermined unit block goes to
   `Engine.solveUnitLeastSquares`: `inferUnits` fills missing units from
@@ -386,6 +388,23 @@ exact factor.  `NumericTest` holds the plan's §2.4 cancellations at 10, 15
 and 30 digits to mpmath at 300 (a double keeps four digits of
 `1 - cos(1e-6)` and none of `(1 + 1e-12)^1e12 - e`), and the parity corpus'
 105 unit, conversion and error cases to their definitions at 25 digits.
+
+`Numeric.compile(node, variables, { constant })` is the solvers' half: the
+expression read and its dimensions checked once, then a closure of doubles in
+SI with `Compiled`'s functions, folding what does not depend on the
+variables.  A variable may come in a unit (`{ name, unit }`: an ODE's state
+in km, its x in min); a paper's name is the `constant` callback's number or
+`{ value, dims }`, and wins over a constant and a unit as it does in the
+calculator.  A domain is `NaN`, not a throw.  `Engine.compiled` keeps one per
+expression for the pass (`Engine.compiledCache`, cleared by
+`evaluateDocument`), and `Engine.nonlinearResidual`, `expressionValue`,
+`odeSlope` and `odeEventValue` use it, with the paper's names through
+`Compiled.qalculateConstant`; an expression that does not compile (a
+function `Numeric` lacks, a name whose value has a unit) keeps the Qalculate
+path.  A nonlinear solve asks Qalculate nothing, and a hundred RK4 steps with
+units only read x0, x1 and y0 (`testCompiledSolvers`; `tests/perf.sh`
+measures each path).  The DAE and the unit solve block still substitute
+text.
 
 ### `Formatter.js`
 
