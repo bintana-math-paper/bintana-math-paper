@@ -44,7 +44,7 @@ force =
 
 `Ctrl+S` saves the `.mpaper`, `Ctrl+E` exports a PDF, `Ctrl+Z` undoes and
 `F1` lists every key.  [Requirements and run](#requirements-and-run) builds
-the qalculate library and starts the application.
+the giacflow library and starts the application.
 
 ## What works
 
@@ -466,12 +466,10 @@ the qalculate library and starts the application.
 - **Calculation in the background**: the paper is evaluated in a worker
   (a Bintana `Task`), so the window scrolls, zooms and takes typing while a
   pass runs; the status bar says *calculating…*, and the PDF and printing wait
-  for the answer.  It needs a runtime whose tasks can load plugins and a
-  `qalculate.so` built against it; otherwise the paper is evaluated in the
-  window, as before.  A 3D plot's scene is built in another worker
+  for the answer; a worker that does not answer leaves the paper to be
+  evaluated in the window.  A 3D plot's scene is built in another worker
   (`SceneTask`) and comes back as plain data the window compiles again; a
-  plot waiting for its turn says *calculating…*.  A paper whose tasks cannot
-  load Qalculate builds that scene in the window instead.
+  plot waiting for its turn says *calculating…*.
 - **A 2D typesetter**: fractions, powers, roots, calls, parentheses, integrals,
   sums, products, derivatives, limits, matrices and comparisons.  It is STIX
   math type and carries editable **slots**.  A quantity over a unit keeps the
@@ -558,21 +556,27 @@ the qalculate library and starts the application.
 
 ## Requirements and run
 
-The application needs the **qalculate** library from
-[`bintana-qalculate`](../bintana-qalculate), which is GPL.  The **giac**
-library from [`bintana-giac-flow`](../bintana-giac-flow) is optional: without it the
-paper starts with the step actions absent.  Build both once, or install them;
-the giac JavaScript interface is enough to start the paper, and its native
-half adds **Show steps** and **What is this?**:
+The paper's numbers, units, solvers, ODEs and plots are its own.  Its
+calculus -- derivatives, integrals, limits, series, `→`, dsolve, a formula
+in names -- is GiAC's, through the **giacflow** library from
+[`bintana-giac-flow`](../bintana-giac-flow) and its program,
+`giac-flow-server`, which also gives **Show steps** and **What is this?**.
+Without the program the paper starts and computes its numbers, and a
+calculus region says it has no answer.  The **qalculate** library from
+[`bintana-qalculate`](../bintana-qalculate) is optional too: when it is
+installed it answers the few special functions the paper does not have yet
+(`bessely`, `Si`, `Ci`, `Ei`, `li`, `digamma`, `airy`); without it those
+regions say so.  Build what you want once, or install it:
 
 ```sh
 # A sibling checkout, not installed
-cd ../bintana-qalculate
-cmake -S . -B build && cmake --build build
-
 cd ../bintana-giac-flow
 LIB_ONLY=1 ./build.sh      # the interface only
-# or, with FlowCE and its host tree: ./build.sh  (the step engine)
+# or, with FlowCE and its host tree: ./build.sh  (GiAC and the step engine)
+
+# optional: the calculator, for the special functions still to come
+cd ../bintana-qalculate
+cmake -S . -B build && cmake --build build
 
 cd ../bintana-math-papper
 BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
@@ -1289,8 +1293,8 @@ writes the MathML HTML and, when
 Firefox is installed, a rendering of it; compare the source column with the
 MathML column.  `tests/audit.sh /tmp/math-audit` goes further: it renders a
 formula corpus twice, once through `MathLayout` and once as MathML in Firefox,
-and puts both in one sheet to compare row by row.  Both need the qalculate
-library; `QALCULATE_LIB` names a non-sibling build.
+and puts both in one sheet to compare row by row.  `QALCULATE_LIB` names a
+non-sibling build of the optional qalculate library.
 
 `tests/perf.sh` is the other half of the tests: it measures the library with
 no display -- `Compiled.of` against the same arithmetic written inline, a
@@ -1380,8 +1384,8 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 - The radical's real STIX variants come from the runtime's `Text.Glyph`
   (Pango and HarfBuzz, no plugin to build); a font without them falls back to
   the internal path, which is a little plainer.
-- Qalculate 5.12+ is needed for LaTeX results; 5.9 still evaluates and shows
-  text.
+- A LaTeX result comes from Qalculate 5.12+ when it is installed; without it
+  the result is exported as its text.
 
 ## License
 

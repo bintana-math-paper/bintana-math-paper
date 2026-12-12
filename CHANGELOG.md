@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Qalculate is optional.**  The paper computes without the qalculate
+  library: every example and template gives the same results with and
+  without it.  A one-sided limit (`limit(1/x, 0, x, 1)`), a Taylor
+  polynomial in several variables, a square system with units
+  (`x*3 m/s^2 = 6 N; y = 2 m`), `root(x, 3)`, `log(x, 10)` and
+  `matrix(2, 2, 1, 2, 3, 4)` are the paper's now.  Installed, it answers
+  only the special functions still to come (bessely, Si, Ci, Ei, li,
+  digamma, airy); without it those regions say so, and a misspelt
+  function (`sinn(x)`) is an error that names it instead of a product.
 - **Some 150 units**, from one file anyone can extend
   (`lib/mathpaper/UnitCatalog.js`: a line per unit, its definition in the
   units above it).  New: torr, mmHg, inHg, ksi, kgf, kip, poundal, slug,

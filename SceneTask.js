@@ -11,12 +11,9 @@
  * `unavailable` and the window builds that scene itself.
  */
 import { Compiled, MathAst, Scene3D } from "mathpaper";
-import { Qalculate } from "qalculate";
 
 export class SceneTask extends Task {
     Run(message) {
-        if (!Qalculate.Available)
-            return { unavailable: true };
         Compiled.functions = new Map();
         for (const f of message.functions || [])
             Compiled.functions.set(f.key, { params: f.params,

@@ -10,12 +10,9 @@
  * definitions this pass makes are there when it does.
  */
 import { Engine } from "mathpaper";
-import { Qalculate } from "qalculate";
 
 export class EvalTask extends Task {
     Run(message) {
-        if (!Qalculate.Available)
-            return { unavailable: true };
         return Engine.workPass(message);
     }
 }

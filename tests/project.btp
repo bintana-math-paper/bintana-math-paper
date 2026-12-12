@@ -2,7 +2,7 @@
   "id": "io.github.getbintana.MathPapper.Tests",
   "name": "math-papper-tests",
   "main": "Main",
-  "uses": ["mathpaper", "xlsx"],
+  "uses": ["mathpaper", "xlsx", "qalculate?"],
   "version": "0.1",
   "description": "The calculation paper's engine, document, plot and PDF, without a window",
   "sources": ["Main.js"]

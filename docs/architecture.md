@@ -571,6 +571,25 @@ and stay the calculator's.  `tests/perf.sh` counts 0 Qalculate.Eval on
 every solve, ODE and DAE path it times, and on every example's pass and
 scenes.
 
+**The calculator is optional.**  `lib/mathpaper` names `qalculate?` in its
+`uses`, and `Engine.hasCalculator` says whether it loaded.  Without it:
+`Engine.resetCalculator` does nothing, `Engine.calculator` answers from
+Numeric alone, a definition the paper cannot evaluate is its formula, a
+formula past Numeric and GiAC is the region's error, naming what is
+missing (`Engine.withoutCalculator`: a skeleton of `Special`'s, a
+function no table has, or GiAC's reason), and a surface no closure
+compiles is its plot's error.  What made it optional: a one-sided limit
+is GiAC's, checked from its side (`SymbolicCheck.limit(f, to, side)`); a
+Taylor polynomial in several variables is written out in derivatives at
+the point before GiAC sees it; a square system is GiAC's solve, each
+solution checked in every equation (`Symbolic.system`); `root(x, n)` goes
+to GiAC as its real root `surd(x, n)` and `log(x, b)` as `ln(x)/ln(b)`;
+`matrix(rows, columns, …)` is Numeric's; and the step engine's agreement
+(`StepSource.agrees`) reads the shown result back (`StepSource.linear`)
+and compares the two answers' values in SI (`Numeric.approximate`).
+Every example and template computes the same results with and without
+it, and the library suite passes both ways.
+
 ### `Symbolic.js`
 
 An `=` region's calculus -- `diff`, `integrate`, `limit`, `sum`, `product`,
@@ -1978,7 +1997,7 @@ otherwise **Copy all** writes the page.
 - The 2D editor has no multi-region selection or drag-and-drop of a subtree
   outside the current canvas, and the local undo cursor history is coarse.
 - The default layout metrics assume STIX; another font changes the picture.
-- Qalculate 5.12+ is required for LaTeX output and 2D results.  On 5.9 the
+- Qalculate 5.12+, when it is installed, gives LaTeX output and 2D results.  On 5.9 the
   application still evaluates and falls back to text.
 
 ## Tests

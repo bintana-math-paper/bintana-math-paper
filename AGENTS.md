@@ -44,7 +44,10 @@ The application project is `project.btp`; it uses `mathpaper`, the runtime's
 `dialog` (`Confirm`, `AboutBox`) and the optional `giacflow` library (named
 `giacflow?` in `uses`, so a checkout without it still starts).  The
 library project is `lib/mathpaper/project.btp`.  A library names its
-dependencies in `uses`; this one uses `qalculate`.  The `giacflow` library is the
+dependencies in `uses`; this one names `qalculate?`, optional: the paper
+computes without it (`Engine.hasCalculator`), and it answers only the
+special functions still to come (`Special.pendingNames`) and the
+fallbacks the code names.  The `giacflow` library is the
 sibling `../bintana-giac-flow`: its interface is enough for the application to
 start, and its program, `giac-flow-server`, gives the step actions
 (`GiacFlow.Available` false without it).  A `Task` is handed the program's
@@ -53,7 +56,7 @@ path (`GiacFlow.Server`, then `GiacFlow.Use` in the worker).
 ## Commands
 
 ```sh
-# Build the qalculate library if the sibling checkout has no build yet
+# Build the optional qalculate library if the sibling checkout has no build yet
 cd ../bintana-qalculate
 cmake -S . -B build && cmake --build build
 cd ../bintana-math-papper

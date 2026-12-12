@@ -851,7 +851,7 @@ class PaperForm extends Form {
             return;
         if (!answer || answer.unavailable) {
             Logger.Warning("math-papper: the paper is evaluated in the window" +
-                           (why ? ": " + why : ": the worker has no Qalculate"));
+                           (why ? ": " + why : ": the worker did not answer"));
             this.passHere = true;
             this.recalculateHere();
             return;
@@ -6335,8 +6335,10 @@ class PaperForm extends Form {
 
     MnuHelpNotation_Click() { this.openNotation(); }
     MnuHelpAbout_Click() {
+        /* the calculator is optional: only what the paper does not work
+         * out itself is its (a few special functions) */
         const version = (typeof Qalculate !== "undefined" && Qalculate.Available)
-                      ? Qalculate.Version : "not available";
+                      ? Qalculate.Version : "not installed";
         AboutBox.Show({
             Name: "Math Papper",
             Summary: Locale.Text("A calculation paper: text, live math with units, " +
@@ -7369,8 +7371,6 @@ class PaperForm extends Form {
             text += " · read-only example";
         if (this.dirty)
             text += " · modified";
-        if (typeof Qalculate === "undefined" || !Qalculate.Available)
-            text += " · Qalculate not available";
         Status.Text = text;
     }
 

@@ -2,7 +2,7 @@
   "name": "mathpaper",
   "description": "The calculation paper document, evaluator, 2D typesetter and PDF, with no widgets",
   "uses": [
-    "qalculate",
+    "qalculate?",
     "giacflow?"
   ],
   "sources": [
