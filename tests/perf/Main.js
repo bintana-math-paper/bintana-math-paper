@@ -10,7 +10,7 @@
  *     written inline, both with the loop included;
  *   - `Engine.evaluateDocument`: the pass of a paper with its 3D scenes left
  *     out (`scenes: false`), then each `Scene3D.build` on its own, and the
- *     total;
+ *     total, each with the `Qalculate.Eval` calls it made;
  *   - `Plot3D.drawRegion` over a painter that does nothing, which is the
  *     figure's JavaScript without cairo;
  *   - `Pdf.write` of the same paper, after the scenes;
@@ -178,10 +178,18 @@ function paper(name) {
     const document = Document.parse(File.Load(path));
     const engine = new Engine();
 
+    const eval0 = Qalculate.Eval;
+    let calls = 0;
+    Qalculate.Eval = function (...args) {
+        calls++;
+        return eval0.apply(Qalculate, args);
+    };
     const pass = new Stopwatch().Start();
     engine.evaluateDocument(document, { scenes: false });
     pass.Stop();
-    Console.WriteLine("pass without scenes: " + milliseconds(pass) + " ms");
+    Console.WriteLine("pass without scenes: " + milliseconds(pass) + " ms, " +
+                      calls + " Qalculate.Eval");
+    calls = 0;
 
     const plots = [];
     for (const region of document.regions)
@@ -201,7 +209,9 @@ function paper(name) {
                           scene.points.length + " points)");
     }
     Console.WriteLine("scenes: " + total.toFixed(1) + " ms over " +
-                      plots.length + " plot" + (plots.length === 1 ? "" : "s"));
+                      plots.length + " plot" + (plots.length === 1 ? "" : "s") +
+                      ", " + calls + " Qalculate.Eval");
+    Qalculate.Eval = eval0;
 
     if (plots.length) {
         /* the figure's JavaScript, without a painter: warm, then three timed

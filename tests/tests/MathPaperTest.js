@@ -1216,6 +1216,44 @@ class MathPaperTest extends Test {
         this.Eq(fit.regions[0].result, "a = 1.98413014, b = 0.4045863265");
     }
 
+    /* What Compiled.of does not read -- a unit that cancels, a factorial, a
+     * postfix % -- Numeric compiles for a plot and a 3D surface, rather than
+     * one Qalculate call per point. */
+    testCompiledPlots() {
+        const original = Qalculate.Eval;
+        let calls = 0;
+        Qalculate.Eval = function (...args) {
+            calls++;
+            return original.apply(Qalculate, args);
+        };
+        try {
+            this.Eq(Compiled.of("x*(2 m)/(1 m)", () => null), null);
+            calls = 0;
+            const samples = new Engine().sampleNow("x*(2 m)/(1 m)", 0, 1, 241);
+            this.Eq(samples.length, 241);
+            this.Check(Math.abs(samples[240] - 2) < 1e-12, "x*(2 m)/(1 m) at 1: " + samples[240]);
+            this.Check(calls < 5, "241 points ask Qalculate " + calls + " times");
+
+            calls = 0;
+            const factorial = new Engine().sampleNow("t! + 50%", 0, 4, 5, "t");
+            this.Eq(factorial.join(","), "1.5,1.5,2.5,6.5,24.5");
+            this.Check(calls < 5, "a factorial's points ask Qalculate " + calls + " times");
+
+            Scene3D.closures.clear();
+            calls = 0;
+            const surface = Scene3D.compiled("x*y*(1 km)/(1000 m)");
+            this.Check(surface !== null, "the surface compiles");
+            this.Eq(surface(2, 3, 0), 6);
+            this.Eq(surface.source, "x*y*(1 km)/(1000 m)");
+            this.Check(calls < 5, "the surface asks Qalculate " + calls + " times");
+            /* a value with a unit draws nothing, as the calculator's did */
+            this.Eq(Numeric.plotClosure("x * 1 m", ["x"]), null);
+        } finally {
+            Qalculate.Eval = original;
+            Scene3D.closures.clear();
+        }
+    }
+
     testSolveNonlinearDiagnostics() {
         const multi = this.doc();
         multi.regions.push({

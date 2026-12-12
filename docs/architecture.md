@@ -409,6 +409,16 @@ nonlinear solve asks Qalculate nothing, and a hundred RK4 or DAE steps, or a
 solve block with units, only read their inputs and units
 (`testCompiledSolvers`; `tests/perf.sh` measures each path).
 
+`Numeric.plotClosure(source, names)` gives a plot the same: what
+`Compiled.of` does not read -- a unit that cancels, a factorial, a postfix %
+-- as `(a, b, c) → number or null`, null for a value with a unit (a plot
+draws numbers, and Qalculate's text with a unit was no sample either).
+`Engine.sampleNow` and `Scene3D.compiled` (and so `Plane` and both workers,
+which compile again from source) try it before Qalculate's point by point
+(`testCompiledPlots`).  `tests/perf.sh` counts each example's calls: its
+passes and scenes are left with the `=` regions, `dsolve`'s checks and
+`solveForZ`'s symbolic solve.
+
 ### `Formatter.js`
 
 How `Numeric` writes a value, and the reason its digits are right: both ends
