@@ -11,8 +11,9 @@ The vertical slice is usable end to end:
 
 - a `.mpaper` document of math, text, data, matrix, plot, 3D plot, solve and
   ODE regions;
-- Qalculate evaluation with units, a real variable table and definitions in
-  dependency order;
+- evaluation with units on BigFloat intervals (`Numeric`, every shown digit
+  right), calculus by GiAC checked with numbers (`Symbolic`), and
+  definitions in dependency order;
 - a first 2D cursor editor on the same source used by the renderer;
 - numeric solve blocks with linear, nonlinear and weighted least-squares
   paths, guess/bounds, scalar definitions, units (declared or inferred),
@@ -41,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (177 tests).
+- a widget-free `lib/mathpaper` with a console test suite (227 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -52,7 +53,8 @@ the numeric breadth is intentionally finite and interop is only beginning.
 ### M0 — document and evaluation (done)
 
 - JSON format with an ordered region list and no saved results.
-- Qalculate wrapper: units, functions, exact/approximate, safe mode.
+- Qalculate wrapper: units, functions, exact/approximate, safe mode
+  (replaced since; see increment 9).
 - Definitions with dependency order and per-region errors.
 - Plots, PDF and the example paper.
 
@@ -61,8 +63,10 @@ the numeric breadth is intentionally finite and interop is only beginning.
 - `MathAst` parse/source round trip.
 - `MathLayout`: fractions, powers, roots, calls, matrices, sums, integrals,
   derivatives, limits and delimiters; STIX type; a body with slots.
-- `MathLatex` for the Qalculate 5.12 display subset.
-- 2D result rendering on 5.12.
+- `MathLatex` for the Qalculate 5.12 display subset (now the reader of
+  pasted and imported LaTeX).
+- 2D result rendering on 5.12 (now from the result's tree, with no
+  Qalculate).
 
 ### M2 — editor vertical slice (done)
 
@@ -149,29 +153,28 @@ reports its real or complex spectrum without pretending they are all real.
 **Goal:** editing one region does not re-evaluate the whole paper.
 
 - Done: a document precision (1–15, default 10) in the title row, applied to
-  Qalculate, formatted solve/ODE values and the PDF.
+  the evaluator, formatted solve/ODE values and the PDF.
 - Done: a result cache keyed by the region's persisted inputs, the definitions
   it uses (transitively) and the precision; unchanged expressions, solves and
-  ODEs are restored, and definitions are still redefined after Qalculate's
-  reset.
+  ODEs are restored, and definitions are answered again on every pass.
 - Done: `Engine.dependencyKey` walks the definition graph, so an unrelated
   definition edit leaves the other regions cached.  Duplicate definitions fall
   back to the whole list.
 
 **Acceptance:** editing an independent region leaves the others' results
-unchanged and measurably reduces the number of Qalculate calls; a dependency
-cycle still reports per region.  (All three hold.)
+unchanged and measurably reduces the number of regions evaluated; a
+dependency cycle still reports per region.  (All three hold.)
 
 ### 4. Interop and a golden corpus (done)
 
 **Goal:** formulas and results move in and out without a screenshot.
 
-- Done: LaTeX export of a solved paper, using Qalculate 5.12's result LaTeX
-  where available.
+- Done: LaTeX export of a solved paper, its results written from their trees
+  (`Latex.result`; at first Qalculate 5.12's result LaTeX).
 - Done: CSV import/export for data regions, with quoted cells.
-- Done: LaTeX import for the Qalculate display subset, through
-  `MathLatex.source`; a pasted formula evaluates without changing its source,
-  and `TeX→` rewrites it as linear math.
+- Done: LaTeX import for a display subset, through `MathLatex.source`; a
+  pasted formula evaluates without changing its source, and `TeX→` rewrites
+  it as linear math.
 - Done: a formula corpus with expected results and source/layout round trips.
 - Done: a fixed paper's `pdftotext` output and a reference PNG hash in
   `tests/golden.sh`, run by the suite when `pdftotext` is installed.
@@ -258,9 +261,10 @@ or series selection is saved with the document.  (All hold.)
 **Goal:** the figure an intersection exercise asks for (two surfaces, the
 curve they meet in, its orientation) without leaving the paper.
 
-- Done: a `plot3d` region of up to three surfaces written as equations;
-  Qalculate solves each for `z` or reads it as a cylinder over the xy plane,
-  and a surface may use the paper's definitions.
+- Done: a `plot3d` region of up to three surfaces written as equations; each
+  is solved for `z` (by Qalculate then, by GiAC now, each root checked) or
+  read as a cylinder over the xy plane, and a surface may use the paper's
+  definitions.
 - Done: the intersection as a refined level curve, oriented, with an open
   curve's stretch from one point to another; the start, centre, radius,
   height, highest and lowest points and the surfaces' vertices are marked,
@@ -278,10 +282,11 @@ curve they meet in, its orientation) without leaving the paper.
   proof of concept drew through gnuplot; it was dropped for the Painter,
   which already had the projection and the labels' positions.
 - Done: plain-arithmetic surfaces are compiled to JavaScript (`Compiled`),
-  checked against Qalculate on a corpus, and the curve is the zero of one
-  surface on a mesh of the other, refined by Newton on both; two cylinders
-  give their vertical lines.  A surface with a unit or a defined function
-  keeps the Qalculate path.  A round of the five exercises (scenes, five
+  checked against the evaluator on a corpus (`testCompiledMatchesNumeric`
+  now), and the curve is the zero of one surface on a mesh of the other,
+  refined by Newton on both; two cylinders give their vertical lines.  A
+  surface no closure compiles is the plot's error now (it was sampled by
+  Qalculate then).  A round of the five exercises (scenes, five
   PNGs and a PDF) went from 1.2 s to 0.67 s on an optimised runtime, after
   a profile showed where the drawing spent it.
 - Done: the stretches of the curve behind a surface are drawn dashed and
@@ -293,14 +298,14 @@ curve they meet in, its orientation) without leaving the paper.
   in the box, chosen in the dialog or automatically when `z` has two
   branches or no solution; their curve, shading by the gradient, a coarse
   draft mesh for dragging, and their section with `y = 0`.  A sphere's two
-  branches had never been read (`component` is not a Qalculate function;
-  `element` is), and a curve on a sphere was called a circle; both fixed.
+  branches had never been read (`component` was not a Qalculate function;
+  `element` was), and a curve on a sphere was called a circle; both fixed.
 - Done: level curves of an explicit surface, listed or automatic, on the
   surface and on the base plane; the gradient at a point; the critical
   points, exact where they are and classified by the Hessian; a level-curve
   panel.  A piece Qalculate also wrote approximately (`… = aprox. …`) had
-  never compiled and went through Qalculate point by point; it is cut to its
-  exact side.
+  never compiled and went through Qalculate point by point; it was cut to
+  its exact side.
 - Done: `examples/3d-plots.mpaper`: how a figure is made, the five
   exercises with their statements in English, what each figure shows and a
   solution sketch (each result checked by a numerical line integral), and
@@ -334,7 +339,8 @@ curve they meet in, its orientation) without leaving the paper.
   whatever its pieces.
 - Done: a parametric surface may give its equation after `; G =`, and that
   G cuts the surfaces it crosses; T, N, B at the middle of a curve r(t); the
-  components may use the paper's definitions through Qalculate.
+  components may use the paper's definitions (written out, or their
+  values).
 - Done: boundary critical points (Lagrange), a gradient field, and turning
   the figure on the sheet with the mouse (Ctrl+drag, Ctrl+arrows).
 - Remaining: the curve of two parametric surfaces, or of a body and a
@@ -418,9 +424,45 @@ differentiation exercises produce a chain whose clauses check, and a chain
 the engine gets wrong shows no steps.  (Holds for the corpus; the two known
 wrong chains are refused.)
 
+### 9. Replace Qalculate (done)
+
+**Goal:** every shown digit right, the calculus checked, and one evaluator
+the paper owns instead of a calculator per process.
+
+- Done, in phases: `Units` and `UnitCatalog` (quantities, conversions, unit
+  systems, one catalog file); `Numeric` and `Formatter` on the runtime's
+  `BigFloat` intervals for `=`, and `Numeric.compile` for the solvers, ODEs
+  and DAEs; `Symbolic` for the calculus and `→`, GiAC's answers checked with
+  numbers (`SymbolicCheck`); `Special` for the special functions; the
+  paper's own definitions (`Engine.ownDefinition`); 3D scenes solved by
+  GiAC and sampled by closures; results drawn and exported from their trees
+  (`Latex.tree`).
+- Done, phase 7, the removal: `lib/mathpaper/project.btp` uses only
+  `giacflow?`, and nothing calls Qalculate.  A formula neither `Numeric` nor
+  GiAC answers is the region's error, saying why (`Engine.unanswered`); a
+  definition `Numeric` cannot evaluate is kept as its formula; a curve no
+  closure compiles has no samples, and such a surface is its plot's error.
+  The last special functions (`bessely`, `digamma`, `Si`, `Ci`, `Ei`, `li`,
+  `airy`, `lambertw`'s complex values below −1/e), `sinc` and `gcd`/`lcm`
+  of more than two arguments are `Numeric`'s; one-sided limits and Taylor
+  polynomials in several variables are GiAC's, checked.
+- The parity corpus is judged against references no engine wrote: 344
+  right, 0 wrong, 1 missed (`integrate(x^3 tan(x)^4, x)`: GiAC's answer is
+  wrong and refused, so the region has no answer).
+  `tests/parity/qalculate.json` stays as a frozen historical reference for
+  `judge.py --against`.  The library suite (227 tests) passes with no
+  Qalculate anywhere.
+- Remaining: `tests/editing.sh` fails at "the name after a Space
+  selection", as it already did before the removal; the antiderivative
+  above has no answer while GiAC's is wrong (giac-flow's KI-001).
+
+**Acceptance:** the application starts and the suite passes with a library
+path that has only `giacflow`.  (The library suite holds; the
+`tests/editing.sh` case above is open.)
+
 ## Next plan
 
-The eight increments above are done, and so are the next steps the previous
+The nine increments above are done, and so are the next steps the previous
 plan listed: the constraint solve (`minerr`), the second index reduction and
 the nonlinear data models.  What remains, in the order worth tackling it:
 
@@ -597,11 +639,11 @@ selected, like an inserted derivation.
   it to a name and checks the saved document.
 - Done: **Greek and complex entry**: `Ctrl+G` converts the Roman letter at
   the caret (in a formula and in prose), `Ctrl+Shift+P` inserts π, and a
-  numeric `j` suffix is read as the imaginary unit (`1j`, `2.5j`), which
-  Qalculate displays without the 1.  The Equation dialog also chooses the
+  numeric `j` suffix is read as the imaginary unit (`1j`, `2.5j`).  The
+  Equation dialog also chooses the
   multiplication display: a dot, a times sign or a thin space.
 - Remaining: style-sensitive names (two variables that differ only by style
-  still share one Qalculate name), a true print layout for text, and the
+  still share one name), a true print layout for text, and the
   Boolean, Programming and Symbolic groups.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
@@ -645,31 +687,33 @@ gap blocks:
 ### A. Silent wrong answers (bugs)
 
 - **A1. The limit as it is typed.** (done)  The palette, the LaTeX reader, the
-  layout and MathML build `limit(f, x, a)`; Qalculate and the Catalog read
-  `limit(f, a, x)`, so a limit typed with the palette comes back unevaluated
-  (about 50 items).  `MathAst.limitParts` tells the variable from the point
-  (the bare symbol; when both are, the one in the body; else Qalculate's
-  order), the Engine sends Qalculate's order, the layout and MathML draw
-  "lim x→a" from either; papers need no migration.  The palette keeps
-  building `limit(f, x, a)`.
+  layout and MathML build `limit(f, x, a)`; Qalculate, the evaluator then,
+  and the Catalog read `limit(f, a, x)`, so a limit typed with the palette
+  came back unevaluated (about 50 items).  `MathAst.limitParts` tells the
+  variable from the point (the bare symbol; when both are, the one in the
+  body; else the order `limit(f, a, x)`), and the engine reads either
+  order, the layout and MathML draw "lim x→a" from either; papers need no
+  migration.  The palette keeps building `limit(f, x, a)`.
 - **A2. A bound variable that is a unit or a constant.** (done; the same
-  pass makes a function's parameters Qalculate's \x, \y, …, since
+  pass made a function's parameters Qalculate's \x, \y, …, since
   `q(a) := (1 + a / 2) ^ 2` gave q(2) = 1: `a ` followed by a space was the
   are.)  `diff(t^2, t)`
-  reads t as the tonne, `integrate(u^2, 0, 1, u)` and θ, φ, ρ fail (about 60
-  items: every curve in t, surface in u, v, polar and spherical angle).  The
-  variable of `diff`, `integrate`, `limit`, `sum` and `product` that the
-  paper does not define is renamed to a free single-letter unknown (`\t`)
-  inside that call, and back in the result.  `integrate(f, x)` with a bare
-  symbol is the antiderivative, not a lower bound.  Unknowns are shown
-  without Qalculate's quotes ('t').
+  read t as the tonne, `integrate(u^2, 0, 1, u)` and θ, φ, ρ failed (about
+  60 items: every curve in t, surface in u, v, polar and spherical angle).
+  The variable of `diff`, `integrate`, `limit`, `sum` and `product` that
+  the paper did not define was renamed to a free single-letter unknown
+  (`\t`) inside that call, and back in the result.  `integrate(f, x)` with
+  a bare symbol is the antiderivative, not a lower bound.  Unknowns were
+  shown without Qalculate's quotes ('t').  With Qalculate gone the calculus is
+  GiAC's (`Symbolic`), and a single letter is a unit only where it is
+  written as one (`testSingleLetters`).
 - **A3. Holes in 2D plots.** (done)  A sample whose exact value is a surd
   (`√(3) ≈ 1.73`) becomes null; take its decimal.
 - **A4. Free symbolic constants** (done, as symbols rather than a
   report: inside a calculus call a single letter the paper does not define
   is an unknown, unless the call writes a number with a unit) (a, h, R in an answer "in terms of R"):
-  a name the paper uses as an unknown but Qalculate knows as a unit or a
-  constant is reported in the region, with the way out.
+  a name the paper uses as an unknown but Qalculate knew as a unit or a
+  constant was reported in the region, with the way out.
 
 ### B. A richer 2D plot (about 75 items together) (done, but the bounds)
 
@@ -700,8 +744,9 @@ One plot region, a line per item, beside today's y = f(x):
 
 ### D. ODEs solved in closed form (about 41 items; TP1 and TP12) (done)
 
-Qalculate's `dsolve` does first order only, and answers some wrongly
-without a word (TP1 07b gives 0).  `OdeSolve` solves it on the tree;
+Qalculate's `dsolve`, the evaluator then, did first order only, and answered
+some wrongly without a word (TP1 07b gave 0).  `OdeSolve` solves it on the
+tree, its algebra GiAC's now, after GiAC's own `desolve`;
 `examples/odes.mpaper` has nine of the guide's exercises.
 
 - **D1.** (done) Every closed-form answer checked by substituting it back;
@@ -717,8 +762,7 @@ without a word (TP1 07b gives 0).  `OdeSolve` solves it on the tree;
 - **D4.** (done) Linear systems with constant coefficients by the matrix
   exponential (Leonard's theorem), with a mass matrix B X' = A X + g.
 - Out: higher order with variable coefficients (x y'' − 2y' = 0 by w = y'
-  is written by hand), nonlinear above first order, an integral Qalculate
-  cannot do (TP1 13b's ∫e^(sin x) sin x cos x dx).
+  is written by hand), nonlinear above first order.
 
 ### The guide's worked examples (done)
 
@@ -766,14 +810,16 @@ a PDF test reads the file back where the build has poppler.
 
 ## Risks
 
-- **Units semantics.** Qalculate is the evaluator, but a custom numeric solver
-  must not silently drop units.  Refuse is better than a plausible wrong
-  answer; a dimensional check is a prerequisite, not a polish item.
+- **Units semantics.** `Numeric` checks dimensions on every operation, and a
+  solver must not silently drop units either.  Refuse is better than a
+  plausible wrong answer; a dimensional check is a prerequisite, not a
+  polish item.
 - **Two parsers.** `MathAst` (source) and `MathLatex` (display) overlap.  The
   source remains authoritative; never let the 2D view become the only copy.
-- **Qalculate versions.** 5.9 and 5.12 are both supported today, but 5.12
-  changes LaTeX results.  A feature must state its floor and test both when it
-  touches the boundary.
+- **GiAC's answers.** GiAC answers some calculus wrongly (giac-flow's
+  KI-001, the antiderivative of x³ tan⁴(x)); every answer is checked with
+  numbers (`SymbolicCheck`) and one that fails is refused.  The check is the
+  guard: a calculus the check cannot sample yet is refused, not shown.
 - **Fixed metrics.** STIX is assumed by the fixed table; a missing font
   changes appearance.  The desktop's resolution and text scale no longer do:
   every face on the page and the canvases is an absolute size.  Keep the
@@ -783,11 +829,11 @@ a PDF test reads the file back where the build has poppler.
 - **DAE index reduction.** Differentiating a constraint can change the
   conditioning and the consistent manifold; a reduction that cannot prove
   itself should be refused.
-- **3D plot cost.** A scene takes a few hundred milliseconds compiled and
-  one to two seconds through Qalculate; it must stay a cached result, and
-  nothing on the drawing side may call Qalculate, or a redraw will freeze the
-  window.  `Compiled` must keep Qalculate's meaning of every function it
-  accepts; the corpus test is the guard.
+- **3D plot cost.** A scene takes a few hundred milliseconds compiled; it
+  must stay a cached result, and nothing on the drawing side may evaluate
+  text, or a redraw will freeze the window.  `Compiled` must keep `Numeric`'s
+  meaning of every function it accepts; the corpus test
+  (`testCompiledMatchesNumeric`) is the guard.
 - **Editor scope.** A 2D editor grows without bound.  Keep the linear source,
   the Text mode and the source round trip working after every increment.
 

@@ -8,9 +8,6 @@
 class MathPaperTest extends Test {
 
     Setup() {
-        /* the calculator (the optional qalculate library) answers only what
-         * the paper does not; a test of that is skipped without it */
-        Engine.resetCalculator();
         Engine.activePrecision = 10;
         this.engine = new Engine();
     }
@@ -41,9 +38,8 @@ class MathPaperTest extends Test {
         this.Check(document.regions[3].error === "", document.regions[3].error);
     }
 
-    /* What Qalculate answers with no message but is not a value: a sum of
-     * different dimensions and a division by zero are errors; a name
-     * nothing defines is a warning, written without Qalculate's quotes.
+    /* What is not a value: a sum of different dimensions and a division by
+     * zero are errors; a name nothing defines is a warning.
      * Compatible units, complex numbers and angles stay values. */
     testSilentAnswers() {
         const document = this.doc();
@@ -67,24 +63,20 @@ class MathPaperTest extends Test {
         this.Check(r[7].error.indexOf("units do not match") >= 0, r[7].error);
         this.Eq(r[8].result, "2");
 
-        /* numbers a space apart are one number to Qalculate; the sheet
-         * draws a product, so the region says which number it read */
-        this.Eq(Engine.joinedNumbers("4 1/s ="), "4 1 is read as 41");
-        this.Eq(Engine.joinedNumbers("x^2 3 ="), "2 3 is read as 23");
-        this.Eq(Engine.joinedNumbers("f(2.5 3)"), "2.5 3 is read as 2.53");
-        this.Eq(Engine.joinedNumbers("[1 2; 3 4]"), "", "a matrix's columns");
-        this.Eq(Engine.joinedNumbers("x2 3"), "", "a name's digits are no number");
-        this.Eq(Engine.joinedNumbers("2 kg + 3 kg ="), "");
+        /* numbers a space apart are a product, as the sheet draws them */
+        const apart = this.doc();
+        this.math(apart, "4 1/s =");
+        this.engine.evaluateDocument(apart);
+        this.Eq(apart.regions[0].result, "4 Hz");
+        this.Eq(apart.regions[0].warning, "");
 
-        this.Eq(Engine.topTerms("2 kg + (3 s − 1) − −4"),
-                ["2 kg", "(3 s − 1)", "−4"]);
         this.Eq(Engine.lastSide("200 ∕ 3 = 66 + 2 ∕ 3 ≈ 66.66666667"),
                 "66.66666667");
         this.Eq(Engine.lastSide("x = 2 || x = 3"), "");
     }
 
-    /* A quantity Qalculate would name by a radiation dose or a catalytic
-     * activity is given in base units, unless the source writes that unit
+    /* A quantity a calculator would name by a radiation dose or a
+     * catalytic activity is given in base units, unless the source writes that unit
      * or asks for one; literal subscripts evaluate as names. */
     testBaseUnits() {
         const document = this.doc();
@@ -104,7 +96,7 @@ class MathPaperTest extends Test {
         }
     }
 
-    /* A slash divides the way Qalculate reads it, so the sheet draws the
+    /* A slash divides the way the engine reads it, so the sheet draws the
      * value it computes: spaced, by the juxtaposition after it; tight, by
      * a number with its unit, but a plain fraction between two numbers. */
     testDivisionReading() {
@@ -117,7 +109,7 @@ class MathPaperTest extends Test {
         this.Eq(read("3 m/s"), "3 m / s");
         this.Eq(read("a / b * c"), "a / b * c");
         this.Eq(read("3 m ∕ s"), "3 m / s", "a result Qalculate wrote");
-        /* and what is drawn is what Qalculate computes */
+        /* and what is drawn is what the engine computes */
         const document = this.doc();
         this.math(document, "6 / 3 m * 1 m =");
         this.math(document, "(2.010 kg/0.010 kg) =");
@@ -205,8 +197,8 @@ class MathPaperTest extends Test {
     }
 
     /* Calculus as it is typed: a limit in either order (the palette
-     * writes limit(f, x, a), Qalculate reads limit(f, a, x)); a bound
-     * variable that is a unit or a constant to Qalculate (t the tonne, θ
+     * writes limit(f, x, a), the other order limit(f, a, x)); a bound
+     * variable that is a unit or a constant elsewhere (t the tonne, θ
      * Heaviside's step, m the metre); the antiderivative integrate(f, x);
      * a function whose parameter is followed by a space (`a ` was the are). */
     testCalculusAsTyped() {
@@ -319,7 +311,6 @@ class MathPaperTest extends Test {
             if (entry[1] !== null)
                 this.Eq(document.regions[k].result, entry[1], entry[0]);
         });
-        this.Eq(Engine.qalculateRegions, 0, "none of them Qalculate's");
         this.Eq(document.regions[2].resultTree.type, "matrix", "a gradient's tree is a matrix");
     }
 
@@ -357,12 +348,11 @@ class MathPaperTest extends Test {
             if (entry[1] !== null)
                 this.Eq(region.result, entry[1], entry[0]);
         });
-        this.Eq(Engine.qalculateRegions, 0, "none of them Qalculate's");
     }
 
     /* Definitions are the paper's own: a name is Numeric's value, a
      * function its source, Y(x) := dsolve(…) the solution GiAC wrote out,
-     * and Qalculate only a mirror for what is still its own.  A final error
+     * and no calculator beside it.  A final error
      * (a sum of two dimensions) is the region's; a formula in names with no
      * value is GiAC's, exact. */
     testOwnDefinitions() {
@@ -398,36 +388,22 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[5].worked.text, "2 e ^ (2 x) + 2 e ^ (-x) - 2 x ^ 2 + 2 x - 3",
                 "the solution is the function");
         this.Eq(Engine.ownDefinitions, 5, "every definition but the bad one the paper's own");
-        this.Eq(Engine.qalculateRegions, 0, "no region Qalculate's");
         this.Check(document.regions[8].warning.indexOf("kept as a symbol: a, b") >= 0,
                    document.regions[8].warning);
     }
 
-    /* A 3D scene asks Qalculate nothing it can read itself: GiAC solves an
-     * equation for z, each root checked where it is real (a sphere's two
-     * caps), and a point's numbers are the plots' closures. */
+    /* A 3D scene's questions are the paper's: GiAC solves an equation for
+     * z, each root checked where it is real (a sphere's two caps), and a
+     * point's numbers are the plots' closures. */
     testSceneWithoutQalculate() {
         if (!Symbolic.Available) {
-            this.Check(true, "no GiAC: Qalculate solves for z");
+            this.Check(true, "no GiAC: nothing solves for z");
             return;
         }
-        const eval0 = Engine.hasCalculator ? Qalculate.Eval : null;
-        let calls = 0;
-        if (eval0)
-            Qalculate.Eval = function (a, b) {
-                calls++;
-                return eval0.call(Qalculate, a, b);
-            };
-        try {
-            const sphere = Scene3D.solveForZ("x^2 + y^2 + z^2 = 4");
-            this.Eq(sphere.length, 2, sphere.join(" | "));
-            this.Eq(Scene3D.solveForZ("x = sqrt(y^2 + z^2)").length, 2);
-            this.Eq(Scene3D.value("sqrt(2)/2"), Math.SQRT1_2);
-            this.Eq(calls, 0, "no question to Qalculate");
-        } finally {
-            if (eval0)
-                Qalculate.Eval = eval0;
-        }
+        const sphere = Scene3D.solveForZ("x^2 + y^2 + z^2 = 4");
+        this.Eq(sphere.length, 2, sphere.join(" | "));
+        this.Eq(Scene3D.solveForZ("x = sqrt(y^2 + z^2)").length, 2);
+        this.Eq(Scene3D.value("sqrt(2)/2"), Math.SQRT1_2);
     }
 
     /* dsolve in closed form, on the guide's equations (TP1, TP12): linear
@@ -491,7 +467,7 @@ class MathPaperTest extends Test {
     }
 
     /* The guide's worked examples (examples/guide-examples.mpaper): ∞ from
-     * the palette, a double integral Qalculate answers with complex
+     * the palette, a double integral whose antiderivative has complex
      * logarithms, a family's equation and its orthogonal trajectories, an
      * ODE run to both sides of x0, a cases function in a plot, a 3D box
      * whose z is scaled. */
@@ -804,18 +780,26 @@ class MathPaperTest extends Test {
                    document.regions[0].error);
     }
 
+    /* A result's LaTeX is written from its tree: a unit upright after its
+     * number, a fraction, a root, the constant of integration a name. */
     testLatexResult() {
-        if (!Engine.latexAvailable())
-            return;
-
         const document = this.doc();
-        this.math(document, "sqrt(x^2 + 1)");
+        this.math(document, "2 kg * 3 m/s^2 =");
+        this.math(document, "sqrt(2)/3 →");
+        this.math(document, "integrate(1/(1+x^2), x) =");
+        this.math(document, "root(x, 3) =");
+        this.math(document, "1e-20 kg =");
         this.engine.evaluateDocument(document);
-
-        const region = document.regions[0];
-        this.Check(region.latex.indexOf("\\sqrt") >= 0, region.latex);
-        const box = MathLayout.layout(region.latex);
+        const tex = document.regions.map((r) => Latex.result(r));
+        this.Eq(tex[0], "6\\,\\mathrm{N}");
+        this.Eq(tex[1], "\\frac{\\sqrt{2}}{3}");
+        this.Eq(tex[2], "\\arctan\\left(x\\right) + C");
+        this.Eq(tex[3], "\\sqrt[3]{x}");
+        this.Eq(tex[4], "1 \\times 10^{-20}\\,\\mathrm{kg}");
+        const box = MathLayout.layout(tex[1]);
         this.Check(box !== null && box.ast !== null, "the result LaTeX lays out");
+        this.Check(Latex.document(document).indexOf("\\frac{\\sqrt{2}}{3}") >= 0,
+                   "the export carries it");
     }
 
     testForwardDefinitions() {
@@ -1290,69 +1274,46 @@ class MathPaperTest extends Test {
     }
 
     /* Phase 2a: a solve block's residuals and an ODE's slopes are compiled
-     * once (Numeric.compile), not handed to Qalculate at every step. */
+     * once (Numeric.compile), not read again at every step. */
     testCompiledSolvers() {
-        /* nothing to count without the calculator */
-        const original = Engine.hasCalculator ? Qalculate.Eval : null;
-        let calls = 0;
-        if (original)
-            Qalculate.Eval = function (...args) {
-                calls++;
-                return original.apply(Qalculate, args);
-            };
-        try {
-            const circle = this.doc();
-            circle.regions.push({ type: "solve", equations: "x^2 + y^2 = 4\ny = x^2 - 1",
-                                  variables: "x, y" });
-            calls = 0;
-            new Engine().evaluateDocument(circle);
-            this.Eq(circle.regions[0].error, "");
-            this.Eq(calls, 0, "a nonlinear solve asks Qalculate nothing");
+        const circle = this.doc();
+        circle.regions.push({ type: "solve", equations: "x^2 + y^2 = 4\ny = x^2 - 1",
+                              variables: "x, y" });
+        new Engine().evaluateDocument(circle);
+        this.Eq(circle.regions[0].error, "");
 
-            const ode = this.doc();
-            ode.regions.push({ type: "ode", expression: "-y", x0: "0 min", y0: "1 km",
-                               x1: "2 min", steps: "100" });
-            calls = 0;
-            new Engine().evaluateDocument(ode);
-            this.Eq(ode.regions[0].error, "");
-            this.Check(ode.regions[0].result.indexOf("y(2 min) = 0.1353352836") === 0,
-                       ode.regions[0].result);
-            this.Eq(calls, 0, "100 RK4 steps with units, x0, x1 and y0 read by Numeric");
+        const ode = this.doc();
+        ode.regions.push({ type: "ode", expression: "-y", x0: "0 min", y0: "1 km",
+                           x1: "2 min", steps: "100" });
+        new Engine().evaluateDocument(ode);
+        this.Eq(ode.regions[0].error, "");
+        this.Check(ode.regions[0].result.indexOf("y(2 min) = 0.1353352836") === 0,
+                   ode.regions[0].result);
 
-            /* a paper's name inside a solve block is Numeric's value of it */
-            const named = this.doc();
-            this.math(named, "k := 3");
-            named.regions.push({ type: "solve", equations: "k*x^2 = 12\nx*y = k",
-                                 variables: "x, y" });
-            calls = 0;
-            new Engine().evaluateDocument(named);
-            this.Eq(named.regions[1].error, "");
-            this.Eq(named.regions[1].result, "x = 2, y = 1.5; x = -2, y = -1.5");
-            this.Eq(calls, 0, "a solve block with a paper's name asks Qalculate nothing");
+        /* a paper's name inside a solve block is Numeric's value of it */
+        const named = this.doc();
+        this.math(named, "k := 3");
+        named.regions.push({ type: "solve", equations: "k*x^2 = 12\nx*y = k",
+                             variables: "x, y" });
+        new Engine().evaluateDocument(named);
+        this.Eq(named.regions[1].error, "");
+        this.Eq(named.regions[1].result, "x = 2, y = 1.5; x = -2, y = -1.5");
 
-            /* a solve block with units: each equation's unit is its dimensions' */
-            const units = this.doc();
-            units.regions.push({ type: "solve", variables: "x [m], y [s]", guess: "2, 1",
-                                 equations: "x^2 + (3 m/s)^2*y^2 = 25 m^2\nx = 1 m/s * y + 1 m" });
-            calls = 0;
-            new Engine().evaluateDocument(units);
-            this.Eq(units.regions[0].error, "");
-            this.Eq(units.regions[0].result, "x = 2.45241747 m, y = 1.45241747 s");
-            this.Eq(calls, 0, "a nonlinear solve with units, its equations' units included");
+        /* a solve block with units: each equation's unit is its dimensions' */
+        const units = this.doc();
+        units.regions.push({ type: "solve", variables: "x [m], y [s]", guess: "2, 1",
+                             equations: "x^2 + (3 m/s)^2*y^2 = 25 m^2\nx = 1 m/s * y + 1 m" });
+        new Engine().evaluateDocument(units);
+        this.Eq(units.regions[0].error, "");
+        this.Eq(units.regions[0].result, "x = 2.45241747 m, y = 1.45241747 s");
 
-            /* a DAE and its event: y' is a variable of the compiled line */
-            const dae = this.doc();
-            dae.regions.push({ type: "ode", dae: true, expression: "y1' = -y2\n0 = y1 + y2 - 1",
-                               x0: "0", y0: "0, 1", x1: "1", steps: "100", event: "y1 + 0.5" });
-            calls = 0;
-            new Engine().evaluateDocument(dae);
-            this.Eq(dae.regions[0].error, "");
-            this.Check(dae.regions[0].result.indexOf("(event)") > 0, dae.regions[0].result);
-            this.Eq(calls, 0, "100 DAE steps with an event");
-        } finally {
-            if (original)
-                Qalculate.Eval = original;
-        }
+        /* a DAE and its event: y' is a variable of the compiled line */
+        const dae = this.doc();
+        dae.regions.push({ type: "ode", dae: true, expression: "y1' = -y2\n0 = y1 + y2 - 1",
+                           x0: "0", y0: "0, 1", x1: "1", steps: "100", event: "y1 + 0.5" });
+        new Engine().evaluateDocument(dae);
+        this.Eq(dae.regions[0].error, "");
+        this.Check(dae.regions[0].result.indexOf("(event)") > 0, dae.regions[0].result);
 
         /* An integer seed made Qalculate answer `cos(1) - 1 = approx. -0.46`,
          * which the solver could not read (found by the phase 0 baseline). */
@@ -1377,41 +1338,25 @@ class MathPaperTest extends Test {
 
     /* What Compiled.of does not read -- a unit that cancels, a factorial, a
      * postfix % -- Numeric compiles for a plot and a 3D surface, rather than
-     * one Qalculate call per point. */
+     * one evaluation per point. */
     testCompiledPlots() {
-        /* nothing to count without the calculator */
-        const original = Engine.hasCalculator ? Qalculate.Eval : null;
-        let calls = 0;
-        if (original)
-            Qalculate.Eval = function (...args) {
-                calls++;
-                return original.apply(Qalculate, args);
-            };
         try {
             this.Eq(Compiled.of("x*(2 m)/(1 m)", () => null), null);
-            calls = 0;
             const samples = new Engine().sampleNow("x*(2 m)/(1 m)", 0, 1, 241);
             this.Eq(samples.length, 241);
             this.Check(Math.abs(samples[240] - 2) < 1e-12, "x*(2 m)/(1 m) at 1: " + samples[240]);
-            this.Check(calls < 5, "241 points ask Qalculate " + calls + " times");
 
-            calls = 0;
             const factorial = new Engine().sampleNow("t! + 50%", 0, 4, 5, "t");
             this.Eq(factorial.join(","), "1.5,1.5,2.5,6.5,24.5");
-            this.Check(calls < 5, "a factorial's points ask Qalculate " + calls + " times");
 
             Scene3D.closures.clear();
-            calls = 0;
             const surface = Scene3D.compiled("x*y*(1 km)/(1000 m)");
             this.Check(surface !== null, "the surface compiles");
             this.Eq(surface(2, 3, 0), 6);
             this.Eq(surface.source, "x*y*(1 km)/(1000 m)");
-            this.Check(calls < 5, "the surface asks Qalculate " + calls + " times");
             /* a value with a unit draws nothing, as the calculator's did */
             this.Eq(Numeric.plotClosure("x * 1 m", ["x"]), null);
         } finally {
-            if (original)
-                Qalculate.Eval = original;
             Scene3D.closures.clear();
         }
     }
@@ -1431,8 +1376,8 @@ class MathPaperTest extends Test {
         this.Eq(shown.op, "≈", "an approximate result is drawn after ≈");
         this.Eq(shown.arg.right.right.text, "19");
         this.Eq(Pdf.shownResult(r[1]).text, "0.75", "an exact one is drawn as it is");
-        this.Eq(r[2].resultTree, null, "Qalculate's answer (a special function) has no tree");
-        this.Eq(typeof Pdf.shownResult(r[2]), "string");
+        this.Eq(r[2].result, "1.848652528", "a special function is the paper's");
+        this.Check(r[2].resultTree !== null, "and has its tree");
         this.Check(MathLayout.layout(shown).w > 0, "a tree lays out");
     }
 
@@ -1501,7 +1446,6 @@ class MathPaperTest extends Test {
         this.Eq(r[2].result, "C1 = y⁵ ⋅ sin(x) + y⁴", "an exact equation is the paper's");
         this.Eq(r[3].result, "[cos(t); sin(t)]", "a system is the paper's");
         this.Eq(Engine.symbolicRegions, 4, "GiAC's desolve two, the paper's solver two, GiAC writing them");
-        this.Eq(Engine.qalculateRegions, 0, "none of them Qalculate's");
         const eq = MathAst.parse("diff(y, x, 2) + y = 0");
         const at0 = { type: "num", text: "0" };
         this.Check(Symbolic.solves(eq, "y", "x", 2, MathAst.parse("C1*cos(x) + C2*sin(x)"), [], null),
@@ -1538,7 +1482,6 @@ class MathPaperTest extends Test {
         this.Eq(r[6].worked.text, "3 x ^ 2", "the parameter, not the paper's x");
         this.Eq(r[7].result, "12");
         this.Eq(Engine.numericRegions, 3, "each = Numeric's, with the worked forms");
-        this.Eq(Engine.qalculateRegions, 0);
         const f = Compiled.of("fx(x, y)");
         this.Check(f !== null && Math.abs(f(1, 3, 0) - 6.540302305868139) < 1e-12,
                    "a plot compiles the worked derivative");
@@ -2602,25 +2545,17 @@ class MathPaperTest extends Test {
                    "the error line adds its height (" + errorSize.height + ")");
     }
 
-    /* An unknown `name(...)` is read by Qalculate as the variable "name"
-     * times the argument; the region keeps the answer but says so. */
+    /* An unknown `name(...)` is the region's error, which names it; the
+     * regions after it are not touched. */
     testUnknownFunctionWarning() {        const document = this.doc();
         this.math(document, "sinn(x) =");
         this.math(document, "sqrt(4) =");
         this.math(document, "f(x) := x^2");
         this.math(document, "f(3) =");
         this.engine.evaluateDocument(document);
-        /* without the calculator, the paper names the function it lacks */
-        if (!Engine.hasCalculator)
-            this.Check(document.regions[0].error.indexOf("sinn is not a function") === 0,
-                       document.regions[0].error);
-        else {
-            this.Eq(document.regions[0].error, "");
-            this.Check(document.regions[0].warning.indexOf("sinn") >= 0,
-                       document.regions[0].warning);
-            this.Check(document.regions[0].result.indexOf("sinn") >= 0,
-                       "the answer is kept: " + document.regions[0].result);
-        }
+        /* the paper names the function it does not know */
+        this.Check(document.regions[0].error.indexOf("sinn is not a function") === 0,
+                   document.regions[0].error);
         this.Eq(document.regions[1].warning, "");
         this.Eq(document.regions[2].warning, "");
         this.Eq(document.regions[3].warning, "");
@@ -4647,63 +4582,6 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[2].result, "1");
     }
 
-    /* What the palette and the Insert Function/Unit dialogs offer is what
-     * the engine knows: an unknown name comes back quoted, not as an error. */
-    /* Phase 1's gate in the replacement plan: every catalog unit, and the
-     * units the paper combines, is the same value in `Units` as in
-     * Qalculate, written in the unit Units.format chooses.  kWh and BTU,
-     * which Qalculate does not know, are UnitsTest's. */
-    testUnitsAgreeWithQalculate() {
-        if (!Engine.hasCalculator) {
-            this.Check(true, "no calculator to compare with");
-            return;
-        }
-        const sources = Catalog.units.map((unit) => unit.symbol).concat([
-            "N m", "kg/m^3", "kg/(m*s)", "W/m^2", "J/(kg*K)",
-            "km/h", "mL", "μF", "kΩ", "GHz", "nmi", "mbar", "°F", "min^-1"]);
-        /* Qalculate's horsepower is 745.699987158227 W, 1.5e-7 off the
-         * definition, 550 ft*lbf/s = 745.69987158227 W; Units keeps the
-         * definition */
-        const horsepower = Units.format(Units.quantity(1, "hp")).value;
-        this.Check(Math.abs(horsepower - 550 * 0.3048 * 4.4482216152605) <
-                   1e-12 * horsepower, "hp is 550 ft*lbf/s");
-        /* UnitCatalog has units Qalculate does not, and reads some symbols
-         * as their standards do where Qalculate reads another unit: ct is a
-         * carat (Qalculate: centitonne), qt a US quart (quectotonne); mmHg is
-         * the conventional 133.322387415 Pa of NIST SP 811 (Qalculate: a
-         * torr), and inHg 25.4 of them */
-        const theirs = new Set(["gon", "wk", "ftm", "ton", "ozt", "pint", "tbsp", "tsp", "kip",
-                                "slug", "Wh", "kWh", "BTU", "VA", "kVA", "Ah", "mAh"]);
-        const otherwise = new Set(["ct", "qt", "mmHg", "inHg"]);
-        const unknown = [], differ = [];
-        for (const source of sources) {
-            if (source === "hp")
-                continue;
-            const shown = Units.format(Units.quantity(1, source));
-            const answer = Qalculate.Eval("1 " + source + " to " +
-                                          (shown.unit || "1"),
-                { Format: "text", Unicode: false, Precision: 15,
-                  Fraction: "decimal", Timeout: 2000 });
-            const text = Engine.asciiMinus(String(answer.Text || answer.Error || ""));
-            /* a constant's value comes with its uncertainty, 1.66E-27±… */
-            const value = Number(new Regex(/±/).Split(text.trim().split(" ")[0])[0]);
-            if (!Number.isFinite(value)) {
-                unknown.push(source);
-                continue;
-            }
-            const ok = Math.abs(value - shown.value) <=
-                       1e-9 * Math.max(1, Math.abs(shown.value));
-            if (!ok)
-                differ.push(source);
-            this.Check(ok || otherwise.has(source), source + ": Units " + shown.value + " " +
-                       shown.unit + ", Qalculate " + text);
-        }
-        this.Eq(unknown.join(" "), [...theirs].filter((s) => sources.indexOf(s) >= 0).join(" "),
-                "the units Qalculate does not know");
-        this.Eq(differ.join(" "), [...otherwise].filter((s) => sources.indexOf(s) >= 0).join(" "),
-                "where Qalculate reads another unit");
-    }
-
     testCatalog() {
         const functions = Catalog.functions;
         this.Check(functions.length > 50, String(functions.length));
@@ -6721,7 +6599,7 @@ class MathPaperTest extends Test {
 
     /* Final 19/05/2026, P1: the cone and the paraboloid meet in the circle
      * x^2 + y^2 = 4 at z = 2; the cone's vertex is found, and the cut with
-     * y = 0 is simplified by Qalculate. */
+     * y = 0 is simplified by GiAC. */
     testPlot3DConeAndParaboloid() {
         const document = this.doc();
         document.regions.push(this.plot3d(
@@ -6811,13 +6689,10 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[1].result, "4");
     }
 
-    /* The compiled closures answer what Qalculate answers, or null where it
-     * has no real value; what they cannot read is left to Qalculate. */
-    testCompiledMatchesQalculate() {
-        if (!Engine.hasCalculator) {
-            this.Check(true, "no calculator to compare with");
-            return;
-        }
+    /* The compiled closures answer what Numeric's intervals answer, or
+     * null where it has no real value; what they cannot read is not
+     * compiled. */
+    testCompiledMatchesNumeric() {
         const corpus = ["6 - x^2 - y^2", "sqrt(x^2 + y^2)", "x*exp(-(x^2 + y^2)/2)",
                         "sin(x)*cos(y) + tan(z/4)", "(sqrt(x^2+y^2) - 2)^2 + z^2 - 0.49",
                         "x^3 - 3x + y^2", "abs(x) + 2y", "x^2/4 + y^2 - 2y", "root(x, 3) + y",
@@ -6835,22 +6710,22 @@ class MathPaperTest extends Test {
             for (const q of points) {
                 const text = Engine.substitute(source, { x: String(q[0]), y: String(q[1]),
                                                          z: String(q[2]) }, "");
-                const answer = Qalculate.Eval(text, Scene3D.options());
-                const expected = answer.Error ? null : Scene3D.numberOf(answer.Text);
+                const near = Numeric.approximate(MathAst.parse(text), {});
+                const expected = Number.isFinite(near) ? near : null;
                 const got = f(q[0], q[1], q[2]);
                 if (expected === null) {
-                    this.Eq(got, null, source + " at " + q.join(", ") + ": " + answer.Text);
+                    this.Eq(got, null, source + " at " + q.join(", "));
                     continue;
                 }
                 compared++;
                 this.Check(got !== null && Math.abs(got - expected) <= 1e-9 * Math.max(1, Math.abs(expected)),
-                           source + " at " + q.join(", ") + ": " + got + " vs " + answer.Text);
+                           source + " at " + q.join(", ") + ": " + got + " vs " + expected);
             }
         }
         this.Check(compared > 250, "compared " + compared + " values");
         for (const source of ["2 kg * x", "x!", "f(x)", "sign(x)", "x + unknown_name",
                               "cases([1, x > 0; 0])", "[x, y]"])
-            this.Eq(Compiled.of(source), null, source + " is left to Qalculate");
+            this.Eq(Compiled.of(source), null, source + " is not compiled");
         /* A paper's numeric definition becomes a constant in the closure,
          * Numeric's value of it (Engine.paperValue). */
         const paper = this.doc();
@@ -6858,7 +6733,7 @@ class MathPaperTest extends Test {
         this.math(paper, "weight := 2 kg");
         this.engine.evaluateDocument(paper);
         this.Eq(Compiled.of("height - x")(1, 0, 0), 1.5);
-        this.Eq(Compiled.of("weight * x"), null, "a quantity with a unit is Qalculate's");
+        this.Eq(Compiled.of("weight * x"), null, "a quantity with a unit is not a closure's");
         this.Eq(Compiled.of("c * x"), null, "a constant with a unit is not a number");
     }
 
@@ -6928,7 +6803,7 @@ class MathPaperTest extends Test {
         other.regions.push(this.plot3d(
             [{ equation: "z = bowl(x, y)", domain: "implicit" }, { equation: "z = 1" }]));
         other.regions.push(this.plot3d(
-            [{ equation: "z = Si(x)", domain: "implicit" }, { equation: "z = 1" }]));
+            [{ equation: "z = sinn(x)", domain: "implicit" }, { equation: "z = 1" }]));
         this.engine.evaluateDocument(other);
         this.Eq(other.regions[1].error, "");
         this.Check(other.regions[2].error.indexOf("plain arithmetic") >= 0, other.regions[2].error);
@@ -6985,14 +6860,9 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
-    /* A parametric surface's components may need Qalculate: a defined
-     * function the compiler does not know is evaluated in batches, and the
-     * mesh keeps the values. */
-    testPlot3DParametricQalculate() {
-        if (!Engine.hasCalculator) {
-            this.Check(true, "no calculator to compare with");
-            return;
-        }
+    /* A parametric surface's components compile with a defined function
+     * and a special function in them, and the mesh keeps the values. */
+    testPlot3DParametricSpecial() {
         const document = this.doc();
         this.math(document, "f(x) := Si(x)");
         const plot = this.plot3d([
@@ -7003,7 +6873,7 @@ class MathPaperTest extends Test {
         this.Eq(plot.error, "");
         const surface = plot.scene.surfaces[0];
         this.Eq(surface.kind, "parametric");
-        this.Check(surface.qalculate === true, "the components use Qalculate");
+        this.Check(surface.uncompiled !== true, "the components compile");
         const q = surface.meshes[0].at(1, 0);
         this.Check(q && Math.abs(q[2] - 0.9460830704) < 1e-6,
                    q ? q[2] + "" : "no point");
@@ -7012,7 +6882,7 @@ class MathPaperTest extends Test {
                    "the mesh has values");
 
         const png = Path.Join(Application.CacheDirectory,
-                              "math-plot3d-parametric-qalculate.png");
+                              "math-plot3d-parametric-special.png");
         Drawing.Save(png, 800, 480, (p, w, h) =>
             Plot3D.drawRegion(p, w, h, plot));
         this.Check(File.Info(png).Size > 10000, "the surface draws");
@@ -7404,13 +7274,6 @@ class MathPaperTest extends Test {
             this.Check(Math.abs(Plot3D.dot(n, plot.v)) / len < 0.1,
                        "square to the view at " + m.join(", "));
         }
-        /* through Qalculate (Si has no compiled form) it stays coarse */
-        if (!Engine.hasCalculator)
-            return;
-        const other = this.doc();
-        other.regions.push(this.plot3d([{ equation: "z = (x^2 + y^2) * cos(Si(x/1e9))" }, { equation: "z = 1" }]));
-        this.engine.evaluateDocument(other);
-        this.Eq(other.regions[0].scene.surfaces[0].meshes[0].rows.length, 33);
     }
 
     /* Automatic levels are round and inside the z range; a disc keeps its
@@ -7418,8 +7281,6 @@ class MathPaperTest extends Test {
     testPlot3DLevelsAutomatic() {
         this.Eq(Scene3D.niceLevels(0, 6).join(" "), "1 2 3 4 5");
         this.Eq(Scene3D.niceLevels(-1.98, 2.99).join(" "), "-1.5 -1 -0.5 0 0.5 1 1.5 2 2.5");
-        this.Eq(Scene3D.exactSide("3e^(2x) - 1 = aprox. 1.1 * 7.38^x - 1"), "3e^(2x) - 1");
-        this.Eq(Scene3D.exactSide("solve(x = z^3 + z, z)"), "solve(x = z^3 + z, z)");
         const document = this.doc();
         document.regions.push(this.plot3d(
             [{ equation: "z = sqrt(x^2 + y^2)", domain: "disc" },
@@ -7968,13 +7829,9 @@ class MathPaperTest extends Test {
     }
 
     /* A function the paper defines compiles, written out with its
-     * arguments; Si has no compiled form, so this surface (numerically
-     * x^2 + y^2) keeps Qalculate, and its curve is a level curve, lifted. */
-    testPlot3DQalculatePath() {
-        if (!Engine.hasCalculator) {
-            this.Check(true, "no calculator to compare with");
-            return;
-        }
+     * arguments, and so does a special function: this surface (numerically
+     * x^2 + y^2) is a closure, and its curve is a level curve, lifted. */
+    testPlot3DSpecialPath() {
         const document = this.doc();
         this.math(document, "bowl(u, v) := u^2 + v^2");
         document.regions.push(this.plot3d(
@@ -7982,10 +7839,8 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(document);
         const plot = document.regions[1];
         this.Eq(plot.error, "");
-        this.Eq(Compiled.of(plot.scene.surfaces[0].pieces[0]), null);
+        this.Check(Compiled.of(plot.scene.surfaces[0].pieces[0]) !== null, "Si compiles");
         this.Eq(Compiled.of("bowl(x, y)")(1, 2), 5);
-        /* on the curve Qalculate answers an interval, read as its centre */
-        this.Eq(Scene3D.numberOf("erf(10) - 1 = aprox. -7.2E-43±7.2E-43"), -7.2e-43);
         this.Check(plot.scene.curve.closed && plot.scene.curves.length === 1,
                    plot.scene.curves.length + " pieces");
         this.Check(plot.scene.notes.map((n) => n.label).indexOf("r = 1") >= 0,
@@ -8145,6 +8000,36 @@ class MathPaperTest extends Test {
      * pass with no reset and no scenes, the answer applied, the scenes built
      * after -- is the paper the window's pass leaves, region by region; and
      * the caches that come back make the next worker pass reuse them. */
+    /* A scene built in a worker (`SceneTask`) has no pass of the paper: it
+     * is sent the value of every name the plot writes and the paper's
+     * functions, and builds what the window would; a name it was not sent
+     * leaves the scene to the window. */
+    testSceneWorker() {
+        const document = this.doc();
+        this.math(document, "a := 2");
+        this.math(document, "bowl(u, v) := u^2 + v^2");
+        document.regions.push(this.plot3d([{ equation: "z = a*bowl(x, y)/4" },
+                                           { equation: "z = 1" }]));
+        this.engine.evaluateDocument(document);
+        const region = document.regions[2];
+        this.Eq(region.error, "");
+        const crossed = (value) => JSON.parse(JSON.stringify(value));
+        const request = crossed(Engine.sceneRequest(region));
+        this.Check(request.constants.some((c) => c[0] === "a" && c[1] === 2),
+                   JSON.stringify(request.constants));
+        const engine = Engine.paperEngine;
+        Engine.paperEngine = null;
+        try {
+            const answer = crossed(Engine.workScene(request));
+            this.Eq(answer.error, "");
+            this.Eq(JSON.stringify(answer.scene), JSON.stringify(crossed(region.scene.toData())));
+            request.constants = request.constants.filter((c) => c[0] !== "a");
+            this.Eq(Engine.workScene(request).unavailable, true, "a name not sent");
+        } finally {
+            Engine.paperEngine = engine;
+        }
+    }
+
     testWorkerPass() {
         const path = Path.Join(Application.Directory, "..", "examples",
                                "guide-examples.mpaper");
@@ -8163,7 +8048,6 @@ class MathPaperTest extends Test {
 
         const worked = Document.parse(text);
         const engine = new Engine();
-        Engine.resetCalculator();
         const crossed = (value) => JSON.parse(JSON.stringify(value));
         const answer = crossed(Engine.workPass(crossed(Engine.passMessage(worked))));
         this.Check(answer.evaluated > 0, "the worker evaluated " + answer.evaluated);
@@ -8175,7 +8059,6 @@ class MathPaperTest extends Test {
         this.Eq(engine.sceneWork(worked).length, 0,
                 "a scene built once is reused, not queued again");
 
-        Engine.resetCalculator();
         const again = crossed(Engine.workPass(crossed(Engine.passMessage(worked))));
         this.Check(again.reused > 0 && again.evaluated < answer.evaluated,
                    "the caches crossed: " + again.evaluated + " evaluated, " +
@@ -8214,7 +8097,7 @@ class MathPaperTest extends Test {
             const sampled = Plane.work(JSON.parse(JSON.stringify(
                 Plane.request(600, 300, ["x^2 + y^2 = 1", "y = Ei(x)"],
                               -3, 3, "x", "y", {}))));
-            this.Check(sampled.window === true, "a graph Qalculate samples stays in the window");
+            this.Check(!!sampled.layout, "a graph the closures sample is traced in the worker");
         } finally {
             Compiled.functions = functions;
             Compiled.constants = null;
@@ -8960,7 +8843,6 @@ class MathPaperTest extends Test {
         this.Eq(StepSource.agrees("2", "x+1...", null), null, "unreadable");
         /* a constant keeps its value: the engine's symbol against the
          * paper's number */
-        Engine.resetCalculator();
         this.Eq(StepSource.agrees("(196133 ∕ 20000)t m ∕ s²", "ℊ*2*t/2", null),
                 true, "diff(ℊ t^2/2, t)");
         this.Eq(StepSource.agrees("(196133 ∕ 20000)t m ∕ s²", "ℊ*t^2/2", null),

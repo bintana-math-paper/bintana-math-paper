@@ -3,10 +3,6 @@
 #
 #   ./tests/run.sh
 #
-# The app needs the qalculate library.  `QALCULATE_LIB` names its build or
-# install directory; by default the sibling bintana-qalculate checkout's build
-# library is used when it exists, and an installed one otherwise.
-#
 # Every window script unsets WAYLAND_DISPLAY and sets GDK_BACKEND=x11 in its
 # xvfb-run child: on a Wayland session GTK would otherwise open the window on
 # the person's desktop even with DISPLAY pointed at Xvfb.
@@ -18,10 +14,6 @@ BINTANA=${BINTANA:-$(dirname "$ROOT")/bintana/build/bintana}
 if [[ ! -x $BINTANA ]]; then
     echo "run.sh: no runtime at $BINTANA -- set BINTANA=<path>" >&2
     exit 2
-fi
-
-if [[ -z ${QALCULATE_LIB:-} && -d $(dirname "$ROOT")/bintana-qalculate/build/lib ]]; then
-    QALCULATE_LIB=$(dirname "$ROOT")/bintana-qalculate/build/lib
 fi
 
 GIAC_LIB=${GIAC_LIB:-$(dirname "$ROOT")/bintana-giac-flow/build/lib}
@@ -36,7 +28,7 @@ fi
 
 # `giacflow?` in project.btp is optional; the step actions are simply absent when
 # the sibling is not there.
-export BINTANA_LIB_PATH="$ROOT/lib${GIAC_LIB:+:$GIAC_LIB}${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB_PATH:+:$BINTANA_LIB_PATH}"
+export BINTANA_LIB_PATH="$ROOT/lib${GIAC_LIB:+:$GIAC_LIB}${BINTANA_LIB_PATH:+:$BINTANA_LIB_PATH}"
 
 "$BINTANA" check "$ROOT"
 "$BINTANA" check "$ROOT/tests"

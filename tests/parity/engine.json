@@ -1,6 +1,6 @@
 {
   "format": "math-papper-parity-results/1",
-  "engine": "Numeric, GiAC (giac-flow 0.1.0, Giac bde863c), then Qalculate 5.9.0",
+  "engine": "Numeric, GiAC (giac-flow 0.1.0, Giac bde863c)",
   "answers": {
     "arithmetic/00": {
       "result": "66.66666667",
@@ -2497,9 +2497,8 @@
       "error": ""
     },
     "symbolic/07": {
-      "result": "∫(tan(x)⁴ ⋅ x³)",
-      "error": "",
-      "linear": "∫(tan(x) ⁴ ⋅ x³)"
+      "result": "",
+      "error": "GiAC's answer does not check with numbers, so it is not shown"
     },
     "symbolic/08": {
       "result": "0.3333333333",

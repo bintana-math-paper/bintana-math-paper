@@ -264,14 +264,11 @@ the giacflow library and starts the application.
   on open, after an edit and before an export, so a renamed heading updates
   its text and its link.  Tagged regions that are not headings stay out.
 - **Calculus as it is typed**: a limit from the palette or LaTeX
-  (`limit(f, x, a)`, "lim x→a") or in Qalculate's order (`limit(f, a, x)`);
+  (`limit(f, x, a)`, "lim x→a") or in the order `limit(f, a, x)`;
   any letter as the variable of a derivative, an integral, a limit, a sum
-  or a product (`diff(t^2, t)`, `integrate(cos(θ), 0, pi/2, θ)`, though t
-  is a tonne and θ a step function to Qalculate elsewhere);
+  or a product (`diff(t^2, t)`, `integrate(cos(θ), 0, pi/2, θ)`);
   `integrate(f, x)` for the antiderivative; ∞ from the palette as a bound
-  (`integrate(e^(-x^2), -∞, ∞, x)` is √π); a real answer Qalculate leaves
-  with logarithms of complex numbers rewritten with ln|z| + i arg z, so the
-  area under √(4 − y²) is (4/3)π + 3√3; and a letter the paper does not
+  (`integrate(e^(-x^2), -∞, ∞, x)` is √π); and a letter the paper does not
   define is a symbolic constant there (`integrate(R^2 sin(φ), 0, pi, φ)` is
   `2R²`), unless the call writes a quantity such as `2 m`.  An answer in
   such a symbol is exact only, with no decimal side (it would write π as
@@ -305,7 +302,7 @@ the giacflow library and starts the application.
   undetermined coefficients for p(x) e^(ax) cos bx terms, variation of
   parameters otherwise); first-order ones as linear (integrating factor),
   Bernoulli, exact (also with an integrating factor of x or of y alone, which
-  covers the separable ones), homogeneous, or by Qalculate's own `dsolve`; a
+  covers the separable ones), homogeneous, or by GiAC's `desolve`; a
   linear system with constant coefficients, `dsolve([diff(x, t) = -y;
   diff(y, t) = x], [1, 0], 0)`, through e^(tA), its answer a column.  Every
   answer is put back into the equation first, and one that does not satisfy
@@ -342,8 +339,7 @@ the giacflow library and starts the application.
 - **Complex numbers** with every digit right too: `sqrt(-4) =` is `2i`,
   `(1+2i)*(3-i) =` is `5 + 5i`, `(3 + 4i) Ω * 2 =` is `(6 + 8i) Ω`, and
   `e^(i*pi) + 1 =` is `0` where a double leaves 1.2E−16i.  A real function
-  past its real domain gives its principal value, as Mathcad and Qalculate
-  do (`ln(-1)` is `3.141592654i`, `(-8)^(1/3)` is `1 + 1.732050808i`, while
+  past its real domain gives its principal value, as Mathcad does (`ln(-1)` is `3.141592654i`, `(-8)^(1/3)` is `1 + 1.732050808i`, while
   `root(-8, 3)` is −2), and a part below 10^-10 of the other is left out,
   as Mathcad's complex threshold does.  `re`, `im`, `conj`, `arg` and `abs`
   take them; they have no order.
@@ -378,10 +374,9 @@ the giacflow library and starts the application.
   take a difference and `to`, nothing else), are an error.  A formula in
   names with no value is GiAC's, exact (`x^2 + 2x + x =` is `x² + 3x`), and
   a function defined by a dsolve, `Y(x) := dsolve(…)`, is its solution, so
-  `Y(1) =` is a number and `Y(u) =` the formula.  What neither reads yet --
-  the special functions still to come (Y_n, Si, Ci, Ei, li, digamma, airy),
-  a word that may be a unit
-  the paper does not know -- is Qalculate's, as before.
+  `Y(1) =` is a number and `Y(u) =` the formula.  What neither answers is
+  the region's error, and it says why: a function the paper does not know,
+  or GiAC's reason.
 - **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as
   `6 N`.  Some 150 units are known, from one table anyone can extend
   (`lib/mathpaper/UnitCatalog.js`, a line per unit defined in the units
@@ -409,11 +404,10 @@ the giacflow library and starts the application.
 - **Symbolic factors**: `factor(x^2 - 1)` is `(x − 1) ⋅ (x + 1)`; Insert >
   Function and the Functions palette list it, and **Math > Factor** wraps the
   selected formula (an equation's left side or a definition's right side).
-- **Unknown functions are named**: Qalculate reads `sinn(x)` as `sinn` times
-  `x`; the answer is kept, drawn in amber, counted as a warning in the
-  status bar and listed by **View > Problems…**.  So is a name nothing
-  defines: `w*3 =` answers `3w`, drawn in amber, with *not defined, kept as
-  a symbol: w*.
+- **Unknown functions are named**: `sinn(x) =` is an error, *sinn is not a
+  function the paper knows*.  A name nothing defines is kept: `w*3 =`
+  answers `3w`, drawn in amber, with *not defined, kept as a symbol: w*,
+  counted as a warning in the status bar and listed by **View > Problems…**.
 - **Base units over a stranger's unit**: a result is never named in grays,
   sieverts or katals (`(3 m/s)^2`, `g h`, `2 mol/s`) but in base units,
   `9 m²/s²`, unless the formula asks for one with `to`.
@@ -423,13 +417,11 @@ the giacflow library and starts the application.
   masses), and between two plain numbers it is a fraction (`6/3 m` is
   (6/3) m).  The sheet draws the same grouping, and the source written back
   carries the parentheses.
-- **Numbers side by side are one number** to Qalculate, a thousands gap:
-  `4 1/s` is 41/s and `x^2 3` is x^23 while the sheet draws a product, so
-  the region warns `4 1 is read as 41 (write * for a product)`.
+- **Numbers side by side are a product**, as the sheet draws them:
+  `4 1/s` is 4 Hz.
 - **No quiet wrong answers**: a sum whose units do not match (`2 kg + 3 s`,
   `2 m + 3`) and a division by zero are errors in their region, a
-  definition's (`x := 2 m + 3`) included, not a value Qalculate left as it
-  was.  Angles count as dimensionless (`2 rad + 3`).
+  definition's (`x := 2 m + 3`) included.  Angles count as dimensionless (`2 rad + 3`).
 - **Standard gravity is ℊ**, the script g on the Calculator palette:
   9.80665 m/s² wherever the paper computes (formulas, solve blocks, ODEs,
   plots), drawn as its own slanted sign, so `g` alone stays the gram and a
@@ -481,13 +473,13 @@ the giacflow library and starts the application.
   select with `Shift`+arrow or handles, move/copy with `Ctrl`+drag, and edit
   matrix rows/columns, assignment names and function parameters.  The
   region's own undo/redo restores the cursor and caret with the source.
-- **LaTeX input** for the subset Qalculate 5.12 exports: a pasted formula is
-  drawn in 2D and evaluated through its linear reading, and the math region's
-  `TeX→` button rewrites the source as linear math.  The formula's right-click
-  menu offers the same conversion (**From LaTeX…**), **From MathML…**, and
-  **Linear source…** to edit the source as text.  On 5.12+ the result is
-  also drawn from LaTeX; on 5.9 the result stays text and evaluation still
-  works.
+- **LaTeX input**: a pasted formula is drawn in 2D and evaluated through
+  its linear reading, and the math region's `TeX→` button rewrites the
+  source as linear math.  The formula's right-click menu offers the same
+  conversion (**From LaTeX…**), **From MathML…**, and **Linear source…** to
+  edit the source as text.  **Copy result as LaTeX** and **File > Export
+  LaTeX** write a result from its tree: `6\,\mathrm{N}`,
+  `\frac{\sqrt{2}}{3}`.
 - **Numeric solve blocks**: linear systems, weighted least squares, nonlinear
   systems with multiple roots, a line search for Newton/Gauss-Newton, optional
   guess and bounds, scalar definitions, a one-equation units fallback, and a
@@ -562,11 +554,7 @@ in names -- is GiAC's, through the **giacflow** library from
 [`bintana-giac-flow`](../bintana-giac-flow) and its program,
 `giac-flow-server`, which also gives **Show steps** and **What is this?**.
 Without the program the paper starts and computes its numbers, and a
-calculus region says it has no answer.  The **qalculate** library from
-[`bintana-qalculate`](../bintana-qalculate) is optional too: when it is
-installed it answers the few special functions the paper does not have yet
-(`bessely`, `Si`, `Ci`, `Ei`, `li`, `digamma`, `airy`); without it those
-regions say so.  Build what you want once, or install it:
+calculus region says it has no answer.  Build it once, or install it:
 
 ```sh
 # A sibling checkout, not installed
@@ -574,26 +562,19 @@ cd ../bintana-giac-flow
 LIB_ONLY=1 ./build.sh      # the interface only
 # or, with FlowCE and its host tree: ./build.sh  (GiAC and the step engine)
 
-# optional: the calculator, for the special functions still to come
-cd ../bintana-qalculate
-cmake -S . -B build && cmake --build build
-
 cd ../bintana-math-papper
-BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
     ../bintana/build/bintana-gui .
 ```
 
 `BINTANA_LIB_PATH=.../bintana-giac-flow/lib` (the source tree, without building)
 also starts the paper, with the step actions absent.  Without `giacflow` at all,
-`uses: ["giacflow?"]` leaves it out.  If both libraries are installed in the
+`uses: ["giacflow?"]` leaves it out.  If the library is installed in the
 normal Bintana search path, simply:
 
 ```sh
 bintana-gui .
 ```
-
-`libqalculate 5.9` is enough for evaluation.  LaTeX result rendering and the
-LaTeX round trip need **5.12 or newer**; without it the result is text.
 
 A paper can be written without the window, for a batch or a test:
 
@@ -663,7 +644,7 @@ f(3) =
 
 **Names can collide with units.**  `m` is the metre and `F` is the farad, so
 `m := 2 kg` shadows the unit and `3 m/s^2` changes meaning.  Prefer names such
-as `mass`, `accel` and `force`; Qalculate's variable table resolves them.
+as `mass`, `accel` and `force`.
 
 ### Solve blocks
 
@@ -713,8 +694,8 @@ The penalty method is local, like the rest of the numeric solver.
 
 Scalar definitions such as `a := 2` can appear in the
 coefficients.  A single equation, or a square system without guess, bounds or
-weights, falls back to Qalculate's symbolic solver when the numeric path cannot
-take units:
+weights, is GiAC's exact solve when the numeric path cannot take its units,
+each solution checked in every equation and written by Numeric:
 
 ```text
 x*3 m/s^2 = 6 N
@@ -913,12 +894,13 @@ stay z's own.
 
 Every surface is read as `G(x, y, z) = 0` (`z − f` for an explicit one) and
 compiled to a JavaScript function when it is plain arithmetic, which is
-hundreds of times faster than asking Qalculate point by point.  The curve is where
+hundreds of times faster than evaluating it point by point.  The curve is where
 the second surface's `G` changes sign on a fine mesh of the first, and each
 point is moved onto both surfaces by Newton's method, so it is exact to
-about 10⁻¹³; two cylinders meet in vertical lines this way.  A surface
-written with a unit or a function with no compiled form (`besselj`) keeps Qalculate, and
-then the curve is a level curve of the xy plane, lifted.  A closed curve starts at its rightmost point and runs
+about 10⁻¹³; two cylinders meet in vertical lines this way.  A unit that
+cancels and a function the paper defines are compiled too; a surface no
+closure reads (a unit that stays, a function the paper does not know) is
+its plot's error, which says why.  A closed curve starts at its rightmost point and runs
 counterclockwise or clockwise seen from +z; an open one runs **from** one
 point **to** another, and that stretch is drawn thicker.  The figure marks
 what it can compute: the start, the centre, the radius and the height of a
@@ -1013,8 +995,8 @@ others hold, so a cylinder, a cone and a disc make a closed cup; the edges
 where two pieces meet are drawn dark, and Normals draws the outward ones
 (the gradient of left side − right side of each inequality written as left
 side `<=` right side).  It must be plain arithmetic, and a body is not one
-of the two surfaces of a curve.  The components may use a function the paper defines (evaluated through
-Qalculate, slower than the compiled path); the ranges and the `G` stay plain
+of the two surfaces of a curve.  The components may use a function the paper
+defines or a special function, compiled as the rest; the ranges and the `G` stay plain
 arithmetic, and two parametric surfaces have no curve drawn yet (the region
 says so).  A closed curve seen edge on from +z,
 such as the circle where a cone along x meets a sphere, is oriented seen
@@ -1029,17 +1011,17 @@ solution sketch.
 ## Typesetting and 2D editing
 
 `MathAst` parses the linear source; `MathLayout` lays it out as boxes and
-slots.  `MathLatex` reads the display LaTeX Qalculate 5.12 writes into the same
-tree, so a result can be drawn without another renderer.
+slots.  `MathLatex` reads display LaTeX into the same tree, and
+`Latex.tree` writes a result's tree back as LaTeX.
 
-The source is always linear and is what Qalculate evaluates.  The 2D view is a
+The source is always linear and is what the engine evaluates.  The 2D view is a
 view of it; a formula the parser cannot read is shown as text.
 
 A piecewise function is a `cases` call whose one argument is a matrix:
 `cases([x^2, x < 0; 2x + 1, x >= 0])`.  A final row with one cell is the
 `else`: `cases([x^2, x < 0; 2x + 1])`.  It is drawn with a left brace and
 left-aligned rows; the cells are matrix cells, so the matrix row/column tools
-edit them.  With an `else` row Qalculate evaluates it as nested `if`s, so the
+edit them.  With an `else` row it is evaluated as nested `if`s, so the
 function also works in plots, solve blocks and other formulas.  Without the
 `else` row the block is display-only; a definition that would use it is an
 error.
@@ -1162,8 +1144,8 @@ four edges and four corners; drag a handle (or the box itself) and press
 the picture stays in place and only what the box encloses remains, with no
 change of scale.
 
-A math region may set `evaluate: false` to be drawn without asking Qalculate
-for a value.  A formula the engine cannot read then stays as notation instead
+A math region may set `evaluate: false` to be drawn without asking the
+engine for a value.  A formula the engine cannot read then stays as notation instead
 of turning red.  Right-click a math region for **Display only** or **Evaluate
 again**.
 
@@ -1203,7 +1185,11 @@ StepsForm            Show steps: formula, answer, rules and Insert in the paper
 FactsForm            What is this?: a region's facts and a function's analysis
 lib/mathpaper/       the widget-free library
   Document.js          document shape, cloning and clipboard payloads
-  Engine.js            Qalculate, dependency order, solve and ODE
+  Engine.js            dependency order, `=` and `→`, solve and ODE
+  Numeric.js           numbers and units on intervals, every digit shown right
+  Special.js           gamma, erf, Lambert's W, zeta, Bessel, Si, Ci, Ei, li, digamma, Airy
+  Units.js             units, from UnitCatalog.js, one line each
+  Symbolic.js          the calculus, GiAC's through the optional giacflow library
   StepSource.js        the optional step engine's math <-> the paper's source
   Data.js              CSV parsing, statistics and the linear fit
   Rich.js              bold, italic, underline, strike, lists, colours and links: source <-> model
@@ -1212,6 +1198,7 @@ lib/mathpaper/       the widget-free library
   LinearAlgebra.js     determinant, inverse and eigenvalues (real or complex)
   MathAst.js           source tree and linear round trip
   MathLatex.js         display-LaTeX reader
+  Latex.js             a paper and a result's tree as LaTeX
   Mathml.js            MathML and the HTML formula check
   MathLayout.js        2D boxes, metrics and slots
   MathEdit.js          editor tree mutations
@@ -1293,8 +1280,7 @@ writes the MathML HTML and, when
 Firefox is installed, a rendering of it; compare the source column with the
 MathML column.  `tests/audit.sh /tmp/math-audit` goes further: it renders a
 formula corpus twice, once through `MathLayout` and once as MathML in Firefox,
-and puts both in one sheet to compare row by row.  `QALCULATE_LIB` names a
-non-sibling build of the optional qalculate library.
+and puts both in one sheet to compare row by row.
 
 `tests/perf.sh` is the other half of the tests: it measures the library with
 no display -- `Compiled.of` against the same arithmetic written inline, a
@@ -1329,7 +1315,7 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
   equation can exhaust the adaptive attempts.
 - `dsolve` in closed form does not solve equations of higher order with
   variable coefficients, nonlinear ones above first order, or one whose
-  solution needs an integral Qalculate cannot do; it says so, and the ODE
+  solution needs an integral GiAC cannot do; it says so, and the ODE
   region integrates them numerically.  A decimal in the equation is read as
   its fraction.  `t` written outside a calculus call is still the tonne, so a
   solution defined as `X(t) := dsolve(…)` is drawn by a plot whose variable
@@ -1370,11 +1356,10 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
   isolated in), and two cylinders written with units or defined functions.
   An implicit surface is meshed with cubes of a 26th of the box, so a
   feature much smaller than that is lost.  The surfaces are quadrilaterals painted far
-  to near, each cut where another surface crosses it; a surface that needs
-  Qalculate (a unit, a function the paper defines) cuts nothing, nor does a
-  parametric surface, which has no equation to cut by; where such a surface
-  crosses another a sliver of the farther one can be drawn in front.  The geometry takes a few hundred milliseconds when it compiles and
-  one to two seconds through Qalculate, and is cached like any result; on the
+  to near, each cut where another surface crosses it; a parametric surface,
+  which has no equation to cut by, cuts nothing, and where it crosses
+  another a sliver of the farther one can be drawn in front.  The geometry
+  takes a few hundred milliseconds, and is cached like any result; on the
   sheet the figure is a bitmap at the zoom's resolution, in the PDF it is
   vectors, where a viewer that smooths edges may show faint seams between the
   quadrilaterals when zoomed in.
@@ -1384,13 +1369,10 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 - The radical's real STIX variants come from the runtime's `Text.Glyph`
   (Pango and HarfBuzz, no plugin to build); a font without them falls back to
   the internal path, which is a little plainer.
-- A LaTeX result comes from Qalculate 5.12+ when it is installed; without it
-  the result is exported as its text.
 
 ## License
 
-**GPL-2.0-or-later**, because the application uses Qalculate, which is
-GPL-2.0-or-later.  The Bintana runtime is MIT and loads this application as a
+**GPL-2.0-or-later**.  The Bintana runtime is MIT and loads this application as a
 project; it does not link the application's engine.  The optional `giacflow`
 library and its program (giac-flow: FlowCE's step engine and Giac, from
 `../bintana-giac-flow`) is

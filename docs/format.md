@@ -235,19 +235,19 @@ wins, since it is the explicit one.  A target may contain its own parentheses;
 
 ### `math`
 
-A formula or a definition.  Its `source` is linear Qalculate syntax and is
-what the engine evaluates.
+A formula or a definition.  Its `source` is linear math syntax and is what
+the engine evaluates.
 
 | field | type | default | meaning |
 |---|---|---|---|
 | `source` | string | `""` | linear source; see [Math source](#math-source) |
 | `nameStyles` | object | — | optional map from a name to `"Variables"`, `"Constants"`, `"Math Text Font"` or a user style |
 | `numberStyles` | object | — | the same for a literal number's text, for example `{ "3": "Constants" }` |
-| `evaluate` | boolean | `true` | `false` draws the source without asking Qalculate for a value |
+| `evaluate` | boolean | `true` | `false` draws the source without evaluating it |
 
 The 2D view and the result are derived from `source`.  A formula the
-typesetter cannot parse is drawn as text; Qalculate still evaluates what it
-can.  Set `evaluate` to `false` for a display equation the engine cannot read,
+typesetter cannot parse is drawn as text, and its evaluation fails too.  Set
+`evaluate` to `false` for a display equation the engine cannot read,
 so it stays as notation instead of turning red.
 
 A piecewise function is a `cases` call with a matrix argument.  Each row is
@@ -321,7 +321,7 @@ by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
 |---|---|---|---|
 | `title` | string | `""` | drawn at the figure's top left when not empty |
 | `surfaces` | array | `[]` | up to three (more are dropped) `{ equation, label, domain, color }`; an entry with an empty `equation` is dropped |
-| `surfaces[].equation` | string | required | in `x`, `y`, `z`; with `z` it is solved for `z` by Qalculate, without `z` it is a cylinder `G(x, y) = 0`; with two branches of `z`, or none Qalculate finds, it is implicit when it compiles.  A bracketed triple of `u` and `v` followed by both ranges is a parametric surface: `X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))` (the name before `=` is optional; `<`, `<=` or `≤`; u between two numbers, v between expressions in u); `domain` does not apply to it.  Its components may use the paper's definitions (evaluated through Qalculate); the ranges and the optional `g` stay plain arithmetic.  A list of inequalities is a body, whose boundary is drawn: `x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)` (`<`, `<=`, `≤`, `>`, `>=`, `≥`; a chain is two); its pieces are the inequalities' surfaces where the others hold |
+| `surfaces[].equation` | string | required | in `x`, `y`, `z`; with `z` it is solved for `z` by GiAC (the optional `giacflow` library), each root checked, without `z` it is a cylinder `G(x, y) = 0`; with two branches of `z`, or no root GiAC checks, it is implicit when it compiles.  A bracketed triple of `u` and `v` followed by both ranges is a parametric surface: `X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))` (the name before `=` is optional; `<`, `<=` or `≤`; u between two numbers, v between expressions in u); `domain` does not apply to it.  Its components may use the paper's definitions (a function written out, a name's value when it is a plain number); the ranges and the optional `g` stay plain arithmetic.  A list of inequalities is a body, whose boundary is drawn: `x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)` (`<`, `<=`, `≤`, `>`, `>=`, `≥`; a chain is two); its pieces are the inequalities' surfaces where the others hold |
 | `surfaces[].label` | string | `""` | a word for the key, such as `"cone"` |
 | `surfaces[].domain` | string | `"rect"` | `rect` samples an explicit surface over the x/y range, `disc` over a disc around the z axis, `implicit` meshes `F(x, y, z) = 0` in the whole range box; another value is `rect` |
 | `surfaces[].color` | string | the palette | `#rrggbb` |
@@ -331,13 +331,13 @@ by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
 | `curve` | object or null | `null` | `{ of, name, orientation, from, to }`: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]` |
 | `curve.name` | string | `"C"` | `_` makes a subscript, as in labels |
 | `curve.orientation` | string | `"ccw"` | `ccw` or `cw` seen from +z, for a closed curve |
-| `curve.from`, `curve.to` | string | `""` | `"x, y, z"` (each a Qalculate expression): an open curve runs from one to the other and that stretch is stressed |
+| `curve.from`, `curve.to` | string | `""` | `"x, y, z"` (each an expression in numbers and the paper's names): an open curve runs from one to the other and that stretch is stressed |
 | `range` | object | x −3..3, y −3..3, z 0..6 | `{ x: [min, max], y: [...], z: [...] }`; a pair that is not two numbers with min < max takes its default |
 | `points` | array | `[]` | `{ label, at }`, `at` being `"x, y, z"` |
 | `paths` | array | absent | curves `{ label, at }`, `at` being `"(x(t), y(t), z(t)), a <= t <= b"` (the name before `=` optional; `b >= t >= a` runs t from b down); written only when there is one |
 | `references` | object | see below | what the figure marks |
 | `levels` | object or null | `null` | `{ of, values, gradient, critical }`: the level curves of `surfaces[of]`, which must be `z = f(x, y)` in one piece |
-| `levels.values` | string | `""` | comma-separated values of `c` (Qalculate expressions); empty for five to eleven round values inside the z range |
+| `levels.values` | string | `""` | comma-separated values of `c` (expressions in numbers and the paper's names); empty for five to eleven round values inside the z range |
 | `levels.gradient` | string | `""` | `"x, y"`: where ∇f is drawn and written; empty for none |
 | `levels.critical` | boolean | `false` | mark where ∇f = 0, as `max`, `min`, `saddle` (or `critical` when the Hessian cannot tell) |
 | `levels.gradientField` | boolean | `false` | draw a grid of ∇f arrows on the base plane |
@@ -362,7 +362,7 @@ the figure never recomputes it.  Without `view` the figure looks along the
 book's direction (x towards the reader) unless that sees a plane or the
 curve edge on.
 
-The surfaces may use the paper's definitions.  An equation that Qalculate
+The surfaces may use the paper's definitions.  An equation that GiAC
 cannot solve for `z` and that does not compile (a unit, a function the paper
 defines), an `implicit` one that does not compile, two cylinders written with units or defined functions,
 or surfaces that do not meet inside the range become the region's `error`;
@@ -461,7 +461,8 @@ The linear path is exact for a square system and weighted least squares for
 an overdetermined one.  Nonlinear equations use Newton/Gauss-Newton from
 deterministic seeds and report every distinct root.  A single equation or a
 square system without `guess`, `bounds` or `weights` may fall back to
-Qalculate's symbolic solver, which is how units are answered.  A declared
+GiAC's exact solve (each root checked in the equations); a block with units
+that GiAC does not answer goes to the unit-aware least-squares path.  A declared
 unit is written `x [kg]`; a missing unit can be inferred when it is the only
 unknown unit in an equation.  A weight is one per equation (`weights` is not
 per variable).  Constraints use `<=`, `>=`, `<` or `>`, for example
@@ -524,7 +525,7 @@ spelled, never its value:
 
 It applies to a number followed by a unit or nothing; a fraction, a relation
 or a symbolic answer keeps its mathematical form.  A unit may begin with any
-symbol (`µm`, `Ω`, `Å`, `°C`, `%`), which Qalculate writes as it reads them.
+symbol (`µm`, `Ω`, `Å`, `°C`, `%`), written as it is read.
 Engineering writes a value between one and a thousand as it is, with no
 `×10^0`, and scientific and engineering write their product with a `×` that
 the equation style does not change.  A region with a format is evaluated with
@@ -591,8 +592,8 @@ name.  `Units` is not a value for `nameStyles`.
 
 ## Math source
 
-`source` is linear, Qalculate-style text.  The whole paper is one variable
-table per evaluation pass:
+`source` is linear text.  The whole paper is one table of names per
+evaluation pass:
 
 - `name := expression` defines a name or a function (`f(x) := x^2`).  All
   definitions are collected first and ordered by their dependencies, so a
@@ -640,7 +641,8 @@ on only these guarantees:
 ## Verifying without the application
 
 The library is widget-free, so a small console project can parse, evaluate
-and print a PDF.  It needs the runtime and the qalculate library:
+and print a PDF.  It needs the runtime; the `giacflow` library, when it is
+on the library path, adds the calculus:
 
 ```sh
 mkdir -p /tmp/mpcheck
@@ -681,7 +683,7 @@ EOF
 From this repository, with the paper at `/tmp/mpcheck/paper.mpaper`:
 
 ```sh
-BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-qalculate/build/lib" \
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
     ../bintana/build/bintana /tmp/mpcheck /tmp/mpcheck/paper.mpaper
 ```
 

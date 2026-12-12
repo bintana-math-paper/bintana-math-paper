@@ -10,15 +10,13 @@
  *     written inline, both with the loop included;
  *   - `Engine.evaluateDocument`: the pass of a paper with its 3D scenes left
  *     out (`scenes: false`), then each `Scene3D.build` on its own, and the
- *     total, each with the `Qalculate.Eval` calls it made;
+ *     total;
  *   - `Plot3D.drawRegion` over a painter that does nothing, which is the
  *     figure's JavaScript without cairo;
  *   - `Pdf.write` of the same paper, after the scenes;
  *   - each way a solve block and an ODE region evaluate, alone in a paper:
  *     the pass's milliseconds (median of three, a new `Engine` each, so no
- *     cached answer) and how many times it called `Qalculate.Eval`, which is
- *     what `Numeric` replaces in the solvers; a call's share is the pass
- *     less an empty paper's, over the calls.
+ *     cached answer).
  *
  * The numbers are milliseconds or ns/call, as the label says.  They are for
  * comparing a change with the same machine and build, never for a promise.
@@ -178,20 +176,12 @@ function paper(name) {
     const document = Document.parse(File.Load(path));
     const engine = new Engine();
 
-    const eval0 = Qalculate.Eval;
-    let calls = 0;
-    Qalculate.Eval = function (...args) {
-        calls++;
-        return eval0.apply(Qalculate, args);
-    };
     const pass = new Stopwatch().Start();
     engine.evaluateDocument(document, { scenes: false });
     pass.Stop();
-    Console.WriteLine("pass without scenes: " + milliseconds(pass) + " ms, " +
-                      calls + " Qalculate.Eval; = regions: " + Engine.numericRegions +
-                      " by Numeric, " + Engine.symbolicRegions + " by GiAC, " +
-                      Engine.qalculateRegions + " by Qalculate");
-    calls = 0;
+    Console.WriteLine("pass without scenes: " + milliseconds(pass) + " ms; = regions: " +
+                      Engine.numericRegions + " by Numeric, " + Engine.symbolicRegions +
+                      " by GiAC");
 
     const plots = [];
     for (const region of document.regions)
@@ -211,9 +201,7 @@ function paper(name) {
                           scene.points.length + " points)");
     }
     Console.WriteLine("scenes: " + total.toFixed(1) + " ms over " +
-                      plots.length + " plot" + (plots.length === 1 ? "" : "s") +
-                      ", " + calls + " Qalculate.Eval");
-    Qalculate.Eval = eval0;
+                      plots.length + " plot" + (plots.length === 1 ? "" : "s"));
 
     if (plots.length) {
         /* the figure's JavaScript, without a painter: warm, then three timed
@@ -321,19 +309,11 @@ const solverCases = [
 ];
 
 function solvers() {
-    Console.WriteLine("== solve blocks and ODE regions (median of 3 passes; Qalculate.Eval calls per pass)");
-    const eval0 = Qalculate.Eval;
-    let calls = 0;
-    let empty = 0;
-    Qalculate.Eval = function (...args) {
-        calls++;
-        return eval0.apply(Qalculate, args);
-    };
-    try {
+    Console.WriteLine("== solve blocks and ODE regions (median of 3 passes)");
+    {
         for (const [label, region, definition] of solverCases) {
             const times = [];
             let answer = "";
-            let counted = 0;
             for (let run = 0; run < 3; run++) {
                 const document = new Document("Perf");
                 if (definition)
@@ -341,28 +321,19 @@ function solvers() {
                 if (region)
                     document.regions.push(JSON.parse(JSON.stringify(region)));
                 const engine = new Engine();
-                calls = 0;
                 const watch = new Stopwatch().Start();
                 engine.evaluateDocument(document, { scenes: false });
                 watch.Stop();
                 times.push(watch.Elapsed);
-                counted = calls;
                 const done = region ? document.regions[document.regions.length - 1] : null;
                 answer = !done ? "" : done.error ? "error: " + done.error
                                                  : String(done.result).split("\n")[0];
             }
             times.sort((a, b) => a - b);
             const ms = times[1];
-            if (!region)
-                empty = ms;
-            const each = counted ? (ms - empty) * 1000 / counted : 0;
-            Console.WriteLine(label + ": " + ms.toFixed(1) + " ms, " + counted + " Eval" +
-                              (counted ? " (" + Math.max(each, 0).toFixed(0) +
-                                         " us each past the empty pass)" : "") +
+            Console.WriteLine(label + ": " + ms.toFixed(1) + " ms" +
                               (answer ? " -> " + answer.substring(0, 70) : ""));
         }
-    } finally {
-        Qalculate.Eval = eval0;
     }
 }
 

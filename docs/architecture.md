@@ -3,8 +3,8 @@
 Bintana Math Papper is a single-window application made of a widget layer and a
 widget-free library.  The document is a calculation paper: an ordered list of
 regions, each with a source.  The source is what is saved, what is edited and
-what Qalculate evaluates; a result, a 2D layout, a solve answer or an ODE curve
-is a view recomputed from it.
+what the engine evaluates; a result, a 2D layout, a solve answer or an ODE
+curve is a view recomputed from it.
 
 ```text
 PaperForm
@@ -28,14 +28,16 @@ PaperForm
   └── FactsForm       a region's kind, source, result and a function's analysis
 
 lib/mathpaper
-  Document → Engine → Qalculate
+  Document → Engine
       │
+      ├── Numeric ── Formatter, Special (`=` on BigFloat intervals)
+      ├── Units ── UnitCatalog (quantities, conversions, unit systems)
+      ├── Symbolic ── SymbolicCheck (calculus by GiAC, the optional giacflow library)
+      ├── Compiled (closures of doubles for plots and solvers)
       ├── MathAst ── MathLatex
       ├── MathLayout ← MathEdit
       ├── OdeSolve
       ├── StepSource (the optional giac engine's bridge)
-      ├── Units (quantities without Qalculate; not wired yet)
-      ├── Numeric ── Formatter (`=` on BigFloat intervals; Qalculate for the rest)
       ├── Plot ── Plane
       ├── Scene3D ── Plot3D
       └── Pdf
@@ -96,51 +98,44 @@ The example paper and the notation sheet are `Document` constructors, so the
 
 ### `Engine.js`
 
-Owns all evaluation.  A document pass is:
+Owns all evaluation.  A document pass (`Engine.evaluateDocument`, its
+questions to GiAC sharing one server between `GiacFlow.Begin` and `End`) is:
 
-1. `Qalculate.Reset()` once.
-2. Reset every region's result fields.
-3. Collect every `name := expression` definition from math regions.
-4. Build a dependency graph over definition base names, excluding function
+1. Collect every `name := expression` definition from math regions and the
+   paper's names and functions (`Engine.prepare`).
+2. Reset every region's result fields (a cached region is restored).
+3. Build a dependency graph over definition base names, excluding function
    parameters and self references, and topologically order it.  A cycle marks
    the regions involved and stops those definitions.
-5. Evaluate the definitions in graph order through `Qalculate.Define`.
-6. Evaluate solve regions in document order.
-7. Evaluate ODE regions in document order.
-8. Build the scene of each 3D plot (`Scene3D`), so a surface sees the
+4. Answer the definitions in graph order (`Engine.ownDefinition`).
+5. Evaluate solve regions in document order.
+6. Evaluate ODE regions in document order.
+7. Build the scene of each 3D plot (`Scene3D`), so a surface sees the
    definitions.
-9. Evaluate remaining math expressions in document order.
+8. Evaluate remaining math expressions in document order.
 
 Expressions therefore see definitions written below them; expression results
 themselves are not a dataflow graph.  A failed region records `error` and the
-pass continues.  `Engine.options(format)` asks Qalculate for a unit without its
-own prefix (`Prefixes: false`) when the region carries a result format, so the
-number the paper spells is the value (`0.0001234 m/s`, and then
-`1.234 × 10⁻⁴ m/s`), not `123.4 µm/s`.
+pass continues.  There is no calculator to reset: the paper's names are the
+pass's `engine.names` (a name defined once, without parameters, by its
+source) and `Compiled.functions` (a function the paper defines), both built
+again by `prepare`.  `Numeric` writes a result in the system's coherent unit
+with no prefix unless `to` asks, so a region with a result format spells the
+value (`1.234 × 10⁻⁴ m/s`), not `123.4 µm/s`.
 
-Before Qalculate sees a math source, `Engine.calculusSource` rewrites its
-tree: a limit goes in Qalculate's order, `limit(f, a, x)`, whichever order it
-was written in (`MathAst.limitParts`: the variable is the bare symbol, or the
-one the body uses; the palette and LaTeX write `limit(f, x, a)`, and the
-layout and MathML draw "lim x→a" from either); the variable of `diff`,
-`integrate`, `limit`, `sum` and `product` becomes an unknown of that call
-(`\t`, its own letter when free), since written plainly t is the tonne, θ
-Heaviside's step and m the metre; `integrate(f, x)` with a bare symbol is
-the antiderivative, `integrate(f, undefined, undefined, x)`; and a function
-definition's parameters become Qalculate's argument unknowns `\x`, `\y`,
-`\z`, `\a`, … (named, `q(a) := a * 2` read `a ` as the are); inside a
-calculus call, a single letter the paper does not define (but e, i, π) is
-an unknown too, a symbolic constant of the answer, unless the call writes a
-number with a unit (`Engine.writesQuantity`), which keeps its units, and an
-answer that keeps one is shown without its decimal side.  The result
-gives each renamed unknown its name back (`Engine.unrename`: Qalculate writes
-`\t` as `'t'`).  Before that, `Engine.expandCalculus` writes out what
-Qalculate lacks, in `diff`: `grad`, `div`, `curl`, `jacobian`, `hessian`,
-`laplacian`, `taylor` (each multi-index's derivative at the point by
+`Engine.expandCalculus` writes out, in `diff`, the vector calculus a guide
+asks for: `grad`, `div`, `curl`, `jacobian`, `hessian`, `laplacian`,
+`taylor` in several variables (each multi-index's derivative at the point by
 `diff`'s fourth argument, one variable after another, a variable of order 0
-put in; the polynomial's variables made unknowns of their own), and `diff` or
-`integrate` of a vector, or of a function the paper defines as a vector
-(`Engine.vectors`, from the pass's definitions), component by component.
+put in; the polynomial's variables made unknowns of their own), and `diff`
+or `integrate` of a vector, or of a function the paper defines as a vector
+(`Engine.vectors`, from the pass's definitions), component by component;
+`Symbolic.vectorAnswer` uses it before GiAC sees the formula.  A limit is
+read in either order (`MathAst.limitParts`: the variable is the bare symbol,
+or the one the body uses; the palette and LaTeX write `limit(f, x, a)`, and
+the layout and MathML draw "lim x→a" from either), and `integrate(f, x)`
+with a bare symbol is the antiderivative.
+
 A definition whose right side has calculus is worked out once by GiAC
 (`Engine.workOut`, in the definitions' dependency order): `Symbolic.answer`
 in exact mode, the parameters kept as free names (`x := 5` elsewhere leaves
@@ -161,21 +156,18 @@ A definition's own answer is the paper's (`Engine.ownDefinition`): a name
 is Numeric's value of its worked source, in the region's format, and a
 final error (a division by zero, a sum of two dimensions) is the region's;
 a function is its source, read and not evaluated, since its parameters'
-units are its calls'.  Qalculate is a mirror (`Engine.mirrorDefinition`):
-each definition goes into its table in order -- the worked form when GiAC
-worked one out, so Qalculate works nothing out again -- for a region, a
-solve or a scene that is still its own, and it answers the definition only
-when the paper cannot: a name defined twice, a dsolve that is not worked
-out, a value Numeric cannot read.  `Engine.ownDefinitions` counts the
-paper's.  None of the examples asks Qalculate to evaluate anything now: the
-mirror's definitions are all it is given.
+units are its calls'.  A definition the paper reads but cannot evaluate --
+a name defined twice, a dsolve that is not worked out, a value Numeric
+cannot read (`p := x^2 + 1`) -- is kept as its formula, with an empty
+result; a region that uses it is answered as any other formula is (GiAC's
+formula in free names) or says what it cannot do.  `Engine.ownDefinitions`
+counts the definitions answered.
 
 An `=` formula in names with no value (`x^2 + 2x + x`, `Y(u)` of a
 function the paper defines) is GiAC's exact answer, checked as `→`'s is
 (`Symbolic.formula`), when every free name is written as a variable is
-(a letter, then `_` or digits): a word the paper's units do not know may
-be a unit Qalculate knows (2 Gy).  A name the paper does not define keeps
-the warning `not defined, kept as a symbol`.
+(a letter, then `_` or digits): a longer word is no variable.  A name the
+paper does not define keeps the warning `not defined, kept as a symbol`.
 
 A source that is a `dsolve` call is GiAC's `desolve` first
 (`Symbolic.dsolve`), then solved by `OdeSolve`, whose algebra is GiAC's too, which
@@ -186,21 +178,21 @@ without fractions unless one side is the constant alone (C1 = y²/2 + x,
 which goes first), exp(u) as e^u and exp(u)^n as e^(n u), abs(u) as |u|.
 
 A `cases([...])` source with a final single-cell row is rewritten to nested
-`if(cond, expr, else)` before Qalculate sees it; without that row it stays
-display-only.  The source keeps the `cases` syntax.  An `align([...])` source
-is display-only: `Engine.hasAlignSource` stops evaluation and keeps the
-derivation as notation.
+`if(cond, expr, else)` (`Engine.casesToIfSource`) before it is evaluated or
+compiled; without that row it stays display-only.  The source keeps the
+`cases` syntax.  An `align([...])` source is display-only:
+`Engine.hasAlignSource` stops evaluation and keeps the derivation as
+notation.
 
 `Engine` also owns:
 
-- the Qalculate option mapping (`Precision`, `Timeout`, `Unicode`, `Format`,
-  `Safe`, fraction/angle/decimal modes, LaTeX on 5.12+);
 - `Engine.solveBlock`: linear extraction, Gaussian elimination, normal
   equations for weighted least squares, Newton/Gauss-Newton with a line search
   for nonlinear systems (residuals compiled once by `Numeric.compile`, a
   four-point Jacobian, a fit stopping on a step 1e-12 relative to its
-  values), deterministic seeds, optional guess/bounds, and the symbolic
-  fallback (`solve`, or `multisolve` for a square system) that gives unit
+  values), deterministic seeds, optional guess/bounds, and GiAC's exact solve
+  (`Engine.solveSymbolic` for one equation, `Engine.solveSystemSymbolic` over
+  `Symbolic.system` for a square system, each root checked) that gives unit
   answers when the numeric path cannot.  An overdetermined unit block goes to
   `Engine.solveUnitLeastSquares`: `inferUnits` fills missing units from
   equations where only one variable has an unknown unit, residuals are
@@ -219,12 +211,13 @@ derivation as notation.
   stops at its first crossing; an `x1` of two ends `a, b` around x0 is two
   runs from x0 (`evaluateOdeFrom`), the steps shared in proportion, joined
   into one curve from a to b;
-- `Engine.sample`: numeric plot samples, with only the plot variable `x`
-  substituted.
+- `Engine.sample`: numeric plot samples through `Compiled.of` or
+  `Numeric.plotClosure`, with only the plot variable `x` given a value;
+  what neither compiles has no samples (each is null).
 
-The Qalculate plugin is a separate repository.  This application never links
-Qalculate; it loads the library named by `BINTANA_LIB_PATH` or the installed
-library path.
+The `giacflow` library is a separate repository (`../bintana-giac-flow`),
+named `giacflow?` in the library's `uses`: without it the paper's calculus
+has no answer, and everything `Numeric` reads still does.
 
 ### `Data.js`
 
@@ -354,22 +347,19 @@ empty slot; `MathEdit.fillHoles` turns those into empty nodes and
 filled, a selection goes into the first slot (`x` and `sin(■)` is `sin(x)`),
 and a template with no slot multiplies it (`3` and `kg` is `3 kg`).
 `testCatalog` evaluates every function's example and every unit, and fails on
-an answer that comes back quoted: Qalculate quotes a name it does not know
-instead of reporting an error, which is how `kWh`, `BTU`, `trace` and
-`linspace` were found and left out.
+an error, on an answer that is not the example's, or on a quoted name.
 
 ### `Units.js`
 
-Quantities with units without Qalculate, the first piece of its
-replacement.  A `Quantity` is a value in SI, eight dimension
+Quantities with units.  A `Quantity` is a value in SI, eight dimension
 exponents (the seven SI bases and the angle, which counts as dimensionless
 when two quantities are compared) and, for `°C` and `°F`, the scale.
 `Units.unit` reads a unit expression (`m/s^2`, `kg/(m*s²)`, `N m`, `1/s`); a
 symbol of its table wins over a prefix (`min`, `mol`, `cd`, `ha`, `PS`,
 `ct`).  `add`, `subtract`, `multiply`, `divide`, `power` and `negate`
 check dimensions; `convert` is `to` (an angle the target lacks stays as rad:
-`1 rpm to Hz` is `0.1047 Hz*rad`, as Qalculate wrote it; `2 m to s` is an
-error, which Qalculate let pass).  `format` writes a result in a unit system
+`1 rpm to Hz` is `0.1047 Hz*rad`; `2 m to s` is an error).  `format` writes a
+result in a unit system
 whatever the source wrote: `SI` by default, `CGS` or `US`, with the system's
 named unit when one has the dimensions (`N`, `Pa`, `J`, `lbf`, `psi`,
 `BTU`...), a named unit times one base power when that is shorter (`Pa*s`,
@@ -402,18 +392,12 @@ law or convention in `testExtended` and in the corpus's `units-extended`
 group, whose references `cases.py` writes apart (NIST SP 811, IAU 2012,
 CODATA 2018) and cross-checks with SymPy where SymPy agrees.
 `Units.constant` has the constants the paper knows by name, with their units:
-`c`, `G` and `ℊ`.  `testUnitsAgreeWithQalculate` holds every catalog unit to
-Qalculate's value while both exist, with two lists to read: the units
-Qalculate does not know (wk, slug, kWh, BTU, Ah, …) and where it reads
-another unit (ct its centitonne, qt its quectotonne, mmHg its torr where
-NIST's conventional mmHg is 133.322387415 Pa); horsepower, Qalculate's
-1.5e-7 off 550 ft·lbf/s, is left out.
+`c`, `G` and `ℊ`.
 
 ### `Numeric.js`
 
-An expression's value with every digit it shows right, and its unit, the
-second piece of Qalculate's replacement; `Engine.numericAnswer` answers `=`
-with it (see Evaluation below).
+An expression's value with every digit it shows right, and its unit;
+`Engine.numericAnswer` answers `=` with it (see Evaluation below).
 `Numeric.evaluate(node, { digits, names, system, prefixes })` evaluates a
 `MathAst` on intervals of the runtime's
 `BigFloat` (two values, every operation rounded down for one and up for the
@@ -426,16 +410,18 @@ with the digits both ends agree on, or as `value±error`.  An operation that
 cannot decide at the bits it has -- a divisor or a square root's argument that
 may be zero, a condition too close to call -- asks for more bits too; at 4096
 that is a `NumericError` of kind `precision`.  The functions are `Compiled`'s,
-with Qalculate's meanings; sin and cos find their extremes inside the
+with the same meanings (`log(x)` natural, radians); sin and cos find their
+extremes inside the
 interval, and the hyperbolic functions are written on `Exp` and `Log`, whose
 cancellations near 0 the bits absorb.  Errors carry a `kind` (`syntax`,
 `name`, `function`, `domain`, `division`, `overflow`, `unsupported`,
 `precision`).  A paper's name is evaluated once per run (`c := b*b` over
 `b := a*a` does not double at each step), and a name met inside itself is a
 `name` error, *circular definition*.  The catalog's elementary functions
-are here too, with Qalculate's meanings, on intervals and compiled: `hypot`,
-`sgn`, `trunc`, `frac`, `mod` (the sign of n) and `rem` (of a), `gcd`, `lcm`,
-`factorial`, `binomial`, `min`, `max`; at a jump of `frac`, `mod` or `rem`,
+are here too, on intervals and compiled: `hypot`, `sgn`, `trunc`, `frac`,
+`mod` (the sign of n) and `rem` (of a), `gcd` and `lcm` (of two or more,
+two at a time), `factorial`, `binomial`, `min`, `max`, `sinc` (sin(x)/x, 1
+at 0); at a jump of `frac`, `mod` or `rem`,
 or a sign too close to 0, more bits are asked for.
 
 A matrix (`NumericMatrix`, rows of values) is read too: `+` and `-` element
@@ -447,12 +433,13 @@ inverse), a one-argument function on each element (`sqrt([4, 9])`), and
 `min` and `max`.  `det` and `inverse` are Gaussian elimination on intervals
 (`NumericRun.gauss`): the pivot is the element surely not zero with the
 largest magnitude, a column that may be all zero asks for more bits, and
-one that is exactly zero makes the determinant 0.  The answer is
-Qalculate's spelling (`[0.5  0; 0  0.25]`, a quantity in parentheses) and a
-`matrix` tree for the drawing; `≈` marks a matrix with a rounded element.
-What it does not read -- sizes that do not fit, a singular inverse, `det`
-or `inverse` with units, a matrix converted -- is the calculator's, as
-before.
+one that is exactly zero makes the determinant 0.  `matrix(rows, columns,
+a, b, …)` is the matrix its cells fill row by row.  The answer is written
+`[0.5  0; 0  0.25]` (a quantity in parentheses) with a `matrix` tree for
+the drawing; `≈` marks a matrix with a rounded element.  What it does not
+read -- sizes that do not fit, a singular inverse, `det` or `inverse` with
+units, a matrix converted -- goes on as any formula Numeric does not read
+(see Evaluation below).
 
 A complex value is a `NumericValue` with `im`, the imaginary part's
 interval (decision 5); `i` is the imaginary unit unless the paper names
@@ -464,7 +451,7 @@ intervals, more bits near the cut), the trigonometric and hyperbolic
 functions and their inverses (by ln and √: asin z = −i ln(iz + √(1 − z²))),
 `re`, `im`, `conj`, `arg` and `abs`.  A real function past its real domain
 gives the principal complex value -- `sqrt(-4)`, `ln(-1)`, `asin(2)`,
-`(-8)^(1/3)` is 1 + 1.732i -- as Mathcad, Qalculate and mpmath do, while
+`(-8)^(1/3)` is 1 + 1.732i -- as Mathcad and mpmath do, while
 `root(-8, 3)` stays the real −2 (Mathcad's radical).  The answer is written
 `a + bi` (Numeric.complexSpelled), each part by the Formatter; a part that
 is exactly 0 or that the zero rule writes as 0 is left out, and so is one
@@ -483,23 +470,35 @@ the reflection below 0 and a factorial at a whole number; `beta` from it;
 its tail bounded once the ratio is below 1/2, and past the bits by
 0 < erfc(x) < e^(−x²)/(x√π); `erfc` as 1 − erf (more bits when it is
 small); `lambertw` (branches 0 and −1) by Newton in BigFloat, then checked
-by the sign of w e^w − x at both ends.  erf and W are monotone, so an
-interval's ends are worked out alone.  A pole is a `division` error, final;
-below −1/e `lambertw` is a `domain` error, and Qalculate gives the complex
-value.  `Compiled.unary`, `Compiled.call` and `NumericCompiler.binary` have
-the doubles (`Special.gammaDouble`: Lanczos, g = 7; `erfcDouble`: a
-continued fraction from 2; `lambertwDouble`: Halley).  `zeta` is
-Euler–Maclaurin, its remainder bounded by the first term left out
-(Rademacher's bound for real s), the reflection below −1, a pole at 1 a
-`division` error and the negative even numbers exact zeros; `besselj(n, x)`,
-n whole as Qalculate's, is its alternating series, the tail bounded by the
-first term left out once the terms fall, and in doubles the series up to
-|x| = 4 and the trapezoid rule on Bessel's integral past it (exponential
-for a periodic integrand).  The rest of Qalculate's special functions --
-`bessely`, `Si`, `Ci`, `Ei`, `li`, `digamma`, `airy` -- are skeletons
-(`Special.pendingNames`): each has its method written beside it and
-answers `unsupported`, so its region is still Qalculate's until it is
-completed, and the comment above them says what completing one takes.
+by the sign of w e^w − x at both ends, and below −1/e, where both real
+branches end, the principal branch's complex value (`Special.lambertwComplex`:
+Newton in complex doubles, then in BigFloat, the root proved by an interval
+Newton step on a square around it), branch −1 its conjugate.  erf and W are
+monotone, so an interval's ends are worked out alone.  A pole is a
+`division` error, final.  `zeta` is Euler–Maclaurin, its remainder bounded
+by the first term left out (Rademacher's bound for real s), the reflection
+below −1, a pole at 1 a `division` error and the negative even numbers
+exact zeros; `besselj(n, x)`, n whole, is its alternating series, the tail
+bounded by the first term left out once the terms fall; `bessely(n, x)`, n
+whole and x > 0, J_n's series and the logarithmic one; `digamma` by the
+recurrence up to where its asymptotic series holds, the reflection below 0,
+and Euler's γ is −ψ(1); `Si` and `Ci` by their power series and, past about
+0.77 times the bits (`Special.asymptoticFrom`), by the auxiliary functions'
+asymptotic series; `Ei` by its power series and far below 0 as −E1(−x) by
+the asymptotic one, `li(x)` as Ei(ln x); `airy` (Ai) by its two power
+series, for |x| up to 100.  A power series is summed by `Special.series`:
+it stops once a term is below the bits and the ratio between terms is at
+most 1/2 from there on, so what is left is at most twice that term.
+
+`Compiled.unary`, `Compiled.call` and `NumericCompiler.binary` have the
+doubles: `Special.gammaDouble` (Lanczos, g = 7), `erfcDouble` (a continued
+fraction from 2), `lambertwDouble` (Halley), `zetaDouble`
+(Euler–Maclaurin) and `besseljDouble` (the series up to |x| = 4 and the
+trapezoid rule on Bessel's integral past it, exponential for a periodic
+integrand); the rest (`bessely`, `digamma`, `Si`, `Ci`, `Ei`, `li`,
+`airy`) are their interval versions at the bits x needs
+(`Special.viaIntervals`, through `Numeric.runDouble`), the interval's
+centre.
 
 A value carries `Units`' eight dimension exponents: a unit symbol is its exact
 factor to SI, a single letter outside SI (`h`, `d`, `t`) a unit only where a
@@ -523,93 +522,86 @@ expression read and its dimensions checked once, then a closure of doubles in
 SI with `Compiled`'s functions, folding what does not depend on the
 variables.  A variable may come in a unit (`{ name, unit }`: an ODE's state
 in km, its x in min); a paper's name is the `constant` callback's number or
-`{ value, dims }`, and wins over a constant and a unit as it does in the
-calculator.  A domain is `NaN`, not a throw.  `Engine.compiled` keeps one per
-expression for the pass (`Engine.compiledCache`, cleared by
-`evaluateDocument`), and `Engine.nonlinearResidual`, `expressionValue`,
-`odeSlope`, `odeEventValue`, `unitResidualNumber`, `daeResidualNumber` and
-`daeEventValue` use it, with the paper's names through
-`Compiled.qalculateConstant`.  A DAE line's `y'` is a variable of its own
-(`Engine.compiledDae`), in the state's unit per x's; a residual in units is
-given in the equation's unit as Qalculate named it once
-(`Engine.compiledInUnit`).  An expression that does not compile (a function
-`Numeric` lacks, a name whose value has a unit) keeps the Qalculate path.  A
-nonlinear solve asks Qalculate nothing, and a hundred RK4 or DAE steps, or a
-solve block with units, only read their inputs and units
-(`testCompiledSolvers`; `tests/perf.sh` measures each path).
+`{ value, dims }`, and wins over a constant and a unit.  A domain is `NaN`,
+not a throw.  `Engine.compiled` keeps one per expression for the pass
+(`Engine.compiledCache`, cleared by `evaluateDocument`), and
+`Engine.nonlinearResidual`, `expressionValue`, `odeSlope`, `odeEventValue`,
+`unitResidualNumber`, `daeResidualNumber` and `daeEventValue` use it, with
+the paper's names through `Compiled.paperConstant`.  A DAE line's `y'` is a
+variable of its own (`Engine.compiledDae`), in the state's unit per x's; a
+residual in units is given in the equation's unit (`Engine.compiledInUnit`).
+An expression that does not compile (a function `Numeric` lacks, a name
+whose value has a unit) is evaluated with its values put in by
+`Engine.calculator` (below).  A hundred RK4 or DAE steps, or a solve block
+with units, only read their inputs and units once (`testCompiledSolvers`;
+`tests/perf.sh` measures each path).
 
 `Numeric.plotClosure(source, names)` gives a plot the same: what
 `Compiled.of` does not read -- a unit that cancels, a factorial, a postfix %
 -- as `(a, b, c) → number or null`, null for a value with a unit (a plot
-draws numbers, and Qalculate's text with a unit was no sample either).
-`Engine.sampleNow` and `Scene3D.compiled` (and so `Plane` and both workers,
-which compile again from source) try it before Qalculate's point by point
-(`testCompiledPlots`).  A scene asks Qalculate nothing it can read
-itself: `Scene3D.solveForZ` is GiAC's solve (Symbolic's, each root checked
-where it is real: `Symbolic.checkRoots` takes smaller samples and the
-values in the other order too, and a root must hold at one of them), a
-cut's label is GiAC's exact formula (`Scene3D.cutText`), and a point's,
-a level's or a gradient's numbers are the plots' closures
-(`Scene3D.value`).  Only a surface that does not compile (`besselj`) is
-sampled by Qalculate, and Qalculate is the fallback where GiAC has no
-answer (`testSceneWithoutQalculate`).  No example's pass or scene asks
-Qalculate to evaluate anything.
+draws numbers).  `Engine.sampleNow` and `Scene3D.compiled` (and so `Plane`
+and both workers, which compile again from source) try `Compiled.of`, then
+it; what neither compiles has no samples (`testCompiledPlots`).  A scene's
+questions are the paper's: `Scene3D.solveForZ` is GiAC's solve (Symbolic's,
+each root checked where it is real: `Symbolic.checkRoots` takes smaller
+samples and the values in the other order too, and a root must hold at one
+of them), a cut's label is GiAC's exact formula (`Scene3D.cutText`), and a
+point's, a level's or a gradient's numbers are the plots' closures
+(`Scene3D.value`, null for what none reads; `testSceneWithoutQalculate`).
+A surface no closure compiles is its plot's error, worded by
+`Engine.unanswered` (`Scene3D.evaluate`).
 
 The solvers' and the ODEs' own questions are the paper's too.  A residual,
 a slope, an event, a DAE line or a weight that does not compile is
-evaluated with its values put in by `Engine.calculator`, which answers in
-`Qalculate.Eval`'s shape (`{ Error, Text }`, a number and an ASCII unit in
-SI) from Numeric -- the paper's names its own, a final error its error --
-and asks the calculator only for what Numeric does not read (a °C or °F, a
-function it has not got).  A one-equation block with units is GiAC's exact
-solve first (`Engine.solveSymbolic`), each root written by Numeric
-(`mass*3 m/s^2 = 6 N` is `mass = 2 kg`, no residual, as before); an
-undeclared unit comes from GiAC's root (`Engine.solvedQuantity`); the solve
-block's names go through the calculator as well.  `x0`, `y0` and a unit's
-spelling (`Engine.odeConstant`, `normalizeUnit`) keep the unit as written
-and stay the calculator's.  `tests/perf.sh` counts 0 Qalculate.Eval on
-every solve, ODE and DAE path it times, and on every example's pass and
-scenes.
+evaluated with its values put in by `Engine.calculator`, which answers
+`{ Error, Text }` (a number and an ASCII unit in SI) from Numeric -- the
+paper's names its own, a final error its error -- and an `Error` for what
+Numeric does not read (a °C or °F after a substitution, a complex value).
+A one-equation block with units is GiAC's exact solve
+(`Engine.solveSymbolic`), each root written by Numeric (`mass*3 m/s^2 = 6
+N` is `mass = 2 kg`, no residual), and a square system with units is
+GiAC's too (`Engine.solveSystemSymbolic`, `Symbolic.system`: each solution
+checked in every equation); an undeclared unit comes from GiAC's root
+(`Engine.solvedQuantity`); what GiAC does not answer goes to the unit
+least-squares path.  `x0`, `y0` and a unit's spelling
+(`Engine.odeConstant`, `Engine.odeConvert`, `normalizeUnit`) are read by
+Numeric and `Units`, the unit kept as written.
 
-**The calculator is optional.**  `lib/mathpaper` names `qalculate?` in its
-`uses`, and `Engine.hasCalculator` says whether it loaded.  Without it:
-`Engine.resetCalculator` does nothing, `Engine.calculator` answers from
-Numeric alone, a definition the paper cannot evaluate is its formula, a
-formula past Numeric and GiAC is the region's error, naming what is
-missing (`Engine.withoutCalculator`: a skeleton of `Special`'s, a
-function no table has, or GiAC's reason), and a surface no closure
-compiles is its plot's error.  What made it optional: a one-sided limit
-is GiAC's, checked from its side (`SymbolicCheck.limit(f, to, side)`); a
-Taylor polynomial in several variables is written out in derivatives at
-the point before GiAC sees it; a square system is GiAC's solve, each
-solution checked in every equation (`Symbolic.system`); `root(x, n)` goes
-to GiAC as its real root `surd(x, n)` and `log(x, b)` as `ln(x)/ln(b)`;
-`matrix(rows, columns, …)` is Numeric's; and the step engine's agreement
-(`StepSource.agrees`) reads the shown result back (`StepSource.linear`)
-and compares the two answers' values in SI (`Numeric.approximate`).
-Every example and template computes the same results with and without
-it, and the library suite passes both ways.
+Without the `giacflow` library (`Symbolic.Available` false) the calculus,
+`→`, a formula in names with no value and the symbolic solves have no
+answer, each the region's error, and everything Numeric reads is answered
+the same.  A formula neither Numeric nor GiAC answers is the region's error
+from `Engine.unanswered`: *<name> is not a function the paper knows* for a
+call no table has (the catalog, the paper's functions, `Symbolic`'s
+operations, `Numeric.knows`), else GiAC's reason (`Symbolic.why`), else
+*the paper does not work this out*.  An `align` source is drawn and has no
+value.  A one-sided limit is GiAC's, checked from its side
+(`SymbolicCheck.limit(f, to, side)`); a Taylor polynomial in several
+variables is written out in derivatives at the point before GiAC sees it;
+`root(x, n)` goes to GiAC as its real root `surd(x, n)` and `log(x, b)` as
+`ln(x)/ln(b)`.
 
 ### `Symbolic.js`
 
 An `=` region's calculus -- `diff`, `integrate`, `limit`, `sum`, `product`,
 `taylor`, `solve`, `factor`, `expand`, `simplify` -- worked out by GiAC (the
 `giacflow` library's server, one process per pass) and checked here before it
-is shown.  `Engine.evaluate` asks it after `Numeric` and before Qalculate;
-`Engine.symbolicRegions` counts its answers.  The paper's functions and names
+is shown.  `Engine.evaluate` asks it after `Numeric`; `Engine.symbolicRegions`
+counts its answers.  The paper's functions and names
 are written out first (a call's variable is left alone), a limit written in
 GiAC's order is put in the paper's (`MathAst.limitParts`), and the paper's
 units become safe constant factors (`StepSource.unitNames`, decision 7: a
 unit after a number, `5 N`, or after a product that ends in one,
-`sum(…) * 1 m`); a one-sided limit, or a solve, Taylor polynomial or
-antiderivative inside something else is not this module's yet.  A unit in
+`sum(…) * 1 m`); a one-sided limit is checked from its side, and a solve,
+Taylor polynomial or antiderivative inside something else is not this
+module's yet.  A unit in
 a definite integral's or a limit's limits (`Symbolic.unitLimits`) is a
 change of variable, x = s U with U the limits' SI unit:
 `integrate(f, a, b, x)` is `1 U · integrate(f(s · 1 U), a/U, b/U, s)` and
 `limit(f, a, x)` is `limit(f(s · 1 U), a/U, s)`, a/U Numeric's number, so U
 is a constant factor like any other; limits of two dimensions, or on a
-temperature scale (decision 25), throw, the region's error and not
-Qalculate's question.  An exact answer keeps a unit's space (`2 m²`, not
+temperature scale (decision 25), throw, the region's error.  An exact answer
+keeps a unit's space (`2 m²`, not
 `2m²`): `Symbolic.text` joins a number to a letter, but not to a unit.
 
 The vector calculus (`Symbolic.vectorial`, `vectorAnswer`): the paper's
@@ -640,8 +632,9 @@ step) -- and must agree with the answer to 1e-7 (1e-4 past a limit or an
 infinite sum).  An antiderivative is checked by its derivative, a Taylor
 polynomial by its error shrinking as h^(n+1), a solve by substituting each
 root.  An answer that names something the question did not, or that does
-not check, is not shown: the region goes on to Qalculate.  GiAC's wrong
-antiderivative of x³ tan⁴(x) (giac-flow's KI-001) is refused this way.
+not check, is not shown: the region's error is GiAC's reason
+(`Symbolic.why`).  GiAC's wrong antiderivative of x³ tan⁴(x) (giac-flow's
+KI-001) is refused this way, and that region has no answer.
 
 `dsolve(equation, [y(x0), …], x0) =`, one equation in one function, is
 `Symbolic.dsolve`'s first (decision 18): GiAC's `desolve` with y as y(x) and
@@ -679,8 +672,8 @@ antiderivative has its `+ C`.  When an answer has free names, GiAC's
 How `Numeric` writes a value, and the reason its digits are right: both ends
 of the interval are rounded to what will be shown, and only when they agree
 is that the answer; otherwise `Numeric` evaluates again with more bits.  The
-general form is Qalculate's (`digits` significant, an exponent once the number
-needs more digits than that before or after the point: `1.844674407E19`,
+general form is `digits` significant digits, with an exponent once the number
+needs more digits than that before or after the point (`1.844674407E19`,
 `5E−13`), with the trailing zeros gone, as `ResultFormat` without `trailing`
 does -- an interval cannot tell `0.1 + 0.2` is exactly 0.3.  `ResultFormat`'s
 modes (decimal, scientific, engineering, `places`, `threshold`, `trailing`) are
@@ -733,54 +726,63 @@ best-effort importer, not a full MathML engine.
 ### `Latex.js`
 
 `Latex.document` writes a small `article`: prose as escaped paragraphs, math
-as its source and, when Qalculate 5.12 supplied it, the result's LaTeX; data
-as a verbatim block and its summary; matrices as `bmatrix`; solves and ODEs as
+as its source and its result's LaTeX (`Latex.result`); data as a verbatim
+block and its summary; matrices as `bmatrix`; solves and ODEs as
 their source and result.  Curves are not reproduced, so a plot and an ODE name
 themselves and leave the drawing to the PDF; a 3D plot is written as
 `Plot3D.describe` has it: its surfaces, curve, range and the points it marks.  `Latex.escape` is the one place
 special characters are quoted.
 
+`Latex.result(region)` is a result as LaTeX, written from the region's
+`resultTree` by `Latex.tree` (`\approx` before an approximate one): units
+upright after a number, fractions, roots, Greek letters, matrices, and a
+single letter that is no unit (C, the constant of integration) a name.  The
+LaTeX export and the context menu's *Copy result as LaTeX* use it;
+`region.latex`, a runtime field, is always empty now.
+
 ### Evaluation and the result cache
 
-`Engine.evaluateDocument` resets Qalculate, defines every definition in
-dependency order, and then evaluates expressions, solves and ODEs.  Each
+`Engine.evaluateDocument` prepares the paper's names, answers every
+definition in dependency order, and then evaluates solves, ODEs, scenes and
+expressions.  Each
 region keeps a cache keyed by its persisted shape (`Document.regionKey`,
 built from `Document.regionData`), the definitions it uses and the document
 precision.  `Engine.dependencyKey` walks the names in the region's inputs and
 expands them through the definition graph, so editing an unrelated definition
 leaves the cached result alone.  An unchanged expression, solve or ODE is
-restored instead of recalculated; definitions are always defined again
-because Qalculate's table was reset.  The cache is computed state, never
+restored instead of recalculated; definitions are always answered again,
+since the paper's names are the pass's.  The cache is computed state, never
 saved.  `Engine.evaluated` and `Engine.reused` count the two paths.
 
 An expression region (`=`) is first `Engine.numericAnswer`'s: `Numeric` with
 the paper's names (`engine.names`, each name defined once and without
 parameters, by its source; a function from `Compiled.functions`), the
 document's digits and the region's format, so the answer is already written
-(`region.formatted`, which `Pdf.result` does not format again) in Qalculate's
-spelling (`m ∕ s²`, `Units.spelled`).  A labelled value (`R = 2 m · 3 =`, a
+(`region.formatted`, which `Pdf.result` does not format again) in the
+result spelling (`m ∕ s²`, `Units.spelled`).  A labelled value (`R = 2 m · 3
+=`, a
 name the paper does not define) is its right side.  `≈` marks a result whose
 digits cannot be the value (`Numeric.couldBe`).  A calculus call, `dsolve`,
-an alignment, or anything `Numeric` refuses as not its own (a function or a
-name it lacks, a complex value, `precision`) goes to Qalculate as before; an
-error it is sure of (`division`, `mismatch`, `affine`, `conversion`:
+or anything `Numeric` refuses as not its own (a function or a name it lacks,
+`precision`) goes to GiAC (`Symbolic.answer`, then `Symbolic.formula`, then
+`Symbolic.dsolve` and `OdeSolve`), and past them is the region's error
+(`Engine.unanswered`); an alignment is drawn with no value.  An error
+Numeric is sure of (`division`, `mismatch`, `affine`, `conversion`:
 `Engine.numericErrors`) is the region's.  `Engine.numericRegions` and
-`Engine.qalculateRegions` count each pass's (`tests/perf.sh` prints them).
+`Engine.symbolicRegions` count each pass's (`tests/perf.sh` prints them).
 The answer's tree (the Formatter's `ast`) is the region's `resultTree`, a
 runtime field the cache and the worker carry and the file never has;
 `Pdf.shownResult` draws it (with `≈` before it when approximate) in the
 window (`MathRegion.Present`) and the PDF, so `1.844674407E19` is drawn
-`1.844674407 × 10¹⁹`, while the text stays as Qalculate wrote it.
+`1.844674407 × 10¹⁹`, while the text stays as the Formatter wrote it.
 `MathLayout.layout` takes a tree as well as text.
-Definitions are still defined in Qalculate, for the calculus and the
-symbolic paths; their values elsewhere are Numeric's.  `Engine.paperValue`
-evaluates a name the paper defines once, without parameters, once per pass
-(`{ value, dims }` in SI; null for one Numeric cannot evaluate, which the
-calculator answers), and `Engine.compiledConstant` (the solvers), the
-linear solve block's `resolve` and `Compiled.qalculateConstant` (the plots)
-read it first; a name the paper does not define is no question to anyone.
-A definition the calculator accepted and Numeric knows is wrong
-(`x := 2 m + 3`) has that error (`Engine.paperErrors`).
+A definition's value is Numeric's.  `Engine.paperValue` evaluates a name the
+paper defines once, without parameters, once per pass (`{ value, dims }` in
+SI; null for one Numeric cannot evaluate), and `Engine.compiledConstant`
+(the solvers), the linear solve block's `resolve` and `Compiled.paperConstant`
+(the plots) read it; a name the paper does not define is read by Numeric
+itself (a unit, π, c).  A definition Numeric knows is wrong (`x := 2 m + 3`)
+has that error (`Engine.paperErrors`).
 
 A quantity a person writes in a field -- an ODE's x0, x1 and y0, a solve
 block's guess and bounds -- is `Engine.writtenQuantity`'s: a number, or a
@@ -792,48 +794,44 @@ with units and in a DAE, is its compiled dimensions' SI unit
 unit-aware path.  `Engine.odeConvert`, which takes a value to the unit asked, goes by the
 units' exact factors too.  A plot's closure reads a paper's name from
 `Engine.paperValue` and any other name from `Units.constants`
-(`Compiled.namedConstant`), never the calculator.  The calculator reads what
-these do not (a `°C`, a name whose value has a unit).  An ODE, a DAE or a solve block with units asks it
-nothing (`testCompiledSolvers`).
+(`Compiled.namedConstant`).  `Engine.calculator` reads what these do not (a
+name whose value has a unit), and has no answer for a `°C` after a
+substitution (`testCompiledSolvers`).
 
-### Names, units and answers Qalculate leaves alone
+### Names, units and answers
 
-Qalculate keeps variables, units and constants in one table, and reads a
-name nothing defines as whatever it has under that name.  A calculation
-paper reads it the way Mathcad does, with a shorter list:
+A calculation paper reads a name the way Mathcad does, with a short list of
+what a name nothing defines may be:
 
 - a name the paper defines always wins (`t := 5 s` makes `3 t` 15 s);
-- `Engine.symbolSource` gives a single letter Qalculate would read as a
-  non-SI unit or as a constant (`a b d h l o t u B D P R U`, `α γ δ θ ρ σ τ
-  φ Π Σ`) a name of its own (`papersymt`), unless the source writes it as a
-  unit: right after its number (`3 t`, `2 h`), under a quantity's fraction
-  bar (`60 km/h`) or after `to`.  The SI letters (`m g s A K N J W V C F H T
-  L S Ω`) and `e i π c G` keep Qalculate's meaning; a calculus call keeps its
-  own letters (`calculusSource`).  `Engine.unsymbol` writes the letter back
-  and the region warns *not defined, kept as a symbol*;
+- a single letter outside SI that is also a unit or a constant elsewhere
+  (`Engine.symbolLetters`: `a b d h l o t u B D P R U`, `α γ δ θ ρ σ τ φ Π
+  Σ`) is a unit only where the source writes it as one: right after its
+  number (`3 t`, `2 h`) or a quantity (`60 km/h`), or after `to`
+  (`Numeric`'s `value(n, unit)`); elsewhere it is a name, and a formula in
+  it is GiAC's with the warning *not defined, kept as a symbol*.  The SI
+  letters (`m g s A K N J W V C F H T L S Ω`) are units, `e i π` the
+  numbers and `c`, `G`, `ℊ` the constants of `Units.constants` (ℊ is
+  standard gravity, 9.80665 m/s²; `MathLayout.signs` draws it as its
+  glyph) (`testSingleLetters`);
 - a name may start with a Greek letter (`Engine.start`), so `ρ := …` defines
-  the density and not Qalculate's plastic number;
-- `Engine.resetCalculator` defines the paper's own constants after every
-  reset (`Engine.constants`: ℊ is standard gravity, 9.80665 m/s²), so every
-  path that asks Qalculate knows them; `MathLayout.signs` draws them as
-  their glyph;
+  the density;
 - `Engine.warnHiddenUnits`, after the pass, warns a definition whose name is
   a catalog unit the paper also writes after a number, and the formula that
   wrote it (`MathLayout.unitNodesOf` finds the unit positions);
-- `Engine.resultProblem` refuses what Qalculate answers without a message: a
-  division by zero, and a sum whose terms are numbers once their units are
-  stripped but whose quotient is not a number (`2 kg + 3 s`); angles count
+- a division by zero and a sum of different dimensions (`2 kg + 3 s`) are
+  Numeric's final errors, the region's (`testSilentAnswers`); angles count
   as dimensionless.
 
 ### The pass in a worker
 
-The window does not evaluate.  `PaperForm.recalculate` resets Qalculate on
-its own thread -- the reset builds a calculator, and libqalculate's
-constructor sets the process's locale -- and starts an `EvalTask` with
-`Engine.passMessage`: the paper as it is saved and each region's cache (a 3D
-plot's stays home, since it holds the scene).  The worker runs
-`Engine.workPass`, which is `evaluateDocument` with `{ reset: false,
-scenes: false }`, and answers each region's computed fields
+The window does not evaluate.  `PaperForm.recalculate` starts an `EvalTask`
+with `Engine.passMessage`: the paper as it is saved, each region's cache (a
+3D plot's stays home, since it holds the scene) and the path of GiAC's
+server (`GiacFlow.Server`, which the worker hands to `GiacFlow.Use`, having
+no library path of its own).  The worker runs `Engine.workPass`, which is
+`evaluateDocument` with `{ scenes: false }`, and answers each region's
+computed fields
 (`Engine.workerFields`) and its new cache, so the next worker pass reuses
 what did not change.  A number that is not finite crosses as
 `{ $number: "NaN" }` (`plainOut`/`plainIn`), since a message refuses it.
@@ -851,19 +849,19 @@ now (`queueScenes`); the rest wait in `sceneLater` for a scroll that brings
 their page near (`resumeScenes`, from `warmSheet`) or for a print, an export
 or a capture, which need every scene (`forceScenes`, from `whenCalculated`).
 `PaperForm.startScene` hands an active one to a `SceneTask`: the worker builds
-it with the paper's functions (`Engine.sceneRequest`) and the Qalculate the
-pass left, and answers `Scene3D.toData`, the scene as plain data -- a closure
+it with the paper's functions (`Engine.sceneRequest`), and answers
+`Scene3D.toData`, the scene as plain data -- a closure
 is its source, `contours` and `parts` are the build's and do not travel.  The
 window compiles it again (`Scene3D.fromData`, with a fresh `serial` for the
 bitmaps) and keeps it as the region's cache, so the next pass reuses an
-unchanged scene.  A worker without Qalculate, or an answer that does not
-restore, falls back to `Engine.buildScene` in the window, as before.  A plot
+unchanged scene.  A worker that does not answer, or an answer that does not
+restore, falls back to `Engine.buildScene` in the window.  A plot
 waiting for its scene says *calculating…* (`scenePending`); `nextScene` starts
 one at a time and the window is free while the worker has it.  While a task
-is live (`Engine.sceneTasks`), the settings preview and the unit dialog wait
-for Qalculate, and a plot that would sample asks for a remembered value
-instead.  A new pass cancels the scenes not built yet (`cancelScenes`), since
-its reset takes the definitions they read; they are uncached, so the pass
+is live (`Engine.sceneTasks`), the settings preview waits, and a plot that
+would sample asks for a remembered value instead.  A new pass cancels the
+scenes not built yet (`cancelScenes`), since it replaces the definitions
+they read; they are uncached, so the pass
 after queues them again.
 
 A 3D plot's sheet bitmap (`Plot3D.sheetRaster`, keyed by scene, view and size)
@@ -880,23 +878,23 @@ scrolls (`scrolling`: a scroll in the last 300 ms) the scene and bitmap turns
 wait, and a plot with no bitmap draws as *drawing…* (`Pdf.sheetWait`); the
 turns resume when the scroll stops and draw the sheet again.  Formulas are not
 measured ahead: a box measured by another painter could differ by a pixel.  `prepare` is the
-part of a pass that asks Qalculate nothing -- precision, definitions and their
+part of a pass that evaluates nothing -- precision, definitions and their
 graph, `Compiled.functions` -- and both halves run it.
 
-Qalculate is one calculator for the process, so while the worker evaluates the
-window does not use it: `Engine.passing` makes `Engine.sample` answer only what
-the last pass remembered (a plot it did not draws *Calculating…*) and the
-plane workers wait.  A `SceneTask` has the calculator too (`Engine.sceneTasks`):
-the settings preview (`Plot3DForm`) waits for it, and a plot asks for a
-remembered value; building a scene would hold the dialog on the calculator's
-lock, and a scene's helper definitions would mix with the pass's.  The unit
-dialog's SI line (`InsertUnitForm.baseText`) is Numeric's `1 lb to base`,
-which needs no calculator and answers at once.  The PDF, the printer, the LaTeX and
+While the worker evaluates, the definitions a plot reads are the worker's
+until its answer is applied: `Engine.passing` makes `Engine.sample` answer
+only what the last pass remembered (a plot it did not draws
+*Calculating…*) and the plane workers wait.  While a `SceneTask` builds
+(`Engine.sceneTasks`) the settings preview (`Plot3DForm`) waits too, and a
+plot asks for a remembered value; the step dialog compares its answer with
+the paper's only when neither runs.  The unit dialog's SI line
+(`InsertUnitForm.baseText`) is Numeric's `1 lb to base` and answers at
+once.  The PDF, the printer, the LaTeX and
 MathML exports and
 the debug captures run `whenCalculated`, which waits for the pass and its
 scenes; a capture then waits a frame more, for GTK to lay out the sheet the
-results resized.  Where no worker can evaluate -- a runtime whose tasks have
-no plugins, a `qalculate.so` built before it -- the first pass falls back to
+results resized.  Where no worker can evaluate -- a runtime without tasks,
+a worker that does not start or answer -- the first pass falls back to
 `recalculateHere`, the same pass on the window's thread, and the paper stays
 there.  The in-place editors are hidden until one opens, so each is made the first
 time it is needed (`viewAt`, `makeView`): until then `views[i]` is a record of
@@ -961,10 +959,11 @@ A small expression parser for the linear source:
   line;
 - `eval` for a trailing `=` and an `empty` node used by the editor.
 
-`MathAst.parse` is not Qalculate's parser.  `MathAst.source` is the inverse and
-is the only path from an edited tree back to the document.  Unknown syntax
-causes a parse failure; the renderer then falls back to the text it was given
-and Qalculate remains the evaluator.
+`MathAst.parse` is the one parser of the linear source: `Numeric`,
+`Compiled`, `Symbolic` and the layout all read its tree.  `MathAst.source` is
+the inverse and is the only path from an edited tree back to the document.
+Unknown syntax causes a parse failure; the renderer then falls back to the
+text it was given, and the region's evaluation fails with it.
 
 ### `StepSource.js`
 
@@ -1255,11 +1254,11 @@ context menu for the selected region.
 
 ### `MathLatex.js`
 
-Reads the LaTeX subset Qalculate 5.12 writes into the same `MathAst` shape:
+Reads a LaTeX display subset into the same `MathAst` shape:
 `\frac`, `\sqrt`, powers, subscripts, integrals, sums, products, limits,
 matrices, `\qty` quantities and `\operatorname`.  It is intentionally not a
 TeX implementation; unknown commands raise and the caller falls back.  The
-reader is used for Qalculate result LaTeX, imported LaTeX and the notation
+reader is used for pasted and imported LaTeX (`TeX→`) and the notation
 tests.
 
 ### `MathLayout.js`
@@ -1323,12 +1322,9 @@ resolves them while the tree is built.  A computed result is laid out with
 makes results always display in Constants.  `activeStyle.multiplication`
 chooses how an explicit `*` is drawn, and `Document.mathStyles.multiplication`
 persists that choice.  `Ctrl+G` is a Roman-to-Greek table in `MathEdit`;
-`Engine.imaginaryJ` turns a numeric `j` suffix into Qalculate's `i` before
-evaluation, and the palette's ∞ is written `infinity`, which Qalculate
-reads.  A real answer Qalculate leaves with logarithms of complex constants
-(the area under √(4 − y²) as −2i ln(1 + i√3) + …) is asked again with each
-ln z written ln|z| + i arg z (`Engine.realLogs`), and taken when that is
-free of i.  A `Painter` measures each token while
+`Engine.imaginaryJ` turns a numeric `j` suffix into the imaginary unit `i`
+before evaluation, and the palette's ∞ is written `infinity`, which
+`Symbolic` gives GiAC as `inf` (+∞).  A `Painter` measures each token while
 drawing, so a proportional face stays aligned.  The fixed `metrics` table is
 the no-display path used by tests and by preview sizing.
 `drawBox` exposes the transform used to map a pointer back into box
@@ -1339,9 +1335,10 @@ brackets and radicals are drawn as paths where a glyph would not stretch;
 with `Text.Glyph` a fence is the font's variant up to its largest (3.82
 times the body size), and a drawn path above that, so a column of fractions
 or a system of equations stays inside its brackets.  `integrate(f, x)` is
-drawn as ∫ f dx with no limits, the antiderivative `Engine.calculusSource`
-reads it as.  A result Qalculate writes with bars, `ln(|x|)`, is read as
-`abs` (`Scene3D.bars`) when it does not parse, and drawn with bars again.
+drawn as ∫ f dx with no limits, the antiderivative it means.  A result written
+with bars, `ln(|x|)` (`Symbolic.text`), is
+read as `abs` (`Scene3D.bars`) when it does not parse, and drawn with bars
+again.
 
 ### `MathEdit.js`
 
@@ -1478,45 +1475,43 @@ curve Φ = C goes first, and the root is the fallback.
 
 `Compiled.of(source)` turns an expression of `x`, `y` and `z` into a
 JavaScript closure from its `MathAst` tree: numbers, the three variables,
-`pi`/`π`/`e`, `+ − · / ^` and the elementary functions.  A point costs
-about 0.07 µs against 40–70 µs in Qalculate, which parses the text, works
-in exact rationals, tries an exact root and approximates with MPFR for
-every point, even 120 points to a call.  The
-functions mean what they mean to Qalculate (`log(x)` is natural, `log(x, b)`
-has a base, `round` goes half away from zero, radians), and a value
-Qalculate would answer as complex is null here as there.  Any other name is
-the paper's value of it (`Engine.paperValue`, Numeric's) and becomes a
-constant when it is a plain number, so a paper's `a := 2` works; Qalculate
-is asked only for a definition Numeric cannot evaluate.  A function the paper defines is written out with
-its arguments in place of its parameters (`Compiled.functions`, set by each
+`pi`/`π`/`e`, `+ − · / ^`, the elementary functions and the special ones in
+doubles (`Special`'s).  A point costs about 0.07 µs, where evaluating the
+text on intervals at every point would cost the plot its redraws.  The
+functions mean what they mean to `Numeric` (`log(x)` is natural, `log(x, b)`
+has a base, `round` goes half away from zero, radians), and a value whose
+real function has no real value is null.  Any other name is the paper's
+value of it (`Compiled.paperConstant`: `Engine.paperValue`, Numeric's) and
+becomes a constant when it is a plain number, so a paper's `a := 2` works;
+a name the paper does not define is a constant of `Units.constants`
+(`Compiled.namedConstant`), and a definition Numeric cannot evaluate has no
+value here.  A function the paper defines is written out with its arguments
+in place of its parameters (`Compiled.functions`, set by each
 `Engine.evaluateDocument` pass, a `cases` already as `if`), `if(c, a, b)`
 and the comparisons compile (a condition is 1 or 0), so a cases function's
 level curves are drawn by the plane and a surface z = f(x, y) by the 3D
-plot without Qalculate.  A unit, `!`, a matrix, `sign` (which Qalculate does
-not know) or a function with no compiled form answer null and the caller
-keeps Qalculate.
-`testCompiledMatchesQalculate` compares the two on a corpus.
+plot.  A unit, `!`, a matrix or a function with no compiled form answer
+null, and the caller tries `Numeric.plotClosure`.
+`testCompiledMatchesNumeric` compares the two on a corpus.
 
 ### `Scene3D.js` and `Plot3D.js`
 
 A `plot3d` region is computed by `Scene3D` during the document pass and
-drawn by `Plot3D`, which never calls Qalculate (it calls a surface's
-compiled `G`, plain JavaScript, to cut where surfaces cross).  `Scene3D.build` classifies
-each surface with Qalculate itself: `solve(eq, z)` gives the explicit pieces
-(`5 - x - y`; a vector of two for a sphere) and an equation without `z` is a
-cylinder `G(x, y) = 0`.  The branches of a vector are read with
-`element(vector, i)`.  An equation with no single explicit piece (two
-branches, or no solution Qalculate finds) is implicit when its `F = lhs −
-rhs` compiles, and so is one whose domain is `implicit`.  An expression is evaluated by `Compiled` when it
-is plain arithmetic (see below); otherwise it becomes a Qalculate function of
-`x, y` (`Qalculate.Define`, once per expression), and a row of points is
-evaluated as one vector; `Scene3D.cells` reads the answer back, including the decimal
-side of `exact = approx.` and Qalculate's `first:step:last` spelling of an
-arithmetic run.  An explicit piece is a mesh over the square range or a disc
+drawn by `Plot3D`, which evaluates nothing but a surface's compiled `G`,
+plain JavaScript, to cut where surfaces cross.  `Scene3D.build` classifies
+each surface: `Scene3D.solveForZ` asks GiAC for `solve(eq, z)`, each root
+checked, which gives the explicit pieces (`5 - x - y`; two for a sphere),
+and an equation without `z` is a cylinder `G(x, y) = 0`.  An equation with
+no single explicit piece (two branches, or no root GiAC checks) is implicit
+when its `F = lhs − rhs` compiles, and so is one whose domain is
+`implicit`.  An expression is evaluated by its closure (`Scene3D.compiled`:
+`Compiled.of`, then `Numeric.plotClosure`); one no closure compiles is the
+surface's error (`Scene3D.evaluate`, worded by `Engine.unanswered`).  An
+explicit piece is a mesh over the square range or a disc
 around the z axis; a cylinder's trace (marching squares on `G`) is raised
 over the z range in 8 levels (tall quads are enough: `Plot3D` cuts a quad
-where another surface crosses it).  An explicit piece that compiles is sampled 64 × 64 (32 ×
-96 on a disc), one through Qalculate 32 × 32 (16 × 48); `Plot3D.rowNormals`
+where another surface crosses it).  An explicit piece is sampled 64 × 64
+(32 × 96 on a disc); `Plot3D.rowNormals`
 gives each grid point a normal from its neighbours and a quad is shaded by
 its corners'.  A sample the expression leaves undefined is `null`, which
 `Plot3D` leaves out; one whose two sides approach the same value --
@@ -1538,8 +1533,8 @@ z(u, v)), a <= u <= b, c(u) <= v <= d(u)`: a bracketed triple, split at
 commas outside every bracket, then each range a chain of `<`, `<=` or `≤`
 around `u` or `v`; anything else is an equation) is `kind: "parametric"`:
 its components and the bounds of v compiled with u and v put in the places
-of x and y by `Engine.substitute` (so `u`, a unit to Qalculate, is never
-asked of it), and `parametricMesh` a grid of `Scene3D.paramCells` (48)
+of x and y by `Engine.substitute`, and `parametricMesh` a grid of
+`Scene3D.paramCells` (48)
 steps of u, each row v's steps between its bounds at that u.  The rows take
 the explicit path in `Plot3D` (corner normals, outline, coordinate lines
 every eighth row and column) except that its quads are clipped to the whole
@@ -1610,8 +1605,9 @@ put where the normals are parallel, at a point where the surfaces touch); and
 chain at a step far longer than the typical one; a chain that comes back to
 its start (across a cylinder's seam, where the first column is repeated) is
 closed.  Two cylinders meet in
-vertical lines this way.  A piece that needs Qalculate keeps the earlier
-path: marching squares for `f − g = 0` or `G = 0` on the same grid, regula
+vertical lines this way.  A piece with no compiled `G` keeps the earlier
+path (`Scene3D.contour`): marching squares for `f − g = 0` or `G = 0` on the
+same grid, regula
 falsi on each cut edge in three batched steps, and each point lifted with
 `z = f`.  A closed curve is turned to the requested orientation by its shoelace area and
 starts at its rightmost point (when its xy area is under a tenth of its
@@ -1625,8 +1621,9 @@ with Newell's normal) the arc-length centre and a circle's radius (every
 point at the same distance from the centre: a curve on a sphere is that
 too, and no circle), a constant height or the highest and lowest points;
 `surfaceExtrema` the interior extrema of each mesh, and `cut` the panel's
-sections with `y = 0`, already simplified by Qalculate (`|x|` written back
-as `abs(x)`, which `MathLayout` reads); an implicit surface's section is its
+sections with `y = 0`, simplified by GiAC (`Scene3D.cutText`; `|x|` written
+back as `abs(x)`, which `MathLayout` reads); an implicit surface's section is
+its
 level set `F(x, 0, z) = 0` (`Scene3D.levelSet`, marching squares on a
 compiled function with each crossing bisected).  The
 scene is computed state (`Engine.cacheFields("plot3d")` is `scene` and
@@ -1637,8 +1634,8 @@ figure reuses it.
 error), its values on a 61 × 61 grid for the panel's colours and for the
 automatic values (`niceLevels`: the largest step of 1, 2, 2.5 or 5 times a
 power of ten that gives five values strictly inside the function's range
-clipped to z), and each level as `Scene3D.levelSet` of `f − c` (the
-Qalculate contour when `f` does not compile), cut at a disc domain's edge
+clipped to z), and each level as `Scene3D.levelSet` of `f − c`
+(`Scene3D.contour` when `f` does not compile), cut at a disc domain's edge
 and lifted to `z = c`.  The gradient is a central difference.
 `criticalPoints` seeds Newton on ∇f (numerical Hessian) from each cell of a
 48 × 48 grid where both partial derivatives change sign, takes a root at a
@@ -1716,7 +1713,7 @@ and is nearer the viewer by more than the mesh's own error (1.5 % of the
 range plus a quarter of the quad's depth spread, as the curve lies on two of
 the surfaces and an edge-on quad is far from flat in depth).  Testing the
 drawn mesh, not the equations, keeps a surface clipped by the z range from
-hiding anything, and works for a surface only Qalculate can evaluate; a lone
+hiding anything, and works for any surface the mesh draws; a lone
 point that disagrees with both neighbours takes theirs.  Labels are placed
 last: every tick number, axis letter, sampled line and curve point is an
 obstacle, and each label takes, of eight directions at five distances, the
@@ -1739,7 +1736,7 @@ window growing, a click), and nothing a repaint draws is computed again
 until the next pass.  `Engine.remember` keeps a plot's samples
 (`Engine.sample`), a plane's geometry (an implicit curve, a region, a field:
 thousands of compiled values each) and a matrix or data summary, keyed by
-what they read; `evaluateDocument` forgets it all, since Qalculate's table
+what they read; `evaluateDocument` forgets it all, since the paper's values
 and `Compiled.functions` are the pass's.  `Pdf.mathLayout` keeps the sheet's
 formula boxes by source, style and `sheetPixels` (a face measures a pixel or
 two apart at another zoom); the PDF and the printer lay out afresh.  A zoom
@@ -1758,13 +1755,14 @@ two to trace, so the sheet does not trace it on the window's thread.
 `Plane.draw` is `Plane.layout`, plain data with no painter, then the
 painting; while the sheet draws, `Plane.defer` is `PaperForm.planeDefer`,
 which starts a `PlaneTask` with `Plane.request` (the plot, the paper's
-functions as source, and the window's `Compiled.qalculateConstant` value for
+functions as source, and the window's `Compiled.paperConstant` value for
 every name they write) and the sheet shows the plot as the last pass drew
 it, or a frame saying *Calculating…*, until the answer is kept with
-`Engine.keep` and the sheet is drawn again.  A worker has no Qalculate:
-`Plane.work` answers `{ window: true }` when a line needs Qalculate's samples
-or a name the request did not resolve, and the window traces that plot
-itself, so a worker's layout is the window's or none.  An answer for an
+`Engine.keep` and the sheet is drawn again.  The worker has no pass of its
+own: it samples a graph as the window would (`Engine.sampleNow`), and
+`Plane.work` answers `{ window: true }` only for a name the request did not
+resolve, and the window traces that plot itself, so a worker's layout is
+the window's or none.  An answer for an
 earlier pass (`Engine.pass`) is dropped and its task stopped.  The PDF, the
 printer and the region list leave `Plane.defer` null and trace in place.
 
@@ -1772,7 +1770,8 @@ printer and the region list leave `Plane.defer` null and trace in place.
 
 A deliberately simple vertical flow: heading, title, then regions in order,
 with a page break when the next region does not fit.  Math source is drawn with
-`MathLayout`; its result is text or LaTeX-drawn 2D on 5.12+, solve blocks show
+`MathLayout`; its result is drawn from its tree (`Pdf.shownResult`) or as
+text, solve blocks show
 their equations and answer, ODEs show their curves, a table uses
 `Tabular.draw`, and an image uses `Raster.draw`.  `Document.splitFlowText` splits a flow text region that is
 taller than a page before `pageMap`, so every line prints.  The same module
@@ -1932,8 +1931,8 @@ otherwise **Copy all** writes the page.
   variables, `+ - * /` and `^` with literal 0/1; definitions that resolve to
   finite scalars are constants.  Nonlinear equations fall back to Newton.
   Overdetermined systems use normal equations; weights are non-negative and
-  one per equation.  A one-equation/one-variable block may use Qalculate's
-  symbolic solver for units.
+  one per equation.  A one-equation/one-variable block or a square system
+  without guess, bounds or weights may use GiAC's exact solve for units.
 - An order-N region (`order: N`, 1–6 in the UI) reduces each variable to
   `[y_i, y_i', ..., y_i^(N-1)]`; `dy0` is the comma-separated list of the lower
   derivatives, grouped by derivative level (all first derivatives, then all
@@ -1960,8 +1959,8 @@ otherwise **Copy all** writes the page.
   first unit is kept, so an implicit right-hand side is read per that unit.
   Each `y0` may carry its own unit.  A slope is accepted when it is in the
   state's unit (implicit per x) or in state/x; compatible units are converted
-  with Qalculate.  Time states are kept in seconds because Qalculate prints
-  hours as hours, minutes and seconds.  A unitless slope for a unitful state,
+  by their exact factors (`Engine.odeConvert`).  Time states are kept in
+  seconds.  A unitless slope for a unitful state,
   a unitful slope for a unitless state, or an incompatible unit is an error.
   The state units become the plot legend and the result text.
 - The ODE `event` field is one expression per line (or semicolon), each over
@@ -1979,9 +1978,9 @@ otherwise **Copy all** writes the page.
 
 ## Known limits
 
-- Units in solve blocks come from the symbolic fallback: one equation or a
-  square system without guess, bounds or weights.  A weighted or nonlinear
-  numeric system that needs units returns an error.
+- Units in solve blocks come from GiAC's exact solve (one equation or a
+  square system without guess, bounds or weights) or from the unit-aware
+  least-squares path.
 - ODE units follow the implicit-per-x convention; time states display in
   seconds.  Fixed stiff steps are implicit Euler; with a tolerance they are
   adaptive implicit trapezoidal.  An extremely tight tolerance on a very
@@ -1997,8 +1996,9 @@ otherwise **Copy all** writes the page.
 - The 2D editor has no multi-region selection or drag-and-drop of a subtree
   outside the current canvas, and the local undo cursor history is coarse.
 - The default layout metrics assume STIX; another font changes the picture.
-- Qalculate 5.12+, when it is installed, gives LaTeX output and 2D results.  On 5.9 the
-  application still evaluates and falls back to text.
+- Without the `giacflow` library the calculus, `→`, a formula in free names
+  and the symbolic solves have no answer; what `Numeric` reads is answered
+  as with it.
 
 ## Tests
 

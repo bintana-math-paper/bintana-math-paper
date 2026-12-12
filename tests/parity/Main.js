@@ -84,8 +84,7 @@ class Parity {
             }
         return {
             format: "math-papper-parity-results/1",
-            engine: "Numeric, " + (Symbolic.Available ? "GiAC (" + GiacFlow.Version + "), " : "") +
-                    "then Qalculate " + Qalculate.Version,
+            engine: "Numeric" + (Symbolic.Available ? ", GiAC (" + GiacFlow.Version + ")" : ""),
             answers: answers
         };
     }
@@ -98,7 +97,6 @@ class Parity {
         const data = { format: "bintana-mathpaper/1", title: item.id,
                        precision: item.precision || 10, regions: regions };
         const document = Document.parse(JSON.stringify(data));
-        Engine.resetCalculator();
         engine.evaluateDocument(document, { scenes: false });
         const last = document.regions[document.regions.length - 1];
         const answer = Parity.answer(last);
@@ -115,7 +113,6 @@ class Parity {
 
     static evaluatePaper(engine, path) {
         const document = Document.parse(File.Load(path));
-        Engine.resetCalculator();
         engine.evaluateDocument(document, { scenes: false });
         const out = {};
         document.regions.forEach((region, index) => {
@@ -241,11 +238,6 @@ Parity.giacExponent = new Regex(/(?<=\d)e\+?(-?\d+)/);
 
 function Main() {
     const [mode, root, path] = Application.Arguments;
-    if (!Qalculate.Available) {
-        Console.WriteLine("parity: Qalculate is not loaded");
-        Application.Quit(2);
-        return;
-    }
     if (mode === "run" && root && path) {
         File.SaveJson(path, Parity.run(root));
         return;

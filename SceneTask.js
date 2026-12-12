@@ -4,25 +4,17 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * `PaperForm.nextScene` queues the scenes a paper still needs; building one
- * in the window held it for a second or two.  The worker has Qalculate (the
- * plugin declares `BTA_PLUGIN_WORKER_SAFE`) and the paper's functions as
- * source, so `Scene3D` runs there; the answer is `Scene3D.toData`, plain
- * data the window compiles again.  A worker without Qalculate answers
- * `unavailable` and the window builds that scene itself.
+ * in the window held it for a second or two.  The worker is sent the
+ * paper's functions as source, the value of every name the plot writes and
+ * GiAC's server (`Engine.sceneRequest`), so `Scene3D` runs there
+ * (`Engine.workScene`); the answer is `Scene3D.toData`, plain data the
+ * window compiles again.  A worker that fails, does not answer or meets a
+ * name it was not sent leaves that scene to the window.
  */
-import { Compiled, MathAst, Scene3D } from "mathpaper";
+import { Engine } from "mathpaper";
 
 export class SceneTask extends Task {
     Run(message) {
-        Compiled.functions = new Map();
-        for (const f of message.functions || [])
-            Compiled.functions.set(f.key, { params: f.params,
-                                            node: MathAst.parse(f.source),
-                                            source: f.source });
-        /* The worker has the calculator the pass left its definitions in. */
-        Compiled.constants = null;
-        Compiled.unresolved = false;
-        const scene = new Scene3D(message.region).build();
-        return { scene: scene.toData(), error: scene.errors.join("; ") };
+        return Engine.workScene(message);
     }
 }

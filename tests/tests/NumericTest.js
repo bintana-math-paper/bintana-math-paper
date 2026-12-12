@@ -143,7 +143,14 @@ class NumericTest extends Test {
                        ["zeta(1.001)", "1000.5772884759"], ["zeta(-7.5)", "0.00326903957260022"],
                        ["besselj(0, 1)", "0.765197686557967"], ["besselj(-1, 2)", "−0.576724807756873"],
                        ["besselj(0, 100)", "0.0199858503042231"],
-                       ["besselj(5, 0.01)", "0.000000000000026041558159916"]];
+                       ["besselj(5, 0.01)", "0.000000000000026041558159916"],
+                       ["Si(1)", "0.946083070367183"], ["Si(1000)", "1.57023312196877"],
+                       ["Ci(0.01)", "−4.02797952098239"], ["Ci(200)", "−0.00437844609302783"],
+                       ["Ei(-50)", "−3.78326402955046E−24"], ["Ei(10)", "2492.22897624188"],
+                       ["li(1000000)", "78627.5491594622"], ["digamma(0.5)", "−1.96351002602142"],
+                       ["digamma(-2.5)", "1.10315664064524"], ["airy(10)", "0.000000000110475325528987"],
+                       ["airy(-30)", "−0.0879681884568422"], ["bessely(3, 0.1)", "−5099.3323786129"],
+                       ["bessely(0, 50)", "−0.0980649954700771"]];
         for (const [source, shown] of cases)
             this.Eq(this.value(source, 15).text, shown, source);
         const g = this.value("gamma(0.5)", 30);
@@ -156,14 +163,23 @@ class NumericTest extends Test {
                    w.hi.Compare(new BigFloat(tail, 400, "Down")) >= 0, "erfc(12) inside");
         this.refuses("gamma(-3)", "division");
         this.refuses("gamma(0)", "division");
-        this.refuses("lambertw(-0.5)", "domain");
+        /* below −1/e, the complex value, the branch −1 its conjugate */
+        this.Eq(Numeric.evaluate(MathAst.parse("lambertw(-0.5)"), { digits: 15 }).text,
+                "−0.794023632344689 + 0.770111750510379i");
+        this.Eq(Numeric.evaluate(MathAst.parse("lambertw(-1000)"), { digits: 15 }).text,
+                "5.15016302463625 + 2.66419814329052i");
+        this.Eq(Numeric.evaluate(MathAst.parse("lambertw(-0.5, -1)"), { digits: 15 }).text,
+                "−0.794023632344689 − 0.770111750510379i");
+        this.Eq(Numeric.evaluate(MathAst.parse("lcm(4, 6, 10)"), {}).text, "60");
         this.refuses("lambertw(0.5, -1)", "domain");
         this.refuses("lambertw(1, 2)", "unsupported");
         this.refuses("gamma(2 m)", "mismatch");
         this.refuses("zeta(1)", "division");
-        /* the ones still to come are the calculator's meanwhile */
-        for (const name of Special.pendingNames)
-            this.refuses(name === "bessely" ? "bessely(0, 1)" : name + "(2)", "unsupported");
+        this.refuses("digamma(-2)", "division");
+        this.refuses("Ei(0)", "division");
+        this.refuses("li(1)", "division");
+        this.refuses("Ci(-1)", "domain");
+        this.refuses("bessely(0.5, 1)", "unsupported");
         this.refuses("besselj(2.5, 1)", "unsupported");
         /* the doubles a plot or a solver compiles */
         const near = (source, x, want, tolerance) => {
@@ -183,6 +199,10 @@ class NumericTest extends Test {
         near("zeta(x)", -7.5, 0.00326903957260022, 1e-13);
         near("besselj(0, x)", 30, -0.08636798358104040, 1e-13);
         near("besselj(5, x)", 0.01, 2.6041558159915984e-14, 1e-14);
+        near("Si(x)", 50, 1.5516170724859359, 1e-14);
+        near("Ei(x)", -2, -0.04890051070806112, 1e-14);
+        near("airy(x)", -4, -0.07026553294928952, 1e-14);
+        near("bessely(2, x)", 9, -0.22675568157464337, 1e-14);
     }
 
     /* Complex numbers (decision 5): principal branches as Mathcad's,
@@ -322,7 +342,7 @@ class NumericTest extends Test {
         this.Eq(this.compiled("x * 1 hp", ["x"]).fn([1]), 745.69987158227022);
         this.refusesToCompile("x + 2 m", ["x"], "mismatch");
         this.refusesToCompile("sin(x)", [{ name: "x", unit: "m" }], "mismatch");
-        this.refusesToCompile("Si(x)", ["x"], "function");
+        this.refusesToCompile("sinn(x)", ["x"], "function");
         this.refusesToCompile("x + q", ["x"], "name");
     }
 

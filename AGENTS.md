@@ -44,10 +44,8 @@ The application project is `project.btp`; it uses `mathpaper`, the runtime's
 `dialog` (`Confirm`, `AboutBox`) and the optional `giacflow` library (named
 `giacflow?` in `uses`, so a checkout without it still starts).  The
 library project is `lib/mathpaper/project.btp`.  A library names its
-dependencies in `uses`; this one names `qalculate?`, optional: the paper
-computes without it (`Engine.hasCalculator`), and it answers only the
-special functions still to come (`Special.pendingNames`) and the
-fallbacks the code names.  The `giacflow` library is the
+dependencies in `uses`; this one names `giacflow?`.  The paper has no
+calculator library: its numbers are `Numeric`'s, its calculus GiAC's.  The `giacflow` library is the
 sibling `../bintana-giac-flow`: its interface is enough for the application to
 start, and its program, `giac-flow-server`, gives the step actions
 (`GiacFlow.Available` false without it).  A `Task` is handed the program's
@@ -56,24 +54,18 @@ path (`GiacFlow.Server`, then `GiacFlow.Use` in the worker).
 ## Commands
 
 ```sh
-# Build the optional qalculate library if the sibling checkout has no build yet
-cd ../bintana-qalculate
-cmake -S . -B build && cmake --build build
-cd ../bintana-math-papper
-
 # Run the suite (checks the app and tests projects, then the library tests)
 ./tests/run.sh
 
 # Every menu item names its handler, without a window
 ./tests/menus.sh
 
-# Run against another runtime or qalculate build
+# Run against another runtime
 BINTANA=/path/to/bintana ./tests/run.sh
-QALCULATE_LIB=/path/to/lib ./tests/run.sh
 
 # The parity corpus (part of run.sh): the engine reproduces the answers frozen
 # in tests/parity/engine.json, case by case (tests/parity/qalculate.json is
-# Qalculate 5.9.0's, from before Numeric answered `=`)
+# Qalculate 5.9.0's, frozen when it still answered, kept to compare with)
 ./tests/parity.sh
 
 # Whether answers are right: judged against references no engine wrote (mpmath,
@@ -82,22 +74,22 @@ QALCULATE_LIB=/path/to/lib ./tests/run.sh
 python3 tests/parity/judge.py tests/parity/engine.json --show wrong
 ./tests/parity.sh run /tmp/answers.json
 python3 tests/parity/judge.py /tmp/answers.json --against tests/parity/qalculate.json
-BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
     ../bintana/build/bintana tests/parity giac "$PWD" /tmp/giac.json
 python3 tests/parity/cases.py   # rewrites cases.json from its references (complex too)
 
 # The library's costs with no display (not part of run.sh): compiled closures,
 # a paper's pass and Scene3D builds, Plot3D over a silent painter, the PDF, and
-# each solve and ODE path with its count of Qalculate.Eval calls
+# each solve and ODE path
 ./tests/perf.sh
 BINTANA=/usr/bin/bintana ./tests/perf.sh
 
 # A project check with no window
-BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
     ../bintana/build/bintana check .
 
 # The application, from a sibling runtime checkout
-BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
+BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
     ../bintana/build/bintana-gui .
 
 # Window and per-region PNGs through Widget.Capture(), on a private Xvfb
@@ -213,7 +205,7 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   `Dictionary.Get` for a name from a source, a file or a field; `bag[key]`
   answers `toString` and `constructor` for keys nobody put there.
 - **No local machine paths in public prose.**  README and docs describe
-  sibling checkouts as `../bintana`, `../bintana-qalculate`, or installed
+  sibling checkouts as `../bintana`, `../bintana-giac-flow`, or installed
   locations, never a particular home directory.
 - **Documentation changes with the feature.**  A new solver, region, field,
   user-visible shortcut or limitation updates `README.md`, the relevant
@@ -222,41 +214,38 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 
 ## Evaluation contracts
 
-- `Engine.resetCalculator()` (Qalculate.Reset and the paper's constants) is
-  called once per document pass; the Qalculate variable
-  table does not leak between papers.  The window calls it before it hands the
-  paper to the worker (`EvalTask`), never the worker: the reset builds a
-  calculator, and libqalculate's constructor sets the process's locale.
+- Each pass starts from the paper alone: definitions, compiled functions and
+  caches are the pass's (`Engine.paperValue`, `Compiled.functions`); no
+  table outlives a paper.
 - The pass runs in a worker and the window stays alive; while it runs the
-  window does not use Qalculate (`Engine.passing`), since there is one
-  calculator for the process.  A 3D plot's scene is built in the window after
+  window's plots wait for its definitions (`Engine.passing`).  A 3D plot's scene is built in the window after
   the answer, one per turn of the main loop (`Engine.sceneWork`,
   `PaperForm.nextScene`), and a new pass cancels those not built yet.  An
   answer whose inputs changed meanwhile is dropped for another pass.
 - `Engine.definition` recognises a name or a function signature; function
   parameters are local names and are excluded from dependency edges.  A name
   may start with a Greek letter.
-- `Engine.resetCalculator` is the reset: Qalculate's, then the paper's own
-  constants (ℊ, standard gravity); call it, not `Qalculate.Reset`, before a
-  pass.
 - An `=` region is `Numeric`'s when it can read it (`Engine.numericAnswer`):
   every shown digit right, a decimal (no exact form), SI's coherent units
   without a prefix unless `to` asks.  Its calculus is GiAC's (`Symbolic`,
   over the `giacflow` library's server), and no answer is shown unless
   `SymbolicCheck` agrees with it numerically.  Complex values are
   `Numeric`'s (principal branches, Mathcad's 10^-10 threshold).  What
-  neither takes (Y_n, Si, Ci, Ei, li, digamma, airy: `Special`'s
-  skeletons) is Qalculate's, until phase 7 ends.
+  neither answers is the region's error, saying why (`Engine.unanswered`:
+  a function the paper does not know, or GiAC's reason).
   A unit in a definite integral's or a limit's limits is a change of
   variable x = s U (`Symbolic.unitLimits`); limits of two dimensions or
-  on a temperature scale are the region's error.  The special functions gamma, beta,
-  erf, erfc and lambertw are `Special`'s, on `Numeric`'s intervals; the
+  on a temperature scale are the region's error.  The special functions --
+  gamma, beta, erf, erfc, lambertw (complex below −1/e), zeta, besselj,
+  bessely, digamma, Si, Ci, Ei, li, airy -- are `Special`'s, on `Numeric`'s
+  intervals with a bound on what each leaves out, and in doubles for the
+  closures (`Special.viaIntervals`); the
   vector calculus is GiAC's, component by component
   (`Symbolic.vectorAnswer`), every variable of grad's list left free.
 - A single letter the paper does not define is a name, not a non-SI unit or
-  a Qalculate constant (`Engine.symbolSource`), unless the source writes it
-  as a unit; a division by zero and a sum of different dimensions are errors
-  (`Engine.resultProblem`), never a value Qalculate left as it was.
+  a constant (`Engine.symbolSource`), unless the source writes it as a
+  unit; a division by zero and a sum of different dimensions are errors
+  (`Engine.numericErrors`).
 - Solve blocks are numeric by default.  Linear square systems use Gaussian
   elimination; overdetermined systems use normal equations (weighted when
   `weights` is present).  Nonlinear systems use Newton/Gauss-Newton with
@@ -268,8 +257,7 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   `Engine.compiled`), with the paper's names read when compiled from
   `Engine.paperValue` (Numeric's value of a definition); an
   expression that does not compile is evaluated with its values put in by
-  `Engine.calculator` (Numeric's, the calculator's only for what Numeric
-  does not read).  A fit stops on
+  `Engine.calculator` (Numeric's).  A fit stops on
   a step 1e-12 relative to its values, and its Jacobian is a four-point
   difference.  A unit block uses the unit-aware least-squares path (square or
   overdetermined); a missing unit is declared as `x [kg]` or inferred when it
@@ -280,9 +268,9 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   (the nonlinear one from a numerical Jacobian).  A nonlinear root also reports
   its iteration count and final residual.  A single equation/one variable may
   be solved symbolically for units: GiAC's roots, checked, the units constant
-  factors (`Engine.solveSymbolic`), the calculator's only where GiAC has
-  none; a variable whose unit is not declared takes its unit from GiAC's
-  root (`Engine.solvedQuantity`).
+  factors (`Engine.solveSymbolic`), and a square system with units the
+  same way (`Symbolic.system`); a variable whose unit is not declared takes
+  its unit from GiAC's root (`Engine.solvedQuantity`).
 - ODEs are explicit first-order equations or systems, integrated with RK4, or
   with adaptive Dormand-Prince 5(4) when `tolerance` is set.  State names are
   `y` for one equation and `y1..yn` for a system; initial values are comma
@@ -296,21 +284,19 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - `dsolve` is GiAC's `desolve` first (`Symbolic.dsolve`), checked in the
   equation and at its initial values (`Symbolic.solves`); what GiAC does not
   answer as one checked function in a form as good is `OdeSolve`'s, written
-  out by GiAC (`OdeSolve.shown`), not by Qalculate.
+  out by GiAC (`OdeSolve.shown`).
 - A definition's answer is the paper's (`Engine.ownDefinition`: Numeric's
   value of a name, a function's source, `Y(x) := dsolve(…)` worked out to
-  its solution); Qalculate is a mirror of the definitions
-  (`Engine.mirrorDefinition`) for what is still its own, and answers one
-  only when the paper cannot.  An `=` formula in names with no value is
-  GiAC's (`Symbolic.formula`).
+  its solution); a definition Numeric cannot evaluate (`p := x^2 + 1`) is
+  its formula, and a region that uses it says what it cannot do.  An `=`
+  formula in names with no value is GiAC's (`Symbolic.formula`).
 - `OdeSolve` solves, its algebra GiAC's (`OdeSolve.q`, translated from
   the solver's own dialect by `OdeSolve.giac`): linear with constant
   coefficients at any order, first order linear, Bernoulli, exact (μ(x),
   μ(y)), homogeneous, linear systems with constant coefficients; `diffeq`
   and `orthogonal` take a family of curves.  Every explicit answer is
   substituted back and refused when it fails.
-- An error belongs to its region; one bad region must not stop the others,
-  except a failed `Qalculate.Reset`, which fails the whole pass.
+- An error belongs to its region; one bad region must not stop the others.
 - The step engine is optional and unitless.  `StepSource` writes the paper's
   calculus in GiAC's orders and names and back; `StepsTask` runs the chain in
   a worker (the chain and its checks share one giac-flow server,
@@ -319,7 +305,7 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   `GiacFlow.Verify` in the sibling library checks the chain before the dialog
   shows it (start, end, claim, and each line's numeric difference);
   `StepSource.agrees` checks the engine's answer against the paper's own
-  Qalculate result at sample points, since a consistent chain may answer
+  result at sample points (`Numeric.approximate`, in SI), since a consistent chain may answer
   another problem a translation slip sent it; `StepSource.warnings` reads
   giac-flow's warning codes, never GiAC's text: a choice the engine did not
   prove (`root-choice`, `root-sign`, `unchecked-solutions`, `approximate`)

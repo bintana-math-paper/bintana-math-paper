@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# A conversion with no unit.  `circ(100 mm) to  =` is a state a paper can
+# A conversion with no unit.  `circ(100 mm) to  =` (circ the paper's own
+# circumference, 2πr) is a state a paper can
 # hold: the 2D editor wrote it once, and it could not open it again (the
 # source did not parse, so the region was drawn as text and nothing typed
 # into it).  Now:
@@ -32,9 +33,6 @@ fi
 
 if [[ -z ${BINTANA_LIB_PATH:-} ]]; then
     export BINTANA_LIB_PATH="$ROOT/lib"
-    if [[ -d $(dirname "$ROOT")/bintana-qalculate/build/lib ]]; then
-        BINTANA_LIB_PATH="$BINTANA_LIB_PATH:$(dirname "$ROOT")/bintana-qalculate/build/lib"
-    fi
     if [[ -d $(dirname "$ROOT")/bintana-giac-flow/build/lib/giacflow ]]; then
         BINTANA_LIB_PATH="$BINTANA_LIB_PATH:$(dirname "$ROOT")/bintana-giac-flow/build/lib"
     elif [[ -d $(dirname "$ROOT")/bintana-giac-flow/lib/giacflow ]]; then
@@ -62,7 +60,9 @@ cat > "$PAPER" <<'JSON'
   "margin": 48,
   "regions": [
     { "type": "math", "source": "circ(100 mm) to  =",
-      "page": 1, "x": 53, "y": 187, "width": 494, "height": 42 }
+      "page": 1, "x": 53, "y": 187, "width": 494, "height": 42 },
+    { "type": "math", "source": "circ(r) := 2*π*r",
+      "page": 1, "x": 53, "y": 320, "width": 494, "height": 42 }
   ]
 }
 JSON

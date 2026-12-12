@@ -115,7 +115,8 @@ export class StepsForm extends Form {
         }
         /* the chain is checked against itself; this checks it reached the
          * paper's own answer, so a translation slip cannot explain another
-         * problem.  Qalculate is the window's only while no pass runs.  An
+         * problem.  The paper's values are the window's only while no pass
+         * runs.  An
          * answer that rests on a choice the engine did not prove (its
          * warnings) is shown only when the paper's agrees with it. */
         const rests = StepSource.warnings(result.warnings);

@@ -2,15 +2,20 @@
 
 ## Unreleased
 
-- **Qalculate is optional.**  The paper computes without the qalculate
-  library: every example and template gives the same results with and
-  without it.  A one-sided limit (`limit(1/x, 0, x, 1)`), a Taylor
-  polynomial in several variables, a square system with units
-  (`x*3 m/s^2 = 6 N; y = 2 m`), `root(x, 3)`, `log(x, 10)` and
-  `matrix(2, 2, 1, 2, 3, 4)` are the paper's now.  Installed, it answers
-  only the special functions still to come (bessely, Si, Ci, Ei, li,
-  digamma, airy); without it those regions say so, and a misspelt
-  function (`sinn(x)`) is an error that names it instead of a product.
+- **No Qalculate.**  The paper is its own calculator: numbers and units
+  on intervals (every shown digit right), the calculus GiAC's, and the
+  qalculate library is no longer used or needed.  New to the paper: Bessel's
+  Y_n, digamma, Si, Ci, Ei, li and Airy's Ai, every digit right and in
+  plots; `lambertw` below −1/e (`lambertw(-0.5)` is `−0.7940236323 +
+  0.7701117505i`); one-sided limits; Taylor polynomials in several
+  variables; square systems with units (`x*3 m/s^2 = 6 N; y = 2 m`);
+  `root(x, 3)`, `log(x, 10)`, `sinc`, `lcm(4, 6, 10)` and
+  `matrix(2, 2, 1, 2, 3, 4)`.  A result's LaTeX (**Copy result as LaTeX**,
+  **File > Export LaTeX**) is written from its tree.  What the paper cannot
+  answer is the region's error and says why: `sinn(x) =` is *sinn is not a
+  function the paper knows*, not a product.  Numbers a space apart are a
+  product (`4 1/s` is 4 Hz).  Return on a word that is complete already
+  (`kg`) keeps it instead of taking the completion (`kgf`).
 - **Some 150 units**, from one file anyone can extend
   (`lib/mathpaper/UnitCatalog.js`: a line per unit, its definition in the
   units above it).  New: torr, mmHg, inHg, ksi, kgf, kip, poundal, slug,

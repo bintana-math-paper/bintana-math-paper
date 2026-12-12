@@ -6,8 +6,9 @@
  * An implicit curve, a region or a field is thousands of compiled values,
  * a second or more the first time the sheet shows it.  `PaperForm.planeDefer`
  * hands `Plane.request` here and draws the answer when it comes; the worker
- * has no Qalculate, so `Plane.work` answers `{ window: true }` for a plot
- * that needs it and the window traces that one itself.
+ * has only what the request carries, so `Plane.work` answers
+ * `{ window: true }` for a plot that needs more (a name the request did not
+ * resolve) and the window traces that one itself.
  */
 import { Plane } from "mathpaper";
 

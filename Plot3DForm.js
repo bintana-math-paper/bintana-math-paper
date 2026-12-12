@@ -7,14 +7,14 @@
  * to three surfaces, the curve they meet in, the range, the references, the
  * level curves of one surface (with a gradient and its critical points) and
  * the side panel.  The preview builds a scene from the fields as they stand
- * -- Qalculate still holds the paper's definitions from the last pass -- a
+ * -- with the paper's definitions from the last pass -- a
  * moment after the last change, and draws it with the sheet's `Plot3D`.
  * Dragging it turns the view (a draft while the button is down); the view is
  * kept beside the region, so OK after only a turn costs no new geometry.
  *
- * While the paper is being evaluated in its worker, the preview waits: the
- * process has one Qalculate, the worker holds it for the pass, and a scene
- * built here would share -- and could reset -- the pass's definitions.
+ * While the paper is being evaluated in its worker, or a scene built in
+ * one, the preview waits: the definitions a scene reads are the worker's
+ * until its answer is applied (`Engine.passing`).
  */
 "use strict";
 
@@ -172,9 +172,9 @@ export class Plot3DForm extends Form {
 
     /* A new scene from the fields, then a redraw.  An error is the
      * preview's, as it would be the region's on the sheet.  A pass in the
-     * worker owns Qalculate, so the scene waits for it: asking now would
-     * both block on the calculator's lock and mix definitions with the
-     * pass (see the note at the top). */
+     * worker comes first, so the scene waits for it: built now, it would
+     * read the definitions the pass is replacing (see the note at the
+     * top). */
     preview() {
         if (this.closed)
             return;

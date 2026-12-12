@@ -776,12 +776,12 @@ class PaperForm extends Form {
         Regions.Clear();
     }
 
-    /* A pass is a worker's (`EvalTask`): the window resets the calculator,
-     * sends the paper, and stays alive while it is evaluated; the answer is
-     * applied only if no input changed meanwhile, and another pass is started
-     * when one did.  Where no worker can evaluate -- a runtime without plugins
-     * in tasks, a qalculate.so built before it -- the pass is the window's,
-     * as before (`recalculateHere`). */
+    /* A pass is a worker's (`EvalTask`): the window sends the paper, and
+     * stays alive while it is evaluated; the answer is applied only if no
+     * input changed meanwhile, and another pass is started when one did.
+     * Where no worker can evaluate -- a runtime without tasks, a worker that
+     * does not start or answer -- the pass is the window's, as before
+     * (`recalculateHere`). */
     recalculate() {
         this.refreshRedefinitions();
         if (this.timer) {
@@ -801,14 +801,11 @@ class PaperForm extends Form {
          * when nothing was pending, that derived change is not an edit and
          * must not become an undo step of its own. */
         const clean = this.snapshot() === this.committed;
-        /* the reset below takes the definitions the scenes would read */
+        /* a new pass takes the definitions the scenes would read */
         this.cancelScenes();
         let message;
         try {
             message = Engine.passMessage(this.document);
-            /* on this thread: the reset builds a calculator, and its
-             * constructor sets the process's locale */
-            Engine.resetCalculator();
         } catch (error) {
             this.recalculateHere();
             return;
@@ -1052,9 +1049,9 @@ class PaperForm extends Form {
     }
 
     /* One scene, in a worker: `SceneTask` builds it with the paper's
-     * functions and Qalculate, and answers `Scene3D.toData`; the window
-     * compiles it again.  A worker without Qalculate, or a failed answer,
-     * builds that one here as before. */
+     * functions, and answers `Scene3D.toData`; the window compiles it
+     * again.  A worker that does not answer, or a failed answer, builds
+     * that one here as before. */
     startScene(job) {
         const task = new SceneTask();
         job.task = task;
@@ -2504,8 +2501,8 @@ class PaperForm extends Form {
      * pass is dropped; one the worker could not give, a failed start or an
      * error leave the plot to the window, as the PDF always does. */
     planeDefer(key, request) {
-        /* while a worker evaluates, Qalculate is its: the request waits for
-         * the answer, which draws the sheet again */
+        /* while a worker evaluates, the definitions are its: the request
+         * waits for the answer, which draws the sheet again */
         if (Engine.passing)
             return true;
         if (this.planePass !== Engine.pass) {
@@ -6335,14 +6332,10 @@ class PaperForm extends Form {
 
     MnuHelpNotation_Click() { this.openNotation(); }
     MnuHelpAbout_Click() {
-        /* the calculator is optional: only what the paper does not work
-         * out itself is its (a few special functions) */
-        const version = (typeof Qalculate !== "undefined" && Qalculate.Available)
-                      ? Qalculate.Version : "not installed";
         AboutBox.Show({
             Name: "Math Papper",
             Summary: Locale.Text("A calculation paper: text, live math with units, " +
-                                   "plots, solve blocks and ODEs.\nQalculate {0}", version),
+                                   "plots, solve blocks and ODEs."),
             Copyright: "GPL-2.0-or-later",
             Website: "https://github.com/bintana-math-paper/bintana-math-paper",
             Icon: "accessories-calculator"
@@ -6416,7 +6409,7 @@ class PaperForm extends Form {
             items.push({ name: "MnuCtxFacts", text: "What is this?" });
             if (region.result || region.latex)
                 items.push({ name: "MnuCtxCopyResult", text: "Copy result" });
-            if (region.latex && region.latex !== region.result)
+            if (Latex.result(region) && Latex.result(region) !== region.result)
                 items.push({ name: "MnuCtxCopyLatex",
                              text: "Copy result as LaTeX" });
             if (region.type === "text") {
@@ -6961,9 +6954,10 @@ class PaperForm extends Form {
     }
     MnuCtxCopyLatex_Click() {
         const region = this.selectedRegion();
-        if (!region || !region.latex)
+        const latex = Latex.result(region);
+        if (!latex)
             return;
-        Clipboard.Copy(region.latex);
+        Clipboard.Copy(latex);
         this.Status.Text = "Copied the result as LaTeX";
     }
     MnuCtxPage_Click() {

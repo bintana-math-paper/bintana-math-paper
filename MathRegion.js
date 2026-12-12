@@ -123,8 +123,9 @@ class MathRegion extends Component {
         if (data.approximate)
             text = "≈ " + text;
         if (data.definition && data.name) {
-            /* A function definition answers with Qalculate's escaped body
-             * ("\x^2"); the source is what the person wrote, so show that. */
+            /* A function definition answers with no text (its value is its
+             * source, `Engine.ownDefinition`); the source is what the person
+             * wrote, so show that. */
             if (data.name.indexOf("(") >= 0)
                 text = "";
             else
@@ -1549,12 +1550,18 @@ class MathRegion extends Component {
                 if (count) {
                     this.completeAt = (this.completeAt +
                                        (key === "Down" ? 1 : count - 1)) % count;
+                    this.completeMoved = true;
                     this.completeList.Index = this.completeAt;
                 }
                 return true;
             }
-            if (key === "Return" || key === "Tab" ||
-                key === "ISO_Left_Tab") {
+            /* Return on a word that is complete already (`kg`, which `kgf`
+             * extends) keeps it and goes on as Return does; Tab, or an
+             * arrow first, takes the offer */
+            const word = key === "Return" && !this.completeMoved ? this.currentWord() : null;
+            const whole = word && this.completion.indexOf(word.text) >= 0;
+            if (!whole && (key === "Return" || key === "Tab" ||
+                           key === "ISO_Left_Tab")) {
                 this.applyCompletion(this.completeAt);
                 return true;
             }
@@ -2136,6 +2143,7 @@ class MathRegion extends Component {
         }
         this.completeItems = matches;
         this.completeAt = 0;
+        this.completeMoved = false;
         this.completeList.Items = matches;
         this.completeList.Index = 0;
         const options = { Position: "Bottom", Arrow: false,

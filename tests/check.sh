@@ -22,9 +22,6 @@ fi
 
 if [[ -z ${BINTANA_LIB_PATH:-} ]]; then
     export BINTANA_LIB_PATH="$ROOT/lib"
-    if [[ -d $(dirname "$ROOT")/bintana-qalculate/build/lib ]]; then
-        BINTANA_LIB_PATH="$BINTANA_LIB_PATH:$(dirname "$ROOT")/bintana-qalculate/build/lib"
-    fi
     if [[ -d $(dirname "$ROOT")/bintana-giac-flow/build/lib/giacflow ]]; then
         BINTANA_LIB_PATH="$BINTANA_LIB_PATH:$(dirname "$ROOT")/bintana-giac-flow/build/lib"
     elif [[ -d $(dirname "$ROOT")/bintana-giac-flow/lib/giacflow ]]; then
