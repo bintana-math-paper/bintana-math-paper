@@ -302,6 +302,9 @@ const solverCases = [
     ["ode, stiff -1000*y, 100 steps", { type: "ode", expression: "-1000*y", x0: "0", y0: "1", x1: "1", steps: "100", stiff: true }],
     ["ode, RK4 with an event, 100 steps", { type: "ode", expression: "-y", x0: "0", y0: "1", x1: "2", steps: "100", event: "y - 0.5" }],
     ["ode, second order, 100 steps", { type: "ode", order: 2, expression: "-y", x0: "0", y0: "1", dy0: "0", x1: "1.57079632679", steps: "100" }],
+    ["solve, units, nonlinear (x [m], y [s])", { type: "solve", equations: "x^2 + (3 m/s)^2*y^2 = 25 m^2\nx = 1 m/s * y + 1 m", variables: "x [m], y [s]", guess: "2, 1" }],
+    ["dae, y1' = -y2 with y1 + y2 = 1, 100 steps", { type: "ode", dae: true, expression: "y1' = -y2\n0 = y1 + y2 - 1", x0: "0", y0: "0, 1", x1: "1", steps: "100" }],
+    ["dae with an event, 100 steps", { type: "ode", dae: true, expression: "y1' = -y2\n0 = y1 + y2 - 1", x0: "0", y0: "0, 1", x1: "1", steps: "100", event: "y1 + 0.5" }],
     ["ode, van der Pol, Dormand-Prince 1e-6", { type: "ode", expression: "y2\n(1 - y1^2)*y2 - y1", x0: "0", y0: "2, 0", x1: "20", steps: "200", tolerance: "1e-6" }]
 ];
 

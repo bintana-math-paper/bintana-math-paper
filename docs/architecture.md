@@ -398,13 +398,16 @@ in km, its x in min); a paper's name is the `constant` callback's number or
 calculator.  A domain is `NaN`, not a throw.  `Engine.compiled` keeps one per
 expression for the pass (`Engine.compiledCache`, cleared by
 `evaluateDocument`), and `Engine.nonlinearResidual`, `expressionValue`,
-`odeSlope` and `odeEventValue` use it, with the paper's names through
-`Compiled.qalculateConstant`; an expression that does not compile (a
-function `Numeric` lacks, a name whose value has a unit) keeps the Qalculate
-path.  A nonlinear solve asks Qalculate nothing, and a hundred RK4 steps with
-units only read x0, x1 and y0 (`testCompiledSolvers`; `tests/perf.sh`
-measures each path).  The DAE and the unit solve block still substitute
-text.
+`odeSlope`, `odeEventValue`, `unitResidualNumber`, `daeResidualNumber` and
+`daeEventValue` use it, with the paper's names through
+`Compiled.qalculateConstant`.  A DAE line's `y'` is a variable of its own
+(`Engine.compiledDae`), in the state's unit per x's; a residual in units is
+given in the equation's unit as Qalculate named it once
+(`Engine.compiledInUnit`).  An expression that does not compile (a function
+`Numeric` lacks, a name whose value has a unit) keeps the Qalculate path.  A
+nonlinear solve asks Qalculate nothing, and a hundred RK4 or DAE steps, or a
+solve block with units, only read their inputs and units
+(`testCompiledSolvers`; `tests/perf.sh` measures each path).
 
 ### `Formatter.js`
 

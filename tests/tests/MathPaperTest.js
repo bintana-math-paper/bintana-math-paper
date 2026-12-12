@@ -1169,6 +1169,28 @@ class MathPaperTest extends Test {
                        ode.regions[0].result);
             this.Check(calls < 20, "100 RK4 steps with units ask Qalculate " + calls +
                        " times, only to read x0, x1 and y0");
+
+            /* a solve block with units: each equation's unit is read once */
+            const units = this.doc();
+            units.regions.push({ type: "solve", variables: "x [m], y [s]", guess: "2, 1",
+                                 equations: "x^2 + (3 m/s)^2*y^2 = 25 m^2\nx = 1 m/s * y + 1 m" });
+            calls = 0;
+            new Engine().evaluateDocument(units);
+            this.Eq(units.regions[0].error, "");
+            this.Eq(units.regions[0].result, "x = 2.45241747 m, y = 1.45241747 s");
+            this.Check(calls < 20, "a nonlinear solve with units asks Qalculate " + calls +
+                       " times");
+
+            /* a DAE and its event: y' is a variable of the compiled line */
+            const dae = this.doc();
+            dae.regions.push({ type: "ode", dae: true, expression: "y1' = -y2\n0 = y1 + y2 - 1",
+                               x0: "0", y0: "0, 1", x1: "1", steps: "100", event: "y1 + 0.5" });
+            calls = 0;
+            new Engine().evaluateDocument(dae);
+            this.Eq(dae.regions[0].error, "");
+            this.Check(dae.regions[0].result.indexOf("(event)") > 0, dae.regions[0].result);
+            this.Check(calls < 20, "100 DAE steps with an event ask Qalculate " + calls +
+                       " times");
         } finally {
             Qalculate.Eval = original;
         }
