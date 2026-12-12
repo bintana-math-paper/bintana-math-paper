@@ -1303,7 +1303,13 @@ written, GiAC integrates −sin x / cos x in half angles), and a determinant
 is written out by cofactors (GiAC's `det` turns sin and cos into tangents
 of half angles).  `OdeSolve.fromGiac` reads the answer back: `oz_c` is
 `\c`, a list of one root is that root, `(u)^(1/3)` is `cbrt(u)`.  The
-queries write decimals as fractions and e^u as exp(u).  `Engine.evaluate` shows a solved equation's exact side
+queries write decimals as fractions and e^u as exp(u).  A server per call
+costs some 5 ms (a C++ program's start and Giac's), so independent queries
+go in one call as a list (`OdeSolve.many`, `OdeSolve.numerics`: a row of
+coefficients, a system's matrices, the initial values, the minors and
+integrals of variation of parameters), a polynomial's roots are read from
+the one list `csolve` gives, and every answer is kept across passes
+(`OdeSolve.kept`, bounded): GiAC's answers are repeatable.  `Engine.evaluate` shows a solved equation's exact side
 only (`Engine.exactPart`).  `diffeq(family, C)` and `orthogonal(family,
 C)` (`OdeSolve.family`) solve the family for C = c(x, y); along a curve c
 does not change, so y' = −c_x / c_y, the family's equation (shown with
