@@ -30,6 +30,8 @@
     "Mathml.js",
     "ResultFormat.js",
     "Units.js",
+    "Numeric.js",
+    "Formatter.js",
     "StepSource.js"
   ]
 }

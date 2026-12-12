@@ -292,8 +292,10 @@ The suite is a `main` project: a test that does not go through GTK proves
 nothing about a `Widget`, and a test that needs a frame must wait on a
 condition, not count frames.
 
-- Pure library tests live in `tests/tests/MathPaperTest.js`, and `Units`' in
-  `tests/tests/UnitsTest.js`.
+- Pure library tests live in `tests/tests/MathPaperTest.js`, `Units`' in
+  `tests/tests/UnitsTest.js`, and `Numeric`'s and `Formatter`'s in
+  `tests/tests/NumericTest.js` and `tests/tests/FormatterTest.js` (which need
+  a runtime with `BigFloat`).
 - Tests for text rendering use `Drawing.Save` and `File.Info`; the core test
   project has no `Probe.Image` or `Probe.Pdf`.
 - Checks print the number of tests; read it.  A parser that stops seeing a

@@ -1,0 +1,183 @@
+"use strict";
+
+/*
+ * Numeric: an expression's value on intervals of BigFloat, every digit shown
+ * right.  The cancellations of the plan's §2.4, where a double keeps a few
+ * digits or none, at 10, 15 and 30 digits; references by mpmath at 300 digits,
+ * rounded with Python's decimal (mpmath's own nstr rounds twice: it said
+ * ...667 for sinh(0.0001) - 0.0001, which is 1.6666666675000...02e-13), and
+ * written in the general form: Qalculate's, with the trailing zeros gone.
+ */
+class NumericTest extends Test {
+
+    value(source, digits) {
+        return Numeric.evaluate(MathAst.parse(source), { digits: digits || 10 });
+    }
+
+    refuses(source, kind) {
+        let error = null;
+        try {
+            this.value(source);
+        } catch (e) {
+            error = e;
+        }
+        this.Check(error instanceof NumericError, source + " is refused");
+        if (error instanceof NumericError)
+            this.Eq(error.kind, kind, source);
+    }
+
+    testCancellations() {
+        const cases = [
+            ["(1 + 0.05/31536000)^31536000", "1.051271096", "1.05127109633435", "1.05127109633435455501160300547"],
+            ["1 - cos(0.001)", "0.0000004999999583", "0.000000499999958333335", "0.000000499999958333334722222197420635"],
+            ["1 - cos(0.000001)", "5E−13", "0.000000000000499999999999958", "0.000000000000499999999999958333333333334722"],
+            ["exp(1e-6/0.025852) - 1", "0.0000386824749", "0.000038682474899921", "0.000038682474899921007407231542839"],
+            ["exp(6.62607015e-34*299792458/(1.380649e-23*300)) - 1", "0.00004796037931", "0.0000479603793123516", "0.0000479603793123515524692786823071"],
+            ["1/sqrt(1 - 30^2/299792458^2) - 1", "5.006925252E−15", "0.00000000000000500692525224132", "0.00000000000000500692525224132054873412713928"],
+            ["1/sqrt(1 - 3000000^2/299792458^2) - 1", "0.00005007301323", "0.0000500730132313128", "0.0000500730132313128412887412133245"],
+            ["6371000 - sqrt(6371000^2 - 100^2)", "0.0007848061529", "0.000784806152928576", "0.000784806152928576416392603364718"],
+            ["3.986004418e14*(1/6371000 - 1/6371001)", "9.820248946", "9.82024894566557", "9.82024894566556937925756684446"],
+            ["2.5*(1 + 0.000012*0.1) - 2.5", "0.000003", "0.000003", "0.000003"],
+            ["ln(101325) - ln(101320)", "0.0000493473809", "0.0000493473808977735", "0.0000493473808977734626291096231751"],
+            ["sinh(0.0001) - 0.0001", "1.666666668E−13", "0.00000000000016666666675", "0.000000000000166666666750000000019841269844"],
+            ["1 - cos(1e-30)", "5E−61", "5E−61", "5E−61"],
+            ["(1 + 1e-12)^1e12 - e", "−1.359140914E−12", "−0.00000000000135914091422828", "−0.00000000000135914091422827673850876786253"]
+        ];
+        for (const [source, ten, fifteen, thirty] of cases) {
+            this.Eq(this.value(source, 10).text, ten, source + " to 10");
+            this.Eq(this.value(source, 15).text, fifteen, source + " to 15");
+            this.Eq(this.value(source, 30).text, thirty, source + " to 30");
+        }
+    }
+
+    testExact() {
+        const third = this.value("1/3");
+        this.Eq(third.text, "0.3333333333");
+        this.Eq(third.exact, false);
+        const sum = this.value("1/2 + 1/4");
+        this.Eq(sum.text, "0.75");
+        this.Eq(sum.exact, true);
+        this.Eq(this.value("2^10").text, "1024");
+        this.Eq(this.value("2^64").text, "1.844674407E19");
+        this.Eq(this.value("10^400").text, "1E400");
+        this.Eq(this.value("100!").text, "9.332621544E157");
+        this.Eq(this.value("10!", 7).text, "3628800");
+        this.Eq(this.value("50%").text, "0.5");
+        this.Eq(this.value("pi", 20).text, "3.1415926535897932385");
+        this.Eq(this.value("e", 20).text, "2.7182818284590452354");
+    }
+
+    /* Decision 23, provisionally: what no bits make a point is 0 at 4096. */
+    testZero() {
+        this.Eq(this.value("sqrt(2)^2 - 2").text, "0");
+        this.Eq(this.value("cos(pi/2)").text, "0");
+        this.Eq(this.value("sin(pi)").text, "0");
+        this.Eq(this.value("1 - 1").text, "0");
+        this.Eq(this.value("1 - 1").exact, true);
+    }
+
+    testFunctions() {
+        this.Eq(this.value("sin(1e22)", 15).text, "−0.852200849767189");
+        this.Eq(this.value("sin(pi/2)").text, "1");
+        this.Eq(this.value("cos(0)").text, "1");
+        this.Eq(this.value("atan(1)*4", 15).text, "3.14159265358979");
+        this.Eq(this.value("log(8, 2)").text, "3");
+        this.Eq(this.value("log10(1000)").text, "3");
+        this.Eq(this.value("root(-8, 3)").text, "−2");
+        this.Eq(this.value("cbrt(27)").text, "3");
+        this.Eq(this.value("abs(-2.5)").text, "2.5");
+        this.Eq(this.value("floor(-2.5)").text, "−3");
+        this.Eq(this.value("round(2.5)").text, "3");
+        this.Eq(this.value("round(-2.5)").text, "−3");
+        this.Eq(this.value("cosh(0)").text, "1");
+        this.Eq(this.value("tanh(1)", 15).text, "0.761594155955765");
+        this.Eq(this.value("asinh(-1)", 15).text, "−0.881373587019543");
+        this.Eq(this.value("acosh(2)", 15).text, "1.31695789692482");
+        this.Eq(this.value("atanh(0.5)", 15).text, "0.549306144334055");
+        this.Eq(this.value("asin(1)", 15).text, "1.5707963267949");
+        this.Eq(this.value("acos(-1)", 15).text, "3.14159265358979");
+        this.Eq(this.value("if(2 > 1, 10, 20)", 2).text, "10");
+        this.Eq(this.value("(-2)^3").text, "−8");
+        this.Eq(this.value("2^0.5", 15).text, "1.4142135623731");
+    }
+
+    testRefusals() {
+        this.refuses("1/0", "division");
+        this.refuses("1/(1 - 1)", "division");
+        this.refuses("sqrt(-1)", "domain");
+        this.refuses("ln(0)", "domain");
+        this.refuses("ln(-1)", "domain");
+        this.refuses("(-8)^(1/3)", "domain");
+        this.refuses("asin(2)", "domain");
+        this.refuses("2.5!", "domain");
+        this.refuses("q + 1", "name");
+        this.refuses("gamma(2)", "function");
+    }
+
+    /* The corpus' units, conversions and errors (tests/parity/cases.json),
+     * whose references are the units' definitions, in SI: the value to 25
+     * digits, the dimensions, and a conversion's unit. */
+    testUnitsCorpus() {
+        const path = Path.Join(Application.Directory, "parity", "cases.json");
+        const cases = File.LoadJson(path).cases.filter((c) =>
+            c.group === "units" || c.group === "conversions" || c.group === "errors");
+        this.Check(cases.length >= 100, "the corpus has its unit cases: " + cases.length);
+        const tolerance = new BigFloat("1e-24", 256);
+        for (const c of cases) {
+            const source = c.source.replace(new Regex(/\s*=\s*$/), "");
+            let result = null, error = null;
+            try {
+                result = Numeric.evaluate(MathAst.parse(source), { digits: 25 });
+            } catch (e) {
+                error = e;
+            }
+            if (c.reference.error) {
+                this.Check(error instanceof NumericError, source + " is refused");
+                continue;
+            }
+            this.Check(result !== null, source + ": " + (error && error.message));
+            if (!result)
+                continue;
+            this.Eq(result.dims.join(" "), c.reference.dims, source + " dims");
+            const ref = new BigFloat(c.reference.value, 256);
+            const off = result.si.lo.Sub(ref, 256).Abs();
+            const scale = ref.Sign === 0 ? new BigFloat(1, 256) : ref.Abs();
+            this.Check(off.Compare(scale.Mul(tolerance, 256)) <= 0,
+                       source + ": " + result.si.lo.ToText(30) + " != " + c.reference.value);
+            if (c.reference.unit)
+                this.Eq(result.unit, c.reference.unit, source + " unit");
+        }
+    }
+
+    testUnitsShown() {
+        this.Eq(this.value("3 psi").text, "20684.27188 Pa");
+        this.Eq(this.value("60 mph to km/h").text, "96.56064 km/h");
+        this.Eq(this.value("68 °F to °C").text, "20 °C");
+        this.Eq(this.value("20 °C - 10 °C").text, "10 K");
+        /* a temperature is shown in the system's (K), as Units.format does */
+        this.Eq(this.value("20 °C + 5 K").text, "298.15 K");
+        this.Eq(this.value("20 °C + 5 K to °C").text, "25 °C");
+        this.Eq(this.value("1 hp to W", 20).text, "745.69987158227022 W");
+        this.Eq(this.value("3 kg * 9.8 m/s^2").text, "29.4 N");
+        this.Eq(this.value("1 kN", 4).text, "1000 N");
+        this.Eq(Numeric.evaluate(MathAst.parse("1 kN"), { digits: 4, prefixes: true }).text, "1 kN");
+        this.Eq(Numeric.evaluate(MathAst.parse("1 m"), { digits: 4, system: "US" }).text, "3.281 ft");
+        this.Eq(this.value("sqrt(4 m^2)").text, "2 m");
+        this.Eq(this.value("2 m / 4 m").text, "0.5");
+        this.Eq(this.value("1 rpm to Hz").text, "0.1047197551 Hz*rad");
+        this.Eq(this.value("90 ° to rad", 15).text, "1.5707963267949 rad");
+        this.Eq(this.value("c * 1 s", 9).text, "299792458 m");
+        this.refuses("2 m to s", "conversion");
+        this.refuses("2 m + 3", "mismatch");
+        this.refuses("20 °C + 5 °C", "affine");
+        this.refuses("2 * 20 °C", "affine");
+        this.refuses("sin(2 m)", "mismatch");
+        this.refuses("1 m / 0 s", "division");
+    }
+
+    testNames() {
+        const names = new Map([["a", "2"], ["b", "a^2 + 1"]]);
+        const r = Numeric.evaluate(MathAst.parse("b * 3"), { names: names, digits: 3 });
+        this.Eq(r.text, "15");
+    }
+}

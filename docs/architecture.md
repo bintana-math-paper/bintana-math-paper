@@ -35,6 +35,7 @@ lib/mathpaper
       ├── OdeSolve
       ├── StepSource (the optional giac engine's bridge)
       ├── Units (quantities without Qalculate; not wired yet)
+      ├── Numeric ── Formatter (values on BigFloat intervals; not wired yet)
       ├── Plot ── Plane
       ├── Scene3D ── Plot3D
       └── Pdf
@@ -339,10 +340,74 @@ never `m³` or `m/s`).  `°C` and `°F` take a difference (another temperature
 subtracted, a difference in K added) and a conversion; anything else is a
 `UnitError` of kind `affine`.  Errors carry a `kind` (`syntax`, `unknown`,
 `mismatch`, `conversion`, `affine`) for the evaluator to word.
+A unit's factor and offset are exact text in `Units.rows` (`pi/180`,
+`4.4482216152605/0.0254^2`, `745.69987158227022`); `Units.unit` answers them
+as `exact` and `offsetExact` beside the doubles, composed as the unit
+expression is, so `Numeric` reads a unit at its own bits.
 `Units.constant` has the constants the paper knows by name, with their units:
 `c`, `G` and `ℊ`.  `testUnitsAgreeWithQalculate` holds every catalog unit and
 a few combinations to Qalculate's value while both exist; horsepower is the
 one difference, Qalculate's being 1.5e-7 off 550 ft·lbf/s.
+
+### `Numeric.js`
+
+An expression's value with every digit it shows right, and its unit, the
+second piece of Qalculate's replacement; nothing calls it yet.
+`Numeric.evaluate(node, { digits, names, system, prefixes })` evaluates a
+`MathAst` on intervals of the runtime's
+`BigFloat` (two values, every operation rounded down for one and up for the
+other, so the exact value is between them).  At 128 bits first; while the two
+ends differ in the digits to show, or the interval touches 0 without being
+it, the whole expression is evaluated again with twice the bits, up to 4096.
+There an interval narrower than 2^-2000 around 0 is `0` (`sqrt(2)^2 - 2`,
+`cos(pi/2)`: decision 23, provisionally), and anything else unsettled is shown
+with the digits both ends agree on, or as `value±error`.  An operation that
+cannot decide at the bits it has -- a divisor or a square root's argument that
+may be zero, a condition too close to call -- asks for more bits too; at 4096
+that is a `NumericError` of kind `precision`.  The functions are `Compiled`'s,
+with Qalculate's meanings; sin and cos find their extremes inside the
+interval, and the hyperbolic functions are written on `Exp` and `Log`, whose
+cancellations near 0 the bits absorb.  Errors carry a `kind` (`syntax`,
+`name`, `function`, `domain`, `division`, `overflow`, `unsupported`,
+`precision`).  Units, matrices, complex numbers and the special functions
+libbf lacks (gamma, erf, Bessel) are not there yet.
+
+A value carries `Units`' eight dimension exponents: a unit symbol is its exact
+factor to SI, a single letter outside SI (`h`, `d`, `t`) a unit only where a
+unit is written (after a number or a quantity, as `Engine.symbolSource`
+reads it), `c`, `G` and `ℊ` the constants.  Sums need the same dimensions; a
+function takes a number (an angle is one), except `sqrt`, `cbrt`, `root`,
+`abs`, `floor`, `ceil` and `round`, which keep the unit; `20 °C` is the
+number after which `°C` is written, and `°C`/`°F` follow decision 25 as
+`Units.sum` does.  The result is shown in the unit `to` asks for (one of its
+dimensions, or a `conversion` error), else in the system's (`system`,
+`prefixes`: decision 24, `Units.format`), its interval divided by that unit's
+exact factor.  `NumericTest` holds the plan's §2.4 cancellations at 10, 15
+and 30 digits to mpmath at 300 (a double keeps four digits of
+`1 - cos(1e-6)` and none of `(1 + 1e-12)^1e12 - e`), and the parity corpus'
+105 unit, conversion and error cases to their definitions at 25 digits.
+
+### `Formatter.js`
+
+How `Numeric` writes a value, and the reason its digits are right: both ends
+of the interval are rounded to what will be shown, and only when they agree
+is that the answer; otherwise `Numeric` evaluates again with more bits.  The
+general form is Qalculate's (`digits` significant, an exponent once the number
+needs more digits than that before or after the point: `1.844674407E19`,
+`5E−13`), with the trailing zeros gone, as `ResultFormat` without `trailing`
+does -- an interval cannot tell `0.1 + 0.2` is exactly 0.3.  `ResultFormat`'s
+modes (decimal, scientific, engineering, `places`, `threshold`, `trailing`) are
+applied to the value, not to text, with its spelling (`×10^`); a tie rounds
+half away from zero on the exact value (`1.005` to two places is `1.01`, where
+a double's `toFixed` says `1.00`), and a decimal tie, which no binary interval
+can make a point, is settled at 4096 bits by the end away from zero (decision
+23's provisional rule, for ties).  What 4096 bits leave unsettled is written
+with fewer digits, or as `value±error`.  The answer is also a MathAst (`ast`):
+`−`, the mantissa `× 10^e`, `±`, and the unit as a product, for the typesetter
+and LaTeX.  `FormatterTest` holds the modes to `ResultFormat.text` on 300
+twelve-digit values in doubles (over 5000 spellings), and the carries
+(`9.9996` to `10.000`, `999.996` to `1.00×10^3`), ties, `±` and the tree.
+`BigFloat` is in the runtime from `e3a1cfd` on.
 
 ### `TextEdit.js`
 
