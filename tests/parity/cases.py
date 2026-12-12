@@ -214,6 +214,17 @@ def ref_number(expression):
             "expression": expression}
 
 
+def ref_complex(expression):
+    """A complex value from mpmath, its parts to 30 digits; a part below
+    1e-60 is mpmath's rounding of an exact 0 (e^(iπ) + 1)."""
+    value = mpmath.mpc(eval(expression, {"mp": mpmath, "mpf": mpmath.mpf, "mpc": mpmath.mpc,
+                                         "I": mpmath.mpc(0, 1), "pi": mpmath.pi,
+                                         "__builtins__": {}}))
+    value = mpmath.chop(value, tol=mpmath.mpf("1e-60"))
+    return {"complex": [number(value.real), number(value.imag)], "by": "mpmath",
+            "expression": expression}
+
+
 def error(note=None):
     out = {"error": True}
     if note:
@@ -419,9 +430,36 @@ def formats():
                  format={"mode": mode, "places": places})
 
 
+def complexes():
+    """Complex numbers (decision 5): principal branches, as Mathcad's,
+    Qalculate's and mpmath's, and the cancellation a double loses."""
+    g = "complex"
+    for name, source, mp in [
+        ("sqrt", "sqrt(-4)", "mp.sqrt(-4)"), ("ln", "ln(-1)", "mp.log(-1)"),
+        ("cube-root", "(-8)^(1/3)", "mp.power(-8, mpf(1)/3)"),
+        ("real-root", "root(-8, 3)", "mpf(-2)"), ("even-root", "root(-4, 2)", "mp.sqrt(-4)"),
+        ("asin", "asin(2)", "mp.asin(2)"), ("acos", "acos(2)", "mp.acos(2)"),
+        ("atan", "atan(2i)", "mp.atan(2*I)"), ("half", "(-1)^0.5", "mp.sqrt(-1)"),
+        ("product", "(1+2i)*(3-i)", "(1+2*I)*(3-I)"), ("quotient", "1/(3+4i)", "1/(3+4*I)"),
+        ("abs", "abs(3+4i)", "mpf(5)"), ("arg", "arg(-1)", "mp.pi"),
+        ("i-to-i", "i^i", "mp.power(I, I)"), ("euler", "e^(i*pi/3)", "mp.exp(I*mp.pi/3)"),
+        ("sin", "sin(1+i)", "mp.sin(1+I)"), ("euler-zero", "e^(i*pi) + 1", "mp.exp(I*mp.pi) + 1"),
+        ("cosh-tiny", "cos(1e-8*i) - 1", "mp.cos(mpf('1e-8')*I) - 1"),
+        ("square-tiny", "(1 + 1e-10*i)^2 - 1", "(1 + mpf('1e-10')*I)**2 - 1"),
+        ("root-squared", "sqrt(-2)^2 + 2", "mp.sqrt(-2)**2 + 2"),
+        ("power", "(2+3i)^10", "(2+3*I)**10"), ("ln-tiny", "ln(-1e-300)", "mp.log(mpf('-1e-300'))"),
+        ("unit-ratio", "(1+i)/(1-i)", "(1+I)/(1-I)"),
+        ("root-scaled", "sqrt(-1e-20) * 1e10", "mp.sqrt(mpf('-1e-20'))*mpf('1e10')"),
+        ("exp-large", "exp(1000i)", "mp.exp(1000*I)"),
+        ("cube-root-of-minus-one", "(-1)^(1/3)", "mp.power(-1, mpf(1)/3)"),
+    ]:
+        case("complex/" + name, g, source + " =", ref_complex(mp))
+
+
 def build():
     CASES.clear()
     arithmetic()
+    complexes()
     functions()
     precision()
     units()

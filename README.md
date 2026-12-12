@@ -330,6 +330,14 @@ the qalculate library and starts the application.
   shown only when it checks with numbers; otherwise the region says why
   (*GiAC's answer does not check with numbers*), and without the library
   that `→` needs GiAC.
+- **Complex numbers** with every digit right too: `sqrt(-4) =` is `2i`,
+  `(1+2i)*(3-i) =` is `5 + 5i`, `(3 + 4i) Ω * 2 =` is `(6 + 8i) Ω`, and
+  `e^(i*pi) + 1 =` is `0` where a double leaves 1.2E−16i.  A real function
+  past its real domain gives its principal value, as Mathcad and Qalculate
+  do (`ln(-1)` is `3.141592654i`, `(-8)^(1/3)` is `1 + 1.732050808i`, while
+  `root(-8, 3)` is −2), and a part below 10^-10 of the other is left out,
+  as Mathcad's complex threshold does.  `re`, `im`, `conj`, `arg` and `abs`
+  take them; they have no order.
 - **Every digit a result shows is right.**  A formula with `=` is evaluated
   on intervals of the runtime's `BigFloat`, every operation rounded down for
   one end and up for the other, with more bits until both ends agree on the
@@ -349,8 +357,8 @@ the qalculate library and starts the application.
   `0.3333333333`), one in a free name is a formula (`x³ ∕ 3 + C`).
   Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
   is `[−2  1; 1.5  −0.5]`, `stdev`, `det`, `cross`, `M^-1`), each element
-  with its own digits right.  What neither reads yet -- `dsolve`, complex
-  numbers, gamma and the other special functions, a unit in an integral's
+  with its own digits right.  What neither reads yet -- gamma and the other
+  special functions, a unit in an integral's
   limits, the vector calculus, a name with no value -- is Qalculate's, as
   before.
 - **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as

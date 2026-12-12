@@ -81,7 +81,7 @@ python3 tests/parity/judge.py tests/parity/engine.json --show wrong
 python3 tests/parity/judge.py /tmp/answers.json --against tests/parity/qalculate.json
 BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
     ../bintana/build/bintana tests/parity giac "$PWD" /tmp/giac.json
-python3 tests/parity/cases.py   # rewrites cases.json from its references
+python3 tests/parity/cases.py   # rewrites cases.json from its references (complex too)
 
 # The library's costs with no display (not part of run.sh): compiled closures,
 # a paper's pass and Scene3D builds, Plot3D over a silent painter, the PDF, and
@@ -240,8 +240,9 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   every shown digit right, a decimal (no exact form), SI's coherent units
   without a prefix unless `to` asks.  Its calculus is GiAC's (`Symbolic`,
   over the `giacflow` library's server), and no answer is shown unless
-  `SymbolicCheck` agrees with it numerically.  What neither takes (`dsolve`,
-  complex numbers, special functions, a unit in a call's limits, the vector
+  `SymbolicCheck` agrees with it numerically.  Complex values are
+  `Numeric`'s (principal branches, Mathcad's 10^-10 threshold).  What
+  neither takes (special functions, a unit in a call's limits, the vector
   calculus) is Qalculate's, until phase 5 ends.
 - A single letter the paper does not define is a name, not a non-SI unit or
   a Qalculate constant (`Engine.symbolSource`), unless the source writes it

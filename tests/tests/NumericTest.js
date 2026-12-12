@@ -104,14 +104,42 @@ class NumericTest extends Test {
     testRefusals() {
         this.refuses("1/0", "division");
         this.refuses("1/(1 - 1)", "division");
-        this.refuses("sqrt(-1)", "domain");
         this.refuses("ln(0)", "domain");
-        this.refuses("ln(-1)", "domain");
-        this.refuses("(-8)^(1/3)", "domain");
-        this.refuses("asin(2)", "domain");
         this.refuses("2.5!", "domain");
+        this.refuses("(1 + 2i) < 3", "unsupported");
         this.refuses("q + 1", "name");
         this.refuses("gamma(2)", "function");
+    }
+
+    /* Complex numbers (decision 5): principal branches as Mathcad's,
+     * Qalculate's and mpmath's, every digit shown right -- the references
+     * are mpmath's at 50 digits -- and Mathcad's threshold, a part below
+     * 10^-10 of the other left out (≈). */
+    testComplex() {
+        const cases = [["sqrt(-4)", "2i"], ["(-1)^0.5", "i"], ["root(-4, 2)", "2i"],
+                       ["ln(-1)", "3.141592654i"], ["(-8)^(1/3)", "1 + 1.732050808i"],
+                       ["root(-8, 3)", "-2"], ["asin(2)", "1.570796327 - 1.316957897i"],
+                       ["acos(2)", "1.316957897i"], ["atan(2i)", "1.570796327 + 0.5493061443i"],
+                       ["(1+2i)*(3-i)", "5 + 5i"], ["1/(3+4i)", "0.12 - 0.16i"],
+                       ["abs(3+4i)", "5"], ["arg(-1)", "3.141592654"], ["i^i", "0.2078795764"],
+                       ["sin(1+i)", "1.298457581 + 0.6349639148i"], ["(2+3i)^10", "-341525 - 145668i"],
+                       ["ln(-1e-300)", "-690.7755279 + 3.141592654i"], ["(1+i)/(1-i)", "i"],
+                       ["exp(1000i)", "0.5623790763 + 0.8268795405i"],
+                       ["sqrt(-4) * sqrt(-9)", "-6"], ["conj(3+4i)", "3 - 4i"],
+                       ["re(3+4i) + im(3+4i)", "7"], ["(3 + 4i) Ω * 2", "(6 + 8i) Ω"],
+                       /* cancellation, where a double gives 1E−14 or 0 */
+                       ["e^(i*pi) + 1", "0"], ["cos(1e-8*i) - 1", "5E-17"],
+                       ["sqrt(-2)^2 + 2", "0"]];
+        for (const [source, want] of cases)
+            this.Eq(this.value(source).text.split("−").join("-"), want, source);
+        const exact = this.value("sqrt(-4)");
+        this.Check(!exact.approximate && exact.exact, "√−4 is exactly 2i");
+        this.Eq(exact.ast.type, "binary", "drawn as 2 i");
+        const threshold = this.value("(1 + 1e-10*i)^2 - 1");
+        this.Eq(threshold.text, "0.0000000002i", "the real part, 10^-10 of the other, left out");
+        this.Check(threshold.approximate, "and the answer says so");
+        const matrix = this.value("[1 + i, 2]");
+        this.Eq(matrix.text, "[(1 + i)  2]");
     }
 
     /* The corpus' units, conversions and errors (tests/parity/cases.json),

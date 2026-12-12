@@ -394,8 +394,26 @@ Qalculate's spelling (`[0.5  0; 0  0.25]`, a quantity in parentheses) and a
 `matrix` tree for the drawing; `≈` marks a matrix with a rounded element.
 What it does not read -- sizes that do not fit, a singular inverse, `det`
 or `inverse` with units, a matrix converted -- is the calculator's, as
-before.  Complex numbers and the special functions libbf lacks (gamma, erf,
-Bessel) are not there yet.
+before.
+
+A complex value is a `NumericValue` with `im`, the imaginary part's
+interval (decision 5); `i` is the imaginary unit unless the paper names
+something `i`.  The arithmetic is rectangular on intervals, a whole power by
+squaring (exact for exact parts, (2 + 3i)^10), a half by the principal root
+√((|z| + a)/2) + i sgn(b) √((|z| − a)/2) (exact for a real: √−4 is 2i),
+any other power e^(w ln z); `exp`, `ln` (arg in (−π, π], `atan2` on
+intervals, more bits near the cut), the trigonometric and hyperbolic
+functions and their inverses (by ln and √: asin z = −i ln(iz + √(1 − z²))),
+`re`, `im`, `conj`, `arg` and `abs`.  A real function past its real domain
+gives the principal complex value -- `sqrt(-4)`, `ln(-1)`, `asin(2)`,
+`(-8)^(1/3)` is 1 + 1.732i -- as Mathcad, Qalculate and mpmath do, while
+`root(-8, 3)` stays the real −2 (Mathcad's radical).  The answer is written
+`a + bi` (Numeric.complexSpelled), each part by the Formatter; a part that
+is exactly 0 or that the zero rule writes as 0 is left out, and so is one
+below 10^-10 of the other (Mathcad's complex threshold, `≈`).  Complex
+values have units ((6 + 8i) Ω) and no order; a solver's compiled closures
+stay real, and a definition whose value is complex is no value for them.
+The special functions libbf lacks (gamma, erf, Bessel) are not there yet.
 
 A value carries `Units`' eight dimension exponents: a unit symbol is its exact
 factor to SI, a single letter outside SI (`h`, `d`, `t`) a unit only where a

@@ -287,6 +287,344 @@
    }
   },
   {
+   "id": "complex/sqrt",
+   "group": "complex",
+   "source": "sqrt(-4) =",
+   "reference": {
+    "complex": [
+     "0.0",
+     "2.0"
+    ],
+    "by": "mpmath",
+    "expression": "mp.sqrt(-4)"
+   }
+  },
+  {
+   "id": "complex/ln",
+   "group": "complex",
+   "source": "ln(-1) =",
+   "reference": {
+    "complex": [
+     "0.0",
+     "3.14159265358979323846264338328"
+    ],
+    "by": "mpmath",
+    "expression": "mp.log(-1)"
+   }
+  },
+  {
+   "id": "complex/cube-root",
+   "group": "complex",
+   "source": "(-8)^(1/3) =",
+   "reference": {
+    "complex": [
+     "1.0",
+     "1.73205080756887729352744634151"
+    ],
+    "by": "mpmath",
+    "expression": "mp.power(-8, mpf(1)/3)"
+   }
+  },
+  {
+   "id": "complex/real-root",
+   "group": "complex",
+   "source": "root(-8, 3) =",
+   "reference": {
+    "complex": [
+     "-2.0",
+     "0.0"
+    ],
+    "by": "mpmath",
+    "expression": "mpf(-2)"
+   }
+  },
+  {
+   "id": "complex/even-root",
+   "group": "complex",
+   "source": "root(-4, 2) =",
+   "reference": {
+    "complex": [
+     "0.0",
+     "2.0"
+    ],
+    "by": "mpmath",
+    "expression": "mp.sqrt(-4)"
+   }
+  },
+  {
+   "id": "complex/asin",
+   "group": "complex",
+   "source": "asin(2) =",
+   "reference": {
+    "complex": [
+     "1.57079632679489661923132169164",
+     "-1.31695789692481670862504634731"
+    ],
+    "by": "mpmath",
+    "expression": "mp.asin(2)"
+   }
+  },
+  {
+   "id": "complex/acos",
+   "group": "complex",
+   "source": "acos(2) =",
+   "reference": {
+    "complex": [
+     "0.0",
+     "1.31695789692481670862504634731"
+    ],
+    "by": "mpmath",
+    "expression": "mp.acos(2)"
+   }
+  },
+  {
+   "id": "complex/atan",
+   "group": "complex",
+   "source": "atan(2i) =",
+   "reference": {
+    "complex": [
+     "1.57079632679489661923132169164",
+     "0.549306144334054845697622618461"
+    ],
+    "by": "mpmath",
+    "expression": "mp.atan(2*I)"
+   }
+  },
+  {
+   "id": "complex/half",
+   "group": "complex",
+   "source": "(-1)^0.5 =",
+   "reference": {
+    "complex": [
+     "0.0",
+     "1.0"
+    ],
+    "by": "mpmath",
+    "expression": "mp.sqrt(-1)"
+   }
+  },
+  {
+   "id": "complex/product",
+   "group": "complex",
+   "source": "(1+2i)*(3-i) =",
+   "reference": {
+    "complex": [
+     "5.0",
+     "5.0"
+    ],
+    "by": "mpmath",
+    "expression": "(1+2*I)*(3-I)"
+   }
+  },
+  {
+   "id": "complex/quotient",
+   "group": "complex",
+   "source": "1/(3+4i) =",
+   "reference": {
+    "complex": [
+     "0.12",
+     "-0.16"
+    ],
+    "by": "mpmath",
+    "expression": "1/(3+4*I)"
+   }
+  },
+  {
+   "id": "complex/abs",
+   "group": "complex",
+   "source": "abs(3+4i) =",
+   "reference": {
+    "complex": [
+     "5.0",
+     "0.0"
+    ],
+    "by": "mpmath",
+    "expression": "mpf(5)"
+   }
+  },
+  {
+   "id": "complex/arg",
+   "group": "complex",
+   "source": "arg(-1) =",
+   "reference": {
+    "complex": [
+     "3.14159265358979323846264338328",
+     "0.0"
+    ],
+    "by": "mpmath",
+    "expression": "mp.pi"
+   }
+  },
+  {
+   "id": "complex/i-to-i",
+   "group": "complex",
+   "source": "i^i =",
+   "reference": {
+    "complex": [
+     "0.207879576350761908546955619835",
+     "0.0"
+    ],
+    "by": "mpmath",
+    "expression": "mp.power(I, I)"
+   }
+  },
+  {
+   "id": "complex/euler",
+   "group": "complex",
+   "source": "e^(i*pi/3) =",
+   "reference": {
+    "complex": [
+     "0.5",
+     "0.866025403784438646763723170753"
+    ],
+    "by": "mpmath",
+    "expression": "mp.exp(I*mp.pi/3)"
+   }
+  },
+  {
+   "id": "complex/sin",
+   "group": "complex",
+   "source": "sin(1+i) =",
+   "reference": {
+    "complex": [
+     "1.29845758141597729482604236581",
+     "0.634963914784736108255082202992"
+    ],
+    "by": "mpmath",
+    "expression": "mp.sin(1+I)"
+   }
+  },
+  {
+   "id": "complex/euler-zero",
+   "group": "complex",
+   "source": "e^(i*pi) + 1 =",
+   "reference": {
+    "complex": [
+     "0.0",
+     "0.0"
+    ],
+    "by": "mpmath",
+    "expression": "mp.exp(I*mp.pi) + 1"
+   }
+  },
+  {
+   "id": "complex/cosh-tiny",
+   "group": "complex",
+   "source": "cos(1e-8*i) - 1 =",
+   "reference": {
+    "complex": [
+     "5.00000000000000004166666666667e-17",
+     "0.0"
+    ],
+    "by": "mpmath",
+    "expression": "mp.cos(mpf('1e-8')*I) - 1"
+   }
+  },
+  {
+   "id": "complex/square-tiny",
+   "group": "complex",
+   "source": "(1 + 1e-10*i)^2 - 1 =",
+   "reference": {
+    "complex": [
+     "-1.0e-20",
+     "2.0e-10"
+    ],
+    "by": "mpmath",
+    "expression": "(1 + mpf('1e-10')*I)**2 - 1"
+   }
+  },
+  {
+   "id": "complex/root-squared",
+   "group": "complex",
+   "source": "sqrt(-2)^2 + 2 =",
+   "reference": {
+    "complex": [
+     "0.0",
+     "0.0"
+    ],
+    "by": "mpmath",
+    "expression": "mp.sqrt(-2)**2 + 2"
+   }
+  },
+  {
+   "id": "complex/power",
+   "group": "complex",
+   "source": "(2+3i)^10 =",
+   "reference": {
+    "complex": [
+     "-341525.0",
+     "-145668.0"
+    ],
+    "by": "mpmath",
+    "expression": "(2+3*I)**10"
+   }
+  },
+  {
+   "id": "complex/ln-tiny",
+   "group": "complex",
+   "source": "ln(-1e-300) =",
+   "reference": {
+    "complex": [
+     "-690.775527898213705205397436405",
+     "3.14159265358979323846264338328"
+    ],
+    "by": "mpmath",
+    "expression": "mp.log(mpf('-1e-300'))"
+   }
+  },
+  {
+   "id": "complex/unit-ratio",
+   "group": "complex",
+   "source": "(1+i)/(1-i) =",
+   "reference": {
+    "complex": [
+     "0.0",
+     "1.0"
+    ],
+    "by": "mpmath",
+    "expression": "(1+I)/(1-I)"
+   }
+  },
+  {
+   "id": "complex/root-scaled",
+   "group": "complex",
+   "source": "sqrt(-1e-20) * 1e10 =",
+   "reference": {
+    "complex": [
+     "0.0",
+     "1.0"
+    ],
+    "by": "mpmath",
+    "expression": "mp.sqrt(mpf('-1e-20'))*mpf('1e10')"
+   }
+  },
+  {
+   "id": "complex/exp-large",
+   "group": "complex",
+   "source": "exp(1000i) =",
+   "reference": {
+    "complex": [
+     "0.562379076290702991078249226605",
+     "0.826879540532002560255887429109"
+    ],
+    "by": "mpmath",
+    "expression": "mp.exp(1000*I)"
+   }
+  },
+  {
+   "id": "complex/cube-root-of-minus-one",
+   "group": "complex",
+   "source": "(-1)^(1/3) =",
+   "reference": {
+    "complex": [
+     "0.5",
+     "0.866025403784438646763723170753"
+    ],
+    "by": "mpmath",
+    "expression": "mp.power(-1, mpf(1)/3)"
+   }
+  },
+  {
    "id": "functions/00",
    "group": "functions",
    "source": "gamma(0.5) =",

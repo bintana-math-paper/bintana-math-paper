@@ -212,6 +212,28 @@ def judge_values(answer, reference):
     return "wrong", "%s, want %s" % (answer["result"], reference["values"])
 
 
+def judge_complex(case, answer, reference):
+    """A complex value: the answer's text (its last side, after ≈) as SymPy
+    reads it, within the digits shown of the reference's modulus -- a part
+    Mathcad's threshold leaves out is within them."""
+    if answer.get("error"):
+        return "missed", "error: " + answer["error"]
+    if unanswered(answer):
+        return "open", unanswered(answer)
+    if unevaluated(answer):
+        return "wrong", unevaluated(answer)
+    try:
+        got = complex(sympy.N(sym(answer["result"].split("≈")[-1].split(" = ")[-1]), 40))
+    except Exception:
+        return "unread", answer.get("result", "")
+    want = complex(float(mpmath.mpf(reference["complex"][0])),
+                   float(mpmath.mpf(reference["complex"][1])))
+    tolerance = digits_of(case.get("precision"))
+    if abs(got - want) > tolerance * abs(want) or (want == 0 and got != 0):
+        return "wrong", "%s, want %s" % (answer["result"], want)
+    return "right", ""
+
+
 def judge(case, answer):
     reference = case.get("reference")
     if reference is None:
@@ -224,6 +246,8 @@ def judge(case, answer):
         return ("right", "") if answer.get("error") else ("missed", answer.get("result", ""))
     if "value" in reference:
         return judge_value(case, answer, reference)
+    if "complex" in reference:
+        return judge_complex(case, answer, reference)
     if "equivalent" in reference:
         return judge_equivalent(answer, reference)
     if "antiderivative" in reference:

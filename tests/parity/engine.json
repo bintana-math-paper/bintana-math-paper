@@ -193,9 +193,9 @@
       }
     },
     "arithmetic/22": {
-      "result": "i ⋅ √(3) + 1 ≈ 1 + 1.732050808i",
+      "result": "1 + 1.732050808i",
       "error": "",
-      "linear": "i ⋅ √(3) + 1"
+      "linear": "1 + 1.732050808 i"
     },
     "arithmetic/23": {
       "result": "−1",
@@ -219,6 +219,164 @@
     "arithmetic/divide-by-zero": {
       "result": "",
       "error": "division by zero"
+    },
+    "complex/sqrt": {
+      "result": "2i",
+      "error": "",
+      "linear": "2 i"
+    },
+    "complex/ln": {
+      "result": "3.141592654i",
+      "error": "",
+      "linear": "3.141592654 i"
+    },
+    "complex/cube-root": {
+      "result": "1 + 1.732050808i",
+      "error": "",
+      "linear": "1 + 1.732050808 i"
+    },
+    "complex/real-root": {
+      "result": "−2",
+      "error": "",
+      "linear": "-2",
+      "si": {
+        "value": -2,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "complex/even-root": {
+      "result": "2i",
+      "error": "",
+      "linear": "2 i"
+    },
+    "complex/asin": {
+      "result": "1.570796327 − 1.316957897i",
+      "error": "",
+      "linear": "1.570796327 - 1.316957897 i"
+    },
+    "complex/acos": {
+      "result": "1.316957897i",
+      "error": "",
+      "linear": "1.316957897 i"
+    },
+    "complex/atan": {
+      "result": "1.570796327 + 0.5493061443i",
+      "error": "",
+      "linear": "1.570796327 + 0.5493061443 i"
+    },
+    "complex/half": {
+      "result": "i",
+      "error": "",
+      "linear": "i"
+    },
+    "complex/product": {
+      "result": "5 + 5i",
+      "error": "",
+      "linear": "5 + 5 i"
+    },
+    "complex/quotient": {
+      "result": "0.12 − 0.16i",
+      "error": "",
+      "linear": "0.12 - 0.16 i"
+    },
+    "complex/abs": {
+      "result": "5",
+      "error": "",
+      "linear": "5",
+      "si": {
+        "value": 5,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "complex/arg": {
+      "result": "3.141592654",
+      "error": "",
+      "linear": "3.141592654",
+      "si": {
+        "value": 3.141592654,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "complex/i-to-i": {
+      "result": "0.2078795764",
+      "error": "",
+      "linear": "0.2078795764",
+      "si": {
+        "value": 0.2078795764,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "complex/euler": {
+      "result": "0.5 + 0.8660254038i",
+      "error": "",
+      "linear": "0.5 + 0.8660254038 i"
+    },
+    "complex/sin": {
+      "result": "1.298457581 + 0.6349639148i",
+      "error": "",
+      "linear": "1.298457581 + 0.6349639148 i"
+    },
+    "complex/euler-zero": {
+      "result": "0",
+      "error": "",
+      "linear": "0",
+      "si": {
+        "value": 0,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "complex/cosh-tiny": {
+      "result": "5E−17",
+      "error": "",
+      "linear": "5 E−17",
+      "si": {
+        "value": 5e-17,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "complex/square-tiny": {
+      "result": "0.0000000002i",
+      "error": "",
+      "linear": "0.0000000002 i"
+    },
+    "complex/root-squared": {
+      "result": "0",
+      "error": "",
+      "linear": "0",
+      "si": {
+        "value": 0,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "complex/power": {
+      "result": "−341525 − 145668i",
+      "error": "",
+      "linear": "-341525 - 145668 i"
+    },
+    "complex/ln-tiny": {
+      "result": "−690.7755279 + 3.141592654i",
+      "error": "",
+      "linear": "-690.7755279 + 3.141592654 i"
+    },
+    "complex/unit-ratio": {
+      "result": "i",
+      "error": "",
+      "linear": "i"
+    },
+    "complex/root-scaled": {
+      "result": "i",
+      "error": "",
+      "linear": "i"
+    },
+    "complex/exp-large": {
+      "result": "0.5623790763 + 0.8268795405i",
+      "error": "",
+      "linear": "0.5623790763 + 0.8268795405 i"
+    },
+    "complex/cube-root-of-minus-one": {
+      "result": "0.5 + 0.8660254038i",
+      "error": "",
+      "linear": "0.5 + 0.8660254038 i"
     },
     "functions/00": {
       "result": "1.772453851",
