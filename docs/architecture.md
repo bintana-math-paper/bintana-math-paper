@@ -545,6 +545,22 @@ sampled by Qalculate, and Qalculate is the fallback where GiAC has no
 answer (`testSceneWithoutQalculate`).  No example's pass or scene asks
 Qalculate to evaluate anything.
 
+The solvers' and the ODEs' own questions are the paper's too.  A residual,
+a slope, an event, a DAE line or a weight that does not compile is
+evaluated with its values put in by `Engine.calculator`, which answers in
+`Qalculate.Eval`'s shape (`{ Error, Text }`, a number and an ASCII unit in
+SI) from Numeric -- the paper's names its own, a final error its error --
+and asks the calculator only for what Numeric does not read (a °C or °F, a
+function it has not got).  A one-equation block with units is GiAC's exact
+solve first (`Engine.solveSymbolic`), each root written by Numeric
+(`mass*3 m/s^2 = 6 N` is `mass = 2 kg`, no residual, as before); an
+undeclared unit comes from GiAC's root (`Engine.solvedQuantity`); the solve
+block's names go through the calculator as well.  `x0`, `y0` and a unit's
+spelling (`Engine.odeConstant`, `normalizeUnit`) keep the unit as written
+and stay the calculator's.  `tests/perf.sh` counts 0 Qalculate.Eval on
+every solve, ODE and DAE path it times, and on every example's pass and
+scenes.
+
 ### `Symbolic.js`
 
 An `=` region's calculus -- `diff`, `integrate`, `limit`, `sum`, `product`,

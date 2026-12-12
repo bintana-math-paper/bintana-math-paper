@@ -263,7 +263,9 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   compiled once per pass (`Numeric.compile`,
   `Engine.compiled`), with the paper's names read when compiled from
   `Engine.paperValue` (Numeric's value of a definition); an
-  expression that does not compile keeps the Qalculate path.  A fit stops on
+  expression that does not compile is evaluated with its values put in by
+  `Engine.calculator` (Numeric's, the calculator's only for what Numeric
+  does not read).  A fit stops on
   a step 1e-12 relative to its values, and its Jacobian is a four-point
   difference.  A unit block uses the unit-aware least-squares path (square or
   overdetermined); a missing unit is declared as `x [kg]` or inferred when it
@@ -273,7 +275,10 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   weighted-normal condition number and a 95% normal interval from 1.96·SE
   (the nonlinear one from a numerical Jacobian).  A nonlinear root also reports
   its iteration count and final residual.  A single equation/one variable may
-  delegate to Qalculate's symbolic solver for units.
+  be solved symbolically for units: GiAC's roots, checked, the units constant
+  factors (`Engine.solveSymbolic`), the calculator's only where GiAC has
+  none; a variable whose unit is not declared takes its unit from GiAC's
+  root (`Engine.solvedQuantity`).
 - ODEs are explicit first-order equations or systems, integrated with RK4, or
   with adaptive Dormand-Prince 5(4) when `tolerance` is set.  State names are
   `y` for one equation and `y1..yn` for a system; initial values are comma
