@@ -622,6 +622,86 @@
       "error": "",
       "linear": "[2 x ⋅ y x²]"
     },
+    "calculus-units/integral-length": {
+      "result": "2 m²",
+      "error": "",
+      "linear": "2 m²",
+      "si": {
+        "value": 2,
+        "dims": "2 0 0 0 0 0 0 0"
+      }
+    },
+    "calculus-units/work": {
+      "result": "10 J",
+      "error": "",
+      "linear": "10 J",
+      "si": {
+        "value": 10,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "calculus-units/cube": {
+      "result": "2.666666667 m³",
+      "error": "",
+      "linear": "2.666666667 m³",
+      "si": {
+        "value": 2.666666667,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "calculus-units/velocity": {
+      "result": "24 m",
+      "error": "",
+      "linear": "24 m",
+      "si": {
+        "value": 24,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "calculus-units/logarithm": {
+      "result": "0.6931471806",
+      "error": "",
+      "linear": "0.6931471806",
+      "si": {
+        "value": 0.6931471806,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "calculus-units/kilometres": {
+      "result": "1000 m",
+      "error": "",
+      "linear": "1000 m",
+      "si": {
+        "value": 1000,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "calculus-units/sum-unit": {
+      "result": "10 m",
+      "error": "",
+      "linear": "10 m",
+      "si": {
+        "value": 10,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "calculus-units/spring": {
+      "result": "1 J",
+      "error": "",
+      "linear": "1 J",
+      "si": {
+        "value": 1,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "calculus-units/mixed": {
+      "result": "",
+      "error": "the limits have different units: T and L"
+    },
+    "calculus-units/temperature": {
+      "result": "",
+      "error": "a limit on a temperature scale: °C and °F take a difference or `to`, so write the limits in K"
+    },
     "functions/00": {
       "result": "1.772453851",
       "error": "",

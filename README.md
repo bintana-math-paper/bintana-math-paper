@@ -371,9 +371,13 @@ the qalculate library and starts the application.
   branch): `gamma(1000.25)` is `2.262577706E2565` and `erfc(10)` is
   `2.088487584E−45`, each an interval with a bound on what its series
   leaves out, and a plot or a solver compiles them in doubles.  `gamma(-3)`
-  is a pole, an error.  What neither reads yet -- Bessel, zeta and the other
-  special functions, a unit in an integral's limits, a name with no value
-  -- is Qalculate's, as before.
+  is a pole, an error.  A unit in a definite integral's or a limit's limits
+  is read as a change of variable: with `k := 200 N/m`,
+  `integrate(k*x, 0 m, 0.1 m, x)` is `1 J`, and `integrate(1/x, 1 m, 2 m,
+  x)` is `0.6931471806`; limits of two dimensions, or in °C or °F (which
+  take a difference and `to`, nothing else), are an error.  What neither
+  reads yet -- Bessel, zeta and the other special functions, a name with no
+  value -- is Qalculate's, as before.
 - **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as
   `6 N`.  A unit is its exact definition (a horsepower is
   745.69987158227022 W, a `kWh` and a `BTU` are known), and a result is shown

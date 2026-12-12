@@ -242,8 +242,10 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   over the `giacflow` library's server), and no answer is shown unless
   `SymbolicCheck` agrees with it numerically.  Complex values are
   `Numeric`'s (principal branches, Mathcad's 10^-10 threshold).  What
-  neither takes (Bessel and zeta, a unit in a call's limits) is
-  Qalculate's, until phase 5 ends.  The special functions gamma, beta,
+  neither takes (Bessel and zeta) is Qalculate's, until phase 5 ends.
+  A unit in a definite integral's or a limit's limits is a change of
+  variable x = s U (`Symbolic.unitLimits`); limits of two dimensions or
+  on a temperature scale are the region's error.  The special functions gamma, beta,
   erf, erfc and lambertw are `Special`'s, on `Numeric`'s intervals; the
   vector calculus is GiAC's, component by component
   (`Symbolic.vectorAnswer`), every variable of grad's list left free.

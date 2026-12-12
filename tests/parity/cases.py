@@ -395,6 +395,27 @@ def symbolic():
         case("symbolic/%02d" % i, g, source + " =", reference)
 
 
+def calculus_units():
+    """A unit in a definite integral's or a limit's limits: the change of
+    variable x = s U leaves U a constant factor (decision 7)."""
+    g = "calculus-units"
+    for name, source, reference in [
+        ("integral-length", "integrate(x, 0 m, 2 m, x)", ref_quantity("2 m^2")),
+        ("work", "integrate(5 N, 0 m, 2 m, x)", ref_quantity("10 J")),
+        ("cube", "integrate(x^2, 0, 2 m, x)", ref_quantity("8 m^3 / 3")),
+        ("velocity", "integrate(3 m/s^2 * t, 0 s, 4 s, t)", ref_quantity("24 m")),
+        ("logarithm", "integrate(1/x, 1 m, 2 m, x)", ref_number("mp.log(2)")),
+        ("kilometres", "integrate(1, 0 km, 1 km, x)", ref_quantity("1000 m")),
+        ("sum-unit", "sum(n, 1, 4, n) * 1 m", ref_quantity("10 m")),
+    ]:
+        case("calculus-units/" + name, g, source + " =", reference)
+    case("calculus-units/spring", g, ["k := 200 N/m", "integrate(k*x, 0 m, 0.1 m, x) ="],
+         ref_quantity("1 J"))
+    case("calculus-units/mixed", g, "integrate(x, 0 m, 2 s, x) =", error("two dimensions"))
+    case("calculus-units/temperature", g, "integrate(x, 0 °C, 2 °C, x) =",
+         error("decision 25"))
+
+
 def vectors():
     """The vector calculus, each component against SymPy's own: a defined
     x and y stay grad's variables (Qalculate answered [6x  4])."""
@@ -518,6 +539,7 @@ def build():
     complexes()
     special()
     vectors()
+    calculus_units()
     functions()
     precision()
     units()

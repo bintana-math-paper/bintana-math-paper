@@ -499,9 +499,18 @@ is shown.  `Engine.evaluate` asks it after `Numeric` and before Qalculate;
 `Engine.symbolicRegions` counts its answers.  The paper's functions and names
 are written out first (a call's variable is left alone), a limit written in
 GiAC's order is put in the paper's (`MathAst.limitParts`), and the paper's
-units become safe constant factors (`StepSource.unitNames`, decision 7); a
-unit in a call's limits, a one-sided limit, or a solve, Taylor polynomial
-or antiderivative inside something else is not this module's yet.
+units become safe constant factors (`StepSource.unitNames`, decision 7: a
+unit after a number, `5 N`, or after a product that ends in one,
+`sum(…) * 1 m`); a one-sided limit, or a solve, Taylor polynomial or
+antiderivative inside something else is not this module's yet.  A unit in
+a definite integral's or a limit's limits (`Symbolic.unitLimits`) is a
+change of variable, x = s U with U the limits' SI unit:
+`integrate(f, a, b, x)` is `1 U · integrate(f(s · 1 U), a/U, b/U, s)` and
+`limit(f, a, x)` is `limit(f(s · 1 U), a/U, s)`, a/U Numeric's number, so U
+is a constant factor like any other; limits of two dimensions, or on a
+temperature scale (decision 25), throw, the region's error and not
+Qalculate's question.  An exact answer keeps a unit's space (`2 m²`, not
+`2m²`): `Symbolic.text` joins a number to a letter, but not to a unit.
 
 The vector calculus (`Symbolic.vectorial`, `vectorAnswer`): the paper's
 names are put in first, every name of grad's (div's, …) list bound as a
@@ -562,7 +571,7 @@ decimal); one with free names is drawn from its tree, written in the result
 spelling (`Symbolic.text`: `x³ ∕ 3 + C`, `(1 ∕ 2) ⋅ x²`, `2u`), and an
 antiderivative has its `+ C`.  When an answer has free names, GiAC's
 `simplify` is asked too and the shorter of the two that check is shown
-(`3*m*2*t` is `6m ⋅ t`; a derivative of `x³ sin(x)` stays as it was, where
+(`3*m*2*t` is `6 m ⋅ t`; a derivative of `x³ sin(x)` stays as it was, where
 `simplify` writes tangents of half angles).
 
 ### `Formatter.js`

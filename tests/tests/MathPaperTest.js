@@ -324,6 +324,43 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[2].resultTree.type, "matrix", "a gradient's tree is a matrix");
     }
 
+    /* A unit in a definite integral's or a limit's limits: x = s U, U the
+     * limits' SI unit, leaves U a constant factor and the limits numbers;
+     * GiAC answers, Numeric writes the quantity.  Limits of two dimensions
+     * or on a temperature scale (decision 25) are the region's error. */
+    testUnitLimits() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC: the calculator answers");
+            return;
+        }
+        const document = this.doc();
+        const sources = [
+            ["k := 200 N/m", null, ""],
+            ["integrate(k*x, 0 m, 0.1 m, x) =", "1 J", ""],
+            ["integrate(x^2, 0, 2 m, x) =", "2.666666667 m³", ""],
+            ["integrate(1/x, 1 m, 2 m, x) =", "0.6931471806", ""],
+            ["integrate(1, 0 km, 1 km, x) =", "1000 m", ""],
+            ["sum(n, 1, 4, n) * 1 m =", "10 m", ""],
+            ["limit(sin(x)/x, 0, x) * 1 m =", "1 m", ""],
+            ["integrate(x, 0 m, 2 m, x) →", "2 m²", ""],
+            ["integrate(x, 0 m, 2 s, x) =", null, "different units"],
+            ["integrate(x, 0 °C, 2 °C, x) =", null, "temperature scale"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            const region = document.regions[k];
+            if (entry[2])
+                this.Check(region.error.indexOf(entry[2]) >= 0, entry[0] + ": " + region.error);
+            else
+                this.Eq(region.error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Eq(region.result, entry[1], entry[0]);
+        });
+        this.Eq(Engine.qalculateRegions, 0, "none of them Qalculate's");
+    }
+
     /* dsolve in closed form, on the guide's equations (TP1, TP12): linear
      * of any order with constant coefficients (variation of parameters,
      * undetermined coefficients), first order linear, Bernoulli, exact
@@ -1339,7 +1376,7 @@ class MathPaperTest extends Test {
                        ["sum(k, 1, n, k) =", "(n² + n) ∕ 2"],
                        ["solve(x^2 = 4, x) =", "[−2  2]"],
                        ["expand((x + 1)^3) =", "x³ + 3x² + 3x + 1"],
-                       ["diff(3 m * t^2, t) =", "6m ⋅ t"],
+                       ["diff(3 m * t^2, t) =", "6 m ⋅ t"],
                        ["integrate(sqrt(4 - y^2), 0, 2, y) =", "3.141592654"]];
         for (const [source] of cases)
             this.math(document, source);
@@ -1448,7 +1485,7 @@ class MathPaperTest extends Test {
                        ["integrate(sqrt(4 - y^2), 0, 2, y) →", "π"],
                        ["sum(1/k^2, 1, ∞, k) →", "π² ∕ 6"],
                        ["factor(x^2 - 1) ->", "(x − 1) ⋅ (x + 1)"],
-                       ["2 m * 3 →", "6m"]];
+                       ["2 m * 3 →", "6 m"]];
         this.math(document, "a := 2");
         this.math(document, "a^2 + 1/a →");
         for (const [source] of cases)

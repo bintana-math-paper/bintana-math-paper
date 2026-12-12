@@ -1040,6 +1040,108 @@
    }
   },
   {
+   "id": "calculus-units/integral-length",
+   "group": "calculus-units",
+   "source": "integrate(x, 0 m, 2 m, x) =",
+   "reference": {
+    "value": "2.0",
+    "dims": "2 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "calculus-units/work",
+   "group": "calculus-units",
+   "source": "integrate(5 N, 0 m, 2 m, x) =",
+   "reference": {
+    "value": "10.0",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "calculus-units/cube",
+   "group": "calculus-units",
+   "source": "integrate(x^2, 0, 2 m, x) =",
+   "reference": {
+    "value": "2.66666666666666666666666666667",
+    "dims": "3 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "calculus-units/velocity",
+   "group": "calculus-units",
+   "source": "integrate(3 m/s^2 * t, 0 s, 4 s, t) =",
+   "reference": {
+    "value": "24.0",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "calculus-units/logarithm",
+   "group": "calculus-units",
+   "source": "integrate(1/x, 1 m, 2 m, x) =",
+   "reference": {
+    "value": "0.693147180559945309417232121458",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.log(2)"
+   }
+  },
+  {
+   "id": "calculus-units/kilometres",
+   "group": "calculus-units",
+   "source": "integrate(1, 0 km, 1 km, x) =",
+   "reference": {
+    "value": "1000.0",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "calculus-units/sum-unit",
+   "group": "calculus-units",
+   "source": "sum(n, 1, 4, n) * 1 m =",
+   "reference": {
+    "value": "10.0",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "calculus-units/spring",
+   "group": "calculus-units",
+   "regions": [
+    "k := 200 N/m",
+    "integrate(k*x, 0 m, 0.1 m, x) ="
+   ],
+   "reference": {
+    "value": "1.0",
+    "dims": "2 1 -2 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "calculus-units/mixed",
+   "group": "calculus-units",
+   "source": "integrate(x, 0 m, 2 s, x) =",
+   "reference": {
+    "error": true,
+    "note": "two dimensions"
+   }
+  },
+  {
+   "id": "calculus-units/temperature",
+   "group": "calculus-units",
+   "source": "integrate(x, 0 °C, 2 °C, x) =",
+   "reference": {
+    "error": true,
+    "note": "decision 25"
+   }
+  },
+  {
    "id": "functions/00",
    "group": "functions",
    "source": "gamma(0.5) =",
