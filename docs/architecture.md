@@ -360,14 +360,13 @@ instead of reporting an error, which is how `kWh`, `BTU`, `trace` and
 
 ### `Units.js`
 
-Quantities with units without Qalculate, the first piece of its replacement;
-nothing calls it yet.  A `Quantity` is a value in SI, eight dimension
+Quantities with units without Qalculate, the first piece of its
+replacement.  A `Quantity` is a value in SI, eight dimension
 exponents (the seven SI bases and the angle, which counts as dimensionless
 when two quantities are compared) and, for `°C` and `°F`, the scale.
 `Units.unit` reads a unit expression (`m/s^2`, `kg/(m*s²)`, `N m`, `1/s`); a
-symbol of its table wins over a prefix (`min`, `mol`, `cd`, `ha`), and every
-unit of `Catalog.units` reads with its catalog quantity (`testCatalog` in
-`UnitsTest`).  `add`, `subtract`, `multiply`, `divide`, `power` and `negate`
+symbol of its table wins over a prefix (`min`, `mol`, `cd`, `ha`, `PS`,
+`ct`).  `add`, `subtract`, `multiply`, `divide`, `power` and `negate`
 check dimensions; `convert` is `to` (an angle the target lacks stays as rad:
 `1 rpm to Hz` is `0.1047 Hz*rad`, as Qalculate wrote it; `2 m to s` is an
 error, which Qalculate let pass).  `format` writes a result in a unit system
@@ -380,14 +379,35 @@ never `m³` or `m/s`).  `°C` and `°F` take a difference (another temperature
 subtracted, a difference in K added) and a conversion; anything else is a
 `UnitError` of kind `affine`.  Errors carry a `kind` (`syntax`, `unknown`,
 `mismatch`, `conversion`, `affine`) for the evaluator to word.
-A unit's factor and offset are exact text in `Units.rows` (`pi/180`,
-`4.4482216152605/0.0254^2`, `745.69987158227022`); `Units.unit` answers them
-as `exact` and `offsetExact` beside the doubles, composed as the unit
-expression is, so `Numeric` reads a unit at its own bits.
+
+**The catalog** (decision 2) is `UnitCatalog.js`, a text table of some 110
+lines and 167 symbols: `symbols | definition | flags | quantity | name |
+listed`.  A definition is exact, in the units above it, numbers, `pi`,
+`* / ^` and brackets, a base unit its dimensions in brackets (`0.001 [M]`
+for the gram); `Units.table` reads it once (`Units.definition`, a small
+parser) into exact factor text composed down to numbers -- `hp` is
+`550 ft*lbf/s` -- and a unit defined twice or a definition that names a
+unit below it is the catalog's error.  Flags: `p` takes an SI prefix, `a
+<offset>` is a scale (°C, °F), `k <unit>` keeps a result in that unit when
+the source writes this one (`Numeric.keptUnits`: `2 Gy` is `2 Gy`, `1 Ci`
+is `37000000000 Bq`, where SI's named units would write `m²/s²` and `Hz`).
+A factor's double is asked when needed and rounded once from Numeric's
+value (`Units.nearest`), not built a double at a time.  `Catalog.units` is
+the same table (each row's first symbol, the prefixed forms it lists, and
+m², m³, m/s, km/h), so Insert > Unit, the parser's and the 2D editor's unit
+names and GiAC's safe unit names (`StepSource.unitAtoms`) grow with it.  No
+symbol of one letter is added beyond the SI's and h, d, t (`testCatalog`):
+`2 b` is 2 times b.  The extended units are held to their definitions by
+law or convention in `testExtended` and in the corpus's `units-extended`
+group, whose references `cases.py` writes apart (NIST SP 811, IAU 2012,
+CODATA 2018) and cross-checks with SymPy where SymPy agrees.
 `Units.constant` has the constants the paper knows by name, with their units:
-`c`, `G` and `ℊ`.  `testUnitsAgreeWithQalculate` holds every catalog unit and
-a few combinations to Qalculate's value while both exist; horsepower is the
-one difference, Qalculate's being 1.5e-7 off 550 ft·lbf/s.
+`c`, `G` and `ℊ`.  `testUnitsAgreeWithQalculate` holds every catalog unit to
+Qalculate's value while both exist, with two lists to read: the units
+Qalculate does not know (wk, slug, kWh, BTU, Ah, …) and where it reads
+another unit (ct its centitonne, qt its quectotonne, mmHg its torr where
+NIST's conventional mmHg is 133.322387415 Pa); horsepower, Qalculate's
+1.5e-7 off 550 ft·lbf/s, is left out.
 
 ### `Numeric.js`
 

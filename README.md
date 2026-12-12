@@ -382,8 +382,14 @@ the qalculate library and starts the application.
   Bessel, zeta and the other special functions, a word that may be a unit
   the paper does not know -- is Qalculate's, as before.
 - **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as
-  `6 N`.  A unit is its exact definition (a horsepower is
-  745.69987158227022 W, a `kWh` and a `BTU` are known), and a result is shown
+  `6 N`.  Some 150 units are known, from one table anyone can extend
+  (`lib/mathpaper/UnitCatalog.js`, a line per unit defined in the units
+  above it): torr, mmHg, ksi, kgf, slug, light-year, parsec, ångström, US
+  cups and barrels, therm, gray and sievert, curie, lux, poise, stokes,
+  gradian, and full names such as `3 feet`.  A unit is its exact definition
+  (a horsepower is 745.69987158227022 W, a `kWh` and a `BTU` are known), and
+  a unit the source writes that SI would rename is kept (`2 Gy` is `2 Gy`,
+  `1 Ci` is `37000000000 Bq`); otherwise a result is shown
   in SI's coherent units with the named one when there is one, without a
   prefix (`100 cm/2` is `0.5 m`, `1 g` is `0.001 kg`); another unit is asked
   for with `to`, which must have the result's dimensions (`2 m to s` is an

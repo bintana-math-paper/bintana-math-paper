@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- **Some 150 units**, from one file anyone can extend
+  (`lib/mathpaper/UnitCatalog.js`: a line per unit, its definition in the
+  units above it).  New: torr, mmHg, inHg, ksi, kgf, kip, poundal, slug,
+  troy ounce, grain, carat, dalton, short ton, stone, astronomical unit,
+  light-year, parsec, ångström, mil, fathom, week, Julian year, barn, US
+  quart, pint, cup, fluid ounce, tablespoon, teaspoon, oil barrel, therm,
+  metric horsepower, volt-ampere, ampere-hour, gauss, maxwell, oersted,
+  gray, sievert, becquerel, curie, katal, steradian, lumen, lux, poise,
+  centipoise, stokes, gradian, minute and second of arc, revolution, and
+  full names (`3 feet`, `2 day`).  A result keeps a unit the source writes
+  that SI would rename (`2 Gy` is `2 Gy`, `1 Ci` is `37000000000 Bq`).
+  Insert > Unit lists them by quantity.  No new unit is a single letter:
+  `2 b` is still 2 times b.
+- **The calculator is the paper's own**: gamma, beta, erf, erfc and
+  Lambert's W with every digit right; grad, div, curl and the rest of the
+  vector calculus, norm and dot of a gradient and an arc length, by GiAC;
+  a unit in an integral's limits (`integrate(k*x, 0 m, 0.1 m, x)` is
+  `1 J`); a definition by `dsolve` is a function of the paper (`Y(1) =`);
+  a formula in names with no value is worked out exactly.  With `x := 2`,
+  `grad(x^2*y, [x, y])` is `[2x ⋅ y  x²]` (it was `[6x  4]`), and
+  `integrate(1/x, 1 m, 2 m, x)` is `0.6931471806` (it was `ln(2 m) − ln(1 m)`).
+
 - **A live table of contents** (**Insert > Table of contents**): the paper's
   title and every `heading` region, one link per entry, with the page in a
   right-hand column.  Double-click it for its own heading (**Contents** by

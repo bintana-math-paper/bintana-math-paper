@@ -4625,6 +4625,15 @@ class MathPaperTest extends Test {
         const horsepower = Units.format(Units.quantity(1, "hp")).value;
         this.Check(Math.abs(horsepower - 550 * 0.3048 * 4.4482216152605) <
                    1e-12 * horsepower, "hp is 550 ft*lbf/s");
+        /* UnitCatalog has units Qalculate does not, and reads some symbols
+         * as their standards do where Qalculate reads another unit: ct is a
+         * carat (Qalculate: centitonne), qt a US quart (quectotonne); mmHg is
+         * the conventional 133.322387415 Pa of NIST SP 811 (Qalculate: a
+         * torr), and inHg 25.4 of them */
+        const theirs = new Set(["gon", "wk", "ftm", "ton", "ozt", "pint", "tbsp", "tsp", "kip",
+                                "slug", "Wh", "kWh", "BTU", "VA", "kVA", "Ah", "mAh"]);
+        const otherwise = new Set(["ct", "qt", "mmHg", "inHg"]);
+        const unknown = [], differ = [];
         for (const source of sources) {
             if (source === "hp")
                 continue;
@@ -4634,12 +4643,23 @@ class MathPaperTest extends Test {
                 { Format: "text", Unicode: false, Precision: 15,
                   Fraction: "decimal", Timeout: 2000 });
             const text = Engine.asciiMinus(String(answer.Text || answer.Error || ""));
-            const value = Number(text.trim().split(" ")[0]);
+            /* a constant's value comes with its uncertainty, 1.66E-27±… */
+            const value = Number(new Regex(/±/).Split(text.trim().split(" ")[0])[0]);
+            if (!Number.isFinite(value)) {
+                unknown.push(source);
+                continue;
+            }
             const ok = Math.abs(value - shown.value) <=
                        1e-9 * Math.max(1, Math.abs(shown.value));
-            this.Check(ok, source + ": Units " + shown.value + " " + shown.unit +
-                           ", Qalculate " + text);
+            if (!ok)
+                differ.push(source);
+            this.Check(ok || otherwise.has(source), source + ": Units " + shown.value + " " +
+                       shown.unit + ", Qalculate " + text);
         }
+        this.Eq(unknown.join(" "), [...theirs].filter((s) => sources.indexOf(s) >= 0).join(" "),
+                "the units Qalculate does not know");
+        this.Eq(differ.join(" "), [...otherwise].filter((s) => sources.indexOf(s) >= 0).join(" "),
+                "where Qalculate reads another unit");
     }
 
     testCatalog() {
@@ -4704,7 +4724,7 @@ class MathPaperTest extends Test {
 
         this.Eq(Catalog.findFunctions("logarithm").map((fn) => fn.name).join(","),
                 "ln,log,log10,log2");
-        this.Eq(Catalog.findUnits("", "Mass").length, 6);
+        this.Eq(Catalog.findUnits("", "Mass").length, 14);
         this.Eq(Catalog.findUnits("pascal").length, 4);
     }
 

@@ -32,7 +32,7 @@ Read, in this order, before changing anything:
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
 | `StepsForm.form`, `StepsForm.js`, `FactsForm.form`, `FactsForm.js` | Show steps and What is this?, over the optional `giacflow` library |
-| `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets**; `Symbolic.js` asks the optional `giacflow` for the calculus |
+| `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets**; `Symbolic.js` asks the optional `giacflow` for the calculus; `UnitCatalog.js` is every unit, a line each, to extend |
 | `../bintana-giac-flow/` | the `giacflow` library: giac-flow (FlowCE's step engine on Giac, GPL-3) as `giac-flow-server`, a process apart: one per pass or per step chain (`GiacFlow.Begin`/`End`, over the runtime's `Exec.Open`); a sibling checkout |
 | `../giac-flow/` | the step engine itself (a C API over Giac) and the step corpus with its checkers; a sibling checkout, and a submodule of `../bintana-giac-flow` |
 | `templates/` | starting points for **File > Templates**: a blank paper, units and conversions, a solve block, an ODE, data and a plot |

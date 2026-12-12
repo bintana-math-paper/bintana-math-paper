@@ -58,11 +58,49 @@ class UnitsTest extends Test {
 
     /* every unit of the Insert > Unit catalog reads, and its quantity name
      * is the catalog's */
+    /* UnitCatalog is every unit: each listed one reads, the quantities that
+     * measure one thing have one set of dimensions, and no symbol of one
+     * letter is taken beyond the SI's and h, d, t (2 b is 2 times b). */
     testCatalog() {
+        const dims = new Map();
         for (const entry of Catalog.units) {
             const unit = Units.unit(entry.symbol);
-            this.Eq(Units.quantityName(unit.dims), entry.quantity, entry.symbol);
+            this.Check(entry.quantity !== "" && entry.name !== "", entry.symbol);
+            if (["Length", "Mass", "Time", "Force", "Pressure", "Energy", "Power", "Area",
+                 "Volume", "Speed", "Temperature", "Viscosity"].indexOf(entry.quantity) < 0)
+                continue;
+            const key = unit.dims.slice(0, 7).join(",");
+            if (!dims.has(entry.quantity))
+                dims.set(entry.quantity, key);
+            else if (entry.quantity !== "Viscosity")
+                this.Eq(key, dims.get(entry.quantity), entry.symbol + " is " + entry.quantity);
         }
+        const letters = Dictionary.Keys(Units.table())
+            .filter((s) => new Regex(/^[A-Za-z]$/).IsMatch(s)).sort();
+        this.Eq(letters.join(" "), "A C F H J K L N S T V W d g h m s t");
+        this.Check(Catalog.units.length > 140, Catalog.units.length + " units listed");
+    }
+
+    /* The extended units, each against its definition by law or convention
+     * (NIST SP 811, IAU 2012, CODATA 2018). */
+    testExtended() {
+        const si = (text) => {
+            const u = Units.unit(text);
+            return Units.number(u.exact);
+        };
+        const cases = [["Torr", 101325 / 760], ["mmHg", 133.322387415], ["inHg", 3386.388640341],
+                       ["au", 149597870700], ["ly", 9460730472580800], ["pc", 3.0856775814913673e16],
+                       ["Å", 1e-10], ["therm", 105505585.262], ["PS", 735.49875], ["kgf", 9.80665],
+                       ["kip", 4448.2216152605], ["slug", 14.593902937206365], ["ozt", 0.0311034768],
+                       ["gr", 6.479891e-5], ["ct", 2e-4], ["Da", 1.6605390666e-27], ["yr", 31557600],
+                       ["wk", 604800], ["bbl", 0.158987294928], ["cup", 2.365882365e-4],
+                       ["tsp", 4.92892159375e-6], ["Ci", 3.7e10], ["Oe", 79.57747154594767],
+                       ["gauss", 1e-4], ["cP", 1e-3], ["cSt", 1e-6], ["mAh", 3.6], ["gon", Math.PI / 200],
+                       ["arcsec", Math.PI / 648000], ["kWh", 3.6e6], ["ksi", 6894757.293168361]];
+        for (const [symbol, value] of cases)
+            this.Check(Math.abs(si(symbol) - value) <= 1e-12 * Math.abs(value),
+                       symbol + ": " + si(symbol) + ", want " + value);
+        this.Eq(Units.dimsText(Units.unit("Gy").dims), Units.dimsText(Units.unit("J/kg").dims));
     }
 
     testConversions() {

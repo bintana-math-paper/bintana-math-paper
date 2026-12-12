@@ -79,6 +79,40 @@ UNITS = {
     "gal": (F("0.003785411784"), d("L^3"), False),
     "knot": (F(1852, 3600), d("L T^-1"), False),
     "mph": (F("1609.344") / 3600, d("L T^-1"), False),
+    # the extended catalog (decision 2), each from its definition by law
+    # or convention -- NIST SP 811, IAU 2012, CODATA 2018 -- written apart
+    # from UnitCatalog's chain of definitions
+    "Torr": (F(101325, 760), d("M L^-1 T^-2"), False),
+    # conventional: 13.5951 g/cm^3 of mercury, standard gravity
+    "mmHg": (F("13595.1") * F("0.001") * F("9.80665"), d("M L^-1 T^-2"), False),
+    "inHg": (F("13595.1") * F("0.0254") * F("9.80665"), d("M L^-1 T^-2"), False),
+    "ksi": (1000 * F("0.45359237") * F("9.80665") / F("0.0254") ** 2, d("M L^-1 T^-2"), False),
+    "au": (149597870700, d("L"), False),
+    "ly": (299792458 * F("365.25") * 86400, d("L"), False),
+    "pc": (149597870700 * 648000 / PI, d("L"), True),
+    "therm": (100000 * F("1055.05585262"), d("M L^2 T^-2"), False),
+    "PS": (75 * F("9.80665"), d("M L^2 T^-3"), False),
+    "kgf": (F("9.80665"), d("M L T^-2"), False),
+    "kip": (1000 * F("0.45359237") * F("9.80665"), d("M L T^-2"), False),
+    "slug": (F("0.45359237") * F("9.80665") / F("0.3048"), d("M"), False),
+    "ozt": (F("0.0311034768"), d("M"), False),
+    "gr": (F("0.00006479891"), d("M"), False),
+    "ct": (F("0.0002"), d("M"), False),
+    "Da": (F("1.66053906660e-27"), d("M"), True),
+    "yr": (F("365.25") * 86400, d("T"), False),
+    "wk": (7 * 86400, d("T"), False),
+    "bbl": (42 * 231 * F("0.0254") ** 3, d("L^3"), False),
+    "cup": (231 * F("0.0254") ** 3 / 16, d("L^3"), False),
+    "Ci": (F("3.7e10"), d("T^-1"), True),
+    "Gy": (1, d("L^2 T^-2"), True), "Sv": (1, d("L^2 T^-2"), True),
+    "Bq": (1, d("T^-1"), True), "kat": (1, d("N T^-1"), True),
+    "Oe": (1000 / (4 * PI), d("I L^-1"), False),
+    "gauss": (F("0.0001"), d("M T^-2 I^-1"), False),
+    "cP": (F("0.001"), d("M L^-1 T^-1"), False),
+    "St": (F("0.0001"), d("L^2 T^-1"), True),
+    "Ah": (3600, d("T I"), True),
+    "gon": (PI / 200, d("A"), False),
+    "arcsec": (PI / 648000, d("A"), False),
 }
 AFFINE = {"°C": (1, F("273.15")), "°F": (F(5, 9), F("459.67") * F(5, 9))}
 PREFIXES = {"k": 3, "M": 6, "G": 9, "m": -3, "μ": -6, "µ": -6, "n": -9, "c": -2,
@@ -91,7 +125,9 @@ SYMPY = {"m": "meter", "ft": "foot", "in": "inch", "yd": "yard", "mi": "mile",
          "d": "day", "N": "newton", "Pa": "pascal", "bar": "bar", "atm": "atmosphere",
          "psi": "psi", "J": "joule", "eV": "electronvolt", "W": "watt", "ha": "hectare",
          "L": "liter", "V": "volt", "Ω": "ohm", "F": "farad", "H": "henry",
-         "T": "tesla", "Wb": "weber", "C": "coulomb", "Hz": "hertz"}
+         "T": "tesla", "Wb": "weber", "C": "coulomb", "Hz": "hertz",
+         "ly": "lightyear", "Da": "dalton", "mmHg": "mmHg", "Gy": "gray",
+         "Bq": "becquerel", "kat": "katal"}
 
 
 def symbol(name):
@@ -395,6 +431,25 @@ def symbolic():
         case("symbolic/%02d" % i, g, source + " =", reference)
 
 
+def extended_units():
+    """UnitCatalog's units past the first table (decision 2): Numeric's
+    answer against each unit's definition by law or convention."""
+    g = "units-extended"
+    for i, source in enumerate([
+        "3 Torr", "3 mmHg", "3 inHg", "3 ksi", "1 au", "1 ly", "1 pc", "1 Mpc",
+        "3 therm", "3 PS", "3 kgf", "3 kip", "3 slug", "3 ozt", "3 gr", "3 ct",
+        "3 kDa", "3 yr", "3 wk", "3 bbl", "3 cup", "3 mCi", "3 mGy", "2 Gy * 3 kg",
+        "3 Oe", "3 gauss", "3 cP", "3 cSt", "3 mAh", "3 gon", "3 arcsec", "3 kat",
+    ]):
+        case("units-extended/%02d" % i, g, source + " =", ref_quantity(source))
+    for i, (source, target) in enumerate([
+        ("760 Torr", "atm"), ("1 ly", "au"), ("1 slug", "lb"), ("1 bbl", "gal"),
+        ("1 therm", "BTU"), ("1 PS", "hp"), ("1 Ci", "Bq"), ("100 gon", "°"),
+    ]):
+        case("units-extended/to-%02d" % i, g, source + " to " + target + " =",
+             ref_quantity(source, target))
+
+
 def calculus_units():
     """A unit in a definite integral's or a limit's limits: the change of
     variable x = s U leaves U a constant factor (decision 7)."""
@@ -540,6 +595,7 @@ def build():
     special()
     vectors()
     calculus_units()
+    extended_units()
     functions()
     precision()
     units()

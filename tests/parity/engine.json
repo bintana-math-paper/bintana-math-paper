@@ -702,6 +702,366 @@
       "result": "",
       "error": "a limit on a temperature scale: °C and °F take a difference or `to`, so write the limits in K"
     },
+    "units-extended/00": {
+      "result": "399.9671053 Pa",
+      "error": "",
+      "linear": "399.9671053 Pa",
+      "si": {
+        "value": 399.9671053,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/01": {
+      "result": "399.9671622 Pa",
+      "error": "",
+      "linear": "399.9671622 Pa",
+      "si": {
+        "value": 399.9671622,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/02": {
+      "result": "10159.16592 Pa",
+      "error": "",
+      "linear": "10159.16592 Pa",
+      "si": {
+        "value": 10159.16592,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/03": {
+      "result": "20684271.88 Pa",
+      "error": "",
+      "linear": "20684271.88 Pa",
+      "si": {
+        "value": 20684271.88,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/04": {
+      "result": "1.495978707E11 m",
+      "error": "",
+      "linear": "1.495978707E11 m",
+      "si": {
+        "value": 149597870700,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/05": {
+      "result": "9.460730473E15 m",
+      "error": "",
+      "linear": "9.460730473E15 m",
+      "si": {
+        "value": 9460730473000000,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/06": {
+      "result": "3.085677581E16 m",
+      "error": "",
+      "linear": "3.085677581E16 m",
+      "si": {
+        "value": 30856775810000000,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/07": {
+      "result": "3.085677581E22 m",
+      "error": "",
+      "linear": "3.085677581E22 m",
+      "si": {
+        "value": 3.085677581e+22,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/08": {
+      "result": "316516755.8 J",
+      "error": "",
+      "linear": "316516755.8 J",
+      "si": {
+        "value": 316516755.8,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/09": {
+      "result": "2206.49625 W",
+      "error": "",
+      "linear": "2206.49625 W",
+      "si": {
+        "value": 2206.49625,
+        "dims": "2 1 -3 0 0 0 0 0"
+      }
+    },
+    "units-extended/10": {
+      "result": "29.41995 N",
+      "error": "",
+      "linear": "29.41995 N",
+      "si": {
+        "value": 29.41995,
+        "dims": "1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/11": {
+      "result": "13344.66485 N",
+      "error": "",
+      "linear": "13344.66485 N",
+      "si": {
+        "value": 13344.66485,
+        "dims": "1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/12": {
+      "result": "43.78170881 kg",
+      "error": "",
+      "linear": "43.78170881 kg",
+      "si": {
+        "value": 43.78170881,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/13": {
+      "result": "0.0933104304 kg",
+      "error": "",
+      "linear": "0.0933104304 kg",
+      "si": {
+        "value": 0.0933104304,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/14": {
+      "result": "0.00019439673 kg",
+      "error": "",
+      "linear": "0.00019439673 kg",
+      "si": {
+        "value": 0.00019439673,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/15": {
+      "result": "0.0006 kg",
+      "error": "",
+      "linear": "0.0006 kg",
+      "si": {
+        "value": 0.0006,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/16": {
+      "result": "4.9816172E−24 kg",
+      "error": "",
+      "linear": "4.9816172 E−24 kg",
+      "si": {
+        "value": 4.9816172e-24,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/17": {
+      "result": "94672800 s",
+      "error": "",
+      "linear": "94672800 s",
+      "si": {
+        "value": 94672800,
+        "dims": "0 0 1 0 0 0 0 0"
+      }
+    },
+    "units-extended/18": {
+      "result": "1814400 s",
+      "error": "",
+      "linear": "1814400 s",
+      "si": {
+        "value": 1814400,
+        "dims": "0 0 1 0 0 0 0 0"
+      }
+    },
+    "units-extended/19": {
+      "result": "0.4769618848 m³",
+      "error": "",
+      "linear": "0.4769618848 m³",
+      "si": {
+        "value": 0.4769618848,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/20": {
+      "result": "0.0007097647095 m³",
+      "error": "",
+      "linear": "0.0007097647095 m³",
+      "si": {
+        "value": 0.0007097647095,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/21": {
+      "result": "111000000 Bq",
+      "error": "",
+      "linear": "111000000 Bq",
+      "si": {
+        "value": 111000000,
+        "dims": "0 0 -1 0 0 0 0 0"
+      }
+    },
+    "units-extended/22": {
+      "result": "0.003 Gy",
+      "error": "",
+      "linear": "0.003 Gy",
+      "si": {
+        "value": 0.003,
+        "dims": "2 0 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/23": {
+      "result": "6 J",
+      "error": "",
+      "linear": "6 J",
+      "si": {
+        "value": 6,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/24": {
+      "result": "238.7324146 A ∕ m",
+      "error": "",
+      "linear": "238.7324146 A / m",
+      "si": {
+        "value": 238.7324146,
+        "dims": "-1 0 0 1 0 0 0 0"
+      }
+    },
+    "units-extended/25": {
+      "result": "0.0003 T",
+      "error": "",
+      "linear": "0.0003 T",
+      "si": {
+        "value": 0.0003,
+        "dims": "0 1 -2 -1 0 0 0 0"
+      }
+    },
+    "units-extended/26": {
+      "result": "0.003 Pa⋅s",
+      "error": "",
+      "linear": "0.003 Pa⋅s",
+      "si": {
+        "value": 0.003,
+        "dims": "-1 1 -1 0 0 0 0 0"
+      }
+    },
+    "units-extended/27": {
+      "result": "0.000003 m² ∕ s",
+      "error": "",
+      "linear": "0.000003 m² / s",
+      "si": {
+        "value": 0.000003,
+        "dims": "2 0 -1 0 0 0 0 0"
+      }
+    },
+    "units-extended/28": {
+      "result": "10.8 C",
+      "error": "",
+      "linear": "10.8 C",
+      "si": {
+        "value": 10.8,
+        "dims": "0 0 1 1 0 0 0 0"
+      }
+    },
+    "units-extended/29": {
+      "result": "0.0471238898 rad",
+      "error": "",
+      "linear": "0.0471238898 rad",
+      "si": {
+        "value": 0.0471238898,
+        "dims": "0 0 0 0 0 0 0 1"
+      }
+    },
+    "units-extended/30": {
+      "result": "0.00001454441043 rad",
+      "error": "",
+      "linear": "0.00001454441043 rad",
+      "si": {
+        "value": 0.00001454441043,
+        "dims": "0 0 0 0 0 0 0 1"
+      }
+    },
+    "units-extended/31": {
+      "result": "3 kat",
+      "error": "",
+      "linear": "3 kat",
+      "si": {
+        "value": 3,
+        "dims": "0 0 -1 0 0 1 0 0"
+      }
+    },
+    "units-extended/to-00": {
+      "result": "1 atm",
+      "error": "",
+      "linear": "1 atm",
+      "si": {
+        "value": 101325,
+        "dims": "-1 1 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/to-01": {
+      "result": "63241.07708 au",
+      "error": "",
+      "linear": "63241.07708 au",
+      "si": {
+        "value": 9460730471942574,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/to-02": {
+      "result": "32.17404856 lb",
+      "error": "",
+      "linear": "32.17404856 lb",
+      "si": {
+        "value": 14.593902938825488,
+        "dims": "0 1 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/to-03": {
+      "result": "42 gal",
+      "error": "",
+      "linear": "42 gal",
+      "si": {
+        "value": 0.158987294928,
+        "dims": "3 0 0 0 0 0 0 0"
+      }
+    },
+    "units-extended/to-04": {
+      "result": "100000 BTU",
+      "error": "",
+      "linear": "100000 BTU",
+      "si": {
+        "value": 105505585.262,
+        "dims": "2 1 -2 0 0 0 0 0"
+      }
+    },
+    "units-extended/to-05": {
+      "result": "0.9863200706 hp",
+      "error": "",
+      "linear": "0.9863200706 hp",
+      "si": {
+        "value": 735.4987499854358,
+        "dims": "2 1 -3 0 0 0 0 0"
+      }
+    },
+    "units-extended/to-06": {
+      "result": "3.7E10 Bq",
+      "error": "",
+      "linear": "3.7E10 Bq",
+      "si": {
+        "value": 37000000000,
+        "dims": "0 0 -1 0 0 0 0 0"
+      }
+    },
+    "units-extended/to-07": {
+      "result": "90°",
+      "error": "",
+      "linear": "90 °",
+      "si": {
+        "value": 1.5707963267948966,
+        "dims": "0 0 0 0 0 0 0 1"
+      }
+    },
     "functions/00": {
       "result": "1.772453851",
       "error": "",
@@ -1706,7 +2066,7 @@
       "error": "",
       "linear": "14.50377377 psi",
       "si": {
-        "value": 99999.99997917148,
+        "value": 99999.9999791715,
         "dims": "-1 1 -2 0 0 0 0 0"
       }
     },
