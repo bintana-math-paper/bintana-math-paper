@@ -375,9 +375,12 @@ the qalculate library and starts the application.
   is read as a change of variable: with `k := 200 N/m`,
   `integrate(k*x, 0 m, 0.1 m, x)` is `1 J`, and `integrate(1/x, 1 m, 2 m,
   x)` is `0.6931471806`; limits of two dimensions, or in °C or °F (which
-  take a difference and `to`, nothing else), are an error.  What neither
-  reads yet -- Bessel, zeta and the other special functions, a name with no
-  value -- is Qalculate's, as before.
+  take a difference and `to`, nothing else), are an error.  A formula in
+  names with no value is GiAC's, exact (`x^2 + 2x + x =` is `x² + 3x`), and
+  a function defined by a dsolve, `Y(x) := dsolve(…)`, is its solution, so
+  `Y(1) =` is a number and `Y(u) =` the formula.  What neither reads yet --
+  Bessel, zeta and the other special functions, a word that may be a unit
+  the paper does not know -- is Qalculate's, as before.
 - **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as
   `6 N`.  A unit is its exact definition (a horsepower is
   745.69987158227022 W, a `kWh` and a `BTU` are known), and a result is shown

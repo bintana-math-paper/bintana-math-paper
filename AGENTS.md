@@ -286,7 +286,14 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   and time states are kept in seconds.
 - `dsolve` is GiAC's `desolve` first (`Symbolic.dsolve`), checked in the
   equation and at its initial values (`Symbolic.solves`); what GiAC does not
-  answer as one checked function in a form as good is `OdeSolve`'s.
+  answer as one checked function in a form as good is `OdeSolve`'s, written
+  out by GiAC (`OdeSolve.shown`), not by Qalculate.
+- A definition's answer is the paper's (`Engine.ownDefinition`: Numeric's
+  value of a name, a function's source, `Y(x) := dsolve(…)` worked out to
+  its solution); Qalculate is a mirror of the definitions
+  (`Engine.mirrorDefinition`) for what is still its own, and answers one
+  only when the paper cannot.  An `=` formula in names with no value is
+  GiAC's (`Symbolic.formula`).
 - `OdeSolve` solves, its algebra GiAC's (`OdeSolve.q`, translated from
   the solver's own dialect by `OdeSolve.giac`): linear with constant
   coefficients at any order, first order linear, Bernoulli, exact (μ(x),

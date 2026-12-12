@@ -361,6 +361,49 @@ class MathPaperTest extends Test {
         this.Eq(Engine.qalculateRegions, 0, "none of them Qalculate's");
     }
 
+    /* Definitions are the paper's own: a name is Numeric's value, a
+     * function its source, Y(x) := dsolve(…) the solution GiAC wrote out,
+     * and Qalculate only a mirror for what is still its own.  A final error
+     * (a sum of two dimensions) is the region's; a formula in names with no
+     * value is GiAC's, exact. */
+    testOwnDefinitions() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC: the calculator answers");
+            return;
+        }
+        const document = this.doc();
+        const sources = [
+            ["x := 2 m + 3 ft", "2.9144 m", ""],
+            ["k := 200 N/m", null, ""],
+            ["E := k*(0.1 m)^2/2", "1 J", ""],
+            ["f(t) := 3 t^2 m", "", ""],
+            ["bad := 2 m + 3", null, "units do not match"],
+            ["Y(x) := dsolve(diff(y, x, 2) - diff(y, x) - 2y = 4x^2, [1, 4], 0)", "", ""],
+            ["Y(1) =", "12.51387108", ""],
+            ["f(2) =", "12 m", ""],
+            ["a*b + a*b =", "2a ⋅ b", ""],
+            ["Y(u) =", "2e^(2u) + 2e^(−u) − 2u² + 2u − 3", ""]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            const region = document.regions[k];
+            if (entry[2])
+                this.Check(region.error.indexOf(entry[2]) >= 0, entry[0] + ": " + region.error);
+            else
+                this.Eq(region.error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Eq(region.result, entry[1], entry[0]);
+        });
+        this.Eq(document.regions[5].worked.text, "2 e ^ (2 x) + 2 e ^ (-x) - 2 x ^ 2 + 2 x - 3",
+                "the solution is the function");
+        this.Eq(Engine.ownDefinitions, 5, "every definition but the bad one the paper's own");
+        this.Eq(Engine.qalculateRegions, 0, "no region Qalculate's");
+        this.Check(document.regions[8].warning.indexOf("kept as a symbol: a, b") >= 0,
+                   document.regions[8].warning);
+    }
+
     /* dsolve in closed form, on the guide's equations (TP1, TP12): linear
      * of any order with constant coefficients (variation of parameters,
      * undetermined coefficients), first order linear, Bernoulli, exact
@@ -374,18 +417,18 @@ class MathPaperTest extends Test {
         const document = this.doc();
         const sources = [
             ["dsolve(diff(y, x, 2) + y = sec(x)) =",
-             "cos(x) ⋅ C1 + (C2 + x) ⋅ sin(x) + cos(x) ⋅ ln(|cos(x)|)"],
+             "C2 ⋅ sin(x) + C1 ⋅ cos(x) + x ⋅ sin(x) + cos(x) ⋅ ln(|cos(x)|)"],
             ["dsolve(x*diff(y, x) - y = 2x^2*y) =",
              "C1 ⋅ x ⋅ e^(x²)"],
             ["dsolve(diff(y, x, 4) - y = 0) =",
-             "sin(x) ⋅ C4 + cos(x) ⋅ C3 + e^x ⋅ C2 + C1 ∕ e^x"],
+             "C4 ⋅ sin(x) + C3 ⋅ cos(x) + C2 ⋅ e^x + C1 ∕ e^x"],
             ["dsolve(diff(y, x, 2) + 2diff(y, x) + 2y = sin(2x) + cos(2x), [0, 1], 0) =",
              "e^(−x) ⋅ ((3 ∕ 10) ⋅ cos(x) + (11 ∕ 10) ⋅ sin(x)) + (−3cos(2x) + sin(2x)) ∕ 10"],
             ["dsolve(diff(y, x) - 2y/x = x^2*sin(3x)) =", "(3C1 ⋅ x² − x² ⋅ cos(3x)) ∕ 3"],
             ["dsolve((x^2 - 1)*diff(y, x) + x*y*(1 - y) = 0) =", "1 ∕ (−C1 ⋅ √(x² − 1) + 1)"],
-            ["dsolve(diff(y, x) = (x*y^2 - 1)/(1 - x^2*y), 1, -1) =", "2y − y² ⋅ x² = −2x − 1"],
+            ["dsolve(diff(y, x) = (x*y^2 - 1)/(1 - x^2*y), 1, -1) =", "−y² ⋅ x² + 2y + 2x = −1"],
             ["dsolve(diff(y, x) = (y + x*cos(y/x)^2)/x, pi/4, 1) =", "x ⋅ atan(ln(x ⋅ e))"],
-            ["dsolve(y^2*cos(x) + (4 + 5y*sin(x))*diff(y, x) = 0) =", "C1 = sin(x) ⋅ y⁵ + y⁴"],
+            ["dsolve(y^2*cos(x) + (4 + 5y*sin(x))*diff(y, x) = 0) =", "C1 = y⁵ ⋅ sin(x) + y⁴"],
             ["dsolve(diff(y, t, 2) + 4diff(y, t) + 5y = 0, [1, 0], 0) =",
              "e^(−2t) ⋅ (cos(t) + 2sin(t))"],
             ["dsolve(diff(y, x, 2) + w^2*y = 0) =", "C1 ⋅ cos(w ⋅ x) − C2 ⋅ sin(w ⋅ x)"],
@@ -396,9 +439,9 @@ class MathPaperTest extends Test {
             /* systems, by e^(tA): TP12 15e (a mass matrix) and 15f */
             ["dsolve([diff(a, t) + 2diff(b, t) = -a - b - c; diff(a, t) + diff(b, t) = -a - c; " +
              "-2diff(b, t) + diff(c, t) = b], [1, 1, -2], 0) =",
-             "[(3 − 2 ∕ e^t); (1 ∕ e^t); (1 ∕ e^t − 3)]"],
+             "[−2e^(−t) + 3; e^(−t); e^(−t) − 3]"],
             ["dsolve([diff(x, t) = 3x - y/2 - 3t^2 - t/2 + 3/2; diff(y, t) = 2y - 2t - 1], [2, 3], 0) =",
-             "[(t^2 + t + e^(3t) + e^(2t)); (t + 2e^(2t) + 1)]"],
+             "[t² + t + e^(3t) + e^(2t); t + 2e^(2t) + 1]"],
             ["dsolve([diff(x, t) = -y; diff(y, t) = x], [1, 0], 0) =", "[cos(t); sin(t)]"]
         ];
         for (const entry of sources)
@@ -429,13 +472,13 @@ class MathPaperTest extends Test {
     testGuideExamples() {
         const document = this.doc();
         const sources = [
-            ["integrate(e^(-x^2), -∞, ∞, x) =", "√(π) ≈ 1.772453851"],
+            ["integrate(e^(-x^2), -∞, ∞, x) =", "1.772453851"],
             ["integrate(integrate(1, -sqrt(4 - y^2), 2 - y^2, x), -sqrt(3), sqrt(3), y) =",
              "9.384942627"],
             ["diffeq(y = C*e^x, C) =", "diff(y, x) = y"],
             ["orthogonal(y = C*e^x, C) =", "C1 = y² ∕ 2 + x"],
             ["diffeq(x^2 + 4y^2 = C) =", "diff(y, x) = −x ∕ (4y)"],
-            ["orthogonal(x^2 + y^2 = 2a*x, a) =", "C1 = y + x² ∕ y"],
+            ["orthogonal(x^2 + y^2 = 2a*x, a) =", "C1 = x² ∕ y + y"],
             ["orthogonal(y*(C*x + 1) = x) =", "cbrt(3C1 − x³)"],
             ["dsolve(diff(y, x) = -1/y) =", "C1 = y² ∕ 2 + x"],
             ["dsolve(diff(y, x) = -1/y, 1, 0) =", "√(−2x + 1)"],
@@ -1423,9 +1466,10 @@ class MathPaperTest extends Test {
         const r = document.regions;
         this.Eq(r[0].result, "e^(−2t) ⋅ (cos(t) + 2sin(t))");
         this.Eq(r[1].result, "C1 ⋅ x ⋅ e^(x²)");
-        this.Eq(r[2].result, "C1 = sin(x) ⋅ y⁵ + y⁴", "an exact equation is the paper's");
+        this.Eq(r[2].result, "C1 = y⁵ ⋅ sin(x) + y⁴", "an exact equation is the paper's");
         this.Eq(r[3].result, "[cos(t); sin(t)]", "a system is the paper's");
-        this.Eq(Engine.symbolicRegions, 2, "two answered by GiAC");
+        this.Eq(Engine.symbolicRegions, 4, "GiAC's desolve two, the paper's solver two, GiAC writing them");
+        this.Eq(Engine.qalculateRegions, 0, "none of them Qalculate's");
         const eq = MathAst.parse("diff(y, x, 2) + y = 0");
         const at0 = { type: "num", text: "0" };
         this.Check(Symbolic.solves(eq, "y", "x", 2, MathAst.parse("C1*cos(x) + C2*sin(x)"), [], null),

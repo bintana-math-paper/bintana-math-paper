@@ -149,15 +149,41 @@ The result is the region's `worked` (`{ from, text }`, a runtime field the
 worker hands the window and the cache keeps), and `Engine.workedSource`
 puts it in the paper's names and `Compiled.functions` while the source is
 the one it came from: Numeric, the solvers and the plots compute with
-2x·y + cos(x), not with a derivative at every point.  The calculator still
-defines the original for what remains its own.
+2x·y + cos(x), not with a derivative at every point.  A definition by a
+dsolve, `Y(x) := dsolve(…)`, is worked out the same way
+(`Engine.odeFunction`): GiAC's desolve, checked, or `OdeSolve` written out
+by GiAC, when the solution is one explicit formula in the definition's
+parameter (a parameter named otherwise takes the equation's variable's
+place; an implicit solution, a system or one with a free constant is not
+worked out).
+
+A definition's own answer is the paper's (`Engine.ownDefinition`): a name
+is Numeric's value of its worked source, in the region's format, and a
+final error (a division by zero, a sum of two dimensions) is the region's;
+a function is its source, read and not evaluated, since its parameters'
+units are its calls'.  Qalculate is a mirror (`Engine.mirrorDefinition`):
+each definition goes into its table in order -- the worked form when GiAC
+worked one out, so Qalculate works nothing out again -- for a region, a
+solve or a scene that is still its own, and it answers the definition only
+when the paper cannot: a name defined twice, a dsolve that is not worked
+out, a value Numeric cannot read.  `Engine.ownDefinitions` counts the
+paper's.  None of the examples asks Qalculate to evaluate anything now: the
+mirror's definitions are all it is given.
+
+An `=` formula in names with no value (`x^2 + 2x + x`, `Y(u)` of a
+function the paper defines) is GiAC's exact answer, checked as `→`'s is
+(`Symbolic.formula`), when every free name is written as a variable is
+(a letter, then `_` or digits): a word the paper's units do not know may
+be a unit Qalculate knows (2 Gy).  A name the paper does not define keeps
+the warning `not defined, kept as a symbol`.
 
 A source that is a `dsolve` call is GiAC's `desolve` first
 (`Symbolic.dsolve`), then solved by `OdeSolve`, whose algebra is GiAC's too, which
-answers the solution with its own unknowns and their names.  A function definition whose
-right side has calculus is worked out once with its parameters as unknowns
-and defined as the result (`'x'` back to `\x`), since a definition as written
-would differentiate each call's numbers.
+answers the solution with its own unknowns and their names, and written out
+by GiAC (`OdeSolve.shown`): the solver's text, its simplify, normal and
+expand, the shortest, each side of an implicit solution on its own and
+without fractions unless one side is the constant alone (C1 = y²/2 + x,
+which goes first), exp(u) as e^u and exp(u)^n as e^(n u), abs(u) as |u|.
 
 A `cases([...])` source with a final single-cell row is rewritten to nested
 `if(cond, expr, else)` before Qalculate sees it; without that row it stays

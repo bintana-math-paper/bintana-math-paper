@@ -2066,9 +2066,8 @@
       "linear": "-x ⋅ cos(x) + sin(x) + C"
     },
     "symbolic/06": {
-      "result": "ln(abs(x)) + C",
-      "error": "",
-      "linear": "ln(abs(x)) + C"
+      "result": "ln(|x|) + C",
+      "error": ""
     },
     "symbolic/07": {
       "result": "∫(tan(x)⁴ ⋅ x³)",
@@ -2477,7 +2476,7 @@
       "shown": "0.3333333333"
     },
     "examples/guide-examples.mpaper#12": {
-      "result": "\"if(\\x>=0,\\x^2+\\y^2,(-1)*\\x^2+\\y^2)\"",
+      "result": "",
       "error": "",
       "source": "h(x, y) := cases([x^2 + y^2, x >= 0; -x^2 + y^2])"
     },
@@ -2492,7 +2491,7 @@
       "source": "limit(sin(x)/x, x, 0) ="
     },
     "examples/guide-examples.mpaper#34": {
-      "result": "\"\\x^3+\\x*\\y\"",
+      "result": "",
       "error": "",
       "source": "f(x, y) := x^3 + x*y"
     },
@@ -2525,7 +2524,7 @@
       "source": "diff(diff(diff(f(x, y), x), x), y) ="
     },
     "examples/guide-examples.mpaper#43": {
-      "result": "\"[\\x^2 sin(\\x rad)]\"",
+      "result": "",
       "error": "",
       "source": "g(u) := [u^2, sin(u)]"
     },
@@ -2546,7 +2545,7 @@
       "source": "diff(f(2 + 3t, 1 + 4t), t, 1, 0) ="
     },
     "examples/guide-examples.mpaper#50": {
-      "result": "\"[3*\\x^2+\\y \\x]\"",
+      "result": "",
       "error": "",
       "source": "G(x, y) := grad(f(x, y), [x, y])"
     },
@@ -2589,7 +2588,7 @@
       "source": "integrate(x*cos(a*x), 0, π/2, x) ="
     },
     "examples/guide-examples.mpaper#63": {
-      "result": "\"pi*sin(pi*\\x*2^-1 rad)*(2*\\x)^-1+(cos(pi*\\x*2^-1 rad)+(-1)*1)*(\\x^2)^-1\"",
+      "result": "",
       "error": "",
       "source": "I(a) := integrate(x*cos(a*x), 0, π/2, x)"
     },
@@ -2634,9 +2633,9 @@
       "source": "limit(I(a), a, 0) ="
     },
     "examples/guide-examples.mpaper#72": {
-      "result": "√(π) ≈ 1.772453851",
+      "result": "1.772453851",
       "error": "",
-      "linear": "√(π)",
+      "linear": "1.772453851",
       "si": {
         "value": 1.772453851,
         "dims": "0 0 0 0 0 0 0 0"
@@ -2680,14 +2679,14 @@
       "source": "dsolve(diff(y, x, 2) - diff(y, x) - 2y = 4x^2, [1, 4], 0) ="
     },
     "examples/guide-examples.mpaper#86": {
-      "result": "\"((-2)*\\x^2*exp(\\x)+2*\\x*exp(\\x)+2*exp(\\x)^3+(-1)*(3*exp(\\x))+2)*exp(\\x)^-1\"",
+      "result": "",
       "error": "",
       "source": "Y(x) := dsolve(diff(y, x, 2) - diff(y, x) - 2y = 4x^2, [1, 4], 0)"
     },
     "examples/guide-examples.mpaper#87": {
-      "result": "2e² − 3 + 2 ∕ e ≈ 12.51387108",
+      "result": "12.51387108",
       "error": "",
-      "linear": "2 e² - 3 + 2 / e",
+      "linear": "12.51387108",
       "si": {
         "value": 12.51387108,
         "dims": "0 0 0 0 0 0 0 0"
@@ -2741,15 +2740,19 @@
       "source": "dsolve(diff(y, x) = y/x + y^2/x^2, 1, 1) ="
     },
     "examples/odes.mpaper#21": {
-      "result": "2y − y² ⋅ x² = −2x − 1",
+      "result": "−y² ⋅ x² + 2y + 2x = −1",
       "error": "",
-      "linear": "-2 x - 1",
+      "linear": "-1",
+      "si": {
+        "value": -1,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
       "source": "dsolve(diff(y, x) = (x*y^2 - 1)/(1 - x^2*y), 1, -1) ="
     },
     "examples/odes.mpaper#25": {
-      "result": "C1 = sin(x) ⋅ y⁵ + y⁴",
+      "result": "C1 = y⁵ ⋅ sin(x) + y⁴",
       "error": "",
-      "linear": "sin(x) ⋅ y⁵ + y⁴",
+      "linear": "y⁵ ⋅ sin(x) + y⁴",
       "source": "dsolve(y^2*cos(x) + (4 + 5y*sin(x))*diff(y, x) = 0) ="
     },
     "examples/odes.mpaper#30": {
@@ -2759,14 +2762,15 @@
       "source": "dsolve(diff(y, x, 2) - 3diff(y, x) + 2y = x*e^x + 2x) ="
     },
     "examples/odes.mpaper#34": {
-      "result": "\"(-3)*10^-1*cos(2*\\x rad)+3*10^-1*cos(\\x rad)*exp((-1)*\\x)+11*10^-1*exp((-1)*\\x)*sin(\\x rad)+1*10^-1*sin(2*\\x rad)\"",
+      "result": "",
       "error": "",
       "source": "Y(x) := dsolve(diff(y, x, 2) + 2diff(y, x) + 2y = sin(2x) + cos(2x), [0, 1], 0)"
     },
     "examples/odes.mpaper#35": {
-      "result": "sin(2x) ∕ 10 − (3 ∕ 10) ⋅ cos(2x) + (3 ⋅ cos(x) + 11 ⋅ sin(x)) ∕ (10e^x) ≈ 0.3000000000 ⋅ 0.3678794412^x ⋅ cos(x) + 1.100000000 ⋅ 0.3678794412^x ⋅ sin(x) − 0.3000000000 ⋅ cos(2x) + 0.1000000000 ⋅ sin(2x)",
+      "result": "e^(−x) ⋅ ((3 ∕ 10) ⋅ cos(x) + (11 ∕ 10) ⋅ sin(x)) + (−3cos(2x) + sin(2x)) ∕ 10",
       "error": "",
-      "linear": "sin(2 x) / 10 - (3 / 10) ⋅ cos(2 x) + (3 ⋅ cos(x) + 11 ⋅ sin(x)) / (10 e ^ x)",
+      "warning": "not defined, kept as a symbol: x",
+      "linear": "e ^ (-x) ⋅((3 / 10) ⋅ cos(x) + (11 / 10) ⋅ sin(x)) + (-3 cos(2 x) + sin(2 x)) / 10",
       "source": "Y(x) ="
     },
     "examples/odes.mpaper#41": {
@@ -2776,20 +2780,20 @@
       "source": "dsolve(3diff(x, t, 2) + 12diff(x, t) + 87x = 4.35, [0, 0], 0) ="
     },
     "examples/odes.mpaper#42": {
-      "result": "\"1*20^-1*cos(5*\\x rad)^2+(-1)*(1*20^-1*cos(5*\\x rad)*exp((-2)*\\x))+(-1)*(1*50^-1*exp((-2)*\\x)*sin(5*\\x rad))+1*20^-1*sin(5*\\x rad)^2\"",
+      "result": "",
       "error": "",
       "source": "X(t) := dsolve(3diff(x, t, 2) + 12diff(x, t) + 87x = 4.35, [0, 0], 0)"
     },
     "examples/odes.mpaper#47": {
-      "result": "(e^((√(k^2 − 36) ⋅ t) ∕ 2 − (k ⋅ t) ∕ 2) − e^(−(k ⋅ t) ∕ 2 − (√(k^2 − 36) ⋅ t) ∕ 2)) ∕ √(k^2 − 36)",
+      "result": "(√(k² − 36) ⋅ e^((−k ⋅ t + t ⋅ √(k² − 36)) ∕ 2) + (−√(k² − 36)) ⋅ e^((−k ⋅ t − t ⋅ √(k² − 36)) ∕ 2)) ∕ (k² − 36)",
       "error": "",
-      "linear": "(e ^ ((√(k ^ 2 - 36) ⋅ t) / 2 - (k ⋅ t) / 2) - e ^ (-(k ⋅ t) / 2 - (√(k ^ 2 - 36) ⋅ t) / 2)) / √(k ^ 2 - 36)",
+      "linear": "(√(k² - 36) ⋅ e ^ ((-k ⋅ t + t ⋅ √(k² - 36)) / 2) + (-√(k² - 36)) ⋅ e ^ ((-k ⋅ t - t ⋅ √(k² - 36)) / 2)) / (k² - 36)",
       "source": "dsolve(diff(v, t, 2) + k*diff(v, t) + 9v = 0, [0, 1], 0) ="
     },
     "examples/odes.mpaper#52": {
-      "result": "[(−(171 ∕ 170) ⋅ e^(4t) − 1 ∕ 2 − (5 ∕ 17) ⋅ cos(t) − (3 ∕ 17) ⋅ sin(t) − 1 ∕ (5e^t)); ((114 ∕ 85) ⋅ e^(4t) + cos(t) ∕ 17 + (4 ∕ 17) ⋅ sin(t) − 2 ∕ (5e^t))]",
+      "result": "[(−171 ∕ 170) ⋅ e^(4t) − 3sin(t) ∕ 17 − 5cos(t) ∕ 17 − 1 ∕ 5 ∕ e^t − 1 ∕ 2; 114e^(4t) ∕ 85 + 4sin(t) ∕ 17 + cos(t) ∕ 17 − 2 ∕ 5 ∕ e^t]",
       "error": "",
-      "linear": "[(-(171 / 170) ⋅ e ^ (4 t) - 1 / 2 - (5 / 17) ⋅ cos(t) - (3 / 17) ⋅ sin(t) - 1 / (5 e ^ t)); ((114 / 85) ⋅ e ^ (4 t) + cos(t) / 17 + (4 / 17) ⋅ sin(t) - 2 / (5 e ^ t))]",
+      "linear": "[(-171 / 170) ⋅ e ^ (4 t) - 3 sin(t) / 17 - 5 cos(t) / 17 - 1 / 5 / e ^ t - 1 / 2; 114 e ^ (4 t) / 85 + 4 sin(t) / 17 + cos(t) / 17 - 2 / 5 / e ^ t]",
       "source": "dsolve([diff(x, t) + diff(y, t) = e^(-t) + y; 2diff(x, t) + diff(y, t) = sin(t) - 2y], [-2, 1], 0) ="
     },
     "examples/physics-sampler.mpaper#12": {
