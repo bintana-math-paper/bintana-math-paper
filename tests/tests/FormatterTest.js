@@ -13,10 +13,6 @@ class FormatterTest extends Test {
                                 { digits: digits || 10, format: ResultFormat.of(format) });
     }
 
-    /* A minus is − in the Formatter and - in ResultFormat's toFixed. */
-    plain(text) {
-        return new Regex(/-/g).Replace(String(text), "−");
-    }
 
     testAgreesWithResultFormat() {
         let seed = 12345;
@@ -43,7 +39,7 @@ class FormatterTest extends Test {
                 const format = ResultFormat.of(f);
                 if (format.mode === "general" && Math.abs(value) < Math.pow(10, format.threshold))
                     continue;   /* ResultFormat keeps Qalculate's own text there */
-                const expected = this.plain(ResultFormat.text(String(value), format));
+                const expected = ResultFormat.text(String(value), format);
                 const got = this.shown(text, f, 12).text;
                 this.Eq(got, expected, text + " " + JSON.stringify(f));
                 compared++;
@@ -62,11 +58,11 @@ class FormatterTest extends Test {
         const e2 = { mode: "engineering", places: 2, trailing: true };
         this.Eq(this.shown("999.9996", e2).text, "1.00×10^3");
         this.Eq(this.shown("12345", e2).text, "12.35×10^3");
-        this.Eq(this.shown("0.0012345", e2).text, "1.23×10^−3");
+        this.Eq(this.shown("0.0012345", e2).text, "1.23×10^-3");
         this.Eq(this.shown("123", e2).text, "123.00");
         const s2 = { mode: "scientific", places: 2, trailing: true };
         this.Eq(this.shown("9.996", s2).text, "1.00×10^1");
-        this.Eq(this.shown("-0.000123456", s2).text, "−1.23×10^−4");
+        this.Eq(this.shown("-0.000123456", s2).text, "-1.23×10^-4");
     }
 
     /* A tie is rounded on the exact value, away from zero; a double's
@@ -74,7 +70,7 @@ class FormatterTest extends Test {
     testTies() {
         this.Eq(this.shown("1.005", { mode: "decimal", places: 2 }).text, "1.01");
         this.Eq(this.shown("0.125", { mode: "decimal", places: 2 }).text, "0.13");
-        this.Eq(this.shown("-2.5", { mode: "decimal", places: 0 }).text, "−3");
+        this.Eq(this.shown("-2.5", { mode: "decimal", places: 0 }).text, "-3");
     }
 
     testGeneral() {
@@ -114,7 +110,7 @@ class FormatterTest extends Test {
 
     testTree() {
         const r = this.shown("-0.0015 m", { mode: "scientific", places: 1 });
-        this.Eq(r.text, "−1.5×10^−3 m");
+        this.Eq(r.text, "-1.5×10^-3 m");
         this.Eq(r.ast.type, "binary");
         this.Eq(r.ast.implicit, true);
         this.Eq(r.ast.left.type, "unary");

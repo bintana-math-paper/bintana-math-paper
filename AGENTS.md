@@ -68,13 +68,14 @@ BINTANA=/path/to/bintana ./tests/run.sh
 QALCULATE_LIB=/path/to/lib ./tests/run.sh
 
 # The parity corpus (part of run.sh): the engine reproduces the answers frozen
-# in tests/parity/qalculate.json, case by case
+# in tests/parity/engine.json, case by case (tests/parity/qalculate.json is
+# Qalculate 5.9.0's, from before Numeric answered `=`)
 ./tests/parity.sh
 
 # Whether answers are right: judged against references no engine wrote (mpmath,
 # unit definitions, SymPy); --against compares two engines, and `giac` puts the
 # cases GiAC can take to it (python3 with mpmath and sympy)
-python3 tests/parity/judge.py tests/parity/qalculate.json --show wrong
+python3 tests/parity/judge.py tests/parity/engine.json --show wrong
 ./tests/parity.sh run /tmp/answers.json
 python3 tests/parity/judge.py /tmp/answers.json --against tests/parity/qalculate.json
 BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-qalculate/build/lib" \
@@ -234,6 +235,10 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - `Engine.resetCalculator` is the reset: Qalculate's, then the paper's own
   constants (ℊ, standard gravity); call it, not `Qalculate.Reset`, before a
   pass.
+- An `=` region is `Numeric`'s when it can read it (`Engine.numericAnswer`):
+  every shown digit right, a decimal (no exact form), SI's coherent units
+  without a prefix unless `to` asks; what it does not read (calculus,
+  `dsolve`, matrices, complex numbers, special functions) is Qalculate's.
 - A single letter the paper does not define is a name, not a non-SI unit or
   a Qalculate constant (`Engine.symbolSource`), unless the source writes it
   as a unit; a division by zero and a sum of different dimensions are errors

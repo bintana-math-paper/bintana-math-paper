@@ -188,7 +188,8 @@ function paper(name) {
     engine.evaluateDocument(document, { scenes: false });
     pass.Stop();
     Console.WriteLine("pass without scenes: " + milliseconds(pass) + " ms, " +
-                      calls + " Qalculate.Eval");
+                      calls + " Qalculate.Eval; = regions: " + Engine.numericRegions +
+                      " by Numeric, " + Engine.qalculateRegions + " by Qalculate");
     calls = 0;
 
     const plots = [];

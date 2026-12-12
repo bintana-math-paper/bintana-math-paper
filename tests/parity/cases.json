@@ -697,7 +697,7 @@
    "group": "precision",
    "source": "1 - cos(1e-30) =",
    "reference": {
-    "value": "0.0",
+    "value": "5.0e-61",
     "dims": "0 0 0 0 0 0 0 0",
     "by": "mpmath",
     "expression": "1 - mp.cos(mpf('1e-30'))"
@@ -708,7 +708,7 @@
    "group": "precision",
    "source": "(1 + 1e-12)^1e12 - e =",
    "reference": {
-    "value": "-1.35914091422827673850876786193e-12",
+    "value": "-1.35914091422827673850876786253e-12",
     "dims": "0 0 0 0 0 0 0 0",
     "by": "mpmath",
     "expression": "(1 + mpf('1e-12'))**mpf('1e12') - mp.e"

@@ -35,7 +35,7 @@ lib/mathpaper
       ├── OdeSolve
       ├── StepSource (the optional giac engine's bridge)
       ├── Units (quantities without Qalculate; not wired yet)
-      ├── Numeric ── Formatter (values on BigFloat intervals; not wired yet)
+      ├── Numeric ── Formatter (`=` on BigFloat intervals; Qalculate for the rest)
       ├── Plot ── Plane
       ├── Scene3D ── Plot3D
       └── Pdf
@@ -354,7 +354,8 @@ one difference, Qalculate's being 1.5e-7 off 550 ft·lbf/s.
 ### `Numeric.js`
 
 An expression's value with every digit it shows right, and its unit, the
-second piece of Qalculate's replacement; nothing calls it yet.
+second piece of Qalculate's replacement; `Engine.numericAnswer` answers `=`
+with it (see Evaluation below).
 `Numeric.evaluate(node, { digits, names, system, prefixes })` evaluates a
 `MathAst` on intervals of the runtime's
 `BigFloat` (two values, every operation rounded down for one and up for the
@@ -497,6 +498,21 @@ leaves the cached result alone.  An unchanged expression, solve or ODE is
 restored instead of recalculated; definitions are always defined again
 because Qalculate's table was reset.  The cache is computed state, never
 saved.  `Engine.evaluated` and `Engine.reused` count the two paths.
+
+An expression region (`=`) is first `Engine.numericAnswer`'s: `Numeric` with
+the paper's names (`engine.names`, each name defined once and without
+parameters, by its source; a function from `Compiled.functions`), the
+document's digits and the region's format, so the answer is already written
+(`region.formatted`, which `Pdf.result` does not format again) in Qalculate's
+spelling (`m ∕ s²`, `Units.spelled`).  A labelled value (`R = 2 m · 3 =`, a
+name the paper does not define) is its right side.  `≈` marks a result whose
+digits cannot be the value (`Numeric.couldBe`).  A calculus call, `dsolve`,
+an alignment, or anything `Numeric` refuses as not its own (a function or a
+name it lacks, a complex value, `precision`) goes to Qalculate as before; an
+error it is sure of (`division`, `mismatch`, `affine`, `conversion`:
+`Engine.numericErrors`) is the region's.  `Engine.numericRegions` and
+`Engine.qalculateRegions` count each pass's (`tests/perf.sh` prints them).
+Definitions are still defined in Qalculate, which the other paths read.
 
 ### Names, units and answers Qalculate leaves alone
 

@@ -316,8 +316,26 @@ the qalculate library and starts the application.
   displayed without a result.  Inside the 2D editor a sign is a slot:
   click a fraction bar or an operator and type another to correct it, and
   Backspace in the empty side of a trailing `=` removes it.
-- **Units and conversions** through [Qalculate](../bintana-qalculate): `2 kg`,
-  `3 m/s^2`, `1 m + 1 ft`, results such as `6 N`.  `2 m to ft` converts, and
+- **Every digit a result shows is right.**  A formula with `=` is evaluated
+  on intervals of the runtime's `BigFloat`, every operation rounded down for
+  one end and up for the other, with more bits until both ends agree on the
+  digits shown: `1 - cos(1e-6)` keeps its thirteen digits where a double
+  keeps four, and `(1 + 1e-12)^1e12 - e` is `−1.359140914E−12`.  `=` is a
+  decimal (`200/3` is `66.66666667`, without `66 + 2/3` before it); a
+  result is marked `≈` when its digits cannot be the value itself (`1/3`)
+  and not when they can (`0.1 + 0.2` is `0.3`), and trailing zeros are left
+  out.  What this evaluator does not read yet -- calculus, `dsolve`,
+  matrices, complex numbers, gamma and the other special functions, a name
+  with no value -- is Qalculate's, as before.
+- **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as
+  `6 N`.  A unit is its exact definition (a horsepower is
+  745.69987158227022 W, a `kWh` and a `BTU` are known), and a result is shown
+  in SI's coherent units with the named one when there is one, without a
+  prefix (`100 cm/2` is `0.5 m`, `1 g` is `0.001 kg`); another unit is asked
+  for with `to`, which must have the result's dimensions (`2 m to s` is an
+  error).  `°C` and `°F` are a temperature after their number: two of them
+  subtract to a difference in K (`20 °C - 10 °C` is `10 K`), a difference in
+  K adds to one, and adding two or multiplying one is an error.  `2 m to ft` converts, and
   `2 m -> ft` and `2 m → ft` are read as the same conversion and saved back
   as `to`; the word is drawn upright, and the value, the word and the unit are
   slots of the 2D editor, so a click on `to` or on the unit it has not got yet
@@ -335,10 +353,9 @@ the qalculate library and starts the application.
   status bar and listed by **View > Problems…**.  So is a name nothing
   defines: `w*3 =` answers `3w`, drawn in amber, with *not defined, kept as
   a symbol: w*.
-- **Base units over a stranger's unit**: a result Qalculate would name in
-  grays, sieverts or katals (`(3 m/s)^2`, `g h`, `2 mol/s`) is given in base
-  units, `9 m²/s²`, unless the formula writes that unit or asks for one
-  with `to`.
+- **Base units over a stranger's unit**: a result is never named in grays,
+  sieverts or katals (`(3 m/s)^2`, `g h`, `2 mol/s`) but in base units,
+  `9 m²/s²`, unless the formula asks for one with `to`.
 - **A slash is drawn the way it is computed**: with a space on each side it
   divides by the whole product after it (`6 / 3 m` is 6/(3 m)); written
   tight, by a number with its unit (`2.010 kg/0.010 kg` is a ratio of
@@ -373,8 +390,10 @@ the qalculate library and starts the application.
 - **Significant digits** in the strip above the sheet: results, formatted
   solve/ODE values and the PDF follow the document's precision (1–15,
   default 10).  A formula's own **result format** (General, Decimal,
-  Scientific or Engineering, with places, threshold and trailing zeros) writes
-  the number itself, so its unit is asked for unprefixed: `v =` is
+  Scientific or Engineering, with places, threshold and trailing zeros) is
+  applied to the value, not to its text, so its digits are right too (`1.005`
+  to two places is `1.01`, where a double rounds it to `1.00`), and its unit
+  is unprefixed: `v =` is
   `1.234 × 10⁻⁴ m ∕ s`, not `123.4 µm ∕ s`, and engineering leaves out a
   `×10⁰`.  The title is ordinary page text drawn with its own style; it
   is edited in Document properties, not in an input beside the toolbar.

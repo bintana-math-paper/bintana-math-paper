@@ -84,7 +84,7 @@ class Parity {
             }
         return {
             format: "math-papper-parity-results/1",
-            engine: "Qalculate " + Qalculate.Version,
+            engine: "Numeric, then Qalculate " + Qalculate.Version,
             answers: answers
         };
     }

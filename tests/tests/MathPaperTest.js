@@ -139,7 +139,8 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(document);
         const r = document.regions;
         this.Eq(r[0].result, "19.6133 N");
-        this.Eq(r[1].result, "1 g");
+        /* g is the gram, shown in the SI system's kg (decision 24) */
+        this.Eq(r[1].result, "0.001 kg");
         this.Eq(r[2].error, "");
         this.Check(r[2].result.indexOf("2.0196") >= 0, r[2].result);
         this.Check(String(r[3].result).indexOf("10") >= 0, r[3].result + r[3].error);
@@ -1901,14 +1902,15 @@ class MathPaperTest extends Test {
                   MathLatex.source("\\frac{1}{2} + \\frac{1}{3}"));
         this.engine.evaluateDocument(document);
         this.Eq(document.regions[0].error, "");
-        this.Check(document.regions[0].result.indexOf("0.8333") > 0,
+        /* `=` is a decimal (decision 12): no exact 5/6 before it */
+        this.Check(document.regions[0].result.indexOf("0.8333") === 0,
                    document.regions[0].result);
 
         const raw = this.doc();
         this.math(raw, "\\frac{1}{2} + \\frac{1}{3}");
         this.engine.evaluateDocument(raw);
         this.Eq(raw.regions[0].error, "");
-        this.Check(raw.regions[0].result.indexOf("0.8333") > 0,
+        this.Check(raw.regions[0].result.indexOf("0.8333") === 0,
                    raw.regions[0].result);
         this.Eq(raw.regions[0].source, "\\frac{1}{2} + \\frac{1}{3}");
     }
@@ -2017,7 +2019,7 @@ class MathPaperTest extends Test {
         this.math(imported, Mathml.source(Mathml.math("1/2 + 1/3")));
         this.engine.evaluateDocument(imported);
         this.Eq(imported.regions[0].error, "");
-        this.Check(imported.regions[0].result.indexOf("0.8333") > 0,
+        this.Check(imported.regions[0].result.indexOf("0.8333") === 0,
                    imported.regions[0].result);
 
         const html = Mathml.document(document);

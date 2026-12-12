@@ -29,7 +29,8 @@ from pathlib import Path
 
 import mpmath
 
-mpmath.mp.dps = 50
+# 120 digits: 1 - cos(1e-30) is 5e-61, which 50 digits give as 0
+mpmath.mp.dps = 120
 HERE = Path(__file__).resolve().parent
 DIMS = ["L", "M", "T", "I", "Θ", "N", "J", "A"]
 

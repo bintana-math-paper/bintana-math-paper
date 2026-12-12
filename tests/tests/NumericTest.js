@@ -151,7 +151,7 @@ class NumericTest extends Test {
 
     testUnitsShown() {
         this.Eq(this.value("3 psi").text, "20684.27188 Pa");
-        this.Eq(this.value("60 mph to km/h").text, "96.56064 km/h");
+        this.Eq(this.value("60 mph to km/h").text, "96.56064 km ∕ h");
         this.Eq(this.value("68 °F to °C").text, "20 °C");
         this.Eq(this.value("20 °C - 10 °C").text, "10 K");
         /* a temperature is shown in the system's (K), as Units.format does */
@@ -164,7 +164,7 @@ class NumericTest extends Test {
         this.Eq(Numeric.evaluate(MathAst.parse("1 m"), { digits: 4, system: "US" }).text, "3.281 ft");
         this.Eq(this.value("sqrt(4 m^2)").text, "2 m");
         this.Eq(this.value("2 m / 4 m").text, "0.5");
-        this.Eq(this.value("1 rpm to Hz").text, "0.1047197551 Hz*rad");
+        this.Eq(this.value("1 rpm to Hz").text, "0.1047197551 Hz⋅rad");
         this.Eq(this.value("90 ° to rad", 15).text, "1.5707963267949 rad");
         this.Eq(this.value("c * 1 s", 9).text, "299792458 m");
         this.refuses("2 m to s", "conversion");
