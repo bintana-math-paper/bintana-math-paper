@@ -346,6 +346,22 @@ class NumericTest extends Test {
             this.refuses(source, "unsupported");
     }
 
+    /* Insert > Unit's SI line: every catalog unit in base units, the way
+     * InsertUnitForm.baseText asks for it. */
+    testCatalogBase() {
+        for (const entry of Catalog.units) {
+            const r = Numeric.evaluate(MathAst.parse("1 " + entry.symbol + " to base"),
+                                       { digits: 10 });
+            this.Check(r.text.length > 0, entry.symbol);
+        }
+        const base = (symbol) => Numeric.evaluate(MathAst.parse("1 " + symbol + " to base"),
+                                                  { digits: 10 }).text;
+        this.Eq(base("lb"), "0.45359237 kg");
+        this.Eq(base("N"), "1 kg⋅m ∕ s²");
+        this.Eq(base("hp"), "745.6998716 kg⋅m² ∕ s³");
+        this.Eq(base("°C"), "274.15 K");
+    }
+
     testNames() {
         const names = new Map([["a", "2"], ["b", "a^2 + 1"]]);
         const r = Numeric.evaluate(MathAst.parse("b * 3"), { names: names, digits: 3 });

@@ -557,8 +557,11 @@ written because an implicit right-hand side is read per it; a state's time
 goes to seconds by its exact factor.  An equation's unit, in a solve block
 with units and in a DAE, is its compiled dimensions' SI unit
 (`Engine.dimsUnit`); a block that declares units goes straight to the
-unit-aware path.  The calculator reads what these do not (a `°C`, a name
-whose value has a unit).  An ODE, a DAE or a solve block with units asks it
+unit-aware path.  `Engine.odeConvert`, which takes a value to the unit asked, goes by the
+units' exact factors too.  A plot's closure reads a paper's name from
+`Engine.paperValue` and any other name from `Units.constants`
+(`Compiled.namedConstant`), never the calculator.  The calculator reads what
+these do not (a `°C`, a name whose value has a unit).  An ODE, a DAE or a solve block with units asks it
 nothing (`testCompiledSolvers`).
 
 ### Names, units and answers Qalculate leaves alone
@@ -652,10 +655,11 @@ Qalculate is one calculator for the process, so while the worker evaluates the
 window does not use it: `Engine.passing` makes `Engine.sample` answer only what
 the last pass remembered (a plot it did not draws *Calculating…*) and the
 plane workers wait.  A `SceneTask` has the calculator too (`Engine.sceneTasks`):
-the settings preview (`Plot3DForm`) and the unit dialog's SI line
-(`InsertUnitForm`) wait for it, and a plot asks for a remembered value;
-building a scene or converting a unit would hold the dialog on the calculator's
-lock, and a scene's helper definitions would mix with the pass's.  The PDF, the printer, the LaTeX and
+the settings preview (`Plot3DForm`) waits for it, and a plot asks for a
+remembered value; building a scene would hold the dialog on the calculator's
+lock, and a scene's helper definitions would mix with the pass's.  The unit
+dialog's SI line (`InsertUnitForm.baseText`) is Numeric's `1 lb to base`,
+which needs no calculator and answers at once.  The PDF, the printer, the LaTeX and
 MathML exports and
 the debug captures run `whenCalculated`, which waits for the pass and its
 scenes; a capture then waits a frame more, for GTK to lay out the sheet the

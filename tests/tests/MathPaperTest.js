@@ -6509,12 +6509,15 @@ class MathPaperTest extends Test {
         for (const source of ["2 kg * x", "x!", "f(x)", "sign(x)", "x + unknown_name",
                               "cases([1, x > 0; 0])", "[x, y]"])
             this.Eq(Compiled.of(source), null, source + " is left to Qalculate");
-        /* A paper's numeric definition becomes a constant in the closure. */
-        Qalculate.Reset();
-        Qalculate.Define("height", "2.5");
+        /* A paper's numeric definition becomes a constant in the closure,
+         * Numeric's value of it (Engine.paperValue). */
+        const paper = this.doc();
+        this.math(paper, "height := 2.5");
+        this.math(paper, "weight := 2 kg");
+        this.engine.evaluateDocument(paper);
         this.Eq(Compiled.of("height - x")(1, 0, 0), 1.5);
-        Qalculate.Define("weight", "2 kg");
         this.Eq(Compiled.of("weight * x"), null, "a quantity with a unit is Qalculate's");
+        this.Eq(Compiled.of("c * x"), null, "a constant with a unit is not a number");
     }
 
     /* Two cylinders meet in vertical lines, found on one's mesh. */
