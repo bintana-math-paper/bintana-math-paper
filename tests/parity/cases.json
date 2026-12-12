@@ -834,9 +834,95 @@
    }
   },
   {
+   "id": "special/zeta-two",
+   "group": "special",
+   "source": "zeta(2) =",
+   "reference": {
+    "value": "1.64493406684822643647241516665",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.zeta(2)"
+   }
+  },
+  {
+   "id": "special/zeta-half",
+   "group": "special",
+   "source": "zeta(0.5) =",
+   "reference": {
+    "value": "-1.46035450880958681288949915252",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.zeta(mpf('0.5'))"
+   }
+  },
+  {
+   "id": "special/zeta-near-pole",
+   "group": "special",
+   "source": "zeta(1.001) =",
+   "reference": {
+    "value": "1000.57728847590149273204230424",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.zeta(mpf('1.001'))"
+   }
+  },
+  {
+   "id": "special/zeta-negative",
+   "group": "special",
+   "source": "zeta(-7.5) =",
+   "reference": {
+    "value": "0.00326903957260022002171739531647",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.zeta(mpf('-7.5'))"
+   }
+  },
+  {
+   "id": "special/besselj",
+   "group": "special",
+   "source": "besselj(1, 2.5) =",
+   "reference": {
+    "value": "0.497094102464274038010816276264",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.besselj(1, mpf('2.5'))"
+   }
+  },
+  {
+   "id": "special/besselj-far",
+   "group": "special",
+   "source": "besselj(0, 100) =",
+   "reference": {
+    "value": "0.0199858503042231224242283909508",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.besselj(0, 100)"
+   }
+  },
+  {
+   "id": "special/besselj-tiny",
+   "group": "special",
+   "source": "besselj(5, 0.01) =",
+   "reference": {
+    "value": "2.60415581599159844211801790195e-14",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.besselj(5, mpf('0.01'))"
+   }
+  },
+  {
    "id": "special/gamma-pole",
    "group": "special",
    "source": "gamma(-3) =",
+   "reference": {
+    "error": true,
+    "note": "a pole"
+   }
+  },
+  {
+   "id": "special/zeta-pole",
+   "group": "special",
+   "source": "zeta(1) =",
    "reference": {
     "error": true,
     "note": "a pole"

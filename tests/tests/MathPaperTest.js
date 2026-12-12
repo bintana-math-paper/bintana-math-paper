@@ -1415,7 +1415,7 @@ class MathPaperTest extends Test {
         const document = this.doc();
         this.math(document, "2^64 =");
         this.math(document, "1/2 + 1/4 =");
-        this.math(document, "zeta(3) =");
+        this.math(document, "Si(3) =");
         this.engine.evaluateDocument(document);
         const r = document.regions;
         this.Eq(r[0].result, "1.844674407E19");
@@ -6907,7 +6907,7 @@ class MathPaperTest extends Test {
         other.regions.push(this.plot3d(
             [{ equation: "z = bowl(x, y)", domain: "implicit" }, { equation: "z = 1" }]));
         other.regions.push(this.plot3d(
-            [{ equation: "z = besselj(0, x)", domain: "implicit" }, { equation: "z = 1" }]));
+            [{ equation: "z = Si(x)", domain: "implicit" }, { equation: "z = 1" }]));
         this.engine.evaluateDocument(other);
         this.Eq(other.regions[1].error, "");
         this.Check(other.regions[2].error.indexOf("plain arithmetic") >= 0, other.regions[2].error);
@@ -6969,7 +6969,7 @@ class MathPaperTest extends Test {
      * mesh keeps the values. */
     testPlot3DParametricQalculate() {
         const document = this.doc();
-        this.math(document, "f(x) := besselj(0, x)");
+        this.math(document, "f(x) := Si(x)");
         const plot = this.plot3d([
             { equation: "X = (u, v, f(u)), 0 <= u <= 1, 0 <= v <= 1" }
         ], { range: { x: [0, 1], y: [0, 1], z: [0, 1] }, curve: null });
@@ -6980,7 +6980,7 @@ class MathPaperTest extends Test {
         this.Eq(surface.kind, "parametric");
         this.Check(surface.qalculate === true, "the components use Qalculate");
         const q = surface.meshes[0].at(1, 0);
-        this.Check(q && Math.abs(q[2] - 0.7651976866) < 1e-6,
+        this.Check(q && Math.abs(q[2] - 0.9460830704) < 1e-6,
                    q ? q[2] + "" : "no point");
         this.Check(Number.isFinite(surface.meshes[0].rows[20][10][2]) ||
                    surface.meshes[0].rows[20][10][2] === null,
@@ -7379,9 +7379,9 @@ class MathPaperTest extends Test {
             this.Check(Math.abs(Plot3D.dot(n, plot.v)) / len < 0.1,
                        "square to the view at " + m.join(", "));
         }
-        /* through Qalculate (besselj has no compiled form) it stays coarse */
+        /* through Qalculate (Si has no compiled form) it stays coarse */
         const other = this.doc();
-        other.regions.push(this.plot3d([{ equation: "z = (x^2 + y^2) * besselj(0, x/1e9)" }, { equation: "z = 1" }]));
+        other.regions.push(this.plot3d([{ equation: "z = (x^2 + y^2) * cos(Si(x/1e9))" }, { equation: "z = 1" }]));
         this.engine.evaluateDocument(other);
         this.Eq(other.regions[0].scene.surfaces[0].meshes[0].rows.length, 33);
     }
@@ -7941,13 +7941,13 @@ class MathPaperTest extends Test {
     }
 
     /* A function the paper defines compiles, written out with its
-     * arguments; besselj has no compiled form, so this surface (numerically
+     * arguments; Si has no compiled form, so this surface (numerically
      * x^2 + y^2) keeps Qalculate, and its curve is a level curve, lifted. */
     testPlot3DQalculatePath() {
         const document = this.doc();
         this.math(document, "bowl(u, v) := u^2 + v^2");
         document.regions.push(this.plot3d(
-            [{ equation: "z = (x^2 + y^2) * besselj(0, x/1e9)" }, { equation: "z = 1" }]));
+            [{ equation: "z = (x^2 + y^2) * cos(Si(x/1e9))" }, { equation: "z = 1" }]));
         this.engine.evaluateDocument(document);
         const plot = document.regions[1];
         this.Eq(plot.error, "");
@@ -8181,7 +8181,7 @@ class MathPaperTest extends Test {
             this.Eq(local.errors.length, 0);
 
             const sampled = Plane.work(JSON.parse(JSON.stringify(
-                Plane.request(600, 300, ["x^2 + y^2 = 1", "y = zeta(x)"],
+                Plane.request(600, 300, ["x^2 + y^2 = 1", "y = Ei(x)"],
                               -3, 3, "x", "y", {}))));
             this.Check(sampled.window === true, "a graph Qalculate samples stays in the window");
         } finally {

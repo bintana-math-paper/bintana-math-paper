@@ -120,7 +120,7 @@ class NumericTest extends Test {
         this.refuses("2.5!", "domain");
         this.refuses("(1 + 2i) < 3", "unsupported");
         this.refuses("q + 1", "name");
-        this.refuses("zeta(2)", "function");
+        this.refuses("sinn(2)", "function");
     }
 
     /* The special functions (decision 6), every digit right: the
@@ -137,7 +137,13 @@ class NumericTest extends Test {
                        ["erfc(10)", "2.08848758376254E−45"], ["lambertw(1)", "0.567143290409784"],
                        ["lambertw(-0.2)", "−0.259171101819074"],
                        ["lambertw(-0.2, -1)", "−2.54264135777353"],
-                       ["lambertw(1e10)", "20.028685413305"], ["erf(1) + erfc(1)", "1"]];
+                       ["lambertw(1e10)", "20.028685413305"], ["erf(1) + erfc(1)", "1"],
+                       ["zeta(2)", "1.64493406684823"], ["zeta(0.5)", "−1.46035450880959"],
+                       ["zeta(-3)", "0.00833333333333333"], ["zeta(-2)", "0"], ["zeta(0)", "−0.5"],
+                       ["zeta(1.001)", "1000.5772884759"], ["zeta(-7.5)", "0.00326903957260022"],
+                       ["besselj(0, 1)", "0.765197686557967"], ["besselj(-1, 2)", "−0.576724807756873"],
+                       ["besselj(0, 100)", "0.0199858503042231"],
+                       ["besselj(5, 0.01)", "0.000000000000026041558159916"]];
         for (const [source, shown] of cases)
             this.Eq(this.value(source, 15).text, shown, source);
         const g = this.value("gamma(0.5)", 30);
@@ -154,6 +160,11 @@ class NumericTest extends Test {
         this.refuses("lambertw(0.5, -1)", "domain");
         this.refuses("lambertw(1, 2)", "unsupported");
         this.refuses("gamma(2 m)", "mismatch");
+        this.refuses("zeta(1)", "division");
+        /* the ones still to come are the calculator's meanwhile */
+        for (const name of Special.pendingNames)
+            this.refuses(name === "bessely" ? "bessely(0, 1)" : name + "(2)", "unsupported");
+        this.refuses("besselj(2.5, 1)", "unsupported");
         /* the doubles a plot or a solver compiles */
         const near = (source, x, want, tolerance) => {
             const v = this.compiled(source, ["x"]).fn([x]);
@@ -168,6 +179,10 @@ class NumericTest extends Test {
         near("lambertw(x, -1)", -0.2, -2.5426413577735264, 1e-14);
         near("beta(x, 3.5)", 2.5, 0.03681553890925539, 1e-14);
         this.Check(Number.isNaN(this.compiled("gamma(x)", ["x"]).fn([-2])), "a pole is NaN");
+        near("zeta(x)", 3, 1.2020569031595943, 1e-14);
+        near("zeta(x)", -7.5, 0.00326903957260022, 1e-13);
+        near("besselj(0, x)", 30, -0.08636798358104040, 1e-13);
+        near("besselj(5, x)", 0.01, 2.6041558159915984e-14, 1e-14);
     }
 
     /* Complex numbers (decision 5): principal branches as Mathcad's,
@@ -307,7 +322,7 @@ class NumericTest extends Test {
         this.Eq(this.compiled("x * 1 hp", ["x"]).fn([1]), 745.69987158227022);
         this.refusesToCompile("x + 2 m", ["x"], "mismatch");
         this.refusesToCompile("sin(x)", [{ name: "x", unit: "m" }], "mismatch");
-        this.refusesToCompile("zeta(x)", ["x"], "function");
+        this.refusesToCompile("Si(x)", ["x"], "function");
         this.refusesToCompile("x + q", ["x"], "name");
     }
 

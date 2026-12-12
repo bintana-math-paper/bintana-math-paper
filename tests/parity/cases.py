@@ -581,9 +581,17 @@ def special():
         ("lambertw-negative", "lambertw(-0.2)", "mp.lambertw(mpf('-0.2')).real"),
         ("lambertw-branch", "lambertw(-0.2, -1)", "mp.lambertw(mpf('-0.2'), -1).real"),
         ("lambertw-large", "lambertw(1e10)", "mp.lambertw(mpf('1e10')).real"),
+        ("zeta-two", "zeta(2)", "mp.zeta(2)"),
+        ("zeta-half", "zeta(0.5)", "mp.zeta(mpf('0.5'))"),
+        ("zeta-near-pole", "zeta(1.001)", "mp.zeta(mpf('1.001'))"),
+        ("zeta-negative", "zeta(-7.5)", "mp.zeta(mpf('-7.5'))"),
+        ("besselj", "besselj(1, 2.5)", "mp.besselj(1, mpf('2.5'))"),
+        ("besselj-far", "besselj(0, 100)", "mp.besselj(0, 100)"),
+        ("besselj-tiny", "besselj(5, 0.01)", "mp.besselj(5, mpf('0.01'))"),
     ]:
         case("special/" + name, g, source + " =", ref_number(mp))
     case("special/gamma-pole", g, "gamma(-3) =", error("a pole"))
+    case("special/zeta-pole", g, "zeta(1) =", error("a pole"))
     case("special/lambertw-below", g, "lambertw(-0.5) =",
          ref_complex("mp.lambertw(mpf('-0.5'))"))
 

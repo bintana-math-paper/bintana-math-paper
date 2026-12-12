@@ -15,8 +15,8 @@
   that SI would rename (`2 Gy` is `2 Gy`, `1 Ci` is `37000000000 Bq`).
   Insert > Unit lists them by quantity.  No new unit is a single letter:
   `2 b` is still 2 times b.
-- **The calculator is the paper's own**: gamma, beta, erf, erfc and
-  Lambert's W with every digit right; grad, div, curl and the rest of the
+- **The calculator is the paper's own**: gamma, beta, erf, erfc,
+  Lambert's W, zeta and Bessel's J_n with every digit right; grad, div, curl and the rest of the
   vector calculus, norm and dot of a gradient and an arc length, by GiAC;
   a unit in an integral's limits (`integrate(k*x, 0 m, 0.1 m, x)` is
   `1 J`); a definition by `dsolve` is a function of the paper (`Y(1) =`);

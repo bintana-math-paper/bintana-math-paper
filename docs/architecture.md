@@ -488,8 +488,18 @@ interval's ends are worked out alone.  A pole is a `division` error, final;
 below −1/e `lambertw` is a `domain` error, and Qalculate gives the complex
 value.  `Compiled.unary`, `Compiled.call` and `NumericCompiler.binary` have
 the doubles (`Special.gammaDouble`: Lanczos, g = 7; `erfcDouble`: a
-continued fraction from 2; `lambertwDouble`: Halley).  Bessel and zeta are
-not there yet.
+continued fraction from 2; `lambertwDouble`: Halley).  `zeta` is
+Euler–Maclaurin, its remainder bounded by the first term left out
+(Rademacher's bound for real s), the reflection below −1, a pole at 1 a
+`division` error and the negative even numbers exact zeros; `besselj(n, x)`,
+n whole as Qalculate's, is its alternating series, the tail bounded by the
+first term left out once the terms fall, and in doubles the series up to
+|x| = 4 and the trapezoid rule on Bessel's integral past it (exponential
+for a periodic integrand).  The rest of Qalculate's special functions --
+`bessely`, `Si`, `Ci`, `Ei`, `li`, `digamma`, `airy` -- are skeletons
+(`Special.pendingNames`): each has its method written beside it and
+answers `unsupported`, so its region is still Qalculate's until it is
+completed, and the comment above them says what completing one takes.
 
 A value carries `Units`' eight dimension exponents: a unit symbol is its exact
 factor to SI, a single letter outside SI (`h`, `d`, `t`) a unit only where a

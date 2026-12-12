@@ -545,9 +545,76 @@
         "dims": "0 0 0 0 0 0 0 0"
       }
     },
+    "special/zeta-two": {
+      "result": "1.644934067",
+      "error": "",
+      "linear": "1.644934067",
+      "si": {
+        "value": 1.644934067,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/zeta-half": {
+      "result": "−1.460354509",
+      "error": "",
+      "linear": "-1.460354509",
+      "si": {
+        "value": -1.460354509,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/zeta-near-pole": {
+      "result": "1000.577288",
+      "error": "",
+      "linear": "1000.577288",
+      "si": {
+        "value": 1000.577288,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/zeta-negative": {
+      "result": "0.003269039573",
+      "error": "",
+      "linear": "0.003269039573",
+      "si": {
+        "value": 0.003269039573,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/besselj": {
+      "result": "0.4970941025",
+      "error": "",
+      "linear": "0.4970941025",
+      "si": {
+        "value": 0.4970941025,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/besselj-far": {
+      "result": "0.0199858503",
+      "error": "",
+      "linear": "0.0199858503",
+      "si": {
+        "value": 0.0199858503,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/besselj-tiny": {
+      "result": "2.604155816E−14",
+      "error": "",
+      "linear": "2.604155816 E−14",
+      "si": {
+        "value": 2.604155816e-14,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
     "special/gamma-pole": {
       "result": "",
       "error": "gamma has a pole at -3"
+    },
+    "special/zeta-pole": {
+      "result": "",
+      "error": "zeta has a pole at 1"
     },
     "special/lambertw-below": {
       "result": "−0.7940236323 + 0.7701117505i",

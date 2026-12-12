@@ -379,7 +379,8 @@ the qalculate library and starts the application.
   names with no value is GiAC's, exact (`x^2 + 2x + x =` is `x² + 3x`), and
   a function defined by a dsolve, `Y(x) := dsolve(…)`, is its solution, so
   `Y(1) =` is a number and `Y(u) =` the formula.  What neither reads yet --
-  Bessel, zeta and the other special functions, a word that may be a unit
+  the special functions still to come (Y_n, Si, Ci, Ei, li, digamma, airy),
+  a word that may be a unit
   the paper does not know -- is Qalculate's, as before.
 - **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as
   `6 N`.  Some 150 units are known, from one table anyone can extend

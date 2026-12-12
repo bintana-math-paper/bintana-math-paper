@@ -242,7 +242,8 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   over the `giacflow` library's server), and no answer is shown unless
   `SymbolicCheck` agrees with it numerically.  Complex values are
   `Numeric`'s (principal branches, Mathcad's 10^-10 threshold).  What
-  neither takes (Bessel and zeta) is Qalculate's, until phase 5 ends.
+  neither takes (Y_n, Si, Ci, Ei, li, digamma, airy: `Special`'s
+  skeletons) is Qalculate's, until phase 7 ends.
   A unit in a definite integral's or a limit's limits is a change of
   variable x = s U (`Symbolic.unitLimits`); limits of two dimensions or
   on a temperature scale are the region's error.  The special functions gamma, beta,
