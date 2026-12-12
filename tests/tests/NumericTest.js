@@ -305,6 +305,47 @@ class NumericTest extends Test {
             this.Eq(this.compiled(source, ["x"]).fn([x]), want, source);
     }
 
+    /* Matrices and vectors, on intervals: Qalculate's spelling, decimals. */
+    testMatrices() {
+        const cases = [["[1, 2; 3, 4] * 2", "[2  4; 6  8]"],
+                       ["inverse([2, 0; 0, 4])", "[0.5  0; 0  0.25]"],
+                       ["inverse([1, 2; 3, 4])", "[-2  1; 1.5  -0.5]"],
+                       ["[1, 2; 3, 4]^-1", "[-2  1; 1.5  -0.5]"],
+                       ["transpose([1, 2; 3, 4])", "[1  3; 2  4]"],
+                       ["[1, 2; 3, 4] * [5; 6]", "[17; 39]"],
+                       ["[1 m, 2 m] + [3 cm, 4 cm]", "[(1.03 m)  (2.04 m)]"],
+                       ["[1, 2] * 2 m", "[(2 m)  (4 m)]"],
+                       ["cross([1, 0, 0], [0, 1, 0])", "[0  0  1]"],
+                       ["identity(2)", "[1  0; 0  1]"], ["[1, 2; 3, 4]^2", "[7  10; 15  22]"],
+                       ["[1, 2; 3, 4]^0", "[1  0; 0  1]"],
+                       ["sqrt([4, 9])", "[2  3]"], ["abs([-3, 4])", "[3  4]"],
+                       ["[1, 2] + 3", "[4  5]"], ["[2, 4] / 2", "[1  2]"],
+                       ["det([1, 2; 3, 4])", "-2"], ["det([2, 1; 1, 3])", "5"],
+                       ["det([1, 2; 2, 4])", "0"], ["det([1/3, 2/3; 1, 2])", "0"],
+                       ["det([0, 1; 1, 0])", "-1"],
+                       ["det([2, 0, 1; 1, 3, 2; 1, 1, 1])", "0"], ["det([2, 0, 1; 1, 3, 2; 1, 1, 2])", "6"],
+                       ["mean([1, 2, 3, 10])", "4"], ["mean([1 m, 2 m])", "1.5 m"],
+                       ["median([3, 1, 2])", "2"], ["median([1, 2, 3, 4])", "2.5"],
+                       ["var([1, 2, 3])", "1"], ["stdev([1, 2, 3])", "1"],
+                       ["stdev([2, 4, 4, 4, 5, 5, 7, 9])", "2.138089935"],
+                       ["min([3, 1, 2])", "1"], ["max([3, 1, 2])", "3"],
+                       ["norm([1, 2, 2])", "3"], ["norm([3 m, 4 m])", "5 m"],
+                       ["dot([1, 2, 3], [4, 5, 6])", "32"], ["dot([1 m, 2 m], [3, 4])", "11 m"],
+                       ["rows([1, 2, 3])", "1"], ["columns([1, 2; 3, 4])", "2"],
+                       ["dimension([1, 2, 3])", "3"]];
+        for (const [source, want] of cases)
+            this.Eq(this.value(source).text.split("−").join("-"), want, source);
+        const third = this.value("[1/3, 2]");
+        this.Eq(third.text, "[0.3333333333  2]");
+        this.Check(third.approximate, "a rounded element marks the matrix ≈");
+        this.Eq(third.ast.type, "matrix");
+        /* what it does not read is the calculator's, not an error of its own */
+        for (const source of ["inverse([1, 2; 2, 4])", "[1, 2] * [3, 4]", "2 / [2, 4]",
+                              "[1, 2; 3, 4] + [1, 2]", "det([2 m, 0; 0, 4 m])",
+                              "[1, 2; 3, 4] to cm", "dimension([1, 2; 3, 4])"])
+            this.refuses(source, "unsupported");
+    }
+
     testNames() {
         const names = new Map([["a", "2"], ["b", "a^2 + 1"]]);
         const r = Numeric.evaluate(MathAst.parse("b * 3"), { names: names, digits: 3 });

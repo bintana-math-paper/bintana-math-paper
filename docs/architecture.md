@@ -378,8 +378,24 @@ cancellations near 0 the bits absorb.  Errors carry a `kind` (`syntax`,
 are here too, with Qalculate's meanings, on intervals and compiled: `hypot`,
 `sgn`, `trunc`, `frac`, `mod` (the sign of n) and `rem` (of a), `gcd`, `lcm`,
 `factorial`, `binomial`, `min`, `max`; at a jump of `frac`, `mod` or `rem`,
-or a sign too close to 0, more bits are asked for.  Units, matrices, complex numbers and the special functions
-libbf lacks (gamma, erf, Bessel) are not there yet.
+or a sign too close to 0, more bits are asked for.
+
+A matrix (`NumericMatrix`, rows of values) is read too: `+` and `-` element
+by element (a number to each element), a product of matrices or by a
+number, a division by a number, a whole power of a square matrix (`^-1` the
+inverse), a one-argument function on each element (`sqrt([4, 9])`), and
+`det`, `inverse`, `transpose`, `identity`, `rows`, `columns`, `dimension`,
+`dot`, `cross`, `norm`, `mean`, `median`, `var`, `stdev` (the sample's),
+`min` and `max`.  `det` and `inverse` are Gaussian elimination on intervals
+(`NumericRun.gauss`): the pivot is the element surely not zero with the
+largest magnitude, a column that may be all zero asks for more bits, and
+one that is exactly zero makes the determinant 0.  The answer is
+Qalculate's spelling (`[0.5  0; 0  0.25]`, a quantity in parentheses) and a
+`matrix` tree for the drawing; `≈` marks a matrix with a rounded element.
+What it does not read -- sizes that do not fit, a singular inverse, `det`
+or `inverse` with units, a matrix converted -- is the calculator's, as
+before.  Complex numbers and the special functions libbf lacks (gamma, erf,
+Bessel) are not there yet.
 
 A value carries `Units`' eight dimension exponents: a unit symbol is its exact
 factor to SI, a single letter outside SI (`h`, `d`, `t`) a unit only where a

@@ -324,9 +324,11 @@ the qalculate library and starts the application.
   decimal (`200/3` is `66.66666667`, without `66 + 2/3` before it); a
   result is marked `≈` when its digits cannot be the value itself (`1/3`)
   and not when they can (`0.1 + 0.2` is `0.3`), and trailing zeros are left
-  out.  What this evaluator does not read yet -- calculus, `dsolve`,
-  matrices, complex numbers, gamma and the other special functions, a name
-  with no value -- is Qalculate's, as before.
+  out.  Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
+  is `[−2  1; 1.5  −0.5]`, `stdev`, `det`, `cross`, `M^-1`), each element
+  with its own digits right.  What this evaluator does not read yet --
+  calculus, `dsolve`, complex numbers, gamma and the other special
+  functions, a name with no value -- is Qalculate's, as before.
 - **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as
   `6 N`.  A unit is its exact definition (a horsepower is
   745.69987158227022 W, a `kWh` and a `BTU` are known), and a result is shown

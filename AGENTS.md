@@ -238,7 +238,8 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - An `=` region is `Numeric`'s when it can read it (`Engine.numericAnswer`):
   every shown digit right, a decimal (no exact form), SI's coherent units
   without a prefix unless `to` asks; what it does not read (calculus,
-  `dsolve`, matrices, complex numbers, special functions) is Qalculate's.
+  `dsolve`, complex numbers, special functions, a matrix whose sizes do not
+  fit) is Qalculate's.
 - A single letter the paper does not define is a name, not a non-SI unit or
   a Qalculate constant (`Engine.symbolSource`), unless the source writes it
   as a unit; a division by zero and a sum of different dimensions are errors
