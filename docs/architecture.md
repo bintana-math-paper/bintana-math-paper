@@ -141,6 +141,17 @@ Qalculate lacks, in `diff`: `grad`, `div`, `curl`, `jacobian`, `hessian`,
 put in; the polynomial's variables made unknowns of their own), and `diff` or
 `integrate` of a vector, or of a function the paper defines as a vector
 (`Engine.vectors`, from the pass's definitions), component by component.
+A definition whose right side has calculus is worked out once by GiAC
+(`Engine.workOut`, in the definitions' dependency order): `Symbolic.answer`
+in exact mode, the parameters kept as free names (`x := 5` elsewhere leaves
+g(x) := diff(x^3, x) the parameter's), no `+ C`, checked as any answer.
+The result is the region's `worked` (`{ from, text }`, a runtime field the
+worker hands the window and the cache keeps), and `Engine.workedSource`
+puts it in the paper's names and `Compiled.functions` while the source is
+the one it came from: Numeric, the solvers and the plots compute with
+2x·y + cos(x), not with a derivative at every point.  The calculator still
+defines the original for what remains its own.
+
 A source that is a `dsolve` call is GiAC's `desolve` first
 (`Symbolic.dsolve`), then solved by `OdeSolve`, whose algebra is GiAC's too, which
 answers the solution with its own unknowns and their names.  A function definition whose
@@ -482,7 +493,9 @@ values for the free names (whole numbers for a name a sum counts to), the
 question is computed in doubles with its calculus done numerically -- a
 derivative by Ridders' extrapolated difference, a definite integral by
 adaptive Gauss-Kronrod (7, 15) with an infinite end mapped onto a finite
-one, a limit by approaching it from both sides, a sum or a product term by
+one, a limit by approaching it from both sides by halves (from 0.1 to
+10⁻⁹, the value where two steps agree best, since nearer still a formula
+that cancels loses its digits in doubles), a sum or a product term by
 term (an infinite sum by its partial sums, the tail no larger than its last
 step) -- and must agree with the answer to 1e-7 (1e-4 past a limit or an
 infinite sum).  An antiderivative is checked by its derivative, a Taylor

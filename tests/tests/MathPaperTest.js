@@ -1365,6 +1365,34 @@ class MathPaperTest extends Test {
                    "a solution with other initial values");
     }
 
+    /* A definition with calculus is worked out once by GiAC, exactly and
+     * checked, its parameters free names (x defined elsewhere stays the
+     * parameter): Numeric and the plots compute with the answer. */
+    testWorkedDefinitions() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC: the calculator works them out");
+            return;
+        }
+        const document = this.doc();
+        for (const source of ["f(x, y) := x^2*y + sin(x)", "fx(x, y) := diff(f(x, y), x)",
+                              "fx(1, 3) =", "I := integrate(x^2, 0, 1, x)", "I * 3 =",
+                              "x := 5", "g(x) := diff(x^3, x)", "g(2) ="])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[1].worked.text, "2 x * y + cos(x)");
+        this.Eq(r[2].result, "6.540302306");
+        this.Eq(r[3].worked.text, "1 / 3");
+        this.Eq(r[4].result, "1");
+        this.Eq(r[6].worked.text, "3 x ^ 2", "the parameter, not the paper's x");
+        this.Eq(r[7].result, "12");
+        this.Eq(Engine.numericRegions, 3, "each = Numeric's, with the worked forms");
+        this.Eq(Engine.qalculateRegions, 0);
+        const f = Compiled.of("fx(x, y)");
+        this.Check(f !== null && Math.abs(f(1, 3, 0) - 6.540302305868139) < 1e-12,
+                   "a plot compiles the worked derivative");
+    }
+
     /* `→` works a formula out symbolically, exact (decision 20): GiAC's
      * answer, checked as the calculus of `=` is, or an error that says why. */
     testArrow() {

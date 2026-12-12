@@ -282,8 +282,9 @@ the qalculate library and starts the application.
   derivative at a point `diff(f, x, n, a)`, and `diff`/`integrate` of a vector
   component by component, a function the paper defines as one included
   (`r(t) := [cos(t), sin(t), t]`, then `diff(r(t), t)`).  A function defined
-  by a derivative, `fx(x, y) := diff(f(x, y), x)`, is worked out once, so
-  `fx(1, 3)` is the derivative there.  Insert > Function lists them.
+  by a derivative, `fx(x, y) := diff(f(x, y), x)`, is worked out once by
+  GiAC (and checked), so `fx(1, 3)` is the derivative there and a plot of
+  `fx` draws the formula 2x·y + cos(x), not a derivative at every point.  Insert > Function lists them.
 - **Differential equations in closed form**: `dsolve(equation)` is the
   general solution, in constants C1, C2, …, by GiAC's `desolve` when it
   answers with one function that checks in the equation and at its initial
