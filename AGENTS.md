@@ -251,7 +251,8 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   block, and a root is polished past the 1e-7 test.  Their residuals (with
   units too), an ODE's slopes and events and a DAE's lines and events are
   compiled once per pass (`Numeric.compile`,
-  `Engine.compiled`), with the paper's names read when compiled; an
+  `Engine.compiled`), with the paper's names read when compiled from
+  `Engine.paperValue` (Numeric's value of a definition); an
   expression that does not compile keeps the Qalculate path.  A fit stops on
   a step 1e-12 relative to its values, and its Jacobian is a four-point
   difference.  A unit block uses the unit-aware least-squares path (square or

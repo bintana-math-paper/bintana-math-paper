@@ -1171,6 +1171,17 @@ class MathPaperTest extends Test {
             this.Check(calls < 20, "100 RK4 steps with units ask Qalculate " + calls +
                        " times, only to read x0, x1 and y0");
 
+            /* a paper's name inside a solve block is Numeric's value of it */
+            const named = this.doc();
+            this.math(named, "k := 3");
+            named.regions.push({ type: "solve", equations: "k*x^2 = 12\nx*y = k",
+                                 variables: "x, y" });
+            calls = 0;
+            new Engine().evaluateDocument(named);
+            this.Eq(named.regions[1].error, "");
+            this.Eq(named.regions[1].result, "x = 2, y = 1.5; x = -2, y = -1.5");
+            this.Eq(calls, 0, "a solve block with a paper's name asks Qalculate nothing");
+
             /* a solve block with units: each equation's unit is read once */
             const units = this.doc();
             units.regions.push({ type: "solve", variables: "x [m], y [s]", guess: "2, 1",
@@ -1253,6 +1264,22 @@ class MathPaperTest extends Test {
             Qalculate.Eval = original;
             Scene3D.closures.clear();
         }
+    }
+
+    /* What the calculator defines, Numeric may know is wrong. */
+    testDefinitionErrors() {
+        const document = this.doc();
+        this.math(document, "x := 2 m + 3");
+        this.math(document, "t := 20 °C + 5 °C");
+        this.math(document, "w := 2 m");
+        this.math(document, "w * 3 =");
+        this.engine.evaluateDocument(document);
+        this.Check(document.regions[0].error.indexOf("units do not match") >= 0,
+                   document.regions[0].error);
+        this.Check(document.regions[1].error.indexOf("do not add") >= 0,
+                   document.regions[1].error);
+        this.Eq(document.regions[2].error, "");
+        this.Eq(document.regions[3].result, "6 m");
     }
 
     testSolveNonlinearDiagnostics() {

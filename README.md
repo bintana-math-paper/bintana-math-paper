@@ -366,8 +366,9 @@ the qalculate library and starts the application.
   `4 1/s` is 41/s and `x^2 3` is x^23 while the sheet draws a product, so
   the region warns `4 1 is read as 41 (write * for a product)`.
 - **No quiet wrong answers**: a sum whose units do not match (`2 kg + 3 s`,
-  `2 m + 3`) and a division by zero are errors in their region, not a value
-  Qalculate left as it was.  Angles count as dimensionless (`2 rad + 3`).
+  `2 m + 3`) and a division by zero are errors in their region, a
+  definition's (`x := 2 m + 3`) included, not a value Qalculate left as it
+  was.  Angles count as dimensionless (`2 rad + 3`).
 - **Standard gravity is ℊ**, the script g on the Calculator palette:
   9.80665 m/s² wherever the paper computes (formulas, solve blocks, ODEs,
   plots), drawn as its own slanted sign, so `g` alone stays the gram and a

@@ -512,7 +512,15 @@ name it lacks, a complex value, `precision`) goes to Qalculate as before; an
 error it is sure of (`division`, `mismatch`, `affine`, `conversion`:
 `Engine.numericErrors`) is the region's.  `Engine.numericRegions` and
 `Engine.qalculateRegions` count each pass's (`tests/perf.sh` prints them).
-Definitions are still defined in Qalculate, which the other paths read.
+Definitions are still defined in Qalculate, for the calculus and the
+symbolic paths; their values elsewhere are Numeric's.  `Engine.paperValue`
+evaluates a name the paper defines once, without parameters, once per pass
+(`{ value, dims }` in SI; null for one Numeric cannot evaluate, which the
+calculator answers), and `Engine.compiledConstant` (the solvers), the
+linear solve block's `resolve` and `Compiled.qalculateConstant` (the plots)
+read it first; a name the paper does not define is no question to anyone.
+A definition the calculator accepted and Numeric knows is wrong
+(`x := 2 m + 3`) has that error (`Engine.paperErrors`).
 
 ### Names, units and answers Qalculate leaves alone
 
