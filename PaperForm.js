@@ -6342,7 +6342,7 @@ class PaperForm extends Form {
             Summary: Locale.Text("A calculation paper: text, live math with units, " +
                                    "plots, solve blocks and ODEs.\nQalculate {0}", version),
             Copyright: "GPL-2.0-or-later",
-            Website: "https://github.com/getbintana/bintana-math-papper",
+            Website: "https://github.com/bintana-math-paper/bintana-math-paper",
             Icon: "accessories-calculator"
         });
     }

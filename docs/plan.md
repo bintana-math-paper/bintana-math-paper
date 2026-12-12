@@ -387,7 +387,7 @@ what a region is.
 - Done: decimals found a crash in the pinned host build (`2.5+2.5` killed the
   process); each decimal is read as its exact fraction before Giac parses it
   (giac-flow does it now), so a step on `1.5*x^2` works and is exact.
-- Done: the engine is giac-flow (`getbintana/giac-flow`): FlowCE's step
+- Done: the engine is giac-flow (`bintana-math-paper/giac-flow`): FlowCE's step
   engine on GeoGebra's desktop Giac, behind a JSON C API with a list of the
   functions an expression may use and a cooperative timeout, built and tested
   on Linux, macOS and Windows; `../bintana-giac-flow`'s plugin is a thin layer over
