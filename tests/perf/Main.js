@@ -13,7 +13,12 @@
  *     total;
  *   - `Plot3D.drawRegion` over a painter that does nothing, which is the
  *     figure's JavaScript without cairo;
- *   - `Pdf.write` of the same paper, after the scenes.
+ *   - `Pdf.write` of the same paper, after the scenes;
+ *   - each way a solve block and an ODE region evaluate, alone in a paper:
+ *     the pass's milliseconds (median of three, a new `Engine` each, so no
+ *     cached answer) and how many times it called `Qalculate.Eval`, which is
+ *     what `Numeric` replaces in the solvers; a call's share is the pass
+ *     less an empty paper's, over the calls.
  *
  * The numbers are milliseconds or ns/call, as the label says.  They are for
  * comparing a change with the same machine and build, never for a promise.
@@ -280,6 +285,72 @@ function paper(name) {
                       pages + " page" + (pages === 1 ? "" : "s") + " (" + out + ")");
 }
 
+/* Every solver path, one region per paper.  The answer is printed too, so a
+ * faster path that answers otherwise shows. */
+const solverCases = [
+    ["an empty paper (the pass's own cost)", null],
+    ["solve, linear 2x2", { type: "solve", equations: "x + y = 3\nx - y = 1", variables: "x, y" }],
+    ["solve, circle and parabola (all roots)", { type: "solve", equations: "x^2 + y^2 = 4\ny = x^2 - 1", variables: "x, y" }],
+    ["solve, cos(x) = x from a guess", { type: "solve", equations: "cos(x) = x", variables: "x", guess: "0.5" }],
+    ["solve, exponential fit (4 equations, 2 unknowns)", { type: "solve", equations: "a*exp(b*0) = 2\na*exp(b*1) = 3\na*exp(b*2) = 4.4\na*exp(b*3) = 6.7", variables: "a, b", guess: "1.5, 0.4" }],
+    ["solve, units (x [m])", { type: "solve", equations: "x^2*2 kg = 8 kg*m^2", variables: "x [m]" }],
+    ["solve, a name of the paper", { type: "solve", equations: "k*x^2 = 12\nx*y = k", variables: "x, y" }, "k := 3"],
+    ["ode, RK4 -y, 100 steps", { type: "ode", expression: "-y", x0: "0", y0: "1", x1: "2", steps: "100" }],
+    ["ode, RK4 with units, 100 steps", { type: "ode", expression: "-y", x0: "0 min", y0: "1 km", x1: "2 min", steps: "100" }],
+    ["ode, Dormand-Prince 1e-9", { type: "ode", expression: "-y", x0: "0", y0: "1", x1: "2", steps: "40", tolerance: "1e-9" }],
+    ["ode, system of 2, Dormand-Prince 1e-9", { type: "ode", expression: "-y1\n-2*y2", x0: "0", y0: "1, 1", x1: "1", steps: "20", tolerance: "1e-9" }],
+    ["ode, stiff -1000*y, 100 steps", { type: "ode", expression: "-1000*y", x0: "0", y0: "1", x1: "1", steps: "100", stiff: true }],
+    ["ode, RK4 with an event, 100 steps", { type: "ode", expression: "-y", x0: "0", y0: "1", x1: "2", steps: "100", event: "y - 0.5" }],
+    ["ode, second order, 100 steps", { type: "ode", order: 2, expression: "-y", x0: "0", y0: "1", dy0: "0", x1: "1.57079632679", steps: "100" }],
+    ["ode, van der Pol, Dormand-Prince 1e-6", { type: "ode", expression: "y2\n(1 - y1^2)*y2 - y1", x0: "0", y0: "2, 0", x1: "20", steps: "200", tolerance: "1e-6" }]
+];
+
+function solvers() {
+    Console.WriteLine("== solve blocks and ODE regions (median of 3 passes; Qalculate.Eval calls per pass)");
+    const eval0 = Qalculate.Eval;
+    let calls = 0;
+    let empty = 0;
+    Qalculate.Eval = function (...args) {
+        calls++;
+        return eval0.apply(Qalculate, args);
+    };
+    try {
+        for (const [label, region, definition] of solverCases) {
+            const times = [];
+            let answer = "";
+            let counted = 0;
+            for (let run = 0; run < 3; run++) {
+                const document = new Document("Perf");
+                if (definition)
+                    document.regions.push({ type: "math", source: definition });
+                if (region)
+                    document.regions.push(JSON.parse(JSON.stringify(region)));
+                const engine = new Engine();
+                calls = 0;
+                const watch = new Stopwatch().Start();
+                engine.evaluateDocument(document, { scenes: false });
+                watch.Stop();
+                times.push(watch.Elapsed);
+                counted = calls;
+                const done = region ? document.regions[document.regions.length - 1] : null;
+                answer = !done ? "" : done.error ? "error: " + done.error
+                                                 : String(done.result).split("\n")[0];
+            }
+            times.sort((a, b) => a - b);
+            const ms = times[1];
+            if (!region)
+                empty = ms;
+            const each = counted ? (ms - empty) * 1000 / counted : 0;
+            Console.WriteLine(label + ": " + ms.toFixed(1) + " ms, " + counted + " Eval" +
+                              (counted ? " (" + Math.max(each, 0).toFixed(0) +
+                                         " us each past the empty pass)" : "") +
+                              (answer ? " -> " + answer.substring(0, 70) : ""));
+        }
+    } finally {
+        Qalculate.Eval = eval0;
+    }
+}
+
 function Main() {
     Console.WriteLine("Math Papper performance");
     compiled();
@@ -287,4 +358,5 @@ function Main() {
     paper("parametric-surfaces.mpaper");
     paper("guide-examples.mpaper");
     paper("odes.mpaper");
+    solvers();
 }

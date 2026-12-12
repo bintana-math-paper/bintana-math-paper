@@ -4,6 +4,6 @@
   "main": "Main",
   "uses": ["mathpaper"],
   "version": "0.1",
-  "description": "The calculation paper's measurable costs: compiled closures, 3D scenes, Plot3D's JavaScript and the PDF",
+  "description": "The calculation paper's measurable costs: compiled closures, 3D scenes, Plot3D's JavaScript, the PDF and the solvers' Qalculate calls",
   "sources": ["Main.js"]
 }

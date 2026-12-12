@@ -82,7 +82,8 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-q
 python3 tests/parity/cases.py   # rewrites cases.json from its references
 
 # The library's costs with no display (not part of run.sh): compiled closures,
-# a paper's pass and Scene3D builds, Plot3D over a silent painter, the PDF
+# a paper's pass and Scene3D builds, Plot3D over a silent painter, the PDF, and
+# each solve and ODE path with its count of Qalculate.Eval calls
 ./tests/perf.sh
 BINTANA=/usr/bin/bintana ./tests/perf.sh
 

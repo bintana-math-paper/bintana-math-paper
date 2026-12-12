@@ -6,8 +6,9 @@
 #
 # It runs tests/perf as a `main` project: compiled closures, a paper's pass
 # and its 3D scenes, Plot3D's JavaScript over a painter that draws nothing,
-# and the PDF.  The numbers are for comparing a change on the same machine
-# and build; they are not a promise.
+# the PDF, and each solve and ODE path with the Qalculate.Eval calls it makes.
+# The numbers are for comparing a change on the same machine and build; they
+# are not a promise.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
