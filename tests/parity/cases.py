@@ -456,10 +456,42 @@ def complexes():
         case("complex/" + name, g, source + " =", ref_complex(mp))
 
 
+def special():
+    """The special functions (decision 6): Numeric's own, every digit right,
+    in the places a double or a series loses them."""
+    g = "special"
+    for name, source, mp in [
+        ("gamma-half", "gamma(0.5)", "mp.gamma(mpf('0.5'))"),
+        ("gamma-negative", "gamma(-1.5)", "mp.gamma(mpf('-1.5'))"),
+        ("gamma-near-pole", "gamma(-0.001)", "mp.gamma(mpf('-0.001'))"),
+        ("gamma-tiny", "gamma(1e-10)", "mp.gamma(mpf('1e-10'))"),
+        ("gamma-past-double", "gamma(171.5)", "mp.gamma(mpf('171.5'))"),
+        ("gamma-large", "gamma(1000.25)", "mp.gamma(mpf('1000.25'))"),
+        ("gamma-third", "gamma(1/3)", "mp.gamma(mpf(1)/3)"),
+        ("gamma-whole", "gamma(20)", "mp.gamma(20)"),
+        ("beta", "beta(2.5, 3.5)", "mp.beta(mpf('2.5'), mpf('3.5'))"),
+        ("erf-half", "erf(0.5)", "mp.erf(mpf('0.5'))"),
+        ("erf-negative", "erf(-2)", "mp.erf(-2)"),
+        ("erf-tiny", "erf(1e-8)", "mp.erf(mpf('1e-8'))"),
+        ("erf-near-one", "1 - erf(4)", "1 - mp.erf(4)"),
+        ("erfc", "erfc(5)", "mp.erfc(5)"),
+        ("erfc-far", "erfc(10)", "mp.erfc(10)"),
+        ("lambertw", "lambertw(1)", "mp.lambertw(1).real"),
+        ("lambertw-negative", "lambertw(-0.2)", "mp.lambertw(mpf('-0.2')).real"),
+        ("lambertw-branch", "lambertw(-0.2, -1)", "mp.lambertw(mpf('-0.2'), -1).real"),
+        ("lambertw-large", "lambertw(1e10)", "mp.lambertw(mpf('1e10')).real"),
+    ]:
+        case("special/" + name, g, source + " =", ref_number(mp))
+    case("special/gamma-pole", g, "gamma(-3) =", error("a pole"))
+    case("special/lambertw-below", g, "lambertw(-0.5) =",
+         ref_complex("mp.lambertw(mpf('-0.5'))"))
+
+
 def build():
     CASES.clear()
     arithmetic()
     complexes()
+    special()
     functions()
     precision()
     units()

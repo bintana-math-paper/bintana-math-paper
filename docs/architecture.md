@@ -425,7 +425,25 @@ is exactly 0 or that the zero rule writes as 0 is left out, and so is one
 below 10^-10 of the other (Mathcad's complex threshold, `≈`).  Complex
 values have units ((6 + 8i) Ω) and no order; a solver's compiled closures
 stay real, and a definition whose value is complex is no value for them.
-The special functions libbf lacks (gamma, erf, Bessel) are not there yet.
+
+The special functions are `Special` (decision 6), each over the intervals
+with a bound on what it leaves out: `gamma` by Stirling's series for
+ln Γ(x + N), its remainder bounded by the first term left out (exact
+Bernoulli numbers from the tangent numbers, at most 120 terms; the plan
+picks K and N from double estimates, and gamma past what that reaches,
+some 2048 bits, is refused as `unsupported`), divided by x (x+1) … (x+N−1),
+the reflection below 0 and a factorial at a whole number; `beta` from it;
+`erf` by the series of positive terms 2/√π e^(−x²) Σ 2ⁿ x^(2n+1)/(2n+1)!!,
+its tail bounded once the ratio is below 1/2, and past the bits by
+0 < erfc(x) < e^(−x²)/(x√π); `erfc` as 1 − erf (more bits when it is
+small); `lambertw` (branches 0 and −1) by Newton in BigFloat, then checked
+by the sign of w e^w − x at both ends.  erf and W are monotone, so an
+interval's ends are worked out alone.  A pole is a `division` error, final;
+below −1/e `lambertw` is a `domain` error, and Qalculate gives the complex
+value.  `Compiled.unary`, `Compiled.call` and `NumericCompiler.binary` have
+the doubles (`Special.gammaDouble`: Lanczos, g = 7; `erfcDouble`: a
+continued fraction from 2; `lambertwDouble`: Halley).  Bessel and zeta are
+not there yet.
 
 A value carries `Units`' eight dimension exponents: a unit symbol is its exact
 factor to SI, a single letter outside SI (`h`, `d`, `t`) a unit only where a

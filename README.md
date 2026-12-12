@@ -359,10 +359,14 @@ the qalculate library and starts the application.
   `0.3333333333`), one in a free name is a formula (`x³ ∕ 3 + C`).
   Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
   is `[−2  1; 1.5  −0.5]`, `stdev`, `det`, `cross`, `M^-1`), each element
-  with its own digits right.  What neither reads yet -- gamma and the other
-  special functions, a unit in an integral's
-  limits, the vector calculus, a name with no value -- is Qalculate's, as
-  before.
+  with its own digits right.  So are the special functions `gamma`,
+  `beta`, `erf`, `erfc` and `lambertw` (`lambertw(x, -1)` the other real
+  branch): `gamma(1000.25)` is `2.262577706E2565` and `erfc(10)` is
+  `2.088487584E−45`, each an interval with a bound on what its series
+  leaves out, and a plot or a solver compiles them in doubles.  `gamma(-3)`
+  is a pole, an error.  What neither reads yet -- Bessel, zeta and the other
+  special functions, a unit in an integral's limits, the vector calculus, a
+  name with no value -- is Qalculate's, as before.
 - **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as
   `6 N`.  A unit is its exact definition (a horsepower is
   745.69987158227022 W, a `kWh` and a `BTU` are known), and a result is shown
@@ -887,7 +891,7 @@ hundreds of times faster than asking Qalculate point by point.  The curve is whe
 the second surface's `G` changes sign on a fine mesh of the first, and each
 point is moved onto both surfaces by Newton's method, so it is exact to
 about 10⁻¹³; two cylinders meet in vertical lines this way.  A surface
-written with a unit or a function with no compiled form (`erf`) keeps Qalculate, and
+written with a unit or a function with no compiled form (`besselj`) keeps Qalculate, and
 then the curve is a level curve of the xy plane, lifted.  A closed curve starts at its rightmost point and runs
 counterclockwise or clockwise seen from +z; an open one runs **from** one
 point **to** another, and that stretch is drawn thicker.  The figure marks

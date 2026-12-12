@@ -625,6 +625,237 @@
    }
   },
   {
+   "id": "special/gamma-half",
+   "group": "special",
+   "source": "gamma(0.5) =",
+   "reference": {
+    "value": "1.77245385090551602729816748334",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.gamma(mpf('0.5'))"
+   }
+  },
+  {
+   "id": "special/gamma-negative",
+   "group": "special",
+   "source": "gamma(-1.5) =",
+   "reference": {
+    "value": "2.36327180120735470306422331112",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.gamma(mpf('-1.5'))"
+   }
+  },
+  {
+   "id": "special/gamma-near-pole",
+   "group": "special",
+   "source": "gamma(-0.001) =",
+   "reference": {
+    "value": "-1000.57820562935864799009761532",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.gamma(mpf('-0.001'))"
+   }
+  },
+  {
+   "id": "special/gamma-tiny",
+   "group": "special",
+   "source": "gamma(1e-10) =",
+   "reference": {
+    "value": "9999999999.42278433519737273892",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.gamma(mpf('1e-10'))"
+   }
+  },
+  {
+   "id": "special/gamma-past-double",
+   "group": "special",
+   "source": "gamma(171.5) =",
+   "reference": {
+    "value": "9.4833675668247993362534054692e+307",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.gamma(mpf('171.5'))"
+   }
+  },
+  {
+   "id": "special/gamma-large",
+   "group": "special",
+   "source": "gamma(1000.25) =",
+   "reference": {
+    "value": "2.26257770643999407363252982226e+2565",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.gamma(mpf('1000.25'))"
+   }
+  },
+  {
+   "id": "special/gamma-third",
+   "group": "special",
+   "source": "gamma(1/3) =",
+   "reference": {
+    "value": "2.67893853470774763365569294097",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.gamma(mpf(1)/3)"
+   }
+  },
+  {
+   "id": "special/gamma-whole",
+   "group": "special",
+   "source": "gamma(20) =",
+   "reference": {
+    "value": "121645100408832000.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.gamma(20)"
+   }
+  },
+  {
+   "id": "special/beta",
+   "group": "special",
+   "source": "beta(2.5, 3.5) =",
+   "reference": {
+    "value": "0.0368155389092553895132341021478",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.beta(mpf('2.5'), mpf('3.5'))"
+   }
+  },
+  {
+   "id": "special/erf-half",
+   "group": "special",
+   "source": "erf(0.5) =",
+   "reference": {
+    "value": "0.520499877813046537682746653892",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.erf(mpf('0.5'))"
+   }
+  },
+  {
+   "id": "special/erf-negative",
+   "group": "special",
+   "source": "erf(-2) =",
+   "reference": {
+    "value": "-0.995322265018952734162069256367",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.erf(-2)"
+   }
+  },
+  {
+   "id": "special/erf-tiny",
+   "group": "special",
+   "source": "erf(1e-8) =",
+   "reference": {
+    "value": "1.12837916709551253628351999994e-8",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.erf(mpf('1e-8'))"
+   }
+  },
+  {
+   "id": "special/erf-near-one",
+   "group": "special",
+   "source": "1 - erf(4) =",
+   "reference": {
+    "value": "1.54172579002800188521596734869e-8",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "1 - mp.erf(4)"
+   }
+  },
+  {
+   "id": "special/erfc",
+   "group": "special",
+   "source": "erfc(5) =",
+   "reference": {
+    "value": "1.53745979442803485018834348538e-12",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.erfc(5)"
+   }
+  },
+  {
+   "id": "special/erfc-far",
+   "group": "special",
+   "source": "erfc(10) =",
+   "reference": {
+    "value": "2.08848758376254475700078629496e-45",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.erfc(10)"
+   }
+  },
+  {
+   "id": "special/lambertw",
+   "group": "special",
+   "source": "lambertw(1) =",
+   "reference": {
+    "value": "0.56714329040978387299996866221",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.lambertw(1).real"
+   }
+  },
+  {
+   "id": "special/lambertw-negative",
+   "group": "special",
+   "source": "lambertw(-0.2) =",
+   "reference": {
+    "value": "-0.259171101819073745056651950215",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.lambertw(mpf('-0.2')).real"
+   }
+  },
+  {
+   "id": "special/lambertw-branch",
+   "group": "special",
+   "source": "lambertw(-0.2, -1) =",
+   "reference": {
+    "value": "-2.54264135777352642429380615666",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.lambertw(mpf('-0.2'), -1).real"
+   }
+  },
+  {
+   "id": "special/lambertw-large",
+   "group": "special",
+   "source": "lambertw(1e10) =",
+   "reference": {
+    "value": "20.0286854133049507812343060718",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.lambertw(mpf('1e10')).real"
+   }
+  },
+  {
+   "id": "special/gamma-pole",
+   "group": "special",
+   "source": "gamma(-3) =",
+   "reference": {
+    "error": true,
+    "note": "a pole"
+   }
+  },
+  {
+   "id": "special/lambertw-below",
+   "group": "special",
+   "source": "lambertw(-0.5) =",
+   "reference": {
+    "complex": [
+     "-0.794023632344689367963015321901",
+     "0.770111750510379109681313077405"
+    ],
+    "by": "mpmath",
+    "expression": "mp.lambertw(mpf('-0.5'))"
+   }
+  },
+  {
    "id": "functions/00",
    "group": "functions",
    "source": "gamma(0.5) =",

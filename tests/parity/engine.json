@@ -378,6 +378,182 @@
       "error": "",
       "linear": "0.5 + 0.8660254038 i"
     },
+    "special/gamma-half": {
+      "result": "1.772453851",
+      "error": "",
+      "linear": "1.772453851",
+      "si": {
+        "value": 1.772453851,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/gamma-negative": {
+      "result": "2.363271801",
+      "error": "",
+      "linear": "2.363271801",
+      "si": {
+        "value": 2.363271801,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/gamma-near-pole": {
+      "result": "−1000.578206",
+      "error": "",
+      "linear": "-1000.578206",
+      "si": {
+        "value": -1000.578206,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/gamma-tiny": {
+      "result": "9999999999",
+      "error": "",
+      "linear": "9999999999",
+      "si": {
+        "value": 9999999999,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/gamma-past-double": {
+      "result": "9.483367567E307",
+      "error": "",
+      "linear": "9.483367567E307",
+      "si": {
+        "value": 9.483367567e+307,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/gamma-large": {
+      "result": "2.262577706E2565",
+      "error": "",
+      "linear": "2.262577706E2565"
+    },
+    "special/gamma-third": {
+      "result": "2.678938535",
+      "error": "",
+      "linear": "2.678938535",
+      "si": {
+        "value": 2.678938535,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/gamma-whole": {
+      "result": "1.216451004E17",
+      "error": "",
+      "linear": "1.216451004E17",
+      "si": {
+        "value": 121645100400000000,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/beta": {
+      "result": "0.03681553891",
+      "error": "",
+      "linear": "0.03681553891",
+      "si": {
+        "value": 0.03681553891,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/erf-half": {
+      "result": "0.5204998778",
+      "error": "",
+      "linear": "0.5204998778",
+      "si": {
+        "value": 0.5204998778,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/erf-negative": {
+      "result": "−0.995322265",
+      "error": "",
+      "linear": "-0.995322265",
+      "si": {
+        "value": -0.995322265,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/erf-tiny": {
+      "result": "0.00000001128379167",
+      "error": "",
+      "linear": "0.00000001128379167",
+      "si": {
+        "value": 1.128379167e-8,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/erf-near-one": {
+      "result": "0.0000000154172579",
+      "error": "",
+      "linear": "0.0000000154172579",
+      "si": {
+        "value": 1.54172579e-8,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/erfc": {
+      "result": "1.537459794E−12",
+      "error": "",
+      "linear": "1.537459794 E−12",
+      "si": {
+        "value": 1.537459794e-12,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/erfc-far": {
+      "result": "2.088487584E−45",
+      "error": "",
+      "linear": "2.088487584 E−45",
+      "si": {
+        "value": 2.088487584e-45,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/lambertw": {
+      "result": "0.5671432904",
+      "error": "",
+      "linear": "0.5671432904",
+      "si": {
+        "value": 0.5671432904,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/lambertw-negative": {
+      "result": "−0.2591711018",
+      "error": "",
+      "linear": "-0.2591711018",
+      "si": {
+        "value": -0.2591711018,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/lambertw-branch": {
+      "result": "−2.542641358",
+      "error": "",
+      "linear": "-2.542641358",
+      "si": {
+        "value": -2.542641358,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/lambertw-large": {
+      "result": "20.02868541",
+      "error": "",
+      "linear": "20.02868541",
+      "si": {
+        "value": 20.02868541,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "special/gamma-pole": {
+      "result": "",
+      "error": "gamma has a pole at -3"
+    },
+    "special/lambertw-below": {
+      "result": "−0.7940236323 + 0.7701117505i",
+      "error": "",
+      "linear": "-0.7940236323 + 0.7701117505 i"
+    },
     "functions/00": {
       "result": "1.772453851",
       "error": "",
@@ -1761,9 +1937,9 @@
       }
     },
     "symbolic/09": {
-      "result": "(√(π) ⋅ erf(1)) ∕ 2 ≈ 0.7468241328",
+      "result": "0.7468241328",
       "error": "",
-      "linear": "(√(π) ⋅ erf(1)) / 2",
+      "linear": "0.7468241328",
       "si": {
         "value": 0.7468241328,
         "dims": "0 0 0 0 0 0 0 0"

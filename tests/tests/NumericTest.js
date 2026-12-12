@@ -108,7 +108,54 @@ class NumericTest extends Test {
         this.refuses("2.5!", "domain");
         this.refuses("(1 + 2i) < 3", "unsupported");
         this.refuses("q + 1", "name");
-        this.refuses("gamma(2)", "function");
+        this.refuses("zeta(2)", "function");
+    }
+
+    /* The special functions (decision 6), every digit right: the
+     * references are mpmath's at 40 digits.  An enclosure, not a guess:
+     * 30 digits hold the value too. */
+    testSpecial() {
+        const cases = [["gamma(5)", "24"], ["gamma(0.5)", "1.77245385090552"],
+                       ["gamma(-1.5)", "2.36327180120735"], ["gamma(-0.001)", "−1000.57820562936"],
+                       ["gamma(1e-10)", "9999999999.42278"], ["gamma(170.6)", "9.29599595350119E305"],
+                       ["gamma(1000.25)", "2.26257770643999E2565"], ["gamma(1/3)", "2.67893853470775"],
+                       ["beta(2.5, 3.5)", "0.0368155389092554"], ["erf(0.5)", "0.520499877813047"],
+                       ["erf(-2)", "−0.995322265018953"], ["erf(1e-8)", "0.0000000112837916709551"],
+                       ["erfc(5)", "0.00000000000153745979442803"],
+                       ["erfc(10)", "2.08848758376254E−45"], ["lambertw(1)", "0.567143290409784"],
+                       ["lambertw(-0.2)", "−0.259171101819074"],
+                       ["lambertw(-0.2, -1)", "−2.54264135777353"],
+                       ["lambertw(1e10)", "20.028685413305"], ["erf(1) + erfc(1)", "1"]];
+        for (const [source, shown] of cases)
+            this.Eq(this.value(source, 15).text, shown, source);
+        const g = this.value("gamma(0.5)", 30);
+        const root = new BigFloat("1.772453850905516027298167483341145182797549456122387", 200);
+        this.Check(g.lo.Compare(root) <= 0 && g.hi.Compare(root) >= 0, "Γ(1/2) = √π inside");
+        const w = this.value("erfc(12)", 30);
+        /* mpmath's at 112 digits, finer than the interval (some 1e−88) */
+        const tail = "1.356261169205904212780306156590417572666782233288104929912379537485356904852124632255934580073936305686387264846e-64";
+        this.Check(w.lo.Compare(new BigFloat(tail, 400, "Up")) <= 0 &&
+                   w.hi.Compare(new BigFloat(tail, 400, "Down")) >= 0, "erfc(12) inside");
+        this.refuses("gamma(-3)", "division");
+        this.refuses("gamma(0)", "division");
+        this.refuses("lambertw(-0.5)", "domain");
+        this.refuses("lambertw(0.5, -1)", "domain");
+        this.refuses("lambertw(1, 2)", "unsupported");
+        this.refuses("gamma(2 m)", "mismatch");
+        /* the doubles a plot or a solver compiles */
+        const near = (source, x, want, tolerance) => {
+            const v = this.compiled(source, ["x"]).fn([x]);
+            this.Check(Math.abs(v - want) <= tolerance * Math.abs(want), source + " at " + x + ": " + v);
+        };
+        near("gamma(x)", 5.5, 52.34277778455352, 1e-14);
+        near("gamma(x)", -1.5, 2.3632718012073547, 1e-14);
+        near("erf(x)", 2.5, 0.99959304798255504, 1e-15);
+        near("erfc(x)", 5, 1.5374597944280349e-12, 1e-14);
+        near("erfc(x)", 1.9, 0.0072095707647425301, 1e-12);
+        near("lambertw(x)", -0.3678, -0.97936071495783, 1e-13);
+        near("lambertw(x, -1)", -0.2, -2.5426413577735264, 1e-14);
+        near("beta(x, 3.5)", 2.5, 0.03681553890925539, 1e-14);
+        this.Check(Number.isNaN(this.compiled("gamma(x)", ["x"]).fn([-2])), "a pole is NaN");
     }
 
     /* Complex numbers (decision 5): principal branches as Mathcad's,
@@ -248,7 +295,7 @@ class NumericTest extends Test {
         this.Eq(this.compiled("x * 1 hp", ["x"]).fn([1]), 745.69987158227022);
         this.refusesToCompile("x + 2 m", ["x"], "mismatch");
         this.refusesToCompile("sin(x)", [{ name: "x", unit: "m" }], "mismatch");
-        this.refusesToCompile("gamma(x)", ["x"], "function");
+        this.refusesToCompile("zeta(x)", ["x"], "function");
         this.refusesToCompile("x + q", ["x"], "name");
     }
 
