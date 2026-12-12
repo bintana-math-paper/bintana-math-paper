@@ -374,7 +374,11 @@ cancellations near 0 the bits absorb.  Errors carry a `kind` (`syntax`,
 `name`, `function`, `domain`, `division`, `overflow`, `unsupported`,
 `precision`).  A paper's name is evaluated once per run (`c := b*b` over
 `b := a*a` does not double at each step), and a name met inside itself is a
-`name` error, *circular definition*.  Units, matrices, complex numbers and the special functions
+`name` error, *circular definition*.  The catalog's elementary functions
+are here too, with Qalculate's meanings, on intervals and compiled: `hypot`,
+`sgn`, `trunc`, `frac`, `mod` (the sign of n) and `rem` (of a), `gcd`, `lcm`,
+`factorial`, `binomial`, `min`, `max`; at a jump of `frac`, `mod` or `rem`,
+or a sign too close to 0, more bits are asked for.  Units, matrices, complex numbers and the special functions
 libbf lacks (gamma, erf, Bessel) are not there yet.
 
 A value carries `Units`' eight dimension exponents: a unit symbol is its exact

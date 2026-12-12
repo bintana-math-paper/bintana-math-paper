@@ -280,6 +280,31 @@ class NumericTest extends Test {
                    String(error && error.message));
     }
 
+    /* The catalog's elementary functions, Qalculate's meanings: mod has the
+     * sign of n, rem the sign of a, frac is x - trunc(x). */
+    testElementary() {
+        const cases = [["mod(-7, 3)", "2"], ["rem(-7, 3)", "-1"], ["mod(7, 3)", "1"],
+                       ["trunc(-2.7)", "-2"], ["frac(-2.25)", "-0.25"], ["frac(2.75)", "0.75"],
+                       ["sgn(-3)", "-1"], ["sgn(0)", "0"], ["gcd(462, 1071)", "21"],
+                       ["lcm(4, 6)", "12"], ["binomial(5, 2)", "10"],
+                       ["binomial(50, 25)", "1.264106064E14"], ["factorial(5)", "120"],
+                       ["hypot(3, 4)", "5"], ["hypot(1e200, 1e200)", "1.414213562E200"],
+                       ["min(1.5, 2)", "1.5"], ["max(1.5, 2, -3)", "2"],
+                       ["hypot(3 m, 4 m)", "5 m"], ["mod(7 m, 3 m)", "1 m"],
+                       ["max(1 m, 30 cm)", "1 m"], ["trunc(2.7 s)", "2 s"]];
+        for (const [source, want] of cases)
+            this.Eq(this.value(source).text.split("−").join("-"), want, source);
+        this.refuses("gcd(2.5, 3)", "domain");
+        this.refuses("mod(1, 0)", "division");
+        this.refuses("hypot(3 m, 4 s)", "mismatch");
+        /* compiled, for the solvers and plots: the same values in doubles */
+        const compiled = [["mod(x, 3)", -7, 2], ["rem(x, 3)", -7, -1], ["frac(x)", -2.25, -0.25],
+                          ["sgn(x)", -3, -1], ["gcd(x, 1071)", 462, 21], ["binomial(x, 2)", 5, 10],
+                          ["hypot(x, 4)", 3, 5], ["max(x, 2, -3)", 1.5, 2]];
+        for (const [source, x, want] of compiled)
+            this.Eq(this.compiled(source, ["x"]).fn([x]), want, source);
+    }
+
     testNames() {
         const names = new Map([["a", "2"], ["b", "a^2 + 1"]]);
         const r = Numeric.evaluate(MathAst.parse("b * 3"), { names: names, digits: 3 });
