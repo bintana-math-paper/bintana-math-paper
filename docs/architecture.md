@@ -780,10 +780,11 @@ conditions it assumes`); `diff(x*y, x)` or a parameter inside `sin` is shown.
 The conditions are detected, not modelled: no assumption is passed to GiAC.
 `StepsTask` runs the call in a worker: `MnuCtxSteps_Click` prepares the engine
 text on the window, checks the units and parameters, and hands `StepsTask` the
-translated input; its result and problems come back to `StepsForm`.  The
-plugin's timeout is cooperative (GiAC's interruption flag), so a slow call
-does not freeze the window even when the engine takes a while to reach a safe
-point.  `GiacFlow.Verify` in the sibling library is the corpus's chain check on the live
+translated input and the server's path (`GiacFlow.Server`; a worker has no
+`Runtime.LibraryPath`); its result and problems come back to `StepsForm`.
+Each call is a `giac-flow-server` process of its own (`Exec.Wait`): GiAC's
+own timeout arrives late, so a server still running past its budget and a
+margin is ended, and the task's `Cancellable` ends it at once.  `GiacFlow.Verify` in the sibling library is the corpus's chain check on the live
 engine: the chain must begin from the operation asked, its last non-check line
 must reach the answer (`GiacFlow.Eval` of the difference, zero or numeric), and a
 "no real solution" claim must not sit beside a real root; a chain that fails

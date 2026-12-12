@@ -348,18 +348,19 @@ their notable values exact where they are exact.  (All hold.)
 **Goal:** the paper explains a formula the way a course writes it, and says
 what a region is.
 
-- Done: FlowCE's step engine on Giac as an optional native plugin
-  (`../bintana-giac-flow`, GPL-3) with `Steps`, `Eval` and
-  `Analyze`; every call takes a mutex and the plugin declares
-  `BTA_PLUGIN_WORKER_SAFE`, so a `Task` can call it beside the window.
+- Done: FlowCE's step engine on Giac as an optional library
+  (`../bintana-giac-flow`, GPL-3) with `Steps`, `Eval` and `Analyze`; each
+  call runs `giac-flow-server` once (`Exec.Wait`), so a crash or a hang in
+  Giac is that call's error and a `Task` calls it beside the window.
 - Done: `StepSource` bridges the engine and the paper: it writes the paper's
   functions out from `Compiled.functions` before the engine sees them,
   translates `arctan`/`arctg` to `atan`, reorders the paper's
   `integrate(f, a, b, x)` to Giac's argument order, splits a step's facts at
   top-level commas and refuses an answer that does not read back.
 - Done: a `StepsTask` computes the chain in a worker, so a slow engine call
-  does not freeze the window; the plugin stops at GiAC's interruption flag
-  with a configurable budget (cooperative, not a hard deadline).
+  does not freeze the window; GiAC stops at its interruption flag with a
+  configurable budget, and a server still running past it and a margin is
+  ended (a hard deadline).
 - Done: **Show steps** typesets the formula, the answer and each rule with
   `MathLayout` in the document's math styles, numbers the rules, and refuses a
   chain it cannot explain; `GiacFlow.Verify` also refuses a chain that
@@ -390,8 +391,8 @@ what a region is.
 - Done: the engine is giac-flow (`bintana-math-paper/giac-flow`): FlowCE's step
   engine on GeoGebra's desktop Giac, behind a JSON C API with a list of the
   functions an expression may use and a cooperative timeout, built and tested
-  on Linux, macOS and Windows; `../bintana-giac-flow`'s plugin is a thin layer over
-  it.
+  on Linux, macOS and Windows; `../bintana-giac-flow` runs its server, a thin
+  layer over it.
 - Done: literal units (`3 m/s^2 * x^2`) reach the unitless engine as safe
   constant symbols and come back as the paper wrote them, with a line in the
   dialog saying they are taken as nonzero constant factors; units in the
@@ -427,7 +428,7 @@ the nonlinear data models.  What remains, in the order worth tackling it:
 **Goal:** another machine gets Show steps by installing the application, not
 by building a plugin by hand.
 
-- A release build of `giacflow.so` (`-O2`, stripped, with its version) in the
+- A release build of `giac-flow-server` (`-O2`, stripped, with its version) in the
   sibling `bintana-giac-flow` library directory, installed or found through the
   library path, and the same for a Flatpak or an installer.
 - Decide whether the native half ships as a binary or is built per platform;

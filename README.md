@@ -133,11 +133,12 @@ the qalculate library and starts the application.
   or at the end of the paper when that page has no room; either way they are
   ordinary regions, saved, edited and evaluated like anything else on the
   sheet.  The sibling [`bintana-giac-flow`](../bintana-giac-flow) carries the `giacflow`
-  library's JavaScript and builds the native half (giac-flow, GPL-3) as
-  `build/lib/giacflow/giacflow.so`;
-  the library defers it, so the engine is mapped when the first menu or
-  dialog asks, not at startup, and a `StepsTask` computes the chain off the
-  window's thread.  Without that half the formula's context-menu
+  library's JavaScript and builds the engine (giac-flow, GPL-3) as the
+  program `build/lib/giacflow/giac-flow-server`, which the library runs once
+  per call: nothing of Giac is loaded into the application, a crash in it is
+  that call's error, and a call past its time is ended.  A `StepsTask`
+  waits for the chain off the window's thread.  Without the program the
+  formula's context-menu
   action is absent, and the dialog says the library is not available.
 - **What is this?** (a region's context menu): the region's kind, source and
   result, the quantity of a result, and, with the optional `giacflow` library, a
@@ -1328,7 +1329,7 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 **GPL-2.0-or-later**, because the application uses Qalculate, which is
 GPL-2.0-or-later.  The Bintana runtime is MIT and loads this application as a
 project; it does not link the application's engine.  The optional `giacflow`
-library and plugin (giac-flow: FlowCE's step engine and Giac, from
+library and its program (giac-flow: FlowCE's step engine and Giac, from
 `../bintana-giac-flow`) is
-GPL-3.0-or-later; with its native half installed the application is
-distributed under GPL-3.0-or-later.
+GPL-3.0-or-later; distributed with it, the application is distributed under
+GPL-3.0-or-later.

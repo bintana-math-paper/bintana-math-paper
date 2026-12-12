@@ -71,7 +71,7 @@ the rest are ordered by what they cost against what they return.
 | B9 | **XLSX import** and pasted-table import. `Xlsx` is write-only today. | **Done**: File > Import spreadsheet… and a dropped `.xlsx` become a data region from the chosen sheet; the first row is the header. | M |
 | B10 | **Headless export**: `--pdf=<file>` and `--check=<paper>` next to `--capture`/`--mathml`. | **Done**: `--pdf` (tests/pdf.sh) and `--check` (tests/check.sh), which exits 1 and names every region error or dropped region. | S |
 | B11 | **3D on the sheet with the mouse**, plus the remaining guide items (Lagrange, gradient field, two parametric surfaces). | **Partial**: Ctrl+drag turns the figure; the dialog draws a gradient field, marks boundary (Lagrange) critical points, the T, N, B frame, and a parametric surface may give a `G` that cuts other surfaces; the curve of two parametric surfaces remains. | M |
-| B12 | **Packaging**: a Flatpak manifest and the Windows registry entry, with the app icon; the optional `giacflow` native half needs a release build. | Nobody installs a checkout. | M |
+| B12 | **Packaging**: a Flatpak manifest and the Windows registry entry, with the app icon; the optional `giacflow` server needs a release build. | Nobody installs a checkout. | M |
 
 ## C. Robustness and architecture
 

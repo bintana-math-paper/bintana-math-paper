@@ -33,7 +33,7 @@ Read, in this order, before changing anything:
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
 | `StepsForm.form`, `StepsForm.js`, `FactsForm.form`, `FactsForm.js` | Show steps and What is this?, over the optional `giacflow` library |
 | `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
-| `../bintana-giac-flow/` | the `giacflow` library: giac-flow (FlowCE's step engine on Giac, GPL-3) as a native plugin; a sibling checkout |
+| `../bintana-giac-flow/` | the `giacflow` library: giac-flow (FlowCE's step engine on Giac, GPL-3) as `giac-flow-server`, run once per call; a sibling checkout |
 | `../giac-flow/` | the step engine itself (a C API over Giac) and the step corpus with its checkers; a sibling checkout, and a submodule of `../bintana-giac-flow` |
 | `templates/` | starting points for **File > Templates**: a blank paper, units and conversions, a solve block, an ODE, data and a plot |
 | `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, exercises on surfaces given as X = F(u, v), curves and bodies; `plane.mpaper`, plane curves, regions and fields; `odes.mpaper`, differential equations in closed form; `physics-sampler.mpaper`, seven classic physics problems with drawings and live graphs; `guide-examples.mpaper`, the guide's worked examples as exercises |
@@ -46,8 +46,9 @@ The application project is `project.btp`; it uses `mathpaper`, the runtime's
 library project is `lib/mathpaper/project.btp`.  A library names its
 dependencies in `uses`; this one uses `qalculate`.  The `giacflow` library is the
 sibling `../bintana-giac-flow`: its interface is enough for the application to
-start, and its native half gives the step actions (`GiacFlow.Available` false
-without it).
+start, and its program, `giac-flow-server`, gives the step actions
+(`GiacFlow.Available` false without it).  A `Task` is handed the program's
+path (`GiacFlow.Server`, then `GiacFlow.Use` in the worker).
 
 ## Commands
 
@@ -157,7 +158,7 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib:$PWD/../bintana-q
 # Which declared icons this desktop has
 BINTANA=../bintana/build/bintana-gui ./../bintana/tests/icons.sh "$PWD"
 
-# The giacflow library (sibling repo): interface, native half and its tests
+# The giacflow library (sibling repo): interface, the server and its tests
 (cd ../bintana-giac-flow && LIB_ONLY=1 ./build.sh)          # interface only
 (cd ../bintana-giac-flow && ./build.sh && ./tests/run.sh)   # the step engine
 
@@ -284,7 +285,8 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   except a failed `Qalculate.Reset`, which fails the whole pass.
 - The step engine is optional and unitless.  `StepSource` writes the paper's
   calculus in GiAC's orders and names and back; `StepsTask` runs the chain in
-  a worker (the engine's timeout is cooperative, so the window stays alive);
+  a worker (each call is a giac-flow server of its own, ended past its time or
+  by the task's Stop, so the window stays alive);
   `GiacFlow.Verify` in the sibling library checks the chain before the dialog
   shows it (start, end, claim, and each line's numeric difference);
   `StepSource.agrees` checks the engine's answer against the paper's own

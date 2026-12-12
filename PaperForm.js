@@ -6623,7 +6623,7 @@ class PaperForm extends Form {
         task.Error = (why) => show({ state: state, error: why });
         this.Status.Text = "Calculating the steps…";
         try {
-            task.Start({ engine: state.engine, timeout: 20000 });
+            task.Start({ engine: state.engine, timeout: 20000, server: GiacFlow.Server });
         } catch (error) {
             this.Status.Text = "";
             StepsForm.show(region, actions, styles, defined);
