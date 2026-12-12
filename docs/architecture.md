@@ -494,7 +494,9 @@ not there yet.
 A value carries `Units`' eight dimension exponents: a unit symbol is its exact
 factor to SI, a single letter outside SI (`h`, `d`, `t`) a unit only where a
 unit is written (after a number or a quantity, as `Engine.symbolSource`
-reads it), `c`, `G` and `ℊ` the constants.  Sums need the same dimensions; a
+reads it), `c`, `G` and `ℊ` the constants.  Sums need the same dimensions,
+but an exact zero is any unit's, as in Mathcad (`0 + 2 m` is `2 m`, and a
+DAE or solve line written `0 = y1 + y2 - 1 m` compiles); a
 function takes a number (an angle is one), except `sqrt`, `cbrt`, `root`,
 `abs`, `floor`, `ceil` and `round`, which keep the unit; `20 °C` is the
 number after which `°C` is written, and `°C`/`°F` follow decision 25 as
@@ -532,9 +534,16 @@ solve block with units, only read their inputs and units
 draws numbers, and Qalculate's text with a unit was no sample either).
 `Engine.sampleNow` and `Scene3D.compiled` (and so `Plane` and both workers,
 which compile again from source) try it before Qalculate's point by point
-(`testCompiledPlots`).  `tests/perf.sh` counts each example's calls: its
-passes and scenes are left with the `=` regions, `dsolve`'s checks and
-`solveForZ`'s symbolic solve.
+(`testCompiledPlots`).  A scene asks Qalculate nothing it can read
+itself: `Scene3D.solveForZ` is GiAC's solve (Symbolic's, each root checked
+where it is real: `Symbolic.checkRoots` takes smaller samples and the
+values in the other order too, and a root must hold at one of them), a
+cut's label is GiAC's exact formula (`Scene3D.cutText`), and a point's,
+a level's or a gradient's numbers are the plots' closures
+(`Scene3D.value`).  Only a surface that does not compile (`besselj`) is
+sampled by Qalculate, and Qalculate is the fallback where GiAC has no
+answer (`testSceneWithoutQalculate`).  No example's pass or scene asks
+Qalculate to evaluate anything.
 
 ### `Symbolic.js`
 
@@ -1431,8 +1440,9 @@ every point, even 120 points to a call.  The
 functions mean what they mean to Qalculate (`log(x)` is natural, `log(x, b)`
 has a base, `round` goes half away from zero, radians), and a value
 Qalculate would answer as complex is null here as there.  Any other name is
-asked of Qalculate once and becomes a constant when it is a plain number, so
-a paper's `a := 2` works.  A function the paper defines is written out with
+the paper's value of it (`Engine.paperValue`, Numeric's) and becomes a
+constant when it is a plain number, so a paper's `a := 2` works; Qalculate
+is asked only for a definition Numeric cannot evaluate.  A function the paper defines is written out with
 its arguments in place of its parameters (`Compiled.functions`, set by each
 `Engine.evaluateDocument` pass, a `cases` already as `if`), `if(c, a, b)`
 and the comparisons compile (a condition is 1 or 0), so a cases function's

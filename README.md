@@ -884,7 +884,8 @@ as it is typed, and Cancel puts the region back.
 **Insert > 3D plot (surfaces)** draws up to three surfaces, the curve two of
 them meet in, and the references an intersection exercise needs.  A surface
 is the equation as it is written: `x + y + z = 5`, `z = sqrt(x^2 + y^2)`,
-`x^2/4 + y^2 = 2y`.  Qalculate solves one with `z` for `z`; one without `z`
+`x^2/4 + y^2 = 2y`.  GiAC solves one with `z` for `z`, each root checked in
+the equation where it is real (a sphere's two caps); one without `z`
 is a cylinder over the xy plane.  An explicit surface is sampled over the
 square range or, for a surface of revolution, a disc around the z axis; it
 may use the paper's definitions.  Where the expression is undefined at a

@@ -101,6 +101,18 @@ class NumericTest extends Test {
         this.Eq(this.value("2^0.5", 15).text, "1.4142135623731");
     }
 
+    /* A zero is any unit's (as Mathcad's): 0 + 2 m is 2 m, and a line
+     * written 0 = y1 + y2 - 1 m compiles; 0 m + 2 s is still two
+     * dimensions. */
+    testZeroTakesAUnit() {
+        this.Eq(this.value("0 + 2 m").text, "2 m");
+        this.Eq(this.value("2 m - 0").text, "2 m");
+        this.refuses("0 m + 2 s", "mismatch");
+        const line = this.compiled("0 - (y - 1 m)", [{ name: "y", unit: "m" }]);
+        this.Eq(line.fn([3]), -2);
+        this.Eq(line.dims.join(" "), "1 0 0 0 0 0 0 0");
+    }
+
     testRefusals() {
         this.refuses("1/0", "division");
         this.refuses("1/(1 - 1)", "division");

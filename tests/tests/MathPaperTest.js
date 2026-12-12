@@ -404,6 +404,31 @@ class MathPaperTest extends Test {
                    document.regions[8].warning);
     }
 
+    /* A 3D scene asks Qalculate nothing it can read itself: GiAC solves an
+     * equation for z, each root checked where it is real (a sphere's two
+     * caps), and a point's numbers are the plots' closures. */
+    testSceneWithoutQalculate() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC: Qalculate solves for z");
+            return;
+        }
+        const eval0 = Qalculate.Eval;
+        let calls = 0;
+        Qalculate.Eval = function (a, b) {
+            calls++;
+            return eval0.call(Qalculate, a, b);
+        };
+        try {
+            const sphere = Scene3D.solveForZ("x^2 + y^2 + z^2 = 4");
+            this.Eq(sphere.length, 2, sphere.join(" | "));
+            this.Eq(Scene3D.solveForZ("x = sqrt(y^2 + z^2)").length, 2);
+            this.Eq(Scene3D.value("sqrt(2)/2"), Math.SQRT1_2);
+            this.Eq(calls, 0, "no question to Qalculate");
+        } finally {
+            Qalculate.Eval = eval0;
+        }
+    }
+
     /* dsolve in closed form, on the guide's equations (TP1, TP12): linear
      * of any order with constant coefficients (variation of parameters,
      * undetermined coefficients), first order linear, Bernoulli, exact
@@ -6654,7 +6679,7 @@ class MathPaperTest extends Test {
         const scene = region.scene;
         this.Check(scene !== null, "the plot has a scene");
         this.Eq(scene.surfaces[0].kind, "z");
-        this.Eq(scene.surfaces[0].pieces[0], "5 - x - y");
+        this.Eq(scene.surfaces[0].pieces[0], "-x - y + 5");
         this.Eq(scene.surfaces[1].kind, "cylinder");
         this.Eq(scene.curves.length, 1);
         this.Check(scene.curve.closed, "the ellipse is closed");
