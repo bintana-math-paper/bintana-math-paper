@@ -472,6 +472,16 @@ root.  An answer that names something the question did not, or that does
 not check, is not shown: the region goes on to Qalculate.  GiAC's wrong
 antiderivative of x³ tan⁴(x) (giac-flow's KI-001) is refused this way.
 
+A formula that ends in `→` (`{ type: "eval", arrow: true }`, written back
+as ` →`; `->` reads the same) is `Symbolic.exact`'s: any formula, not only
+calculus, its answer exact (never `Numeric`'s decimal) and checked the same
+way, and units outside calculus kept as the symbols they are; what it
+cannot answer is the region's error, with the reason (`Symbolic.why`).  An
+arrow inside a formula is a parse error (a conversion is `to`), and
+`Engine.asksUnit` and `Engine.convertSource` read only `to`.  The editor's
+`evaluate(sign)` wraps the formula or switches its sign (Ctrl+., the
+palette's `@symbolic`).
+
 An answer with no free name is a number, which `Numeric` writes (`=` is a
 decimal); one with free names is drawn from its tree, written in the result
 spelling (`Symbolic.text`: `x³ ∕ 3 + C`, `(1 ∕ 2) ⋅ x²`, `2u`), and an

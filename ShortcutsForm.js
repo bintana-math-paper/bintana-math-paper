@@ -43,7 +43,8 @@ export class ShortcutsForm extends Form {
                 ["F4 or Ctrl+U", "Insert a unit"],
                 ["+ / − / 0", "Zoom while nothing is edited"]]],
             ["In a formula", [
-                [":", "Definition (:=)"], ["=", "Evaluate"], ["/", "Fraction"],
+                [":", "Definition (:=)"], ["=", "Evaluate"],
+                ["Ctrl+.", "Work out symbolically (→)"], ["/", "Fraction"],
                 ["^", "Power"], ["\\", "Square root"], ["'", "Parentheses around the selection"],
                 ["Space", "Grow the selection; on a lone word, turn it into text"],
                 ["Insert", "Swap the caret to the other side"],

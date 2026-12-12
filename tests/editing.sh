@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Exercises the Chapter 4 editing rules: Space selects a term (so + applies
 # to the power, not to the exponent), a minus at the left of a value is
-# negation, and Space on a lone variable turns the region into text.
+# negation, Space on a lone variable turns the region into text, and Ctrl+.
+# ends a formula in `→` (or turns its `=` into one).
 #
 #   ./tests/editing.sh
 set -euo pipefail
@@ -139,6 +140,16 @@ xdotool key space; sleep 0.3
 xdotool type --delay 70 's='; sleep 0.6
 xdotool key Escape; sleep 0.5
 
+# x^2 [Ctrl+.] -> worked out symbolically; y= [Ctrl+.] -> the sign changes
+place 1100 448
+xdotool type --delay 70 'x^2'; sleep 0.5
+xdotool key ctrl+period; sleep 0.6
+xdotool key Escape; sleep 0.5
+place 1100 528
+xdotool type --delay 70 'y='; sleep 0.5
+xdotool key ctrl+period; sleep 0.6
+xdotool key Escape; sleep 0.5
+
 xdotool key --window "$WID" --clearmodifiers ctrl+s
 sleep 1.5
 
@@ -159,6 +170,8 @@ check '"source": "sqrt(x)"' "the backslash square root"
 check '"source": "φ + π"' "the Greek shortcut and pi"
 check '"source": "φ"' "the Greek shortcut in prose"
 check '"source": "v \* 2 s ="' "the name after a Space selection"
+check '"source": "x \^ 2 →"' "Ctrl+. working a formula out"
+check '"source": "y →"' "Ctrl+. turning = into →"
 
 if [[ $fail -ne 0 ]]; then
     cat "$TMP/editing.mpaper" >&2

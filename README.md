@@ -317,6 +317,16 @@ the qalculate library and starts the application.
   displayed without a result.  Inside the 2D editor a sign is a slot:
   click a fraction bar or an operator and type another to correct it, and
   Backspace in the empty side of a trailing `=` removes it.
+- **`→` works a formula out exactly**, as Mathcad's and SMath's arrow:
+  `sqrt(8) →` is `2√(2)`, `200/3 →` is `200 ∕ 3`, `(x + 1)^2 - x^2 →` is
+  `2x + 1`, `integrate(sqrt(4 - y^2), 0, 2, y) →` is `π`, where `=` gives the
+  decimal.  It ends a formula as `=` does (typed `->` too); **Ctrl+.** and
+  the Evaluation palette's **→** put it there, and `=` typed on it turns it
+  back.  GiAC (the sibling `giacflow` library) works it out, the paper's
+  names written out first, units kept as constant factors, and the answer is
+  shown only when it checks with numbers; otherwise the region says why
+  (*GiAC's answer does not check with numbers*), and without the library
+  that `→` needs GiAC.
 - **Every digit a result shows is right.**  A formula with `=` is evaluated
   on intervals of the runtime's `BigFloat`, every operation rounded down for
   one end and up for the other, with more bits until both ends agree on the
@@ -348,9 +358,9 @@ the qalculate library and starts the application.
   for with `to`, which must have the result's dimensions (`2 m to s` is an
   error).  `°C` and `°F` are a temperature after their number: two of them
   subtract to a difference in K (`20 °C - 10 °C` is `10 K`), a difference in
-  K adds to one, and adding two or multiplying one is an error.  `2 m to ft` converts, and
-  `2 m -> ft` and `2 m → ft` are read as the same conversion and saved back
-  as `to`; the word is drawn upright, and the value, the word and the unit are
+  K adds to one, and adding two or multiplying one is an error.  `2 m to ft`
+  converts (an arrow is no conversion: `2 m → ft` says to write `to`); the
+  word is drawn upright, and the value, the word and the unit are
   slots of the 2D editor, so a click on `to` or on the unit it has not got yet
   plus `Backspace` takes the conversion away.  A conversion with no unit is
   reported (*a conversion needs a unit after `to`*) instead of being read as

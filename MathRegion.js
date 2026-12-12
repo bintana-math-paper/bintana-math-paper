@@ -479,6 +479,7 @@ class MathRegion extends Component {
             "@/": () => this.palette("/"),
             "@define": () => this.palette("define"),
             "@evaluate": () => this.palette("evaluate"),
+            "@symbolic": () => this.palette("symbolic"),
             "@undo": () => this.undoEdit(),
             "@redo": () => this.redoEdit()
         };
@@ -515,6 +516,10 @@ class MathRegion extends Component {
         }
         if (kind === "evaluate") {
             this.evaluate();
+            return;
+        }
+        if (kind === "symbolic") {
+            this.evaluate("→");
             return;
         }
         if (kind.length === 1 && kind.charCodeAt(0) > 127) {
@@ -616,7 +621,21 @@ class MathRegion extends Component {
         return true;
     }
 
-    evaluate() {
+    /* `=` evaluates the formula; `→` (Ctrl+.) works it out symbolically.
+     * On a formula that already ends in the other sign, the sign changes. */
+    evaluate(sign) {
+        const kind = sign === "→" ? "→" : "=";
+        if (this.ast && this.ast.type === "eval") {
+            if (!!this.ast.arrow === (kind === "→"))
+                return;
+            this.recordEdit();
+            this.ast.arrow = kind === "→";
+            if (!this.ast.arrow)
+                delete this.ast.arrow;
+            this.syncFromAst();
+            MathCanvas.SetFocus();
+            return;
+        }
         const multi = this.anchor && this.cursor &&
             (this.anchor.node !== this.cursor.node ||
              this.anchor.kind !== this.cursor.kind);
@@ -624,7 +643,7 @@ class MathRegion extends Component {
         if (!target)
             return;
         this.recordEdit();
-        const result = MathEdit.wrap(this.ast, target, "=");
+        const result = MathEdit.wrap(this.ast, target, kind);
         this.ast = result.root;
         this.cursor = { node: result.target, kind: "leaf" };
         this.anchor = this.cursor;
@@ -1588,6 +1607,11 @@ class MathRegion extends Component {
             this.insertPi();
             return true;
         }
+        /* Ctrl+. is Mathcad's symbolic evaluation, `→` */
+        if (ctrl && !shift && key === "period") {
+            this.evaluate("→");
+            return true;
+        }
 
         /* Leave the form's shortcuts alone: Ctrl+S, Ctrl+O and the rest are
          * not text typed into the formula.  A keypad key sometimes arrives
@@ -1946,8 +1970,15 @@ class MathRegion extends Component {
                 return true;
             }
             if (node && node.type === "eval") {
-                if (text === "=")
+                if (text === "=") {
+                    /* `=` on a `→` turns it into an evaluation */
+                    if (node.arrow) {
+                        this.recordEdit();
+                        delete node.arrow;
+                        this.syncFromAst();
+                    }
                     return true;
+                }
                 this.recordEdit();
                 const next = { type: "binary", op: text, left: node.value,
                                right: MathEdit.empty(), implicit: false };

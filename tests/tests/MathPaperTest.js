@@ -1327,6 +1327,45 @@ class MathPaperTest extends Test {
         this.Check(!check("diff(x^2, x)", "2*y"), "an answer in a name the question has not");
     }
 
+    /* `→` works a formula out symbolically, exact (decision 20): GiAC's
+     * answer, checked as the calculus of `=` is, or an error that says why. */
+    testArrow() {
+        if (!Symbolic.Available) {
+            const document = this.doc();
+            this.math(document, "sqrt(8) →");
+            this.engine.evaluateDocument(document);
+            this.Check(document.regions[0].error.indexOf("giacflow") >= 0,
+                       document.regions[0].error);
+            return;
+        }
+        const document = this.doc();
+        const cases = [["200/3 →", "200 ∕ 3"], ["sqrt(8) →", "2√(2)"],
+                       ["(x + 1)^2 - x^2 →", "2x + 1"],
+                       ["integrate(sqrt(4 - y^2), 0, 2, y) →", "π"],
+                       ["sum(1/k^2, 1, ∞, k) →", "π² ∕ 6"],
+                       ["factor(x^2 - 1) ->", "(x − 1) ⋅ (x + 1)"],
+                       ["2 m * 3 →", "6m"]];
+        this.math(document, "a := 2");
+        this.math(document, "a^2 + 1/a →");
+        for (const [source] of cases)
+            this.math(document, source);
+        this.math(document, "integrate(x^3 tan(x)^4, x) →");
+        this.math(document, "2 m → ft");
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[1].result, "9 ∕ 2", "the paper's names are written out");
+        cases.forEach(([source, want], k) => {
+            this.Eq(r[k + 2].error, "", source);
+            this.Eq(r[k + 2].result, want, source);
+            this.Check(Pdf.isEvaluation(r[k + 2]), source + " shows its answer");
+        });
+        const refused = r[cases.length + 2];
+        this.Check(refused.error.indexOf("does not check") >= 0, refused.error);
+        this.Check(r[cases.length + 3].error.indexOf("written `to`") >= 0,
+                   r[cases.length + 3].error);
+        this.Eq(r[2].resultTree.type, "binary", "an exact answer is drawn from its tree");
+    }
+
     /* What the calculator defines, Numeric may know is wrong. */
     testDefinitionErrors() {
         const document = this.doc();
@@ -2022,8 +2061,10 @@ class MathPaperTest extends Test {
                    Mathml.math("integrate(x^2, 0, 1, x)"));
         this.Check(Mathml.math("1 <= 2").indexOf("&#x2264;") > 0,
                    Mathml.math("1 <= 2"));
-        this.Check(Mathml.math("2 m to ft").indexOf("<mo>→</mo>") > 0,
+        this.Check(Mathml.math("2 m to ft").indexOf("<mo>to</mo>") > 0,
                    Mathml.math("2 m to ft"));
+        this.Check(Mathml.math("sqrt(8) →").indexOf("<mo>→</mo></mrow>") > 0,
+                   Mathml.math("sqrt(8) →"));
         const diff = Mathml.math("diff(x^3, x)");
         this.Check(diff.indexOf("<mfrac><mo>d</mo><mrow><mo>d</mo>") >= 0 &&
                    diff.indexOf("</mfrac><msup>") > 0, diff);
@@ -2264,7 +2305,6 @@ class MathPaperTest extends Test {
         this.Eq(Engine.convertSource("2 m", "ft"), "2 m to ft");
         this.Eq(Engine.convertSource("2 m =", "ft"), "2 m to ft =");
         this.Eq(Engine.convertSource("2 m to yd", "ft"), "2 m to ft");
-        this.Eq(Engine.convertSource("2 m -> yd", "ft"), "2 m to ft");
         this.Eq(Engine.convertSource("mass := 2 kg", "lb"),
                 "mass := 2 kg to lb");
         this.Eq(Engine.convertSource("", "ft"), "");
@@ -5614,8 +5654,15 @@ class MathPaperTest extends Test {
         this.Eq(MathAst.source(conversion.unit), "ft");
         this.Eq(MathAst.source(MathAst.parse(MathAst.source(conversion))),
                 "2 m to ft");
-        this.Eq(MathAst.source(MathAst.parse("2 m -> ft")), "2 m to ft");
-        this.Eq(MathAst.source(MathAst.parse("2 m → ft")), "2 m to ft");
+        /* `→` works a formula out, at its end (decision 20): an arrow
+         * inside one is no conversion */
+        this.Check(this.Throws(() => MathAst.parse("2 m → ft")).message.indexOf("to") >= 0);
+        this.Check(this.Throws(() => MathAst.parse("2 m -> ft")).message.indexOf("to") >= 0);
+        const arrow = MathAst.parse("x^2 - 1 ->");
+        this.Eq(arrow.type, "eval");
+        this.Eq(arrow.arrow, true);
+        this.Eq(MathAst.source(arrow), "x ^ 2 - 1 →");
+        this.Eq(MathAst.source(MathAst.parse("x^2 - 1 =")), "x ^ 2 - 1 =");
 
         const error = this.Throws(() => MathAst.parse("1 +"));
         this.Check(String(error).indexOf("ends too soon") >= 0, String(error));
