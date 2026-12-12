@@ -278,7 +278,10 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   refuses a tolerance.  `x0`/`x1` and each `y0` may carry units; an implicit
   right-hand side is read per x unit, an explicit one in state/x also works,
   and time states are kept in seconds.
-- `dsolve` is solved by `OdeSolve`, not Qalculate: linear with constant
+- `dsolve` is GiAC's `desolve` first (`Symbolic.dsolve`), checked in the
+  equation and at its initial values (`Symbolic.solves`); what GiAC does not
+  answer as one checked function in a form as good is `OdeSolve`'s.
+- `OdeSolve` solves, not Qalculate: linear with constant
   coefficients at any order, first order linear, Bernoulli, exact (μ(x),
   μ(y)), homogeneous, linear systems with constant coefficients; `diffeq`
   and `orthogonal` take a family of curves.  Every explicit answer is

@@ -23,6 +23,9 @@ if [[ -z ${QALCULATE_LIB:-} && -d $(dirname "$ROOT")/bintana-qalculate/build/lib
     QALCULATE_LIB=$(dirname "$ROOT")/bintana-qalculate/build/lib
 fi
 
-export BINTANA_LIB_PATH="$ROOT/lib${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB_PATH:+:$BINTANA_LIB_PATH}"
+# GiAC answers the calculus and dsolve when its server is built
+GIAC_LIB=${GIAC_LIB:-$(dirname "$ROOT")/bintana-giac-flow/build/lib}
+[[ -d $GIAC_LIB/giacflow ]] || GIAC_LIB=
+export BINTANA_LIB_PATH="$ROOT/lib${GIAC_LIB:+:$GIAC_LIB}${QALCULATE_LIB:+:$QALCULATE_LIB}${BINTANA_LIB_PATH:+:$BINTANA_LIB_PATH}"
 
 exec "$BINTANA" "$ROOT/tests/perf"

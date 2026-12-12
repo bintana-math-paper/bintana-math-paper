@@ -285,7 +285,10 @@ the qalculate library and starts the application.
   by a derivative, `fx(x, y) := diff(f(x, y), x)`, is worked out once, so
   `fx(1, 3)` is the derivative there.  Insert > Function lists them.
 - **Differential equations in closed form**: `dsolve(equation)` is the
-  general solution, in constants C1, C2, …; `dsolve(diff(y, x) = 2x, 4, 1)`
+  general solution, in constants C1, C2, …, by GiAC's `desolve` when it
+  answers with one function that checks in the equation and at its initial
+  values, and by the paper's own solver otherwise (an exact equation's
+  implicit answer, a system, an answer GiAC writes worse); `dsolve(diff(y, x) = 2x, 4, 1)`
   the one with y(1) = 4 (the value first), and an equation of order n takes
   `[y(x0), y'(x0), …], x0`.  Any letters serve (`diff(T, t) = -k (T - A)`,
   k a constant of the answer unless the paper defines it).  Linear equations

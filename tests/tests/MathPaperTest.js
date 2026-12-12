@@ -271,7 +271,7 @@ class MathPaperTest extends Test {
             ["diff([t^2, sin(t), t], t) =", "[2t  cos(t)  1]"],
             ["g(x, y) := grad(x^2 + y^2, [x, y])", null],
             ["g(1, 2) =", "[2  4]"],
-            ["dsolve(diff(y, x) = 2x, 4, 1) =", "x² + 3"]
+            ["dsolve(diff(y, x) = 2x, 4, 1) =", "3 + x²"]
         ];
         for (const entry of sources)
             this.math(document, entry[0]);
@@ -291,28 +291,31 @@ class MathPaperTest extends Test {
      * undetermined coefficients), first order linear, Bernoulli, exact
      * (with μ(x) or μ(y)) and homogeneous, linear systems with constant
      * coefficients; each answer checked in the equation and shown without
-     * its decimal side.  Qalculate's own said 0 to x y' − y = 2x² y. */
+     * its decimal side.  GiAC's desolve answers first (decision 18), the
+     * paper's own solver what GiAC does not solve in a form as good (an
+     * implicit or exact solution, a system, a floor of x, constants mixed
+     * between terms).  Qalculate's own said 0 to x y' − y = 2x² y. */
     testOdeClosedForm() {
         const document = this.doc();
         const sources = [
             ["dsolve(diff(y, x, 2) + y = sec(x)) =",
              "cos(x) ⋅ C1 + (C2 + x) ⋅ sin(x) + cos(x) ⋅ ln(|cos(x)|)"],
             ["dsolve(x*diff(y, x) - y = 2x^2*y) =",
-             "e^(x^2) ⋅ C1 ⋅ x"],
+             "C1 ⋅ x ⋅ e^(x²)"],
             ["dsolve(diff(y, x, 4) - y = 0) =",
              "sin(x) ⋅ C4 + cos(x) ⋅ C3 + e^x ⋅ C1 + C2 ∕ e^x"],
             ["dsolve(diff(y, x, 2) + 2diff(y, x) + 2y = sin(2x) + cos(2x), [0, 1], 0) =",
-             "sin(2x) ∕ 10 − (3 ∕ 10) ⋅ cos(2x) + (3 ⋅ cos(x) + 11 ⋅ sin(x)) ∕ (10e^x)"],
-            ["dsolve(diff(y, x) - 2y/x = x^2*sin(3x)) =", "C1 ⋅ x² − (cos(3x) ⋅ x²) ∕ 3"],
-            ["dsolve((x^2 - 1)*diff(y, x) + x*y*(1 - y) = 0) =", "1 ∕ (√(x² − 1) ⋅ C1 + 1)"],
+             "e^(−x) ⋅ ((3 ∕ 10) ⋅ cos(x) + (11 ∕ 10) ⋅ sin(x)) + (−3cos(2x) + sin(2x)) ∕ 10"],
+            ["dsolve(diff(y, x) - 2y/x = x^2*sin(3x)) =", "(3C1 ⋅ x² − x² ⋅ cos(3x)) ∕ 3"],
+            ["dsolve((x^2 - 1)*diff(y, x) + x*y*(1 - y) = 0) =", "1 ∕ (−C1 ⋅ √(x² − 1) + 1)"],
             ["dsolve(diff(y, x) = (x*y^2 - 1)/(1 - x^2*y), 1, -1) =", "2y − y² ⋅ x² = −2x − 1"],
-            ["dsolve(diff(y, x) = (y + x*cos(y/x)^2)/x, pi/4, 1) =", "arctan(1 + ln(x)) ⋅ x"],
+            ["dsolve(diff(y, x) = (y + x*cos(y/x)^2)/x, pi/4, 1) =", "x ⋅ atan(ln(x ⋅ e))"],
             ["dsolve(y^2*cos(x) + (4 + 5y*sin(x))*diff(y, x) = 0) =", "C1 = sin(x) ⋅ y⁵ + y⁴"],
             ["dsolve(diff(y, t, 2) + 4diff(y, t) + 5y = 0, [1, 0], 0) =",
-             "(cos(t) + 2 ⋅ sin(t)) ∕ e^(2t)"],
-            ["dsolve(diff(y, x, 2) + w^2*y = 0) =", "sin(|w| ⋅ x) ⋅ C2 + cos(|w| ⋅ x) ⋅ C1"],
+             "e^(−2t) ⋅ (cos(t) + 2sin(t))"],
+            ["dsolve(diff(y, x, 2) + w^2*y = 0) =", "C1 ⋅ cos(w ⋅ x) − C2 ⋅ sin(w ⋅ x)"],
             ["k := 4", null],
-            ["dsolve(diff(y, x, 2) + k*y = 0) =", "sin(2x) ⋅ C2 + cos(2x) ⋅ C1"],
+            ["dsolve(diff(y, x, 2) + k*y = 0) =", "C1 ⋅ cos(2x) + C2 ⋅ sin(2x)"],
             ["Y(t) := dsolve(diff(y, t, 2) + y = 0, [1, 0], 0)", null],
             ["Y(pi) =", "−1"],
             /* systems, by e^(tA): TP12 15e (a mass matrix) and 15f */
@@ -360,7 +363,7 @@ class MathPaperTest extends Test {
             ["orthogonal(x^2 + y^2 = 2a*x, a) =", "C1 = −y − x² ∕ y"],
             ["orthogonal(y*(C*x + 1) = x) =", "cbrt(3C1 − x³)"],
             ["dsolve(diff(y, x) = -1/y) =", "C1 = y² ∕ 2 + x"],
-            ["dsolve(diff(y, x) = -1/y, 1, 0) =", "√(1 − 2x)"],
+            ["dsolve(diff(y, x) = -1/y, 1, 0) =", "√(−2x + 1)"],
             ["h(x, y) := cases([x^2 + y^2, x >= 0; -x^2 + y^2])", null],
             /* in a symbol the answer has no decimal side, which wrote π as
              * 1.570796327; defined as a function it takes values */
@@ -1325,6 +1328,41 @@ class MathPaperTest extends Test {
                    "a wrong Taylor coefficient");
         this.Check(!check("factor(x^2 - 1)", "(x - 1)*(x + 2)"), "a wrong factorisation");
         this.Check(!check("diff(x^2, x)", "2*y"), "an answer in a name the question has not");
+    }
+
+    /* dsolve is GiAC's desolve when its answer is one function, checked in
+     * the equation and at the initial values (decision 18); the paper's own
+     * solver takes the rest (an exact equation's implicit answer, a
+     * system), and a made-up solution fails the check. */
+    testSymbolicOde() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC: OdeSolve solves them all");
+            return;
+        }
+        const document = this.doc();
+        this.math(document, "dsolve(diff(y, t, 2) + 4diff(y, t) + 5y = 0, [1, 0], 0) =");
+        this.math(document, "dsolve(x*diff(y, x) - y = 2x^2*y) =");
+        this.math(document, "dsolve(y^2*cos(x) + (4 + 5y*sin(x))*diff(y, x) = 0) =");
+        this.math(document, "dsolve([diff(x, t) = -y; diff(y, t) = x], [1, 0], 0) =");
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[0].result, "e^(−2t) ⋅ (cos(t) + 2sin(t))");
+        this.Eq(r[1].result, "C1 ⋅ x ⋅ e^(x²)");
+        this.Eq(r[2].result, "C1 = sin(x) ⋅ y⁵ + y⁴", "an exact equation is the paper's");
+        this.Eq(r[3].result, "[cos(t); sin(t)]", "a system is the paper's");
+        this.Eq(Engine.symbolicRegions, 2, "two answered by GiAC");
+        const eq = MathAst.parse("diff(y, x, 2) + y = 0");
+        const at0 = { type: "num", text: "0" };
+        this.Check(Symbolic.solves(eq, "y", "x", 2, MathAst.parse("C1*cos(x) + C2*sin(x)"), [], null),
+                   "a solution");
+        this.Check(!Symbolic.solves(eq, "y", "x", 2, MathAst.parse("C1*cos(x) + C2*sin(2*x)"), [], null),
+                   "not a solution");
+        this.Check(Symbolic.solves(eq, "y", "x", 2, MathAst.parse("cos(x)"),
+                                   [MathAst.parse("1"), MathAst.parse("0")], at0),
+                   "the initial values");
+        this.Check(!Symbolic.solves(eq, "y", "x", 2, MathAst.parse("sin(x)"),
+                                    [MathAst.parse("1"), MathAst.parse("0")], at0),
+                   "a solution with other initial values");
     }
 
     /* `→` works a formula out symbolically, exact (decision 20): GiAC's

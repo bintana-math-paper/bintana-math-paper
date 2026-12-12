@@ -472,6 +472,19 @@ root.  An answer that names something the question did not, or that does
 not check, is not shown: the region goes on to Qalculate.  GiAC's wrong
 antiderivative of x³ tan⁴(x) (giac-flow's KI-001) is refused this way.
 
+`dsolve(equation, [y(x0), …], x0) =`, one equation in one function, is
+`Symbolic.dsolve`'s first (decision 18): GiAC's `desolve` with y as y(x) and
+the initial values as conditions, its constants c_0, c_1, … as C1, C2, ….
+`Symbolic.solves` checks the answer: GiAC writes its derivatives, and both
+sides of the equation agree at sample points (the constants and free names
+sampled too), and so do the initial values.  An answer that does not check,
+a list of branches, one with a floor of x or an `approximate` warning (y''
++ y = sec x), or one whose constants are mixed between terms (GiAC writes a
+general solution in its initial values) is left to the paper's own solver,
+`OdeSolve`, as are a system, `diffeq`, `orthogonal`, an equation with a
+unit and a definition (`Y(t) := dsolve(…)`).  GiAC's simplify is asked
+too, and its answer shown when shorter and a solution.
+
 A formula that ends in `→` (`{ type: "eval", arrow: true }`, written back
 as ` →`; `->` reads the same) is `Symbolic.exact`'s: any formula, not only
 calculus, its answer exact (never `Numeric`'s decimal) and checked the same
