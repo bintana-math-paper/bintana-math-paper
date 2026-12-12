@@ -325,11 +325,21 @@ the qalculate library and starts the application.
   decimal (`200/3` is `66.66666667`, without `66 + 2/3` before it); a
   result is marked `≈` when its digits cannot be the value itself (`1/3`)
   and not when they can (`0.1 + 0.2` is `0.3`), and trailing zeros are left
-  out.  Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
+  out.  The calculus (`diff`, `integrate`, `limit`, `sum`, `product`,
+  `taylor`, `solve`, `factor`, `expand`) is worked out by GiAC through the
+  sibling `giacflow` library and checked with numbers before it is shown:
+  a derivative against a difference quotient, an integral against a
+  quadrature, an antiderivative by its derivative, a limit by approaching
+  it, a sum by its partial sums, a root by substitution.  An answer that
+  does not check is not shown (GiAC's wrong antiderivative of x³ tan⁴(x) is
+  refused); a closed answer is a decimal (`integrate(x^2, 0, 1, x) =` is
+  `0.3333333333`), one in a free name is a formula (`x³ ∕ 3 + C`).
+  Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
   is `[−2  1; 1.5  −0.5]`, `stdev`, `det`, `cross`, `M^-1`), each element
-  with its own digits right.  What this evaluator does not read yet --
-  calculus, `dsolve`, complex numbers, gamma and the other special
-  functions, a name with no value -- is Qalculate's, as before.
+  with its own digits right.  What neither reads yet -- `dsolve`, complex
+  numbers, gamma and the other special functions, a unit in an integral's
+  limits, the vector calculus, a name with no value -- is Qalculate's, as
+  before.
 - **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as
   `6 N`.  A unit is its exact definition (a horsepower is
   745.69987158227022 W, a `kWh` and a `BTU` are known), and a result is shown
@@ -348,7 +358,7 @@ the qalculate library and starts the application.
   inserts the conversion with two slots, and a math region's context menu has
   **Convert to…**, which lists the units of the result's quantity and appends
   `to <unit>`, replacing an earlier target.
-- **Symbolic factors**: `factor(x^2 - 1)` is `[(x + 1) (x − 1)]`; Insert >
+- **Symbolic factors**: `factor(x^2 - 1)` is `(x − 1) ⋅ (x + 1)`; Insert >
   Function and the Functions palette list it, and **Math > Factor** wraps the
   selected formula (an equation's left side or a definition's right side).
 - **Unknown functions are named**: Qalculate reads `sinn(x)` as `sinn` times

@@ -442,6 +442,44 @@ which compile again from source) try it before Qalculate's point by point
 passes and scenes are left with the `=` regions, `dsolve`'s checks and
 `solveForZ`'s symbolic solve.
 
+### `Symbolic.js`
+
+An `=` region's calculus -- `diff`, `integrate`, `limit`, `sum`, `product`,
+`taylor`, `solve`, `factor`, `expand`, `simplify` -- worked out by GiAC (the
+`giacflow` library's server, one process per call) and checked here before it
+is shown.  `Engine.evaluate` asks it after `Numeric` and before Qalculate;
+`Engine.symbolicRegions` counts its answers.  The paper's functions and names
+are written out first (a call's variable is left alone), a limit written in
+GiAC's order is put in the paper's (`MathAst.limitParts`), and the paper's
+units become safe constant factors (`StepSource.unitNames`, decision 7); a
+unit in a call's limits, a vector calculus call, a one-sided limit, or a
+solve, Taylor polynomial or antiderivative inside something else is not
+this module's yet.  `StepSource.engine` writes GiAC's orders, and its answer
+is read back as a tree (`Symbolic.read`: `list[...]` is a row, a series'
+order term goes, `undef` or `i` is no answer).
+
+**The check** (`Symbolic.checks`, `SymbolicCheck`): at three sets of sample
+values for the free names (whole numbers for a name a sum counts to), the
+question is computed in doubles with its calculus done numerically -- a
+derivative by Ridders' extrapolated difference, a definite integral by
+adaptive Gauss-Kronrod (7, 15) with an infinite end mapped onto a finite
+one, a limit by approaching it from both sides, a sum or a product term by
+term (an infinite sum by its partial sums, the tail no larger than its last
+step) -- and must agree with the answer to 1e-7 (1e-4 past a limit or an
+infinite sum).  An antiderivative is checked by its derivative, a Taylor
+polynomial by its error shrinking as h^(n+1), a solve by substituting each
+root.  An answer that names something the question did not, or that does
+not check, is not shown: the region goes on to Qalculate.  GiAC's wrong
+antiderivative of x³ tan⁴(x) (giac-flow's KI-001) is refused this way.
+
+An answer with no free name is a number, which `Numeric` writes (`=` is a
+decimal); one with free names is drawn from its tree, written in the result
+spelling (`Symbolic.text`: `x³ ∕ 3 + C`, `(1 ∕ 2) ⋅ x²`, `2u`), and an
+antiderivative has its `+ C`.  When an answer has free names, GiAC's
+`simplify` is asked too and the shorter of the two that check is shown
+(`3*m*2*t` is `6m ⋅ t`; a derivative of `x³ sin(x)` stays as it was, where
+`simplify` writes tangents of half angles).
+
 ### `Formatter.js`
 
 How `Numeric` writes a value, and the reason its digits are right: both ends

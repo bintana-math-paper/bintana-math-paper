@@ -221,11 +221,11 @@ class MathPaperTest extends Test {
             ["integrate(cos(θ), 0, pi/2, θ) =", "1"],
             ["integrate(x^3, x) =", "x⁴ ∕ 4 + C"],
             ["sum(k^2, 1, 10, k) =", "385"],
-            ["integrate(integrate(x*y, 0, x, y), 0, 1, x) =", "1 ∕ 8 = 0.125"],
+            ["integrate(integrate(x*y, 0, x, y), 0, 1, x) =", "0.125"],
             ["q(a) := (1 + a / 2) ^ 2", null],
             ["q(2) =", "4"],
             ["g(a) := limit((1 + a/m)^m, m, infinity)", null],
-            ["g(2) =", "e² ≈ 7.389056099"],
+            ["g(2) =", "7.389056099"],
             ["F(t) := integrate(t*s, 0, 1, s)", null],
             ["F(4) =", "2"]
         ];
@@ -240,8 +240,8 @@ class MathPaperTest extends Test {
             if (entry[1] !== null)
                 this.Eq(region.result, entry[1], entry[0]);
         });
-        this.Check(document.regions[sources.length].result.indexOf("122 ∕ 3") === 0,
-                   document.regions[sources.length].result);
+        /* 122/3, a decimal now (decision 12) */
+        this.Eq(document.regions[sources.length].result, "40.66666667");
         /* "lim x→a" drawn from either order */
         const qalc = MathAst.limitParts(MathAst.parse("limit(sin(x)/x, 0, x)").args);
         const palette = MathAst.limitParts(MathAst.parse("limit(sin(x)/x, x, 0)").args);
@@ -353,7 +353,7 @@ class MathPaperTest extends Test {
         const sources = [
             ["integrate(e^(-x^2), -∞, ∞, x) =", "√(π) ≈ 1.772453851"],
             ["integrate(integrate(1, -sqrt(4 - y^2), 2 - y^2, x), -sqrt(3), sqrt(3), y) =",
-             "(4 ∕ 3) ⋅ π + 3 ⋅ √(3) ≈ 9.384942627"],
+             "9.384942627"],
             ["diffeq(y = C*e^x, C) =", "diff(y, x) = y"],
             ["orthogonal(y = C*e^x, C) =", "C1 = y² ∕ 2 + x"],
             ["diffeq(x^2 + 4y^2 = C) =", "diff(y, x) = −x ∕ (4y)"],
@@ -365,10 +365,10 @@ class MathPaperTest extends Test {
             /* in a symbol the answer has no decimal side, which wrote π as
              * 1.570796327; defined as a function it takes values */
             ["integrate(x*cos(a*x), 0, π/2, x) =",
-             "(π ⋅ sin((π ⋅ a) ∕ 2)) ∕ (2a) + (cos((π ⋅ a) ∕ 2) − 1) ∕ a²"],
+             "(a ⋅ π ⋅ sin(a ⋅ π ∕ 2) + 2cos(a ⋅ π ∕ 2)) ⋅ 1 ∕ 2 ∕ a² − 1 ∕ a²"],
             ["I(a) := integrate(x*cos(a*x), 0, π/2, x)", null],
-            ["I(3) =", "−π ∕ 6 − 1 ∕ 9 ≈ −0.6347098867"],
-            ["limit(I(a), a, 0) =", "π² ∕ 8 ≈ 1.233700550"]
+            ["I(3) =", "−0.6347098867"],
+            ["limit(I(a), a, 0) =", "1.23370055"]
         ];
         for (const entry of sources)
             this.math(document, entry[0]);
@@ -423,9 +423,9 @@ class MathPaperTest extends Test {
         const document = this.doc();
         const sources = [
             ["integrate(integrate(integrate(ρ^2*sin(φ), 0, R, ρ), 0, pi, φ), 0, 2pi, θ) =",
-             "(4 ∕ 3) ⋅ π ⋅ R³"],
+             "4R³ ⋅ π ∕ 3"],
             ["integrate(R^2*sin(φ), 0, pi, φ) =", "2R²"],
-            ["diff(m*g*h, h) =", "g ⋅ m"],
+            ["diff(m*g*h, h) =", "m ⋅ g"],
             ["integrate(2 m * x, 0, 1, x) =", "1 m"],
             ["integrate(b*x, 0, 2, x) =", "6"],
             ["b := 3", null]
@@ -1269,7 +1269,7 @@ class MathPaperTest extends Test {
         const document = this.doc();
         this.math(document, "2^64 =");
         this.math(document, "1/2 + 1/4 =");
-        this.math(document, "diff(x^2, x) =");
+        this.math(document, "gamma(5.5) =");
         this.engine.evaluateDocument(document);
         const r = document.regions;
         this.Eq(r[0].result, "1.844674407E19");
@@ -1278,9 +1278,53 @@ class MathPaperTest extends Test {
         this.Eq(shown.op, "≈", "an approximate result is drawn after ≈");
         this.Eq(shown.arg.right.right.text, "19");
         this.Eq(Pdf.shownResult(r[1]).text, "0.75", "an exact one is drawn as it is");
-        this.Eq(r[2].resultTree, null, "Qalculate's answer has no tree");
+        this.Eq(r[2].resultTree, null, "Qalculate's answer (a special function) has no tree");
         this.Eq(typeof Pdf.shownResult(r[2]), "string");
         this.Check(MathLayout.layout(shown).w > 0, "a tree lays out");
+    }
+
+    /* The calculus is GiAC's when it is there, and nothing it answers is
+     * shown unchecked: a wrong answer, made up here, fails its check. */
+    testSymbolic() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC: the calculator answers the calculus");
+            return;
+        }
+        const document = this.doc();
+        const cases = [["integrate(x^2, 0, 1, x) =", "0.3333333333"],
+                       ["integrate(x^2, x) =", "x³ ∕ 3 + C"],
+                       ["diff(sin(x), x, 2) =", "−sin(x)"],
+                       ["sum(1/k^2, 1, ∞, k) =", "1.644934067"],
+                       ["sum(k, 1, n, k) =", "(n² + n) ∕ 2"],
+                       ["solve(x^2 = 4, x) =", "[−2  2]"],
+                       ["expand((x + 1)^3) =", "x³ + 3x² + 3x + 1"],
+                       ["diff(3 m * t^2, t) =", "6m ⋅ t"],
+                       ["integrate(sqrt(4 - y^2), 0, 2, y) =", "3.141592654"]];
+        for (const [source] of cases)
+            this.math(document, source);
+        /* KI-001: GiAC integrates x³ tan⁴(x) wrongly, and the check refuses it */
+        this.math(document, "integrate(x^3 tan(x)^4, x) =");
+        this.engine.evaluateDocument(document);
+        cases.forEach(([source, want], k) => this.Eq(document.regions[k].result, want, source));
+        this.Eq(Engine.symbolicRegions, cases.length, "each answered by GiAC");
+        this.Check(document.regions[cases.length].result.indexOf("C") < 0,
+                   "KI-001 is not GiAC's: " + document.regions[cases.length].result);
+        this.Eq(document.regions[0].resultTree.type, "num", "a number is Numeric's tree");
+        const check = (question, answer) =>
+            Symbolic.checks(MathAst.parse(question), MathAst.parse(answer));
+        this.Check(check("diff(x^3, x)", "3*x^2"), "a right derivative");
+        this.Check(!check("diff(x^3, x)", "3*x^3"), "a wrong derivative");
+        this.Check(check("integrate(x^2, x)", "x^3/3"), "a right antiderivative");
+        this.Check(!check("integrate(x^2, x)", "x^3/2"), "a wrong antiderivative");
+        this.Check(check("integrate(x^2, 0, 2, x)", "8/3"), "a right integral");
+        this.Check(!check("integrate(x^2, 0, 2, x)", "3"), "a wrong integral");
+        this.Check(!check("sum(1/k^2, 1, infinity, k)", "1.7"), "a wrong infinite sum");
+        this.Check(!check("solve(x^2 = 4, x)", "[2, 3]"), "a wrong root");
+        this.Check(!check("limit(sin(x)/x, 0, x)", "2"), "a wrong limit");
+        this.Check(!check("taylor(exp(x), x, 0, 3)", "1 + x + x^2/2 + x^3/5"),
+                   "a wrong Taylor coefficient");
+        this.Check(!check("factor(x^2 - 1)", "(x - 1)*(x + 2)"), "a wrong factorisation");
+        this.Check(!check("diff(x^2, x)", "2*y"), "an answer in a name the question has not");
     }
 
     /* What the calculator defines, Numeric may know is wrong. */

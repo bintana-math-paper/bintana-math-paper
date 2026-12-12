@@ -189,7 +189,8 @@ function paper(name) {
     pass.Stop();
     Console.WriteLine("pass without scenes: " + milliseconds(pass) + " ms, " +
                       calls + " Qalculate.Eval; = regions: " + Engine.numericRegions +
-                      " by Numeric, " + Engine.qalculateRegions + " by Qalculate");
+                      " by Numeric, " + Engine.symbolicRegions + " by GiAC, " +
+                      Engine.qalculateRegions + " by Qalculate");
     calls = 0;
 
     const plots = [];

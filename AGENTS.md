@@ -32,7 +32,7 @@ Read, in this order, before changing anything:
 | `SolveRegion.form`, `SolveRegion.js` | numeric solve block |
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
 | `StepsForm.form`, `StepsForm.js`, `FactsForm.form`, `FactsForm.js` | Show steps and What is this?, over the optional `giacflow` library |
-| `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets** |
+| `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets**; `Symbolic.js` asks the optional `giacflow` for the calculus |
 | `../bintana-giac-flow/` | the `giacflow` library: giac-flow (FlowCE's step engine on Giac, GPL-3) as `giac-flow-server`, run once per call; a sibling checkout |
 | `../giac-flow/` | the step engine itself (a C API over Giac) and the step corpus with its checkers; a sibling checkout, and a submodule of `../bintana-giac-flow` |
 | `templates/` | starting points for **File > Templates**: a blank paper, units and conversions, a solve block, an ODE, data and a plot |
@@ -238,9 +238,11 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   pass.
 - An `=` region is `Numeric`'s when it can read it (`Engine.numericAnswer`):
   every shown digit right, a decimal (no exact form), SI's coherent units
-  without a prefix unless `to` asks; what it does not read (calculus,
-  `dsolve`, complex numbers, special functions, a matrix whose sizes do not
-  fit) is Qalculate's.
+  without a prefix unless `to` asks.  Its calculus is GiAC's (`Symbolic`,
+  over the `giacflow` library's server), and no answer is shown unless
+  `SymbolicCheck` agrees with it numerically.  What neither takes (`dsolve`,
+  complex numbers, special functions, a unit in a call's limits, the vector
+  calculus) is Qalculate's, until phase 5 ends.
 - A single letter the paper does not define is a name, not a non-SI unit or
   a Qalculate constant (`Engine.symbolSource`), unless the source writes it
   as a unit; a division by zero and a sum of different dimensions are errors

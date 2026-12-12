@@ -84,7 +84,8 @@ class Parity {
             }
         return {
             format: "math-papper-parity-results/1",
-            engine: "Numeric, then Qalculate " + Qalculate.Version,
+            engine: "Numeric, " + (Symbolic.Available ? "GiAC (" + GiacFlow.Version + "), " : "") +
+                    "then Qalculate " + Qalculate.Version,
             answers: answers
         };
     }
