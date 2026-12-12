@@ -522,6 +522,17 @@ read it first; a name the paper does not define is no question to anyone.
 A definition the calculator accepted and Numeric knows is wrong
 (`x := 2 m + 3`) has that error (`Engine.paperErrors`).
 
+A quantity a person writes in a field -- an ODE's x0, x1 and y0, a solve
+block's guess and bounds -- is `Engine.writtenQuantity`'s: a number, or a
+number and its unit as written (`2 min`), read by Numeric, the unit kept as
+written because an implicit right-hand side is read per it; a state's time
+goes to seconds by its exact factor.  An equation's unit, in a solve block
+with units and in a DAE, is its compiled dimensions' SI unit
+(`Engine.dimsUnit`); a block that declares units goes straight to the
+unit-aware path.  The calculator reads what these do not (a `°C`, a name
+whose value has a unit).  An ODE, a DAE or a solve block with units asks it
+nothing (`testCompiledSolvers`).
+
 ### Names, units and answers Qalculate leaves alone
 
 Qalculate keeps variables, units and constants in one table, and reads a

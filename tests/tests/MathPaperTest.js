@@ -1168,8 +1168,7 @@ class MathPaperTest extends Test {
             this.Eq(ode.regions[0].error, "");
             this.Check(ode.regions[0].result.indexOf("y(2 min) = 0.1353352836") === 0,
                        ode.regions[0].result);
-            this.Check(calls < 20, "100 RK4 steps with units ask Qalculate " + calls +
-                       " times, only to read x0, x1 and y0");
+            this.Eq(calls, 0, "100 RK4 steps with units, x0, x1 and y0 read by Numeric");
 
             /* a paper's name inside a solve block is Numeric's value of it */
             const named = this.doc();
@@ -1182,7 +1181,7 @@ class MathPaperTest extends Test {
             this.Eq(named.regions[1].result, "x = 2, y = 1.5; x = -2, y = -1.5");
             this.Eq(calls, 0, "a solve block with a paper's name asks Qalculate nothing");
 
-            /* a solve block with units: each equation's unit is read once */
+            /* a solve block with units: each equation's unit is its dimensions' */
             const units = this.doc();
             units.regions.push({ type: "solve", variables: "x [m], y [s]", guess: "2, 1",
                                  equations: "x^2 + (3 m/s)^2*y^2 = 25 m^2\nx = 1 m/s * y + 1 m" });
@@ -1190,8 +1189,7 @@ class MathPaperTest extends Test {
             new Engine().evaluateDocument(units);
             this.Eq(units.regions[0].error, "");
             this.Eq(units.regions[0].result, "x = 2.45241747 m, y = 1.45241747 s");
-            this.Check(calls < 20, "a nonlinear solve with units asks Qalculate " + calls +
-                       " times");
+            this.Eq(calls, 0, "a nonlinear solve with units, its equations' units included");
 
             /* a DAE and its event: y' is a variable of the compiled line */
             const dae = this.doc();
@@ -1201,8 +1199,7 @@ class MathPaperTest extends Test {
             new Engine().evaluateDocument(dae);
             this.Eq(dae.regions[0].error, "");
             this.Check(dae.regions[0].result.indexOf("(event)") > 0, dae.regions[0].result);
-            this.Check(calls < 20, "100 DAE steps with an event ask Qalculate " + calls +
-                       " times");
+            this.Eq(calls, 0, "100 DAE steps with an event");
         } finally {
             Qalculate.Eval = original;
         }
