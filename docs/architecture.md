@@ -476,7 +476,7 @@ passes and scenes are left with the `=` regions, `dsolve`'s checks and
 
 An `=` region's calculus -- `diff`, `integrate`, `limit`, `sum`, `product`,
 `taylor`, `solve`, `factor`, `expand`, `simplify` -- worked out by GiAC (the
-`giacflow` library's server, one process per call) and checked here before it
+`giacflow` library's server, one process per pass) and checked here before it
 is shown.  `Engine.evaluate` asks it after `Numeric` and before Qalculate;
 `Engine.symbolicRegions` counts its answers.  The paper's functions and names
 are written out first (a call's variable is left alone), a limit written in
@@ -875,9 +875,10 @@ The conditions are detected, not modelled: no assumption is passed to GiAC.
 text on the window, checks the units and parameters, and hands `StepsTask` the
 translated input and the server's path (`GiacFlow.Server`; a worker has no
 `Runtime.LibraryPath`); its result and problems come back to `StepsForm`.
-Each call is a `giac-flow-server` process of its own (`Exec.Wait`): GiAC's
-own timeout arrives late, so a server still running past its budget and a
-margin is ended, and the task's `Cancellable` ends it at once.  `GiacFlow.Verify` in the sibling library is the corpus's chain check on the live
+The chain and its checks share one `giac-flow-server` (`GiacFlow.Begin`
+and `End` around them, over the runtime's `Exec.Open`): GiAC's own timeout
+arrives late, so a server still running past a call's budget and a margin
+is ended, and the task's `Cancellable` ends it at once.  `GiacFlow.Verify` in the sibling library is the corpus's chain check on the live
 engine: the chain must begin from the operation asked, its last non-check line
 must reach the answer (`GiacFlow.Eval` of the difference, zero or numeric), and a
 "no real solution" claim must not sit beside a real root; a chain that fails
@@ -1316,9 +1317,12 @@ written, GiAC integrates −sin x / cos x in half angles), and a determinant
 is written out by cofactors (GiAC's `det` turns sin and cos into tangents
 of half angles).  `OdeSolve.fromGiac` reads the answer back: `oz_c` is
 `\c`, a list of one root is that root, `(u)^(1/3)` is `cbrt(u)`.  The
-queries write decimals as fractions and e^u as exp(u).  A server per call
-costs some 5 ms (a C++ program's start and Giac's), so independent queries
-go in one call as a list (`OdeSolve.many`, `OdeSolve.numerics`: a row of
+queries write decimals as fractions and e^u as exp(u).  A pass's questions
+share one server (`Engine.evaluateDocument` wraps the pass in
+`GiacFlow.Begin`/`End`, which keeps `giac-flow-server` open with the
+runtime's `Exec.Open`): a process per question cost some 3 ms, a question
+to the open server well under one, and `odes.mpaper`'s first pass went from
+1.6 s to 0.3 s.  Independent queries still go in one call as a list (`OdeSolve.many`, `OdeSolve.numerics`: a row of
 coefficients, a system's matrices, the initial values, the minors and
 integrals of variation of parameters), a polynomial's roots are read from
 the one list `csolve` gives, and every answer is kept across passes

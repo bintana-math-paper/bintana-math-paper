@@ -33,7 +33,7 @@ Read, in this order, before changing anything:
 | `OdeRegion.form`, `OdeRegion.js` | initial-value ODE / ODE system |
 | `StepsForm.form`, `StepsForm.js`, `FactsForm.form`, `FactsForm.js` | Show steps and What is this?, over the optional `giacflow` library |
 | `lib/mathpaper/` | the document, evaluator, 2D typesetter, plot and PDF, **no widgets**; `Symbolic.js` asks the optional `giacflow` for the calculus |
-| `../bintana-giac-flow/` | the `giacflow` library: giac-flow (FlowCE's step engine on Giac, GPL-3) as `giac-flow-server`, run once per call; a sibling checkout |
+| `../bintana-giac-flow/` | the `giacflow` library: giac-flow (FlowCE's step engine on Giac, GPL-3) as `giac-flow-server`, a process apart: one per pass or per step chain (`GiacFlow.Begin`/`End`, over the runtime's `Exec.Open`); a sibling checkout |
 | `../giac-flow/` | the step engine itself (a C API over Giac) and the step corpus with its checkers; a sibling checkout, and a submodule of `../bintana-giac-flow` |
 | `templates/` | starting points for **File > Templates**: a blank paper, units and conversions, a solve block, an ODE, data and a plot |
 | `examples/` | papers to open: `3d-plots.mpaper`, intersection exercises with their statements, figures and solution sketches, and level curves; `parametric-surfaces.mpaper`, exercises on surfaces given as X = F(u, v), curves and bodies; `plane.mpaper`, plane curves, regions and fields; `odes.mpaper`, differential equations in closed form; `physics-sampler.mpaper`, seven classic physics problems with drawings and live graphs; `guide-examples.mpaper`, the guide's worked examples as exercises |
@@ -292,8 +292,9 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   except a failed `Qalculate.Reset`, which fails the whole pass.
 - The step engine is optional and unitless.  `StepSource` writes the paper's
   calculus in GiAC's orders and names and back; `StepsTask` runs the chain in
-  a worker (each call is a giac-flow server of its own, ended past its time or
-  by the task's Stop, so the window stays alive);
+  a worker (the chain and its checks share one giac-flow server,
+  `GiacFlow.Begin`/`End`, ended past a call's time or by the task's Stop, so
+  the window stays alive);
   `GiacFlow.Verify` in the sibling library checks the chain before the dialog
   shows it (start, end, claim, and each line's numeric difference);
   `StepSource.agrees` checks the engine's answer against the paper's own

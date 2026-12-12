@@ -349,9 +349,10 @@ their notable values exact where they are exact.  (All hold.)
 what a region is.
 
 - Done: FlowCE's step engine on Giac as an optional library
-  (`../bintana-giac-flow`, GPL-3) with `Steps`, `Eval` and `Analyze`; each
-  call runs `giac-flow-server` once (`Exec.Wait`), so a crash or a hang in
-  Giac is that call's error and a `Task` calls it beside the window.
+  (`../bintana-giac-flow`, GPL-3) with `Steps`, `Eval` and `Analyze`;
+  `giac-flow-server` runs apart, one per pass or step chain
+  (`GiacFlow.Begin`/`End` over `Exec.Open`), so a crash or a hang in Giac is
+  that call's error and a `Task` calls it beside the window.
 - Done: `StepSource` bridges the engine and the paper: it writes the paper's
   functions out from `Compiled.functions` before the engine sees them,
   translates `arctan`/`arctg` to `atan`, reorders the paper's

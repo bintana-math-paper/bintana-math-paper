@@ -134,9 +134,10 @@ the qalculate library and starts the application.
   ordinary regions, saved, edited and evaluated like anything else on the
   sheet.  The sibling [`bintana-giac-flow`](../bintana-giac-flow) carries the `giacflow`
   library's JavaScript and builds the engine (giac-flow, GPL-3) as the
-  program `build/lib/giacflow/giac-flow-server`, which the library runs once
-  per call: nothing of Giac is loaded into the application, a crash in it is
-  that call's error, and a call past its time is ended.  A `StepsTask`
+  program `build/lib/giacflow/giac-flow-server`, which runs apart, one per
+  pass or step chain: nothing of Giac is loaded into the application, a crash
+  in it is that call's error, and a call past its time ends the server (the
+  next call starts another).  A `StepsTask`
   waits for the chain off the window's thread.  Without the program the
   formula's context-menu
   action is absent, and the dialog says the library is not available.

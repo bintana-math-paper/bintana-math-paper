@@ -17,6 +17,8 @@ export class StepsTask extends Task {
         GiacFlow.Use(message.server || "");
         if (!GiacFlow.Available)
             return { unavailable: true };
+        /* the chain and its checks share one server */
+        GiacFlow.Begin();
         try {
             const result = GiacFlow.Steps(message.engine, message.timeout, this.Cancellable);
             let problems = [];
@@ -26,6 +28,8 @@ export class StepsTask extends Task {
             return { result: result, problems: problems };
         } catch (error) {
             return { error: String(error.message || error) };
+        } finally {
+            GiacFlow.End();
         }
     }
 }
