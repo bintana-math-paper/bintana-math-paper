@@ -69,9 +69,7 @@ class MathRegion extends Component {
     }
 
     Present(data) {
-        const shown = data && data.format
-            ? Pdf.result(data)
-            : (data && data.latex ? data.latex : Pdf.result(data));
+        const shown = data ? Pdf.shownResult(data) : "";
         this.inlineResult = data && Pdf.isEvaluation(data)
             ? (shown || "") : "";
         if (data.error) {

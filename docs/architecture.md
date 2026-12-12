@@ -512,6 +512,12 @@ name it lacks, a complex value, `precision`) goes to Qalculate as before; an
 error it is sure of (`division`, `mismatch`, `affine`, `conversion`:
 `Engine.numericErrors`) is the region's.  `Engine.numericRegions` and
 `Engine.qalculateRegions` count each pass's (`tests/perf.sh` prints them).
+The answer's tree (the Formatter's `ast`) is the region's `resultTree`, a
+runtime field the cache and the worker carry and the file never has;
+`Pdf.shownResult` draws it (with `≈` before it when approximate) in the
+window (`MathRegion.Present`) and the PDF, so `1.844674407E19` is drawn
+`1.844674407 × 10¹⁹`, while the text stays as Qalculate wrote it.
+`MathLayout.layout` takes a tree as well as text.
 Definitions are still defined in Qalculate, for the calculus and the
 symbolic paths; their values elsewhere are Numeric's.  `Engine.paperValue`
 evaluates a name the paper defines once, without parameters, once per pass

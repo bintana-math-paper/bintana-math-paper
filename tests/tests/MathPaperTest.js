@@ -1263,6 +1263,26 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* Numeric's result is drawn from the Formatter's tree: the text stays
+     * as it was (1.844674407E19), the drawing writes × 10^19. */
+    testResultTree() {
+        const document = this.doc();
+        this.math(document, "2^64 =");
+        this.math(document, "1/2 + 1/4 =");
+        this.math(document, "diff(x^2, x) =");
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[0].result, "1.844674407E19");
+        this.Eq(r[0].resultTree.op, "×");
+        const shown = Pdf.shownResult(r[0]);
+        this.Eq(shown.op, "≈", "an approximate result is drawn after ≈");
+        this.Eq(shown.arg.right.right.text, "19");
+        this.Eq(Pdf.shownResult(r[1]).text, "0.75", "an exact one is drawn as it is");
+        this.Eq(r[2].resultTree, null, "Qalculate's answer has no tree");
+        this.Eq(typeof Pdf.shownResult(r[2]), "string");
+        this.Check(MathLayout.layout(shown).w > 0, "a tree lays out");
+    }
+
     /* What the calculator defines, Numeric may know is wrong. */
     testDefinitionErrors() {
         const document = this.doc();
