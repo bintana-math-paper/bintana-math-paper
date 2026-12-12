@@ -372,7 +372,9 @@ with Qalculate's meanings; sin and cos find their extremes inside the
 interval, and the hyperbolic functions are written on `Exp` and `Log`, whose
 cancellations near 0 the bits absorb.  Errors carry a `kind` (`syntax`,
 `name`, `function`, `domain`, `division`, `overflow`, `unsupported`,
-`precision`).  Units, matrices, complex numbers and the special functions
+`precision`).  A paper's name is evaluated once per run (`c := b*b` over
+`b := a*a` does not double at each step), and a name met inside itself is a
+`name` error, *circular definition*.  Units, matrices, complex numbers and the special functions
 libbf lacks (gamma, erf, Bessel) are not there yet.
 
 A value carries `Units`' eight dimension exponents: a unit symbol is its exact

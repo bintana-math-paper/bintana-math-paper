@@ -258,6 +258,28 @@ class NumericTest extends Test {
             this.Eq(error.kind, kind, source);
     }
 
+    /* A name is evaluated once per run: a chain that reuses its names does
+     * not double at each step, and a cycle is an error, not a stack. */
+    testNameChains() {
+        const names = new Map([["a0", "1.0001"]]);
+        for (let i = 1; i <= 30; i++)
+            names.set("a" + i, "a" + (i - 1) + " * a" + (i - 1));
+        const watch = new Stopwatch().Start();
+        const r = Numeric.evaluate(MathAst.parse("a20"), { names: names, digits: 10 });
+        watch.Stop();
+        this.Eq(r.text, "3.441915971E45");   /* 1.0001^(2^20), mpmath */
+        this.Check(watch.Elapsed < 200, "a chain of 20 squarings in " + watch.Elapsed + " ms");
+        let error = null;
+        try {
+            Numeric.evaluate(MathAst.parse("p"),
+                             { names: new Map([["p", "q + 1"], ["q", "p * 2"]]) });
+        } catch (e) {
+            error = e;
+        }
+        this.Check(error instanceof NumericError && error.message.indexOf("circular") >= 0,
+                   String(error && error.message));
+    }
+
     testNames() {
         const names = new Map([["a", "2"], ["b", "a^2 + 1"]]);
         const r = Numeric.evaluate(MathAst.parse("b * 3"), { names: names, digits: 3 });
