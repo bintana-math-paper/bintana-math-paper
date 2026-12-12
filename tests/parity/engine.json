@@ -2356,7 +2356,7 @@
       "source": "dsolve(diff(y, x, 2) - diff(y, x) - 2y = 4x^2, [1, 4], 0) ="
     },
     "examples/guide-examples.mpaper#86": {
-      "result": "\"2*\\x+(-1)*(2*\\x^2)+2*exp(2*\\x)+(-1)*3+2*exp(\\x)^-1\"",
+      "result": "\"((-2)*\\x^2*exp(\\x)+2*\\x*exp(\\x)+2*exp(\\x)^3+(-1)*(3*exp(\\x))+2)*exp(\\x)^-1\"",
       "error": "",
       "source": "Y(x) := dsolve(diff(y, x, 2) - diff(y, x) - 2y = 4x^2, [1, 4], 0)"
     },
@@ -2435,7 +2435,7 @@
       "source": "dsolve(diff(y, x, 2) - 3diff(y, x) + 2y = x*e^x + 2x) ="
     },
     "examples/odes.mpaper#34": {
-      "result": "\"sin(2*\\x rad)*10^-1+(-1)*(3*10^-1*cos(2*\\x rad))+(3*cos(\\x rad)+11*sin(\\x rad))*(10*exp(\\x))^-1\"",
+      "result": "\"(-3)*10^-1*cos(2*\\x rad)+3*10^-1*cos(\\x rad)*exp((-1)*\\x)+11*10^-1*exp((-1)*\\x)*sin(\\x rad)+1*10^-1*sin(2*\\x rad)\"",
       "error": "",
       "source": "Y(x) := dsolve(diff(y, x, 2) + 2diff(y, x) + 2y = sin(2x) + cos(2x), [0, 1], 0)"
     },
@@ -2452,7 +2452,7 @@
       "source": "dsolve(3diff(x, t, 2) + 12diff(x, t) + 87x = 4.35, [0, 0], 0) ="
     },
     "examples/odes.mpaper#42": {
-      "result": "\"1*20^-1+(-1)*((5*cos(5*\\x rad)+2*sin(5*\\x rad))*(100*exp(2*\\x))^-1)\"",
+      "result": "\"1*20^-1*cos(5*\\x rad)^2+(-1)*(1*20^-1*cos(5*\\x rad)*exp((-2)*\\x))+(-1)*(1*50^-1*exp((-2)*\\x)*sin(5*\\x rad))+1*20^-1*sin(5*\\x rad)^2\"",
       "error": "",
       "source": "X(t) := dsolve(3diff(x, t, 2) + 12diff(x, t) + 87x = 4.35, [0, 0], 0)"
     },

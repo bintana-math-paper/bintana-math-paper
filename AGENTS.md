@@ -282,7 +282,8 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
 - `dsolve` is GiAC's `desolve` first (`Symbolic.dsolve`), checked in the
   equation and at its initial values (`Symbolic.solves`); what GiAC does not
   answer as one checked function in a form as good is `OdeSolve`'s.
-- `OdeSolve` solves, not Qalculate: linear with constant
+- `OdeSolve` solves, its algebra GiAC's (`OdeSolve.q`, translated from
+  the solver's own dialect by `OdeSolve.giac`): linear with constant
   coefficients at any order, first order linear, Bernoulli, exact (μ(x),
   μ(y)), homogeneous, linear systems with constant coefficients; `diffeq`
   and `orthogonal` take a family of curves.  Every explicit answer is
