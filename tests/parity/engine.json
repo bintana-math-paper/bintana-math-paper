@@ -554,6 +554,74 @@
       "error": "",
       "linear": "-0.7940236323 + 0.7701117505 i"
     },
+    "vector/grad": {
+      "result": "[2x ⋅ y  x²]",
+      "error": "",
+      "linear": "[2 x ⋅ y x²]"
+    },
+    "vector/div": {
+      "result": "3y + 1",
+      "error": "",
+      "linear": "3 y + 1"
+    },
+    "vector/curl": {
+      "result": "[0  0  −2]",
+      "error": "",
+      "linear": "[0 0 - 2]"
+    },
+    "vector/curl-plane": {
+      "result": "2",
+      "error": "",
+      "linear": "2",
+      "si": {
+        "value": 2,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "vector/laplacian": {
+      "result": "8y",
+      "error": "",
+      "linear": "8 y"
+    },
+    "vector/hessian": {
+      "result": "[2y  2x; 2x  0]",
+      "error": "",
+      "linear": "[2 y 2 x; 2 x 0]"
+    },
+    "vector/jacobian": {
+      "result": "[y  x; 1  1]",
+      "error": "",
+      "linear": "[y x; 1 1]"
+    },
+    "vector/diff-vector": {
+      "result": "[−sin(t)  cos(t)  2t]",
+      "error": "",
+      "linear": "[-sin(t) cos(t) 2 t]"
+    },
+    "vector/integrate-vector": {
+      "result": "[1  0.5]",
+      "error": "",
+      "linear": "[1 0.5]"
+    },
+    "vector/norm-grad": {
+      "result": "2√(x² + y²)",
+      "error": "",
+      "linear": "2 √(x² + y²)"
+    },
+    "vector/arc-length": {
+      "result": "8.885765876",
+      "error": "",
+      "linear": "8.885765876",
+      "si": {
+        "value": 8.885765876,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "vector/grad-defined": {
+      "result": "[2x ⋅ y  x²]",
+      "error": "",
+      "linear": "[2 x ⋅ y x²]"
+    },
     "functions/00": {
       "result": "1.772453851",
       "error": "",

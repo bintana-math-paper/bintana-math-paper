@@ -500,9 +500,21 @@ is shown.  `Engine.evaluate` asks it after `Numeric` and before Qalculate;
 are written out first (a call's variable is left alone), a limit written in
 GiAC's order is put in the paper's (`MathAst.limitParts`), and the paper's
 units become safe constant factors (`StepSource.unitNames`, decision 7); a
-unit in a call's limits, a vector calculus call, a one-sided limit, or a
-solve, Taylor polynomial or antiderivative inside something else is not
-this module's yet.  `StepSource.engine` writes GiAC's orders, and its answer
+unit in a call's limits, a one-sided limit, or a solve, Taylor polynomial
+or antiderivative inside something else is not this module's yet.
+
+The vector calculus (`Symbolic.vectorial`, `vectorAnswer`): the paper's
+names are put in first, every name of grad's (div's, …) list bound as a
+call's variable (`Symbolic.inline`), so x := 2 does not reach ∂/∂y; then
+`Engine.expandCalculus` (taylor kept, GiAC's) writes it out in diff,
+`Symbolic.vectorProducts` writes `norm`, `dot` and `cross` of written
+vectors in their components, a diff or an integrate inside another one is
+worked out first, exactly (GiAC answers an arc length's integral of a norm
+of a derivative only then), and each component of a matrix answer is
+`Symbolic.answer`'s, checked on its own, with the names already in; a
+scalar (div, laplacian, a plane curl) is answered whole.  A matrix
+answer's tree is the matrix of the components' trees.  What stays a vector
+inside other arithmetic (2 grad(f, [x, y])) is not this module's yet.  `StepSource.engine` writes GiAC's orders, and its answer
 is read back as a tree (`Symbolic.read`: `list[...]` is a row, a series'
 order term goes, `undef` or `i` is no answer).
 

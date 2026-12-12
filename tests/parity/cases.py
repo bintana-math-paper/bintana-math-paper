@@ -395,6 +395,31 @@ def symbolic():
         case("symbolic/%02d" % i, g, source + " =", reference)
 
 
+def vectors():
+    """The vector calculus, each component against SymPy's own: a defined
+    x and y stay grad's variables (Qalculate answered [6x  4])."""
+    g = "vector"
+    xyz = ["x", "y", "z"]
+    for name, source, reference in [
+        ("grad", "grad(x^2*y, [x, y])", {"components": ["2*x*y", "x**2"], "vars": xyz}),
+        ("div", "div([x*y, y^2, z], [x, y, z])", {"equivalent": "3*y + 1", "vars": xyz}),
+        ("curl", "curl([y, -x, 0], [x, y, z])", {"components": ["0", "0", "-2"], "vars": xyz}),
+        ("curl-plane", "curl([-y, x], [x, y])", ref_number("mpf(2)")),
+        ("laplacian", "laplacian(x^2*y + y^3, [x, y])", {"equivalent": "2*y + 6*y", "vars": xyz}),
+        ("hessian", "hessian(x^2*y, [x, y])", {"components": [["2*y", "2*x"], ["2*x", "0"]], "vars": xyz}),
+        ("jacobian", "jacobian([x*y, x + y], [x, y])", {"components": [["y", "x"], ["1", "1"]], "vars": xyz}),
+        ("diff-vector", "diff([cos(t), sin(t), t^2], t)",
+         {"components": ["-sin(t)", "cos(t)", "2*t"], "vars": ["t"]}),
+        ("integrate-vector", "integrate([1, t], 0, 1, t)", {"components": ["1", "1/2"]}),
+        ("norm-grad", "norm(grad(x^2 + y^2, [x, y]))", {"equivalent": "2*sqrt(x**2 + y**2)", "vars": xyz}),
+        ("arc-length", "integrate(norm(diff([cos(t), sin(t), t], t)), 0, 2*pi, t)",
+         ref_number("2*mp.sqrt(2)*mp.pi")),
+    ]:
+        case("vector/" + name, g, source + " =", reference)
+    case("vector/grad-defined", g, ["x := 2", "y := 3", "grad(x^2*y, [x, y]) ="],
+         {"components": ["2*x*y", "x**2"], "vars": xyz})
+
+
 def definitions():
     g = "definitions"
     case("definitions/function", g, ["f(x) := x^2 + 1", "f(3) ="], ref_number("mpf(10)"))
@@ -492,6 +517,7 @@ def build():
     arithmetic()
     complexes()
     special()
+    vectors()
     functions()
     precision()
     units()

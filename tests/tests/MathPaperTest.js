@@ -286,6 +286,44 @@ class MathPaperTest extends Test {
                    document.regions[sources.length].error);
     }
 
+    /* The vector calculus is GiAC's, component by component, each checked
+     * with numbers: the paper's names go in first and a call's variables
+     * stay free -- all of grad's list, so x := 2 and y := 3 leave the
+     * gradient a formula in x and y (Qalculate answered [6x  4]); norm, dot
+     * and cross of written vectors are their components, and a derivative
+     * inside an integral is worked out first (the arc length). */
+    testVectorCalculusGiac() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC: the calculator answers");
+            return;
+        }
+        const document = this.doc();
+        const sources = [
+            ["x := 2", null], ["y := 3", null],
+            ["grad(x^2*y, [x, y]) =", "[2x ⋅ y  x²]"],
+            ["div([x*y, y^2, z], [x, y, z]) =", "3y + 1"],
+            ["curl([y, -x, 0], [x, y, z]) =", "[0  0  −2]"],
+            ["hessian(x^2*y, [x, y]) =", "[2y  2x; 2x  0]"],
+            ["norm(grad(u^2 + v^2, [u, v])) =", "2√(u² + v²)"],
+            ["dot(grad(u^2*v, [u, v]), [1, 1]) =", "2u ⋅ v + u²"],
+            ["cross(diff([cos(t), sin(t), t], t), [0, 0, 1]) =", "[cos(t)  sin(t)  0]"],
+            ["integrate([1, t], 0, 1, t) =", "[1  0.5]"],
+            ["integrate(norm(diff([cos(t), sin(t), t], t)), 0, 2*pi, t) =", "8.885765876"],
+            ["integrate(norm(diff([cos(t), sin(t), t], t)), 0, 2*pi, t) →", "2√(2) ⋅ π"],
+            ["grad(exp(-u^2), [u]) =", "[−2u ∕ e^(u²)]"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            this.Eq(document.regions[k].error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Eq(document.regions[k].result, entry[1], entry[0]);
+        });
+        this.Eq(Engine.qalculateRegions, 0, "none of them Qalculate's");
+        this.Eq(document.regions[2].resultTree.type, "matrix", "a gradient's tree is a matrix");
+    }
+
     /* dsolve in closed form, on the guide's equations (TP1, TP12): linear
      * of any order with constant coefficients (variation of parameters,
      * undetermined coefficients), first order linear, Bernoulli, exact

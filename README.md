@@ -285,7 +285,14 @@ the qalculate library and starts the application.
   (`r(t) := [cos(t), sin(t), t]`, then `diff(r(t), t)`).  A function defined
   by a derivative, `fx(x, y) := diff(f(x, y), x)`, is worked out once by
   GiAC (and checked), so `fx(1, 3)` is the derivative there and a plot of
-  `fx` draws the formula 2x·y + cos(x), not a derivative at every point.  Insert > Function lists them.
+  `fx` draws the formula 2x·y + cos(x), not a derivative at every point.
+  GiAC works each component out and each is checked with numbers; the
+  paper's names go in first and every variable of the call stays free, so
+  with `x := 2` and `y := 3`, `grad(x^2*y, [x, y])` is `[2x ⋅ y  x²]`.
+  `norm`, `dot` and `cross` of written vectors are their components:
+  `norm(grad(x^2 + y^2, [x, y]))` is `2√(x² + y²)`, and the arc length
+  `integrate(norm(diff(r(t), t)), 0, 2*pi, t)` is `8.885765876` (`→`:
+  `2√(2) ⋅ π`).  Insert > Function lists them.
 - **Differential equations in closed form**: `dsolve(equation)` is the
   general solution, in constants C1, C2, …, by GiAC's `desolve` when it
   answers with one function that checks in the equation and at its initial
@@ -365,8 +372,8 @@ the qalculate library and starts the application.
   `2.088487584E−45`, each an interval with a bound on what its series
   leaves out, and a plot or a solver compiles them in doubles.  `gamma(-3)`
   is a pole, an error.  What neither reads yet -- Bessel, zeta and the other
-  special functions, a unit in an integral's limits, the vector calculus, a
-  name with no value -- is Qalculate's, as before.
+  special functions, a unit in an integral's limits, a name with no value
+  -- is Qalculate's, as before.
 - **Units and conversions**: `2 kg`, `3 m/s^2`, `1 m + 1 ft`, results such as
   `6 N`.  A unit is its exact definition (a horsepower is
   745.69987158227022 W, a `kWh` and a `BTU` are known), and a result is shown

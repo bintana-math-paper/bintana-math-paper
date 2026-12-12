@@ -856,6 +856,190 @@
    }
   },
   {
+   "id": "vector/grad",
+   "group": "vector",
+   "source": "grad(x^2*y, [x, y]) =",
+   "reference": {
+    "components": [
+     "2*x*y",
+     "x**2"
+    ],
+    "vars": [
+     "x",
+     "y",
+     "z"
+    ]
+   }
+  },
+  {
+   "id": "vector/div",
+   "group": "vector",
+   "source": "div([x*y, y^2, z], [x, y, z]) =",
+   "reference": {
+    "equivalent": "3*y + 1",
+    "vars": [
+     "x",
+     "y",
+     "z"
+    ]
+   }
+  },
+  {
+   "id": "vector/curl",
+   "group": "vector",
+   "source": "curl([y, -x, 0], [x, y, z]) =",
+   "reference": {
+    "components": [
+     "0",
+     "0",
+     "-2"
+    ],
+    "vars": [
+     "x",
+     "y",
+     "z"
+    ]
+   }
+  },
+  {
+   "id": "vector/curl-plane",
+   "group": "vector",
+   "source": "curl([-y, x], [x, y]) =",
+   "reference": {
+    "value": "2.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(2)"
+   }
+  },
+  {
+   "id": "vector/laplacian",
+   "group": "vector",
+   "source": "laplacian(x^2*y + y^3, [x, y]) =",
+   "reference": {
+    "equivalent": "2*y + 6*y",
+    "vars": [
+     "x",
+     "y",
+     "z"
+    ]
+   }
+  },
+  {
+   "id": "vector/hessian",
+   "group": "vector",
+   "source": "hessian(x^2*y, [x, y]) =",
+   "reference": {
+    "components": [
+     [
+      "2*y",
+      "2*x"
+     ],
+     [
+      "2*x",
+      "0"
+     ]
+    ],
+    "vars": [
+     "x",
+     "y",
+     "z"
+    ]
+   }
+  },
+  {
+   "id": "vector/jacobian",
+   "group": "vector",
+   "source": "jacobian([x*y, x + y], [x, y]) =",
+   "reference": {
+    "components": [
+     [
+      "y",
+      "x"
+     ],
+     [
+      "1",
+      "1"
+     ]
+    ],
+    "vars": [
+     "x",
+     "y",
+     "z"
+    ]
+   }
+  },
+  {
+   "id": "vector/diff-vector",
+   "group": "vector",
+   "source": "diff([cos(t), sin(t), t^2], t) =",
+   "reference": {
+    "components": [
+     "-sin(t)",
+     "cos(t)",
+     "2*t"
+    ],
+    "vars": [
+     "t"
+    ]
+   }
+  },
+  {
+   "id": "vector/integrate-vector",
+   "group": "vector",
+   "source": "integrate([1, t], 0, 1, t) =",
+   "reference": {
+    "components": [
+     "1",
+     "1/2"
+    ]
+   }
+  },
+  {
+   "id": "vector/norm-grad",
+   "group": "vector",
+   "source": "norm(grad(x^2 + y^2, [x, y])) =",
+   "reference": {
+    "equivalent": "2*sqrt(x**2 + y**2)",
+    "vars": [
+     "x",
+     "y",
+     "z"
+    ]
+   }
+  },
+  {
+   "id": "vector/arc-length",
+   "group": "vector",
+   "source": "integrate(norm(diff([cos(t), sin(t), t], t)), 0, 2*pi, t) =",
+   "reference": {
+    "value": "8.88576587631673249403176198012",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "2*mp.sqrt(2)*mp.pi"
+   }
+  },
+  {
+   "id": "vector/grad-defined",
+   "group": "vector",
+   "regions": [
+    "x := 2",
+    "y := 3",
+    "grad(x^2*y, [x, y]) ="
+   ],
+   "reference": {
+    "components": [
+     "2*x*y",
+     "x**2"
+    ],
+    "vars": [
+     "x",
+     "y",
+     "z"
+    ]
+   }
+  },
+  {
    "id": "functions/00",
    "group": "functions",
    "source": "gamma(0.5) =",

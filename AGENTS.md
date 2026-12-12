@@ -242,8 +242,11 @@ a virtual display.  Use `tests/try.sh` in the runtime checkout or an explicit
   over the `giacflow` library's server), and no answer is shown unless
   `SymbolicCheck` agrees with it numerically.  Complex values are
   `Numeric`'s (principal branches, Mathcad's 10^-10 threshold).  What
-  neither takes (special functions, a unit in a call's limits, the vector
-  calculus) is Qalculate's, until phase 5 ends.
+  neither takes (Bessel and zeta, a unit in a call's limits) is
+  Qalculate's, until phase 5 ends.  The special functions gamma, beta,
+  erf, erfc and lambertw are `Special`'s, on `Numeric`'s intervals; the
+  vector calculus is GiAC's, component by component
+  (`Symbolic.vectorAnswer`), every variable of grad's list left free.
 - A single letter the paper does not define is a name, not a non-SI unit or
   a Qalculate constant (`Engine.symbolSource`), unless the source writes it
   as a unit; a division by zero and a sum of different dimensions are errors

@@ -176,6 +176,39 @@ def judge_equivalent(answer, reference):
     return "right", ""
 
 
+def judge_components(answer, reference):
+    """A vector or a matrix, each element equivalent to its reference: rows
+    `; ` apart, elements two spaces apart."""
+    if answer.get("error"):
+        return "missed", "error: " + answer["error"]
+    if unanswered(answer):
+        return "open", unanswered(answer)
+    if unevaluated(answer):
+        return "wrong", unevaluated(answer)
+    text = answer["result"].split("≈")[-1].strip()
+    if not (text.startswith("[") and text.endswith("]")):
+        return "wrong", "not a vector: " + answer["result"]
+    rows = [[p for p in row.split("  ") if p.strip()] for row in text[1:-1].split("; ")]
+    want = reference["components"]
+    want = [want] if want and not isinstance(want[0], list) else want
+    if [len(r) for r in rows] != [len(r) for r in want]:
+        return "wrong", "%s, want the shape of %s" % (answer["result"], want)
+    try:
+        got = [[sym(p) for p in row] for row in rows]
+        expected = [[sym(p) for p in row] for row in want]
+    except Exception:
+        return "unread", answer.get("result", "")
+    names = [sympy.Symbol(n) for n in reference.get("vars", [])]
+    for point in samples(names) if names else [{}]:
+        for g_row, w_row in zip(got, expected):
+            for g, w in zip(g_row, w_row):
+                a = complex(sympy.N(g.subs(point), 30))
+                b = complex(sympy.N(w.subs(point), 30))
+                if abs(a - b) > 1e-9 * max(1, abs(b)):
+                    return "wrong", "%s at %s" % (answer["result"], point)
+    return "right", ""
+
+
 def judge_antiderivative(answer, reference):
     if answer.get("error"):
         return "missed", "error: " + answer["error"]
@@ -250,6 +283,8 @@ def judge(case, answer):
         return judge_complex(case, answer, reference)
     if "equivalent" in reference:
         return judge_equivalent(answer, reference)
+    if "components" in reference:
+        return judge_components(answer, reference)
     if "antiderivative" in reference:
         return judge_antiderivative(answer, reference)
     if "values" in reference:
