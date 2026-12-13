@@ -10,8 +10,14 @@
  * (`Engine.workScene`); the answer is `Scene3D.toData`, plain data the
  * window compiles again.  A worker that fails, does not answer or meets a
  * name it was not sent leaves that scene to the window.
+ *
+ * `Scene3D` asks `Symbolic` (a surface solved for z), which reads `GiacFlow`
+ * as a global: a task has only the libraries its file imports, so it is
+ * imported here, and the window builds the scene itself without `giacflow`
+ * (`PaperForm.startScene`).
  */
 import { Engine } from "mathpaper";
+import { GiacFlow } from "giacflow";
 
 export class SceneTask extends Task {
     Run(message) {

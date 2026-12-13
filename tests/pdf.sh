@@ -62,4 +62,43 @@ if command -v pdftotext >/dev/null 2>&1; then
     fi
 fi
 
+# A function GiAC worked out, plotted: the pass is a worker's (EvalTask),
+# which has GiAC only by importing giacflow, and the window plots the
+# solution it answers.  Without giacflow there is no dsolve to plot.
+giac=""
+IFS=: read -ra dirs <<< "$BINTANA_LIB_PATH"
+for dir in "${dirs[@]}"; do
+    [[ -d $dir/giacflow ]] && giac=1
+done
+if [[ -n $giac ]]; then
+    PAPER=$TMP/worked.mpaper
+    OUT=$TMP/worked.pdf
+    cat > "$PAPER" <<'JSON'
+{ "format": "bintana-mathpaper/1", "title": "Worked plot",
+  "precision": 10, "margin": 48,
+  "regions": [
+    { "type": "math", "source": "Y(x) := dsolve(diff(y, x) = y, 1, 0)" },
+    { "type": "math", "source": "Y(1) = " },
+    { "type": "plot", "expression": "Y(x)", "xmin": 0, "xmax": 1 }
+  ] }
+JSON
+    if ! timeout 60 "$GUI" "$ROOT" "$PAPER" --no-sidebar --pdf="$OUT" \
+            > "$TMP/worked.log" 2>&1 || [[ ! -s $OUT ]]; then
+        echo "pdf: the worked-plot run failed" >&2
+        cat "$TMP/worked.log" >&2 || true
+        exit 1
+    fi
+    if command -v pdftotext >/dev/null 2>&1; then
+        text=$(pdftotext "$OUT" - 2>/dev/null)
+        if ! grep -q "2.71828" <<< "$text"; then
+            echo "pdf: Y(1) is not e: $(tr '\n' ' ' <<< "$text" | cut -c1-300)" >&2
+            exit 1
+        fi
+        if grep -q "No numeric values" <<< "$text"; then
+            echo "pdf: the plot of a dsolve function has no values (the worker had no GiAC)" >&2
+            exit 1
+        fi
+    fi
+fi
+
 echo "pdf: ok"

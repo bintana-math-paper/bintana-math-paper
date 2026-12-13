@@ -792,7 +792,10 @@ class PaperForm extends Form {
             this.passAgain = true;
             return;
         }
-        if (this.passHere || typeof EvalTask === "undefined") {
+        /* EvalTask imports giacflow (a task has only the libraries its file
+         * imports), so without the library it cannot load */
+        if (this.passHere || typeof EvalTask === "undefined" ||
+            typeof GiacFlow === "undefined") {
             this.recalculateHere();
             return;
         }
@@ -1096,6 +1099,12 @@ class PaperForm extends Form {
             finish(true, "the scene worker is unavailable");
         };
         task.Error = (why) => finish(true, why);
+        /* SceneTask imports giacflow (a task has only the libraries its file
+         * imports): without the library the scene is the window's */
+        if (typeof GiacFlow === "undefined") {
+            finish(true, "");
+            return;
+        }
         try {
             task.Start(Engine.sceneRequest(job.region));
         } catch (error) {

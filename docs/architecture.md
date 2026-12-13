@@ -858,7 +858,13 @@ The window does not evaluate.  `PaperForm.recalculate` starts an `EvalTask`
 with `Engine.passMessage`: the paper as it is saved, each region's cache (a
 3D plot's stays home, since it holds the scene) and the path of GiAC's
 server (`GiacFlow.Server`, which the worker hands to `GiacFlow.Use`, having
-no library path of its own).  The worker runs `Engine.workPass`, which is
+no library path of its own).  A task has only the libraries its file
+imports -- `mathpaper`'s own `giacflow?` does not come with it -- so
+`EvalTask` and `SceneTask` import `giacflow`, which puts the `GiacFlow` global
+`Symbolic` reads there; without it a definition's calculus (`Y(x) :=
+dsolve(…)`) was never worked out in the worker, and a plot of it had no
+values.  A window without the library evaluates and builds the scenes itself.
+The worker runs `Engine.workPass`, which is
 `evaluateDocument` with `{ scenes: false }`, and answers each region's
 computed fields
 (`Engine.workerFields`) and its new cache, so the next worker pass reuses
