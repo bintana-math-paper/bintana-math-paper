@@ -3295,7 +3295,7 @@
    "reference": {
     "antiderivative": "x**3*tan(x)**4",
     "var": "x",
-    "note": "Giac's answer is wrong (giac-flow-bench KI-001)"
+    "note": "no closed form (polylogarithms); Giac's answer was wrong (giac-flow-bench KI-001), fixed upstream"
    }
   },
   {
@@ -3429,6 +3429,50 @@
     "vars": [
      "x"
     ]
+   }
+  },
+  {
+   "id": "symbolic/zeta-sum",
+   "group": "symbolic",
+   "source": "sum(1/k^3, 1, infinity, k) =",
+   "reference": {
+    "value": "1.20205690315959428539973816151",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.zeta(3)"
+   }
+  },
+  {
+   "id": "symbolic/si-integral",
+   "group": "symbolic",
+   "source": "integrate(sin(t)/t, 0, 2, t) =",
+   "reference": {
+    "value": "1.6054129768026948485767201482",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.si(2)"
+   }
+  },
+  {
+   "id": "symbolic/ei-integral",
+   "group": "symbolic",
+   "source": "integrate(e^t/t, 1, 2, t) =",
+   "reference": {
+    "value": "3.0591165396459534079129841959",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.ei(2) - mp.ei(1)"
+   }
+  },
+  {
+   "id": "symbolic/li-integral",
+   "group": "symbolic",
+   "source": "integrate(1/ln(t), 2, 10, t) =",
+   "reference": {
+    "value": "5.12043572466980515267839286347",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.li(10) - mp.li(2)"
    }
   },
   {

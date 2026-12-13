@@ -357,8 +357,10 @@ the giacflow library and starts the application.
   a derivative against a difference quotient, an integral against a
   quadrature, an antiderivative by its derivative, a limit by approaching
   it, a sum by its partial sums, a root by substitution.  An answer that
-  does not check is not shown (GiAC's wrong antiderivative of x³ tan⁴(x) is
-  refused); a closed answer is a decimal (`integrate(x^2, 0, 1, x) =` is
+  does not check is not shown, and a calculus GiAC leaves as it was asked
+  says so (`integrate(x*tan(x), x) =` is *GiAC finds no closed form for
+  this integral*).  GiAC's own names for the special functions are the
+  paper's (`sum(1/k^3, 1, ∞, k) →` is `zeta(3)`); a closed answer is a decimal (`integrate(x^2, 0, 1, x) =` is
   `0.3333333333`), one in a free name is a formula (`x³ ∕ 3 + C`).
   Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
   is `[−2  1; 1.5  −0.5]`, `stdev`, `det`, `cross`, `M^-1`), each element

@@ -447,14 +447,17 @@ the paper owns instead of a calculator per process.
   of more than two arguments are `Numeric`'s; one-sided limits and Taylor
   polynomials in several variables are GiAC's, checked.
 - The parity corpus is judged against references no engine wrote: 344
-  right, 0 wrong, 1 missed (`integrate(x^3 tan(x)^4, x)`: GiAC's answer is
-  wrong and refused, so the region has no answer).
+  right, 0 wrong, 1 missed (`integrate(x^3 tan(x)^4, x)`: no closed form,
+  which the region says).
   `tests/parity/qalculate.json` stays as a frozen historical reference for
   `judge.py --against`.  The library suite (227 tests) passes with no
   Qalculate anywhere.
 - Remaining: `tests/editing.sh` fails at "the name after a Space
-  selection", as it already did before the removal; the antiderivative
-  above has no answer while GiAC's is wrong (giac-flow's KI-001).
+  selection", as it already did before the removal; a definite integral
+  with no closed form (`integrate(x*tan(x), 0, 1, x)`) has no value, which
+  Qalculate computed numerically: a quadrature on Numeric's intervals is the
+  next increment.  GiAC's false antiderivative of x³ tan⁴(x) (giac-flow's
+  KI-001) is fixed in the fork with upstream's patch.
 
 **Acceptance:** the application starts and the suite passes with a library
 path that has only `giacflow`.  (The library suite holds; the
@@ -817,7 +820,8 @@ a PDF test reads the file back where the build has poppler.
 - **Two parsers.** `MathAst` (source) and `MathLatex` (display) overlap.  The
   source remains authoritative; never let the 2D view become the only copy.
 - **GiAC's answers.** GiAC answers some calculus wrongly (giac-flow's
-  KI-001, the antiderivative of x³ tan⁴(x)); every answer is checked with
+  KI-001, the antiderivative of x³ tan⁴(x), until upstream's fix the fork
+  carries); every answer is checked with
   numbers (`SymbolicCheck`) and one that fails is refused.  The check is the
   guard: a calculus the check cannot sample yet is refused, not shown.
 - **Fixed metrics.** STIX is assumed by the fixed table; a missing font

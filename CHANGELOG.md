@@ -16,6 +16,12 @@
   function the paper knows*, not a product.  Numbers a space apart are a
   product (`4 1/s` is 4 Hz).  Return on a word that is complete already
   (`kg`) keeps it instead of taking the completion (`kgf`).
+- **GiAC's special functions are the paper's**: `sum(1/k^3, 1, ∞, k) =` is
+  `1.202056903` (GiAC's `Zeta`), `diff(gamma(x), x) =` is
+  `digamma(x) ⋅ gamma(x)`, `integrate(sin(t)/t, t) =` is `Si(t) + C`.  A
+  calculus GiAC leaves as it was asked says *GiAC finds no closed form*.
+  Giac no longer answers a false antiderivative of x³ tan⁴(x) (upstream's
+  fix, in the fork).
 - **Some 150 units**, from one file anyone can extend
   (`lib/mathpaper/UnitCatalog.js`: a line per unit, its definition in the
   units above it).  New: torr, mmHg, inHg, ksi, kgf, kip, poundal, slug,

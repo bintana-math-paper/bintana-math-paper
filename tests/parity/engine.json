@@ -1,6 +1,6 @@
 {
   "format": "math-papper-parity-results/1",
-  "engine": "Numeric, GiAC (giac-flow 0.1.0, Giac bde863c)",
+  "engine": "Numeric, GiAC (giac-flow 0.1.0, Giac 9c15688)",
   "answers": {
     "arithmetic/00": {
       "result": "66.66666667",
@@ -2498,7 +2498,7 @@
     },
     "symbolic/07": {
       "result": "",
-      "error": "GiAC's answer does not check with numbers, so it is not shown"
+      "error": "GiAC finds no closed form for this integral"
     },
     "symbolic/08": {
       "result": "0.3333333333",
@@ -2591,6 +2591,42 @@
       "result": "3 + x²",
       "error": "",
       "linear": "3 + x²"
+    },
+    "symbolic/zeta-sum": {
+      "result": "1.202056903",
+      "error": "",
+      "linear": "1.202056903",
+      "si": {
+        "value": 1.202056903,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/si-integral": {
+      "result": "1.605412977",
+      "error": "",
+      "linear": "1.605412977",
+      "si": {
+        "value": 1.605412977,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/ei-integral": {
+      "result": "3.05911654",
+      "error": "",
+      "linear": "3.05911654",
+      "si": {
+        "value": 3.05911654,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "symbolic/li-integral": {
+      "result": "5.120435725",
+      "error": "",
+      "linear": "5.120435725",
+      "si": {
+        "value": 5.120435725,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
     },
     "definitions/function": {
       "result": "10",

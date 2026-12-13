@@ -633,8 +633,16 @@ infinite sum).  An antiderivative is checked by its derivative, a Taylor
 polynomial by its error shrinking as h^(n+1), a solve by substituting each
 root.  An answer that names something the question did not, or that does
 not check, is not shown: the region's error is GiAC's reason
-(`Symbolic.why`).  GiAC's wrong antiderivative of x³ tan⁴(x) (giac-flow's
-KI-001) is refused this way, and that region has no answer.
+(`Symbolic.why`).  An answer that still holds the calculus it was asked
+(`Symbolic.leftUndone`: GiAC left the integral, sum, limit, derivative or
+series as it was) is not checked: the region says GiAC finds no closed form
+for it.  GiAC's names of the special functions are read as the paper's and
+written so when asked (`StepSource.giacFunctions`: `Zeta`, `Psi`, `Gamma`,
+`LambertW`; `gamma`, `digamma` and `lambertw` go to it as `Gamma`, `Psi`
+and `LambertW`).  The antiderivative of x³ tan⁴(x) needs polylogarithms;
+GiAC once answered a false one (giac-flow's KI-001), which the check
+refused, and now leaves it unevaluated: the fork carries upstream's fix
+(0e1782dfcd) to the integration by parts in `intg.cc`.
 
 `dsolve(equation, [y(x0), …], x0) =`, one equation in one function, is
 `Symbolic.dsolve`'s first (decision 18): GiAC's `desolve` with y as y(x) and

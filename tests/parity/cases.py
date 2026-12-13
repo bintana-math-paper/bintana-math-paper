@@ -413,7 +413,8 @@ def symbolic():
         ("integrate(x*sin(x), x)", {"antiderivative": "x*sin(x)", "var": "x"}),
         ("integrate(1/x, x)", {"antiderivative": "1/x", "var": "x"}),
         ("integrate(x^3*tan(x)^4, x)", {"antiderivative": "x**3*tan(x)**4", "var": "x",
-                                        "note": "Giac's answer is wrong (giac-flow-bench KI-001)"}),
+                                        "note": "no closed form (polylogarithms); Giac's answer "
+                                                "was wrong (giac-flow-bench KI-001), fixed upstream"}),
         ("integrate(x^2, 0, 1, x)", ref_number("mpf(1)/3")),
         ("integrate(exp(-x^2), 0, 1, x)", ref_number("mp.quad(lambda x: mp.exp(-x**2), [0, 1])")),
         ("integrate(sqrt(1 - x^2), -1, 1, x)", ref_number("mp.pi/2")),
@@ -429,6 +430,14 @@ def symbolic():
     ]
     for i, (source, reference) in enumerate(rows):
         case("symbolic/%02d" % i, g, source + " =", reference)
+    # answers in special functions, which GiAC names otherwise (Zeta, Psi)
+    for id, source, reference in [
+        ("zeta-sum", "sum(1/k^3, 1, infinity, k)", "mp.zeta(3)"),
+        ("si-integral", "integrate(sin(t)/t, 0, 2, t)", "mp.si(2)"),
+        ("ei-integral", "integrate(e^t/t, 1, 2, t)", "mp.ei(2) - mp.ei(1)"),
+        ("li-integral", "integrate(1/ln(t), 2, 10, t)", "mp.li(10) - mp.li(2)"),
+    ]:
+        case("symbolic/" + id, g, source + " =", ref_number(reference))
 
 
 def extended_units():

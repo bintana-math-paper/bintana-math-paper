@@ -392,6 +392,28 @@ class MathPaperTest extends Test {
                    document.regions[8].warning);
     }
 
+    /* The special functions GiAC writes by its own names (Zeta, Psi, Gamma,
+     * LambertW) are the paper's, and an integral GiAC leaves as it was
+     * asked has no closed form, which the region says. */
+    testSpecialFunctionsInGiac() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const document = this.doc();
+        for (const source of ["sum(1/k^3, 1, infinity, k) =", "sum(1/k^3, 1, infinity, k) →",
+                              "diff(gamma(x), x) =", "integrate(sin(t)/t, t) =",
+                              "integrate(x*tan(x), x) ="])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[0].result, "1.202056903");
+        this.Eq(r[1].result, "zeta(3)");
+        this.Eq(r[2].result, "digamma(x) ⋅ gamma(x)");
+        this.Eq(r[3].result, "Si(t) + C");
+        this.Eq(r[4].error, "GiAC finds no closed form for this integral");
+    }
+
     /* A 3D scene's questions are the paper's: GiAC solves an equation for
      * z, each root checked where it is real (a sphere's two caps), and a
      * point's numbers are the plots' closures. */
@@ -1520,7 +1542,9 @@ class MathPaperTest extends Test {
             this.Check(Pdf.isEvaluation(r[k + 2]), source + " shows its answer");
         });
         const refused = r[cases.length + 2];
-        this.Check(refused.error.indexOf("does not check") >= 0, refused.error);
+        /* GiAC leaves it unevaluated (its false antiderivative, refused
+         * by the check, was fixed upstream): no closed form */
+        this.Check(refused.error.indexOf("no closed form") >= 0, refused.error);
         this.Check(r[cases.length + 3].error.indexOf("written `to`") >= 0,
                    r[cases.length + 3].error);
         this.Eq(r[2].resultTree.type, "binary", "an exact answer is drawn from its tree");
