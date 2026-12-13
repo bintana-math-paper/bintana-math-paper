@@ -609,8 +609,7 @@ class PaperForm extends Form {
         this.readOnly = false;
         this.examplePath = "";
         this.showWork();
-        if (this.BtnEditExample)
-            this.BtnEditExample.Visible = false;
+        this.showReadOnlyBar(false);
         /* An old flow paper is placed after it has been evaluated: the
          * results are what make the regions tall enough. */
         if (Document.needsFlow(document)) {
@@ -1666,10 +1665,17 @@ class PaperForm extends Form {
     setReadOnly(on, path) {
         this.readOnly = on === true;
         this.examplePath = this.readOnly ? (path || "") : "";
-        if (this.BtnEditExample)
-            this.BtnEditExample.Visible = this.readOnly;
+        this.showReadOnlyBar(this.readOnly);
         this.updateTitle();
         this.updateStatus();
+    }
+
+    /* The bar between the toolbars and the paper, shown while a shipped
+     * example is open: the whole paper is read-only, not one button's worth,
+     * so the reason is written out where it is seen (see `canEdit`). */
+    showReadOnlyBar(on) {
+        if (this.ReadOnlyBar)
+            this.ReadOnlyBar.Visible = on === true;
     }
 
     BtnEditExample_Click() { this.editExampleCopy(); }
@@ -1682,8 +1688,7 @@ class PaperForm extends Form {
         this.readOnly = false;
         this.examplePath = "";
         this.dirty = true;
-        if (this.BtnEditExample)
-            this.BtnEditExample.Visible = false;
+        this.showReadOnlyBar(false);
         this.updateTitle();
         this.updateStatus();
         this.Status.Text = "Editing a copy of the example";
@@ -1693,7 +1698,7 @@ class PaperForm extends Form {
     canEdit() {
         if (!this.readOnly)
             return true;
-        this.Status.Text = "This example is read-only; press Edit to make a copy";
+        this.Status.Text = "This example is read-only; use Edit a copy to change it";
         return false;
     }
 
@@ -1715,7 +1720,7 @@ class PaperForm extends Form {
 
     save(path) {
         if (this.readOnly && path === this.examplePath) {
-            this.Status.Text = "This example is read-only; use Edit";
+            this.Status.Text = "This example is read-only; use Edit a copy";
             return;
         }
         try {
@@ -1729,8 +1734,7 @@ class PaperForm extends Form {
             if (this.readOnly) {
                 this.readOnly = false;
                 this.examplePath = "";
-                if (this.BtnEditExample)
-                    this.BtnEditExample.Visible = false;
+                this.showReadOnlyBar(false);
             }
             this.dirty = false;
             this.updateTitle();
@@ -3231,7 +3235,7 @@ class PaperForm extends Form {
                 this.updateSelectionInfo();
                 PageCanvas.Redraw();
             }
-            this.Status.Text = "This example is read-only; press Edit to make a copy";
+            this.Status.Text = "This example is read-only; use Edit a copy to change it";
             return;
         }
 
@@ -3377,7 +3381,7 @@ class PaperForm extends Form {
             return;
         }
         if (this.readOnly) {
-            this.Status.Text = "This example is read-only; press Edit to make a copy";
+            this.Status.Text = "This example is read-only; use Edit a copy to change it";
             return;
         }
         const hit = this.pageHit(x, y);

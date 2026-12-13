@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# An example opens read-only; its Edit button makes an untitled copy, and
-# the shipped file is never written.  The window title is the assertion.
+# An example opens read-only, with a bar under the toolbars that says so and
+# its Edit a copy button; the shipped file is never written.  The window title
+# is the assertion.
 #
 #   ./tests/example.sh
 set -euo pipefail
@@ -78,8 +79,8 @@ if [[ $TITLE != *"(read-only)"* || $TITLE == *"•"* ]]; then
     exit 1
 fi
 
-# The Edit button (after Save) makes an untitled, editable copy.
-xdotool mousemove 166 48 click 1; sleep 1.5
+# The bar's Edit a copy button makes an untitled, editable copy.
+xdotool mousemove 1368 144 click 1; sleep 1.5
 TITLE=$(title)
 if [[ $TITLE == *"(read-only)"* ]]; then
     echo "example: Edit did not leave the read-only mode: $TITLE" >&2

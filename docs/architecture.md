@@ -1097,8 +1097,9 @@ The form carries a real menu bar: the top-level `menus` in `PaperForm.form`
 are built by the runtime as a `GtkPopoverMenuBar`, and each item names a
 `Mnu…_Click` method on the form.  `tests/menus.sh` checks that every item has
 one.  **File > Templates** opens a `templates/*.mpaper` as an untitled paper;
-**File > Examples** opens the shipped papers read-only (`readOnly`), and the
-toolbar's **Edit** makes an untitled copy (`editExampleCopy`).  **File >
+**File > Examples** opens the shipped papers read-only (`readOnly`), a bar
+between the toolbars and the paper says so, and its **Edit a copy** button
+makes an untitled copy (`editExampleCopy`).  **File >
 Import spreadsheet…** reads the chosen sheet of an `.xlsx` through the `xlsx`
 library as a data region, and dropping a workbook does the same.  The icon
 toolbar below it uses names from the desktop icon theme

@@ -214,20 +214,6 @@
                 },
                 {
                   "type": "Button",
-                  "name": "BtnEditExample",
-                  "properties": {
-                    "Text": "Edit",
-                    "Icon": "document-edit-symbolic",
-                    "Tooltip": "Edit a copy of this read-only example",
-                    "Focusable": false,
-                    "Style": "flat",
-                    "Width": 68,
-                    "Height": 32,
-                    "Visible": false
-                  }
-                },
-                {
-                  "type": "Button",
                   "name": "BtnPdf",
                   "properties": {
                     "Icon": "document-print",
@@ -836,6 +822,53 @@
                     "Style": "flat",
                     "Width": 30,
                     "Height": 32
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Panel",
+              "name": "ReadOnlyBar",
+              "properties": {
+                "Arrangement": "Horizontal",
+                "HAlign": "Fill",
+                "Height": 38,
+                "Margin": 2,
+                "Spacing": 8,
+                "Style": "toolbar warning",
+                "Visible": false
+              },
+              "children": [
+                {
+                  "type": "Image",
+                  "name": "ImgReadOnly",
+                  "properties": {
+                    "Icon": "dialog-information-symbolic",
+                    "Size": 16,
+                    "AccessibleHidden": true
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblReadOnly",
+                  "properties": {
+                    "Text": "This example is read-only. Make a copy to change the page, its regions or its settings.",
+                    "HAlign": "Fill",
+                    "HExpand": true,
+                    "VAlign": "Center"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "BtnEditExample",
+                  "properties": {
+                    "Text": "Edit a copy",
+                    "Icon": "document-edit-symbolic",
+                    "Tooltip": "Make an editable copy of this read-only example",
+                    "AccessibleName": "Edit a copy of this example",
+                    "Height": 28,
+                    "Style": "suggested-action",
+                    "Width": 130
                   }
                 }
               ]
