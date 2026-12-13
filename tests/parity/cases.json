@@ -3476,6 +3476,92 @@
    }
   },
   {
+   "id": "quadrature/x-tan",
+   "group": "quadrature",
+   "source": "integrate(x*tan(x), 0, 1, x) =",
+   "reference": {
+    "value": "0.428088301365176021644918212143",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.quad(lambda x: x*mp.tan(x), [0, 1])"
+   }
+  },
+  {
+   "id": "quadrature/x3-tan4",
+   "group": "quadrature",
+   "source": "integrate(x^3*tan(x)^4, 0, 1, x) =",
+   "reference": {
+    "value": "0.502495301218606464270498058254",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.quad(lambda x: x**3*mp.tan(x)**4, [0, 1])"
+   }
+  },
+  {
+   "id": "quadrature/gauss-cos",
+   "group": "quadrature",
+   "source": "integrate(e^(-x^2)*cos(x^3), 0, 2, x) =",
+   "reference": {
+    "value": "0.695408764542099567552280018559",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.quad(lambda x: mp.exp(-x**2)*mp.cos(x**3), [0, 2])"
+   }
+  },
+  {
+   "id": "quadrature/elliptic",
+   "group": "quadrature",
+   "source": "integrate(sqrt(1 + x^3), 0, 2, x) =",
+   "reference": {
+    "value": "3.24130926319527255670501144743",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.quad(lambda x: mp.sqrt(1 + x**3), [0, 2])"
+   }
+  },
+  {
+   "id": "quadrature/sin-atan",
+   "group": "quadrature",
+   "source": "integrate(sin(x^2)*atan(x), 0, 3, x) =",
+   "reference": {
+    "value": "0.623000460925072872346884810679",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.quad(lambda x: mp.sin(x**2)*mp.atan(x), [0, 3])"
+   }
+  },
+  {
+   "id": "quadrature/reversed",
+   "group": "quadrature",
+   "source": "integrate(x*tan(x), 1, 0, x) =",
+   "reference": {
+    "value": "-0.428088301365176021644918212143",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "-mp.quad(lambda x: x*mp.tan(x), [0, 1])"
+   }
+  },
+  {
+   "id": "quadrature/in-a-formula",
+   "group": "quadrature",
+   "source": "2*integrate(x^2*tan(x), 0, 1, x) + 1 =",
+   "reference": {
+    "value": "1.66085363303387421831365455303",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "2*mp.quad(lambda x: x**2*mp.tan(x), [0, 1]) + 1"
+   }
+  },
+  {
+   "id": "quadrature/pole",
+   "group": "quadrature",
+   "source": "integrate(x*tan(x), 0, 2, x) =",
+   "reference": {
+    "error": true,
+    "note": "a pole at π/2"
+   }
+  },
+  {
    "id": "definitions/function",
    "group": "definitions",
    "regions": [

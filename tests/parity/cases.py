@@ -440,6 +440,26 @@ def symbolic():
         case("symbolic/" + id, g, source + " =", ref_number(reference))
 
 
+def quadrature():
+    """Definite integrals with no closed form: GiAC has none, and the
+    paper's quadrature (NumericQuadrature) gives every digit it shows."""
+    g = "quadrature"
+    for id, source, reference in [
+        ("x-tan", "integrate(x*tan(x), 0, 1, x)", "mp.quad(lambda x: x*mp.tan(x), [0, 1])"),
+        ("x3-tan4", "integrate(x^3*tan(x)^4, 0, 1, x)", "mp.quad(lambda x: x**3*mp.tan(x)**4, [0, 1])"),
+        ("gauss-cos", "integrate(e^(-x^2)*cos(x^3), 0, 2, x)",
+         "mp.quad(lambda x: mp.exp(-x**2)*mp.cos(x**3), [0, 2])"),
+        ("elliptic", "integrate(sqrt(1 + x^3), 0, 2, x)", "mp.quad(lambda x: mp.sqrt(1 + x**3), [0, 2])"),
+        ("sin-atan", "integrate(sin(x^2)*atan(x), 0, 3, x)",
+         "mp.quad(lambda x: mp.sin(x**2)*mp.atan(x), [0, 3])"),
+        ("reversed", "integrate(x*tan(x), 1, 0, x)", "-mp.quad(lambda x: x*mp.tan(x), [0, 1])"),
+        ("in-a-formula", "2*integrate(x^2*tan(x), 0, 1, x) + 1",
+         "2*mp.quad(lambda x: x**2*mp.tan(x), [0, 1]) + 1"),
+    ]:
+        case("quadrature/" + id, g, source + " =", ref_number(reference))
+    case("quadrature/pole", g, "integrate(x*tan(x), 0, 2, x) =", error("a pole at π/2"))
+
+
 def extended_units():
     """UnitCatalog's units past the first table (decision 2): Numeric's
     answer against each unit's definition by law or convention."""
@@ -617,6 +637,7 @@ def build():
     precision()
     units()
     symbolic()
+    quadrature()
     definitions()
     formats()
     ids = [c["id"] for c in CASES]

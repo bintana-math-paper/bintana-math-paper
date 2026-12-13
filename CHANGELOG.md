@@ -16,6 +16,12 @@
   function the paper knows*, not a product.  Numbers a space apart are a
   product (`4 1/s` is 4 Hz).  Return on a word that is complete already
   (`kg`) keeps it instead of taking the completion (`kgf`).
+- **Definite integrals with no closed form** have their value again, every
+  digit right: `integrate(x*tan(x), 0, 1, x) =` is ≈ `0.4280883014`,
+  worked out on intervals by Taylor series with a bound on each piece's
+  remainder.  So does a definition of one, and a formula that uses it.  A
+  pole inside is an error that says where (`x = 1.5708`); an infinite limit
+  or a singular end point has no numeric value yet.
 - **GiAC's special functions are the paper's**: `sum(1/k^3, 1, ∞, k) =` is
   `1.202056903` (GiAC's `Zeta`), `diff(gamma(x), x) =` is
   `digamma(x) ⋅ gamma(x)`, `integrate(sin(t)/t, t) =` is `Si(t) + C`.  A

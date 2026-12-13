@@ -453,10 +453,11 @@ the paper owns instead of a calculator per process.
   `judge.py --against`.  The library suite (227 tests) passes with no
   Qalculate anywhere.
 - Remaining: `tests/editing.sh` fails at "the name after a Space
-  selection", as it already did before the removal; a definite integral
-  with no closed form (`integrate(x*tan(x), 0, 1, x)`) has no value, which
-  Qalculate computed numerically: a quadrature on Numeric's intervals is the
-  next increment.  GiAC's false antiderivative of x³ tan⁴(x) (giac-flow's
+  selection", as it already did before the removal.  A definite integral
+  with no closed form, which Qalculate computed numerically, is
+  `NumericQuadrature`'s (Taylor series on intervals, every digit right);
+  an infinite limit or a singular end point has no value that way yet.
+  GiAC's false antiderivative of x³ tan⁴(x) (giac-flow's
   KI-001) is fixed in the fork with upstream's patch.
 
 **Acceptance:** the application starts and the suite passes with a library

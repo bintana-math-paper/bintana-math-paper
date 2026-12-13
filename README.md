@@ -361,7 +361,10 @@ the giacflow library and starts the application.
   says so (`integrate(x*tan(x), x) =` is *GiAC finds no closed form for
   this integral*).  GiAC's own names for the special functions are the
   paper's (`sum(1/k^3, 1, ∞, k) →` is `zeta(3)`); a closed answer is a decimal (`integrate(x^2, 0, 1, x) =` is
-  `0.3333333333`), one in a free name is a formula (`x³ ∕ 3 + C`).
+  `0.3333333333`), one in a free name is a formula (`x³ ∕ 3 + C`).  A
+  definite integral with no closed form is worked out numerically, every
+  digit shown right (`integrate(x*tan(x), 0, 1, x) =` is ≈ `0.4280883014`),
+  over finite limits; a pole inside is an error that says where.
   Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
   is `[−2  1; 1.5  −0.5]`, `stdev`, `det`, `cross`, `M^-1`), each element
   with its own digits right.  So are the special functions `gamma`,

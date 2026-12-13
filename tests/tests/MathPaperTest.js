@@ -8028,6 +8028,36 @@ class MathPaperTest extends Test {
      * is sent the value of every name the plot writes and the paper's
      * functions, and builds what the window would; a name it was not sent
      * leaves the scene to the window. */
+    /* A definite integral GiAC has no closed form for is the quadrature's
+     * (NumericQuadrature), every digit right; a definition of one has the
+     * value, and a pole inside is the region's error, which says where. */
+    testQuadrature() {
+        const document = this.doc();
+        for (const source of ["integrate(x*tan(x), 0, 1, x) =",
+                              "integrate(x*tan(x), 1, 0, x) =",
+                              "a := integrate(e^(-x^2)*cos(x^3), 0, 2, x)",
+                              "2a =",
+                              "integrate(x*tan(x), 0, 2, x) =",
+                              "integrate(x^2, 0, 3, x) ="])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[0].result, "0.4280883014");
+        this.Eq(r[0].approximate, true);
+        this.Eq(r[1].result, "−0.4280883014");
+        this.Eq(r[2].result, "0.6954087645");
+        this.Eq(r[3].result, "1.390817529");
+        this.Check(r[4].error.indexOf("not bounded near x = 1.5708") >= 0, r[4].error);
+        this.Eq(r[5].result, "9", "a closed form is still GiAC's");
+        /* the Taylor series on intervals, directly: ∫_0^1 e^x is e − 1 */
+        const v = Numeric.evaluate(MathAst.parse("integrate(e^x, 0, 1, x)"),
+                                   { digits: 20, quadrature: true });
+        this.Eq(v.text, "1.7182818284590452354");
+        this.Check(Numeric.evaluate(MathAst.parse("integrate(sin(x)*cos(x)^2, 0, pi, x)"),
+                                    { digits: 15, quadrature: true }).text.indexOf("0.666666666666667") === 0,
+                   "sin cos²: 2/3");
+    }
+
     testSceneWorker() {
         const document = this.doc();
         this.math(document, "a := 2");

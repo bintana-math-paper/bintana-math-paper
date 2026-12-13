@@ -581,6 +581,27 @@ variables is written out in derivatives at the point before GiAC sees it;
 `root(x, n)` goes to GiAC as its real root `surd(x, n)` and `log(x, b)` as
 `ln(x)/ln(b)`.
 
+**A definite integral with no closed form** is `NumericQuadrature`'s, on
+Numeric's intervals, when GiAC has no answer that checks
+(`Engine.quadratureAnswer`, the run's `quadrature` option): [a, b] is cut
+into pieces, first at uneven places so a centre is not a point such as 0;
+on a piece [c − r, c + r] the integrand is its Taylor polynomial at c to
+order 15, worked out by automatic differentiation on intervals (sums,
+products, quotients, powers, exp, ln, the trigonometric, hyperbolic and
+inverse functions, the paper's own functions written out), and the
+Lagrange remainder's coefficient is the order-16 coefficient of the series
+over the whole piece, so ∫ f = Σ_(k even) a_k 2 r^(k+1)/(k+1) ±
+|a_16(X)| 2 r^17/17.  A piece wider than its share of the tolerance (10^-(digits+3)
+of ∫|f|, tighter at each doubling of the bits), or one the series cannot
+bound (a pole, a point off the domain), is halved; one still unbounded past
+40 halvings is the region's error, *the integrand is not bounded near x =
+1.5708*.  The limits are finite, and the integrand and the limits plain
+numbers: an infinite limit, a singular end point (`ln(x)` at 0) or a unit
+has no value this way.  A definition of such an integral
+(`a := integrate(x*tan(x), 0, 1, x)`) has its value, and so has every
+formula that uses it; a formula's own closed-form calculus stays GiAC's.
+`testQuadrature` and the corpus's `quadrature` group (mpmath) pin it.
+
 ### `Symbolic.js`
 
 An `=` region's calculus -- `diff`, `integrate`, `limit`, `sum`, `product`,

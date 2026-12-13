@@ -2628,6 +2628,73 @@
         "dims": "0 0 0 0 0 0 0 0"
       }
     },
+    "quadrature/x-tan": {
+      "result": "0.4280883014",
+      "error": "",
+      "linear": "0.4280883014",
+      "si": {
+        "value": 0.4280883014,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "quadrature/x3-tan4": {
+      "result": "0.5024953012",
+      "error": "",
+      "linear": "0.5024953012",
+      "si": {
+        "value": 0.5024953012,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "quadrature/gauss-cos": {
+      "result": "0.6954087645",
+      "error": "",
+      "linear": "0.6954087645",
+      "si": {
+        "value": 0.6954087645,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "quadrature/elliptic": {
+      "result": "3.241309263",
+      "error": "",
+      "linear": "3.241309263",
+      "si": {
+        "value": 3.241309263,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "quadrature/sin-atan": {
+      "result": "0.6230004609",
+      "error": "",
+      "linear": "0.6230004609",
+      "si": {
+        "value": 0.6230004609,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "quadrature/reversed": {
+      "result": "−0.4280883014",
+      "error": "",
+      "linear": "-0.4280883014",
+      "si": {
+        "value": -0.4280883014,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "quadrature/in-a-formula": {
+      "result": "1.660853633",
+      "error": "",
+      "linear": "1.660853633",
+      "si": {
+        "value": 1.660853633,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "quadrature/pole": {
+      "result": "",
+      "error": "GiAC finds no closed form for this integral; numerically: the integrand is not bounded near x = 1.5708"
+    },
     "definitions/function": {
       "result": "10",
       "error": "",
