@@ -1959,263 +1959,33 @@ class PaperForm extends Form {
     pageHit(x, y) {
         return SheetView.pageHit(this, x, y);
     }
+    /* The math palette lives in PaperPalette.js. */
     buildPalette() {
-        this.paletteFlows = [];
-        const search = new TextBox();
-        search.Placeholder = "Filter the palette";
-        search.Tooltip = "Show the buttons whose label or description matches";
-        search.On("Change", () => this.filterPalette(search.Text));
-        PaletteHost.Add(search);
-        this.paletteSearch = search;
-        const groups = Catalog.palette;
-        const open = ["Calculator", "Evaluation", "Calculus", "Greek"];
-        for (let g = 0; g < groups.length; g++) {
-            const section = new Expander();
-            section.Text = groups[g].name;
-            section.Style = "heading";
-            section.Expanded = open.indexOf(groups[g].name) >= 0;
-            /* **A Flow, and the tab's one Scroller is around the whole
-             * palette.** A Flow does not scroll itself (the runtime's
-             * `build_flow` is the flow box, nothing else); in an Expander's
-             * Fixed slot it is given the width it asks for, so it is told the
-             * sidebar's own (`fitPalette`). */
-            const flow = new Flow();
-            flow.Style = "body";
-            flow.ColumnSpacing = 2;
-            flow.RowSpacing = 2;
-            flow.Width = this.paletteWidth();
-            const entry = { flow: flow, section: section, items: [] };
-            this.paletteFlows.push(entry);
-            section.On("Toggle", () => this.fitPalette());
-            for (let k = 0; k < groups[g].buttons.length; k++) {
-                const spec = groups[g].buttons[k];
-                const button = new Button();
-                button.Text = spec.label;
-                button.Tooltip = spec.tip;
-                button.Focusable = false;
-                button.Style = "flat";
-                button.HAlign = "Start";
-                button.Height = 28;
-                button.Width = 48;
-                button.On("Click", () => this.paletteInsert(spec.insert));
-                flow.Add(button);
-                entry.items.push({ button: button, spec: spec });
-            }
-            section.Add(flow);
-            PaletteHost.Add(section);
-        }
-        this.fitPalette();
+        return PaperPalette.buildPalette(this);
     }
-
-    /* **The search shows the buttons whose label, tooltip or insert text
-     * matches**, and opens the group that has one; clearing it puts the
-     * groups and their folds back. */
     filterPalette(text) {
-        if (!this.paletteFlows)
-            return;
-        const query = String(text || "").trim().toLowerCase();
-        for (const entry of this.paletteFlows) {
-            let shown = 0;
-            for (const item of entry.items) {
-                const hay = (item.spec.label + " " + item.spec.tip + " " +
-                             item.spec.insert).toLowerCase();
-                const match = !query || hay.indexOf(query) >= 0;
-                if (item.button.Visible !== match)
-                    item.button.Visible = match;
-                if (match)
-                    shown++;
-            }
-            const visible = shown > 0;
-            if (entry.section.Visible !== visible)
-                entry.section.Visible = visible;
-            if (query) {
-                if (entry.wasExpanded === undefined)
-                    entry.wasExpanded = entry.section.Expanded;
-                if (visible && !entry.section.Expanded)
-                    entry.section.Expanded = true;
-            } else if (entry.wasExpanded !== undefined) {
-                entry.section.Expanded = entry.wasExpanded;
-                entry.wasExpanded = undefined;
-            }
-        }
-        this.fitPalette();
-        Timer.After(0, () => this.measurePalette());
+        return PaperPalette.filterPalette(this, text);
     }
-
-    /* How wide a palette flow is: the sidebar less its scrollbar and the
-     * expander's own margin. */
     paletteWidth() {
-        return Math.max(80, Math.round(this.sidebarWidth) - 26);
+        return PaperPalette.paletteWidth(this);
     }
-
-    /* The Expanders hold Fixed slots, so a flow is told the width of the
-     * sidebar when it changes (`watchPalette`); its height is measured after
-     * it is laid out (`measurePalette`).  One Scroller for the whole tab,
-     * never one per group. */
     fitPalette(width) {
-        if (!this.paletteFlows)
-            return;
-        const content = width === undefined
-                      ? this.paletteWidth()
-                      : Math.max(80, Math.round(width) - 26);
-        for (const entry of this.paletteFlows)
-            if (entry.flow.Width !== content)
-                entry.flow.Width = content;
+        return PaperPalette.fitPalette(this, width);
     }
-
-    /* **The Expander's slot is a Fixed, so it does not ask a Flow for its
-     * height-for-width.**  The Flow is laid out at the width it was given,
-     * and the height it settled on is then the room the section asks for --
-     * reading it afterwards is the only measurement that knows how many rows
-     * the wrapping made. */
     measurePalette() {
-        if (!this.paletteFlows)
-            return;
-        for (const entry of this.paletteFlows) {
-            let total = 0;
-            if (entry.section.Expanded) {
-                const height = entry.flow.Bounds().Height;
-                if (!(height > 0))
-                    continue;
-                total = height + 24;
-            }
-            if (entry.section.Height !== total)
-                entry.section.Height = total;
-        }
+        return PaperPalette.measurePalette(this);
     }
-
-    /* The divider moved: the flows take the width the sidebar has now. */
     watchPalette() {
-        const width = Math.round(Workspace.Position);
-        if (!this.sidebarVisible || width <= 0)
-            return;
-        if (width !== this.paletteAt) {
-            this.paletteAt = width;
-            this.fitPalette(width);
-        }
-        this.measurePalette();
+        return PaperPalette.watchPalette(this);
     }
-
-    /* A palette button, an Insert dialog's choice or a menu's Greek letter.
-     * With a formula open it goes into the formula; with prose open a letter
-     * or a symbol goes into the prose; otherwise a new math region starts at
-     * the crosshair (or under the last region) with it, as Mathcad does. */
     paletteInsert(insert) {
-        if (!this.canEdit()) return;
-        if (!this.document || !insert)
-            return;
-        if (insert === "@plot") {
-            this.addRegion("plot");
-            return;
-        }
-        if (insert === "@function") {
-            this.insertFunction();
-            return;
-        }
-        if (insert === "@unit") {
-            this.insertUnit();
-            return;
-        }
-        if (insert === "@matrix") {
-            this.insertMatrix();
-            return;
-        }
-        if (this.sheetEdit) {
-            const view = this.sheetEdit.view;
-            if (view.paletteAction && view.paletteAction(insert))
-                return;
-            if (this.sheetEdit.text) {
-                this.Status.Text = "That goes in a formula, not in prose";
-                return;
-            }
-        }
-        if (!this.sheetEdit)
-            this.newMathWith(Catalog.templateOf(insert));
+        return PaperPalette.paletteInsert(this, insert);
     }
-
-    /* A new math region holding `template`, at the crosshair when there is
-     * one, else under the last region, opened in the editor. */
     newMathWith(template) {
-        if (!template)
-            return;
-        let index;
-        if (this.sheetInsert) {
-            const point = this.sheetInsert;
-            this.sheetInsert = null;
-            const page = this.pageSize();
-            const margins = this.pageMargins();
-            const x = Math.max(0, Math.min(page.width - margins.right - 120, point.x));
-            const y = Math.max(Document.contentTop(this.document),
-                               Math.min(page.height - 80, point.y));
-            const data = { type: "math", source: "", page: point.page, x: x, y: y,
-                           width: Math.max(120, page.width - x - margins.right),
-                           height: 30 };
-            this.flushEdits();
-            this.document.regions.push(data);
-            index = this.document.regions.length - 1;
-        } else {
-            this.flushEdits();
-            const data = this.placeNewRegion({ type: "math", source: "" });
-            this.document.regions.push(data);
-            index = this.document.regions.length - 1;
-        }
-        this.rebuild();
-        this.recalculate();
-        this.dirty = true;
-        this.commit("Add a region");
-        this.pageSelection = index;
-        this.startSheetEdit(index);
-        if (this.sheetEdit && this.sheetEdit.view.insertTemplate)
-            this.sheetEdit.view.insertTemplate(template);
+        return PaperPalette.newMathWith(this, template);
     }
-
-    /* The format bar follows the selection: text style, bold, italic,
-     * underline, strike, lists, colour and alignment for prose; the result
-     * format for a formula. */
     updatePalette() {
-        if (!this.document)
-            return;
-        const index = this.sheetEdit ? this.sheetEdit.index : this.pageSelection;
-        const region = index >= 0 && index < this.document.regions.length
-                     ? this.document.regions[index] : null;
-        const text = !!region && region.type === "text";
-        const math = !!region && region.type === "math";
-        this.syncingFormatBar = true;
-        FmtStyle.Enabled = text;
-        for (const button of [FmtBold, FmtItalic, FmtUnderline, FmtStrike,
-                              FmtSuperscript, FmtSubscript,
-                              FmtList, FmtNumbers, FmtColor, FmtHighlight,
-                              FmtLink, FmtAlignLeft, FmtAlignCenter,
-                              FmtAlignRight])
-            button.Enabled = text;
-        if (text) {
-            const names = Document.textStyleNames(this.document.textStyles);
-            FmtStyle.Items = Document.textStyleLabels(names);
-            const at = names.indexOf(region.style || "body");
-            FmtStyle.Index = at >= 0 ? at : names.indexOf("body");
-            let edit = null;
-            if (this.sheetEdit && this.sheetEdit.text && this.sheetEdit.view)
-                edit = this.sheetEdit.view.edit;
-            if (!edit)
-                edit = new TextEdit(region.source || "", region.rich === true);
-            if (!this.sheetEdit || !this.sheetEdit.text) {
-                edit.selectAll();
-            }
-            FmtColor.Value = edit.activeColor("color");
-            FmtHighlight.Value = edit.activeColor("bg");
-        } else {
-            FmtColor.Value = "";
-            FmtHighlight.Value = "";
-        }
-        this.formatColor = Rich.color(FmtColor.Value);
-        this.formatHighlight = Rich.color(FmtHighlight.Value);
-        FmtResult.Enabled = math;
-        if (math) {
-            const modes = ["general", "decimal", "scientific", "engineering"];
-            const format = region.format ? ResultFormat.of(region.format) : null;
-            FmtResult.Index = format ? Math.max(0, modes.indexOf(format.mode)) : 0;
-        }
-        this.syncingFormatBar = false;
+        return PaperPalette.updatePalette(this);
     }
 
     FmtStyle_Select() {
