@@ -952,6 +952,11 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`RegionSelection` (in `lib/mathpaper/RegionSelection.js`) owns the window's
+selected regions: one primary index and a set, checked against the document's
+regions, extended by Shift+click and group membership.  The window's
+`pageSelection` is its primary and `selection` its set.
+
 `MathEdit.path`/`MathEdit.nodeAt` address a node by keys and array indices.
 `MathRegion` keeps a local history of `{ source, cursor path, anchor path,
 caret }` snapshots, so its undo/redo puts the 2D cursor back where it was

@@ -122,13 +122,12 @@ export class SheetInput {
          * other press selects one. */
         const members = form.groupIndices(hit.index);
         if (members.length > 1) {
-            form.selection = members;
-            form._pageSelection = hit.index;
-        } else if (!(form.selection && form.selection.length > 1 &&
-                     form.selection.indexOf(hit.index) >= 0)) {
+            form.selected.set(members, hit.index);
+        } else if (!(form.selected && form.selected.regions.length > 1 &&
+                     form.selected.contains(hit.index))) {
             form.pageSelection = hit.index;
         } else {
-            form._pageSelection = hit.index;
+            form.selected.primary = hit.index;
         }
         form.updateSelectionInfo();
         form.PageCanvas.Redraw();

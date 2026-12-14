@@ -38,6 +38,45 @@ class MathPaperTest extends Test {
         this.Check(document.regions[3].error === "", document.regions[3].error);
     }
 
+    /* The selected regions of the window: a primary, a set extended by
+     * Shift+click, groups, and indices checked against the document. */
+    testRegionSelection() {
+        const document = this.doc();
+        for (let i = 0; i < 4; i++)
+            this.math(document, String(i + 1) + " =");
+        const selection = new RegionSelection();
+        this.Eq(selection.primary, -1);
+        this.Eq(selection.indices(document).length, 0);
+        selection.select(1);
+        this.Eq(selection.primary, 1);
+        this.Eq(selection.indices(document).join(","), "1");
+        selection.extend(3, document);
+        this.Eq(selection.primary, 3);
+        this.Eq(selection.indices(document).join(","), "1,3");
+        this.Check(selection.contains(1) && selection.contains(3) && !selection.contains(2),
+                   "contains");
+        selection.extend(1, document);
+        this.Eq(selection.primary, 3);
+        this.Eq(selection.indices(document).join(","), "3");
+        selection.extend(1, document);
+        this.Eq(selection.indices(document).join(","), "3,1");
+        selection.set([0, 2], 0);
+        this.Eq(selection.primary, 0);
+        this.Eq(selection.indices(document).join(","), "0,2");
+        selection.select(9);
+        this.Eq(selection.indices(document).join(","), "");
+        selection.select(1);
+        document.regions[1].group = "g";
+        document.regions[3].group = "g";
+        this.Eq(selection.groupIndices(0, document).join(","), "0");
+        this.Eq(selection.groupIndices(1, document).join(","), "1,3");
+        selection.select(2);
+        selection.extendGroup(1, document);
+        this.Eq(selection.indices(document).join(","), "2,1,3");
+        selection.extendGroup(1, document);
+        this.Eq(selection.indices(document).join(","), "2");
+    }
+
     /* What is not a value: a sum of different dimensions and a division by
      * zero are errors; a name nothing defines is a warning.
      * Compatible units, complex numbers and angles stay values. */

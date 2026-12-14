@@ -349,4 +349,71 @@ export class PaperRegions {
     /* --------------------------------------------------------------- files */
 
     /* Opening, saving, recoveries and exports live in PaperFiles.js. */
+
+    static groupSelected(form) {
+        if (!form.canEdit()) return;
+        const indices = form.selectedIndices();
+        if (indices.length < 2) {
+            form.Status.Text = "Select two regions to group";
+            return;
+        }
+        form.flushEdits();
+        const id = "g" + Date.now().toString(36) + "-" +
+                   ((form.groupSeq = (form.groupSeq || 0) + 1));
+        for (const index of indices)
+            form.document.regions[index].group = id;
+        form.dirty = true;
+        form.rebuild();
+        form.recalculate();
+        form.selected.set(indices);
+        form.renderPageView();
+        form.updateSelectionInfo();
+        form.commit("Group regions");
+        form.Status.Text = indices.length + " regions grouped";
+    }
+
+    static ungroupSelected(form) {
+        if (!form.canEdit()) return;
+        const indices = form.selectedIndices();
+        form.flushEdits();
+        let changed = 0;
+        for (const index of indices) {
+            if (form.document.regions[index].group) {
+                delete form.document.regions[index].group;
+                changed++;
+            }
+        }
+        if (!changed) {
+            form.Status.Text = "The selection is not grouped";
+            return;
+        }
+        form.dirty = true;
+        form.rebuild();
+        form.recalculate();
+        form.selected.set(indices);
+        form.renderPageView();
+        form.updateSelectionInfo();
+        form.commit("Ungroup regions");
+        form.Status.Text = changed + " regions ungrouped";
+    }
+
+    static stackSelected(form, front) {
+        if (!form.canEdit()) return;
+        const indices = form.selectedIndices();
+        if (!indices.length)
+            return;
+        form.flushEdits();
+        const moved = Document.reorderRegions(form.document, indices, front);
+        form.dirty = true;
+        form.rebuild();
+        form.recalculate();
+        form.selected.set(moved);
+        form.renderPageView();
+        form.updateSelectionInfo();
+        form.commit(front ? "Bring to front" : "Send to back");
+        form.Status.Text = moved.length + " region" +
+                           (moved.length === 1 ? "" : "s") +
+                           (front ? " brought to front" : " sent to back");
+    }
+
 }

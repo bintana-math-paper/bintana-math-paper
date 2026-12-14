@@ -24,155 +24,40 @@ const PAGE_WORK    = 1;
 
 class PaperForm extends Form {
 
-    /* The selected regions: `pageSelection` is the primary and `selection`
-     * the set.  A plain assignment selects one, so every older path keeps
-     * meaning what it did; Shift+click extends the set. */
-    get pageSelection() { return this._pageSelection; }
+    /* The selected regions live in the Selection model (`this.selected`),
+     * which validates them against the document and knows groups. */
+    get pageSelection() { return this.selected ? this.selected.primary : -1; }
     set pageSelection(value) {
-        this._pageSelection = value;
-        this.selection = value >= 0 ? [value] : [];
+        if (!this.selected)
+            this.selected = new RegionSelection();
+        this.selected.select(value);
     }
-
-    /* The selected indices, valid and without repeats; the primary alone
-     * when the set was never filled. */
+    get selection() { return this.selected ? this.selected.regions : []; }
+    set selection(value) {
+        if (!this.selected)
+            this.selected = new RegionSelection();
+        this.selected.regions = value || [];
+    }
     selectedIndices() {
-        const out = [];
-        if (!this.document)
-            return out;
-        const list = this.selection || [];
-        for (const index of list)
-            if (index >= 0 && index < this.document.regions.length &&
-                out.indexOf(index) < 0)
-                out.push(index);
-        if (!out.length && this.pageSelection >= 0 &&
-            this.pageSelection < this.document.regions.length)
-            out.push(this.pageSelection);
-        return out;
+        return this.selected ? this.selected.indices(this.document) : [];
     }
-
-    /* Shift+click: add the region, or take it out when it was selected. */
     extendSelection(index) {
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        const list = (this.selection || []).slice();
-        const at = list.indexOf(index);
-        if (at >= 0) {
-            list.splice(at, 1);
-            if (this._pageSelection === index)
-                this._pageSelection = list.length ? list[list.length - 1] : -1;
-        } else {
-            list.push(index);
-            this._pageSelection = index;
-        }
-        this.selection = list;
+        if (!this.selected)
+            this.selected = new RegionSelection();
+        this.selected.extend(index, this.document);
     }
-
-    /* The regions that move and select with this one: its group, or just
-     * itself. */
     groupIndices(index) {
-        const out = [];
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return out;
-        const id = this.document.regions[index].group;
-        if (!id)
-            return [index];
-        for (let i = 0; i < this.document.regions.length; i++)
-            if (this.document.regions[i].group === id)
-                out.push(i);
-        return out;
+        return this.selected ? this.selected.groupIndices(index, this.document) : [];
     }
-
-    /* Shift+click on a member adds or takes out the whole group. */
     extendGroupSelection(index) {
-        const members = this.groupIndices(index);
-        let all = members.length > 0;
-        for (const i of members)
-            if (!this.selection || this.selection.indexOf(i) < 0)
-                all = false;
-        if (all) {
-            for (const i of members)
-                this.extendSelection(i);
-        } else {
-            for (const i of members)
-                if (!this.selection || this.selection.indexOf(i) < 0)
-                    this.extendSelection(i);
-        }
+        if (!this.selected)
+            this.selected = new RegionSelection();
+        this.selected.extendGroup(index, this.document);
     }
+    groupSelected() { return PaperRegions.groupSelected(this); }
+    ungroupSelected() { return PaperRegions.ungroupSelected(this); }
+    stackSelected(front) { return PaperRegions.stackSelected(this, front); }
 
-    /* Format > Group: one name for the selected regions, so a click on any
-     * of them selects them all. */
-    groupSelected() {
-        if (!this.canEdit()) return;
-        const indices = this.selectedIndices();
-        if (indices.length < 2) {
-            this.Status.Text = "Select two regions to group";
-            return;
-        }
-        this.flushEdits();
-        const id = "g" + Date.now().toString(36) + "-" +
-                   ((this.groupSeq = (this.groupSeq || 0) + 1));
-        for (const index of indices)
-            this.document.regions[index].group = id;
-        this.dirty = true;
-        this.rebuild();
-        this.recalculate();
-        this.selection = indices.slice();
-        this._pageSelection = indices[indices.length - 1];
-        this.renderPageView();
-        this.updateSelectionInfo();
-        this.commit("Group regions");
-        this.Status.Text = indices.length + " regions grouped";
-    }
-
-    ungroupSelected() {
-        if (!this.canEdit()) return;
-        const indices = this.selectedIndices();
-        this.flushEdits();
-        let changed = 0;
-        for (const index of indices) {
-            if (this.document.regions[index].group) {
-                delete this.document.regions[index].group;
-                changed++;
-            }
-        }
-        if (!changed) {
-            this.Status.Text = "The selection is not grouped";
-            return;
-        }
-        this.dirty = true;
-        this.rebuild();
-        this.recalculate();
-        this.selection = indices.slice();
-        this._pageSelection = indices[indices.length - 1];
-        this.renderPageView();
-        this.updateSelectionInfo();
-        this.commit("Ungroup regions");
-        this.Status.Text = changed + " regions ungrouped";
-    }
-
-    /* Format > Bring to front / Send to back: the document order is the
-     * stacking order, so the chosen regions move to its end or its start. */
-    stackSelected(front) {
-        if (!this.canEdit()) return;
-        const indices = this.selectedIndices();
-        if (!indices.length)
-            return;
-        this.flushEdits();
-        const moved = Document.reorderRegions(this.document, indices, front);
-        this.dirty = true;
-        this.rebuild();
-        this.recalculate();
-        this.selection = moved;
-        this._pageSelection = moved.length ? moved[moved.length - 1] : -1;
-        this.renderPageView();
-        this.updateSelectionInfo();
-        this.commit(front ? "Bring to front" : "Send to back");
-        this.Status.Text = moved.length + " region" +
-                           (moved.length === 1 ? "" : "s") +
-                           (front ? " brought to front" : " sent to back");
-    }
 
     Form_Open() {
         PaperForm.buildRegistry();
@@ -183,6 +68,7 @@ class PaperForm extends Form {
         this.timer     = null;
         this.recoveryTimer = null;
         this.dirty     = false;
+        this.selected  = new RegionSelection();
         this.pageSelection = -1;
         this.sidebarVisible = true;
         this.sidebarWidth = 270;

@@ -23,6 +23,7 @@
     "Pdf.js",
     "Data.js",
     "Tabular.js",
+    "RegionSelection.js",
     "Raster.js",
     "Recovery.js",
     "LinearAlgebra.js",
