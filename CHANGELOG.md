@@ -9,6 +9,11 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **Angle rates convert to frequencies in turns.**  `1 rpm to Hz` is
+  `0.01666666667 Hz` (1/60 Hz) and `1 Hz to rad/s` is `6.283185307 rad/s`
+  (2π rad/s), instead of `0.1047197551 Hz⋅rad` and `1 rad ∕ s ∕ rad`;
+  `1 Hz to rpm` is `60 rpm`, `1 °/s to Hz` is 1/360 Hz, and `1 rpm to rad/s`
+  stays `0.1047197551 rad ∕ s`.
 - **A plain number converted to an angle is in radians.**  `asin(1) to °`
   is now `90°` (it was `90 ° ∕ rad`), while a rate such as `1 rpm to Hz` still
   keeps its `rad` (`0.1047197551 Hz⋅rad`).

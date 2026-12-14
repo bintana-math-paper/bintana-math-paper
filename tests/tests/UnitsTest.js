@@ -144,8 +144,13 @@ class UnitsTest extends Test {
         this.same(Units.convert(energy, "kJ"), 10800, "kJ");
         const square = Units.power(Units.quantity(3, "m/s"), 2);
         this.same(Units.convert(square, "J/kg"), 9, "J/kg");
-        /* the angle a target does not carry stays, as rad */
-        this.same(to(1, "rpm", "Hz"), 2 * Math.PI / 60, "Hz*rad", "rpm to Hz");
+        /* an angle rate to a frequency counts turns, not radians */
+        this.same(to(1, "rpm", "Hz"), 1 / 60, "Hz", "rpm to Hz");
+        this.same(to(60, "rpm", "Hz"), 1, "Hz");
+        this.same(to(1, "Hz", "rad/s"), 2 * Math.PI, "rad/s");
+        this.same(to(1, "Hz", "rpm"), 60, "rpm");
+        this.same(to(1, "rad/s", "Hz"), 1 / (2 * Math.PI), "Hz");
+        this.same(to(1, "rev/s", "Hz"), 1, "Hz");
         /* a plain number to a pure angle is read in radians */
         this.same(Units.convert(Units.quantity(1, ""), "°"), 180 / Math.PI, "°",
                   "a plain number as radians");

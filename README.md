@@ -398,7 +398,10 @@ the giacflow library and starts the application.
   for with `to`, which must have the result's dimensions (`2 m to s` is an
   error).  The compounds metres per second, `m/s^2`, `ft/s^2`, `kg/m^3`,
   `g/cm^3`, `lb/ft^3` and `m^3/s` / `L/s` are listed with their quantity, so
-  **Convert to…** works on accelerated and density results too.  `°C` and `°F` are a temperature after their number: two of them
+  **Convert to…** works on accelerated and density results too.  An angle
+  rate converts to a frequency in turns (`1 rpm to Hz` is `0.01666666667 Hz`,
+  `1 Hz to rad/s` is `6.283185307 rad/s`), and a plain number to a pure angle
+  is in radians (`asin(1) to °` is `90°`).  `°C` and `°F` are a temperature after their number: two of them
   subtract to a difference in K (`20 °C - 10 °C` is `10 K`), a difference in
   K adds to one, and adding two or multiplying one is an error.  `2 m to ft`
   converts (an arrow is no conversion: `2 m → ft` says to write `to`); the

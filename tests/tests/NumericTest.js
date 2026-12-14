@@ -286,7 +286,10 @@ class NumericTest extends Test {
         this.Eq(Numeric.evaluate(MathAst.parse("1 m"), { digits: 4, system: "US" }).text, "3.281 ft");
         this.Eq(this.value("sqrt(4 m^2)").text, "2 m");
         this.Eq(this.value("2 m / 4 m").text, "0.5");
-        this.Eq(this.value("1 rpm to Hz").text, "0.1047197551 Hz⋅rad");
+        this.Eq(this.value("1 rpm to Hz").text, "0.01666666667 Hz");
+        this.Eq(this.value("1 Hz to rad/s").text, "6.283185307 rad ∕ s");
+        this.Eq(this.value("1 Hz to rpm").text, "60 rpm");
+        this.Eq(this.value("1 rad/s to Hz").text, "0.1591549431 Hz");
         this.Eq(this.value("90 ° to rad", 15).text, "1.5707963267949 rad");
         this.Eq(this.value("asin(1) to °").text, "90°");
         this.Eq(this.value("2 to °").text, "114.591559°");

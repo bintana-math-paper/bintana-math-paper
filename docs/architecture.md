@@ -357,8 +357,9 @@ when two quantities are compared) and, for `°C` and `°F`, the scale.
 `Units.unit` reads a unit expression (`m/s^2`, `kg/(m*s²)`, `N m`, `1/s`); a
 symbol of its table wins over a prefix (`min`, `mol`, `cd`, `ha`, `PS`,
 `ct`).  `add`, `subtract`, `multiply`, `divide`, `power` and `negate`
-check dimensions; `convert` is `to` (an angle the target lacks stays as rad:
-`1 rpm to Hz` is `0.1047 Hz*rad`; `2 m to s` is an error).  `format` writes a
+check dimensions; `convert` is `to` (an angle rate to a frequency counts
+turns: `1 rpm to Hz` is 1/60 Hz and `1 Hz to rad/s` is 2π rad/s; `2 m to s`
+is an error).  `format` writes a
 result in a unit system
 whatever the source wrote: `SI` by default, `CGS` or `US`, with the system's
 named unit when one has the dimensions (`N`, `Pa`, `J`, `lbf`, `psi`,
