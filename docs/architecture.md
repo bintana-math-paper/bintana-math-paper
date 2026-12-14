@@ -1692,6 +1692,17 @@ of the scene faces the viewer by n · (vx, vy, vz / zs), which is `this.v`,
 while `this.vp` is the projection's own.  `chooseView` keeps the book's view (64°,
 118°: x towards the reader) unless an explicit surface or the curve's plane
 is seen edge on, and then takes the nearest turn about z that sees them all.
+The dialogs' view can also be a caballera: `Plot3D.basisOf` reads
+`{ projection: "cavalier", face, angle, reduction }`, and `Plot3D.faces`
+names the six true faces (front/back on x–z, right/left on y–z, top/bottom
+on x–y): the face's two axes are the screen's right and up, the third is the
+oblique depth at `angle` and `reduction`, and `near` says which side of it
+is towards the viewer.  The dialog offers the three positive faces, whose
+projection axis is at 135° from the plane's axes (the angle is 45°); the
+other three are read from older papers.  A free view can start from one of the eight octants
+(`Document.plot3dFromOctant`: the cube's 35.264° elevation and the four
+turns) and then be turned; an older `depth` is read as the back or front
+face.
 The figure is laid out in `Plot3D.Design` units and scaled to the region.
 The key is an obstacle for the labels (without a side panel it lies in
 the figure's area).  Drawing order: the coordinate planes through O (faint), the surfaces as

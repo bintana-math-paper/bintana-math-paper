@@ -343,7 +343,7 @@ by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
 | `levels.gradientField` | boolean | `false` | draw a grid of ∇f arrows on the base plane |
 | `levels.boundary` | boolean | `false` | mark the critical points on the four edges of the range (Lagrange), as `max`, `min` (or `critical` when the second derivative cannot tell) |
 | `panel` | string | `"projection"` | `projection` (the curve on the xy plane), `cut-y0` (the plane y = 0), `levels` (the level curves on the xy plane; only with `levels`, otherwise `projection`) or `none`; a projection with no curve draws the level curves when there are some, otherwise no panel; the cut of surfaces z = f(x) with no y is titled as their projection on the xz plane; z in the cut is drawn at the figure's ratio |
-| `view` | object | automatic | `{ rotation: [rx, rz] }` in degrees: `rx` from the z axis (0–180), `rz` about it |
+| `view` | object | automatic | `{ rotation: [rx, rz] }` in degrees: `rx` from the z axis (0–180), `rz` about it; or `{ projection: "cavalier", face, signs, angle, reduction }`: `face` is `front` (x–z true), `right` (y–z) or `top` (x–y), and `signs` is the octant, three `1`/`-1` for the x, y and z axes drawn towards the viewer, the right and the up (default `[1, 1, 1]`); a negative sign mirrors that axis, which keeps its name and puts its negative values on the other side.  `angle` (10–80°) and `reduction` (0.1–1) are read; the dialog writes 45° and the chosen 50/100 %.  `back`, `left` and `bottom` are read as the front/right/top faces with that depth sign, and an older `depth: "back"` as the front face with `signs: [1, -1, 1]` |
 
 `references` holds `axes` (default `true`: axes numbered from O),
 `planes` (`full`, `positive` or `none`; default `full`), `projection`

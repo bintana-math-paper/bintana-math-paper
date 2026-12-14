@@ -961,7 +961,21 @@ figure as that drag would
 drawn as a draft while the keys repeat; **Ctrl+Home** gives it back its
 automatic view; the
 view is saved beside the region, so turning it never recomputes the
-geometry.  `examples/3d-plots.mpaper` explains how such a figure is made,
+geometry.  The settings choose between a **free view**, which turns, and a
+**caballera**, which draws one of the three faces true and the third axis
+oblique at 45°, so the three axes meet at 135°: **Front** (x–z), **Right**
+(y–z) and **Top** (x–y, the plan).  The **Octant** chooses the signs of the
+three axes drawn towards the viewer, the right and the up: with
+`−x +y +z` the x axis is mirrored (it keeps its name and its negative
+values come to the other side), so the octant with negative x is in front
+while the drawn axes keep the 135°.  The axes drawn towards the viewer are
+labelled with their signs (`+x`/`−x`, `+y`/`−y`, `+z`/`−z`), so the octant in
+front reads at a glance.  The depth is drawn at 50 % (cabinet) or 100 %
+(cavalier).  The
+free view can start from any of the eight corners of the space (**From a
+corner…**, with the signs of the viewer's x, y and z) and then be turned;
+the caballera has no separate depth direction because the face says which
+side is in front.  `examples/3d-plots.mpaper` explains how such a figure is made,
 then has five intersection exercises from calculus finals, each statement
 in English followed by its figure, what the figure shows and a solution
 sketch, and pages of level curves with the gradient and the critical points;
