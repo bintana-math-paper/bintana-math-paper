@@ -6,7 +6,9 @@
   `simplify`, `expand` and `normal` through GiAC, each checked with numbers;
   only `factor` was reachable.  **Math > Simplify** and **Math > Expand** wrap
   the selected formula like **Factor** does, Insert > Function lists all four,
-  and the Functions palette has Simplify and Expand buttons.
+  and the Functions palette has Simplify and Expand buttons.  A compound unit
+  is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
+  and works on a pretty result such as `9.84 ft ∕ s²`.
 - **The parity corpus is a list, not a folder scan.**  `tests/parity/papers.txt`
   names the papers it evaluates, so a new example sitting in `examples/` does
   not break the suite before it is reviewed; `./tests/parity.sh update` freezes

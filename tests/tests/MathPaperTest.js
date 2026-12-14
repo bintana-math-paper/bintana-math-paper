@@ -2518,12 +2518,14 @@ class MathPaperTest extends Test {
         this.Eq(Engine.resultQuantity("2 m/s"), "Speed");
         this.Eq(Engine.resultQuantity("1.5e-13 kg"), "Mass");
         this.Eq(Engine.resultQuantity("2"), "");
-        this.Eq(Engine.resultQuantity("6 N·m"), "");
+        this.Eq(Engine.resultQuantity("6 N·m"), "Energy");
+        this.Eq(Engine.resultQuantity("9.84 ft ∕ s²"), "");
 
         /* A result's unit only when the result is one quantity: an
          * antiderivative's "+ C" is not the coulomb. */
         this.Eq(Engine.resultUnit("6 N"), "N");
         this.Eq(Engine.resultUnit("3 m/s^2"), "m/s^2");
+        this.Eq(Engine.resultUnit("9.84 ft ∕ s²"), "ft ∕ s²");
         this.Eq(Engine.resultUnit("1/3"), "");
         this.Eq(Engine.resultUnit("arctan(x ∕ |a|) ∕ |a| + C"), "");
         this.Eq(Engine.resultUnit("a ∕ (a² + x²)"), "");

@@ -406,8 +406,9 @@ the giacflow library and starts the application.
   reported (*a conversion needs a unit after `to`*) instead of being read as
   the word `to` times the value.  The Units palette has a **to** button that
   inserts the conversion with two slots, and a math region's context menu has
-  **Convert to…**, which lists the units of the result's quantity and appends
-  `to <unit>`, replacing an earlier target.
+  **Convert to…**, which lists the units of the result's quantity (found by
+  dimensions, so `N⋅m` is Energy) and appends `to <unit>`, replacing an
+  earlier target.
 - **Symbolic rewriting**: `factor(x^2 - 1)` is `(x − 1) ⋅ (x + 1)`,
   `simplify((x^2 - 1)/(x - 1))` is `x + 1`, `expand((x + 1)^2)` is
   `x² + 2x + 1` and `normal(1/x + 1/y)` puts a sum over one denominator.  Insert >
