@@ -458,7 +458,6 @@ the paper owns instead of a calculator per process.
   digit right); an infinite limit or a singular end point has no value that
   way yet.  GiAC's false antiderivative of x³ tan⁴(x) (giac-flow's KI-001)
   is fixed in the fork with upstream's patch.
-
 - Done: a reason is the region's own.  A failed integral's diagnostic no
   longer explains the next formula (`Symbolic.why` is cleared per region),
   and a formula neither engine answers keeps Numeric's reason (`ln(0) =` is

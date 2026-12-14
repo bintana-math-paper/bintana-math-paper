@@ -1,0 +1,66 @@
+# Builds the runtime and the step engine, then runs the paper's suite.
+#
+# The application's tests expect sibling checkouts as in a developer's tree:
+# ../bintana/build/bintana, ../bintana/build/bintana-gui and
+# ../bintana-giac-flow/build/lib.  The checkouts below put them there beside
+# `app`, which is where tests/run.sh looks when BINTANA is not set.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+
+      - uses: actions/checkout@v4
+        with:
+          repository: getbintana/bintana
+          path: bintana
+          submodules: recursive
+
+      - uses: actions/checkout@v4
+        with:
+          repository: getbintana/bintana-giac-flow
+          path: bintana-giac-flow
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config python3 \
+            libgtk-4-dev libgtksourceview-5-dev libspelling-1-dev hunspell-en-us libvte-2.91-gtk4-dev \
+            libsqlite3-dev libsoup-3.0-dev libxml2-dev libpoppler-glib-dev \
+            libsysprof-capture-4-dev libgnutls28-dev \
+            unixodbc-dev libsqliteodbc odbc-postgresql \
+            libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+            xvfb dbus-daemon xdotool desktop-file-utils \
+            librsvg2-common fonts-cantarell \
+            libgmp-dev libmpfr-dev \
+            xclip imagemagick poppler-utils
+          sudo apt-get install -y --no-install-recommends gstreamer1.0-gtk4 \
+            || echo "no gstreamer1.0-gtk4: the media test will skip the video half"
+
+      - name: Build the runtime
+        run: |
+          cmake -S bintana -B bintana/build
+          cmake --build bintana/build -j"$(nproc)"
+
+      - name: Build the step engine
+        run: |
+          cd bintana-giac-flow
+          ./build.sh -DCMAKE_BUILD_TYPE=Release
+
+      - name: Test
+        run: |
+          cd app
+          BINTANA=../bintana/build/bintana BINTANA_GUI=../bintana/build/bintana-gui \
+            ./tests/run.sh

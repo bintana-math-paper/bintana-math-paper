@@ -14,6 +14,8 @@
   `L/s`) join `m/s` and `km/h` in Insert > Unit, so **Convert to…** works on
   a result such as `9.84 ft ∕ s²` or `0.001 g ∕ cm³`; the quantity comes from
   the dimensions, not the last word of the unit.
+- **A CI workflow.**  `.github/workflows/tests.yml` builds the sibling
+  runtime and `giac-flow-server` and runs `./tests/run.sh` on GitHub.
 - **The parity corpus is a list, not a folder scan.**  `tests/parity/papers.txt`
   names the papers it evaluates, so a new example sitting in `examples/` does
   not break the suite before it is reviewed; `./tests/parity.sh update` freezes

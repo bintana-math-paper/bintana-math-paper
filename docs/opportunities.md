@@ -83,7 +83,7 @@ the rest are ordered by what they cost against what they return.
 | C5 | **The status error count omits data and matrix errors.** Now a matrix's summary is probed once per input and counted; a data summary too if it throws. | `PaperForm.js`, `regionError()`; `LinearAlgebra.errorOf()` | XS, **done** |
 | C6 | **Tests that click pixels**: the twenty-two UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
 | C7 | **Coverage**: `Tabular` has no direct test (only through the PDF); no fuzz of `Document.parse`/`MathAst` round trips. | The document round trip compares every region's key, Tabular has direct tests, and `testParseFuzz` fuzzes `MathAst` and `Document.parse` deterministically. | S, **done** |
-| C8 | **No CI**: `tests/run.sh` is manual and there is no workflow. | repository root | S |
+| C8 | **CI**: `tests/run.sh` ran only by hand. | **Added**: `.github/workflows/tests.yml` checks out the runtime and step-engine siblings, builds them and runs the suite; first GitHub run pending. | S |
 
 ## D. Documentation and process
 

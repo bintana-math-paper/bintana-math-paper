@@ -1251,7 +1251,8 @@ no display.  On screen and in the PDF the same layout tree is drawn.
 ```
 
 The script checks the application and test projects and runs the library
-suite: document round trip, dependency order, solver paths, ODEs, AST/LaTeX,
+suite; `.github/workflows/tests.yml` runs the same on GitHub after building the
+sibling runtime and step engine: document round trip, dependency order, solver paths, ODEs, AST/LaTeX,
 layout slots, edit operations, plots, 3D plots and a real PDF.  A small corpus fixes
 expected results for units, integrals, sums and powers and checks that each
 formula's source survives a parse/layout round trip.  The parity corpus
