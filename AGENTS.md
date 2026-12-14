@@ -17,6 +17,7 @@ Read, in this order, before changing anything:
 | path | what it is |
 |---|---|
 | `PaperForm.form`, `PaperForm.js` | the window: toolbar, title, scrollers and undo |
+| `app.css` | the application's own stylesheet over the theme: the read-only bar's tint |
 | `MathRegion.form`, `MathRegion.js` | one math source, its 2D editor and result |
 | `TextRegion.form`, `TextRegion.js` | prose, edited on its own drawing of the page |
 | `InsertFunctionForm`, `InsertUnitForm` | Insert > Function and Unit, over `lib/mathpaper/Catalog.js` |

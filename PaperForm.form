@@ -835,7 +835,7 @@
                 "Height": 38,
                 "Margin": 2,
                 "Spacing": 8,
-                "Style": "toolbar warning",
+                "Style": "toolbar readonly-bar",
                 "Visible": false
               },
               "children": [

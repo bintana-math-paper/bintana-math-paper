@@ -5,7 +5,9 @@
 - **A read-only example says so.**  Opening one of the shipped papers shows a
   bar under the toolbars with **Edit a copy**, instead of a lone Edit button a
   click away from a refused command: the page, its regions and its settings are
-  read-only until the copy exists.
+  read-only until the copy exists.  `app.css` tints that bar from the theme's
+  warning colour, since GTK 4's `.warning` class only paints entries, spin
+  buttons and the deprecated info bar.
 - **No Qalculate.**  The paper is its own calculator: numbers and units
   on intervals (every shown digit right), the calculus GiAC's, and the
   qalculate library is no longer used or needed.  New to the paper: Bessel's

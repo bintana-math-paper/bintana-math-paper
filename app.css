@@ -1,0 +1,19 @@
+/*
+ * Math Papper's own sheet, over the desktop theme.
+ *
+ * The read-only example bar is the reason it exists.  GTK 4's built-in theme
+ * writes its state classes for the node they were meant for -- `.warning` is
+ * `entry.warning`, `spinbutton.warning` and the deprecated `infobar.warning`,
+ * and `.error` is `label.error` -- while a `Panel` wearing `warning` is
+ * painted by no rule at all.  The tint and the icon's ink are therefore the
+ * application's, from the theme's own named colours so they follow light and
+ * dark.
+ */
+.readonly-bar {
+    background-color: alpha(@warning_color, 0.12);
+    border-bottom: 1px solid alpha(@borders, 0.6);
+}
+
+.readonly-bar image {
+    color: @warning_color;
+}
