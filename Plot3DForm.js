@@ -11,6 +11,10 @@
  * moment after the last change, and draws it with the sheet's `Plot3D`.
  * Dragging it turns the view (a draft while the button is down); the view is
  * kept beside the region, so OK after only a turn costs no new geometry.
+ * The dialog offers the free view (elevation and turn) and the caballera
+ * (cavalier) view, whose depth axis y has an angle, a reduction and a
+ * direction (towards the viewer by default, or back).  A projection of its
+ * own, not a turn, and a drag turns from it to the free one.
  *
  * While the paper is being evaluated in its worker, or a scene built in
  * one, the preview waits: the definitions a scene reads are the worker's
@@ -84,9 +88,18 @@ export class Plot3DForm extends Form {
         this.PointsText.Text = (region.points || []).concat(region.paths || [])
             .map((q) => q.label + ": " + q.at).join("\n");
         const view = Document.plot3dView(region.view);
+        const cavalier = view && view.projection === "cavalier";
+        this.Projection.Index = cavalier ? 1 : 0;
+        this.DepthScale.Value = cavalier ? Math.round(view.reduction * 100) : 50;
+        this.FaceOf.Index = cavalier
+            ? Math.max(0, Document.plot3dFaceChoices.indexOf(view.face))
+            : 0;
+        this.SignsOf.Index = Document.plot3dSignIndex(view && view.signs);
         this.ChkAutoView.Active = !view;
-        this.RotX.Value = view ? view.rotation[0] : 64;
-        this.RotZ.Value = view ? view.rotation[1] : 118;
+        this.CornerOf.Index = 0;
+        this.RotX.Value = view && view.rotation ? view.rotation[0] : 64;
+        this.RotZ.Value = view && view.rotation ? view.rotation[1] : 118;
+        this.viewFields();
     }
 
     /* The fields as a region's persisted shape, normalised. */
@@ -166,8 +179,32 @@ export class Plot3DForm extends Form {
     }
 
     view() {
+        const projection = ["", "cavalier"][this.Projection.Index];
+        if (projection)
+            return Document.plot3dView({ projection: projection,
+                                         face: Document.plot3dFaceChoices[this.FaceOf.Index],
+                                         signs: Document.plot3dSigns[this.SignsOf.Index],
+                                         reduction: this.DepthScale.Value / 100 });
         return this.ChkAutoView.Active ? null
-             : { rotation: [this.RotX.Value, this.RotZ.Value] };
+             : Document.plot3dView({ rotation: [this.RotX.Value, this.RotZ.Value] });
+    }
+
+    /* What each view has: the free view its angles, the caballera its
+     * depth, and the automatic view nothing of its own. */
+    viewFields() {
+        const cavalier = this.Projection.Index === 1;
+        this.ChkAutoView.Enabled = !cavalier;
+        this.RotX.Enabled = !cavalier;
+        this.RotZ.Enabled = !cavalier;
+        this.CornerOf.Enabled = !cavalier;
+        this.DepthScale.Enabled = cavalier;
+        this.FaceRow.Visible = cavalier;
+        this.SignsRow.Visible = cavalier;
+        this.ViewRow1.Visible = !cavalier;
+        this.ViewRow2.Visible = !cavalier;
+        this.LblDepth.Text = "Depth";
+        this.DepthScale.Tooltip =
+            "How much of the depth's length is drawn: 50 % is the book's caballera, 100 % the cavalier";
     }
 
     /* A new scene from the fields, then a redraw.  An error is the
@@ -240,8 +277,10 @@ export class Plot3DForm extends Form {
     Preview_MouseDown(x, y, button) {
         if (button !== 1 || !this.data || !this.data.scene)
             return;
-        /* Start from what is on screen, automatic or not. */
-        const rotation = this.data.view ? this.data.view.rotation
+        /* Start from what is on screen, automatic or not; a caballera
+         * view turns into the free one from the book's angles. */
+        const rotation = this.data.view && this.data.view.rotation
+                       ? this.data.view.rotation
                        : Plot3D.chooseView(this.data.scene, this.data);
         this.drag = { x: x, y: y, rx: rotation[0], rz: rotation[1] };
     }
@@ -252,9 +291,11 @@ export class Plot3DForm extends Form {
         const rx = Math.max(0, Math.min(180, this.drag.rx - (y - this.drag.y) * 0.4));
         const rz = (((this.drag.rz - (x - this.drag.x) * 0.5) % 360) + 360) % 360;
         this.turning = true;
+        this.Projection.Index = 0;
         this.ChkAutoView.Active = false;
         this.RotX.Value = Math.round(rx);
         this.RotZ.Value = Math.round(rz);
+        this.viewFields();
         this.turning = false;
         this.data.view = { rotation: [Math.round(rx), Math.round(rz)] };
         this.Preview.Redraw();
@@ -271,6 +312,35 @@ export class Plot3DForm extends Form {
     }
 
     ChkAutoView_Click() { this.viewChanged(); }
+
+    /* A corner is a starting point for the free view: it turns automatic
+     * off and leaves the exact angles in the sliders, which still refine. */
+    CornerOf_Select() {
+        if (this.loading)
+            return;
+        const at = this.CornerOf.Index - 1;
+        this.CornerOf.Index = 0;
+        if (at < 0)
+            return;
+        const signs = [[1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1],
+                       [-1, 1, 1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1]][at];
+        const view = Document.plot3dFromOctant(signs);
+        this.ChkAutoView.Active = false;
+        this.RotX.Value = view.rotation[0];
+        this.RotZ.Value = view.rotation[1];
+        this.viewChanged();
+    }
+    Projection_Select() {
+        if (this.loading)
+            return;
+        if (this.Projection.Index > 0)
+            this.ChkAutoView.Active = false;
+        this.viewFields();
+        this.viewChanged();
+    }
+    DepthScale_Change() { this.viewChanged(); }
+    FaceOf_Select() { this.viewChanged(); }
+    SignsOf_Select() { this.viewChanged(); }
     RotX_Change()       { if (!this.turning) { this.ChkAutoView.Active = false; this.viewChanged(); } }
     RotZ_Change()       { if (!this.turning) { this.ChkAutoView.Active = false; this.viewChanged(); } }
 

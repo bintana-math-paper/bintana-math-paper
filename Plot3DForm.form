@@ -1146,12 +1146,124 @@
           "type": "DrawingArea",
           "name": "Preview",
           "properties": {
-            "Height": 330,
+            "Height": 300,
             "Tooltip": "Drag to turn the view",
             "AccessibleName": "3D plot preview",
             "HExpand": true,
             "VExpand": true
           }
+        },
+        {
+          "type": "Panel",
+          "name": "ProjectionRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblProjection",
+              "properties": {
+                "Width": 76,
+                "Text": "Projection",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "ComboBox",
+              "name": "Projection",
+              "properties": {
+                "Height": 34,
+                "Items": [
+                  "Free view",
+                  "Cavalier (caballera)"
+                ],
+                "Index": 0,
+                "HExpand": true,
+                "AccessibleName": "Projection",
+                "Tooltip": "A free view turns; the cavalier (caballera) view draws one of the three faces true and the third axis at 45°, chosen below"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "FaceRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblFace",
+              "properties": {
+                "Width": 76,
+                "Text": "True face",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "ComboBox",
+              "name": "FaceOf",
+              "properties": {
+                "Height": 34,
+                "Items": [
+                  "Front (x–z)",
+                  "Right (y–z)",
+                  "Top (x–y)"
+                ],
+                "Index": 0,
+                "HExpand": true,
+                "AccessibleName": "Caballera face",
+                "Tooltip": "The face drawn in true shape; the third axis is the oblique depth, at the angle and scale below"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "SignsRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblSigns",
+              "properties": {
+                "Width": 76,
+                "Text": "Octant",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "ComboBox",
+              "name": "SignsOf",
+              "properties": {
+                "Height": 34,
+                "Items": [
+                  "+x +y +z",
+                  "+x +y −z",
+                  "+x −y +z",
+                  "+x −y −z",
+                  "−x +y +z",
+                  "−x +y −z",
+                  "−x −y +z",
+                  "−x −y −z"
+                ],
+                "Index": 0,
+                "HExpand": true,
+                "AccessibleName": "Caballera octant",
+                "Tooltip": "The signs of the axes drawn towards the viewer, the right and the up; a mirrored axis keeps its name and its negative values are on the other side"
+              }
+            }
+          ]
         },
         {
           "type": "Panel",
@@ -1170,6 +1282,28 @@
                 "Height": 34,
                 "Text": "Automatic view",
                 "AccessibleName": "Automatic view"
+              }
+            },
+            {
+              "type": "ComboBox",
+              "name": "CornerOf",
+              "properties": {
+                "Height": 34,
+                "Items": [
+                  "From a corner…",
+                  "+x +y +z",
+                  "+x +y −z",
+                  "+x −y +z",
+                  "+x −y −z",
+                  "−x +y +z",
+                  "−x +y −z",
+                  "−x −y +z",
+                  "−x −y −z"
+                ],
+                "Index": 0,
+                "HExpand": true,
+                "AccessibleName": "View from a corner",
+                "Tooltip": "Start the free view from an octant of the space: the signs are the viewer's x, y and z; turn it afterwards"
               }
             }
           ]
@@ -1226,6 +1360,49 @@
                 "Value": 118,
                 "Wrap": true,
                 "AccessibleName": "Turn in degrees"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Panel",
+          "name": "DepthRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Fill"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblDepth",
+              "properties": {
+                "Width": 76,
+                "Text": "Depth",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "SpinBox",
+              "name": "DepthScale",
+              "properties": {
+                "Width": 64,
+                "Height": 34,
+                "Min": 10,
+                "Max": 100,
+                "Step": 5,
+                "Value": 50,
+                "AccessibleName": "Depth scale in percent",
+                "Tooltip": "How much of the depth's length is drawn: 50 % is the book's caballera, 100 % the cavalier"
+              }
+            },
+            {
+              "type": "Label",
+              "name": "LblDepthPct",
+              "properties": {
+                "Width": 24,
+                "Text": "%",
+                "VAlign": "Center"
               }
             }
           ]

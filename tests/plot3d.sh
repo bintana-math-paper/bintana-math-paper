@@ -134,6 +134,38 @@ if grep -q '"rotation"' "$TMP/plot3d.mpaper"; then
     fail=1
 fi
 
+# Ctrl+click opens the settings of the selected region; the caballera
+# draws the front face true, in the first octant, the depth at 50 %.
+xdotool mousemove 718 400 keydown ctrl click 1 keyup ctrl; sleep 3
+if ! xdotool search --name "^3D plot settings$" >/dev/null 2>&1; then
+    echo "plot3d: Ctrl+click did not open the settings" >&2
+    fail=1
+else
+    xdotool mousemove 800 403 click 1; sleep 0.8
+    xdotool key Down Return; sleep 1
+    # the face combo is under the projection's tooltip until the pointer moves
+    xdotool mousemove 700 300; sleep 0.4
+    xdotool mousemove 700 300; sleep 0.4
+    xdotool mousemove 955 611 click 1; sleep 3
+    xdotool mousemove 87 47 click 1; sleep 1.5
+    signs=$(tr -d ' \n' < "$TMP/plot3d.mpaper" | grep -o '"signs":\[[-0-9,]*\]' | head -1)
+    if ! grep -q '"projection": "cavalier"' "$TMP/plot3d.mpaper" ||
+       ! grep -q '"face": "front"' "$TMP/plot3d.mpaper" ||
+       [[ $signs != '"signs":[1,1,1]' ]] ||
+       ! grep -q '"reduction": 0.5' "$TMP/plot3d.mpaper"; then
+        echo "plot3d: the caballera view was not saved" >&2
+        fail=1
+    fi
+    # a turn on the sheet leaves the caballera for the free view
+    xdotool key ctrl+Right; sleep 1.5
+    xdotool mousemove 87 47 click 1; sleep 1.5
+    if grep -q '"projection": "cavalier"' "$TMP/plot3d.mpaper" ||
+       ! grep -q '"rotation"' "$TMP/plot3d.mpaper"; then
+        echo "plot3d: a turn did not leave the caballera view" >&2
+        fail=1
+    fi
+fi
+
 if grep -q "math-papper scene worker" "$TMP/app.log"; then
     echo "plot3d: a scene fell back to the window" >&2
     grep "math-papper scene worker" "$TMP/app.log" >&2
