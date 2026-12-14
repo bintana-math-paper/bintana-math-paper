@@ -9,6 +9,13 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **A surface meets a body in a curve.**  The 3D plot's Curve can now join a
+  surface and a body: each boundary piece of the body meets the surface as
+  two surfaces do, and the curve is kept only where the body's other
+  inequalities hold.  A sphere and `z = 0` draw the great circle closed; a
+  slab `0 <= z <= 1` and `z = x` draw both lines and their segment on the
+  face `y = 0` when the body is cut to `y >= 0`; the curve of two bodies is
+  still refused.
 - **Active constraints hold exactly in `minerr`.**  After the penalty rounds
   find the basin, an active-set KKT polish solves the Gauss-Newton system on
   the constraints near their boundary and drops a constraint whose multiplier

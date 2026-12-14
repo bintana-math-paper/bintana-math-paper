@@ -7925,11 +7925,72 @@ class MathPaperTest extends Test {
         /* what a body cannot be */
         this.Check(body("x^2 + y^2 <= 1 m", { x: [-1, 1], y: [-1, 1], z: [0, 1] }).error
                        .indexOf("plain arithmetic") >= 0, "a unit");
-        const d = this.doc();
-        const r = this.plot3d([{ equation: "z <= 1, z >= 0" }, { equation: "z = x" }]);
-        d.regions.push(r);
-        this.engine.evaluateDocument(d);
-        this.Check(r.error.indexOf("edges are drawn with it") >= 0, r.error);
+        /* The curve where a surface meets a body's boundary: each piece
+         * where it crosses, cut to where the other inequalities hold. */
+        const bodyCurve = (surfaces, range) => {
+            const doc = this.doc();
+            const region = this.plot3d(surfaces, { range: range });
+            doc.regions.push(region);
+            this.engine.evaluateDocument(doc);
+            this.Eq(region.error, "");
+            return region.scene;
+        };
+        const slab = bodyCurve([{ equation: "0 <= z <= 1" }, { equation: "z = x" }],
+                               { x: [-2, 2], y: [-2, 2], z: [0, 2] });
+        this.Eq(slab.curves.length, 2, "two lines where the plane crosses the slab");
+        let onSlab = 0;
+        for (const curve of slab.curves) {
+            this.Check(!curve.closed, "open across the range");
+            for (const q of curve.points)
+                onSlab = Math.max(onSlab, Math.abs(q[2] - q[0]));
+        }
+        this.Check(onSlab < 1e-8, "on the plane z = x: " + onSlab);
+
+        const clipped = bodyCurve([{ equation: "y >= 0, 0 <= z <= 1" }, { equation: "z = x" }],
+                                  { x: [-2, 2], y: [-2, 2], z: [0, 2] });
+        this.Eq(clipped.curves.length, 3,
+                "two lines cut to y >= 0 and their crossing on the face y = 0");
+        let cut = 0, alongY = 0, onFace = 0;
+        for (const curve of clipped.curves) {
+            this.Check(!curve.closed, "open");
+            const first = curve.points[0], last = curve.points[curve.points.length - 1];
+            if (this.near(first[1], 0, 1e-6) && this.near(last[1], 2, 1e-5))
+                alongY++;
+            else if (this.near(first[1], 0, 1e-6) && this.near(last[1], 0, 1e-6))
+                onFace++;
+            for (const q of curve.points)
+                cut = Math.max(cut, -q[1]);
+        }
+        this.Eq(alongY, 2, "from y = 0 to y = 2");
+        this.Eq(onFace, 1, "the segment on the body's face y = 0");
+        this.Check(cut < 1e-7, "inside the body's other half-space: " + cut);
+
+        const ballCut = bodyCurve([{ equation: "x^2 + y^2 + z^2 <= 1" }, { equation: "z = 0" }],
+                                  { x: [-1.5, 1.5], y: [-1.5, 1.5], z: [-1.5, 1.5] });
+        this.Eq(ballCut.curves.length, 1);
+        this.Check(ballCut.curve.closed, "the great circle is closed");
+        let onBall = 0;
+        for (const q of ballCut.curve.points)
+            onBall = Math.max(onBall, Math.abs(q[0] * q[0] + q[1] * q[1] - 1), Math.abs(q[2]));
+        this.Check(onBall < 1e-7, "on the sphere and the plane: " + onBall);
+
+        const drumCut = bodyCurve(
+            [{ equation: "x^2 + y^2 <= 1, 0 <= z <= 2" },
+             { equation: "X = (u, v, 1), -2 <= u <= 2, -2 <= v <= 2" }],
+            { x: [-1.5, 1.5], y: [-1.5, 1.5], z: [-0.5, 2.5] });
+        this.Eq(drumCut.curves.length, 1);
+        this.Check(drumCut.curve.closed, "a parametric plane cuts the cylinder in a closed circle");
+        let onDrum = 0;
+        for (const q of drumCut.curve.points)
+            onDrum = Math.max(onDrum, Math.abs(q[0] * q[0] + q[1] * q[1] - 1), Math.abs(q[2] - 1));
+        this.Check(onDrum < 1e-7, "on the cylinder and the plane: " + onDrum);
+
+        const twoBodies = this.doc();
+        const refusal = this.plot3d([{ equation: "x^2 + y^2 <= 1, 0 <= z <= 1" },
+                                     { equation: "z <= 1, z >= 0" }]);
+        twoBodies.regions.push(refusal);
+        this.engine.evaluateDocument(twoBodies);
+        this.Check(refusal.error.indexOf("surface and a body") >= 0, refusal.error);
     }
 
     /* Curves X = g(t) the paper names, beside the surfaces: sampled in t,

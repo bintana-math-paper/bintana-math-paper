@@ -348,7 +348,11 @@ curve they meet in, its orientation) without leaving the paper.
   onto the second's own parameters), joined across periodic seams and cut to
   the range; tested on two planes (a segment), a sphere and a cylinder (two
   closed circles) and a cone and a sphere.
-- Remaining: the curve of a body and a surface.
+- Done: the curve of a surface and a body, each boundary piece of the body
+  meeting the surface and the curve cut to where the body's other
+  inequalities hold; tested on a slab and a plane (two lines and the face
+  between them), a sphere and a plane (the great circle) and a cylinder body
+  and a parametric plane.  Two bodies have no curve drawn yet.
 
 **Acceptance:** the five exercises draw from their equations alone, with
 their notable values exact where they are exact.  (All hold.)

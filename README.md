@@ -1032,11 +1032,12 @@ is two inequalities).  Each inequality's surface is drawn only where the
 others hold, so a cylinder, a cone and a disc make a closed cup; the edges
 where two pieces meet are drawn dark, and Normals draws the outward ones
 (the gradient of left side − right side of each inequality written as left
-side `<=` right side).  It must be plain arithmetic, and a body is not one
-of the two surfaces of a curve.  The components may use a function the paper
+side `<=` right side).  It must be plain arithmetic; a curve may be between
+two surfaces or between a surface and a body, whose boundary pieces meet it
+and are cut to where the body's other inequalities hold, but not between two
+bodies.  The components may use a function the paper
 defines or a special function, compiled as the rest; the ranges and the `G` stay plain
-arithmetic.  A body and a surface have no curve drawn yet (the region says
-so).  A closed curve seen edge on from +z,
+arithmetic.  A closed curve seen edge on from +z,
 such as the circle where a cone along x meets a sphere, is oriented seen
 from +x or +y instead, and the key says which.
 `examples/parametric-surfaces.mpaper` has ten exercises (a helix that is

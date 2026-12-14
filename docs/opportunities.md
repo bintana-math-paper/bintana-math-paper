@@ -70,7 +70,7 @@ the rest are ordered by what they cost against what they return.
 | B8 | **A template gallery** (the `examples/` papers) reachable from New or Help. | **Done**: File > Templates (separate from File > Examples) opens a starting point as an untitled paper; examples open read-only, with a bar under the toolbars and an Edit a copy button that makes a copy. | S |
 | B9 | **XLSX import** and pasted-table import. `Xlsx` is write-only today. | **Done**: File > Import spreadsheet… and a dropped `.xlsx` become a data region from the chosen sheet; the first row is the header. | M |
 | B10 | **Headless export**: `--pdf=<file>` and `--check=<paper>` next to `--capture`/`--mathml`. | **Done**: `--pdf` (tests/pdf.sh) and `--check` (tests/check.sh), which exits 1 and names every region error or dropped region. | S |
-| B11 | **3D on the sheet with the mouse**, plus the remaining guide items (Lagrange, gradient field, two parametric surfaces). | **Done, but the curve of a body and a surface**: Ctrl+drag turns the figure; the dialog draws a gradient field, marks boundary (Lagrange) critical points, the T, N, B frame, a parametric surface may give a `G` that cuts other surfaces, and the curve of two parametric surfaces is drawn by projection. | M |
+| B11 | **3D on the sheet with the mouse**, plus the remaining guide items (Lagrange, gradient field, two parametric surfaces, body–surface curves). | **Done**: Ctrl+drag turns the figure; the dialog draws a gradient field, marks boundary (Lagrange) critical points, the T, N, B frame, a parametric surface may give a `G` that cuts other surfaces, the curve of two parametric surfaces is drawn by projection, and a surface meets a body's boundary in a curve cut to the body. | M |
 | B12 | **Packaging**: a Flatpak manifest and the Windows registry entry, with the app icon; the optional `giacflow` server needs a release build. | Nobody installs a checkout. | M |
 
 ## C. Robustness and architecture
@@ -165,14 +165,12 @@ opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
 
 ## Suggested order
 
-1. **B11**, the last guide item: the curve of a body and a surface, which
-   needs an approach chosen.
-2. **Structure and tests**: C2 (split `PaperForm`/`Engine`/`MathRegion`) and
+1. **Structure and tests**: C2 (split `PaperForm`/`Engine`/`MathRegion`) and
    C6 (a test hook that invokes a command by name).
-3. **Scale**: C8 (CI) and B12 (packaging).
-4. **Calculation**: E11 (samples outside the window's thread).
-5. **Small docs**: D3's screenshot and D4's remaining shortcut audit.
-6. **Deferred**: the Spanish catalogue (A18/B4); the symbolic menu is done
+2. **Scale**: C8 (CI) and B12 (packaging).
+3. **Calculation**: E11 (samples outside the window's thread).
+4. **Small docs**: D3's screenshot and D4's remaining shortcut audit.
+5. **Deferred**: the Spanish catalogue (A18/B4); the symbolic menu is done
    (B7).
 
 Every item that changes what a person sees should land with its README line,
