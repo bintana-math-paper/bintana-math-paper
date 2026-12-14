@@ -1,0 +1,1542 @@
+/*
+ * PaperMenus -- the menu bar and its commands: File, Edit, View, Insert,
+ * Format and Math menus, the recent papers, templates and examples, Find
+ * and replace, page thumbnails, problems, function and unit insertion,
+ * region alignment and symbolic calls.
+ * Each function takes the window as `form`; the window keeps methods of the
+ * same names.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+"use strict";
+
+export class PaperMenus {
+
+    static MnuFileNew_Click(form) { form.BtnNew_Click(); }
+    static MnuFileOpen_Click(form) { form.BtnOpen_Click(); }
+    static MnuFileSave_Click(form) { form.BtnSave_Click(); }
+    static MnuFileProperties_Click(form) { form.openDocumentProperties(); }
+    static BtnDocProperties_Click(form) { form.openDocumentProperties(); }
+
+    static openDocumentProperties(form) {
+        if (!form.canEdit()) return;
+        if (!form.document)
+            return;
+        form.flushEdits();
+        DocumentForm.edit(form.document, () => {
+            if (form.snapshot() === form.committed) {
+                form.renderPageView();
+                return;
+            }
+            form.dirty = true;
+            form.rebuild();
+            form.recalculate();
+            form.renderPageView();
+            form.commit("Document properties");
+            form.Status.Text = "Document properties changed";
+        });
+    }
+    static MnuFileSaveAs_Click(form) { form.saveAs(); }
+    static MnuFilePdf_Click(form) { form.BtnPdf_Click(); }
+
+    static saveAs(form) {
+        const name = form.path ? Path.Name(form.path) : "paper.mpaper";
+        Dialog.SaveFile("Save the calculation paper",
+                        { Name: name,
+                          Filters: [["Math Papper", "*.mpaper"],
+                                    ["All files", "*"]] },
+                        (path) => form.save(path));
+    }
+
+    static MnuFilePrint_Click(form) {
+        if (!form.document)
+            return;
+        form.recalculate();
+        form.whenCalculated(() => {
+            try {
+                Printer.Send(form.PrintArea, null, (info) => {
+                    const pages = info && info.To ? " to " + info.To : "";
+                    form.Status.Text = "Printing" + pages;
+                });
+                form.Status.Text = "Printing the calculation paper";
+            } catch (error) {
+                Message.Error("Could not print: {0}", error.message);
+            }
+        });
+    }
+
+    static PrintArea_Paginate(form, width, height) {
+        return form.document ? Pdf.pageCount(form.document) : 1;
+    }
+
+    static PrintArea_DrawPage(form, p, page, width, height) {
+        if (form.document)
+            Pdf.drawPage(p, form.document, page, width, height, form.engine);
+    }
+    static MnuFileQuit_Click(form) { form.Close(); }
+
+    static MnuEditUndo_Click(form) { form.BtnUndo_Click(); }
+    static MnuEditRedo_Click(form) { form.BtnRedo_Click(); }
+    static MnuEditCopy_Click(form) { form.copyPage(); }
+    static MnuEditPaste_Click(form) { form.pasteRegion(); }
+    static MnuEditDelete_Click(form) { form.deleteSelected(); }
+
+    static MnuViewZoomIn_Click(form) { form.setPageZoom(form.pageZoom + 0.1); }
+    static MnuViewZoomOut_Click(form) { form.setPageZoom(form.pageZoom - 0.1); }
+    static MnuViewZoomReset_Click(form) { form.setPageZoom(1); }
+
+    static MnuViewGrid_Click(form, on) {
+        if (!form.document)
+            return;
+        form.flushEdits();
+        const grid = Document.gridOf(form.document);
+        grid.show = on === undefined ? !grid.show : on === true;
+        form.document.grid = grid;
+        form.dirty = true;
+        form.renderPageView();
+        form.updatePageInfo();
+        form.commit(grid.show ? "Show squared paper" : "Hide squared paper");
+        form.Status.Text = grid.show ? "Squared paper is on"
+                                     : "Squared paper is off";
+    }
+
+    static MnuViewMargins_Click(form, on) {
+        if (!form.document)
+            return;
+        form.flushEdits();
+        const show = on === undefined ? !Document.marginGuidesOf(form.document)
+                                      : on === true;
+        form.document.marginGuides = show;
+        form.dirty = true;
+        form.renderPageView();
+        form.updatePageInfo();
+        form.commit(show ? "Show the margins" : "Hide the margins");
+        form.Status.Text = show ? "The margins are shown (they do not print)"
+                                : "The margins are hidden";
+    }
+
+    static MnuInsertMath_Click(form) { form.addRegion("math"); }
+    static MnuInsertText_Click(form) { form.addRegion("text"); }
+    static MnuInsertPlot_Click(form) { form.addRegion("plot"); }
+    static MnuInsertPlot3d_Click(form) { form.addRegion("plot3d"); }
+    static MnuInsertData_Click(form) { form.addRegion("data"); }
+    static MnuInsertTable_Click(form) {
+        form.addRegion("table");
+        const at = form.document.regions.length - 1;
+        Timer.After(0, () => form.openRegionSettings(at));
+    }
+    static MnuInsertImage_Click(form) {
+        Dialog.OpenFile("Insert an image",
+                        { Filters: [["Images",
+                                     "*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff"],
+                                    ["Every file", "*"]] },
+                        (path) => form.insertImage(path));
+    }
+    /* ------------------------------------------------------ drag and drop */
+
+    /* A file dropped on the sheet: a paper opens, a table or a picture is
+     * placed where it fell.  `--drop=<path>` hands the same paths for a
+     * test. */
+    static PageCanvas_FileDrop(form, paths, x, y) {
+        form.dropFiles(paths, form.sheetPoint(x, y));
+    }
+
+    static dropPoint(form) {
+        const margins = form.pageMargins();
+        return { page: form.currentPageNumber(),
+                 x: margins.left,
+                 y: Document.contentTop(form.document) };
+    }
+
+    static dropFiles(form, paths, point) {
+        if (!form.canEdit()) return;
+        if (!form.document || !Array.isArray(paths) || !paths.length)
+            return;
+        for (let i = 0; i < paths.length; i++) {
+            const path = paths[i];
+            const ext = Path.Extension(path).toLowerCase();
+            if (ext === "mpaper") {
+                if (paths.length > 1)
+                    form.Status.Text = "A paper replaces the sheet; only " +
+                                       Path.Name(path) + " is opened";
+                form.whenSaved(() => form.open(path));
+                return;
+            }
+            if (["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"]
+                    .indexOf(ext) >= 0) {
+                form.insertImage(path, point);
+                continue;
+            }
+            if (["csv", "tsv", "txt"].indexOf(ext) >= 0) {
+                form.insertDataFile(path, point);
+                continue;
+            }
+            if (ext === "xlsx") {
+                form.importXlsx(path, point);
+                continue;
+            }
+            Message.Warning("This file is not a paper, a table, " +
+                            "a spreadsheet or an image: {0}",
+                            Path.Name(path));
+        }
+    }
+
+    /* An `.xlsx` becomes the CSV source of a data region: the first row is
+     * the header, every row padded to the sheet's width.  A workbook with
+     * several sheets asks which one. */
+    static importXlsx(form, path, point) {
+        if (!form.canEdit())
+            return;
+        try {
+            if (typeof Xlsx === "undefined" || !Xlsx.Available)
+                throw new Error("this build of Bintana has no libxml2, " +
+                                "which reading a workbook needs");
+            const names = Xlsx.Sheets(path);
+            if (!names.length) {
+                form.Status.Text = "The workbook has no sheets";
+                return;
+            }
+            if (names.length === 1)
+                form.readXlsxSheet(path, 0, point);
+            else
+                form.chooseXlsxSheet(path, names, point);
+        } catch (error) {
+            Message.Error("Could not read {0}: {1}", Path.Name(path),
+                          error.message);
+        }
+    }
+
+    static readXlsxSheet(form, path, which, point) {
+        if (!form.canEdit())
+            return;
+        try {
+            const sheet = Xlsx.ReadSheet(path, which, {
+                MaxRows: 5000, MaxColumns: 100, FillMerges: true
+            });
+            const text = Data.sheetCsv(sheet);
+            if (!text) {
+                form.Status.Text = "The sheet is empty";
+                return;
+            }
+            form.insertDataSource(text, point, "Import a spreadsheet");
+            form.Status.Text = "Imported " + sheet.Name + " · " +
+                               sheet.Rows.length + " rows" +
+                               (sheet.Truncated ? " (the first 5000)" : "");
+        } catch (error) {
+            Message.Error("Could not read the sheet: {0}", error.message);
+        }
+    }
+
+    static chooseXlsxSheet(form, path, names, point) {
+        const dlg = new Form();
+        dlg.Text = "Import a spreadsheet";
+        dlg.Modal = true;
+        dlg.Width = 440;
+        dlg.Height = 200;
+        const panel = new Panel();
+        panel.X = 0;
+        panel.Y = 0;
+        panel.Width = 440;
+        panel.Height = 200;
+        panel.Arrangement = "Vertical";
+        panel.Spacing = 8;
+        panel.Margin = 12;
+        panel.HAlign = "Fill";
+        const label = new Label();
+        label.Text = "Sheet from " + Path.Name(path);
+        label.Wrap = true;
+        label.HAlign = "Fill";
+        panel.Add(label);
+        const combo = new ComboBox();
+        combo.Items = names;
+        combo.Index = 0;
+        combo.HExpand = true;
+        panel.Add(combo);
+        const row = new Panel();
+        row.Arrangement = "Horizontal";
+        row.Spacing = 8;
+        row.HAlign = "End";
+        const cancel = new Button();
+        cancel.Text = "Cancel";
+        cancel.Width = 100;
+        cancel.Height = 32;
+        cancel.Cancel = true;
+        cancel.On("Click", () => dlg.Close());
+        row.Add(cancel);
+        const ok = new Button();
+        ok.Text = "Import";
+        ok.Width = 100;
+        ok.Height = 32;
+        ok.On("Click", () => {
+            const index = combo.Index;
+            dlg.Close();
+            form.readXlsxSheet(path, index, point);
+        });
+        row.Add(ok);
+        panel.Add(row);
+        dlg.Add(panel);
+        dlg.Show();
+    }
+
+    static insertDataFile(form, path, point) {
+        if (!form.canEdit()) return;
+        try {
+            let text = File.Load(path);
+            if (Path.Extension(path).toLowerCase() === "tsv")
+                text = text.split("\t").join(",");
+            form.insertDataSource(text, point, "Drop a data file");
+            form.Status.Text = "Dropped " + Path.Name(path);
+        } catch (error) {
+            Message.Error("Could not insert {0}: {1}", path, error.message);
+        }
+    }
+
+    static insertDataSource(form, text, point, label) {
+        const page = form.pageSize();
+        const margins = form.pageMargins();
+        const width = page.width - margins.left - margins.right;
+        const height = 280;
+        const table = Data.parse(text);
+        const data = {
+            type: "data", source: text, xcolumn: "", ycolumn: "",
+            chart: "scatter", degree: 1, bins: 0,
+            model: "polynomial", palette: "default", band: "none"
+        };
+        if (table.headers.length >= 2) {
+            data.xcolumn = table.headers[0];
+            data.ycolumn = table.headers[1];
+        } else if (table.headers.length) {
+            data.xcolumn = table.headers[0];
+        }
+        if (point) {
+            data.page = point.page;
+            data.x = Math.max(0, Math.min(page.width - width, point.x));
+            data.y = Math.max(0, Math.min(page.height - height, point.y));
+            data.width = width;
+            data.height = height;
+        }
+        form.document.regions.push(data);
+        if (!point)
+            form.placeNewRegion(data);
+        form.rebuild();
+        form.recalculate();
+        form.dirty = true;
+        form.commit(label);
+        const at = form.document.regions.indexOf(data);
+        form.pageSelection = at;
+        form.renderPageView();
+        form.revealRegion(at);
+    }
+
+    static insertImage(form, path, point) {
+        if (!form.canEdit()) return;
+        try {
+            const bytes = File.LoadBytes(path);
+            form.insertImageBytes(bytes, Path.Name(path), point,
+                                  point ? "Drop an image" : "Insert image",
+                                  !point);
+        } catch (error) {
+            Message.Error("Could not insert {0}: {1}", path, error.message);
+        }
+    }
+
+    static insertImageBytes(form, bytes, alt, point, label, settings) {
+        const bitmap = Bitmap.FromBytes(bytes);
+        if (!bitmap || !(bitmap.Width > 0) || !(bitmap.Height > 0))
+            throw new Error("there is no image");
+        const page = form.pageSize();
+        const margins = form.pageMargins();
+        const content = page.width - margins.left - margins.right;
+        const width = Math.min(bitmap.Width, content);
+        const height = width * bitmap.Height / bitmap.Width;
+        const data = {
+            type: "image",
+            data: bytes.ToBase64(),
+            pixelWidth: bitmap.Width,
+            pixelHeight: bitmap.Height,
+            crop: { x: 0, y: 0, width: bitmap.Width, height: bitmap.Height },
+            alt: alt || "Image"
+        };
+        if (point) {
+            data.page = point.page;
+            data.x = Math.max(0, Math.min(page.width - width,
+                                          point.x - width / 2));
+            data.y = Math.max(0, Math.min(page.height - height, point.y));
+            data.width = width;
+            data.height = height;
+        }
+        form.document.regions.push(data);
+        if (!point) {
+            form.placeNewRegion(data);
+            data.width = width;
+            data.height = height;
+        }
+        form.rebuild();
+        form.recalculate();
+        form.dirty = true;
+        form.commit(label);
+        const at = form.document.regions.indexOf(data);
+        form.pageSelection = at;
+        form.renderPageView();
+        form.revealRegion(at);
+        if (settings)
+            Timer.After(0, () => form.openRegionSettings(at));
+    }
+    static MnuInsertMatrix_Click(form) { form.addRegion("matrix"); }
+    static MnuInsertMatrixFormula_Click(form) { form.insertMatrix(); }
+    static MnuInsertSolve_Click(form) { form.addRegion("solve"); }
+    static MnuInsertOde_Click(form) { form.addRegion("ode"); }
+    static MnuInsertPage_Click(form) { form.addRegion("pagebreak"); }
+
+    /* ------------------------------------------------------- preferences */
+
+    static loadPreferences(form) {
+        const get = (key, fallback) => {
+            try {
+                return Settings.Get(key, fallback);
+            } catch (error) {
+                return fallback;
+            }
+        };
+        form.prefs = {
+            auto: get("autoCalculate", true) !== false,
+            delay: Math.max(50, Math.min(5000, Number(get("calculateDelay", 250)) || 250)),
+            sidebar: get("showSidebar", true) !== false,
+            reopen: get("reopenLast", false) === true,
+            recent: Math.max(0, Math.min(20, Number(get("recentCount", 8)) || 0)),
+            precision: Document.precisionValue(get("defaultPrecision", 10))
+        };
+        form.recentFiles = [];
+        const recent = get("recentFiles", []);
+        if (Array.isArray(recent))
+            for (let i = 0; i < recent.length; i++)
+                if (typeof recent[i] === "string" && recent[i])
+                    form.recentFiles.push(recent[i]);
+        form.autoCalc = form.prefs.auto;
+        const width = Number(get("sidebarWidth", 270));
+        form.sidebarWidth = Math.max(160, Math.min(600,
+            Number.isFinite(width) ? width : 270));
+    }
+
+    static savePreference(form, key, value) {
+        try {
+            Settings.Set(key, value);
+        } catch (error) {
+            Logger.Warning("math-papper: could not keep a setting: " + error.message);
+        }
+    }
+
+    /* Menu items built from data: recent files, zoom presets, Greek
+     * letters, and the check items' starting ticks. */
+    static buildMenus(form) {
+        form.zoomPresets = [0.5, 0.75, 1, 1.25, 1.5, 2];
+        form.MnuViewZoom.Items = form.zoomPresets.map((z) => Math.round(z * 100) + "%");
+        form.greekLetters = "αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΦΨΩ".split("");
+        form.MnuInsertGreek.Items = form.greekLetters;
+        form.MnuViewToolbar.Value = true;
+        form.MnuViewFormatBar.Value = true;
+        form.MnuViewSidebar.Value = true;
+        form.MnuViewStatus.Value = true;
+        form.MnuMathAuto.Value = form.autoCalc;
+        form.AutoCalc.Active = form.autoCalc;
+        form.showRecent();
+        form.buildTemplates();
+        form.buildExamples();
+        form.syncZoomMenu();
+    }
+
+    /* One decision for the menu's Open recent and the welcome page's list:
+     * the same papers, in the same order, with the folder beside a name that
+     * two papers can share.  **With nothing to go back to, the door to
+     * suggest is the other one** -- a first run's blue button is New, while
+     * after one paper it is Open. */
+    static showRecent(form) {
+        const items = form.recentFiles.slice(0, form.prefs.recent);
+        const labels = items.map((path) =>
+            Path.Name(path) + "  —  " + Path.Parent(path));
+        form.MnuFileRecent.Items = labels;
+        form.MnuFileRecent.Enabled = items.length > 0;
+
+        const empty = items.length === 0;
+        form.WelcomeRecent.Items = empty ? [Locale.Text("(none yet)")] : labels;
+        form.LblWelcomeRecent.Visible = !empty;
+        form.WelcomeRecent.Visible    = !empty;
+        form.WelcomeRecent.Enabled    = !empty;
+        form.BtnWelcomeOpen.Style = empty ? "" : "suggested-action";
+        form.BtnWelcomeNew.Style  = empty ? "suggested-action" : "";
+    }
+
+    /* The papers that show what the program does, from the project's
+     * examples folder; a build without them has an empty, disabled menu. */
+    static buildExamples(form) {
+        form.exampleFiles = [];
+        const dir = Path.Join(Application.Directory, "examples");
+        let names = [];
+        try {
+            names = Directory.List(dir, "*.mpaper");
+        } catch (error) {
+            names = [];
+        }
+        names.sort();
+        for (let i = 0; i < names.length; i++) {
+            const name = Path.Name(names[i]);
+            if (Path.Extension(name).toLowerCase() !== "mpaper")
+                continue;
+            form.exampleFiles.push(Path.Join(dir, name));
+        }
+        form.MnuFileExamples.Items = form.exampleFiles.map((path) =>
+            Path.Stem(Path.Name(path)).split("-").join(" "));
+        form.MnuFileExamples.Enabled = form.exampleFiles.length > 0;
+    }
+
+    static rememberRecent(form, path) {
+        if (!path || !form.prefs || form.prefs.recent <= 0)
+            return;
+        const list = [path];
+        for (let i = 0; i < form.recentFiles.length; i++)
+            if (form.recentFiles[i] !== path)
+                list.push(form.recentFiles[i]);
+        form.recentFiles = list.slice(0, 20);
+        form.savePreference("recentFiles", form.recentFiles);
+        form.savePreference("lastFile", path);
+        form.showRecent();
+    }
+
+    static MnuFileRecent_Click(form, index) { form.openRecent(index); }
+
+    /* A row of the welcome page's list is the menu's entry of the same
+     * index, so it opens the same paper.  The selection is dropped
+     * afterwards: choosing the paper that is already chosen is not a change,
+     * and GTK rightly does not report one -- so the same row twice would do
+     * nothing the second time. */
+    static WelcomeRecent_Select(form) {
+        const index = form.WelcomeRecent.Index;
+        form.WelcomeRecent.Index = -1;
+        if (index >= 0)
+            form.openRecent(index);
+    }
+
+    static openRecent(form, index) {
+        const path = form.recentFiles[index];
+        if (!path)
+            return;
+        if (!File.Exists(path)) {
+            Message.Warning("{0} is not there any more", path);
+            form.recentFiles.splice(index, 1);
+            form.savePreference("recentFiles", form.recentFiles);
+            form.showRecent();
+            return;
+        }
+        form.whenSaved(() => form.open(path));
+    }
+
+    static buildTemplates(form) {
+        form.templateFiles = [];
+        const dir = Path.Join(Application.Directory, "templates");
+        let names = [];
+        try {
+            names = Directory.List(dir, "*.mpaper");
+        } catch (error) {
+            names = [];
+        }
+        names.sort();
+        for (let i = 0; i < names.length; i++) {
+            const name = Path.Name(names[i]);
+            if (Path.Extension(name).toLowerCase() !== "mpaper")
+                continue;
+            form.templateFiles.push(Path.Join(dir, name));
+        }
+        form.MnuFileTemplates.Items = form.templateFiles.map((path) =>
+            Path.Stem(Path.Name(path)).split("-").join(" "));
+        form.MnuFileTemplates.Enabled = form.templateFiles.length > 0;
+    }
+
+    /* A template opens as an untitled paper: the file is a starting point,
+     * not the document. */
+    static MnuFileTemplates_Click(form, index) {
+        const path = form.templateFiles ? form.templateFiles[index] : null;
+        if (!path)
+            return;
+        form.whenSaved(() => {
+            try {
+                const document = Document.parse(File.Load(path));
+                form.newDocument(document, "");
+                form.dirty = true;
+                form.updateTitle();
+                form.updateStatus();
+                form.Status.Text = "New paper from " +
+                                   Path.Stem(Path.Name(path)).split("-").join(" ");
+            } catch (error) {
+                Message.Error("Could not open the template {0}: {1}",
+                              Path.Name(path), error.message);
+            }
+        });
+    }
+
+    static MnuFileExamples_Click(form, index) {
+        const path = form.exampleFiles ? form.exampleFiles[index] : null;
+        if (path)
+            form.whenSaved(() => form.open(path));
+    }
+
+    static syncZoomMenu(form) {
+        if (!form.zoomPresets)
+            return;
+        const at = form.zoomPresets.indexOf(form.pageZoom || 1);
+        form.MnuViewZoom.Value = at;
+    }
+
+    /* --------------------------------------------------- unsaved changes */
+
+    /* Run `then` once the paper may be replaced: at once when it has no
+     * unsaved changes; otherwise after Save, Discard or Cancel. */
+    static whenSaved(form, then) {
+        if (!form.dirty || !form.document) {
+            then();
+            return;
+        }
+        const name = form.path ? Path.Name(form.path) : "This paper";
+        const dlg = new Form();
+        dlg.Text = "Unsaved changes";
+        dlg.Modal = true;
+        dlg.Resizable = false;
+        dlg.Width = 470;
+        dlg.Height = 170;
+
+        const panel = new Panel();
+        panel.Arrangement = "Vertical";
+        panel.Spacing = 16;
+        panel.Margin = 16;
+        panel.HAlign = "Fill";
+        panel.VAlign = "Center";
+
+        const message = new Label();
+        message.Text = Locale.Text("{0} has changes that are not saved. What should be done with them?",
+                                   name);
+        message.Wrap = true;
+        message.HAlign = "Start";
+        panel.Add(message);
+
+        const row = new Panel();
+        row.Arrangement = "Horizontal";
+        row.Spacing = 8;
+        row.HAlign = "End";
+
+        const discard = new Button();
+        discard.Text = "Discard without saving";
+        discard.On("Click", () => {
+            dlg.Close();
+            Timer.After(0, () => {
+                form.dirty = false;
+                form.forgetRecovery();
+                then();
+            });
+        });
+        const cancel = new Button();
+        cancel.Text = "Cancel";
+        cancel.Cancel = true;
+        cancel.On("Click", () => dlg.Close());
+        const save = new Button();
+        save.Text = "Save";
+        save.Default = true;
+        save.Style = "suggested-action";
+        save.On("Click", () => {
+            dlg.Close();
+            /* The dialog has to be gone before the main window is closed or
+             * the file chooser is opened over it. */
+            Timer.After(0, () => form.saveThen(then));
+        });
+        row.Add(discard);
+        row.Add(cancel);
+        row.Add(save);
+        panel.Add(row);
+        dlg.Add(panel);
+        dlg.Show();
+        /* Enter saves, Escape cancels, and the safe choice starts focused. */
+        Timer.After(0, () => save.SetFocus());
+    }
+
+    /* Save, asking for a path when the paper has none, and run `then` only
+     * when the file was written. */
+    static saveThen(form, then) {
+        if (!form.canEdit())
+            return;
+        if (form.path) {
+            form.save(form.path);
+            if (then && !form.dirty)
+                then();
+            return;
+        }
+        Dialog.SaveFile("Save the calculation paper",
+                        { Name: "paper.mpaper",
+                          Filters: [["Math Papper", "*.mpaper"],
+                                    ["All files", "*"]] },
+                        (path) => {
+            form.save(path);
+            if (then && !form.dirty)
+                then();
+        });
+    }
+
+
+    /* ---------------------------------------------------------- File menu */
+
+    static MnuFileClose_Click(form) {
+        form.whenSaved(() => form.closePaper());
+    }
+
+    /* ---------------------------------------------------------- Edit menu */
+
+    static selectedView(form) {
+        const index = form.pageSelection;
+        return index >= 0 && index < form.views.length ? form.views[index] : null;
+    }
+
+    static MnuEditCut_Click(form) {
+        if (!form.canEdit()) return;
+        const view = form.selectedView();
+        if (!view)
+            return;
+        form.copyRegion(view);
+        form.deleteSelected();
+        form.Status.Text = "The region is on the clipboard";
+    }
+
+    static MnuEditCopyRegion_Click(form) {
+        const view = form.selectedView();
+        if (view)
+            form.copyRegion(view);
+    }
+
+    static MnuEditCopyImage_Click(form) {
+        const index = form.pageSelection;
+        const region = index >= 0 && form.document
+                     ? form.document.regions[index] : null;
+        if (!region || region.type === "pagebreak") {
+            form.Status.Text = "Select a region first";
+            return;
+        }
+        form.copyRegionImage(region);
+    }
+
+    static MnuEditDuplicate_Click(form) {
+        if (!form.canEdit()) return;
+        const view = form.selectedView();
+        if (view)
+            form.duplicateRegion(view);
+    }
+
+    static MnuEditPreferences_Click(form) {
+        PreferencesForm.edit(form.prefs, (prefs) => {
+            form.prefs = prefs;
+            form.savePreference("autoCalculate", prefs.auto);
+            form.savePreference("calculateDelay", prefs.delay);
+            form.savePreference("showSidebar", prefs.sidebar);
+            form.savePreference("reopenLast", prefs.reopen);
+            form.savePreference("recentCount", prefs.recent);
+            form.savePreference("defaultPrecision", prefs.precision);
+            form.setAutoCalc(prefs.auto);
+            form.showRecent();
+            form.Status.Text = "Preferences saved";
+        });
+    }
+
+    /* --------------------------------------------------------------- Find */
+
+    static MnuEditFind_Click(form) { form.openFind(); }
+    static BtnFind_Click(form) { form.openFind(); }
+    static MnuEditFindNext_Click(form) { form.findNext(1); }
+
+    static openFind(form) {
+        if (!form.findPanel) {
+            const panel = new Panel();
+            panel.Arrangement = "Vertical";
+            panel.Spacing = 4;
+            panel.Margin = 6;
+
+            const findRow = new Panel();
+            findRow.Arrangement = "Horizontal";
+            findRow.Spacing = 4;
+            const box = new TextBox();
+            box.Width = 220;
+            box.Placeholder = "Find in formulas and text";
+            box.On("Activate", () => form.findNext(1));
+            box.On("Change", () => form.findNext(0));
+            const previous = new Button();
+            previous.Icon = "go-up-symbolic";
+            previous.Tooltip = "Previous match";
+            previous.On("Click", () => form.findNext(-1));
+            const next = new Button();
+            next.Icon = "go-down-symbolic";
+            next.Tooltip = "Next match (F3)";
+            next.On("Click", () => form.findNext(1));
+            const count = new Label();
+            count.Width = 70;
+            count.Style = "dim-label";
+            findRow.Add(box);
+            findRow.Add(previous);
+            findRow.Add(next);
+            findRow.Add(count);
+
+            const replaceRow = new Panel();
+            replaceRow.Arrangement = "Horizontal";
+            replaceRow.Spacing = 4;
+            const replacement = new TextBox();
+            replacement.Width = 220;
+            replacement.Placeholder = "Replace with";
+            replacement.On("Activate", () => form.replaceCurrent());
+            const replace = new Button();
+            replace.Text = "Replace";
+            replace.Tooltip = "Replace the match in the selected region";
+            replace.On("Click", () => form.replaceCurrent());
+            const all = new Button();
+            all.Text = "All";
+            all.Tooltip = "Replace every match in the paper";
+            all.On("Click", () => form.replaceAll());
+            replaceRow.Add(replacement);
+            replaceRow.Add(replace);
+            replaceRow.Add(all);
+
+            const optionRow = new Panel();
+            optionRow.Arrangement = "Horizontal";
+            optionRow.Spacing = 12;
+            const matchCase = new CheckButton();
+            matchCase.Text = "Match case";
+            matchCase.On("Click", () => {
+                form.findCase = matchCase.Active === true;
+                form.findNext(0);
+            });
+            const wholeWord = new CheckButton();
+            wholeWord.Text = "Whole word";
+            wholeWord.On("Click", () => {
+                form.findWord = wholeWord.Active === true;
+                form.findNext(0);
+            });
+            optionRow.Add(matchCase);
+            optionRow.Add(wholeWord);
+
+            panel.Add(findRow);
+            panel.Add(replaceRow);
+            panel.Add(optionRow);
+            form.findPanel = panel;
+            form.findBox = box;
+            form.findCount = count;
+            form.replaceBox = replacement;
+            form.findCaseBox = matchCase;
+            form.findWordBox = wholeWord;
+        }
+        Popover.Show(form.findPanel, form.BtnFind, { Position: "Bottom" });
+        Timer.After(0, () => {
+            form.findBox.SetFocus();
+            form.findBox.SelectAll();
+        });
+    }
+
+    /* The occurrences the paper holds, in reading order.  A text region
+     * gives its plain words and the offsets the sheet can highlight; a
+     * formula, solve, ODE or plot gives its fields, without an offset. */
+    static findOptions(form) {
+        return { matchCase: form.findCase === true,
+                 wholeWord: form.findWord === true };
+    }
+
+    static findMatches(form, query) {
+        const q = String(query || "").trim();
+        const out = [];
+        if (!q || !form.document)
+            return out;
+        const options = form.findOptions();
+        for (let i = 0; i < form.document.regions.length; i++) {
+            const region = form.document.regions[i];
+            if (region.type === "text") {
+                const plain = region.rich
+                            ? Rich.plain(region.source || "")
+                            : (region.source || "");
+                const found = Document.findOccurrences(plain, q, options);
+                for (let k = 0; k < found.length; k++)
+                    out.push({ index: i, start: found[k].index,
+                               end: found[k].index + found[k].length,
+                               highlight: true });
+                continue;
+            }
+            const fields = [region.source, region.equations, region.expression,
+                            region.label, region.result];
+            for (let f = 0; f < fields.length; f++) {
+                if (typeof fields[f] !== "string")
+                    continue;
+                const found = Document.findOccurrences(fields[f], q, options);
+                for (let k = 0; k < found.length; k++)
+                    out.push({ index: i, start: -1, end: -1,
+                               highlight: false });
+            }
+        }
+        return out;
+    }
+
+    /* `direction` 1 goes to the next occurrence after the one on screen, -1
+     * to the one before, 0 stays on the first one from the selection on. */
+    static findNext(form, direction) {
+        const query = form.findBox ? form.findBox.Text : "";
+        const matches = form.findMatches(query);
+        const key = String(query || "") + "\u0000" +
+                    (form.findCase ? "1" : "0") + (form.findWord ? "1" : "0");
+        if (key !== form.findKey) {
+            form.findKey = key;
+            form.findAt = -1;
+        }
+        if (form.findCount)
+            form.findCount.Text = query ? (matches.length ? "" : "No match") : "";
+        if (!matches.length) {
+            form.findHit = null;
+            form.findAt = -1;
+            if (form.document)
+                form.PageCanvas.Redraw();
+            return;
+        }
+        let at = form.findAt;
+        if (direction === 0 || at < 0 || at >= matches.length) {
+            at = 0;
+            for (let i = 0; i < matches.length; i++)
+                if (matches[i].index >= form.pageSelection) {
+                    at = i;
+                    break;
+                }
+        } else {
+            at = (at + direction + matches.length) % matches.length;
+        }
+        form.findAt = at;
+        const hit = matches[at];
+        if (form.sheetEdit)
+            form.finishSheetEdit();
+        form.pageSelection = hit.index;
+        form.findHit = hit.highlight
+                     ? { index: hit.index, start: hit.start, end: hit.end }
+                     : null;
+        form.updateSelectionInfo();
+        form.renderPageView();
+        form.revealRegion(hit.index);
+        if (form.findCount)
+            form.findCount.Text = (at + 1) + " of " + matches.length;
+        form.Status.Text = "Region " + (hit.index + 1) + " · " + (at + 1) +
+                           " of " + matches.length + " for “" + query + "”";
+    }
+
+    /* Replace in the selected region, or the next match when that one holds
+     * none; the paper is rebuilt and the change is one undo step. */
+    static replaceCurrent(form) {
+        if (!form.canEdit()) return;
+        if (!form.findBox || !form.replaceBox || !form.document)
+            return;
+        const query = form.findBox.Text, replacement = form.replaceBox.Text;
+        const at = form.pageSelection;
+        const region = at >= 0 ? form.document.regions[at] : null;
+        if (!region) {
+            form.findNext(1);
+            return;
+        }
+        if (form.sheetEdit)
+            form.finishSheetEdit();
+        form.flushEdits();
+        const count = Document.replaceIn(region, query, replacement,
+                                         form.findOptions());
+        if (!count) {
+            form.Status.Text = "No “" + query + "” in region " + (at + 1);
+            form.findNext(1);
+            return;
+        }
+        form.rebuild();
+        form.recalculate();
+        form.dirty = true;
+        form.commit("Replace");
+        form.Status.Text = "Replaced " + count + " in region " + (at + 1);
+        form.findNext(0);
+    }
+
+    /* Replace every match in the paper, in one undo step. */
+    static replaceAll(form) {
+        if (!form.canEdit()) return;
+        if (!form.findBox || !form.replaceBox || !form.document)
+            return;
+        if (form.sheetEdit)
+            form.finishSheetEdit();
+        form.flushEdits();
+        const count = Document.replaceText(form.document, form.findBox.Text,
+                                           form.replaceBox.Text, undefined,
+                                           form.findOptions());
+        if (!count) {
+            form.Status.Text = "No “" + form.findBox.Text + "” to replace";
+            return;
+        }
+        form.rebuild();
+        form.recalculate();
+        form.dirty = true;
+        form.commit("Replace all");
+        form.Status.Text = "Replaced " + count + " match" + (count === 1 ? "" : "es");
+        form.findNext(0);
+    }
+
+    /* ---------------------------------------------------------- View menu */
+
+    static MnuViewToolbar_Click(form, on) { form.Toolbar.Visible = on !== false; }
+    static MnuViewFormatBar_Click(form, on) { form.FormatBar.Visible = on !== false; }
+    static MnuViewStatus_Click(form, on) { form.Status.Visible = on !== false; }
+    static MnuViewSidebar_Click(form, on) {
+        form.setSidebar(on === undefined ? !form.sidebarVisible : on !== false);
+    }
+    static MnuViewPalette_Click(form) { form.showSideTab(0); }
+
+    static showSideTab(form, index) {
+        form.setSidebar(true);
+        form.SideTabs.Current = index;
+        if (index === 3)
+            form.refreshPages();
+    }
+
+    static MnuViewPages_Click(form) { form.showSideTab(1); }
+
+    static pagesVisible(form) {
+        return form.sidebarVisible && form.SideTabs.Current === 1;
+    }
+
+    /* A thumbnail per page, drawn at a quarter size; the current page has a
+     * blue border.  The tab builds them when it is shown, not on every
+     * keystroke. */
+    static refreshPages(form) {
+        if (!form.document || !form.PagesHost)
+            return;
+        if (form.passJob || Engine.passing) {
+            form.schedulePages();
+            return;
+        }
+        form.pagesDirty = false;
+        form.pagesTimer = null;
+        const host = form.PagesHost;
+        host.Clear();
+        form.pageThumbs = [];
+        const page = Document.pageOf(form.document);
+        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const scale = 0.25;
+        const width = Math.max(80, Math.round(page.width * scale));
+        const height = Math.max(60, Math.round(page.height * scale));
+        for (let n = 1; n <= pages; n++) {
+            let bitmap = null;
+            try {
+                bitmap = Pdf.pageBitmap(form.document, n, scale, form.engine);
+            } catch (error) {
+                bitmap = null;
+            }
+            const row = new Panel();
+            row.Arrangement = "Vertical";
+            row.Spacing = 2;
+            row.HAlign = "Center";
+            const area = new DrawingArea();
+            area.Width = width;
+            area.Height = height;
+            area.Tooltip = "Page " + n;
+            const at = n;
+            area.On("Draw", (p) => {
+                p.Color = "#ffffff";
+                p.Rectangle(0, 0, width, height);
+                p.Fill();
+                if (bitmap)
+                    p.Image(bitmap, 0, 0, width, height);
+                /* Every page has a hairline edge, or a white thumbnail on the
+                 * sidebar's own background is a page nobody can see the shape
+                 * of; the page in view takes the blue one. */
+                p.Color = "#b6b6b6";
+                p.LineWidth = 1;
+                p.Rectangle(1, 1, width - 2, height - 2);
+                p.Stroke();
+                if (form.currentPageNumber() === at) {
+                    p.Color = "#3584e4";
+                    p.LineWidth = 2;
+                    p.Rectangle(1, 1, width - 2, height - 2);
+                    p.Stroke();
+                }
+            });
+            area.On("MouseDown", (x, y, button) => {
+                if (button === 1)
+                    form.goToPage(at);
+            });
+            row.Add(area);
+            const label = new Label();
+            label.Text = "Page " + n;
+            label.HAlign = "Center";
+            label.Style = "dim-label";
+            row.Add(label);
+            host.Add(row);
+            form.pageThumbs.push(area);
+        }
+        form.pagesAt = form.pageAtTop();
+        form.pagesCount = pages;
+    }
+
+    /* The current page's border: only the page that lost it and the one that
+     * took it are drawn again. */
+    static markPages(form, previous) {
+        if (!form.pageThumbs)
+            return;
+        const was = form.pageThumbs[(previous || 0) - 1];
+        const now = form.pageThumbs[form.pagesAt - 1];
+        if (was)
+            was.Redraw();
+        if (now && now !== was)
+            now.Redraw();
+    }
+
+    /* Coalesce the rebuilds a burst of edits would ask for. */
+    static schedulePages(form) {
+        form.pagesDirty = true;
+        if (!form.pagesVisible() || form.pagesTimer)
+            return;
+        form.pagesTimer = Timer.After(400, () => {
+            form.pagesTimer = null;
+            if (!form.pagesVisible() || !form.pagesDirty)
+                return;
+            if (form.passJob || form.sceneWork.length) {
+                form.schedulePages();
+                return;
+            }
+            form.refreshPages();
+        });
+    }
+
+    static MnuViewZoom_Click(form, index) {
+        const zoom = form.zoomPresets[index];
+        if (zoom)
+            form.setPageZoom(zoom);
+    }
+
+    static MnuViewZoomWidth_Click(form) {
+        const size = form.sheetSize();
+        const room = Math.max(200, form.Scroll.Width - 2 * size.pad - 24);
+        form.setPageZoom(room / (size.width * Document.CanvasUnits));
+    }
+
+    static MnuViewPage_Click(form) {
+        if (!form.document)
+            return;
+        const pages = Math.max(1, Pdf.pageCount(form.document));
+        AskText.Prompt("Page (1–" + pages + ")", (text) => {
+            const page = Math.floor(Number(text));
+            if (page >= 1 && page <= pages)
+                form.goToPage(page);
+            else
+                form.Status.Text = "There is no page " + text;
+        }, { Title: "Go to page", Initial: String(form.currentPageNumber()) });
+    }
+
+    static goToPage(form, page) {
+        if (!form.document)
+            return;
+        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const at = Math.max(1, Math.min(pages, Math.floor(Number(page) || 1)));
+        form.pageSelection = -1;
+        form.updateSelectionInfo();
+        form.Scroll.ScrollY = Math.max(0, form.sheetPageY(at) - 20);
+        form.updateStatus();
+        form.PageCanvas.SetFocus();
+    }
+
+    static stepPage(form, direction) {
+        if (!form.document)
+            return;
+        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const at = Math.max(1, Math.min(pages,
+                                        form.currentPageNumber() + direction));
+        form.goToPage(at);
+    }
+
+    static MnuViewProblems_Click(form) { form.showProblems(); }
+
+    /* Problems: Previous and Next walk the list without closing it. */
+    static stepProblem(form, step) {
+        const problems = form.problems || [];
+        if (!problems.length)
+            return;
+        if (form.problemAt < 0)
+            form.problemAt = step > 0 ? 0 : problems.length - 1;
+        else
+            form.problemAt = (form.problemAt + step + problems.length) %
+                             problems.length;
+        form.jumpToProblem(problems[form.problemAt]);
+    }
+
+    static jumpToProblem(form, problem) {
+        if (!problem || !form.document)
+            return;
+        form.pageSelection = problem.index;
+        form.updateSelectionInfo();
+        form.renderPageView();
+        form.revealRegion(problem.index);
+        form.Status.Text = problem.error;
+    }
+
+    static showProblems(form) {
+        if (!form.document)
+            return;
+        if (!form.problemsPanel) {
+            const panel = new Panel();
+            panel.Arrangement = "Vertical";
+            panel.Spacing = 4;
+            panel.Margin = 6;
+            panel.Width = 420;
+            const title = new Label();
+            title.Text = "Problems";
+            title.Style = "heading";
+            title.HAlign = "Start";
+            panel.Add(title);
+            const list = new Panel();
+            list.Arrangement = "Vertical";
+            list.Spacing = 2;
+            list.HAlign = "Fill";
+            list.HExpand = true;
+            list.Width = 400;
+            const scroller = new Scroller();
+            scroller.Scrollbars = "Vertical";
+            scroller.HExpand = true;
+            scroller.Width = 400;
+            scroller.Height = 300;
+            scroller.Add(list);
+            panel.Add(scroller);
+            form.problemsScroller = scroller;
+            const nav = new Panel();
+            nav.Arrangement = "Horizontal";
+            nav.Spacing = 6;
+            nav.HAlign = "End";
+            const previous = new Button();
+            previous.Text = "Previous";
+            previous.Width = 110;
+            previous.Height = 32;
+            previous.On("Click", () => form.stepProblem(-1));
+            nav.Add(previous);
+            const next = new Button();
+            next.Text = "Next";
+            next.Width = 110;
+            next.Height = 32;
+            next.On("Click", () => form.stepProblem(1));
+            nav.Add(next);
+            panel.Add(nav);
+            form.problemsPanel = panel;
+            form.problemsList = list;
+        }
+        const list = form.problemsList;
+        list.Clear();
+        const problems = [];
+        for (let i = 0; i < form.document.regions.length; i++) {
+            const error = form.regionError(form.document.regions[i]);
+            const warning = form.regionWarning(form.document.regions[i]);
+            if (error)
+                problems.push({ index: i, error: error });
+            else if (warning)
+                problems.push({ index: i, error: "Warning: " + warning });
+        }
+        if (!problems.length) {
+            const none = new Label();
+            none.Text = "No errors";
+            none.HAlign = "Start";
+            list.Add(none);
+        }
+        for (let p = 0; p < problems.length; p++) {
+            const problem = problems[p];
+            const region = form.document.regions[problem.index];
+            const button = new Button();
+            button.Text = "Region " + (problem.index + 1) + " · " +
+                          form.regionLabel(region) + " — " + problem.error;
+            button.Tooltip = problem.error;
+            button.Style = "flat";
+            button.HAlign = "Fill";
+            button.Ellipsize = "End";
+            button.Width = 396;
+            button.On("Click", () => form.jumpToProblem(problem));
+            list.Add(button);
+        }
+        /* A popover tall enough for its list and no taller: one problem
+         * should not leave 300 points of blank paper under it. */
+        form.problemsScroller.Height =
+            Math.min(300, Math.max(56, problems.length * 34 + 8));
+        form.problems = problems;
+        form.problemAt = -1;
+        Popover.Show(form.problemsPanel,
+                     form.Status.Visible ? form.Status : form.PageCanvas,
+                     { Position: "Top" });
+    }
+
+    static BtnZoomMenu_Click(form) {
+        if (!form.zoomPanel) {
+            const panel = new Panel();
+            panel.Arrangement = "Vertical";
+            panel.Spacing = 2;
+            panel.Margin = 6;
+            const presets = form.zoomPresets.concat(["width"]);
+            for (let i = 0; i < presets.length; i++) {
+                const zoom = presets[i];
+                const button = new Button();
+                button.Text = zoom === "width" ? "Fit the page width"
+                                               : Math.round(zoom * 100) + "%";
+                button.Style = "flat";
+                button.On("Click", () => {
+                    Popover.Close(panel);
+                    if (zoom === "width")
+                        form.MnuViewZoomWidth_Click();
+                    else
+                        form.setPageZoom(zoom);
+                });
+                panel.Add(button);
+            }
+            form.zoomPanel = panel;
+        }
+        Popover.Show(form.zoomPanel, form.BtnZoomMenu, { Position: "Bottom" });
+    }
+
+    /* -------------------------------------------------------- Insert menu */
+
+    static MnuInsertFunction_Click(form) { form.insertFunction(); }
+    static MnuInsertUnit_Click(form) { form.insertUnit(); }
+    static BtnFunction_Click(form) { form.insertFunction(); }
+    static BtnUnit_Click(form) { form.insertUnit(); }
+    static MnuInsertGreek_Click(form, index) { form.paletteInsert(form.greekLetters[index]); }
+    static MnuHelpFunctions_Click(form) { form.insertFunction(); }
+
+    /* Insert > Function: the dialog answers a template, which goes where a
+     * palette button's would. */
+    static insertFunction(form) {
+        if (!form.canEdit()) return;
+        const back = form.sheetEdit ? form.sheetEdit.index : -1;
+        InsertFunctionForm.choose((fn) => {
+            if (back >= 0 && (!form.sheetEdit || form.sheetEdit.index !== back))
+                form.startSheetEdit(back, true);
+            form.paletteInsert(fn.template);
+        });
+    }
+
+    static insertUnit(form) {
+        if (!form.canEdit()) return;
+        const back = form.sheetEdit ? form.sheetEdit.index : -1;
+        InsertUnitForm.choose(form.engine, (unit) => {
+            if (back >= 0 && (!form.sheetEdit || form.sheetEdit.index !== back))
+                form.startSheetEdit(back, true);
+            form.paletteInsert(unit.symbol);
+        });
+    }
+
+    /* Insert > Matrix: rows and columns in a popover, then a matrix of empty
+     * slots -- in the open formula, or as a new one. */
+    static insertMatrix(form) {
+        if (!form.matrixPanel) {
+            const panel = new Panel();
+            panel.Arrangement = "Vertical";
+            panel.Spacing = 6;
+            panel.Margin = 10;
+            const caption = new Label();
+            caption.Text = "Matrix size";
+            caption.Style = "heading";
+            const row = new Panel();
+            row.Arrangement = "Horizontal";
+            row.Spacing = 6;
+            const rows = new SpinBox();
+            rows.Min = 1;
+            rows.Max = 12;
+            rows.Decimals = 0;
+            rows.Value = 2;
+            const times = new Label();
+            times.Text = "×";
+            const columns = new SpinBox();
+            columns.Min = 1;
+            columns.Max = 12;
+            columns.Decimals = 0;
+            columns.Value = 2;
+            row.Add(rows);
+            row.Add(times);
+            row.Add(columns);
+            const insert = new Button();
+            insert.Text = "Insert";
+            insert.Style = "suggested-action";
+            insert.On("Click", () => {
+                Popover.Close(panel);
+                form.paletteInsert(Catalog.matrixTemplate(rows.Value, columns.Value));
+            });
+            panel.Add(caption);
+            panel.Add(row);
+            panel.Add(insert);
+            form.matrixPanel = panel;
+        }
+        /* Beside the palette that asked for it, or under Insert function
+         * when the sidebar is away. */
+        if (form.sidebarVisible)
+            Popover.Show(form.matrixPanel, form.SideTabs, { Position: "Right" });
+        else
+            Popover.Show(form.matrixPanel, form.BtnFunction, { Position: "Bottom" });
+    }
+
+    /* --------------------------------------------------------- Format menu */
+
+    static MnuFormatAlignLeft_Click(form) { form.alignFromBar("left"); }
+    static MnuFormatAlignCenter_Click(form) { form.alignFromBar("center"); }
+    static MnuFormatAlignRight_Click(form) { form.alignFromBar("right"); }
+
+    /* Align regions: every region on the selection's page that overlaps it
+     * vertically (left edges) or horizontally (top edges) takes its edge. */
+    static alignRegions(form, edge) {
+        if (!form.canEdit()) return;
+        const index = form.pageSelection;
+        const anchor = index >= 0 ? Document.geometryOf(form.document.regions[index]) : null;
+        if (!anchor) {
+            form.Status.Text = "Select the region the others line up with";
+            return;
+        }
+        form.flushEdits();
+        const indices = form.selectedIndices();
+        let moved = 0;
+        if (indices.length > 1) {
+            /* The primary is the edge; the rest of the selection follows. */
+            moved = Document.alignSelected(form.document, indices, index, edge);
+        } else {
+            /* One region selected: the regions around it line up with it. */
+            for (let i = 0; i < form.document.regions.length; i++) {
+                if (i === index)
+                    continue;
+                const region = form.document.regions[i];
+                const geometry = Document.geometryOf(region);
+                if (!geometry || geometry.page !== anchor.page)
+                    continue;
+                if (edge === "left") {
+                    const below = geometry.y >= anchor.y + anchor.height ||
+                                  geometry.y + geometry.height <= anchor.y;
+                    if (below && Math.abs(geometry.x - anchor.x) < 60 &&
+                        geometry.x !== anchor.x) {
+                        region.x = anchor.x;
+                        moved++;
+                    }
+                } else {
+                    const beside = Math.abs(geometry.y - anchor.y) < 30;
+                    if (beside && geometry.y !== anchor.y) {
+                        region.y = anchor.y;
+                        moved++;
+                    }
+                }
+            }
+        }
+        form.dirty = true;
+        form.renderPageView();
+        form.commit(edge === "left" ? "Align left edges" : "Align top edges");
+        form.Status.Text = moved + " region" + (moved === 1 ? "" : "s") + " aligned";
+    }
+
+    /* Distribute: the first and last selected stay, the gaps between the
+     * others become equal. */
+    static distributeRegions(form, axis) {
+        if (!form.canEdit()) return;
+        const indices = form.selectedIndices();
+        if (indices.length < 3) {
+            form.Status.Text = "Select three regions to distribute";
+            return;
+        }
+        form.flushEdits();
+        const moved = Document.distributeSelected(form.document, indices, axis);
+        form.dirty = true;
+        form.renderPageView();
+        form.updateSelectionInfo();
+        form.commit(axis === "x" ? "Distribute horizontally"
+                                 : "Distribute vertically");
+        form.Status.Text = moved + " region" + (moved === 1 ? "" : "s") +
+                           " distributed";
+    }
+
+    static MnuFormatCrop_Click(form) { form.MnuCtxCrop_Click(); }
+    static MnuFormatRegionsLeft_Click(form) { form.alignRegions("left"); }
+    static MnuFormatRegionsTop_Click(form) { form.alignRegions("top"); }
+    static MnuFormatDistributeH_Click(form) { form.distributeRegions("x"); }
+    static MnuFormatDistributeV_Click(form) { form.distributeRegions("y"); }
+    static MnuFormatGroup_Click(form) { form.groupSelected(); }
+    static MnuFormatUngroup_Click(form) { form.ungroupSelected(); }
+    static MnuFormatFront_Click(form) { form.stackSelected(true); }
+    static MnuFormatBack_Click(form) { form.stackSelected(false); }
+
+    /* Separate regions: on each page, a region that overlaps one above it
+     * moves down until it clears it, keeping 6 points between them. */
+    static MnuFormatSeparate_Click(form) {
+        if (!form.canEdit()) return;
+        if (!form.document)
+            return;
+        form.flushEdits();
+        const moved = Document.separateRegions(form.document, 6);
+        form.dirty = true;
+        form.renderPageView();
+        form.commit("Separate regions");
+        form.Status.Text = moved ? moved + " region" + (moved === 1 ? "" : "s") + " moved"
+                                 : "No region overlaps another";
+    }
+
+    /* ----------------------------------------------------------- Math menu */
+
+    static MnuMathCalculate_Click(form) { form.recalculate(); form.Status.Text = "Calculated"; }
+    static MnuMathAuto_Click(form, on) { form.setAutoCalc(on !== false); }
+    static AutoCalc_Click(form) { form.setAutoCalc(form.AutoCalc.Active === true); }
+
+    static setAutoCalc(form, on) {
+        if (form.autoCalc === on && form.AutoCalc.Active === on && form.MnuMathAuto.Value === on)
+            return;
+        form.autoCalc = on;
+        form.MnuMathAuto.Value = on;
+        if (form.AutoCalc.Active !== on)
+            form.AutoCalc.Active = on;
+        if (on)
+            form.recalculate();
+        form.Status.Text = on ? "Automatic calculation is on"
+                              : "Automatic calculation is off · F9 calculates";
+    }
+
+    static MnuMathPrecision_Click(form) {
+        form.FormatBar.Visible = true;
+        form.MnuViewFormatBar.Value = true;
+        form.Precision.SetFocus();
+    }
+
+    /* Math > Show steps: the same dialog the formula's context menu opens. */
+    static MnuMathSteps_Click(form) { form.MnuCtxSteps_Click(); }
+
+    /* Math > Simplify, Expand and Factor: the selected formula wrapped in
+     * the operation, keeping an equation's right side or a definition's
+     * name.  With no formula selected it starts one with the call. */
+    static symbolicRegion(form, operation, label) {
+        if (!form.document)
+            return;
+        const index = form.pageSelection;
+        const region = index >= 0 ? form.document.regions[index] : null;
+        if (!region || region.type !== "math" ||
+            !String(region.source || "").trim()) {
+            form.addRegion("math");
+            const at = form.document.regions.length - 1;
+            if (at >= 0)
+                form.setMathSource(at, operation + "()", label);
+            return;
+        }
+        const source = Engine.symbolicSource(region.source, operation);
+        if (!source) {
+            form.Status.Text = "Select an expression to " + operation;
+            return;
+        }
+        form.setMathSource(index, source, label);
+    }
+
+    static MnuMathFactor_Click(form) { form.symbolicRegion("factor", "Factor"); }
+    static MnuMathExpand_Click(form) { form.symbolicRegion("expand", "Expand"); }
+    static MnuMathSimplify_Click(form) { form.symbolicRegion("simplify", "Simplify"); }
+
+    /* ------------------------------------------------------------ Help menu */
+
+    static MnuHelpShortcuts_Click(form) { ShortcutsForm.show(); }
+
+    static MnuHelpNotation_Click(form) { form.openNotation(); }
+    static MnuHelpAbout_Click(form) {
+        AboutBox.Show({
+            Name: "Math Papper",
+            Summary: Locale.Text("A calculation paper: text, live math with units, " +
+                                   "plots, solve blocks and ODEs."),
+            Copyright: "GPL-2.0-or-later",
+            Website: "https://github.com/bintana-math-paper/bintana-math-paper",
+            Icon: "accessories-calculator"
+        });
+    }
+}

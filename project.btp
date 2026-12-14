@@ -20,6 +20,7 @@
     "SheetInput.js",
     "SheetEditor.js",
     "PaperFormat.js",
+    "PaperMenus.js",
     "DocumentForm.js",
     "ResultFormatForm.js",
     "EquationForm.js",
