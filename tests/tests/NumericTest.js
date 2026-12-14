@@ -288,6 +288,8 @@ class NumericTest extends Test {
         this.Eq(this.value("2 m / 4 m").text, "0.5");
         this.Eq(this.value("1 rpm to Hz").text, "0.1047197551 Hz⋅rad");
         this.Eq(this.value("90 ° to rad", 15).text, "1.5707963267949 rad");
+        this.Eq(this.value("asin(1) to °").text, "90°");
+        this.Eq(this.value("2 to °").text, "114.591559°");
         this.Eq(this.value("c * 1 s", 9).text, "299792458 m");
         this.refuses("2 m to s", "conversion");
         this.refuses("2 m + 3", "mismatch");

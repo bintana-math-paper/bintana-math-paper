@@ -9,6 +9,9 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **A plain number converted to an angle is in radians.**  `asin(1) to °`
+  is now `90°` (it was `90 ° ∕ rad`), while a rate such as `1 rpm to Hz` still
+  keeps its `rad` (`0.1047197551 Hz⋅rad`).
 - **Parametric surfaces are faster when their v-range is constant.**  The
   common `0 <= v <= 2pi` is read once instead of at every point of the mesh
   and of an intersection curve, which shortens a two-parametric-surface

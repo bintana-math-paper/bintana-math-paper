@@ -146,6 +146,9 @@ class UnitsTest extends Test {
         this.same(Units.convert(square, "J/kg"), 9, "J/kg");
         /* the angle a target does not carry stays, as rad */
         this.same(to(1, "rpm", "Hz"), 2 * Math.PI / 60, "Hz*rad", "rpm to Hz");
+        /* a plain number to a pure angle is read in radians */
+        this.same(Units.convert(Units.quantity(1, ""), "°"), 180 / Math.PI, "°",
+                  "a plain number as radians");
         /* to base */
         this.same(to(1, "kPa", "base"), 1000, "kg/(m*s^2)");
         this.same(to(1, "N", "base"), 1, "kg*m/s^2");
