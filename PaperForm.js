@@ -1377,345 +1377,61 @@ class PaperForm extends Form {
 
     /* ------------------------------------------------------------- regions */
 
+    /* Region operations live in PaperRegions.js. */
     addRegion(type) {
-        if (!this.canEdit()) return;
-        this.flushEdits();
-        const make = PaperForm.regionDefaults.get(type);
-        if (!make)
-            return;
-        const data = make();
-
-        this.document.regions.push(data);
-        if (this.sheetInsert) {
-            const page = this.pageSize();
-            const margins = this.pageMargins();
-            const x = Math.min(this.sheetInsert.x,
-                               page.width - margins.right - 120);
-            const width = page.width - x - margins.right;
-            data.page = this.sheetInsert.page;
-            data.x = Math.max(0, x);
-            data.y = this.sheetInsert.y;
-            data.width = Math.max(120, width);
-            data.height = Math.max(30, Pdf.height(data, data.width,
-                                                  this.document.mathStyles,
-                                                  this.document.textStyles));
-            this.sheetInsert = null;
-        } else {
-            this.placeNewRegion(data);
-        }
-        this.rebuild();
-        this.recalculate();
-        this.dirty = true;
-
-        this.commit("Add a region");
-
-        const index = this.document.regions.indexOf(data);
-        this.pageSelection = index;
-        this.renderPageView();
-        this.revealRegion(index);
-        if ((data.type === "math" || data.type === "text") && index >= 0)
-            Timer.After(0, () => this.startSheetEdit(index));
-        else if (data.type === "plot" && index >= 0)
-            Timer.After(0, () => this.openRegionSettings(index));
-        else if (index >= 0)
-            Timer.After(0, () => this.openRegionSettings(index));
+        return PaperRegions.addRegion(this, type);
     }
-
-    /* Insert a table of contents: an ordinary text region whose source is
-     * generated from the paper's title, headings and tags on every rebuild. */
     insertToc() {
-        if (!this.canEdit() || !this.document)
-            return;
-        this.flushEdits();
-        const data = { type: "text", source: "", style: "body",
-                       align: "left", rich: true, toc: true,
-                       tocTitle: "Contents" };
-        this.document.regions.push(data);
-        Pdf.refreshToc(this.document);
-        if (this.sheetInsert) {
-            const page = this.pageSize();
-            const margins = this.pageMargins();
-            const x = Math.min(this.sheetInsert.x,
-                               page.width - margins.right - 120);
-            const width = page.width - x - margins.right;
-            data.page = this.sheetInsert.page;
-            data.x = Math.max(0, x);
-            data.y = this.sheetInsert.y;
-            data.width = Math.max(120, width);
-            data.height = Math.max(30, Pdf.height(data, data.width, null,
-                                                  this.document.textStyles));
-            this.sheetInsert = null;
-        } else {
-            this.placeNewRegion(data);
-        }
-        this.rebuild();
-        this.recalculate();
-        this.dirty = true;
-        this.commit("Insert a table of contents");
-        const index = this.document.regions.indexOf(data);
-        this.pageSelection = index;
-        this.renderPageView();
-        this.revealRegion(index);
-        this.Status.Text = "Table of contents inserted; it follows the headings and tags";
+        return PaperRegions.insertToc(this);
     }
-
-    MnuInsertToc_Click() { this.insertToc(); }
-
+    MnuInsertToc_Click() {
+        return PaperRegions.MnuInsertToc_Click(this);
+    }
     copyRegion(view) {
-        const text = Document.regionPayload(view.data);
-        if (!text)
-            return;
-        Clipboard.Copy(text);
-        this.Status.Text = "Copied a region";
+        return PaperRegions.copyRegion(this, view);
     }
-
-    /* The selected region as a PNG on the clipboard, at twice its page size:
-     * a graph, a text, a formula, a table, a matrix, a solve/ODE block or an
-     * image.  A data region is its chart, not the table and summary above it. */
     copyRegionImage(region) {
-        if (!region || !this.document || region.type === "pagebreak")
-            return;
-        const geometry = Document.geometryOf(region);
-        let width = geometry ? geometry.width : 480;
-        let height = geometry ? geometry.height : 300;
-        if (region.type === "data")
-            height = 280;
-        else if (region.type === "ode")
-            height = 260;
-        else if (!(height > 0))
-            height = 300;
-        this.flushEdits();
-        this.recalculate();
-        this.whenCalculated(() => {
-            try {
-                const bitmap = Pdf.regionBitmap(this.document, region, width,
-                                                height, 2, this.engine);
-                Clipboard.CopyImage(bitmap.ToPng());
-                this.Status.Text = "Copied the region as an image";
-            } catch (error) {
-                Message.Error("Could not copy the region: {0}", error.message);
-            }
-        });
+        return PaperRegions.copyRegionImage(this, region);
     }
-
     pickRegion(view, active) {
-        view.picked = active === true;
-        this.updatePickButton();
-        const count = this.pickedCount();
-        this.Status.Text = count
-                         ? count + " region" + (count === 1 ? "" : "s") + " picked"
-                         : "No regions picked; Copy copies the page";
+        return PaperRegions.pickRegion(this, view, active);
     }
-
     pickedCount() {
-        let count = 0;
-        for (let i = 0; i < this.views.length; i++)
-            if (this.views[i].picked)
-                count++;
-        return count;
+        return PaperRegions.pickedCount(this);
     }
-
     updatePickButton() {
-        const selected = this.selectedView();
-        if (selected) {
-            BtnCopyPage.Tooltip = "Copy the selected region";
-            return;
-        }
-        const count = this.pickedCount();
-        BtnCopyPage.Tooltip = count
-            ? "Copy the " + count + " picked region" + (count === 1 ? "" : "s")
-            : "Copy every region to the clipboard";
+        return PaperRegions.updatePickButton(this);
     }
-
     copyPage() {
-        const regions = [];
-        for (let i = 0; i < this.views.length; i++)
-            if (this.views[i].picked)
-                regions.push(this.views[i].data);
-        if (!regions.length)
-            regions.push.apply(regions, this.document.regions);
-        Clipboard.Copy(Document.pagePayload(regions));
-        this.Status.Text = "Copied " + regions.length + " region" +
-                           (regions.length === 1 ? "" : "s");
+        return PaperRegions.copyPage(this);
     }
-
     currentPageNumber() {
-        if (this.pageSelection >= 0 && this.document) {
-            const geometry = Document.geometryOf(this.document.regions[this.pageSelection]);
-            if (geometry)
-                return geometry.page;
-        }
-        return this.document ? this.pageAtTop() : 1;
+        return PaperRegions.currentPageNumber(this);
     }
-
-    /* The page at the top of the viewport: what the status and the Pages
-     * thumbnails mean by "now", whether or not a region is selected. */
     pageAtTop() {
-        if (!this.document)
-            return 1;
-        const size = this.sheetSize();
-        const stride = size.height * this.sheetZoom() + size.gap;
-        const pages = Math.max(1, Pdf.pageCount(this.document));
-        const y = Scroll.ScrollY + 20;
-        /* **A page top is a fraction of a pixel away from the scroll's
-         * integer position.** `sheetPageY` is fractional and `ScrollY` is
-         * read back rounded, so a scroll exactly at a page's top can land
-         * 0.04 px above it -- and `floor` then answered the page before.
-         * A page whose top is within a pixel of the reference line is the
-         * page in view. */
-        return Math.max(1, Math.min(pages,
-                   Math.floor((y - size.pad + 1) / stride) + 1));
+        return PaperRegions.pageAtTop(this);
     }
-
     pasteRegion() {
-        if (!this.canEdit()) return;
-        const pasteText = () => Clipboard.Paste(
-            (text) => this.pasteTextPayload(text));
-        try {
-            /* An image first: a clipboard with text answers null here, and a
-             * clipboard with a picture never calls Paste. */
-            Clipboard.PasteImage((bytes) => {
-                if (bytes)
-                    this.pasteImage(bytes);
-                else
-                    pasteText();
-            });
-        } catch (error) {
-            pasteText();
-        }
+        return PaperRegions.pasteRegion(this);
     }
-
     pastePoint() {
-        if (this.sheetInsert)
-            return { page: this.sheetInsert.page,
-                     x: this.sheetInsert.x, y: this.sheetInsert.y };
-        return this.dropPoint();
+        return PaperRegions.pastePoint(this);
     }
-
     pasteImage(bytes) {
-        if (!this.canEdit()) return;
-        try {
-            this.insertImageBytes(bytes, "Pasted image", this.pastePoint(),
-                                  "Paste an image", false);
-            this.Status.Text = "Pasted an image";
-        } catch (error) {
-            Message.Error("Could not paste the image: {0}", error.message);
-        }
+        return PaperRegions.pasteImage(this, bytes);
     }
-
     looksLikeTable(text) {
-        const source = String(text === undefined || text === null
-                              ? "" : text);
-        if (!source.trim())
-            return false;
-        const table = Data.parse(source.split("\t").join(","));
-        return table.headers.length > 1 && table.rows.length > 0;
+        return PaperRegions.looksLikeTable(this, text);
     }
-
     pasteTextPayload(text) {
-        if (!this.canEdit()) return;
-        let regions = Document.pageFromPayload(text);
-        if (!regions) {
-            const region = Document.regionFromPayload(text);
-            regions = region ? [region] : null;
-        }
-        if (!regions || !regions.length) {
-            if (this.looksLikeTable(text)) {
-                this.insertDataSource(text.split("\t").join(","),
-                                      this.pastePoint(), "Paste a table");
-                this.Status.Text = "Pasted a table";
-                return;
-            }
-            this.Status.Text = "The clipboard does not hold a Math Papper region";
-            return;
-        }
-
-        this.flushEdits();
-        /* A region copied from a longer paper keeps its page, which may
-         * not exist here: bring the whole payload to the page on screen
-         * instead of leaving blank sheets between it and the view. */
-        const pages = Math.max(1, Pdf.pageCount(this.document));
-        let first = Infinity;
-        for (let i = 0; i < regions.length; i++) {
-            const geometry = Document.geometryOf(regions[i]);
-            if (geometry && geometry.page < first)
-                first = geometry.page;
-        }
-        const shift = first !== Infinity && first > pages
-                    ? this.currentPageNumber() - first : 0;
-        for (let i = 0; i < regions.length; i++) {
-            const page = this.pageSize();
-            const geometry = Document.geometryOf(regions[i]);
-            if (geometry && shift)
-                regions[i].page = geometry.page + shift;
-            Document.nudgeGeometry(regions[i], 12, 12,
-                                   page.width, page.height);
-            /* A tag names one region: a pasted copy that repeats one already
-             * here arrives without it. */
-            const tag = Document.tagValue(regions[i].tag);
-            if (tag && Document.documentTags(this.document).indexOf(tag) >= 0)
-                delete regions[i].tag;
-            this.document.regions.push(regions[i]);
-        }
-        this.rebuild();
-        this.recalculate();
-        this.dirty = true;
-
-        this.commit(regions.length === 1 ? "Paste a region" : "Paste a page");
-
-        this.pageSelection = this.document.regions.length - 1;
-        this.renderPageView();
-        this.Status.Text = regions.length === 1
-                         ? "Pasted a region" : "Pasted " + regions.length + " regions";
+        return PaperRegions.pasteTextPayload(this, text);
     }
-
     duplicateRegion(view) {
-        const at = this.document.regions.indexOf(view.data);
-        if (at < 0)
-            return;
-
-        this.flushEdits();
-        const copy = Document.cloneRegion(view.data);
-        if (!copy)
-            return;
-        /* A tag names one region, and one table of contents is the paper's;
-         * the copy is ordinary prose. */
-        delete copy.tag;
-        delete copy.toc;
-        const page = this.pageSize();
-        Document.nudgeGeometry(copy, 12, 12, page.width, page.height);
-
-        this.document.regions.splice(at + 1, 0, copy);
-        this.rebuild();
-        this.recalculate();
-        this.dirty = true;
-
-        this.commit("Duplicate a region");
-
-        this.pageSelection = at + 1;
-        this.renderPageView();
+        return PaperRegions.duplicateRegion(this, view);
     }
-
     removeRegion(view) {
-        const at = this.document.regions.indexOf(view.data);
-        if (at < 0)
-            return;
-
-        this.flushEdits();
-        const removed = this.document.regions[at];
-        if (removed && removed.type === "text" && removed.style === "title")
-            this.document.title = "";
-        this.document.regions.splice(at, 1);
-        this.rebuild();
-        this.recalculate();
-        this.dirty = true;
-
-        this.commit("Remove a region");
+        return PaperRegions.removeRegion(this, view);
     }
-
-    /* --------------------------------------------------------------- files */
-
-    /* Opening, saving, recoveries and exports live in PaperFiles.js. */
     open(path) {
         return PaperFiles.open(this, path);
     }

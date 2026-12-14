@@ -1,0 +1,352 @@
+/*
+ * PaperRegions -- adding, copying, pasting, duplicating and removing
+ * regions, the table of contents insertion, the page clipboard and picked
+ * regions for a page copy.  Each function takes the window as `form`; the
+ * window keeps methods of the same names.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+"use strict";
+
+export class PaperRegions {
+
+    static addRegion(form, type) {
+        if (!form.canEdit()) return;
+        form.flushEdits();
+        const make = PaperForm.regionDefaults.get(type);
+        if (!make)
+            return;
+        const data = make();
+
+        form.document.regions.push(data);
+        if (form.sheetInsert) {
+            const page = form.pageSize();
+            const margins = form.pageMargins();
+            const x = Math.min(form.sheetInsert.x,
+                               page.width - margins.right - 120);
+            const width = page.width - x - margins.right;
+            data.page = form.sheetInsert.page;
+            data.x = Math.max(0, x);
+            data.y = form.sheetInsert.y;
+            data.width = Math.max(120, width);
+            data.height = Math.max(30, Pdf.height(data, data.width,
+                                                  form.document.mathStyles,
+                                                  form.document.textStyles));
+            form.sheetInsert = null;
+        } else {
+            form.placeNewRegion(data);
+        }
+        form.rebuild();
+        form.recalculate();
+        form.dirty = true;
+
+        form.commit("Add a region");
+
+        const index = form.document.regions.indexOf(data);
+        form.pageSelection = index;
+        form.renderPageView();
+        form.revealRegion(index);
+        if ((data.type === "math" || data.type === "text") && index >= 0)
+            Timer.After(0, () => form.startSheetEdit(index));
+        else if (data.type === "plot" && index >= 0)
+            Timer.After(0, () => form.openRegionSettings(index));
+        else if (index >= 0)
+            Timer.After(0, () => form.openRegionSettings(index));
+    }
+
+    /* Insert a table of contents: an ordinary text region whose source is
+     * generated from the paper's title, headings and tags on every rebuild. */
+    static insertToc(form) {
+        if (!form.canEdit() || !form.document)
+            return;
+        form.flushEdits();
+        const data = { type: "text", source: "", style: "body",
+                       align: "left", rich: true, toc: true,
+                       tocTitle: "Contents" };
+        form.document.regions.push(data);
+        Pdf.refreshToc(form.document);
+        if (form.sheetInsert) {
+            const page = form.pageSize();
+            const margins = form.pageMargins();
+            const x = Math.min(form.sheetInsert.x,
+                               page.width - margins.right - 120);
+            const width = page.width - x - margins.right;
+            data.page = form.sheetInsert.page;
+            data.x = Math.max(0, x);
+            data.y = form.sheetInsert.y;
+            data.width = Math.max(120, width);
+            data.height = Math.max(30, Pdf.height(data, data.width, null,
+                                                  form.document.textStyles));
+            form.sheetInsert = null;
+        } else {
+            form.placeNewRegion(data);
+        }
+        form.rebuild();
+        form.recalculate();
+        form.dirty = true;
+        form.commit("Insert a table of contents");
+        const index = form.document.regions.indexOf(data);
+        form.pageSelection = index;
+        form.renderPageView();
+        form.revealRegion(index);
+        form.Status.Text = "Table of contents inserted; it follows the headings and tags";
+    }
+
+    static MnuInsertToc_Click(form) { form.insertToc(); }
+
+    static copyRegion(form, view) {
+        const text = Document.regionPayload(view.data);
+        if (!text)
+            return;
+        Clipboard.Copy(text);
+        form.Status.Text = "Copied a region";
+    }
+
+    /* The selected region as a PNG on the clipboard, at twice its page size:
+     * a graph, a text, a formula, a table, a matrix, a solve/ODE block or an
+     * image.  A data region is its chart, not the table and summary above it. */
+    static copyRegionImage(form, region) {
+        if (!region || !form.document || region.type === "pagebreak")
+            return;
+        const geometry = Document.geometryOf(region);
+        let width = geometry ? geometry.width : 480;
+        let height = geometry ? geometry.height : 300;
+        if (region.type === "data")
+            height = 280;
+        else if (region.type === "ode")
+            height = 260;
+        else if (!(height > 0))
+            height = 300;
+        form.flushEdits();
+        form.recalculate();
+        form.whenCalculated(() => {
+            try {
+                const bitmap = Pdf.regionBitmap(form.document, region, width,
+                                                height, 2, form.engine);
+                Clipboard.CopyImage(bitmap.ToPng());
+                form.Status.Text = "Copied the region as an image";
+            } catch (error) {
+                Message.Error("Could not copy the region: {0}", error.message);
+            }
+        });
+    }
+
+    static pickRegion(form, view, active) {
+        view.picked = active === true;
+        form.updatePickButton();
+        const count = form.pickedCount();
+        form.Status.Text = count
+                         ? count + " region" + (count === 1 ? "" : "s") + " picked"
+                         : "No regions picked; Copy copies the page";
+    }
+
+    static pickedCount(form) {
+        let count = 0;
+        for (let i = 0; i < form.views.length; i++)
+            if (form.views[i].picked)
+                count++;
+        return count;
+    }
+
+    static updatePickButton(form) {
+        const selected = form.selectedView();
+        if (selected) {
+            form.BtnCopyPage.Tooltip = "Copy the selected region";
+            return;
+        }
+        const count = form.pickedCount();
+        form.BtnCopyPage.Tooltip = count
+            ? "Copy the " + count + " picked region" + (count === 1 ? "" : "s")
+            : "Copy every region to the clipboard";
+    }
+
+    static copyPage(form) {
+        const regions = [];
+        for (let i = 0; i < form.views.length; i++)
+            if (form.views[i].picked)
+                regions.push(form.views[i].data);
+        if (!regions.length)
+            regions.push.apply(regions, form.document.regions);
+        Clipboard.Copy(Document.pagePayload(regions));
+        form.Status.Text = "Copied " + regions.length + " region" +
+                           (regions.length === 1 ? "" : "s");
+    }
+
+    static currentPageNumber(form) {
+        if (form.pageSelection >= 0 && form.document) {
+            const geometry = Document.geometryOf(form.document.regions[form.pageSelection]);
+            if (geometry)
+                return geometry.page;
+        }
+        return form.document ? form.pageAtTop() : 1;
+    }
+
+    /* The page at the top of the viewport: what the status and the form.Pages
+     * thumbnails mean by "now", whether or not a region is selected. */
+    static pageAtTop(form) {
+        if (!form.document)
+            return 1;
+        const size = form.sheetSize();
+        const stride = size.height * form.sheetZoom() + size.gap;
+        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const y = form.Scroll.ScrollY + 20;
+        /* **A page top is a fraction of a pixel away from the scroll's
+         * integer position.** `sheetPageY` is fractional and `ScrollY` is
+         * read back rounded, so a scroll exactly at a page's top can land
+         * 0.04 px above it -- and `floor` then answered the page before.
+         * A page whose top is within a pixel of the reference line is the
+         * page in view. */
+        return Math.max(1, Math.min(pages,
+                   Math.floor((y - size.pad + 1) / stride) + 1));
+    }
+
+    static pasteRegion(form) {
+        if (!form.canEdit()) return;
+        const pasteText = () => Clipboard.Paste(
+            (text) => form.pasteTextPayload(text));
+        try {
+            /* An image first: a clipboard with text answers null here, and a
+             * clipboard with a picture never calls Paste. */
+            Clipboard.PasteImage((bytes) => {
+                if (bytes)
+                    form.pasteImage(bytes);
+                else
+                    pasteText();
+            });
+        } catch (error) {
+            pasteText();
+        }
+    }
+
+    static pastePoint(form) {
+        if (form.sheetInsert)
+            return { page: form.sheetInsert.page,
+                     x: form.sheetInsert.x, y: form.sheetInsert.y };
+        return form.dropPoint();
+    }
+
+    static pasteImage(form, bytes) {
+        if (!form.canEdit()) return;
+        try {
+            form.insertImageBytes(bytes, "Pasted image", form.pastePoint(),
+                                  "Paste an image", false);
+            form.Status.Text = "Pasted an image";
+        } catch (error) {
+            Message.Error("Could not paste the image: {0}", error.message);
+        }
+    }
+
+    static looksLikeTable(form, text) {
+        const source = String(text === undefined || text === null
+                              ? "" : text);
+        if (!source.trim())
+            return false;
+        const table = Data.parse(source.split("\t").join(","));
+        return table.headers.length > 1 && table.rows.length > 0;
+    }
+
+    static pasteTextPayload(form, text) {
+        if (!form.canEdit()) return;
+        let regions = Document.pageFromPayload(text);
+        if (!regions) {
+            const region = Document.regionFromPayload(text);
+            regions = region ? [region] : null;
+        }
+        if (!regions || !regions.length) {
+            if (form.looksLikeTable(text)) {
+                form.insertDataSource(text.split("\t").join(","),
+                                      form.pastePoint(), "Paste a table");
+                form.Status.Text = "Pasted a table";
+                return;
+            }
+            form.Status.Text = "The clipboard does not hold a Math Papper region";
+            return;
+        }
+
+        form.flushEdits();
+        /* A region copied from a longer paper keeps its page, which may
+         * not exist here: bring the whole payload to the page on screen
+         * instead of leaving blank sheets between it and the view. */
+        const pages = Math.max(1, Pdf.pageCount(form.document));
+        let first = Infinity;
+        for (let i = 0; i < regions.length; i++) {
+            const geometry = Document.geometryOf(regions[i]);
+            if (geometry && geometry.page < first)
+                first = geometry.page;
+        }
+        const shift = first !== Infinity && first > pages
+                    ? form.currentPageNumber() - first : 0;
+        for (let i = 0; i < regions.length; i++) {
+            const page = form.pageSize();
+            const geometry = Document.geometryOf(regions[i]);
+            if (geometry && shift)
+                regions[i].page = geometry.page + shift;
+            Document.nudgeGeometry(regions[i], 12, 12,
+                                   page.width, page.height);
+            /* A tag names one region: a pasted copy that repeats one already
+             * here arrives without it. */
+            const tag = Document.tagValue(regions[i].tag);
+            if (tag && Document.documentTags(form.document).indexOf(tag) >= 0)
+                delete regions[i].tag;
+            form.document.regions.push(regions[i]);
+        }
+        form.rebuild();
+        form.recalculate();
+        form.dirty = true;
+
+        form.commit(regions.length === 1 ? "Paste a region" : "Paste a page");
+
+        form.pageSelection = form.document.regions.length - 1;
+        form.renderPageView();
+        form.Status.Text = regions.length === 1
+                         ? "Pasted a region" : "Pasted " + regions.length + " regions";
+    }
+
+    static duplicateRegion(form, view) {
+        const at = form.document.regions.indexOf(view.data);
+        if (at < 0)
+            return;
+
+        form.flushEdits();
+        const copy = Document.cloneRegion(view.data);
+        if (!copy)
+            return;
+        /* A tag names one region, and one table of contents is the paper's;
+         * the copy is ordinary prose. */
+        delete copy.tag;
+        delete copy.toc;
+        const page = form.pageSize();
+        Document.nudgeGeometry(copy, 12, 12, page.width, page.height);
+
+        form.document.regions.splice(at + 1, 0, copy);
+        form.rebuild();
+        form.recalculate();
+        form.dirty = true;
+
+        form.commit("Duplicate a region");
+
+        form.pageSelection = at + 1;
+        form.renderPageView();
+    }
+
+    static removeRegion(form, view) {
+        const at = form.document.regions.indexOf(view.data);
+        if (at < 0)
+            return;
+
+        form.flushEdits();
+        const removed = form.document.regions[at];
+        if (removed && removed.type === "text" && removed.style === "title")
+            form.document.title = "";
+        form.document.regions.splice(at, 1);
+        form.rebuild();
+        form.recalculate();
+        form.dirty = true;
+
+        form.commit("Remove a region");
+    }
+
+    /* --------------------------------------------------------------- files */
+
+    /* Opening, saving, recoveries and exports live in PaperFiles.js. */
+}
