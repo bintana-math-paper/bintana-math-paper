@@ -69,6 +69,7 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/complete.sh"
     "$ROOT/tests/group.sh"
     "$ROOT/tests/example.sh"
+    "$ROOT/tests/commands.sh"
     "$ROOT/tests/xlsx.sh"
 else
     echo "clipboard: skipped (xvfb-run or xdotool not installed)"
@@ -96,4 +97,5 @@ else
     echo "pdf: skipped (xvfb-run not installed)"
     echo "watermark: skipped (xvfb-run not installed)"
     echo "plot3d: skipped (xvfb-run or xdotool not installed)"
+    echo "commands: skipped (xvfb-run or xdotool not installed)"
 fi

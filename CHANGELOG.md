@@ -9,6 +9,11 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **Commands by name for tests.**  `--invoke=<command>[,<command>]` calls a
+  menu or button handler by its name (`MnuMathExpand_Click`), selects a
+  region with `select:<n>`, and `--save=<file>` writes the paper after the
+  commands and closes.  `tests/commands.sh` checks the hook without clicking
+  pixels; the older UI scripts still use `xdotool`.
 - **A surface meets a body in a curve.**  The 3D plot's Curve can now join a
   surface and a body: each boundary piece of the body meets the surface as
   two surfaces do, and the curve is kept only where the body's other

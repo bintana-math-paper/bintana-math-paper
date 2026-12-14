@@ -1298,7 +1298,9 @@ reads the places back from the saved paper;
 `tests/complete.sh` types a name in the 2D editor and takes the completion;
 `tests/example.sh` opens a shipped example read-only and checks the Edit copy;
 `tests/group.sh` groups two regions and checks that they move and stack
-together; `tests/xlsx.sh` imports and exports a workbook; `tests/menus.sh`
+together; `tests/commands.sh` invokes menu handlers by name (`--invoke=select:1,MnuMathExpand_Click`)
+and saves the paper (`--save=<file>`) without clicking their pixels;
+`tests/xlsx.sh` imports and exports a workbook; `tests/menus.sh`
 checks that every menu item names its handler, with no window;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold and underlined word, a bullet list, a

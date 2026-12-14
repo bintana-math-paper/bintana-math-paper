@@ -279,6 +279,8 @@ class PaperForm extends Form {
         this.checkPath = "";
         this.dropArgs = [];
         this.watermarkArgs = [];
+        this.invokeArgs = [];
+        this.savePath = "";
         for (let i = 0; i < Application.Arguments.length; i++) {
             const argument = String(Application.Arguments[i]);
             if (argument.indexOf("--watermark") === 0)
@@ -289,6 +291,10 @@ class PaperForm extends Form {
                 this.mathmlPath = argument.slice(9);
             else if (argument.indexOf("--pdf=") === 0)
                 this.pdfPath = argument.slice(6);
+            else if (argument.indexOf("--invoke=") === 0)
+                this.invokeArgs.push(argument.slice(9));
+            else if (argument.indexOf("--save=") === 0)
+                this.savePath = argument.slice(7);
             else if (argument === "--check")
                 this.checkFlag = true;
             else if (argument === "--check-welcome")
@@ -349,6 +355,11 @@ class PaperForm extends Form {
                 }
                 if (this.startPage)
                     Timer.After(300, () => this.startPageView());
+                if (this.invokeArgs.length || this.savePath) {
+                    Timer.After(600, () => this.whenCalculated(
+                        () => this.runInvokes()));
+                    return;
+                }
                 this.scheduleOutput();
                 return;
             }
@@ -504,6 +515,67 @@ class PaperForm extends Form {
             return;
         if (this.startInline >= 0)
             Timer.After(250, () => this.startSheetEdit(this.startInline));
+    }
+
+    /* Invoke one command by name without clicking its pixels: `select:<n>`
+     * selects region n, `Name` calls `Name_Click`, and any other zero-
+     * argument method of the form is called by its name.  A test passes
+     * `--invoke=select:0,MnuMathFactor_Click`; `--save=<file>` writes the
+     * paper after the commands and closes. */
+    invokeCommand(name) {
+        const command = String(name === undefined || name === null
+                               ? "" : name).trim();
+        if (!command)
+            return false;
+        if (command.indexOf("select:") === 0) {
+            const index = Number(command.slice(7));
+            if (!this.document || !Number.isInteger(index) || index < -1 ||
+                index >= this.document.regions.length)
+                return false;
+            this.pageSelection = index;
+            this.renderPageView();
+            this.updateSelectionInfo();
+            return true;
+        }
+        const handler = this[command + "_Click"];
+        if (typeof handler === "function") {
+            handler.call(this);
+            return true;
+        }
+        const method = this[command];
+        if (typeof method === "function" && command !== "invokeCommand" &&
+            command !== "runInvokes") {
+            method.call(this);
+            return true;
+        }
+        return false;
+    }
+
+    runInvokes() {
+        let ok = true;
+        for (const argument of this.invokeArgs) {
+            for (const name of String(argument).split(",")) {
+                if (this.invokeCommand(name))
+                    continue;
+                Console.WriteLine("error: no command " + String(name).trim());
+                ok = false;
+            }
+        }
+        if (this.savePath && this.document) {
+            try {
+                this.flushEdits();
+                this.recalculate();
+                const title = Document.titleRegion(this.document);
+                this.document.title = title ? (title.source || "") : "";
+                File.Save(this.savePath, this.document.toJSON());
+            } catch (error) {
+                Console.WriteLine("error: " + this.savePath + ": " + error.message);
+                ok = false;
+            }
+        }
+        this.dirty = false;
+        this.closeAgreed = true;
+        Application.Quit(ok ? 0 : 1);
     }
 
     /* Debug output: `--capture=<dir>` saves the window through
@@ -7721,7 +7793,8 @@ class PaperForm extends Form {
      * asks first.  The debug flags close without asking. */
     Form_Close() {
         if (this.dirty && !this.closeAgreed && !this.captureDirectory &&
-            !this.mathmlPath && !this.pdfPath && !this.checkFlag) {
+            !this.mathmlPath && !this.pdfPath && !this.checkFlag &&
+            !this.invokeArgs.length && !this.savePath) {
             this.whenSaved(() => {
                 this.closeAgreed = true;
                 this.Close();

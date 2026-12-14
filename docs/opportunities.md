@@ -81,7 +81,7 @@ the rest are ordered by what they cost against what they return.
 | C2 | **Split the window**: `PaperForm.js` is ~4 800 lines, `Engine.js` ~5 800 and `MathRegion.js` ~1 900. A sheet controller, an undo manager and a region registry would lower the cost of every change above. | file sizes | M |
 | C3 | **The undo stack stores two full JSON snapshots per step**, and stops at 100; with base64 images that is twice the memory it needs. Now each state is one object shared with the step beside it. | `PaperForm.js`, `commit()`/`snapshot()` | S, **done** |
 | C5 | **The status error count omits data and matrix errors.** Now a matrix's summary is probed once per input and counted; a data summary too if it throws. | `PaperForm.js`, `regionError()`; `LinearAlgebra.errorOf()` | XS, **done** |
-| C6 | **Tests that click pixels**: the twenty-two UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | `tests/*.sh` | M |
+| C6 | **Tests that click pixels**: the UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | **Started**: `--invoke=<command>[,<command>]` calls a menu/button handler by name (or `select:<n>`) and `--save=<file>` writes the paper; `tests/commands.sh` pins it. The older scripts still click their pixels. | M |
 | C7 | **Coverage**: `Tabular` has no direct test (only through the PDF); no fuzz of `Document.parse`/`MathAst` round trips. | The document round trip compares every region's key, Tabular has direct tests, and `testParseFuzz` fuzzes `MathAst` and `Document.parse` deterministically. | S, **done** |
 | C8 | **CI**: `tests/run.sh` ran only by hand. | **Added**: `.github/workflows/tests.yml` checks out the runtime and step-engine siblings, builds them and runs the suite; first GitHub run pending. | S |
 
@@ -165,8 +165,8 @@ opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
 
 ## Suggested order
 
-1. **Structure and tests**: C2 (split `PaperForm`/`Engine`/`MathRegion`) and
-   C6 (a test hook that invokes a command by name).
+1. **Structure and tests**: C2 (split `PaperForm`/`Engine`/`MathRegion`); the
+   command hook (C6) is in place.
 2. **Scale**: C8 (CI) and B12 (packaging).
 3. **Calculation**: E11 (samples outside the window's thread).
 4. **Small docs**: D3's screenshot and D4's remaining shortcut audit.
