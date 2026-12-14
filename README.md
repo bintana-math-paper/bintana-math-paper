@@ -147,7 +147,8 @@ the giacflow library and starts the application.
   function's analysis: domain, intercepts, symmetry, asymptotes and holes,
   monotonicity, extrema, concavity and inflection points, each formula
   typeset with `MathLayout`; its buttons add a Derivative, an Integral or a
-  Plot of the function to the paper.
+  Plot of the function under the formula, as an ordinary region (and at the
+  end of the paper when the page has no room).
 - **Insert function** (F2 or Ctrl+Shift+F) and **Insert unit** (F4 or Ctrl+U)
   dialogs search by name and description, by category or quantity; every
   function and unit they offer is evaluated by the test suite.  **Find**
@@ -1242,6 +1243,8 @@ pastes it into another math region and saves; `tests/typing.sh`,
 math style, the document properties and a text style into the real window and
 check the saved document; `tests/undo.sh` checks that text typed in place
 survives Undo/Redo and that a move is undone after a snapshot restore;
+`tests/facts.sh` checks that a facts card's Derivative, Integral and Plot
+land under the formula and that the derivative is one undo step;
 `tests/unsaved.sh` checks that the unsaved-changes question saves, discards or
 cancels; `tests/untitled.sh` seeds the cache with an unsaved paper, checks
 that Discard removes it and Recover opens it; `tests/welcome.sh` checks the

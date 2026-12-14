@@ -1090,8 +1090,11 @@ library, `GiacFlow.Analyze` (FlowCE's `analyze.cc`) for a function's domain,
 intercepts, symmetry, asymptotes and holes, monotonicity, extrema, concavity
 and inflection points; a formula the paper reads is drawn with `MathLayout`,
 and a value it cannot read (a prime, a root pair) stays text.  Its Derivative,
-Integral and Plot buttons add a normal math or plot region at the end of the
-paper, which evaluates and whose own Show steps works.
+Integral and Plot buttons add a normal math or plot region under the formula,
+with the steps' placement (`placeStepsUnder`: its x and width, measured, and
+the regions below moved down) and the end of the paper when the page has no
+room; the insertion is one undo step, taken before the pass can record its
+own snapshot.  The region evaluates and its own Show steps works.
 
 The form carries a real menu bar: the top-level `menus` in `PaperForm.form`
 are built by the runtime as a `GtkPopoverMenuBar`, and each item names a

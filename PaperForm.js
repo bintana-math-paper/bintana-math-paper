@@ -6571,10 +6571,10 @@ class PaperForm extends Form {
              * moves would write to the paper, so there are none. */
             const actions = this.readOnly ? null : {
                 derivative: (expr) => this.addMathFrom(
-                    "diff(" + expr + ", x) =", "Derivative"),
+                    "diff(" + expr + ", x) =", "Derivative", region),
                 integral: (expr) => this.addMathFrom(
-                    "integrate(" + expr + ", x) =", "Integral"),
-                plot: (expr) => this.addPlotFrom(expr),
+                    "integrate(" + expr + ", x) =", "Integral", region),
+                plot: (expr) => this.addPlotFrom(expr, region),
                 insert: (result) => this.addSteps(region, result)
             };
             FactsForm.show(region, actions, this.document.mathStyles,
@@ -6639,12 +6639,19 @@ class PaperForm extends Form {
     }
 
     /* A facts card's next move: a math or a plot region with the source it
-     * names, at the end of the paper.  The paper's definitions stay in the
-     * document; the engine evaluates the new region like any other. */
-    addMathFrom(source, what) {
+     * names, under the formula the card describes when the page has room
+     * (as the steps go), and at the end of the paper otherwise.  The
+     * paper's definitions stay in the document; the engine evaluates the
+     * new region like any other. */
+    addMathFrom(source, what, region) {
         if (!this.canEdit())
             return;
         const data = { type: "math", source: source };
+        if (region) {
+            const index = this.document.regions.indexOf(region);
+            if (index >= 0 && this.placeStepsUnder(region, index, [data], what))
+                return;
+        }
         this.placeNewRegion(data);
         this.document.regions.push(data);
         this.rebuild();
@@ -6657,13 +6664,19 @@ class PaperForm extends Form {
         this.revealRegion(index);
     }
 
-    addPlotFrom(expression) {
+    addPlotFrom(expression, region) {
         if (!this.canEdit())
             return;
         const data = PaperForm.regionDefaults.get("plot")();
         data.expression = expression;
         data.xmin = -10;
         data.xmax = 10;
+        if (region) {
+            const index = this.document.regions.indexOf(region);
+            if (index >= 0 && this.placeStepsUnder(region, index, [data],
+                                                     "Plot from the facts"))
+                return;
+        }
         this.placeNewRegion(data);
         this.document.regions.push(data);
         this.rebuild();
@@ -6739,7 +6752,7 @@ class PaperForm extends Form {
      * follows; false when it has not, and the caller puts them at the end.
      * A block that would push a region past the bottom margin is not forced:
      * moving content across a page here would reflow the person's layout. */
-    placeStepsUnder(region, index, specs) {
+    placeStepsUnder(region, index, specs, what) {
         const base = Document.geometryOf(region);
         if (!base)
             return false;
@@ -6807,10 +6820,12 @@ class PaperForm extends Form {
                 other.y += footprint;
         }
 
+        /* The insertion is the step, before the pass can record its own
+         * snapshot and leave nothing for Undo to take away. */
+        this.dirty = true;
+        this.commit(what || "Steps in the paper");
         this.rebuild();
         this.recalculate();
-        this.dirty = true;
-        this.commit("Steps in the paper");
         const lastIndex = this.document.regions.indexOf(specs[specs.length - 1]);
         this.pageSelection = lastIndex;
         this.renderPageView();
@@ -6827,10 +6842,10 @@ class PaperForm extends Form {
             this.document.regions.push(spec);
             added.push(spec);
         }
-        this.rebuild();
-        this.recalculate();
         this.dirty = true;
         this.commit("Steps in the paper");
+        this.rebuild();
+        this.recalculate();
         const last = this.document.regions.indexOf(added[added.length - 1]);
         this.pageSelection = last;
         this.renderPageView();

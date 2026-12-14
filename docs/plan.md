@@ -529,9 +529,9 @@ find no line or chain the corpus calls wrong.
 **Goal:** a next move lands where the person is looking, not at the end of
 the paper.
 
-- **Derivative**, **Integral** and **Plot** from the facts card go under the
-  formula the card describes, as **Insert in the paper** does; today they go
-  to the end.
+- Done: **Derivative**, **Integral** and **Plot** from the facts card go
+  under the formula the card describes, as **Insert in the paper** does, and
+  the insertion is one undo step (`tests/facts.sh`).
 - Show steps for a selected subexpression is a possible later cut; the region
   source is what the dialog reads today.
 - Done: the chain runs in `StepsTask`; a hard stop for a call that never
