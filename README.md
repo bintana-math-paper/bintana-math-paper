@@ -704,8 +704,10 @@ mode: minerr
 constraints: x <= 1
 ```
 
-answers `x = 1.00000002`, reports `equation residual = 0.99999998` and
-`x <= 1 (ok)`.  `x = 0; y = 0` with `x + y >= 2` answers `x = 1, y = 1`.
+answers `x = 1`, reports `equation residual = 1` and `x <= 1 (ok)`.
+`x = 0; y = 0` with `x + y >= 2` answers `x = 1, y = 1`.  The penalty rounds
+find the basin and an active-set KKT polish holds the constraints on their
+boundary exactly (`x = 3; y = 0` with `x² + y² <= 4` answers `x = 2, y = 0`).
 A guess in `minerr` is the first of several deterministic starts, so the best
 feasible minimum is returned even when the guess sits in another basin; the
 search is still deterministic and local to those seeds, not a global optimizer.
@@ -1377,10 +1379,9 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
 - Nonlinear solving and the exponential/power/logistic fits are local and
   deterministic; seeds and starting parameters can miss a global optimum.  The
   power model needs positive x and y.  `Minerr` starts from several deterministic
-  seeds and spreads the best four, but its inequality constraints still use a
-  penalty, so a global optimum can be missed and a constraint can be met only
-  to the penalty's tolerance.  Nonlinear covariance is a local numerical
-  approximation.
+  seeds and spreads the best four, then polishes the constraints' active set
+  with KKT, but it is still local to those seeds and not a global optimizer.
+  Nonlinear covariance is a local numerical approximation.
 - The dependency graph covers definitions and the regions that name them.  A
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.

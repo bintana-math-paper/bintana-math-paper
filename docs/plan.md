@@ -797,7 +797,9 @@ when it has something for it: a projection needs the curve.
   system in x, y and λ finds every constrained extremum; a guess in `find`
   still picks one root.
 - Done: `minerr` starts from the guess and the other seeds, refines the best
-  four basins as the penalty grows, and keeps the best feasible minimum.
+  four basins as the penalty grows, keeps the best feasible minimum, and
+  polishes its active inequalities with a KKT step (`x = 2` under `x <= 1` is
+  now `x = 1` exactly; `x = 3, y = 0` under `x² + y² <= 4` is `x = 2, y = 0`).
 
 ### F. Smaller
 

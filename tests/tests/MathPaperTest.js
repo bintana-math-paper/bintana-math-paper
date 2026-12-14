@@ -1151,8 +1151,9 @@ class MathPaperTest extends Test {
         });
         this.engine.evaluateDocument(bounded);
         this.Eq(bounded.regions[0].error, "");
-        this.Check(bounded.regions[0].result.indexOf("x = 1.000") === 0,
-                   bounded.regions[0].result);
+        this.Eq(bounded.regions[0].result, "x = 1");
+        this.Check(bounded.regions[0].residual.indexOf("equation residual = 1") >= 0,
+                   bounded.regions[0].residual);
         this.Check(bounded.regions[0].residual.indexOf("x <= 1 (ok)") >= 0,
                    bounded.regions[0].residual);
 
@@ -1163,8 +1164,7 @@ class MathPaperTest extends Test {
         });
         this.engine.evaluateDocument(unicode);
         this.Eq(unicode.regions[0].error, "");
-        this.Check(unicode.regions[0].result.indexOf("x = 1.000") === 0,
-                   unicode.regions[0].result);
+        this.Eq(unicode.regions[0].result, "x = 1");
         this.Check(unicode.regions[0].residual.indexOf("x ≤ 1 (ok)") >= 0,
                    unicode.regions[0].residual);
 
@@ -1176,10 +1176,7 @@ class MathPaperTest extends Test {
         });
         this.engine.evaluateDocument(sum);
         this.Eq(sum.regions[0].error, "");
-        this.Check(sum.regions[0].result.indexOf("x = 0.999") === 0,
-                   sum.regions[0].result);
-        this.Check(sum.regions[0].result.indexOf("y = 0.999") > 0,
-                   sum.regions[0].result);
+        this.Eq(sum.regions[0].result, "x = 1, y = 1");
         this.Check(sum.regions[0].residual.indexOf(
                    "x + y >= 2 (ok)") >= 0,
                    sum.regions[0].residual);
@@ -1269,6 +1266,19 @@ class MathPaperTest extends Test {
         this.Eq(global.regions[0].result, "x = -1");
         this.Check(global.regions[0].residual.indexOf("x <= 0 (ok)") >= 0,
                    global.regions[0].residual);
+
+        /* a curved constraint is held exactly as well: the point of the
+         * circle x² + y² = 4 nearest to (3, 0) */
+        const circle = this.doc();
+        circle.regions.push({
+            type: "solve", equations: "x = 3\ny = 0", variables: "x, y",
+            mode: "minerr", constraints: "x^2 + y^2 <= 4"
+        });
+        this.engine.evaluateDocument(circle);
+        this.Eq(circle.regions[0].error, "");
+        this.Eq(circle.regions[0].result, "x = 2, y = 0");
+        this.Check(circle.regions[0].residual.indexOf(
+                   "x^2 + y^2 <= 4 (ok)") >= 0, circle.regions[0].residual);
     }
 
     /* A seed or a step where an equation has no real value is given up,

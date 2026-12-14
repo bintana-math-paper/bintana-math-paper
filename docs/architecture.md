@@ -966,9 +966,12 @@ a deterministic grid for 3–4 variables (3×3×… over the bounds, else −1, 
 and 32 spread starts beyond four, so a Lagrange system in x, y and λ finds all
 its extrema; in `find` a guess still pins the one start.  `minerr` uses the
 guess first and the other seeds after it, refines the best four basins as the
-penalty grows over six rounds, and keeps the best feasible objective; the
-region reports the equation residual, each constraint and the objective.  It is
-still deterministic and local, not a global optimizer.
+penalty grows over six rounds, and keeps the best feasible objective; then
+`Engine.minerrPolish` solves the Gauss-Newton KKT system on the active
+constraints (dropping one whose multiplier is not positive) so an active
+constraint holds to the linear solve's precision.  The region reports the
+equation residual, each constraint and the objective.  It is still
+deterministic and local, not a global optimizer.
 
 ### `LinearAlgebra.js`
 

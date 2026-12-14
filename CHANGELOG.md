@@ -9,6 +9,12 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **Active constraints hold exactly in `minerr`.**  After the penalty rounds
+  find the basin, an active-set KKT polish solves the Gauss-Newton system on
+  the constraints near their boundary and drops a constraint whose multiplier
+  is not positive.  `x = 2` with `x <= 1` now answers `x = 1` (was
+  `1.00000002`), `x = 3; y = 0` with `x² + y² <= 4` answers `x = 2, y = 0`,
+  and a constraint with real slack stays inactive.
 - **Lagrange systems find every extremum.**  Three- and four-variable solve
   blocks start from a 3×3×… grid over their bounds (or −1, 0, 1) instead of
   three axis seeds, so `y = L*2*x; x = L*2*y; x^2 + y^2 = 1` in `x, y, L`
