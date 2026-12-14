@@ -9,6 +9,13 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **The curve of two parametric surfaces.**  A 3D plot whose curve is
+  between two surfaces written as vectors with their ranges now draws it:
+  the first surface's u, v grid takes the signed distance to the second
+  (projected onto its own parameters), the zero set is marched and joined
+  across periodic seams.  A sphere and a cylinder draw both closed circles;
+  two planes draw their segment.  The body–surface curve remains refused
+  with its reason.
 - **Everyday compounds in the unit list.**  Acceleration (`m/s^2`,
   `ft/s^2`), density (`kg/m^3`, `g/cm^3`, `lb/ft^3`) and flow (`m^3/s`,
   `L/s`) join `m/s` and `km/h` in Insert > Unit, so **Convert to…** works on

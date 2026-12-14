@@ -343,8 +343,12 @@ curve they meet in, its orientation) without leaving the paper.
   values).
 - Done: boundary critical points (Lagrange), a gradient field, and turning
   the figure on the sheet with the mouse (Ctrl+drag, Ctrl+arrows).
-- Remaining: the curve of two parametric surfaces, or of a body and a
-  surface.
+- Done: the curve of two parametric surfaces, the zero of the signed
+  distance to the second along the first's u, v grid (the distance projected
+  onto the second's own parameters), joined across periodic seams and cut to
+  the range; tested on two planes (a segment), a sphere and a cylinder (two
+  closed circles) and a cone and a sphere.
+- Remaining: the curve of a body and a surface.
 
 **Acceptance:** the five exercises draw from their equations alone, with
 their notable values exact where they are exact.  (All hold.)

@@ -7754,6 +7754,38 @@ class MathPaperTest extends Test {
                    this.near(ends[0][1], 5, 1e-9) && this.near(ends[0][2], 4, 1e-12),
                    "from (−√5, 5, 4) to (√5, 5, 4): " + ends[0].join(", "));
 
+        /* The curve of two parametric surfaces: the zero of the signed
+         * distance to the second along the first, projected in its (s, t).
+         * Two perpendicular squares meet in a segment on the range box's
+         * edge; a sphere and a cylinder in two closed circles. */
+        const planes = meet([{ equation: "X = (u, v, 0), -1 <= u <= 1, -1 <= v <= 1" },
+                             { equation: "X = (u, 0, v), -1 <= u <= 1, -1 <= v <= 1" }],
+                            { x: [-2, 2], y: [-2, 2], z: [-2, 2] });
+        this.Eq(planes.curves.length, 1);
+        const seam = planes.curve;
+        this.Check(!seam.closed && seam.points.length > 20, "the segment where two planes meet");
+        let offPlane = 0;
+        for (const q of seam.points)
+            offPlane = Math.max(offPlane, Math.abs(q[1]), Math.abs(q[2]));
+        this.Check(offPlane < 1e-7, "on both planes: " + offPlane);
+        const xs = seam.points.map((q) => q[0]);
+        this.Check(this.near(Math.min(...xs), -1, 1e-2) && this.near(Math.max(...xs), 1, 1e-2),
+                   "from x = −1 to x = 1: " + Math.min(...xs) + " .. " + Math.max(...xs));
+
+        const drum = meet([
+            { equation: "X = (2 sin(u) cos(v), 2 sin(u) sin(v), 2 cos(u)), 0 <= u <= pi, 0 <= v <= 2pi" },
+            { equation: "X = (cos(v), sin(v), u), -3 <= u <= 3, 0 <= v <= 2pi" }],
+            { x: [-2.5, 2.5], y: [-2.5, 2.5], z: [-2.5, 2.5] });
+        this.Eq(drum.curves.length, 2, "sphere and cylinder meet in two circles");
+        let onBoth = 0;
+        for (const circle of drum.curves) {
+            this.Check(circle.closed, "a circle is closed across the seams");
+            for (const q of circle.points)
+                onBoth = Math.max(onBoth, Math.abs(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] - 4),
+                                  Math.abs(q[0] * q[0] + q[1] * q[1] - 1));
+        }
+        this.Check(onBoth < 1e-7, "on the sphere and the cylinder: " + onBoth);
+
         /* What it cannot do yet, said in the region. */
         const errors = (surfaces, extra) => {
             const d = this.doc();
@@ -7762,9 +7794,6 @@ class MathPaperTest extends Test {
             this.engine.evaluateDocument(d);
             return r.error;
         };
-        this.Check(errors([{ equation: "X = (u, v, 0), 0 <= u <= 1, 0 <= v <= 1" },
-                           { equation: "X = (u, 0, v), 0 <= u <= 1, 0 <= v <= 1" }])
-                       .indexOf("two parametric") >= 0, "no curve of two parametric surfaces yet");
         this.Check(errors([{ equation: "X = (u, v, u), 0 <= u <= v, 0 <= v <= 1" }], { curve: null })
                        .indexOf("two numbers") >= 0, "u between numbers");
         this.Check(errors([{ equation: "X = (u, v, 2 m), 0 <= u <= 1, 0 <= v <= 1" }], { curve: null })

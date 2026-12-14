@@ -1002,7 +1002,10 @@ parametric, and that `G` cuts the surfaces it crosses.  The curve where it
 meets a surface given by
 an equation is found on its own u, v grid, each point on it exactly and on
 the other surface to about 10⁻¹³; a closed curve cut by a periodic domain's
-seam (u = 0 and u = 2π) is joined.  **Normals** (S1 n, S1 −n, … beside
+seam (u = 0 and u = 2π) is joined.  The curve of **two parametric surfaces**
+is found on the first's u, v grid as the zero of the signed distance to the
+second (projected onto its own parameters in (s, t) at every sample), so a
+sphere and a cylinder draw both circles and join them across the seams.  **Normals** (S1 n, S1 −n, … beside
 Automatic view) draws a surface's normal as nine arrows spread over it, as
 an exercise asks to "show the orientation chosen for the normal": X_u × X_v
 for a parametric surface, ∇(left side − right side) for an equation (out of
@@ -1025,8 +1028,8 @@ where two pieces meet are drawn dark, and Normals draws the outward ones
 side `<=` right side).  It must be plain arithmetic, and a body is not one
 of the two surfaces of a curve.  The components may use a function the paper
 defines or a special function, compiled as the rest; the ranges and the `G` stay plain
-arithmetic, and two parametric surfaces have no curve drawn yet (the region
-says so).  A closed curve seen edge on from +z,
+arithmetic.  A body and a surface have no curve drawn yet (the region says
+so).  A closed curve seen edge on from +z,
 such as the circle where a cone along x meets a sphere, is oriented seen
 from +x or +y instead, and the key says which.
 `examples/parametric-surfaces.mpaper` has nine exercises (a helix that is
