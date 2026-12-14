@@ -18,6 +18,7 @@
     "Plane.js",
     "OdeSolve.js",
     "OdeSolver.js",
+    "Minerr.js",
     "Pdf.js",
     "Data.js",
     "Tabular.js",
