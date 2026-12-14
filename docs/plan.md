@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (227 tests).
+- a widget-free `lib/mathpaper` with a console test suite (234 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -450,15 +450,14 @@ the paper owns instead of a calculator per process.
   right, 0 wrong, 1 missed (`integrate(x^3 tan(x)^4, x)`: no closed form,
   which the region says).
   `tests/parity/qalculate.json` stays as a frozen historical reference for
-  `judge.py --against`.  The library suite (227 tests) passes with no
+  `judge.py --against`.  The library suite (234 tests) passes with no
   Qalculate anywhere.
-- Remaining: `tests/editing.sh` fails at "the name after a Space
-  selection", as it already did before the removal.  A definite integral
-  with no closed form, which Qalculate computed numerically, is
-  `NumericQuadrature`'s (Taylor series on intervals, every digit right);
-  an infinite limit or a singular end point has no value that way yet.
-  GiAC's false antiderivative of x³ tan⁴(x) (giac-flow's
-  KI-001) is fixed in the fork with upstream's patch.
+- Done: `tests/editing.sh` passes, including "the name after a Space
+  selection", which was open at the removal.  A definite integral with no
+  closed form is `NumericQuadrature`'s (Taylor series on intervals, every
+  digit right); an infinite limit or a singular end point has no value that
+  way yet.  GiAC's false antiderivative of x³ tan⁴(x) (giac-flow's KI-001)
+  is fixed in the fork with upstream's patch.
 
 - Done: a reason is the region's own.  A failed integral's diagnostic no
   longer explains the next formula (`Symbolic.why` is cleared per region),
@@ -467,8 +466,7 @@ the paper owns instead of a calculator per process.
   instead of *the paper does not work this out*.
 
 **Acceptance:** the application starts and the suite passes with a library
-path that has only `giacflow`.  (The library suite holds; the
-`tests/editing.sh` case above is open.)
+path that has only `giacflow`.  (Both hold.)
 
 ## Next plan
 
