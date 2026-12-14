@@ -28,7 +28,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          repository: getbintana/bintana-giac-flow
+          repository: bintana-math-paper/bintana-giac-flow
           path: bintana-giac-flow
           submodules: recursive
 
