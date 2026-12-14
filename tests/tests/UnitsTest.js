@@ -67,7 +67,8 @@ class UnitsTest extends Test {
             const unit = Units.unit(entry.symbol);
             this.Check(entry.quantity !== "" && entry.name !== "", entry.symbol);
             if (["Length", "Mass", "Time", "Force", "Pressure", "Energy", "Power", "Area",
-                 "Volume", "Speed", "Temperature", "Viscosity"].indexOf(entry.quantity) < 0)
+                 "Volume", "Speed", "Acceleration", "Density", "Flow", "Temperature", "Viscosity"]
+                .indexOf(entry.quantity) < 0)
                 continue;
             const key = unit.dims.slice(0, 7).join(",");
             if (!dims.has(entry.quantity))

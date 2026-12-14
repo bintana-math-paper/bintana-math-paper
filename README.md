@@ -396,7 +396,9 @@ the giacflow library and starts the application.
   in SI's coherent units with the named one when there is one, without a
   prefix (`100 cm/2` is `0.5 m`, `1 g` is `0.001 kg`); another unit is asked
   for with `to`, which must have the result's dimensions (`2 m to s` is an
-  error).  `°C` and `°F` are a temperature after their number: two of them
+  error).  The compounds metres per second, `m/s^2`, `ft/s^2`, `kg/m^3`,
+  `g/cm^3`, `lb/ft^3` and `m^3/s` / `L/s` are listed with their quantity, so
+  **Convert to…** works on accelerated and density results too.  `°C` and `°F` are a temperature after their number: two of them
   subtract to a difference in K (`20 °C - 10 °C` is `10 K`), a difference in
   K adds to one, and adding two or multiplying one is an error.  `2 m to ft`
   converts (an arrow is no conversion: `2 m → ft` says to write `to`); the

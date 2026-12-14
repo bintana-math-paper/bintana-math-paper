@@ -2519,7 +2519,9 @@ class MathPaperTest extends Test {
         this.Eq(Engine.resultQuantity("1.5e-13 kg"), "Mass");
         this.Eq(Engine.resultQuantity("2"), "");
         this.Eq(Engine.resultQuantity("6 N·m"), "Energy");
-        this.Eq(Engine.resultQuantity("9.84 ft ∕ s²"), "");
+        this.Eq(Engine.resultQuantity("9.84 ft ∕ s²"), "Acceleration");
+        this.Eq(Engine.resultQuantity("0.001 g ∕ cm³"), "Density");
+        this.Eq(Engine.resultQuantity("2 m³ ∕ s"), "Flow");
 
         /* A result's unit only when the result is one quantity: an
          * antiderivative's "+ C" is not the coulomb. */
@@ -2532,10 +2534,12 @@ class MathPaperTest extends Test {
 
         const document = this.doc();
         this.math(document, Engine.convertSource("2 m =", "ft"));
+        this.math(document, Engine.convertSource("3 m/s^2 =", "ft/s^2"));
         this.engine.evaluateDocument(document);
         this.Eq(document.regions[0].error, "");
         this.Check(document.regions[0].result.indexOf("ft") > 0,
                    document.regions[0].result);
+        this.Eq(document.regions[1].result, "9.842519685 ft ∕ s²");
 
         /* A conversion with no unit yet -- `2 m to` is what the editor
          * leaves while the unit is being typed, and a saved paper can hold

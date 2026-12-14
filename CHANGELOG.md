@@ -9,6 +9,11 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **Everyday compounds in the unit list.**  Acceleration (`m/s^2`,
+  `ft/s^2`), density (`kg/m^3`, `g/cm^3`, `lb/ft^3`) and flow (`m^3/s`,
+  `L/s`) join `m/s` and `km/h` in Insert > Unit, so **Convert to…** works on
+  a result such as `9.84 ft ∕ s²` or `0.001 g ∕ cm³`; the quantity comes from
+  the dimensions, not the last word of the unit.
 - **The parity corpus is a list, not a folder scan.**  `tests/parity/papers.txt`
   names the papers it evaluates, so a new example sitting in `examples/` does
   not break the suite before it is reviewed; `./tests/parity.sh update` freezes
