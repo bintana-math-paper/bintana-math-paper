@@ -1,0 +1,672 @@
+/*
+ * SheetInput -- the sheet's pointer and keyboard handling: selecting and
+ * dragging regions, resize and crop drags, turning a figure, editing in
+ * place, committing text and formulas, and the shortcuts of the sheet.
+ * Each function takes the window as `form`; the window keeps methods of the
+ * same names.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+"use strict";
+
+export class SheetInput {
+
+    static PageCanvas_MouseDown(form, x, y, button, ctrl, shift) {
+        form.findHit = null;
+        form.PageCanvas.SetFocus();
+        if (form.sheetEdit)
+            form.finishSheetEdit();
+
+        if (form.sheetCrop) {
+            if (button === 3) {
+                form.sheetCrop = null;
+                form.PageCanvas.Redraw();
+                return;
+            }
+            if (button === 1) {
+                const crop = form.sheetCrop;
+                const region = form.document.regions[crop.index];
+                const geometry = region && Document.geometryOf(region);
+                const point = geometry ? form.sheetPoint(x, y) : null;
+                /* A handle sits on the image border, so the press can land
+                 * a pixel or two outside the geometry; accept that margin,
+                 * or the cropped-out ones would be impossible to grab. */
+                const margin = 12 / form.sheetZoom();
+                if (!point || point.page !== geometry.page ||
+                    point.x < geometry.x - margin ||
+                    point.x > geometry.x + geometry.width + margin ||
+                    point.y < geometry.y - margin ||
+                    point.y > geometry.y + geometry.height + margin)
+                    return;
+                const handle = form.cropHandleAt(crop, point.x, point.y);
+                if (handle) {
+                    crop.drag = handle;
+                    crop.start = { x: point.x, y: point.y };
+                    crop.origin = { x0: crop.box.x0, y0: crop.box.y0,
+                                    x1: crop.box.x1, y1: crop.box.y1 };
+                } else {
+                    crop.drag = "new";
+                    crop.start = { x: point.x, y: point.y };
+                    crop.box = { x0: point.x, y0: point.y,
+                                 x1: point.x, y1: point.y };
+                }
+                return;
+            }
+        }
+
+        if (button === 1 && ctrl) {
+            const target = form.linkAtSheetPoint(x, y);
+            if (target !== null) {
+                form.followLink(target);
+                return;
+            }
+        }
+
+        if (button === 3) {
+            const hit = form.pageHit(x, y);
+            form.pageSelection = hit ? hit.index : -1;
+            form.updateSelectionInfo();
+            form.renderPageView();
+            form.buildPageMenu();
+            return;
+        }
+
+        if (form.readOnly && button !== 3) {
+            const hit = form.pageHit(x, y);
+            if (hit) {
+                form.pageSelection = hit.index;
+                form.updateSelectionInfo();
+                form.PageCanvas.Redraw();
+            }
+            form.Status.Text = "This example is read-only; use Edit a copy to change it";
+            return;
+        }
+
+        const handle = form.sheetHandleAt(x, y);
+        if (handle) {
+            const region = form.document.regions[form.pageSelection];
+            const geometry = Document.geometryOf(region);
+            form.flushEdits();
+            form.sheetResize = {
+                index: form.pageSelection,
+                handle: handle,
+                page: geometry.page,
+                x: geometry.x,
+                y: geometry.y,
+                width: geometry.width,
+                height: geometry.height,
+                startX: x,
+                startY: y
+            };
+            return;
+        }
+
+        const hit = form.pageHit(x, y);
+        if (shift && hit) {
+            form.sheetInsert = null;
+            form.extendGroupSelection(hit.index);
+            form.updateSelectionInfo();
+            form.PageCanvas.Redraw();
+            return;
+        }
+        if (!hit) {
+            form.pageSelection = -1;
+            form.sheetInsert = form.sheetPoint(x, y);
+            form.updateSelectionInfo();
+            form.PageCanvas.Redraw();
+            return;
+        }
+        form.sheetInsert = null;
+        /* A press on one of several selected regions keeps the set, so the
+         * drag moves them together; a group selects all its members; any
+         * other press selects one. */
+        const members = form.groupIndices(hit.index);
+        if (members.length > 1) {
+            form.selection = members;
+            form._pageSelection = hit.index;
+        } else if (!(form.selection && form.selection.length > 1 &&
+                     form.selection.indexOf(hit.index) >= 0)) {
+            form.pageSelection = hit.index;
+        } else {
+            form._pageSelection = hit.index;
+        }
+        form.updateSelectionInfo();
+        form.PageCanvas.Redraw();
+        /* what was selected, and what is wrong with it: an error or a
+         * warning is otherwise only drawn in red or amber */
+        const picked = form.document.regions[hit.index];
+        const problem = form.regionError(picked) || form.regionWarning(picked);
+        const settings = picked && picked.type !== "math" &&
+                         picked.type !== "text" && picked.type !== "pagebreak";
+        const pickedTag = Document.tagValue(picked && picked.tag);
+        form.Status.Text = form.regionLabel(picked) + " · page " +
+                           hit.geometry.page +
+                           (pickedTag ? " · #" + pickedTag : "") +
+                           (ctrl ? " · opening settings"
+                                 : problem ? " · " + problem
+                                 : " · double-click to edit" +
+                                   (settings ? ", Ctrl+click for settings"
+                                             : ""));
+
+        if (hit.geometry && form.document.regions[hit.index].type === "plot") {
+            const rect = form.sheetRect(hit.index);
+            if (rect && y > rect.y + rect.height - 30) {
+                form.openRegionSettings(hit.index);
+                return;
+            }
+            if (rect && x < rect.x + 64) {
+                form.openRegionSettings(hit.index);
+                return;
+            }
+        }
+
+        if (ctrl && !shift && hit.geometry &&
+            form.document.regions[hit.index].type === "plot3d" &&
+            form.document.regions[hit.index].scene) {
+            form.pageSelection = hit.index;
+            form.updateSelectionInfo();
+            form.plot3dDrag = {
+                index: hit.index, startX: x, startY: y,
+                rotation: Plot3D.chooseView(
+                              form.document.regions[hit.index].scene,
+                              form.document.regions[hit.index]),
+                moved: false
+            };
+            form.PageCanvas.Redraw();
+            return;
+        }
+
+        if (ctrl) {
+            form.openRegionSettings(hit.index);
+            return;
+        }
+        form.flushEdits();
+        const group = [];
+        for (const index of form.selectedIndices()) {
+            const region = form.document.regions[index];
+            const geometry = Document.geometryOf(region);
+            if (!geometry || region.type === "pagebreak")
+                continue;
+            group.push({ index: index, x: geometry.x, y: geometry.y,
+                         width: geometry.width,
+                         least: form.regionLeastWidth(region,
+                                                      geometry.width) });
+        }
+        form.sheetDrag = {
+            index: hit.index,
+            group: group,
+            startX: x,
+            startY: y,
+            x: hit.geometry.x,
+            y: hit.geometry.y,
+            width: hit.geometry.width,
+            height: hit.geometry.height,
+            page: hit.geometry.page,
+            least: form.regionLeastWidth(form.document.regions[hit.index],
+                                         hit.geometry.width),
+            moved: false
+        };
+    }
+
+    static PageCanvas_DblClick(form, x, y, button, ctrl, shift) {
+        /* The second press of the double click started a move of the region
+         * under the pointer; the modal editor or settings dialog takes the
+         * release, so without this the region would keep following the
+         * pointer after the dialog closes. */
+        form.sheetDrag = null;
+        form.sheetResize = null;
+        if (form.snapGuides) {
+            form.snapGuides = null;
+            form.PageCanvas.Redraw();
+        }
+        if (form.sheetCrop) {
+            form.applyCrop();
+            return;
+        }
+        if (form.readOnly) {
+            form.Status.Text = "This example is read-only; use Edit a copy to change it";
+            return;
+        }
+        const hit = form.pageHit(x, y);
+        if (!hit)
+            return;
+        const region = form.document.regions[hit.index];
+        if (region.type === "math" || region.type === "text") {
+            form.startSheetEdit(hit.index, false, form.sheetPoint(x, y));
+        } else {
+            form.pageSelection = hit.index;
+            form.updateSelectionInfo();
+            form.PageCanvas.Redraw();
+            form.openRegionSettings(hit.index);
+        }
+    }
+
+    /* Entering the sheet is also a move: the pointer is already over a link
+     * or an editable region before the first motion arrives. */
+    static PageCanvas_MouseEnter(form, x, y) {
+        form.updateSheetCursor(x, y);
+    }
+
+    static PageCanvas_MouseMove(form, x, y, button, ctrl, shift) {
+        if (!form.sheetCrop && !form.sheetDrag && !form.sheetResize)
+            form.updateSheetCursor(x, y);
+        if (form.sheetCrop && form.sheetCrop.drag) {
+            const crop = form.sheetCrop;
+            const region = form.document.regions[crop.index];
+            const geometry = region && Document.geometryOf(region);
+            const point = geometry ? form.sheetPoint(x, y) : null;
+            if (!point || point.page !== geometry.page)
+                return;
+            const px = Math.max(geometry.x,
+                                Math.min(geometry.x + geometry.width, point.x));
+            const py = Math.max(geometry.y,
+                                Math.min(geometry.y + geometry.height, point.y));
+            const startPoint = crop.start;
+            const origin = crop.origin;
+            const min = 8;
+            if (crop.drag === "new") {
+                crop.box = { x0: Math.min(startPoint.x, px),
+                             y0: Math.min(startPoint.y, py),
+                             x1: Math.max(startPoint.x, px),
+                             y1: Math.max(startPoint.y, py) };
+            } else if (crop.drag === "move") {
+                const dx = px - startPoint.x;
+                const dy = py - startPoint.y;
+                const width = origin.x1 - origin.x0;
+                const height = origin.y1 - origin.y0;
+                const x0 = Math.max(geometry.x,
+                                    Math.min(geometry.x + geometry.width - width,
+                                             origin.x0 + dx));
+                const y0 = Math.max(geometry.y,
+                                    Math.min(geometry.y + geometry.height - height,
+                                             origin.y0 + dy));
+                crop.box = { x0: x0, y0: y0,
+                             x1: x0 + width, y1: y0 + height };
+            } else {
+                const box = { x0: origin.x0, y0: origin.y0,
+                              x1: origin.x1, y1: origin.y1 };
+                if (crop.drag.indexOf("w") >= 0)
+                    box.x0 = Math.max(geometry.x, Math.min(px, box.x1 - min));
+                if (crop.drag.indexOf("e") >= 0)
+                    box.x1 = Math.min(geometry.x + geometry.width,
+                                      Math.max(px, box.x0 + min));
+                if (crop.drag.indexOf("n") >= 0)
+                    box.y0 = Math.max(geometry.y, Math.min(py, box.y1 - min));
+                if (crop.drag.indexOf("s") >= 0)
+                    box.y1 = Math.min(geometry.y + geometry.height,
+                                      Math.max(py, box.y0 + min));
+                crop.box = box;
+            }
+            form.PageCanvas.Redraw();
+            form.Status.Text = "Crop " +
+                Math.round(crop.box.x1 - crop.box.x0) + " × " +
+                Math.round(crop.box.y1 - crop.box.y0);
+            return;
+        }
+
+        if (form.plot3dDrag) {
+            const drag = form.plot3dDrag;
+            const dx = x - drag.startX, dy = y - drag.startY;
+            if (Math.abs(dx) + Math.abs(dy) > 2)
+                drag.moved = true;
+            if (drag.moved) {
+                const region = form.document.regions[drag.index];
+                if (region && region.scene) {
+                    region.view = Document.plot3dView({
+                        rotation: [drag.rotation[0] + dy * 0.5,
+                                   drag.rotation[1] + dx * 0.5]
+                    });
+                    region._plot3dTurning = true;
+                    form.pageSelection = drag.index;
+                    form.PageCanvas.Redraw();
+                    const shown = Plot3D.chooseView(region.scene, region);
+                    form.Status.Text = "3D plot " + (drag.index + 1) +
+                                       " · view " + shown[0] + "°, " +
+                                       shown[1] + "°";
+                }
+            }
+            return;
+        }
+
+        if (form.sheetDrag) {
+            const drag = form.sheetDrag;
+            if (!drag.moved && Math.abs(x - drag.startX) < 4 &&
+                Math.abs(y - drag.startY) < 4)
+                return;
+            const zoom = form.sheetZoom();
+            const dx = (x - drag.startX) / zoom;
+            const dy = (y - drag.startY) / zoom;
+            const page = form.pageSize();
+            let stepX = dx, stepY = dy;
+            /* Edges draw to the margins and to the other regions; Shift
+             * moves freely.  A group snaps by its primary region and every
+             * member takes the same step. */
+            form.snapGuides = null;
+            if (!shift) {
+                const snap = Document.snapMove(
+                    { x: drag.x + dx, y: drag.y + dy,
+                      width: drag.width, height: drag.height },
+                    drag.snap || (drag.snap = form.snapContext(drag.index)));
+                stepX = snap.x - drag.x;
+                stepY = snap.y - drag.y;
+                form.snapGuides = { page: drag.page,
+                                    guides: snap.guides };
+            }
+            const items = drag.group && drag.group.length ? drag.group
+                        : [{ index: drag.index, x: drag.x, y: drag.y,
+                             least: drag.least }];
+            for (const item of items) {
+                const region = form.document.regions[item.index];
+                if (!region || region.type === "pagebreak")
+                    continue;
+                const width = region.width;
+                Document.moveRegion(region,
+                                    { x: item.x, y: item.y,
+                                      width: item.width },
+                                    stepX, stepY, page, item.least);
+                /* A paragraph given a narrower width re-measures its
+                 * height. */
+                if (region.type === "text" && region.width !== width)
+                    form.fitSheetGeometry();
+            }
+            drag.moved = true;
+            form.renderPageView();
+            const primary = form.document.regions[drag.index];
+            form.Status.Text = (items.length > 1 ? items.length + " regions"
+                                                 : "Region " + (drag.index + 1)) +
+                               " · " + Math.round(primary.x) + ", " +
+                               Math.round(primary.y);
+            return;
+        }
+        if (!form.sheetResize)
+            return;
+        const resize = form.sheetResize;
+        const region = form.document.regions[resize.index];
+        const zoom = form.sheetZoom();
+        const dx = (x - resize.startX) / zoom;
+        const dy = (y - resize.startY) / zoom;
+        const handle = resize.handle || "se";
+        let left = resize.x, top = resize.y;
+        let right = resize.x + resize.width;
+        let bottom = resize.y + resize.height;
+        form.snapGuides = null;
+        if (handle.indexOf("w") >= 0)
+            left = Math.min(right - 80, resize.x + dx);
+        if (handle.indexOf("e") >= 0)
+            right = Math.max(left + 80, resize.x + resize.width + dx);
+        if (handle.indexOf("n") >= 0)
+            top = Math.min(bottom - 60, resize.y + dy);
+        if (handle.indexOf("s") >= 0)
+            bottom = Math.max(top + 60, resize.y + resize.height + dy);
+        if (!shift && handle.indexOf("e") >= 0) {
+            if (!resize.snap)
+                resize.snap = form.snapContext(resize.index);
+            const snap = Document.snapRight(right, resize.snap);
+            if (snap.guide !== null) {
+                right = Math.max(left + 80, snap.right);
+                form.snapGuides = { page: resize.page,
+                                    guides: [{ axis: "x", at: snap.guide }] };
+            }
+        }
+        const nextLeft = Math.round(left), nextRight = Math.round(right);
+        const nextTop = Math.round(top), nextBottom = Math.round(bottom);
+        region.x = nextLeft;
+        region.width = Math.max(1, nextRight - nextLeft);
+        if (region.type !== "text") {
+            region.y = nextTop;
+            region.height = Math.max(1, nextBottom - nextTop);
+        }
+        form.renderPageView();
+        form.Status.Text = "Region " + (resize.index + 1) + " · " +
+                           region.width + " × " + region.height;
+    }
+
+    /* The regions edited in place take an I-beam pointer; the rest of the
+     * sheet keeps the arrow. */
+    static updateSheetCursor(form, x, y) {
+        if (!form.document)
+            return;
+        const target = form.linkAtSheetPoint(x, y);
+        const hit = form.pageHit(x, y);
+        const region = hit ? form.document.regions[hit.index] : null;
+        const editable = !form.readOnly && region &&
+                         (region.type === "text" || region.type === "math");
+        const want = target ? "Hand" : editable ? "Text" : "Arrow";
+        if (form.PageCanvas.Cursor !== want)
+            form.PageCanvas.Cursor = want;
+        if (target !== form.hoverTarget) {
+            form.hoverTarget = target;
+            if (target)
+                form.Status.Text = form.linkHint(target);
+            else
+                form.updateStatus();
+        }
+    }
+
+    /* What the status bar says while the pointer is over a link. */
+    static linkHint(form, target) {
+        const text = String(target || "");
+        if (text[0] === "#")
+            return "Ctrl+click to go to " + text;
+        return "Ctrl+click to open " + text;
+    }
+
+    /* A press that never reached its MouseUp (a second finger, a drag that
+     * left the widget) must not leave a draft inside a 3D plot. */
+    static PageCanvas_MouseCancel(form, x, y) {
+        if (!form.plot3dDrag)
+            return;
+        const region = form.document.regions[form.plot3dDrag.index];
+        if (region)
+            region._plot3dTurning = false;
+        form.plot3dDrag = null;
+        form.PageCanvas.Redraw();
+    }
+
+    static PageCanvas_MouseUp(form, x, y, button, ctrl, shift) {
+        if (form.snapGuides) {
+            form.snapGuides = null;
+            form.PageCanvas.Redraw();
+        }
+        if (form.sheetCrop && form.sheetCrop.drag) {
+            form.sheetCrop.drag = null;
+            form.PageCanvas.Redraw();
+            form.Status.Text = "Enter crops; Esc cancels";
+            return;
+        }
+
+        if (form.plot3dDrag) {
+            const drag = form.plot3dDrag;
+            form.plot3dDrag = null;
+            const region = form.document.regions[drag.index];
+            if (region)
+                region._plot3dTurning = false;
+            if (!drag.moved) {
+                form.openRegionSettings(drag.index);
+                return;
+            }
+            form.dirty = true;
+            form.commit("Turn a 3D plot");
+            form.updateStatus();
+            form.PageCanvas.Redraw();
+            return;
+        }
+
+        if (form.sheetDrag) {
+            const drag = form.sheetDrag;
+            form.sheetDrag = null;
+            if (!drag.moved)
+                return;
+            form.commit("Move a region");
+            form.dirty = true;
+            form.updateStatus();
+            return;
+        }
+        if (!form.sheetResize)
+            return;
+        const resize = form.sheetResize;
+        form.sheetResize = null;
+        const region = form.document.regions[resize.index];
+        const width = region.width, height = region.height;
+        if (width === resize.width && height === resize.height &&
+            region.x === resize.x && region.y === resize.y)
+            return;
+        form.fitSheetGeometry();
+        form.renderPageView();
+        form.commit("Resize a region");
+        form.dirty = true;
+        form.updateStatus();
+    }
+
+    /* The keys a formula can start with, written the way the 2D editor
+     * writes them (`15-8/104.5=`). */
+    static insertText(form, key) {
+        if (key.length === 1)
+            return key;
+        if (key === "plus")        return "+";
+        if (key === "minus")       return "-";
+        if (key === "asterisk")    return "*";
+        if (key === "slash")       return "/";
+        if (key === "asciicircum") return "^";
+        if (key === "period")      return ".";
+        if (key === "comma")       return ",";
+        if (key === "colon")       return ":";
+        if (key === "equal")       return "=";
+        if (key === "parenleft")   return "(";
+        if (key === "parenright")  return ")";
+        if (key === "bracketleft") return "[";
+        if (key === "bracketright") return "]";
+        if (key === "exclam")      return "!";
+        if (key === "less")        return "<";
+        if (key === "greater")     return ">";
+        return "";
+    }
+
+    static PageCanvas_KeyPress(form, key, ctrl, shift, alt) {
+        if ((key === "Return" || key === "KP_Enter" || key === "Enter") &&
+            form.sheetCrop) {
+            form.applyCrop();
+            return true;
+        }
+        if (key === "Escape") {
+            if (form.sheetCrop) {
+                form.sheetCrop = null;
+                form.PageCanvas.Redraw();
+                return true;
+            }
+            if (form.sheetEdit) {
+                form.finishSheetEdit();
+                return true;
+            }
+            if (form.sheetInsert) {
+                form.sheetInsert = null;
+                form.PageCanvas.Redraw();
+                return true;
+            }
+            if (form.pageSelection >= 0) {
+                form.pageSelection = -1;
+                form.PageCanvas.Redraw();
+                return true;
+            }
+        }
+        /* With the crop box open the sheet keys belong to it: an arrow or
+         * a typing key must not nudge or scribble on the region below. */
+        if (form.sheetCrop)
+            return true;
+        /* The sheet's own edit keys, with no formula or paragraph open: the
+         * editors answer these themselves while they have the focus. */
+        if (ctrl && !alt) {
+            if (key === "Page_Up" || key === "Page_Down") {
+                form.stepPage(key === "Page_Up" ? -1 : 1);
+                return true;
+            }
+            const k = key.length === 1 ? key.toLowerCase() : key;
+            if (k === "z") {
+                if (shift)
+                    form.redoStep();
+                else
+                    form.undoStep();
+                return true;
+            }
+            if (k === "y") { form.redoStep(); return true; }
+            if (k === "c") { form.MnuEditCopyRegion_Click(); return true; }
+            if (k === "x") { form.MnuEditCut_Click(); return true; }
+            if (k === "v") { form.pasteRegion(); return true; }
+            if (k === "d") { form.MnuEditDuplicate_Click(); return true; }
+            if (k === "g" && !shift) {
+                form.groupSelected();
+                return true;
+            }
+            if (k === "u" && shift) {
+                form.ungroupSelected();
+                return true;
+            }
+            if (k === "t" && shift) {
+                if (form.pageSelection >= 0)
+                    form.openTagDialog(form.pageSelection);
+                else
+                    form.Status.Text = "Select a region to tag";
+                return true;
+            }
+        }
+        if ((key === "c" || key === "C") && !ctrl && !alt && !shift &&
+            !form.sheetCrop && form.pageSelection >= 0) {
+            const region = form.document.regions[form.pageSelection];
+            if (region && region.type === "image") {
+                form.MnuCtxCrop_Click();
+                return true;
+            }
+        }
+        if (form.sheetInsert && !ctrl && !alt && !form.readOnly) {
+            if (key === "quotedbl") {
+                form.createAtCursor("", true);
+                return true;
+            }
+            const text = form.insertText(key);
+            if (text) {
+                form.createAtCursor(text, false);
+                return true;
+            }
+        }
+        if (form.pageSelection >= 0 && !form.readOnly && !form.sheetEdit &&
+            !form.sheetInsert && ctrl && !alt &&
+            (key === "Left" || key === "Right" || key === "Up" || key === "Down" || key === "Home")) {
+            const step = shift ? 15 : 5;
+            return form.turnSelected(key === "Left" ? step : key === "Right" ? -step : 0,
+                                     key === "Up" ? step : key === "Down" ? -step : 0,
+                                     key === "Home");
+        }
+        if (form.pageSelection >= 0 && !form.readOnly && !form.sheetEdit &&
+            !form.sheetInsert &&
+            (key === "Left" || key === "Right" || key === "Up" || key === "Down")) {
+            const step = shift ? 10 : 1;
+            const dx = key === "Left" ? -step : key === "Right" ? step : 0;
+            const dy = key === "Up" ? -step : key === "Down" ? step : 0;
+            return form.nudgeSelected(dx, dy);
+        }
+        if (key === "Delete" || key === "BackSpace") {
+            if (form.pageSelection >= 0 && !form.readOnly) {
+                form.deleteSelected();
+                return true;
+            }
+        }
+        if (key === "+" || key === "=") {
+            form.setPageZoom(form.pageZoom + 0.1);
+            return true;
+        }
+        if (key === "-") {
+            form.setPageZoom(form.pageZoom - 0.1);
+            return true;
+        }
+        if (key === "0") {
+            form.setPageZoom(1);
+            return true;
+        }
+        return false;
+    }
+
+    /* A zoom step draws what the sheet already has at the new size (a 3D
+     * plot's last bitmap stretched, a formula's last box) and the sheet is
+     * drawn sharp at the new zoom once the steps stop, so holding Ctrl++
+     * does not paint every 3D plot again at every step. */
+}

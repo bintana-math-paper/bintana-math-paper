@@ -17,6 +17,7 @@
     "SheetView.js",
     "SheetGeometry.js",
     "PaperPalette.js",
+    "SheetInput.js",
     "DocumentForm.js",
     "ResultFormatForm.js",
     "EquationForm.js",
