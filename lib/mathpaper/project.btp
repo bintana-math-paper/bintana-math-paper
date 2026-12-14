@@ -19,6 +19,7 @@
     "OdeSolve.js",
     "OdeSolver.js",
     "Minerr.js",
+    "SolveBlock.js",
     "Pdf.js",
     "Data.js",
     "Tabular.js",
