@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A reason is the region's own.**  A formula neither engine answers keeps
+  Numeric's reason instead of the generic *the paper does not work this out*:
+  `ln(0) =` says *the logarithm of zero is not defined*, `tan(pi/2) =` names
+  its pole, and `log(-1, 10) =` its domain.  A failed integral's diagnostic no
+  longer explains the formula after it (`Symbolic.why` is cleared per region),
+  so `integrate(1/x, −1, 1, x) =` followed by `log(-1, 10) =` reports each
+  formula's own error.
 - **A read-only example says so.**  Opening one of the shipped papers shows a
   bar under the toolbars with **Edit a copy**, instead of a lone Edit button a
   click away from a refused command: the page, its regions and its settings are

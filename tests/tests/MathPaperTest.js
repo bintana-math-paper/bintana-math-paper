@@ -414,6 +414,27 @@ class MathPaperTest extends Test {
         this.Eq(r[4].error, "GiAC finds no closed form for this integral");
     }
 
+    /* A reason belongs to its region: a failed integral's diagnostic does
+     * not explain a later formula, and a formula neither engine answers
+     * says what Numeric saw (a logarithm of zero, a pole). */
+    testDiagnosticsArePerRegion() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const document = this.doc();
+        for (const source of ["integrate(1/x, -1, 1, x) =", "ln(0) =",
+                              "tan(pi/2) =", "log(-1, 10) =", "atan2(0,0) ="])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Check(r[0].error.indexOf("not bounded near x = 0") >= 0, r[0].error);
+        this.Eq(r[1].error, "the logarithm of zero is not defined");
+        this.Eq(r[2].error, "a tangent across one of its poles");
+        this.Eq(r[3].error, "the logarithm of a negative number is not defined");
+        this.Eq(r[4].error, "an angle of a point that may be the origin");
+    }
+
     /* A 3D scene's questions are the paper's: GiAC solves an equation for
      * z, each root checked where it is real (a sphere's two caps), and a
      * point's numbers are the plots' closures. */

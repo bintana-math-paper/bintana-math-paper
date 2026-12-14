@@ -574,8 +574,11 @@ the same.  A formula neither Numeric nor GiAC answers is the region's error
 from `Engine.unanswered`: *<name> is not a function the paper knows* for a
 call no table has (the catalog, the paper's functions, `Symbolic`'s
 operations, `Numeric.knows`), else GiAC's reason (`Symbolic.why`), else
-*the paper does not work this out*.  An `align` source is drawn and has no
-value.  A one-sided limit is GiAC's, checked from its side
+Numeric's own reason when it kept one (`Engine.numericReasons`: a logarithm
+of zero, a tangent's pole), else *the paper does not work this out*.
+`Symbolic.why` is cleared at the start of every region, so one region's
+failed integral does not explain the next.  An `align` source is drawn and
+has no value.  A one-sided limit is GiAC's, checked from its side
 (`SymbolicCheck.limit(f, to, side)`); a Taylor polynomial in several
 variables is written out in derivatives at the point before GiAC sees it;
 `root(x, n)` goes to GiAC as its real root `surd(x, n)` and `log(x, b)` as
