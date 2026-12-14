@@ -1988,104 +1988,58 @@ class PaperForm extends Form {
         return PaperPalette.updatePalette(this);
     }
 
+    /* The format bar lives in PaperFormat.js. */
     FmtStyle_Select() {
-        if (this.syncingFormatBar || !this.document)
-            return;
-        const index = this.sheetEdit ? this.sheetEdit.index : this.pageSelection;
-        const region = this.document.regions[index];
-        if (!region || region.type !== "text")
-            return;
-        const names = Document.textStyleNames(this.document.textStyles);
-        const style = names[FmtStyle.Index || 0] || "body";
-        if (this.sheetEdit && this.sheetEdit.text) {
-            this.flushEdits();
-            region.style = style;
-            this.sheetEdit.view.styleName = style;
-            this.sheetEdit.view.applyStyle();
-            Pdf.refreshToc(this.document);
-            this.recalculate();
-            this.commit("Text style");
-            this.sheetEdit.view.SetFocusHere();
-            return;
-        }
-        region.style = style;
-        const view = this.views[index];
-        if (view && view.Load)
-            view.Load(region);
-        Pdf.refreshToc(this.document);
-        this.dirty = true;
-        this.renderPageView();
-        this.commit("Text style");
-        this.updateStatus();
+        return PaperFormat.FmtStyle_Select(this);
     }
-
-    FmtBold_Click()      { this.textFormat("bold"); }
-    FmtItalic_Click()    { this.textFormat("italic"); }
-    FmtUnderline_Click() { this.textFormat("underline"); }
-    FmtStrike_Click()    { this.textFormat("strike"); }
-    FmtSuperscript_Click() { this.textFormat("superscript"); }
-    FmtSubscript_Click()   { this.textFormat("subscript"); }
-    FmtList_Click()      { this.textFormat("list"); }
-    FmtNumbers_Click()   { this.textFormat("numbers"); }
-    FmtAlignLeft_Click()   { this.alignFromBar("left"); }
-    FmtAlignCenter_Click() { this.alignFromBar("center"); }
-    FmtAlignRight_Click()  { this.alignFromBar("right"); }
-
-    FmtLink_Click() { this.openLinkDialog(); }
-
+    FmtBold_Click() {
+        return PaperFormat.FmtBold_Click(this);
+    }
+    FmtItalic_Click() {
+        return PaperFormat.FmtItalic_Click(this);
+    }
+    FmtUnderline_Click() {
+        return PaperFormat.FmtUnderline_Click(this);
+    }
+    FmtStrike_Click() {
+        return PaperFormat.FmtStrike_Click(this);
+    }
+    FmtSuperscript_Click() {
+        return PaperFormat.FmtSuperscript_Click(this);
+    }
+    FmtSubscript_Click() {
+        return PaperFormat.FmtSubscript_Click(this);
+    }
+    FmtList_Click() {
+        return PaperFormat.FmtList_Click(this);
+    }
+    FmtNumbers_Click() {
+        return PaperFormat.FmtNumbers_Click(this);
+    }
+    FmtAlignLeft_Click() {
+        return PaperFormat.FmtAlignLeft_Click(this);
+    }
+    FmtAlignCenter_Click() {
+        return PaperFormat.FmtAlignCenter_Click(this);
+    }
+    FmtAlignRight_Click() {
+        return PaperFormat.FmtAlignRight_Click(this);
+    }
+    FmtLink_Click() {
+        return PaperFormat.FmtLink_Click(this);
+    }
     FmtColor_Change() {
-        const value = Rich.color(FmtColor.Value);
-        if (this.syncingFormatBar || value === this.formatColor ||
-            !this.canEdit() || !this.document)
-            return;
-        this.formatColor = value;
-        this.textColor("color", value);
+        return PaperFormat.FmtColor_Change(this);
     }
-
     FmtHighlight_Change() {
-        const value = Rich.color(FmtHighlight.Value);
-        if (this.syncingFormatBar || value === this.formatHighlight ||
-            !this.canEdit() || !this.document)
-            return;
-        this.formatHighlight = value;
-        this.textColor("bg", value);
+        return PaperFormat.FmtHighlight_Change(this);
     }
-
     alignFromBar(align) {
-        if (this.sheetEdit && this.sheetEdit.text) {
-            const index = this.sheetEdit.index;
-            const region = this.document.regions[index];
-            this.flushEdits();
-            region.align = align;
-            this.sheetEdit.view.align = align;
-            this.sheetEdit.view.applyAlign();
-            this.recalculate();
-            this.commit("Align text");
-            this.sheetEdit.view.SetFocusHere();
-            return;
-        }
-        this.setTextAlign(align);
+        return PaperFormat.alignFromBar(this, align);
     }
-
     FmtResult_Select() {
-        if (this.syncingFormatBar || !this.document)
-            return;
-        const index = this.pageSelection;
-        const region = this.document.regions[index];
-        if (!region || region.type !== "math")
-            return;
-        this.flushEdits();
-        const modes = ["general", "decimal", "scientific", "engineering"];
-        const current = ResultFormat.of(region.format) ||
-                        { mode: "general", places: 3, threshold: 3,
-                          trailing: false };
-        current.mode = modes[FmtResult.Index || 0];
-        region.format = ResultFormat.of(current);
-        this.resultFormatChanged(region);
-        this.commit("Result format");
+        return PaperFormat.FmtResult_Select(this);
     }
-
-    /* Hit testing and crops live in SheetGeometry.js. */
     sheetPoint(x, y) {
         return SheetGeometry.sheetPoint(this, x, y);
     }
@@ -2415,330 +2369,91 @@ class PaperForm extends Form {
     /* Format > Equation: the Math Styles of Chapter 4.  A name or number
      * under the editing lines takes the style chosen in the dialog; with
      * nothing selected the dialog edits the document's own styles. */
+    /* The Format menu lives in PaperFormat.js. */
     MnuFormatEquation_Click() {
-        if (!this.canEdit()) return;
-        if (!this.document)
-            return;
-        let region = null, names = [], numbers = [];
-        let style = "Variables";
-        if (this.sheetEdit && !this.sheetEdit.text) {
-            const view = this.sheetEdit.view;
-            region = view.data;
-            const selected = view.selectionStyles();
-            names = selected.names;
-            numbers = selected.numbers;
-            style = view.styleOfSelection();
-        } else {
-            const index = this.pageSelection;
-            if (index >= 0 && index < this.document.regions.length &&
-                this.document.regions[index].type === "math")
-                region = this.document.regions[index];
-        }
-        this.flushEdits();
-        let closed = false;
-        EquationForm.edit(this.document,
-                          { region: region, names: names, numbers: numbers,
-                            style: style },
-                          () => {
-                              this.dirty = true;
-                              for (let i = 0; i < this.views.length; i++) {
-                                  const view = this.views[i];
-                                  if (view.data && view.data.type === "math" &&
-                                      view.StyleChanged)
-                                      view.StyleChanged();
-                              }
-                              this.renderPageView();
-                          },
-                          () => {
-                              if (closed)
-                                  return;
-                              closed = true;
-                              this.commit("Format equations");
-                          });
-        this.Status.Text = region
-                         ? "Equation format for the selection"
-                         : "Equation format for the whole paper";
+        return PaperFormat.MnuFormatEquation_Click(this);
     }
-
-    MnuFormatBold_Click()      { this.textFormat("bold"); }
-    MnuFormatItalic_Click()    { this.textFormat("italic"); }
-    MnuFormatUnderline_Click() { this.textFormat("underline"); }
-    MnuFormatStrike_Click()    { this.textFormat("strike"); }
-    MnuFormatSuperscript_Click() { this.textFormat("superscript"); }
-    MnuFormatSubscript_Click()   { this.textFormat("subscript"); }
-    MnuFormatList_Click()      { this.textFormat("list"); }
-    MnuFormatNumbers_Click()   { this.textFormat("numbers"); }
-
+    MnuFormatBold_Click() {
+        return PaperFormat.MnuFormatBold_Click(this);
+    }
+    MnuFormatItalic_Click() {
+        return PaperFormat.MnuFormatItalic_Click(this);
+    }
+    MnuFormatUnderline_Click() {
+        return PaperFormat.MnuFormatUnderline_Click(this);
+    }
+    MnuFormatStrike_Click() {
+        return PaperFormat.MnuFormatStrike_Click(this);
+    }
+    MnuFormatSuperscript_Click() {
+        return PaperFormat.MnuFormatSuperscript_Click(this);
+    }
+    MnuFormatSubscript_Click() {
+        return PaperFormat.MnuFormatSubscript_Click(this);
+    }
+    MnuFormatList_Click() {
+        return PaperFormat.MnuFormatList_Click(this);
+    }
+    MnuFormatNumbers_Click() {
+        return PaperFormat.MnuFormatNumbers_Click(this);
+    }
     textFormatLabel(kind) {
-        return kind === "bold" ? "Bold"
-             : kind === "italic" ? "Italic"
-             : kind === "underline" ? "Underline"
-             : kind === "strike" ? "Strikethrough"
-             : kind === "superscript" ? "Superscript"
-             : kind === "subscript" ? "Subscript"
-             : kind === "numbers" ? "Numbered list" : "Bullet list";
+        return PaperFormat.textFormatLabel(this, kind);
     }
-
-    /* Bold, italic, underline, strike or a list: on the selection of the text
-     * being edited, or on the whole of a selected text region. */
     textFormat(kind) {
-        if (!this.canEdit()) return;
-        if (!this.document)
-            return;
-        if (this.sheetEdit && this.sheetEdit.text) {
-            this.sheetEdit.view.formatAction(kind);
-            this.sheetEdit.view.SetFocusHere();
-            return;
-        }
-        const region = this.document.regions[this.pageSelection];
-        if (!region || region.type !== "text") {
-            this.Status.Text = "Select a text region, or edit one, to format it";
-            return;
-        }
-        this.flushEdits();
-        const edit = new TextEdit(region.source || "", region.rich === true);
-        edit.selectAll();
-        TextRegion.applyFormat(edit, kind);
-        region.source = edit.source;
-        region.rich = edit.rich;
-        this.recalculate();
-        this.commit(this.textFormatLabel(kind));
-        this.dirty = true;
+        return PaperFormat.textFormat(this, kind);
     }
-
-    /* A text colour or a highlight: on the selection of the text being
-     * edited, or on the whole of a selected text region. */
     textColor(kind, value) {
-        if (!this.canEdit() || !this.document)
-            return;
-        if (this.sheetEdit && this.sheetEdit.text) {
-            this.sheetEdit.view.colorAction(kind, value);
-            this.colorBar(kind, value);
-            this.sheetEdit.view.SetFocusHere();
-            return;
-        }
-        const region = this.document.regions[this.pageSelection];
-        if (!region || region.type !== "text") {
-            this.Status.Text = "Select a text region, or edit one to colour it";
-            return;
-        }
-        this.flushEdits();
-        const edit = new TextEdit(region.source || "", region.rich === true);
-        edit.selectAll();
-        edit.setColor(kind, value);
-        region.source = edit.source;
-        region.rich = true;
-        this.recalculate();
-        this.commit(kind === "bg" ? "Highlight" : "Text color");
-        this.dirty = true;
-        this.colorBar(kind, value);
+        return PaperFormat.textColor(this, kind, value);
     }
-
-    /* The selected words of the text being edited become a link: a web or
-     * mail address, a #tag of this paper or a page.  The dialog offers the
-     * paper's tags so a name does not have to be remembered. */
     openLinkDialog() {
-        if (!this.canEdit() || !this.document)
-            return;
-        if (!(this.sheetEdit && this.sheetEdit.text)) {
-            this.Status.Text = "Edit a paragraph and select the words to link";
-            return;
-        }
-        const view = this.sheetEdit.view;
-        const edit = view.edit;
-        if (!edit.hasSelection) {
-            this.Status.Text = "Select the words to link";
-            return;
-        }
-        const tags = Document.documentTags(this.document, -1);
-        const anchors = Pdf.outlineOf(this.document).anchors;
-        const known = Dictionary.Keys(anchors).sort();
-        LinkForm.edit(edit.selectedText, edit.linkAtSelection(), tags, known,
-                      (target) => {
-            if (!view.applyLink(target)) {
-                this.Status.Text = "Select the words to link";
-                return;
-            }
-            view.SetFocusHere();
-            this.dirty = true;
-            this.Status.Text = target ? "Linked the selection to " + target
-                                      : "Removed the link";
-        });
+        return PaperFormat.openLinkDialog(this);
     }
-
-    /* Edit or remove the selected region's tag, the name its `#tag` links
-     * use. */
     openTagDialog(index) {
-        if (!this.canEdit() || !this.document)
-            return;
-        const region = this.document.regions[index];
-        if (!region)
-            return;
-        if (!Document.geometryOf(region)) {
-            this.Status.Text = "A page break has no region to tag; link to a page";
-            return;
-        }
-        this.flushEdits();
-        const current = Document.tagValue(region.tag);
-        const used = Document.documentTags(this.document, index);
-        TagForm.edit(current, used, (tag) => {
-            if (tag)
-                region.tag = tag;
-            else
-                delete region.tag;
-            this.dirty = true;
-            this.rebuild();
-            this.pageSelection = index;
-            this.updateSelectionInfo();
-            this.renderPageView();
-            this.commit(tag ? "Tag a region" : "Remove a region's tag");
-            this.Status.Text = tag
-                ? this.regionLabel(region) + " is tagged #" + tag
-                : "The tag was removed";
-        });
+        return PaperFormat.openTagDialog(this, index);
     }
-
-    /* The format bar's swatch follows a colour chosen from the menu or a
-     * dialog; setting it here is not another change. */
     colorBar(kind, value) {
-        this.syncingFormatBar = true;
-        if (kind === "bg") {
-            this.formatHighlight = Rich.color(value);
-            FmtHighlight.Value = value;
-        } else {
-            this.formatColor = Rich.color(value);
-            FmtColor.Value = value;
-        }
-        this.syncingFormatBar = false;
+        return PaperFormat.colorBar(this, kind, value);
     }
-
     colorAtSelection(kind) {
-        const region = this.document &&
-                       this.document.regions[this.pageSelection];
-        if (!region || region.type !== "text")
-            return "";
-        const edit = new TextEdit(region.source || "", region.rich === true);
-        edit.selectAll();
-        return edit.activeColor(kind);
+        return PaperFormat.colorAtSelection(this, kind);
     }
-
     MnuFormatColor_Click() {
-        if (!this.canEdit() || !this.document)
-            return;
-        const current = this.sheetEdit && this.sheetEdit.text
-                      ? this.sheetEdit.view.edit.activeColor("color")
-                      : this.colorAtSelection("color");
-        Dialog.Color("Text color", { Current: current }, (value) => {
-            this.textColor("color", value);
-        });
+        return PaperFormat.MnuFormatColor_Click(this);
     }
-
     MnuFormatHighlight_Click() {
-        if (!this.canEdit() || !this.document)
-            return;
-        const current = this.sheetEdit && this.sheetEdit.text
-                      ? this.sheetEdit.view.edit.activeColor("bg")
-                      : this.colorAtSelection("bg");
-        Dialog.Color("Highlight", { Current: current }, (value) => {
-            this.textColor("bg", value);
-        });
+        return PaperFormat.MnuFormatHighlight_Click(this);
     }
-
-    MnuFormatNoColor_Click()      { this.textColor("color", ""); }
-    MnuFormatNoHighlight_Click()  { this.textColor("bg", ""); }
-    MnuFormatLink_Click()         { this.openLinkDialog(); }
+    MnuFormatNoColor_Click() {
+        return PaperFormat.MnuFormatNoColor_Click(this);
+    }
+    MnuFormatNoHighlight_Click() {
+        return PaperFormat.MnuFormatNoHighlight_Click(this);
+    }
+    MnuFormatLink_Click() {
+        return PaperFormat.MnuFormatLink_Click(this);
+    }
     MnuFormatUnlink_Click() {
-        if (this.sheetEdit && this.sheetEdit.text) {
-            if (this.sheetEdit.view.applyLink(""))
-                this.Status.Text = "Removed the link";
-            else
-                this.Status.Text = "Select the linked words";
-            return;
-        }
-        this.Status.Text = "Edit a paragraph and select the linked words";
+        return PaperFormat.MnuFormatUnlink_Click(this);
     }
     MnuFormatTag_Click() {
-        if (this.pageSelection >= 0)
-            this.openTagDialog(this.pageSelection);
-        else
-            this.Status.Text = "Select a region to tag";
+        return PaperFormat.MnuFormatTag_Click(this);
     }
-
     MnuFormatText_Click() {
-        if (!this.canEdit()) return;
-        if (!this.document)
-            return;
-        this.flushEdits();
-        TextStyleForm.edit(this.document, () => {
-            if (this.snapshot() === this.committed)
-                return;
-            this.dirty = true;
-            this.rebuild();
-            this.recalculate();
-            this.renderPageView();
-            this.commit("Text styles");
-            this.Status.Text = "Text styles changed";
-        });
+        return PaperFormat.MnuFormatText_Click(this);
     }
-
     MnuFormatPlot_Click() {
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length ||
-            this.document.regions[index].type !== "plot") {
-            this.Status.Text = "Select a plot to format it";
-            return;
-        }
-        this.openRegionSettings(index);
+        return PaperFormat.MnuFormatPlot_Click(this);
     }
-
     refreshRegion(region) {
-        for (let i = 0; i < this.views.length; i++) {
-            const view = this.views[i];
-            if (view.data !== region)
-                continue;
-            if (region.type === "plot" && view.Load) {
-                view.Load(region);
-                if (view.Redraw)
-                    view.Redraw();
-            } else if (view.Present) {
-                view.Present(region);
-            }
-            return;
-        }
+        return PaperFormat.refreshRegion(this, region);
     }
-
     MnuFormatResult_Click() {
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length ||
-            this.document.regions[index].type !== "math") {
-            this.Status.Text = "Select a math region to format its result";
-            return;
-        }
-        const region = this.document.regions[index];
-        this.flushEdits();
-        ResultFormatForm.edit(region,
-            () => this.resultFormatChanged(region),
-            () => this.commit("Result format"));
-        this.Status.Text = "Result format for region " + (index + 1);
+        return PaperFormat.MnuFormatResult_Click(this);
     }
-
-    /* The dialog edits `region.format` itself; a change asks the pass for a
-     * new spelling and the unit is asked unprefixed. */
     resultFormatChanged(region) {
-        if (!this.canEdit())
-            return;
-        region.cache = null;
-        this.dirty = true;
-        this.recalculate();
-        this.refreshRegion(region);
-        this.renderPageView();
-        this.updatePalette();
-        this.updateStatus();
+        return PaperFormat.resultFormatChanged(this, region);
     }
-
-    /* Bring a page point near the top of the view; `y` is in page points. */
     revealPoint(page, y) {
         const zoom = this.sheetZoom();
         const at = this.sheetPageY(page) + (y || 0) * zoom;
