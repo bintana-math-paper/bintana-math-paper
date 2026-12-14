@@ -7246,7 +7246,7 @@ class MathPaperTest extends Test {
             this.Eq(q[2], null);
     }
 
-    /* examples/parametric-surfaces.mpaper: nine exercises, each statement
+    /* examples/parametric-surfaces.mpaper: ten exercises, each statement
      * followed by its figure, what it shows and a solution sketch; every
      * figure has a parametric surface, a curve or a body and is calculated
      * without an error. */
@@ -7255,7 +7255,7 @@ class MathPaperTest extends Test {
         const document = Document.parse(File.Load(path));
         this.engine.evaluateDocument(document);
         const plots = document.regions.filter((r) => r.type === "plot3d");
-        this.Eq(plots.length, 9);
+        this.Eq(plots.length, 10);
         for (const plot of plots) {
             this.Eq(plot.error, "");
             this.Check(plot.scene.surfaces.some((s) => s.kind === "parametric" || s.kind === "body") ||

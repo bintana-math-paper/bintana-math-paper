@@ -14,8 +14,10 @@
   the first surface's u, v grid takes the signed distance to the second
   (projected onto its own parameters), the zero set is marched and joined
   across periodic seams.  A sphere and a cylinder draw both closed circles;
-  two planes draw their segment.  The body–surface curve remains refused
-  with its reason.
+  two planes draw their segment.  `examples/parametric-surfaces.mpaper` now
+  has it as its tenth exercise (the part of a sphere inside a cylinder, two
+  circles at z = ±√3).  The body–surface curve remains refused with its
+  reason.
 - **Everyday compounds in the unit list.**  Acceleration (`m/s^2`,
   `ft/s^2`), density (`kg/m^3`, `g/cm^3`, `lb/ft^3`) and flow (`m^3/s`,
   `L/s`) join `m/s` and `km/h` in Insert > Unit, so **Convert to…** works on

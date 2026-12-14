@@ -325,7 +325,7 @@ curve they meet in, its orientation) without leaving the paper.
   expression in u), meshed on a u, v grid with their coordinate lines,
   clipped to the box, cut by equation surfaces; a closed curve seen edge on
   from +z is oriented from +x or +y.  `examples/parametric-surfaces.mpaper`
-  has five exercises from an Análisis Matemático II guide and a final.
+  has ten exercises from an Análisis Matemático II guide and a final.
 - Done: the curve where a parametric surface meets a surface given by an
   equation, on its u, v grid (marching squares on the other's `G` along
   X(u, v), each crossing bisected on X), joined across a periodic seam.

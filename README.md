@@ -1032,12 +1032,13 @@ arithmetic.  A body and a surface have no curve drawn yet (the region says
 so).  A closed curve seen edge on from +z,
 such as the circle where a cone along x meets a sphere, is oriented seen
 from +x or +y instead, and the key says which.
-`examples/parametric-surfaces.mpaper` has nine exercises (a helix that is
+`examples/parametric-surfaces.mpaper` has ten exercises (a helix that is
 no plane curve, the area of a body's boundary, a flux by the divergence
 theorem through a paraboloid closed by a disc, a circulation along a curve run backwards, a tangent plane,
-two areas, one with the circle where a cone meets a sphere, the curl theorem with the disc that spans a curve, and a flux
-through a piece whose range of v depends on u), each with its figure and a
-solution sketch.
+two areas, one with the circle where a cone meets a sphere, the curl theorem with the disc that spans a curve, a flux
+through a piece whose range of v depends on u, and the sphere inside a
+cylinder, whose two circles of intersection come from two parametric
+surfaces), each with its figure and a solution sketch.
 
 ## Typesetting and 2D editing
 

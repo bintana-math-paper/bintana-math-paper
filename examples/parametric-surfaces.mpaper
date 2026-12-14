@@ -539,6 +539,66 @@
     {
       "type": "text",
       "source": "Solution sketch: X = (u, u², v) with −3 ≤ u ≤ 3 and 0 ≤ v ≤ 9 − u² gives X_u × X_v = (2u, −1, 0), whose second component is negative, as asked. On S, F = (u, u², u + 2u² + uv), and F · (2u, −1, 0) = 2u² − u² = u². The flux is ∫ from −3 to 3 of u² (9 − u²) du = 324/5."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "Exercise guide, unit 10, the sphere inside a cylinder"
+    },
+    {
+      "type": "text",
+      "source": "Find the area of the part of the sphere x² + y² + z² = 4 inside the cylinder x² + y² ≤ 1, and the curve where the two surfaces meet."
+    },
+    {
+      "type": "plot3d",
+      "surfaces": [
+        {
+          "equation": "X = (2 sin(u) cos(v), 2 sin(u) sin(v), 2 cos(u)), 0 <= u <= pi, 0 <= v <= 2pi",
+          "label": "sphere",
+          "translucent": true
+        },
+        {
+          "equation": "X = (cos(v), sin(v), u), -3 <= u <= 3, 0 <= v <= 2pi",
+          "label": "cylinder",
+          "translucent": true
+        }
+      ],
+      "curve": {
+        "of": [
+          0,
+          1
+        ],
+        "name": "C",
+        "orientation": "ccw"
+      },
+      "range": {
+        "x": [
+          -2.5,
+          2.5
+        ],
+        "y": [
+          -2.5,
+          2.5
+        ],
+        "z": [
+          -2.5,
+          2.5
+        ]
+      },
+      "panel": "none",
+      "references": {
+        "projection": false
+      }
+    },
+    {
+      "type": "text",
+      "source": "The figure: the full sphere and the cylinder x² + y² = 1, seen through, and C: the two circles where they meet, drawn from the sphere's u, v grid by projecting onto the cylinder in its own parameters."
+    },
+    {
+      "type": "text",
+      "source": "Solution sketch: with X(u, v) = (2 sin u cos v, 2 sin u sin v, 2 cos u), x² + y² = 4 sin²u = 1 puts u = π/6 or 5π/6, where z = 2 cos u = ±√3 and the radius is 1: C is two circles of radius 1 at heights ±√3, of length 4π. The area is two spherical caps, each of height 2 − √3, so 2 · 2π·2·(2 − √3) = 8π(2 − √3) ≈ 6.73."
     }
   ]
 }
