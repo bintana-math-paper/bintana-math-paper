@@ -13,6 +13,7 @@
   "sources": [
     "PaperForm.js",
     "PaperFiles.js",
+    "PaperChecks.js",
     "DocumentForm.js",
     "ResultFormatForm.js",
     "EquationForm.js",
