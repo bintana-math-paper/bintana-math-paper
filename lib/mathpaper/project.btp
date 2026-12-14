@@ -17,6 +17,7 @@
     "Plot3D.js",
     "Plane.js",
     "OdeSolve.js",
+    "OdeSolver.js",
     "Pdf.js",
     "Data.js",
     "Tabular.js",
