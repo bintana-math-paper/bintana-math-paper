@@ -57,7 +57,7 @@ the giacflow library and starts the application.
   text styles, bold/italic/underline/strikethrough/superscript/subscript, bullet and numbered
   lists, text colour and highlight, links and region tags, text alignment, *Align and distribute
   regions*, group/ungroup and *Separate overlapping regions*), **Math** (Calculate now, Automatic
-  calculation, Factor) and
+  calculation, Simplify, Expand, Factor) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
   **File > New paper** starts a blank sheet; a window with no paper is the
   welcome page, which offers New, Open, the papers opened recently and the
@@ -408,9 +408,12 @@ the giacflow library and starts the application.
   inserts the conversion with two slots, and a math region's context menu has
   **Convert to…**, which lists the units of the result's quantity and appends
   `to <unit>`, replacing an earlier target.
-- **Symbolic factors**: `factor(x^2 - 1)` is `(x − 1) ⋅ (x + 1)`; Insert >
-  Function and the Functions palette list it, and **Math > Factor** wraps the
-  selected formula (an equation's left side or a definition's right side).
+- **Symbolic rewriting**: `factor(x^2 - 1)` is `(x − 1) ⋅ (x + 1)`,
+  `simplify((x^2 - 1)/(x - 1))` is `x + 1`, `expand((x + 1)^2)` is
+  `x² + 2x + 1` and `normal(1/x + 1/y)` puts a sum over one denominator.  Insert >
+  Function and the Functions palette list them, and **Math > Simplify/Expand/Factor**
+  wraps the selected formula (an equation's left side or a definition's right
+  side).
 - **Unknown functions are named**: `sinn(x) =` is an error, *sinn is not a
   function the paper knows*.  A name nothing defines is kept: `w*3 =`
   answers `3w`, drawn in amber, with *not defined, kept as a symbol: w*,

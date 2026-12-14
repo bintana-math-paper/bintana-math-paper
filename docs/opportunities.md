@@ -66,7 +66,7 @@ the rest are ordered by what they cost against what they return.
 | B4 | **Spanish catalogue** for the UI, with the runtime's `Locale` API; the examples and exercise guides are in Spanish. | The audience is Spanish-speaking; the UI is English. | L |
 | B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | **Done**: drops and Ctrl+V for a table or a picture. | M |
 | B6 | **A real unit-conversion flow**: a Convert action or palette button, compatible units, and `to`/`->` drawn as an operator. | **Done**: `to`/`->` is an operator, the Units palette has a **to** button, and a math region's context menu has **Convert to…** over the quantity of its result unit. | M |
-| B7 | **Symbolic helpers**: `factor` is in `Catalog`, the Functions palette and **Math > Factor**; **Show steps** and **What is this?** use the optional `giacflow` library (FlowCE on Giac), with every chain checked before it is shown. `simplify` and `expand` still need a CAS. | Mathcad users expect a symbolic line. | S to L (partial) |
+| B7 | **Symbolic helpers**: the engine answers `factor`, `expand`, `simplify` and `normal` through GiAC, each checked with numbers. | **Done**: all four are in `Catalog`, the Functions palette and **Math > Simplify/Expand/Factor**. | S |
 | B8 | **A template gallery** (the `examples/` papers) reachable from New or Help. | **Done**: File > Templates (separate from File > Examples) opens a starting point as an untitled paper; examples open read-only, with a bar under the toolbars and an Edit a copy button that makes a copy. | S |
 | B9 | **XLSX import** and pasted-table import. `Xlsx` is write-only today. | **Done**: File > Import spreadsheet… and a dropped `.xlsx` become a data region from the chosen sheet; the first row is the header. | M |
 | B10 | **Headless export**: `--pdf=<file>` and `--check=<paper>` next to `--capture`/`--mathml`. | **Done**: `--pdf` (tests/pdf.sh) and `--check` (tests/check.sh), which exits 1 and names every region error or dropped region. | S |
@@ -172,8 +172,8 @@ opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
 3. **Scale**: C8 (CI) and B12 (packaging).
 4. **Calculation**: E11 (samples outside the window's thread).
 5. **Small docs**: D3's screenshot and D4's remaining shortcut audit.
-6. **Deferred**: the Spanish catalogue (A18/B4) and a CAS for
-   `simplify`/`expand` (B7).
+6. **Deferred**: the Spanish catalogue (A18/B4); the symbolic menu is done
+   (B7).
 
 Every item that changes what a person sees should land with its README line,
 its documentation line and the test that pins it, as the repository rules ask.

@@ -482,7 +482,8 @@ class PaperForm extends Form {
             "MnuFormatGroup", "MnuFormatUngroup", "MnuFormatFront",
             "MnuFormatBack",
             "MnuMathCalculate", "MnuMathAuto", "MnuMathSteps",
-            "MnuMathPrecision", "MnuMathFactor"]) {
+            "MnuMathPrecision", "MnuMathFactor", "MnuMathExpand",
+            "MnuMathSimplify"]) {
             const item = this[name];
             if (item)
                 item.Enabled = on;
@@ -6315,10 +6316,10 @@ class PaperForm extends Form {
     /* Math > Show steps: the same dialog the formula's context menu opens. */
     MnuMathSteps_Click() { this.MnuCtxSteps_Click(); }
 
-    /* Math > Factor: the selected formula wrapped in factor(), keeping an
-     * equation's right side or a definition's name.  With no formula
-     * selected it starts one with factor(). */
-    MnuMathFactor_Click() {
+    /* Math > Simplify, Expand and Factor: the selected formula wrapped in
+     * the operation, keeping an equation's right side or a definition's
+     * name.  With no formula selected it starts one with the call. */
+    symbolicRegion(operation, label) {
         if (!this.document)
             return;
         const index = this.pageSelection;
@@ -6328,16 +6329,20 @@ class PaperForm extends Form {
             this.addRegion("math");
             const at = this.document.regions.length - 1;
             if (at >= 0)
-                this.setMathSource(at, "factor()", "Factor");
+                this.setMathSource(at, operation + "()", label);
             return;
         }
-        const source = Engine.factorSource(region.source);
+        const source = Engine.symbolicSource(region.source, operation);
         if (!source) {
-            this.Status.Text = "Select an expression to factor";
+            this.Status.Text = "Select an expression to " + operation;
             return;
         }
-        this.setMathSource(index, source, "Factor");
+        this.setMathSource(index, source, label);
     }
+
+    MnuMathFactor_Click() { this.symbolicRegion("factor", "Factor"); }
+    MnuMathExpand_Click() { this.symbolicRegion("expand", "Expand"); }
+    MnuMathSimplify_Click() { this.symbolicRegion("simplify", "Simplify"); }
 
     /* ------------------------------------------------------------ Help menu */
 

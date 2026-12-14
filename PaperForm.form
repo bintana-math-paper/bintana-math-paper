@@ -1562,6 +1562,14 @@
           "separator": true
         },
         {
+          "name": "MnuMathSimplify",
+          "text": "Simplify"
+        },
+        {
+          "name": "MnuMathExpand",
+          "text": "Expand"
+        },
+        {
           "name": "MnuMathFactor",
           "text": "Factor"
         }

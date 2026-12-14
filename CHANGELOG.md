@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Simplify and Expand in the Math menu.**  The engine already answered
+  `simplify`, `expand` and `normal` through GiAC, each checked with numbers;
+  only `factor` was reachable.  **Math > Simplify** and **Math > Expand** wrap
+  the selected formula like **Factor** does, Insert > Function lists all four,
+  and the Functions palette has Simplify and Expand buttons.
 - **The parity corpus is a list, not a folder scan.**  `tests/parity/papers.txt`
   names the papers it evaluates, so a new example sitting in `examples/` does
   not break the suite before it is reviewed; `./tests/parity.sh update` freezes

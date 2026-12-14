@@ -2635,8 +2635,8 @@ class MathPaperTest extends Test {
                 "no word repeats");
     }
 
-    /* Math > Factor wraps an expression, an equation's left side or a
-     * definition's right side, and refuses a comparison. */
+    /* Math > Simplify, Expand and Factor wrap an expression, an equation's
+     * left side or a definition's right side, and refuse a comparison. */
     testFactorSource() {
         this.Eq(Engine.factorSource("x^2 - 1"), "factor(x^2 - 1)");
         this.Eq(Engine.factorSource("x^2 - 1 ="), "factor(x^2 - 1) =");
@@ -2646,15 +2646,29 @@ class MathPaperTest extends Test {
                 "f(x) := factor(x^2 - 1)");
         this.Eq(Engine.factorSource("x <= 2"), "");
         this.Eq(Engine.factorSource(""), "");
+        this.Eq(Engine.symbolicSource("(x + 1)^2", "expand"),
+                "expand((x + 1)^2)");
+        this.Eq(Engine.symbolicSource("f(x) := (x + 1)^2", "expand"),
+                "f(x) := expand((x + 1)^2)");
+        this.Eq(Engine.symbolicSource("(x^2 - 1)/(x - 1) =", "simplify"),
+                "simplify((x^2 - 1)/(x - 1)) =");
 
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC: the source alone");
+            return;
+        }
         const document = this.doc();
         this.math(document, Engine.factorSource("x^2 - 1 ="));
+        this.math(document, Engine.symbolicSource("(x + 1)^2 =", "expand"));
+        this.math(document, Engine.symbolicSource("(x^2 - 1)/(x - 1) =", "simplify"));
         this.engine.evaluateDocument(document);
         this.Eq(document.regions[0].error, "");
         this.Check(document.regions[0].result.indexOf("x + 1") >= 0,
                    document.regions[0].result);
         this.Check(document.regions[0].result.indexOf("x − 1") >= 0,
                    document.regions[0].result);
+        this.Eq(document.regions[1].result, "x² + 2x + 1");
+        this.Eq(document.regions[2].result, "x + 1");
     }
 
     /* Scientific notation is one number, so a result such as 1.5e-13 can be
