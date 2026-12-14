@@ -726,553 +726,72 @@ class PaperForm extends Form {
 
     /* The region's editor, made now if this is the first time it is asked
      * for, loaded with the region and its last results. */
-    viewAt(index) {
-        const stub = this.views[index];
-        if (!stub || !stub.stub)
-            return stub || null;
-        const view = this.makeView(stub.data, index);
-        if (!view)
-            return null;
-        view.picked = stub.picked;
-        Regions.Add(view);
-        this.views[index] = view;
-        this.presentView(view);
-        return view;
-    }
-
-    /* The app classes are declared after this file in `project.btp`, so the
-     * registry is built when the window opens, not when this file loads. */
+    /* Evaluation and scenes live in PaperPass.js. */
     static buildRegistry() {
-        PaperForm.viewClasses = new Map([
-            ["math", MathRegion],
-            ["text", TextRegion],
-            ["pagebreak", PageBreakRegion],
-            ["data", DataRegion],
-            ["matrix", MatrixRegion],
-            ["plot", PlotRegion],
-            ["plot3d", Plot3DRegion],
-            ["solve", SolveRegion],
-            ["ode", OdeRegion],
-            ["table", TableRegion],
-            ["image", ImageRegion]
-        ]);
-        PaperForm.viewTypes = [];
-        PaperForm.viewClasses.forEach((View, type) =>
-            PaperForm.viewTypes.push(type));
+        return PaperPass.buildRegistry();
     }
-
+    viewAt(index) {
+        return PaperPass.viewAt(this, index);
+    }
     makeView(data, index) {
-        const View = PaperForm.viewClasses.get(data.type);
-        if (!View)
-            return null;
-        const view = new View();
-
-        view.data = data;
-        view.mathStyles = this.document.mathStyles;
-        view.textStyles = this.document.textStyles;
-        view.picked = false;
-        view.Load(data);
-        view.onChange = () => this.edited();
-        view.onEdit = (before, after) => this.recordFormulaEdit(view, before, after);
-        view.onUndo = () => this.undoStep();
-        view.onRedo = () => this.redoStep();
-        view.onPick = (pickedView, active) => this.pickRegion(pickedView, active);
-        view.onCopyRegion = () => this.copyRegion(view);
-        view.onDuplicate = () => this.duplicateRegion(view);
-        view.onRemove = () => this.removeRegion(view);
-        if (data.type === "math") {
-            view.definitionOf = (name) => this.definitionOf(name);
-            view.onDefinition = (name) => this.goToDefinition(name);
-        }
-
-        if (view.setEngine)
-            view.setEngine(this.engine);
-
-        view.Name = "Region" + (index + 1);
-        return view;
+        return PaperPass.makeView(this, data, index);
     }
-
     rebuild() {
-        this.findHit = null;
-        const scrollY = Scroll.ScrollY;
-        if (this.document) {
-            Pdf.refreshToc(this.document);
-            Document.placeFlow(this.document);
-        }
-        this.clearSheet();
-
-        /* An editor per region is made the first time one is needed
-         * (`viewAt`): they are hidden until a region is edited in place, and
-         * making a hundred of them was most of the second a paper took to
-         * open -- and again after every edit, which ends in a rebuild. */
-        for (let i = 0; i < this.document.regions.length; i++) {
-            const data = this.document.regions[i];
-            if (PaperForm.viewTypes.indexOf(data.type) >= 0)
-                this.views.push({ data: data, picked: false, stale: true, stub: true });
-        }
-
-        Precision.Value = Document.precisionValue(this.document.precision);
-        this.updatePageInfo();
-        this.updatePickButton();
-        this.pageSelection = -1;
-        this.updateSelectionInfo();
-        this.applyPageView();
-        /* A rebuild (an editor closing, a settings dialog, formatting) must
-         * not take the sheet back to the top. */
-        Scroll.ScrollY = Math.max(0, scrollY);
-        this.schedulePages();
+        return PaperPass.rebuild(this);
     }
-
-    /* The in-place editor and the region views go: a rebuild makes them
-     * again, and a window with no paper (`showWelcome`) has nothing for them
-     * to show.  The text editor's blinking stops with its host, or it would
-     * keep a timer on a widget that is gone. */
     clearSheet() {
-        if (this.sheetEdit) {
-            const edit = this.sheetEdit;
-            if (edit.text && edit.view.stopEditing)
-                edit.view.stopEditing();
-            this.sheetEdit = null;
-            edit.view.onBareEscape = null;
-            edit.view.Remove();
-            edit.host.Remove();
-            if (edit.ring)
-                for (let i = 0; i < edit.ring.length; i++)
-                    edit.ring[i].Remove();
-        }
-        this.sheetResize = null;
-        this.sheetDrag = null;
-        this.sheetInsert = null;
-        this.sheetCrop = null;
-        this.views = [];
-        Regions.Clear();
+        return PaperPass.clearSheet(this);
     }
-
-    /* A pass is a worker's (`EvalTask`): the window sends the paper, and
-     * stays alive while it is evaluated; the answer is applied only if no
-     * input changed meanwhile, and another pass is started when one did.
-     * Where no worker can evaluate -- a runtime without tasks, a worker that
-     * does not start or answer -- the pass is the window's, as before
-     * (`recalculateHere`). */
     recalculate() {
-        this.refreshRedefinitions();
-        if (this.timer) {
-            this.timer.Stop();
-            this.timer = null;
-        }
-        if (this.passJob) {
-            this.passAgain = true;
-            return;
-        }
-        /* EvalTask imports giacflow (a task has only the libraries its file
-         * imports), so without the library it cannot load */
-        if (this.passHere || typeof EvalTask === "undefined" ||
-            typeof GiacFlow === "undefined") {
-            this.recalculateHere();
-            return;
-        }
-
-        /* A formula and a paragraph take their height from the evaluation;
-         * when nothing was pending, that derived change is not an edit and
-         * must not become an undo step of its own. */
-        const clean = this.snapshot() === this.committed;
-        /* a new pass takes the definitions the scenes would read */
-        this.cancelScenes();
-        let message;
-        try {
-            message = Engine.passMessage(this.document);
-        } catch (error) {
-            this.recalculateHere();
-            return;
-        }
-        const task = new EvalTask();
-        const job = { task: task, inputs: this.passInputs(), clean: clean };
-        task.Done = (answer) => this.passDone(job, answer, "");
-        task.Error = (why) => this.passDone(job, null, why);
-        try {
-            task.Start(message);
-        } catch (error) {
-            Logger.Warning("math-papper: the paper is evaluated in the window: " +
-                           Engine.message(error));
-            this.passHere = true;
-            this.recalculateHere();
-            return;
-        }
-        this.passJob = job;
-        this.passAgain = false;
-        Engine.passing = true;
-        this.updateStatus();
+        return PaperPass.recalculate(this);
     }
-
-    /* What a pass reads: every region's inputs, and the precision.  A move or
-     * a resize is not among them. */
     passInputs() {
-        return JSON.stringify([this.document.precision,
-                               this.document.regions.map(Document.regionKey)]);
+        return PaperPass.passInputs(this);
     }
-
-    /* A worker answered.  Its answer is applied when the inputs it was asked
-     * about are still the paper's; otherwise another pass starts and the
-     * waiters (`whenCalculated`) wait for that one. */
     passDone(job, answer, why) {
-        if (this.passJob !== job)
-            return;
-        this.passJob = null;
-        Engine.passing = false;
-        if (this.closing)
-            return;
-        if (!answer || answer.unavailable) {
-            Logger.Warning("math-papper: the paper is evaluated in the window" +
-                           (why ? ": " + why : ": the worker did not answer"));
-            this.passHere = true;
-            this.recalculateHere();
-            return;
-        }
-        if (this.passInputs() !== job.inputs) {
-            this.recalculate();
-            return;
-        }
-        Engine.forget();
-        Engine.applyPass(this.document, answer);
-        this.queueScenes(this.engine.sceneWork(this.document));
-        this.calculated(job.clean);
+        return PaperPass.passDone(this, job, answer, why);
     }
-
-    /* The pass on this thread, for where a worker cannot do it. */
     recalculateHere() {
-        this.cancelScenes();
-        const clean = this.snapshot() === this.committed;
-        this.engine.evaluateDocument(this.document);
-        this.calculated(clean);
+        return PaperPass.recalculateHere(this);
     }
-
-    /* `fn` once the paper's results are its inputs': now, or when the pass
-     * under way, or the one pending, is applied.  Printing and the PDF read
-     * results, and so do the debug captures. */
     whenCalculated(fn) {
-        if (!this.passJob && !this.sceneWork.length && !this.sceneLater.length) {
-            fn();
-            return;
-        }
-        this.passWaiters = (this.passWaiters || []).concat([fn]);
-        /* No pass to wait for: the deferred scenes are exactly what a print,
-         * an export or a capture needs, so build them now. */
-        if (!this.passJob)
-            this.forceScenes();
+        return PaperPass.whenCalculated(this, fn);
     }
-
-    /* A region's editor shows its region's results. */
     presentView(view) {
-        if (view.stub)
-            return;
-        view.stale = false;
-        const type = view.data.type;
-        if (type === "math" || type === "solve" || type === "ode" ||
-            type === "data" || type === "matrix")
-            view.Present(view.data);
-        else if (type === "plot")
-            view.Redraw();
+        return PaperPass.presentView(this, view);
     }
-
-    /* What every pass ends with, wherever it ran. */
     calculated(clean) {
-        this.fitSheetGeometry();
-        if (clean) {
-            this.committed = this.snapshot();
-            if (this.currentState)
-                this.currentState.text = this.committed;
-        }
-
-        /* The inputs each region had when its result was made, so a later
-         * edit can show that the result is old while the automatic
-         * calculation is off. */
-        for (let i = 0; i < this.document.regions.length; i++) {
-            const region = this.document.regions[i];
-            region.evaluatedKey = Document.resultKey(region);
-        }
-
-        /* The views are the in-place editors, hidden until one is opened:
-         * the one open now shows the new result, the others when they open
-         * (`presentView`) -- presenting thirty hidden editors was a quarter
-         * of a second of every pass. */
-        for (let i = 0; i < this.views.length; i++) {
-            const view = this.views[i];
-            view.stale = true;
-            if (this.sheetEdit && this.sheetEdit.view === view)
-                this.presentView(view);
-        }
-        if (this.settingsView)
-            this.presentView(this.settingsView);
-        this.renderPageView();
-        this.updateSelectionInfo();
-        this.updateStatus();
-
-        if (!this.sceneWork.length)
-            this.finishScenes();
+        return PaperPass.calculated(this, clean);
     }
-
     runWaiters() {
-        const waiters = this.passWaiters || [];
-        this.passWaiters = [];
-        for (const fn of waiters)
-            fn();
+        return PaperPass.runWaiters(this);
     }
-
-    /* A 3D scene takes from a few tenths of a second to one, and a paper may
-     * have several: they are built one per turn of the main loop, those near
-     * the view first, with the sheet drawn between two, so the window answers
-     * between them.  A plot waiting for its scene says so (`scenePending`).
-     * The gap is a frame and not 0 ms: a timer is at the main loop's default
-     * priority and GTK paints below it, so a chain of 0 ms timers would hold
-     * the sheet unpainted until the last scene.
-     *
-     * Only the scenes on the pages the view shows (and one view above and
-     * below, `sheetShown`) are queued now; the rest wait in `sceneLater` for
-     * a scroll that brings their page near, or for a print, an export or a
-     * capture, which need every scene. */
     queueScenes(work) {
-        const shown = this.sheetShown();
-        this.sceneWork = [];
-        this.sceneLater = [];
-        for (const job of work) {
-            const geometry = Document.geometryOf(job.region);
-            if (geometry && geometry.page >= shown.first && geometry.page <= shown.last)
-                this.sceneWork.push(job);
-            else
-                this.sceneLater.push(job);
-            job.region.scenePending = true;
-        }
-        this.nextScene();
+        return PaperPass.queueScenes(this, work);
     }
-
-    /* The deferred jobs whose page the view shows move to `sceneWork`; true
-     * when any did and the next turn was started. */
     resumeScenes() {
-        if (!this.sceneLater.length)
-            return false;
-        const shown = this.sheetShown();
-        const later = [];
-        let moved = false;
-        for (const job of this.sceneLater) {
-            const geometry = Document.geometryOf(job.region);
-            if (geometry && geometry.page >= shown.first && geometry.page <= shown.last) {
-                this.sceneWork.push(job);
-                moved = true;
-            } else {
-                later.push(job);
-            }
-        }
-        this.sceneLater = later;
-        if (moved)
-            this.nextScene();
-        return moved;
+        return PaperPass.resumeScenes(this);
     }
-
-    /* Printing, exporting and a capture need every scene, including the ones
-     * no page of the view shows. */
     forceScenes() {
-        if (!this.sceneLater.length)
-            return false;
-        this.sceneWork = this.sceneWork.concat(this.sceneLater);
-        this.sceneLater = [];
-        this.nextScene();
-        return true;
+        return PaperPass.forceScenes(this);
     }
-
-    /* The last active scene was built: a waiter (`whenCalculated`) needs the
-     * deferred ones too, so they are built now; otherwise the visible
-     * bitmaps are made and the deferred scenes keep waiting for a scroll. */
     finishScenes() {
-        if (this.passWaiters.length && this.sceneLater.length) {
-            this.forceScenes();
-            return;
-        }
-        this.updateStatus();
-        this.runWaiters();
-        this.warmSheet();
+        return PaperPass.finishScenes(this);
     }
-
     nextScene(delay) {
-        if (this.sceneTimer || (!this.sceneWork.length && !this.sceneLater.length))
-            return;
-        this.sceneTimer = Timer.After(delay || 20, () => {
-            this.sceneTimer = null;
-            if (this.closing)
-                return;
-            if (this.scrolling()) {
-                this.nextScene(150);
-                return;
-            }
-            if (!this.sceneWork.length && this.resumeScenes())
-                return;
-            if (!this.sceneWork.length) {
-                this.finishScenes();
-                return;
-            }
-            const shown = this.sheetShown();
-            let at = this.sceneWork.findIndex((job) => {
-                const geometry = Document.geometryOf(job.region);
-                return geometry && geometry.page >= shown.first &&
-                       geometry.page <= shown.last;
-            });
-            if (at < 0)
-                at = 0;
-            const job = this.sceneWork.splice(at, 1)[0];
-            job.region.scenePending = false;
-            this.startScene(job);
-        });
+        return PaperPass.nextScene(this, delay);
     }
-
-    /* One scene, in a worker: `SceneTask` builds it with the paper's
-     * functions, and answers `Scene3D.toData`; the window compiles it
-     * again.  A worker that does not answer, or a failed answer, builds
-     * that one here as before. */
     startScene(job) {
-        const task = new SceneTask();
-        job.task = task;
-        job.cancelled = false;
-        job.done = false;
-        Engine.sceneTasks++;
-        const finish = (fallback, why) => {
-            if (job.done)
-                return;
-            job.done = true;
-            Engine.sceneTasks--;
-            if (job.cancelled || this.closing)
-                return;
-            job.task = null;
-            if (why)
-                Logger.Warning("math-papper scene worker: " + why);
-            if (fallback)
-                Engine.buildScene(job.region, job.dependencyKey);
-            PageCanvas.Redraw();
-            this.updateStatus();
-            if (this.sceneWork.length || this.sceneLater.length) {
-                this.nextScene();
-                return;
-            }
-            this.finishScenes();
-        };
-        task.Done = (answer) => {
-            if (answer && !answer.unavailable) {
-                try {
-                    const scene = Scene3D.fromData(answer.scene);
-                    job.region.scene = scene;
-                    job.region.error = answer.error || "";
-                    job.region.cache = Engine.makeCache(job.region, "plot3d",
-                                                        job.dependencyKey);
-                    finish(false, "");
-                    return;
-                } catch (error) {
-                    finish(true, "the scene did not come back: " + Engine.message(error));
-                    return;
-                }
-            }
-            finish(true, "the scene worker is unavailable");
-        };
-        task.Error = (why) => finish(true, why);
-        /* SceneTask imports giacflow (a task has only the libraries its file
-         * imports): without the library the scene is the window's */
-        if (typeof GiacFlow === "undefined") {
-            finish(true, "");
-            return;
-        }
-        try {
-            task.Start(Engine.sceneRequest(job.region));
-        } catch (error) {
-            finish(true, Engine.message(error));
-        }
+        return PaperPass.startScene(this, job);
     }
-
-    /* Scrolling to a 3D plot drew its bitmap then: a few tenths of a second
-     * each, a second on the debug runtime, in the middle of the scroll.  Once
-     * the pass and its scenes are done and the sheet is idle, the bitmaps of
-     * the plots on the pages the view shows -- and one view above and below --
-     * are made one per turn; a plot further away waits for the scroll that
-     * brings its page near, which starts these turns again.  A draw then
-     * finds its bitmap.  A pass, a zoom or a resize under way waits for its
-     * end, which starts the turns again. */
     warmSheet(delay) {
-        if (this.warmTimer || this.closing || !this.document || !PageSurface.Visible)
-            return;
-        if (this.passJob || this.sceneWork.length || this.zoomTimer || this.sheetResize)
-            return;
-        this.warmTimer = Timer.After(delay || 20, () => {
-            this.warmTimer = null;
-            if (this.passJob || this.sceneWork.length || this.zoomTimer ||
-                this.sheetResize || this.closing)
-                return;
-            if (this.scrolling()) {
-                this.warmSheet(150);
-                return;
-            }
-            /* a scroll brought a deferred scene's page near: build it, and
-             * the bitmaps wait for the scene turns to end */
-            if (this.resumeScenes())
-                return;
-            if (this.warmOne()) {
-                /* the plot may be in view, drawn as waiting for this */
-                PageCanvas.Redraw();
-                this.warmSheet();
-            }
-        });
+        return PaperPass.warmSheet(this, delay);
     }
-
-    /* The nearest plot with no bitmap at this zoom **on a page the view
-     * shows**, and false when there is none left -- a plot further away is
-     * made when a scroll brings its page into `sheetShown`, so opening a long
-     * paper does not raster the whole of it. */
     warmOne() {
-        const shown = this.sheetShown();
-        const middle = (shown.first + shown.last) / 2;
-        const pixels = this.sheetZoom() * (Screen.Scale > 0 ? Screen.Scale : 1);
-        const plots = [];
-        this.document.regions.forEach((region, i) => {
-            const geometry = Document.geometryOf(region);
-            if (region.type === "plot3d" && region.scene && geometry &&
-                geometry.page >= shown.first && geometry.page <= shown.last &&
-                !(this.sheetEdit && this.sheetEdit.index === i))
-                plots.push({ region: region, geometry: geometry,
-                             distance: Math.abs(geometry.page - middle) });
-        });
-        plots.sort((a, b) => a.distance - b.distance);
-        for (const plot of plots)
-            if (Pdf.prepareSheet(plot.region, plot.geometry.width,
-                                 this.document.mathStyles,
-                                 this.document.textStyles, pixels))
-                return true;
-        return false;
+        return PaperPass.warmOne(this);
     }
-
-    /* A new pass is about to reset the calculator: the scenes not built yet
-     * are left for the pass after it, which finds them uncached. */
     cancelScenes() {
-        if (this.sceneTimer) {
-            this.sceneTimer.Stop();
-            this.sceneTimer = null;
-        }
-        if (this.warmTimer) {
-            this.warmTimer.Stop();
-            this.warmTimer = null;
-        }
-        for (const job of this.sceneWork) {
-            job.region.scenePending = false;
-            job.cancelled = true;
-            if (job.task) {
-                job.task.Stop({ KillAfter: 0 });
-                job.task = null;
-            }
-        }
-        for (const job of this.sceneLater) {
-            job.region.scenePending = false;
-            job.cancelled = true;
-            if (job.task) {
-                job.task.Stop({ KillAfter: 0 });
-                job.task = null;
-            }
-        }
-        this.sceneWork = [];
-        this.sceneLater = [];
+        return PaperPass.cancelScenes(this);
     }
 
     edited() {
@@ -2589,6 +2108,19 @@ class PaperForm extends Form {
         return PaperMenus.MnuHelpAbout_Click(this);
     }
 
+    /* The context menu is built dynamically in PaperContext.buildPageMenu,
+     * and its item names are spelled there as strings:
+        "MnuCtxAlignCenter", "MnuCtxAlignLeft", "MnuCtxAlignRight", "MnuCtxArgAdd",
+        "MnuCtxArgDel", "MnuCtxBold", "MnuCtxBullets", "MnuCtxColAdd", "MnuCtxColDel",
+        "MnuCtxColor", "MnuCtxConvert", "MnuCtxCopy", "MnuCtxCopyLatex", "MnuCtxCopyResult",
+        "MnuCtxCrop", "MnuCtxDelete", "MnuCtxDisplay", "MnuCtxDoc", "MnuCtxDuplicate",
+        "MnuCtxEdit", "MnuCtxFacts", "MnuCtxFromLatex", "MnuCtxFromMathml",
+        "MnuCtxHighlight", "MnuCtxItalic", "MnuCtxNoColor", "MnuCtxNoHighlight",
+        "MnuCtxNumbers", "MnuCtxPage", "MnuCtxPaste", "MnuCtxPick", "MnuCtxPlot",
+        "MnuCtxResult", "MnuCtxRowAdd", "MnuCtxRowDel", "MnuCtxSettings", "MnuCtxSource",
+        "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
+        "MnuCtxTextStyles", "MnuCtxToc", "MnuCtxTocUpdate", "MnuCtxUnderline",
+     */
     /* The context menu and region settings live in PaperContext.js. */
     buildPageMenu() {
         return PaperContext.buildPageMenu(this);
