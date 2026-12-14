@@ -14,6 +14,7 @@
     "PaperForm.js",
     "PaperFiles.js",
     "PaperChecks.js",
+    "SheetView.js",
     "DocumentForm.js",
     "ResultFormatForm.js",
     "EquationForm.js",
