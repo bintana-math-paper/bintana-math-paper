@@ -7316,6 +7316,145 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* The caballera view: the x–z face true, the depth y oblique, towards
+     * the viewer or back; its basis, the document round trip and a draw. */
+    testPlot3DCavalier() {
+        const half = 0.35355339059327373;
+        const at = (basis, p) => ({ x: Plot3D.dot(p, basis.r), y: Plot3D.dot(p, basis.u),
+                                    d: Plot3D.dot(p, basis.vp) });
+        const cavalier = Plot3D.basisOf({ projection: "cavalier", angle: 45, reduction: 0.5 });
+        this.near(at(cavalier, [1, 0, 0]).x, 1);
+        this.near(at(cavalier, [1, 0, 0]).y, 0);
+        this.near(at(cavalier, [0, 0, 1]).x, 0);
+        this.near(at(cavalier, [0, 0, 1]).y, 1);
+        const depth = at(cavalier, [0, 1, 0]);
+        this.near(Math.hypot(depth.x, depth.y), 0.5);
+        this.near(depth.x, -half);
+        this.near(depth.y, -half);
+        /* the kernel is the view: it lands on one pixel and carries depth */
+        const kernel = [half, 1, half];
+        this.near(at(cavalier, kernel).x, 0);
+        this.near(at(cavalier, kernel).y, 0);
+        this.Check(at(cavalier, [0, 1, 0]).d > at(cavalier, [0, 0, 0]).d,
+                   "the caballera's front is nearer");
+        this.near(Plot3D.dot(cavalier.r, cavalier.vp), 0);
+        this.near(Plot3D.dot(cavalier.u, cavalier.vp), 0);
+
+        /* the signed faces: front with y away (the old back), right, top */
+        const behind = Plot3D.basisOf({ projection: "cavalier", angle: 45, reduction: 0.5,
+                                        face: "back" });
+        const legacy = Plot3D.basisOf({ projection: "cavalier", angle: 45,
+                                        reduction: 0.5, depth: "back" });
+        const far = at(behind, [0, 1, 0]);
+        this.near(far.x, half);
+        this.near(far.y, half);
+        this.Check(at(behind, [0, 1, 0]).d < at(behind, [0, 0, 0]).d,
+                   "the depth back is farther");
+        this.near(at(legacy, [0, 1, 0]).x, half);
+        this.near(Plot3D.dot(behind.r, behind.vp), 0);
+        this.near(Plot3D.dot(behind.u, behind.vp), 0);
+        this.Eq(Plot3D.basisOf({ rotation: [10, 20] }), null);
+
+        /* the other true faces: y–z on the right, x–y on top */
+        const right = Plot3D.basisOf({ projection: "cavalier", face: "right" });
+        this.near(at(right, [0, 1, 0]).x, 1);
+        this.near(at(right, [0, 0, 1]).y, 1);
+        const side = at(right, [1, 0, 0]);
+        this.near(side.x, -half);
+        this.near(side.y, -half);
+        const top = Plot3D.basisOf({ projection: "cavalier", face: "top" });
+        this.near(at(top, [1, 0, 0]).x, 1);
+        this.near(at(top, [0, 1, 0]).y, 1);
+        const up = at(top, [0, 0, 1]);
+        this.near(up.x, -half);
+        this.near(up.y, -half);
+        this.Check(up.d > at(top, [0, 0, 0]).d, "the top face is towards the viewer");
+        const bottom = Plot3D.basisOf({ projection: "cavalier", face: "bottom" });
+        this.near(at(bottom, [0, 0, 1]).x, half);
+        this.near(at(bottom, [0, 0, 1]).y, half);
+        this.Check(at(bottom, [0, 0, 1]).d < at(bottom, [0, 0, 0]).d,
+                   "the bottom face is away");
+        const left = Plot3D.basisOf({ projection: "cavalier", face: "left" });
+        this.near(at(left, [1, 0, 0]).x, half);
+        this.near(at(left, [1, 0, 0]).y, half);
+
+        /* the octant with x negative on the top face: x is mirrored, its
+         * negative values come to the right, and the signed axes keep 135 */
+        const mirrored = Plot3D.basisOf({ projection: "cavalier", face: "top",
+                                          signs: [-1, 1, 1] });
+        this.near(at(mirrored, [1, 0, 0]).x, -1);
+        this.near(at(mirrored, [-1, 0, 0]).x, 1);
+        this.near(at(mirrored, [0, 1, 0]).y, 1);
+        const down = at(mirrored, [0, 0, 1]);
+        this.near(down.x, -half);
+        this.near(down.y, -half);
+        const xAngle = Math.atan2(at(mirrored, [-1, 0, 0]).y,
+                                  at(mirrored, [-1, 0, 0]).x) * 180 / Math.PI;
+        const zAngle = Math.atan2(down.y, down.x) * 180 / Math.PI;
+        this.near(Math.abs(xAngle - zAngle), 135, 1e-9);
+
+        /* the view read and written: the octant, the legacy names, bounds */
+        let view = Document.plot3dView({ projection: "cavalier" });
+        this.Eq(view.projection + "," + view.angle + "," + view.reduction,
+                "cavalier,45,0.5");
+        this.Eq(view.face + ":" + view.signs.join(","), "front:1,1,1");
+        const topView = Document.plot3dView({ projection: "cavalier", face: "top",
+                                              signs: [-1, 1, 1] });
+        this.Eq(topView.face + ":" + topView.signs.join(","), "top:-1,1,1");
+        const backView = Document.plot3dView({ projection: "cavalier", depth: "back" });
+        this.Eq(backView.face + ":" + backView.signs.join(","), "front:1,-1,1");
+        const leftView = Document.plot3dView({ projection: "cavalier", face: "left" });
+        this.Eq(leftView.face + ":" + leftView.signs.join(","), "right:-1,1,1");
+        const bottomView = Document.plot3dView({ projection: "cavalier", face: "bottom" });
+        this.Eq(bottomView.face + ":" + bottomView.signs.join(","), "top:1,1,-1");
+        const norm = Document.plot3dView({ projection: "cavalier", signs: [0, -3, 2] });
+        this.Eq(norm.signs.join(","), "1,-1,1");
+        view = Document.plot3dView({ projection: "cavalier", angle: 200, reduction: 3 });
+        this.Eq(view.angle + "," + view.reduction, "80,1");
+        this.Eq(Document.plot3dView({ projection: "isometric" }), null);
+        this.Check(Document.plot3dView({ rotation: [10, 20] }) !== null,
+                   "a free view still reads");
+
+        const plot = this.plot3d([{ equation: "z = x + y" }]);
+        plot.curve = null;
+        plot.page = 1; plot.x = 48; plot.y = 100; plot.width = 480; plot.height = 290;
+        plot.view = Document.plot3dView({ projection: "cavalier", angle: 45, reduction: 0.5 });
+        const document = this.doc();
+        document.regions.push(plot);
+        this.engine.evaluateDocument(document);
+        const stored = Document.parse(document.toJSON()).regions[0];
+        this.Eq(stored.view.projection, "cavalier");
+        this.near(stored.view.reduction, 0.5);
+        const drawn = new Plot3D(plot.scene, plot, {});
+        this.Eq(drawn.rotation, null);
+        this.near(drawn.r[1], -half);
+        this.near(drawn.u[1], -half);
+        const png = Path.Join(Application.CacheDirectory, "math-plot3d-cavalier.png");
+        Drawing.Save(png, 800, 480, (p, w, h) => Plot3D.drawRegion(p, w, h, plot));
+        this.Check(File.Info(png).Size > 10000, "the caballera view draws");
+        File.Delete(png);
+    }
+
+    /* The eight corners a free view starts from: the viewer's signs, the
+     * cube's elevation, and the app's rotation convention. */
+    testPlot3DFromOctant() {
+        const signs = [[1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1],
+                       [-1, 1, 1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1]];
+        for (const s of signs) {
+            const view = Document.plot3dFromOctant(s);
+            this.Check(view && view.rotation.length === 2, "a rotation");
+            const a = view.rotation[0] * Math.PI / 180;
+            const b = view.rotation[1] * Math.PI / 180;
+            const vp = [Math.sin(a) * Math.sin(b), -Math.sin(a) * Math.cos(b),
+                        Math.cos(a)];
+            const side = (v) => v >= 0 ? 1 : -1;
+            this.Check(side(vp[0]) === s[0] && side(vp[1]) === s[1] &&
+                       side(vp[2]) === s[2],
+                       "octant " + s.join(",") + ": " + vp.join(","));
+            this.near(Math.hypot(vp[0], vp[1], vp[2]), 1, 1e-9);
+        }
+    }
+
     /* Automatic levels are round and inside the z range; a disc keeps its
      * levels inside it; the critical maximum replaces the mesh's vertex. */
     testPlot3DLevelsAutomatic() {
