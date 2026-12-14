@@ -9,6 +9,10 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **Parametric surfaces are faster when their v-range is constant.**  The
+  common `0 <= v <= 2pi` is read once instead of at every point of the mesh
+  and of an intersection curve, which shortens a two-parametric-surface
+  scene from about 0.5–0.7 s to 0.35 s.
 - **Commands by name for tests.**  `--invoke=<command>[,<command>]` calls a
   menu or button handler by its name (`MnuMathExpand_Click`), selects a
   region with `select:<n>`, and `--save=<file>` writes the paper after the
