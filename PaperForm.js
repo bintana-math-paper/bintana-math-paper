@@ -1715,251 +1715,60 @@ class PaperForm extends Form {
 
     /* --------------------------------------------------------------- files */
 
+    /* Opening, saving, recoveries and exports live in PaperFiles.js. */
     open(path) {
-        try {
-            const document = Document.parse(File.Load(path));
-            this.newDocument(document, path);
-            this.setReadOnly(this.exampleFiles &&
-                             this.exampleFiles.indexOf(path) >= 0, path);
-            this.Status.Text = "Opened " + path;
-            this.rememberRecent(path);
-            if (document.dropped && document.dropped.length)
-                this.warnDropped(document.dropped);
-            Timer.After(150, () => this.offerRecovery());
-            return true;
-        } catch (error) {
-            Message.Error("Could not open {0}: {1}", path, error.message);
-            return false;
-        }
+        return PaperFiles.open(this, path);
     }
-
-    /* An example opens read-only; Edit makes an untitled copy that can be
-     * changed and saved without touching the shipped file. */
     setReadOnly(on, path) {
-        this.readOnly = on === true;
-        this.examplePath = this.readOnly ? (path || "") : "";
-        this.showReadOnlyBar(this.readOnly);
-        this.updateTitle();
-        this.updateStatus();
+        return PaperFiles.setReadOnly(this, on, path);
     }
-
-    /* The bar between the toolbars and the paper, shown while a shipped
-     * example is open: the whole paper is read-only, not one button's worth,
-     * so the reason is written out where it is seen (see `canEdit`). */
     showReadOnlyBar(on) {
-        if (this.ReadOnlyBar)
-            this.ReadOnlyBar.Visible = on === true;
+        return PaperFiles.showReadOnlyBar(this, on);
     }
-
-    BtnEditExample_Click() { this.editExampleCopy(); }
-
+    BtnEditExample_Click() {
+        return PaperFiles.BtnEditExample_Click(this);
+    }
     editExampleCopy() {
-        if (!this.readOnly || !this.document)
-            return;
-        const copy = Document.parse(this.document.toJSON());
-        this.newDocument(copy, "");
-        this.readOnly = false;
-        this.examplePath = "";
-        this.dirty = true;
-        this.showReadOnlyBar(false);
-        this.updateTitle();
-        this.updateStatus();
-        this.Status.Text = "Editing a copy of the example";
+        return PaperFiles.editExampleCopy(this);
     }
-
-    /* Whether an action may change the paper; a read-only example says why. */
     canEdit() {
-        if (!this.readOnly)
-            return true;
-        this.Status.Text = "This example is read-only; use Edit a copy to change it";
-        return false;
+        return PaperFiles.canEdit(this);
     }
-
-    /* A paper may hold a region kind this build does not know: it is left
-     * out, and this is the difference between losing it and being told. */
     warnDropped(dropped) {
-        const parts = [];
-        for (let i = 0; i < dropped.length; i++) {
-            const item = dropped[i];
-            parts.push("region " + (item.index + 1) +
-                       (item.type ? " (" + item.type + ")" : ""));
-        }
-        Message.Warning("{0} region{1} could not be read and {2} left out: {3}. " +
-                        "The file is unchanged until you save this paper.",
-                        dropped.length, dropped.length === 1 ? "" : "s",
-                        dropped.length === 1 ? "was" : "were",
-                        parts.join(", "));
+        return PaperFiles.warnDropped(this, dropped);
     }
-
     save(path) {
-        if (this.readOnly && path === this.examplePath) {
-            this.Status.Text = "This example is read-only; use Edit a copy";
-            return;
-        }
-        try {
-            const wasUntitled = !this.path;
-            this.flushEdits();
-            this.recalculate();
-            const title = Document.titleRegion(this.document);
-            this.document.title = title ? (title.source || "") : "";
-            File.Save(path, this.document.toJSON());
-            this.path = path;
-            if (this.readOnly) {
-                this.readOnly = false;
-                this.examplePath = "";
-                this.showReadOnlyBar(false);
-            }
-            this.dirty = false;
-            this.updateTitle();
-            Recovery.clear(path);
-            if (wasUntitled)
-                Recovery.clearUntitled(this.untitledName);
-            this.undo.MarkClean();
-            this.updateUndo();
-            this.Status.Text = "Saved " + path;
-            this.rememberRecent(path);
-        } catch (error) {
-            Message.Error("Could not save {0}: {1}", path, error.message);
-        }
+        return PaperFiles.save(this, path);
     }
-
-    /* The timer's turn: the unsaved document beside the paper, or in the
-     * cache when the paper has never been saved.  A write that fails is
-     * retried on the next turn, and the next save or close removes it. */
     autosave() {
-        if (this.closing || !this.document || !this.dirty || this.readOnly)
-            return;
-        if (this.path)
-            Recovery.write(this.document, this.path);
-        else
-            Recovery.writeUntitled(this.document, this.untitledName);
+        return PaperFiles.autosave(this);
     }
-
-    /* Forget the copy of the paper that is about to be replaced or closed. */
     forgetRecovery() {
-        if (this.path)
-            Recovery.clear(this.path);
-        else
-            Recovery.clearUntitled(this.untitledName);
+        return PaperFiles.forgetRecovery(this);
     }
-
-    /* A copy in the cache means the last run ended with an unsaved paper:
-     * read it, remove it, and ask. */
     offerUntitledRecovery() {
-        if (this.captureDirectory || this.mathmlPath || this.pdfPath ||
-            this.checkFlag)
-            return;
-        const files = Recovery.untitledFiles();
-        if (!files.length)
-            return;
-        files.sort((a, b) => {
-            const left = File.Info(a), right = File.Info(b);
-            const at = left ? new Date(left.Modified).getTime() : 0;
-            const bt = right ? new Date(right.Modified).getTime() : 0;
-            return bt - at;
-        });
-        for (let i = 0; i < files.length; i++) {
-            const name = Path.Name(files[i]);
-            const document = Recovery.readUntitled(name);
-            Recovery.clearUntitled(name);
-            if (!document)
-                continue;
-            Confirm.Ask(Locale.Text("There is an autosaved copy of a paper that was never saved. Recover it?"),
-                        () => {
-                if (this.closing)
-                    return;
-                this.newDocument(document, "");
-                this.dirty = true;
-                Recovery.writeUntitled(this.document, this.untitledName);
-                this.updateTitle();
-                this.Status.Text = "Recovered an unsaved paper";
-            }, { Title: "Recover an unsaved paper", Accept: "Recover",
-                 Cancel: "Discard" });
-            return;
-        }
+        return PaperFiles.offerUntitledRecovery(this);
     }
-
-    /* A copy that is there when a paper opens means the last run did not
-     * save: read it, remove it, and ask.  A cancel keeps the paper as it is;
-     * the copy is gone either way, because the question was asked. */
     offerRecovery() {
-        if (this.closing || this.readOnly || this.captureDirectory ||
-            this.mathmlPath || this.pdfPath || this.checkFlag || !this.path ||
-            !Recovery.exists(this.path))
-            return;
-        const path = this.path;
-        const document = Recovery.read(path);
-        Recovery.clear(path);
-        if (!document)
-            return;
-        Confirm.Ask(Locale.Text("There is an autosaved copy of {0} with changes that were not saved. Recover them?",
-                                Path.Name(path)),
-                    () => {
-            if (this.closing)
-                return;
-            this.newDocument(document, path);
-            this.dirty = true;
-            Recovery.write(this.document, path);
-            this.Status.Text = "Recovered " + Path.Name(path);
-            this.updateStatus();
-        }, { Title: "Recover autosaved changes", Accept: "Recover",
-             Cancel: "Discard" });
+        return PaperFiles.offerRecovery(this);
     }
-
-    /* File > Export as LaTeX and as MathML: the paper with its results, so
-     * once the pass and its scenes are done. */
     latex(path) {
-        this.exportText(path, "LaTeX", () => Latex.document(this.document));
+        return PaperFiles.latex(this, path);
     }
-
     mathml(path) {
-        this.exportText(path, "MathML", () => Mathml.document(this.document));
+        return PaperFiles.mathml(this, path);
     }
-
     exportText(path, kind, write) {
-        this.recalculate();
-        this.whenCalculated(() => {
-            try {
-                File.Save(path, write());
-                this.Status.Text = "Wrote " + kind + " to " + path;
-            } catch (error) {
-                Message.Error("Could not write the {0} file {1}: {2}", kind, path,
-                              error.message);
-            }
-        });
+        return PaperFiles.exportText(this, path, kind, write);
     }
-
     pdf(path) {
-        this.recalculate();
-        this.whenCalculated(() => {
-            try {
-                const pages = Pdf.write(path, this.document, this.engine);
-                this.Status.Text = "Wrote " + pages + " page" + (pages === 1 ? "" : "s") +
-                                   " to " + path;
-            } catch (error) {
-                Message.Error("Could not write the PDF {0}: {1}", path, error.message);
-            }
-        });
+        return PaperFiles.pdf(this, path);
     }
-
-    /* One page as a PNG at 2x (144 dpi): the page the PDF draws, no file in
-     * between except the one asked for. */
     png(path, page) {
-        this.recalculate();
-        this.whenCalculated(() => {
-            try {
-                const bitmap = Pdf.pageBitmap(this.document, page, 2, this.engine);
-                bitmap.Save(path);
-                this.Status.Text = "Wrote page " + page + " to " + path;
-            } catch (error) {
-                Message.Error("Could not write the PNG {0}: {1}", path, error.message);
-            }
-        });
+        return PaperFiles.png(this, path, page);
     }
-
     openNotation() {
-        this.newDocument(Document.notation(), "");
-        this.Status.Text = "Notation sheet; edit any region to see its linear source";
+        return PaperFiles.openNotation(this);
     }
 
     /* A 2D edit is one Undo entry of the sheet.  The action records the

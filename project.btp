@@ -12,6 +12,7 @@
   "description": "A Mathcad-like calculation paper: text, live math with units, 2D editing, plots, solve blocks, ODEs and a PDF",
   "sources": [
     "PaperForm.js",
+    "PaperFiles.js",
     "DocumentForm.js",
     "ResultFormatForm.js",
     "EquationForm.js",
