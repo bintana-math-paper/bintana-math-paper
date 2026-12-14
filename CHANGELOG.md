@@ -9,6 +9,13 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **Lagrange systems find every extremum.**  Three- and four-variable solve
+  blocks start from a 3×3×… grid over their bounds (or −1, 0, 1) instead of
+  three axis seeds, so `y = L*2*x; x = L*2*y; x^2 + y^2 = 1` in `x, y, L`
+  finds all four stationary points; a `find` guess still picks one root.  A
+  `minerr` guess is the first of several deterministic starts, and the solver
+  refines the best four basins as the constraint penalty grows and reports the
+  best feasible objective.
 - **The curve of two parametric surfaces.**  A 3D plot whose curve is
   between two surfaces written as vectors with their ranges now draws it:
   the first surface's u, v grid takes the signed distance to the second

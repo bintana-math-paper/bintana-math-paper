@@ -961,9 +961,14 @@ instead of at the first slot.
 `Engine.solveBlock` keeps the exact/least-squares `find` paths.  With
 `mode: "minerr"` it calls `Engine.minerr`: a Gauss-Newton least-squares
 minimizer with Levenberg-Marquardt damping, a projected line search for box
-bounds, and a penalty for `<=`/`>=` constraints.  The penalty grows over a few
-rounds until the constraints are met; the region reports the equation residual,
-each constraint and the objective.  It is local, not a global optimizer.
+bounds, and a penalty for `<=`/`>=` constraints.  `Engine.nonlinearSeeds` gives
+a deterministic grid for 3–4 variables (3×3×… over the bounds, else −1, 0, 1)
+and 32 spread starts beyond four, so a Lagrange system in x, y and λ finds all
+its extrema; in `find` a guess still pins the one start.  `minerr` uses the
+guess first and the other seeds after it, refines the best four basins as the
+penalty grows over six rounds, and keeps the best feasible objective; the
+region reports the equation residual, each constraint and the objective.  It is
+still deterministic and local, not a global optimizer.
 
 ### `LinearAlgebra.js`
 

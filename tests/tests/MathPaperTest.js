@@ -1226,6 +1226,51 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A Lagrange system in x, y and λ starts from the whole grid of signs
+     * with no guess, so every constrained extremum is found; a guess still
+     * picks one root in find mode, and minerr searches beyond its guess. */
+    testLagrangeSeeds() {
+        const lagrange = this.doc();
+        lagrange.regions.push({
+            type: "solve", equations: "y = L*2*x\nx = L*2*y\nx^2 + y^2 = 1",
+            variables: "x, y, L"
+        });
+        this.engine.evaluateDocument(lagrange);
+        const r = lagrange.regions[0];
+        this.Eq(r.error, "");
+        this.Eq(r.result.split("; ").length, 4, r.result);
+        let posL = 0, negL = 0;
+        for (const part of r.result.split("; ")) {
+            if (part.indexOf("L = 0.5") >= 0) posL++;
+            if (part.indexOf("L = -0.5") >= 0) negL++;
+        }
+        this.Eq(posL, 2, r.result);
+        this.Eq(negL, 2, r.result);
+        this.Check(r.result.indexOf("x = 0.7071067812, y = 0.7071067812") >= 0, r.result);
+        this.Check(r.result.indexOf("x = -0.7071067812, y = 0.7071067812") >= 0, r.result);
+        this.Check(r.result.indexOf("x = -0.7071067812, y = -0.7071067812") >= 0, r.result);
+        this.Check(r.result.indexOf("x = 0.7071067812, y = -0.7071067812") >= 0, r.result);
+
+        const one = this.doc();
+        one.regions.push({
+            type: "solve", equations: "y = L*2*x\nx = L*2*y\nx^2 + y^2 = 1",
+            variables: "x, y, L", guess: "0.5, 0.5, 0.5"
+        });
+        this.engine.evaluateDocument(one);
+        this.Eq(one.regions[0].result.split("; ").length, 1, one.regions[0].result);
+
+        const global = this.doc();
+        global.regions.push({
+            type: "solve", equations: "x^2 = 1", variables: "x",
+            guess: "1", mode: "minerr", constraints: "x <= 0"
+        });
+        this.engine.evaluateDocument(global);
+        this.Eq(global.regions[0].error, "");
+        this.Eq(global.regions[0].result, "x = -1");
+        this.Check(global.regions[0].residual.indexOf("x <= 0 (ok)") >= 0,
+                   global.regions[0].residual);
+    }
+
     /* A seed or a step where an equation has no real value is given up,
      * not the block; a root is polished past the convergence threshold;
      * and no real solution says so. */

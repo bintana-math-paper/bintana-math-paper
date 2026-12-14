@@ -675,7 +675,10 @@ variables: x, y
 answers `x = 2, y = 1`.  Linear systems are solved exactly; more equations
 than variables use weighted least squares when `weights` is present.  A
 nonlinear system uses Newton/Gauss-Newton from deterministic seeds and reports
-all distinct roots.  A seed where an equation has no real value (`sqrt(x)` at
+all distinct roots.  A system in three or four variables starts from a 3×3×… grid
+over the box (or −1, 0, 1), so a Lagrange system in `x, y, λ` finds every
+constrained extremum without a guess; a guess in `find` mode narrows the
+search to that one root.  A seed where an equation has no real value (`sqrt(x)` at
 x < 0) is given up rather than the block, and when no seed finds a root in the
 domain the block says there is no real solution:
 
@@ -701,9 +704,11 @@ mode: minerr
 constraints: x <= 1
 ```
 
-answers `x = 1.00000001`, reports `equation residual = 0.9999999896` and
+answers `x = 1.00000002`, reports `equation residual = 0.99999998` and
 `x <= 1 (ok)`.  `x = 0; y = 0` with `x + y >= 2` answers `x = 1, y = 1`.
-The penalty method is local, like the rest of the numeric solver.
+A guess in `minerr` is the first of several deterministic starts, so the best
+feasible minimum is returned even when the guess sits in another basin; the
+search is still deterministic and local to those seeds, not a global optimizer.
 
 Scalar definitions such as `a := 2` can appear in the
 coefficients.  A single equation, or a square system without guess, bounds or
@@ -1371,9 +1376,11 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
   tolerance can exhaust the adaptive attempts.
 - Nonlinear solving and the exponential/power/logistic fits are local and
   deterministic; seeds and starting parameters can miss a global optimum.  The
-  power model needs positive x and y.  `Minerr` and its inequality constraints use a local penalty method, so
-  there is no global search and a constraint can be met only to the penalty's
-  tolerance.  Nonlinear covariance is a local numerical approximation.
+  power model needs positive x and y.  `Minerr` starts from several deterministic
+  seeds and spreads the best four, but its inequality constraints still use a
+  penalty, so a global optimum can be missed and a constraint can be met only
+  to the penalty's tolerance.  Nonlinear covariance is a local numerical
+  approximation.
 - The dependency graph covers definitions and the regions that name them.  A
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.

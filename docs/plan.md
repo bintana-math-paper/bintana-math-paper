@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (234 tests).
+- a widget-free `lib/mathpaper` with a console test suite (235 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -454,7 +454,7 @@ the paper owns instead of a calculator per process.
   right, 0 wrong, 1 missed (`integrate(x^3 tan(x)^4, x)`: no closed form,
   which the region says).
   `tests/parity/qalculate.json` stays as a frozen historical reference for
-  `judge.py --against`.  The library suite (234 tests) passes with no
+  `judge.py --against`.  The library suite (235 tests) passes with no
   Qalculate anywhere.
 - Done: `tests/editing.sh` passes, including "the name after a Space
   selection", which was open at the removal.  A definite integral with no
@@ -788,10 +788,16 @@ the menus, dialogs, fields and palette buttons that build it.  An answer in a fr
 with the parameter a) is exact only, and a 3D plot draws a side panel only
 when it has something for it: a projection needs the curve.
 
-### E. Solve blocks for Lagrange (5–6 items)
+### E. Solve blocks for Lagrange (5–6 items) (done)
 
-More seeds (or continuation) so every constrained extremum is found, `pi`
-and `e` accepted, seeds where the equations are undefined skipped.
+- Done: `pi` and `e` are accepted in guesses and bounds, and a seed where an
+  equation is undefined is given up, not the block.
+- Done: `Engine.nonlinearSeeds` gives 3 and 4 variables a 3×3×… grid (bounds or
+  −1, 0, 1) and more variables 32 deterministic spread starts, so a Lagrange
+  system in x, y and λ finds every constrained extremum; a guess in `find`
+  still picks one root.
+- Done: `minerr` starts from the guess and the other seeds, refines the best
+  four basins as the penalty grows, and keeps the best feasible minimum.
 
 ### F. Smaller
 
