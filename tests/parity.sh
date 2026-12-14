@@ -6,6 +6,11 @@
 #
 #   ./tests/parity.sh                 # check against the frozen answers
 #   ./tests/parity.sh run out.json    # write this engine's answers
+#   ./tests/parity.sh update          # review the differences, then freeze
+#
+# The papers it evaluates are tests/parity/papers.txt, not every file in
+# examples/: a paper still being written does not break the suite, and an
+# example enters the corpus when it is listed and its answers are frozen.
 #
 # A difference is printed with the case.  Whether an answer is right is
 # another question, asked of the independent references by
@@ -33,5 +38,8 @@ fi
 
 if [[ ${1:-} == run ]]; then
     exec "$BINTANA" "$ROOT/tests/parity" run "$ROOT" "${2:?parity.sh run <out.json>}"
+fi
+if [[ ${1:-} == update ]]; then
+    exec "$BINTANA" "$ROOT/tests/parity" run "$ROOT" "$ROOT/tests/parity/engine.json"
 fi
 exec "$BINTANA" "$ROOT/tests/parity" check "$ROOT" "$ROOT/tests/parity/engine.json"

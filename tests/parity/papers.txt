@@ -1,0 +1,17 @@
+# The papers `parity.sh` evaluates, one path each, relative to the repository.
+#
+# A new example enters the corpus deliberately: add it here, review the
+# answers, and freeze them with `./tests/parity.sh update`.  A paper that is
+# still being written does not break the suite just by sitting in examples/.
+examples/3d-plots.mpaper
+examples/guide-examples.mpaper
+examples/odes.mpaper
+examples/parametric-surfaces.mpaper
+examples/physics-sampler.mpaper
+examples/plane.mpaper
+templates/blank.mpaper
+templates/data.mpaper
+templates/ode.mpaper
+templates/plot.mpaper
+templates/solve.mpaper
+templates/units.mpaper

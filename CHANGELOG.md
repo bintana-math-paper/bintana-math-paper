@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The parity corpus is a list, not a folder scan.**  `tests/parity/papers.txt`
+  names the papers it evaluates, so a new example sitting in `examples/` does
+  not break the suite before it is reviewed; `./tests/parity.sh update` freezes
+  the reviewed answers.
 - **A reason is the region's own.**  A formula neither engine answers keeps
   Numeric's reason instead of the generic *the paper does not work this out*:
   `ln(0) =` says *the logarithm of zero is not defined*, `tan(pi/2) =` names

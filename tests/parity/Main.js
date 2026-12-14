@@ -76,17 +76,48 @@ class Parity {
         const answers = {};
         for (const item of corpus.cases)
             answers[item.id] = Parity.evaluateCase(engine, item);
-        for (const folder of ["examples", "templates"])
-            for (const name of Directory.List(root + "/" + folder, "*.mpaper")) {
-                const papers = Parity.evaluatePaper(engine, root + "/" + folder + "/" + name);
-                for (const index in papers)
-                    answers[folder + "/" + name + "#" + index] = papers[index];
+        const papers = Parity.papers(root);
+        if (papers) {
+            for (const path of papers) {
+                const file = root + "/" + path;
+                if (!File.Exists(file)) {
+                    Console.WriteLine("parity: no paper " + path);
+                    continue;
+                }
+                const found = Parity.evaluatePaper(engine, file);
+                const id = path.replace(Parity.paperExt, "");
+                for (const index in found)
+                    answers[id + "#" + index] = found[index];
             }
+        } else {
+            /* no manifest: every paper, as earlier builds did */
+            for (const folder of ["examples", "templates"])
+                for (const name of Directory.List(root + "/" + folder, "*.mpaper")) {
+                    const papers = Parity.evaluatePaper(engine, root + "/" + folder + "/" + name);
+                    for (const index in papers)
+                        answers[folder + "/" + name + "#" + index] = papers[index];
+                }
+        }
         return {
             format: "math-papper-parity-results/1",
             engine: "Numeric" + (Symbolic.Available ? ", GiAC (" + GiacFlow.Version + ")" : ""),
             answers: answers
         };
+    }
+
+    /* The paths in tests/parity/papers.txt, or null when there is no
+     * manifest (every example is evaluated then). */
+    static papers(root) {
+        const path = root + "/tests/parity/papers.txt";
+        if (!File.Exists(path))
+            return null;
+        const out = [];
+        for (const raw of File.Load(path).split("\n")) {
+            const line = raw.trim();
+            if (line && line[0] !== "#")
+                out.push(line);
+        }
+        return out;
     }
 
     /* A case: one source, or regions (sources, or region objects) whose last
@@ -227,6 +258,9 @@ class Parity {
             }
         Console.WriteLine("parity: " + same + " same, " + differences + " different (" +
                           frozen.engine + " frozen, " + now.engine + " now)");
+        if (differences)
+            Console.WriteLine("parity: review each difference; a deliberate change is " +
+                              "frozen with ./tests/parity.sh update");
         return differences;
     }
 }
@@ -234,12 +268,16 @@ class Parity {
 Parity.number = new Regex(/^[-+]?(\d+\.?\d*|\.\d+)(E[-+]?\d+)?/);
 Parity.conversion = new Regex(/\sto\s/);
 Parity.trailingEquals = new Regex(/\s*=\s*$/);
+Parity.paperExt = new Regex(/\.mpaper$/);
 Parity.giacExponent = new Regex(/(?<=\d)e\+?(-?\d+)/);
 
 function Main() {
     const [mode, root, path] = Application.Arguments;
     if (mode === "run" && root && path) {
-        File.SaveJson(path, Parity.run(root));
+        const out = Parity.run(root);
+        File.SaveJson(path, out);
+        Console.WriteLine("parity: froze " + Object.keys(out.answers).length +
+                          " answers in " + path);
         return;
     }
     if (mode === "giac" && root && path) {
