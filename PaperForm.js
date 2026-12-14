@@ -2873,927 +2873,190 @@ class PaperForm extends Form {
         return PaperMenus.MnuHelpAbout_Click(this);
     }
 
+    /* The context menu and region settings live in PaperContext.js. */
     buildPageMenu() {
-        const index = this.pageSelection;
-        const region = index >= 0 && index < this.document.regions.length
-                     ? this.document.regions[index] : null;
-        const items = [];
-        if (!region) {
-            items.push({ name: "MnuCtxPaste", text: "Paste a region" });
-            items.push({ separator: true });
-            items.push({ name: "MnuCtxDoc",
-                         text: "Document properties…" });
-        } else {
-            if (region.type === "text" && region.toc === true) {
-                items.push({ name: "MnuCtxToc",
-                             text: "Table of contents…" });
-                items.push({ name: "MnuCtxTocUpdate",
-                             text: "Update table of contents" });
-            } else if (region.type === "math" || region.type === "text")
-                items.push({ name: "MnuCtxEdit", text: "Edit in place" });
-            else if (region.type === "plot")
-                items.push({ name: "MnuCtxPlot", text: "Plot settings…" });
-            else
-                items.push({ name: "MnuCtxSettings", text: "Settings…" });
-            const tag = Document.tagValue(region.tag);
-            items.push({ name: "MnuCtxTag",
-                         text: tag ? "Tag… (#" + tag + ")" : "Tag…" });
-            if (region.type === "math")
-                items.push({ name: "MnuCtxResult",
-                             text: "Result format…" });
-            if (region.type === "math")
-                items.push({ name: "MnuCtxDisplay",
-                             text: region.evaluate === false
-                                 ? "Evaluate again" : "Display only" });
-            if (region.type === "math") {
-                items.push({ name: "MnuCtxSource", text: "Linear source…" });
-                items.push({ name: "MnuCtxFromLatex", text: "From LaTeX…" });
-                items.push({ name: "MnuCtxFromMathml", text: "From MathML…" });
-                if (typeof GiacFlow !== "undefined" && GiacFlow.Available)
-                    items.push({ name: "MnuCtxSteps", text: "Show steps" });
-                if (Engine.resultUnit(region.result) &&
-                    Engine.resultQuantity(region.result))
-                    items.push({ name: "MnuCtxConvert", text: "Convert to…" });
-                const view = this.views[index];
-                items.push({ name: "MnuCtxPick",
-                             text: view && view.picked
-                                 ? "Do not pick for copy"
-                                 : "Pick for copy" });
-                const tools = this.mathTools(region);
-                if (tools.matrix) {
-                    items.push({ name: "MnuCtxMatrixTools", text: "Matrix",
-                                 children: [
-                        { name: "MnuCtxRowAdd", text: "Add a row" },
-                        { name: "MnuCtxRowDel", text: "Remove the last row" },
-                        { name: "MnuCtxColAdd", text: "Add a column" },
-                        { name: "MnuCtxColDel", text: "Remove the last column" }
-                    ] });
-                }
-                if (tools.function) {
-                    items.push({ name: "MnuCtxFunctionTools", text: "Function",
-                                 children: [
-                        { name: "MnuCtxArgAdd", text: "Add a parameter" },
-                        { name: "MnuCtxArgDel", text: "Remove the last parameter" }
-                    ] });
-                }
-            }
-            items.push({ name: "MnuCtxFacts", text: "What is this?" });
-            if (region.result || region.latex)
-                items.push({ name: "MnuCtxCopyResult", text: "Copy result" });
-            if (Latex.result(region) && Latex.result(region) !== region.result)
-                items.push({ name: "MnuCtxCopyLatex",
-                             text: "Copy result as LaTeX" });
-            if (region.type === "text") {
-                items.push({ name: "MnuCtxTextStyles",
-                             text: "Text styles…" });
-                items.push({ name: "MnuCtxFormat", text: "Format", children: [
-                    { name: "MnuCtxBold", text: "Bold" },
-                    { name: "MnuCtxItalic", text: "Italic" },
-                    { name: "MnuCtxUnderline", text: "Underline" },
-                    { name: "MnuCtxStrike", text: "Strikethrough" },
-                    { name: "MnuCtxSuperscript", text: "Superscript" },
-                    { name: "MnuCtxSubscript", text: "Subscript" },
-                    { name: "MnuCtxBullets", text: "Bullet list" },
-                    { name: "MnuCtxNumbers", text: "Numbered list" },
-                    { name: "MnuCtxColor", text: "Text color…" },
-                    { name: "MnuCtxHighlight", text: "Highlight…" },
-                    { name: "MnuCtxNoColor", text: "Remove text color" },
-                    { name: "MnuCtxNoHighlight", text: "Remove highlight" }
-                ] });
-                items.push({ name: "MnuCtxAlign", text: "Align", children: [
-                    { name: "MnuCtxAlignLeft", text: "Left" },
-                    { name: "MnuCtxAlignCenter", text: "Center" },
-                    { name: "MnuCtxAlignRight", text: "Right" }
-                ] });
-            }
-            items.push({ separator: true });
-            if (region.type === "image")
-                items.push({ name: "MnuCtxCrop", text: "Crop…" });
-            items.push({ name: "MnuCtxCopy", text: "Copy this region" });
-            items.push({ name: "MnuCtxDuplicate", text: "Duplicate" });
-            if (Document.geometryOf(region))
-                items.push({ name: "MnuCtxPage", text: "Move to page…" });
-            items.push({ name: "MnuCtxDelete", text: "Delete" });
-        }
-        PageCanvas.Menu = items;
+        return PaperContext.buildPageMenu(this);
     }
-
-    MnuCtxPaste_Click() { this.pasteRegion(); }
-    MnuCtxDoc_Click() { this.openDocumentProperties(); }
+    MnuCtxPaste_Click() {
+        return PaperContext.MnuCtxPaste_Click(this);
+    }
+    MnuCtxDoc_Click() {
+        return PaperContext.MnuCtxDoc_Click(this);
+    }
     MnuCtxEdit_Click() {
-        if (this.pageSelection >= 0)
-            this.openRegionSettings(this.pageSelection);
+        return PaperContext.MnuCtxEdit_Click(this);
     }
     MnuCtxSettings_Click() {
-        if (this.pageSelection >= 0)
-            this.openRegionSettings(this.pageSelection);
+        return PaperContext.MnuCtxSettings_Click(this);
     }
     MnuCtxPlot_Click() {
-        if (this.pageSelection >= 0)
-            this.openRegionSettings(this.pageSelection);
+        return PaperContext.MnuCtxPlot_Click(this);
     }
-    MnuCtxResult_Click() { this.MnuFormatResult_Click(); }
+    MnuCtxResult_Click() {
+        return PaperContext.MnuCtxResult_Click(this);
+    }
     MnuCtxCrop_Click() {
-        if (!this.canEdit()) return;
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        const geometry = region && Document.geometryOf(region);
-        if (!geometry || region.type !== "image") {
-            this.Status.Text = "Select an image to crop";
-            return;
-        }
-        this.sheetDrag = null;
-        this.sheetResize = null;
-        this.sheetCrop = {
-            index: index, page: geometry.page, drag: null,
-            box: { x0: geometry.x, y0: geometry.y,
-                   x1: geometry.x + geometry.width,
-                   y1: geometry.y + geometry.height }
-        };
-        this.Status.Text = "Drag a crop edge or corner; Enter crops; Esc cancels";
-        PageCanvas.Redraw();
+        return PaperContext.MnuCtxCrop_Click(this);
     }
     MnuCtxDisplay_Click() {
-        if (!this.canEdit()) return;
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (!region || region.type !== "math")
-            return;
-        this.flushEdits();
-        if (region.evaluate === false)
-            delete region.evaluate;
-        else
-            region.evaluate = false;
-        this.recalculate();
-        this.dirty = true;
-        this.commit(region.evaluate === false ? "Display only"
-                                              : "Evaluate again");
-        this.updateSelectionInfo();
-        this.updateStatus();
+        return PaperContext.MnuCtxDisplay_Click(this);
     }
     MnuCtxSource_Click() {
-        const index = this.pageSelection;
-        const region = this.selectedRegion();
-        if (!region || region.type !== "math")
-            return;
-        AskText.Prompt("Linear source", (text) => {
-            this.setMathSource(index, text, "Edit the linear source");
-        }, { Title: "Linear source", Initial: region.source || "" });
+        return PaperContext.MnuCtxSource_Click(this);
     }
     MnuCtxFromLatex_Click() {
-        const index = this.pageSelection;
-        const region = this.selectedRegion();
-        if (!region || region.type !== "math")
-            return;
-        AskText.Prompt("Paste LaTeX", (text) => {
-            try {
-                const linear = MathLatex.source(text);
-                if (!linear)
-                    throw new Error("there is nothing to convert");
-                this.setMathSource(index, linear, "Read a formula from LaTeX");
-            } catch (error) {
-                Message.Error("Could not read the LaTeX: {0}", error.message);
-            }
-        }, { Title: "From LaTeX" });
+        return PaperContext.MnuCtxFromLatex_Click(this);
     }
     MnuCtxFromMathml_Click() {
-        const index = this.pageSelection;
-        const region = this.selectedRegion();
-        if (!region || region.type !== "math")
-            return;
-        AskText.Prompt("Paste MathML", (text) => {
-            try {
-                const linear = Mathml.source(text);
-                if (!linear)
-                    throw new Error("there is nothing to convert");
-                this.setMathSource(index, linear, "Read a formula from MathML");
-            } catch (error) {
-                Message.Error("Could not read the MathML: {0}", error.message);
-            }
-        }, { Title: "From MathML" });
+        return PaperContext.MnuCtxFromMathml_Click(this);
     }
     MnuCtxFacts_Click() {
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (region) {
-            /* A read-only example shows the facts and the steps; its next
-             * moves would write to the paper, so there are none. */
-            const actions = this.readOnly ? null : {
-                derivative: (expr) => this.addMathFrom(
-                    "diff(" + expr + ", x) =", "Derivative", region),
-                integral: (expr) => this.addMathFrom(
-                    "integrate(" + expr + ", x) =", "Integral", region),
-                plot: (expr) => this.addPlotFrom(expr, region),
-                insert: (result) => this.addSteps(region, result)
-            };
-            FactsForm.show(region, actions, this.document.mathStyles,
-                           this.definedNames());
-        }
+        return PaperContext.MnuCtxFacts_Click(this);
     }
-
-    /* The chain runs in a Task: an integral can hold GiAC for longer than a
-     * window should be frozen, and the plugin's worker half is safe.  A
-     * refusal (units, parameters, a missing engine) opens the dialog at once;
-     * only the call itself waits for the worker. */
     MnuCtxSteps_Click() {
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (!region || region.type !== "math")
-            return;
-
-        const actions = this.readOnly ? null : {
-            insert: (result) => this.addSteps(region, result)
-        };
-        const styles = this.document.mathStyles;
-        const defined = this.definedNames();
-        let state = null;
-        try {
-            state = StepsForm.prepare(region, defined);
-        } catch (error) {
-            state = null;
-        }
-        if (!state || state.refusal || state.engine === null) {
-            StepsForm.show(region, actions, styles, defined);
-            return;
-        }
-
-        const task = new StepsTask();
-        const show = (computed) => {
-            if (this.closing)
-                return;
-            this.Status.Text = "";
-            StepsForm.show(region, actions, styles, defined, computed);
-        };
-        task.Done = (answer) => {
-            if (answer && answer.unavailable)
-                show({ state: state,
-                       error: "The engine is not available in the worker." });
-            else if (answer && answer.error)
-                show({ state: state, error: answer.error });
-            else
-                show({ state: state, result: answer.result,
-                       problems: answer.problems });
-        };
-        task.Error = (why) => show({ state: state, error: why });
-        this.Status.Text = "Calculating the steps…";
-        try {
-            task.Start({ engine: state.engine, timeout: 20000, server: GiacFlow.Server });
-        } catch (error) {
-            this.Status.Text = "";
-            StepsForm.show(region, actions, styles, defined);
-        }
+        return PaperContext.MnuCtxSteps_Click(this);
     }
-
-    /* A facts card's next move: a math or a plot region with the source it
-     * names, under the formula the card describes when the page has room
-     * (as the steps go), and at the end of the paper otherwise.  The
-     * paper's definitions stay in the document; the engine evaluates the
-     * new region like any other. */
     addMathFrom(source, what, region) {
-        if (!this.canEdit())
-            return;
-        const data = { type: "math", source: source };
-        if (region) {
-            const index = this.document.regions.indexOf(region);
-            if (index >= 0 && this.placeStepsUnder(region, index, [data], what))
-                return;
-        }
-        this.placeNewRegion(data);
-        this.document.regions.push(data);
-        this.rebuild();
-        this.recalculate();
-        this.dirty = true;
-        this.commit(what);
-        const index = this.document.regions.indexOf(data);
-        this.pageSelection = index;
-        this.renderPageView();
-        this.revealRegion(index);
+        return PaperContext.addMathFrom(this, source, what, region);
     }
-
     addPlotFrom(expression, region) {
-        if (!this.canEdit())
-            return;
-        const data = PaperForm.regionDefaults.get("plot")();
-        data.expression = expression;
-        data.xmin = -10;
-        data.xmax = 10;
-        if (region) {
-            const index = this.document.regions.indexOf(region);
-            if (index >= 0 && this.placeStepsUnder(region, index, [data],
-                                                     "Plot from the facts"))
-                return;
-        }
-        this.placeNewRegion(data);
-        this.document.regions.push(data);
-        this.rebuild();
-        this.recalculate();
-        this.dirty = true;
-        this.commit("Plot from the facts");
-        const index = this.document.regions.indexOf(data);
-        this.pageSelection = index;
-        this.renderPageView();
-        this.revealRegion(index);
+        return PaperContext.addPlotFrom(this, expression, region);
     }
-
-    /* The names the paper defines, so a step engine is not told that a
-     * definition is a parameter (a := 2 makes `a` no assumption at all).
-     * The definition's right side is not written out here; a definition that
-     * depends on a real parameter still reaches the engine as that name. */
     definedNames() {
-        const names = new Set();
-        if (!this.document)
-            return names;
-        for (const region of this.document.regions) {
-            if (region.type !== "math" || !region.source)
-                continue;
-            let definition = null;
-            try {
-                definition = Engine.definition(region.source);
-            } catch (error) {
-                definition = null;
-            }
-            if (!definition)
-                continue;
-            const name = definition.name;
-            const open = name.indexOf("(");
-            names.add(open > 0 ? name.slice(0, open).trim() : name);
-        }
-        return names;
+        return PaperContext.definedNames(this);
     }
-
-    /* A derivation on the sheet: each rule's name as a text region and its
-     * math as a math region, placed under the formula it explains when the
-     * block and what follows still fit on that page; otherwise at the end of
-     * the paper, as before.  The steps are paper objects from then on --
-     * saved, moved and edited like any other. */
     addSteps(region, result) {
-        if (!this.canEdit())
-            return;
-        if (!result || !result.steps || !this.document)
-            return;
-        const index = this.document.regions.indexOf(region);
-        if (index < 0)
-            return;
-        const specs = [];
-        for (const step of result.steps) {
-            if (step.title)
-                specs.push({ type: "text", source: step.title, style: "body",
-                             align: "left" });
-            const clauses = StepSource.clauses(step.math);
-            if (clauses !== null) {
-                for (const source of clauses)
-                    specs.push({ type: "math", source: source });
-            } else if (step.math) {
-                specs.push({ type: "text", source: step.math, style: "body",
-                             align: "left" });
-            }
-        }
-        if (!specs.length)
-            return;
-        if (!this.placeStepsUnder(region, index, specs))
-            this.addStepsAtEnd(specs);
+        return PaperContext.addSteps(this, region, result);
     }
-
-    /* The steps under `region` when the page has room for them and for what
-     * follows; false when it has not, and the caller puts them at the end.
-     * A block that would push a region past the bottom margin is not forced:
-     * moving content across a page here would reflow the person's layout. */
     placeStepsUnder(region, index, specs, what) {
-        const base = Document.geometryOf(region);
-        if (!base)
-            return false;
-        const page = this.pageSize();
-        const margins = this.pageMargins();
-        const bottom = page.height - margins.bottom;
-        const x = base.x;
-        const width = Math.max(80, base.width ||
-                                   (page.width - x - margins.right));
-        const gap = 6;
-        const top = base.y + base.height + 8;
-        let y = top;
-        for (const spec of specs) {
-            let height = 0;
-            try {
-                height = Pdf.height(spec, width, this.document.mathStyles,
-                                    this.document.textStyles);
-            } catch (error) {
-                height = 0;
-            }
-            /* A clause that asks for its value shows the result on the same
-             * line, which is taller than the source alone: the paper has
-             * not evaluated it yet when this is measured. */
-            const source = String(spec.source || "");
-            if (spec.type === "math" &&
-                new Regex(/=\s*$/).IsMatch(source) &&
-                !new Regex(/(:=|>=|<=|!=)\s*$/).IsMatch(source))
-                height += 12;
-            spec.height = Math.max(spec.type === "text" ? 16 : 30, height || 0);
-            spec.page = base.page;
-            spec.x = x;
-            spec.width = width;
-            spec.y = y;
-            y += spec.height + gap;
-        }
-        const height = y - gap - top;
-        if (top + height > bottom)
-            return false;
-        /* The block starts 8 points under the formula; what follows keeps its
-         * own gap after that whole footprint. */
-        const footprint = height + 8;
-
-        /* What is under the formula on this page must still fit after it. */
-        for (let i = 0; i < this.document.regions.length; i++) {
-            const other = this.document.regions[i];
-            if (i <= index)
-                continue;
-            const geometry = Document.geometryOf(other);
-            if (!geometry || geometry.page !== base.page ||
-                geometry.y < base.y + base.height - 1)
-                continue;
-            if (geometry.y + footprint + geometry.height > bottom)
-                return false;
-        }
-
-        for (let i = 0; i < specs.length; i++)
-            this.document.regions.splice(index + 1 + i, 0, specs[i]);
-        for (let i = 0; i < this.document.regions.length; i++) {
-            const other = this.document.regions[i];
-            if (other === region || specs.indexOf(other) >= 0)
-                continue;
-            const geometry = Document.geometryOf(other);
-            if (geometry && geometry.page === base.page &&
-                geometry.y >= base.y + base.height - 1)
-                other.y += footprint;
-        }
-
-        /* The insertion is the step, before the pass can record its own
-         * snapshot and leave nothing for Undo to take away. */
-        this.dirty = true;
-        this.commit(what || "Steps in the paper");
-        this.rebuild();
-        this.recalculate();
-        const lastIndex = this.document.regions.indexOf(specs[specs.length - 1]);
-        this.pageSelection = lastIndex;
-        this.renderPageView();
-        this.revealRegion(lastIndex);
-        return true;
+        return PaperContext.placeStepsUnder(this, region, index, specs, what);
     }
-
-    /* A region with no geometry of its own (an old file being read): the
-     * steps go at the end of the paper, where every other new region goes. */
     addStepsAtEnd(specs) {
-        const added = [];
-        for (const spec of specs) {
-            this.placeNewRegion(spec);
-            this.document.regions.push(spec);
-            added.push(spec);
-        }
-        this.dirty = true;
-        this.commit("Steps in the paper");
-        this.rebuild();
-        this.recalculate();
-        const last = this.document.regions.indexOf(added[added.length - 1]);
-        this.pageSelection = last;
-        this.renderPageView();
-        this.revealRegion(last);
+        return PaperContext.addStepsAtEnd(this, specs);
     }
-
-    /* Convert to: the region's value with `to <unit>`, over the units of
-     * the quantity its result already has.  `resultUnit` first: a result
-     * that is an expression ending in a variable is not the unit that
-     * variable's letter also names. */
     MnuCtxConvert_Click() {
-        const index = this.pageSelection;
-        const region = this.selectedRegion();
-        if (!region || region.type !== "math")
-            return;
-        const unit = Engine.resultUnit(region.result);
-        const quantity = unit ? Engine.resultQuantity(region.result) : "";
-        if (!quantity) {
-            this.Status.Text = "The result has no unit to convert";
-            return;
-        }
-        InsertUnitForm.choose(this.engine, (unit) => {
-            const source = Engine.convertSource(region.source, unit.symbol);
-            if (source)
-                this.setMathSource(index, source, "Convert to " + unit.symbol);
-        }, { title: "Convert to unit", quantity: quantity });
+        return PaperContext.MnuCtxConvert_Click(this);
     }
-
     MnuCtxPick_Click() {
-        const index = this.pageSelection;
-        if (index < 0)
-            return;
-        const view = this.viewAt(index);
-        if (view)
-            this.pickRegion(view, !view.picked);
+        return PaperContext.MnuCtxPick_Click(this);
     }
-    MnuCtxRowAdd_Click() { this.matrixTool("row+", "Add a matrix row"); }
-    MnuCtxRowDel_Click() { this.matrixTool("row-", "Remove a matrix row"); }
-    MnuCtxColAdd_Click() { this.matrixTool("col+", "Add a matrix column"); }
-    MnuCtxColDel_Click() { this.matrixTool("col-", "Remove a matrix column"); }
-    MnuCtxArgAdd_Click() { this.parameterTool("add", "Add a parameter"); }
-    MnuCtxArgDel_Click() { this.parameterTool("remove", "Remove a parameter"); }
-
-    /* What a formula's context menu can do to it without its cursor: a
-     * matrix anywhere in the tree, and a function signature. */
+    MnuCtxRowAdd_Click() {
+        return PaperContext.MnuCtxRowAdd_Click(this);
+    }
+    MnuCtxRowDel_Click() {
+        return PaperContext.MnuCtxRowDel_Click(this);
+    }
+    MnuCtxColAdd_Click() {
+        return PaperContext.MnuCtxColAdd_Click(this);
+    }
+    MnuCtxColDel_Click() {
+        return PaperContext.MnuCtxColDel_Click(this);
+    }
+    MnuCtxArgAdd_Click() {
+        return PaperContext.MnuCtxArgAdd_Click(this);
+    }
+    MnuCtxArgDel_Click() {
+        return PaperContext.MnuCtxArgDel_Click(this);
+    }
     mathTools(region) {
-        let ast = null;
-        try {
-            ast = MathAst.parse(region.source || "");
-        } catch (error) {
-            return { matrix: false, function: false };
-        }
-        if (!ast)
-            return { matrix: false, function: false };
-        return {
-            matrix: PaperForm.firstMatrix(ast) !== null,
-            function: ast.type === "assign" &&
-                      MathEdit.signatureContext(ast, ast) !== null
-        };
+        return PaperContext.mathTools(this, region);
     }
-
-    static firstMatrix(node) {
-        if (!node || typeof node !== "object")
-            return null;
-        if (node.type === "matrix")
-            return node;
-        const children = MathEdit.children(node);
-        for (let i = 0; i < children.length; i++) {
-            const found = PaperForm.firstMatrix(children[i]);
-            if (found)
-                return found;
-        }
-        return null;
-    }
-
     matrixTool(kind, label) {
-        if (!this.canEdit()) return;
-        const index = this.pageSelection;
-        const region = this.selectedRegion();
-        if (!region || region.type !== "math")
-            return;
-        let ast = null;
-        try {
-            ast = MathAst.parse(region.source || "");
-        } catch (error) {
-            return;
-        }
-        const matrix = PaperForm.firstMatrix(ast);
-        if (!matrix)
-            return;
-        const context = MathEdit.matrixContext(ast, matrix);
-        if (!context)
-            return;
-        let columns = 0;
-        for (let r = 0; r < matrix.rows.length; r++)
-            columns = Math.max(columns, matrix.rows[r].length);
-        context.row = Math.max(0, matrix.rows.length - 1);
-        context.column = Math.max(0, columns - 1);
-        const answer = MathEdit.matrixChange(ast, context, kind);
-        this.setMathSource(index, MathAst.source(answer.root), label);
+        return PaperContext.matrixTool(this, kind, label);
     }
-
     parameterTool(kind, label) {
-        if (!this.canEdit()) return;
-        const index = this.pageSelection;
-        const region = this.selectedRegion();
-        if (!region || region.type !== "math")
-            return;
-        let ast = null;
-        try {
-            ast = MathAst.parse(region.source || "");
-        } catch (error) {
-            return;
-        }
-        if (!ast || ast.type !== "assign")
-            return;
-        const context = MathEdit.signatureContext(ast, ast);
-        if (!context)
-            return;
-        context.index = kind === "remove"
-                      ? Math.max(0, context.parameters.length - 1) : 0;
-        MathEdit.parameterChange(context, kind);
-        this.setMathSource(index, MathAst.source(ast), label);
+        return PaperContext.parameterTool(this, kind, label);
     }
     MnuCtxCopyResult_Click() {
-        const region = this.selectedRegion();
-        const text = region ? (region.result || region.latex || "") : "";
-        if (!text) {
-            this.Status.Text = "This region has no result";
-            return;
-        }
-        Clipboard.Copy(text);
-        this.Status.Text = "Copied the result";
+        return PaperContext.MnuCtxCopyResult_Click(this);
     }
     MnuCtxCopyLatex_Click() {
-        const region = this.selectedRegion();
-        const latex = Latex.result(region);
-        if (!latex)
-            return;
-        Clipboard.Copy(latex);
-        this.Status.Text = "Copied the result as LaTeX";
+        return PaperContext.MnuCtxCopyLatex_Click(this);
     }
     MnuCtxPage_Click() {
-        const index = this.pageSelection;
-        const region = this.selectedRegion();
-        const geometry = region ? Document.geometryOf(region) : null;
-        if (!geometry) {
-            this.Status.Text = "Select a region with a place on the page";
-            return;
-        }
-        const pages = Math.max(1, Pdf.pageCount(this.document));
-        AskText.Prompt("Move the region to a page (1–" + pages + ")",
-                       (text) => {
-            const page = Math.floor(Number(text));
-            if (!(page >= 1 && page <= pages)) {
-                this.Status.Text = "There is no page " + text;
-                return;
-            }
-            this.moveRegionToPage(index, page);
-        }, { Title: "Move to page", Initial: String(geometry.page) });
+        return PaperContext.MnuCtxPage_Click(this);
     }
-
     selectedRegion() {
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return null;
-        return this.document.regions[index];
+        return PaperContext.selectedRegion(this);
     }
-
     setMathSource(index, source, label) {
-        if (!this.canEdit()) return;
-        const region = this.document && this.document.regions[index];
-        const text = String(source === undefined || source === null ? ""
-                                                                    : source).trim();
-        if (!region || region.type !== "math" || !text ||
-            text === region.source)
-            return;
-        this.flushEdits();
-        region.source = text;
-        this.dirty = true;
-        this.rebuild();
-        this.recalculate();
-        this.pageSelection = index;
-        this.renderPageView();
-        this.updateSelectionInfo();
-        this.commit(label);
-        this.Status.Text = label;
+        return PaperContext.setMathSource(this, index, source, label);
     }
-
     moveRegionToPage(index, page) {
-        if (!this.canEdit()) return;
-        const region = this.document && this.document.regions[index];
-        const geometry = region ? Document.geometryOf(region) : null;
-        if (!geometry || geometry.page === page)
-            return;
-        this.flushEdits();
-        const size = this.pageSize();
-        region.page = page;
-        region.x = Math.max(0, Math.min(size.width - Math.max(1, region.width),
-                                        region.x));
-        region.y = Math.max(0, Math.min(size.height - geometry.height,
-                                        region.y));
-        this.dirty = true;
-        this.rebuild();
-        this.pageSelection = index;
-        this.renderPageView();
-        this.updateSelectionInfo();
-        this.commit("Move a region to another page");
-        this.revealRegion(index);
-        this.Status.Text = "Region " + (index + 1) + " on page " + page;
+        return PaperContext.moveRegionToPage(this, index, page);
     }
-
     MnuCtxTag_Click() {
-        if (this.pageSelection >= 0)
-            this.openTagDialog(this.pageSelection);
+        return PaperContext.MnuCtxTag_Click(this);
     }
     MnuCtxToc_Click() {
-        if (this.pageSelection >= 0)
-            this.openTocSettings(this.pageSelection);
+        return PaperContext.MnuCtxToc_Click(this);
     }
     MnuCtxTocUpdate_Click() {
-        if (this.pageSelection >= 0)
-            this.updateToc(this.pageSelection);
+        return PaperContext.MnuCtxTocUpdate_Click(this);
     }
-    MnuCtxTextStyles_Click() { this.MnuFormatText_Click(); }
-    MnuCtxBold_Click()       { this.MnuFormatBold_Click(); }
-    MnuCtxItalic_Click()     { this.MnuFormatItalic_Click(); }
-    MnuCtxUnderline_Click()  { this.MnuFormatUnderline_Click(); }
-    MnuCtxStrike_Click()     { this.MnuFormatStrike_Click(); }
-    MnuCtxSuperscript_Click() { this.MnuFormatSuperscript_Click(); }
-    MnuCtxSubscript_Click()  { this.MnuFormatSubscript_Click(); }
-    MnuCtxBullets_Click()    { this.MnuFormatList_Click(); }
-    MnuCtxNumbers_Click()    { this.MnuFormatNumbers_Click(); }
-    MnuCtxColor_Click()      { this.MnuFormatColor_Click(); }
-    MnuCtxHighlight_Click()  { this.MnuFormatHighlight_Click(); }
-    MnuCtxNoColor_Click()    { this.MnuFormatNoColor_Click(); }
-    MnuCtxNoHighlight_Click() { this.MnuFormatNoHighlight_Click(); }
-    MnuCtxAlignLeft_Click() { this.setTextAlign("left"); }
-    MnuCtxAlignCenter_Click() { this.setTextAlign("center"); }
-    MnuCtxAlignRight_Click() { this.setTextAlign("right"); }
+    MnuCtxTextStyles_Click() {
+        return PaperContext.MnuCtxTextStyles_Click(this);
+    }
+    MnuCtxBold_Click() {
+        return PaperContext.MnuCtxBold_Click(this);
+    }
+    MnuCtxItalic_Click() {
+        return PaperContext.MnuCtxItalic_Click(this);
+    }
+    MnuCtxUnderline_Click() {
+        return PaperContext.MnuCtxUnderline_Click(this);
+    }
+    MnuCtxStrike_Click() {
+        return PaperContext.MnuCtxStrike_Click(this);
+    }
+    MnuCtxSuperscript_Click() {
+        return PaperContext.MnuCtxSuperscript_Click(this);
+    }
+    MnuCtxSubscript_Click() {
+        return PaperContext.MnuCtxSubscript_Click(this);
+    }
+    MnuCtxBullets_Click() {
+        return PaperContext.MnuCtxBullets_Click(this);
+    }
+    MnuCtxNumbers_Click() {
+        return PaperContext.MnuCtxNumbers_Click(this);
+    }
+    MnuCtxColor_Click() {
+        return PaperContext.MnuCtxColor_Click(this);
+    }
+    MnuCtxHighlight_Click() {
+        return PaperContext.MnuCtxHighlight_Click(this);
+    }
+    MnuCtxNoColor_Click() {
+        return PaperContext.MnuCtxNoColor_Click(this);
+    }
+    MnuCtxNoHighlight_Click() {
+        return PaperContext.MnuCtxNoHighlight_Click(this);
+    }
+    MnuCtxAlignLeft_Click() {
+        return PaperContext.MnuCtxAlignLeft_Click(this);
+    }
+    MnuCtxAlignCenter_Click() {
+        return PaperContext.MnuCtxAlignCenter_Click(this);
+    }
+    MnuCtxAlignRight_Click() {
+        return PaperContext.MnuCtxAlignRight_Click(this);
+    }
     MnuCtxCopy_Click() {
-        if (this.pageSelection >= 0 &&
-            this.pageSelection < this.views.length)
-            this.copyRegion(this.views[this.pageSelection]);
+        return PaperContext.MnuCtxCopy_Click(this);
     }
     MnuCtxDuplicate_Click() {
-        if (this.pageSelection >= 0 &&
-            this.pageSelection < this.views.length)
-            this.duplicateRegion(this.views[this.pageSelection]);
+        return PaperContext.MnuCtxDuplicate_Click(this);
     }
-    MnuCtxDelete_Click() { this.deleteSelected(); }
-
+    MnuCtxDelete_Click() {
+        return PaperContext.MnuCtxDelete_Click(this);
+    }
     setTextAlign(align) {
-        if (!this.canEdit()) return;
-        const index = this.pageSelection;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (region.type !== "text")
-            return;
-        region.align = Document.textAlign(align);
-        const view = this.views[index];
-        if (view && view.Load)
-            view.Load(region);
-        this.dirty = true;
-        this.renderPageView();
-        this.commit("Align text");
-        this.updateSelectionInfo();
-        this.updateStatus();
+        return PaperContext.setTextAlign(this, align);
     }
-
     openRegionSettings(index) {
-        if (!this.canEdit()) return;
-        if (!this.document || index < 0 ||
-            index >= this.document.regions.length)
-            return;
-        const region = this.document.regions[index];
-        if (!region)
-            return;
-        if (region.type === "math" || region.type === "text") {
-            this.startSheetEdit(index);
-            return;
-        }
-        if (region.type === "image") {
-            this.flushEdits();
-            ImageForm.edit(region, () => {
-                this.recalculate();
-                this.dirty = true;
-                this.commit("Image settings");
-                this.updateSelectionInfo();
-                this.updateStatus();
-            });
-            return;
-        }
-        if (region.type === "plot3d") {
-            this.flushEdits();
-            Plot3DForm.edit(region, () => {
-                this.recalculate();
-                this.dirty = true;
-                this.commit("3D plot settings");
-                this.updateSelectionInfo();
-                this.updateStatus();
-            });
-            return;
-        }
-        if (region.type === "table") {
-            this.flushEdits();
-            TableForm.edit(region, this.document.textStyles, () => {
-                this.recalculate();
-                this.dirty = true;
-                this.commit("Table settings");
-                this.updateSelectionInfo();
-                this.updateStatus();
-            });
-            return;
-        }
-        let view = null;
-        if (region.type === "data")
-            view = new DataRegion();
-        else if (region.type === "matrix")
-            view = new MatrixRegion();
-        else if (region.type === "solve")
-            view = new SolveRegion();
-        else if (region.type === "ode")
-            view = new OdeRegion();
-        else if (region.type === "plot")
-            view = new PlotRegion();
-        if (!view)
-            return;
-
-        this.flushEdits();
-        if (view.setCompletion)
-            view.setCompletion(Catalog.completionWords(this.engine.defined));
-        /* Cancel puts the region back as it was; the dialog edits it live,
-         * so a copy is the only record of the inputs. */
-        const before = Document.cloneRegion(region);
-        const wasDirty = this.dirty;
-        let cancelled = false;
-        view.data = region;
-        view.mathStyles = this.document.mathStyles;
-        view.textStyles = this.document.textStyles;
-        view.Load(region);
-        view.onChange = () => this.edited();
-        if (view.setEngine)
-            view.setEngine(this.engine);
-        /* the region's own header -- Pick, copy, duplicate and remove -- is
-         * the sheet's; in its settings a × beside Cancel and Close would
-         * read as one of them */
-        view.Header.Visible = false;
-        /* the dialog shows the last result, and the next pass's: it is
-         * presented after every pass while it is open (`calculated`) */
-        this.settingsView = view;
-        this.presentView(view);
-
-        const dlg = new Form();
-        dlg.Text = this.regionLabel(region) + " settings";
-        dlg.Modal = true;
-        /* a plot and an ODE have a preview to see: the larger dialog */
-        const wide = region.type === "plot" || region.type === "ode" ||
-                     region.type === "data";
-        const dlgWidth = wide ? 700 : 660;
-        const dlgHeight = wide ? 760 : 620;
-        dlg.Width = dlgWidth;
-        dlg.Height = dlgHeight;
-
-        const host = new Panel();
-        host.X = 0;
-        host.Y = 0;
-        host.Width = dlgWidth;
-        host.Height = dlgHeight;
-        host.Arrangement = "Vertical";
-        host.Spacing = 6;
-        host.Margin = 8;
-        host.HAlign = "Fill";
-        host.VExpand = true;
-
-        const scroller = new Scroller();
-        scroller.Scrollbars = "Vertical";
-        scroller.HExpand = true;
-        scroller.VExpand = true;
-        view.Width = dlgWidth - 28;
-        view.HExpand = true;
-        scroller.Add(view);
-        host.Add(scroller);
-
-        const row = new Panel();
-        row.Arrangement = "Horizontal";
-        row.HAlign = "End";
-        row.Spacing = 6;
-        const cancel = new Button();
-        cancel.Text = "Cancel";
-        cancel.Cancel = true;
-        cancel.Width = 110;
-        cancel.Height = 34;
-        cancel.On("Click", () => {
-            cancelled = true;
-            dlg.Close();
-        });
-        row.Add(cancel);
-        const close = new Button();
-        close.Text = "OK";
-        close.Default = true;
-        close.Width = 110;
-        close.Height = 34;
-        close.On("Click", () => dlg.Close());
-        row.Add(close);
-        host.Add(row);
-
-        dlg.Add(host);
-        dlg.On("Close", () => {
-            this.settingsView = null;
-            if (cancelled && before)
-                this.document.regions[index] = before;
-            this.dirty = cancelled ? wasDirty : true;
-            this.rebuild();
-            this.recalculate();
-            this.renderPageView();
-            this.pageSelection = index;
-            this.updateSelectionInfo();
-            PageCanvas.Redraw();
-            if (!cancelled)
-                this.commit(this.regionLabel(this.document.regions[index]) +
-                            " settings");
-        });
-        dlg.Show();
+        return PaperContext.openRegionSettings(this, index);
     }
-
-    /* -------------------------------------------------------------- status */
 
     updateUndo() {
         if (this.undo) {

@@ -21,6 +21,7 @@
     "SheetEditor.js",
     "PaperFormat.js",
     "PaperMenus.js",
+    "PaperContext.js",
     "DocumentForm.js",
     "ResultFormatForm.js",
     "EquationForm.js",
