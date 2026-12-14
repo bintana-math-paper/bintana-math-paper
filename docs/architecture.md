@@ -542,10 +542,10 @@ with units, only read their inputs and units once (`testCompiledSolvers`;
 draws numbers).  `Engine.sampleNow` and `Scene3D.compiled` (and so `Plane`
 and both workers, which compile again from source) try `Compiled.of`, then
 it; what neither compiles has no samples (`testCompiledPlots`).  A scene's
-questions are the paper's: `Scene3D.solveForZ` is GiAC's solve (Symbolic's,
-each root checked where it is real: `Symbolic.checkRoots` takes smaller
-samples and the values in the other order too, and a root must hold at one
-of them), a cut's label is GiAC's exact formula (`Scene3D.cutText`), and a
+questions are the paper's: `Scene3D.solveForZ` reads `z = f` as it stands
+and is GiAC's solve for the rest (Symbolic's, each root checked where it is
+real: `Symbolic.checkRoots` takes smaller samples and the values in the
+other order too, and a root must hold at one of them), a cut's label is GiAC's exact formula (`Scene3D.cutText`), and a
 point's, a level's or a gradient's numbers are the plots' closures
 (`Scene3D.value`, null for what none reads; `testSceneWithoutQalculate`).
 A surface no closure compiles is its plot's error, worded by
@@ -1538,9 +1538,10 @@ null, and the caller tries `Numeric.plotClosure`.
 A `plot3d` region is computed by `Scene3D` during the document pass and
 drawn by `Plot3D`, which evaluates nothing but a surface's compiled `G`,
 plain JavaScript, to cut where surfaces cross.  `Scene3D.build` classifies
-each surface: `Scene3D.solveForZ` asks GiAC for `solve(eq, z)`, each root
-checked, which gives the explicit pieces (`5 - x - y`; two for a sphere),
-and an equation without `z` is a cylinder `G(x, y) = 0`.  An equation with
+each surface: `Scene3D.solveForZ` reads `z = f` as it stands and asks GiAC
+for `solve(eq, z)` for the rest, each root checked, which gives the explicit
+pieces (`5 - x - y`; two for a sphere), and an equation without `z` is a
+cylinder `G(x, y) = 0`.  An equation with
 no single explicit piece (two branches, or no root GiAC checks) is implicit
 when its `F = lhs − rhs` compiles, and so is one whose domain is
 `implicit`.  An expression is evaluated by its closure (`Scene3D.compiled`:

@@ -6804,6 +6804,22 @@ class MathPaperTest extends Test {
                        this.near(q[2], 1, 1e-9), "on both: " + q.join(", "));
     }
 
+    /* z = f is already solved: GiAC is not asked, and a free symbol in f
+     * (which made its solve fail) is read like any other name. */
+    testPlot3DSolveForZ() {
+        this.Eq(Scene3D.solveForZ("z = a + x^2 + y^2").join(""), "a + x^2 + y^2");
+        this.Eq(Scene3D.solveForZ("6 - x^2 - y^2").join(""), "6 - x^2 - y^2");
+        this.Check(Scene3D.solveForZ("x + z = y")[0].indexOf("z") < 0, "a solve");
+        const document = this.doc();
+        this.math(document, "a := 2");
+        document.regions.push(this.plot3d([{ equation: "z = a + x^2 + y^2" }],
+                                          { curve: null }));
+        this.engine.evaluateDocument(document);
+        const plot = document.regions[1];
+        this.Eq(plot.error, "");
+        this.Eq(plot.scene.surfaces[0].pieces[0], "a + x^2 + y^2");
+    }
+
     /* z^3 + z = x cannot be solved for z: it is implicit by itself, and its
      * curve with a cylinder closes across the cylinder's seam. */
     testPlot3DImplicit() {
