@@ -563,7 +563,7 @@ the paper.
 
 - Done: **Derivative**, **Integral** and **Plot** from the facts card go
   under the formula the card describes, as **Insert in the paper** does, and
-  the insertion is one undo step (`tests/facts.sh`).
+  the insertion is one undo step (`tests/ui.sh`, the `facts` phase).
 - Done: Show steps for a selected subexpression while a formula is edited in
   place (`MathEdit.selectionSource` reads its common node, the dialog notes
   the subexpression and skips the whole region's answer comparison); the

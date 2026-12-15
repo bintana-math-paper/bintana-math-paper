@@ -74,15 +74,15 @@ function regionIndex(form, type, source) {
 }
 
 /* A click on the real PageCanvas at the centre of a region's sheet box. */
-function* clickRegion(form, index, button) {
+function* clickRegion(form, index, button, shift) {
     const rect = form.sheetRect(index);
     if (!rect)
         return false;
     const b = button || 1;
     const x = rect.x + rect.width / 2;
     const y = rect.y + rect.height / 2;
-    form.PageCanvas_MouseDown(x, y, b, false, false);
-    form.PageCanvas_MouseUp(x, y, b, false, false);
+    form.PageCanvas_MouseDown(x, y, b, false, shift === true);
+    form.PageCanvas_MouseUp(x, y, b, false, shift === true);
     yield;
     return true;
 }
@@ -514,6 +514,141 @@ function* phaseEquation(form) {
        "Vectors");
 }
 
+function* factsDialog(form, index) {
+    yield* clickRegion(form, index, 3);
+    check("the formula context menu offers What is this?",
+          !!form.MnuCtxFacts, "missing MnuCtxFacts");
+    if (!form.MnuCtxFacts) return null;
+    form.MnuCtxFacts.Click();
+    const dlg = yield* nextForm(form);
+    check("What is this? opens the facts card",
+          !!dlg && dlg.Text === "What is this?",
+          dlg ? dlg.Text : "no active form");
+    return dlg;
+}
+
+/* A facts card's Derivative, Integral and Plot land under the formula; the
+ * derivative is one undo step and Redo brings it back. */
+function* phaseFacts(form) {
+    function paper(name) {
+        const path = scratchPath(name);
+        form.newDocument(makeDocument("Facts test", [
+            { type: "math", source: "x^3 =", page: 1, x: 48, y: 90,
+              width: 200, height: 22 }
+        ]), path);
+        return path;
+    }
+    function findSource(source) {
+        return regionIndex(form, "math", source);
+    }
+
+    let path = paper("facts-derivative.mpaper");
+    yield;
+    let index = findSource("x^3 =");
+    let dlg = yield* factsDialog(form, index);
+    if (!dlg) return;
+    dlg.BtnDerivative.Click();
+    yield* backTo(form);
+    yield* until(() => findSource("diff(x^3, x) =") >= 0);
+    let added = findSource("diff(x^3, x) =");
+    check("Derivative inserts diff(x^3, x) under the formula", added >= 0,
+          form.Status.Text);
+    if (added >= 0)
+        eq("the derivative lands at the formula's x, under it",
+           form.file.document.regions[added].y, 120);
+
+    form.BtnUndo.Click();
+    yield;
+    eq("Undo takes the derivative away", findSource("diff(x^3, x) ="), -1);
+    form.BtnRedo.Click();
+    yield;
+    check("Redo brings it back", findSource("diff(x^3, x) =") >= 0, "missing");
+
+    paper("facts-integral.mpaper");
+    yield;
+    index = findSource("x^3 =");
+    dlg = yield* factsDialog(form, index);
+    if (!dlg) return;
+    dlg.BtnIntegral.Click();
+    yield* backTo(form);
+    yield* until(() => findSource("integrate(x^3, x) =") >= 0);
+    added = findSource("integrate(x^3, x) =");
+    check("Integral inserts integrate(x^3, x)", added >= 0, form.Status.Text);
+    if (added >= 0)
+        eq("the integral lands under the formula",
+           form.file.document.regions[added].y, 120);
+
+    path = paper("facts-plot.mpaper");
+    yield;
+    index = findSource("x^3 =");
+    dlg = yield* factsDialog(form, index);
+    if (!dlg) return;
+    dlg.BtnPlot.Click();
+    yield* backTo(form);
+    yield* until(() => regionIndex(form, "plot") >= 0);
+    const plotIndex = regionIndex(form, "plot");
+    check("Plot inserts a plot region", plotIndex >= 0, form.Status.Text);
+    if (plotIndex >= 0) {
+        const plot = form.file.document.regions[plotIndex];
+        eq("the plot's expression is the formula's", plot.expression, "x^3");
+        eq("and it lands under the formula", plot.y, 120);
+    }
+}
+
+/* Ctrl+G groups two selected paragraphs; clicking one moves the group with
+ * the arrows; Ctrl+Shift+U ungroups them. */
+function* phaseGroup(form) {
+    const path = scratchPath("group.mpaper");
+    form.newDocument(makeDocument("Group test", [
+        { type: "text", style: "body", source: "Alpha", page: 1,
+          x: 70, y: 200, width: 200, height: 20 },
+        { type: "text", style: "body", source: "Beta", page: 1,
+          x: 70, y: 260, width: 200, height: 20 }
+    ]), path);
+    yield;
+    const alpha = regionIndex(form, "text", "Alpha");
+    const beta = regionIndex(form, "text", "Beta");
+    check("the two paragraphs exist", alpha >= 0 && beta >= 0,
+          alpha + " / " + beta);
+    if (alpha < 0 || beta < 0) return;
+
+    yield* clickRegion(form, alpha, 1);
+    yield* clickRegion(form, beta, 1, true);
+    eq("Shift+click selects both paragraphs", form.selectedIndices().length, 2);
+    form.PageCanvas_KeyPress("g", true, false, false);
+    yield;
+    const a = form.file.document.regions[alpha];
+    const b = form.file.document.regions[beta];
+    check("Ctrl+G groups them", !!a.group && a.group === b.group,
+          a.group + " / " + b.group);
+
+    yield* clickRegion(form, alpha, 1);
+    eq("a click on one selects the whole group", form.selectedIndices().length, 2);
+    form.PageCanvas_KeyPress("Right", false, false, false);
+    yield;
+    form.PageCanvas_KeyPress("Right", false, false, false);
+    yield;
+    check("two Right presses move both together",
+          Math.abs(a.x - 72) < 0.6 && Math.abs(b.x - 72) < 0.6,
+          a.x + " / " + b.x);
+
+    yield* clickRegion(form, alpha, 1);
+    form.PageCanvas_KeyPress("u", true, true, false);
+    yield;
+    check("Ctrl+Shift+U ungroups them", !a.group && !b.group,
+          JSON.stringify([a.group, b.group]));
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    for (const region of saved.regions) {
+        if (region.type === "text" && region.style === "body")
+            check("the saved paragraphs carry no group and moved to x 72",
+                  !region.group && Math.abs(region.x - 72) < 0.6,
+                  JSON.stringify(region));
+    }
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
@@ -522,7 +657,9 @@ const phases = [
     ["example", phaseExample],
     ["toc", phaseToc],
     ["unsaved", phaseUnsaved],
-    ["equation", phaseEquation]
+    ["equation", phaseEquation],
+    ["facts", phaseFacts],
+    ["group", phaseGroup]
 ];
 
 function report() {

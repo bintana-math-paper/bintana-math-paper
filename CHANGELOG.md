@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The in-process window tests now cover the facts card and grouping.**
+  `tests/ui/Driver.js`'s `facts` phase opens What is this? from the formula's
+  context menu, presses Derivative, Integral and Plot, checks where each
+  lands and that Undo/Redo takes and returns the derivative; the `group`
+  phase selects two paragraphs with Shift+click, groups them with Ctrl+G,
+  moves the group with Right, ungroups with Ctrl+Shift+U and checks the saved
+  paper.
 - **The in-process window tests now cover unsaved changes and equation
   styles.**  `tests/ui/Driver.js`'s `unsaved` phase marks a paper dirty from
   the View menu and drives the Save, Discard and Cancel buttons of the real
