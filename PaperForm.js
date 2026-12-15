@@ -73,11 +73,7 @@ class PaperForm extends Form {
         this.syncingFormat = false;
         this.syncingPlot = false;
         this.syncingTextStyle = false;
-        this.findCase = false;
-        this.findWord = false;
-        this.findAt = -1;
-        this.findKey = "";
-        this.findHit = null;
+        this.findState = new FindState();
         this.untitledName = "untitled-" + Date.now().toString(36) +
                             ".mpaper.autosave";
         this.pageState = new SheetPages();
@@ -575,7 +571,7 @@ class PaperForm extends Form {
     edited() {
         if (this.file.readOnly)
             return;
-        this.findHit = null;
+        this.findState.hit = null;
         if (this.file.document) {
             const title = Document.titleRegion(this.file.document);
             if (title && this.file.document.title !== title.source)

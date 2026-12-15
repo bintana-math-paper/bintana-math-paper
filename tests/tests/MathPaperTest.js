@@ -77,6 +77,33 @@ class MathPaperTest extends Test {
         this.Eq(selection.indices(document).join(","), "2");
     }
 
+    /* Find's query state and the occurrences it reads from the document,
+     * apart from the find panel: case, whole word and a changed query. */
+    testFindState() {
+        const document = this.doc();
+        document.regions.push({ type: "text", source: "The cat and the Cat sat" });
+        this.math(document, "cat = 3");
+        const find = new FindState();
+        this.Eq(find.matches(document, "cat").length, 3);
+        this.Eq(find.matches(document, "ca").length, 3);
+        find.matchCase = true;
+        this.Eq(find.matches(document, "cat").length, 2);
+        find.matchCase = false;
+        find.wholeWord = true;
+        this.Eq(find.matches(document, "ca").length, 0);
+        this.Eq(find.wholeWord, true);
+        this.Check(find.options().wholeWord === true && find.options().matchCase === false,
+                   "options");
+        this.Check(find.note("cat"), "a new query");
+        this.Check(!find.note("cat"), "the same query");
+        find.at = 2;
+        find.hit = { index: 0, start: 4, end: 7 };
+        this.Check(find.note("cats"), "a changed query resets the match");
+        this.Eq(find.at, -1);
+        find.clear();
+        this.Check(find.hit === null && find.at === -1, "clear");
+    }
+
     /* The sheet's page view: zoom, the pages last drawn, and the Pages
      * thumbnails with the page they mark. */
     testSheetPages() {

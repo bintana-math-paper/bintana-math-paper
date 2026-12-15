@@ -803,13 +803,13 @@ export class PaperMenus {
             const matchCase = new CheckButton();
             matchCase.Text = "Match case";
             matchCase.On("Click", () => {
-                form.findCase = matchCase.Active === true;
+                form.findState.matchCase = matchCase.Active === true;
                 form.findNext(0);
             });
             const wholeWord = new CheckButton();
             wholeWord.Text = "Whole word";
             wholeWord.On("Click", () => {
-                form.findWord = wholeWord.Active === true;
+                form.findState.wholeWord = wholeWord.Active === true;
                 form.findNext(0);
             });
             optionRow.Add(matchCase);
@@ -836,41 +836,11 @@ export class PaperMenus {
      * gives its plain words and the offsets the sheet can highlight; a
      * formula, solve, ODE or plot gives its fields, without an offset. */
     static findOptions(form) {
-        return { matchCase: form.findCase === true,
-                 wholeWord: form.findWord === true };
+        return form.findState.options();
     }
 
     static findMatches(form, query) {
-        const q = String(query || "").trim();
-        const out = [];
-        if (!q || !form.file.document)
-            return out;
-        const options = form.findOptions();
-        for (let i = 0; i < form.file.document.regions.length; i++) {
-            const region = form.file.document.regions[i];
-            if (region.type === "text") {
-                const plain = region.rich
-                            ? Rich.plain(region.source || "")
-                            : (region.source || "");
-                const found = Document.findOccurrences(plain, q, options);
-                for (let k = 0; k < found.length; k++)
-                    out.push({ index: i, start: found[k].index,
-                               end: found[k].index + found[k].length,
-                               highlight: true });
-                continue;
-            }
-            const fields = [region.source, region.equations, region.expression,
-                            region.label, region.result];
-            for (let f = 0; f < fields.length; f++) {
-                if (typeof fields[f] !== "string")
-                    continue;
-                const found = Document.findOccurrences(fields[f], q, options);
-                for (let k = 0; k < found.length; k++)
-                    out.push({ index: i, start: -1, end: -1,
-                               highlight: false });
-            }
-        }
-        return out;
+        return form.findState.matches(form.file.document, query);
     }
 
     /* `direction` 1 goes to the next occurrence after the one on screen, -1
@@ -878,22 +848,17 @@ export class PaperMenus {
     static findNext(form, direction) {
         const query = form.findBox ? form.findBox.Text : "";
         const matches = form.findMatches(query);
-        const key = String(query || "") + "\u0000" +
-                    (form.findCase ? "1" : "0") + (form.findWord ? "1" : "0");
-        if (key !== form.findKey) {
-            form.findKey = key;
-            form.findAt = -1;
-        }
+        form.findState.note(query);
         if (form.findCount)
             form.findCount.Text = query ? (matches.length ? "" : "No match") : "";
         if (!matches.length) {
-            form.findHit = null;
-            form.findAt = -1;
+            form.findState.hit = null;
+            form.findState.at = -1;
             if (form.file.document)
                 form.PageCanvas.Redraw();
             return;
         }
-        let at = form.findAt;
+        let at = form.findState.at;
         if (direction === 0 || at < 0 || at >= matches.length) {
             at = 0;
             for (let i = 0; i < matches.length; i++)
@@ -904,12 +869,12 @@ export class PaperMenus {
         } else {
             at = (at + direction + matches.length) % matches.length;
         }
-        form.findAt = at;
+        form.findState.at = at;
         const hit = matches[at];
         if (form.session.edit)
             form.finishSheetEdit();
         form.pageSelection = hit.index;
-        form.findHit = hit.highlight
+        form.findState.hit = hit.highlight
                      ? { index: hit.index, start: hit.start, end: hit.end }
                      : null;
         form.updateSelectionInfo();

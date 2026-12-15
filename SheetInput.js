@@ -12,7 +12,7 @@
 export class SheetInput {
 
     static PageCanvas_MouseDown(form, x, y, button, ctrl, shift) {
-        form.findHit = null;
+        form.findState.hit = null;
         form.PageCanvas.SetFocus();
         if (form.session.edit)
             form.finishSheetEdit();

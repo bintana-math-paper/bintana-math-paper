@@ -952,6 +952,9 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`FindState` (in `lib/mathpaper/FindState.js`) owns Find's options, query
+identity, current match and the occurrences it reads from the document.
+
 `SheetPages` (in `lib/mathpaper/SheetPages.js`) owns the page-view state: the
 zoom and its timer, the pages last drawn, and the thumbnails with their page.
 

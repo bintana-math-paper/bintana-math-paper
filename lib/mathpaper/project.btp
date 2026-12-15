@@ -27,6 +27,7 @@
     "History.js",
     "SheetViews.js",
     "SheetPages.js",
+    "FindState.js",
     "LaunchOptions.js",
     "DocumentState.js",
     "Raster.js",

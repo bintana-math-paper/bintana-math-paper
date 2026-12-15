@@ -108,7 +108,7 @@ export class SheetRunner {
     }
 
     rebuild() {
-        this.form.findHit = null;
+        this.form.findState.hit = null;
         const scrollY = this.form.Scroll.ScrollY;
         if (this.form.file.document) {
             Pdf.refreshToc(this.form.file.document);

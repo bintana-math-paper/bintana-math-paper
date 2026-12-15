@@ -87,12 +87,12 @@ export class SheetView {
                         continue;
                     if (form.session.edit && form.session.edit.index === i)
                         continue;
-                    if (form.findHit && form.findHit.index === i &&
+                    if (form.findState.hit && form.findState.hit.index === i &&
                         region.type === "text") {
                         const layout = Pdf.textLayout(region, geometry.width,
                                                       form.file.document.textStyles);
-                        const boxes = Pdf.textSelection(layout, form.findHit.start,
-                                                        form.findHit.end);
+                        const boxes = Pdf.textSelection(layout, form.findState.hit.start,
+                                                        form.findState.hit.end);
                         p.Color = "rgba(255, 214, 0, 0.40)";
                         for (let b = 0; b < boxes.length; b++) {
                             p.Rectangle(geometry.x + boxes[b].x,
