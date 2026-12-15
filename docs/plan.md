@@ -526,20 +526,34 @@ say exactly what they assume.
 `a != 0`, and a unit in an integral's limit is either explained or refused
 with that place named; no chain is shown under an unstated condition.
 
-### 3. Corpus and verification
+### 3. Corpus and verification (done)
 
 **Goal:** the confidence the dialogs claim is measured on more than the AM I
 and AM II selections.
 
-- The rest of the AM II guide and its `guide-examples.mpaper` definitions,
-  decimals (now that the engine takes them), and more series and ODE items.
-- Keep the two known-wrong chains out; every new case must pass the line and
-  chain checkers or be listed in `corpus/known.txt` with why.
-- A small random probe for a symbolic line would turn some "unproved" into
-  "false"; only if it does not refuse identities at singular points.
+- Done: the corpus is 289 problems across the six corpora: `guide2` now has 54
+  items (AM II Prácticas 4, 6, 8, 9 and 10, plus the `guide-examples.mpaper`
+  definitions expanded into derivatives and integrals), `guide` adds 12 Mac
+  Laurin series and 2 limits by series from AM I, `core` has 8 decimal-literal
+  cases (tag `decimal`), and `known.txt` records six refused ODE `dsolve`
+  exercises from the AM II guide and `guide-examples.mpaper`.  The two
+  known-wrong chains stay out; every new case passes the checkers or is a
+  recorded refusal.  `tests/corpus.sh` requires 289 run, 267 with steps,
+  1 285 proved lines, 0 failed, no chain problem, the three cubics refused and
+  the six ODE items refused.
+- Done: `check.py` probes each unproved identity-shaped clause at three
+  deterministic rational points; both sides must have the same non-empty free
+  names, a top-level indefinite integral is compared by differentiating both
+  sides (an antiderivative may differ by a constant), and a sample that is
+  undefined, non-real or huge (near a pole) is skipped, so identities are not
+  refused at singular points.  A real difference is `failed`, makes `check.py`
+  exit nonzero, and fails `tests/corpus.sh`; `test_check.py` pins the probe.
+  `chains.py` normalizes decimal literals to their exact fractions before
+  matching a chain's first line, and `test_chains.py` pins it.
 
 **Acceptance:** the corpus report keeps its coverage and the dialogs' checks
-find no line or chain the corpus calls wrong.
+find no line or chain the corpus calls wrong.  (Both hold: 267 of 289 with
+steps, 1 285 proved and 0 wrong, no chain problem.)
 
 ### 4. Steps usability
 
