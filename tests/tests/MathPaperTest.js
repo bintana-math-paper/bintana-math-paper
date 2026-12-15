@@ -2817,6 +2817,20 @@ class MathPaperTest extends Test {
             "<math><mrow><msub><mi>x</mi><mn>1</mn></msub>" +
             "<mo>&InvisibleComma;</mo><msub><mi>x</mi><mn>2</mn></msub>" +
             "</mrow></math>"), "x_1 x_2");
+        /* limits under/over vs sub/superscripts both import as sums and
+         * integrals with the paper's argument orders */
+        this.Eq(Mathml.source(
+            "<math><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn>" +
+            "</mrow><mi>n</mi></msubsup><mi>i</mi></mrow></math>"),
+            "sum(i, 1, n, i)");
+        this.Eq(Mathml.source(
+            "<math><mrow><munderover><mo>∫</mo><mn>0</mn><mn>1</mn>" +
+            "</munderover><msup><mi>x</mi><mn>2</mn></msup><mo>d</mo><mi>x</mi>" +
+            "</mrow></math>"), "integrate((x)^(2), 0, 1, x)");
+        this.Check(Mathml.parseSource(
+            "<math><mrow><munderover><mo>∫</mo><mn>0</mn><mn>1</mn>" +
+            "</munderover><mi>x</mi><mo>d</mo><mi>x</mi></mrow></math>") !== null,
+            "the displayed integral parses");
         this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));

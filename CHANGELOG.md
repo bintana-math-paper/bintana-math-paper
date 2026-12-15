@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **MathML sums and integrals accept either script layout.**  A sum or
+  product with sub/superscripts (`<msubsup>`) and an integral with
+  under/over limits (`<munderover>`) import with the paper's argument order
+  just as the other layout did: `∑` under `i = 1` over `n` is
+  `sum(i, 1, n, i)`, and an integral from 0 to 1 of `x d x` is
+  `integrate(x, 0, 1, x)`.
 - **MathML's division sign and invisible comma import as linear source.**
   `<mo>÷</mo>` (U+00F7, also from `&divide;`) maps to the paper's `/`
   instead of being left as a character the parser refuses, and
