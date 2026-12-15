@@ -2753,6 +2753,25 @@ class MathPaperTest extends Test {
             "sqrt(x)");
         this.Eq(Mathml.source(
             "<math><mpadded width=\"+1em\"><mn>7</mn></mpadded></math>"), "7");
+        /* named MathML entities and the invisible application/operators */
+        this.Eq(Mathml.source(
+            "<math><mi>sin</mi><mo>&ApplyFunction;</mo><mo>(</mo><mi>x</mi>" +
+            "<mo>)</mo></math>"), "sin(x)");
+        this.Eq(Mathml.source(
+            "<math><mn>2</mn><mo>&InvisibleTimes;</mo><mi>&pi;</mi></math>"),
+            "2 * π");
+        this.Eq(Mathml.source(
+            "<math><mi>&alpha;</mi><mo>&ne;</mo><mn>0</mn></math>"),
+            "α != 0");
+        this.Eq(Mathml.source(
+            "<math><mi>&DifferentialD;</mi><mi>x</mi></math>"), "d x");
+        this.Eq(Mathml.source(
+            "<math><mi>&ExponentialE;</mi><mo>&InvisiblePlus;</mo>" +
+            "<mn>1</mn></math>"), "e + 1");
+        this.Check(Mathml.parseSource(
+            "<math><mi>sin</mi><mo>&ApplyFunction;</mo><mo>(</mo>" +
+            "<mi>&alpha;</mi><mo>)</mo></math>") !== null,
+            "named entities import as a parsable formula");
         this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));

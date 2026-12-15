@@ -750,7 +750,8 @@ two-column source.  `Mathml.document`
 wraps the paper in an HTML file that shows each formula's source beside its
 MathML, so a browser with MathML support (Firefox or Safari) renders it
 independently of this application.  `Mathml.source` reads the same subset back: a small XML walker decodes
-entities and turns `mfrac`, `msup`, `msqrt`, `mtable`, integrals, sums,
+numeric and common named entities (Greek letters, operators, `DifferentialD`,
+the invisible application and operators) and turns `mfrac`, `msup`, `msqrt`, `mtable`, integrals, sums,
 products and limits into linear source, and the math region's `MML→` button
 uses it.  It also unwraps `mstyle`, `semantics`, `menclose` (turning
 `notation="radical"` into `sqrt`), `mpadded`, `mphantom`, `maction` and

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **MathML imports named entities and invisible operators.**  `Mathml.decode`
+  now reads common named MathML/HTML entities (Greek letters, `&pi;`,
+  `&minus;`, `&times;`, `&le;`/`&ge;`/`&ne;`, `&sum;`, `&int;`, `&infin;`,
+  `&DifferentialD;`, `&ExponentialE;`, `&ImaginaryI;`, spaces and the
+  invisible operators); `&InvisibleTimes;` is `*`, `&InvisiblePlus;` is `+`,
+  and `&ApplyFunction;`/`&InvisibleSeparator;` drop out before the call
+  pattern, so a pasted `sin&#x2061;(α)` imports as `sin(α)`.
 - **Radicals taller than `.s3` assemble the STIX MATH glyphs.**  Instead of
   the drawn fallback, `MathLayout.radicalAssembly` stacks the font's `s4`
   bottom hook, `x` extenders and `t` top bar with the MATH table's advances
