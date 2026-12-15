@@ -672,7 +672,10 @@ selected, like an inserted derivation.
 - Done by choice: names are style-insensitive (two `x`s with different
   equation styles are the same variable); distinct names use literal
   subscripts such as `v_0`, `v_1`, which the parser, definitions and engine
-  read as names.  Remaining: a true print layout for text.
+  read as names.  Done: printed text uses the sheet's line breaks and
+  leading (`Pdf.textLines`/`Pdf.drawText` draw each plain or markup line at
+  the sheet's offsets), so old flow placement no longer measures a tenth
+  narrower; a composition underline still uses one Pango layout.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported
