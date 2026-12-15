@@ -10332,6 +10332,50 @@ class MathPaperTest extends Test {
                 true, "diff(ℊ t^2/2, t)");
         this.Eq(StepSource.agrees("(196133 ∕ 20000)t m ∕ s²", "ℊ*t^2/2", null),
                 false, "another answer, units and all");
+        this.Eq(StepSource.agrees("z = 2x + 4y − 5", "z=(2*x+4*y-5)", null), true,
+                "an explicit tangent plane's relation");
+        this.Eq(StepSource.agrees("2x + 4y + 6z = 28", "2*x+4*y+6*z=28", null), true,
+                "an implicit tangent plane's relation");
+    }
+
+    /* Show steps' engine chains for dirderiv and tangentplane: the engine
+     * passes them through, every line is the paper's source, the chain
+     * verifies and the answer agrees with the paper's own result. */
+    testStudentSteps() {
+        const dir = "dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4])";
+        const plane = "tangentplane(x^2 + y^2, [x, y], [1, 2])";
+        const implicit = "tangentplane(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3])";
+        this.Check(StepSource.engine(dir) !== null, "the step engine keeps dirderiv");
+        this.Check(StepSource.engine(plane) !== null, "the step engine keeps tangentplane");
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const r = GiacFlow.Steps(StepSource.engine(dir));
+        this.Check(r.ok && r.steps.length >= 4, "dirderiv has steps");
+        this.Eq(r.steps[0].title, "Gradient at the point");
+        this.Check(StepSource.agrees("4.4", r.answer, null) === true,
+                   "the engine's dirderiv answer agrees: " + r.answer);
+        this.Eq(GiacFlow.Verify(StepSource.engine(dir), r).length, 0,
+                "the dirderiv chain verifies");
+        for (const step of r.steps)
+            this.Check(StepSource.source(step.math) !== null,
+                       "readable step: " + step.math);
+        const p = GiacFlow.Steps(StepSource.engine(plane));
+        this.Check(p.ok && p.steps.length >= 3, "the explicit plane has steps");
+        this.Check(StepSource.agrees("z = 2x + 4y − 5", p.answer, null) === true,
+                   "the explicit plane's answer agrees: " + p.answer);
+        this.Eq(GiacFlow.Verify(StepSource.engine(plane), p).length, 0,
+                "the explicit plane chain verifies");
+        const i = GiacFlow.Steps(StepSource.engine(implicit));
+        this.Check(i.ok && i.steps.length >= 3, "the implicit plane has steps");
+        this.Check(StepSource.agrees("2x + 4y + 6z = 28", i.answer, null) === true,
+                   "the implicit plane's answer agrees: " + i.answer);
+        this.Eq(GiacFlow.Verify(StepSource.engine(implicit), i).length, 0,
+                "the implicit plane chain verifies");
+        for (const step of p.steps.concat(i.steps))
+            this.Check(StepSource.source(step.math) !== null,
+                       "readable plane step: " + step.math);
     }
 
     testStepEngine() {

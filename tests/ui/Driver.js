@@ -638,6 +638,36 @@ function* phaseSteps(form) {
                               r.source.indexOf("diff(") === 0));
     check("the inserted step math stays notation",
           regions.every((r) => !r.error), JSON.stringify(regions.map((r) => r.error)));
+
+    /* The real window path for a student operation: evaluate dirderiv, open
+     * Show steps, and see the formula card and the engine's chain. */
+    const studentPath = scratchPath("student-steps.mpaper");
+    form.newDocument(makeDocument("Student steps", [
+        { type: "math", source: "dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4]) =",
+          page: 1, x: 48, y: 120, width: 300, height: 30 }
+    ]), studentPath);
+    yield;
+    const studentIndex = regionIndex(form, "math");
+    check("the dirderiv region exists", studentIndex >= 0, String(studentIndex));
+    if (studentIndex >= 0) {
+        yield* until(() => form.file.document.regions[studentIndex].result === "4.4", 120);
+        yield* clickRegion(form, studentIndex, 1);
+        form.MnuCtxSteps_Click();
+        const dlg = yield* nextForm(form);
+        check("Show steps opens for dirderiv",
+              !!dlg && dlg.Text === "Steps", dlg ? dlg.Text : "no dialog");
+        if (dlg) {
+            const titles = (dlg.items || []).map((item) => item.title || "");
+            check("the formula card is at the top",
+                  titles.some((title) => title.indexOf("Formula card: Directional derivative") >= 0),
+                  JSON.stringify(titles));
+            check("the engine's gradient step is shown",
+                  titles.some((title) => title.indexOf("Gradient at the point") >= 0),
+                  JSON.stringify(titles));
+            dlg.BtnClose.Click();
+            yield* backTo(form);
+        }
+    }
 }
 
 /* Ctrl+G groups two selected paragraphs; clicking one moves the group with

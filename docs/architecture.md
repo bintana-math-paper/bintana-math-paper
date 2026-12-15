@@ -181,9 +181,11 @@ may be positional `[1, 2]` or named `[x=1, y=2]`.  GiAC computes the partial
 derivatives at the point; the answer is checked here with numbers: a
 difference quotient for the gradient in the directional derivative, and the
 value, normal and linearity of the plane at the point (the implicit form
-also requires the point on the surface).  Each has its formula card for
-Show steps; the step engine's own chains for them are still the sibling's
-to add.
+also requires the point on the surface).  Each has its formula card and its
+step chain in Show steps: the engine writes the gradient at the point, the
+length and unit direction, and the dot product for `dirderiv`; the value and
+derivatives at the point, the plane formula, and the simplified equation
+for `tangentplane`.
 
 A source that is a `dsolve` call is GiAC's `desolve` first
 (`Symbolic.dsolve`), then solved by `OdeSolve`, whose algebra is GiAC's too, which
