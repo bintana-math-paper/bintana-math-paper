@@ -373,13 +373,156 @@ function* phaseToc(form) {
     }
 }
 
+function controlsUnder(root, out) {
+    const children = root.Children || root.Controls || [];
+    for (const child of children) {
+        out.push(child);
+        controlsUnder(child, out);
+    }
+    return out;
+}
+
+function buttonWithText(root, text) {
+    for (const control of controlsUnder(root, [])) {
+        if (control.Text === text && typeof control.Click === "function")
+            return control;
+    }
+    return null;
+}
+
+/* The unsaved-changes question: Cancel keeps the paper and the file, Save
+ * writes and returns to the welcome page, Discard drops the change. */
+function* phaseUnsaved(form) {
+    const path = scratchPath("unsaved.mpaper");
+    const initial = makeDocument("Unsaved test", []);
+    File.Save(path, initial.toJSON());
+    form.newDocument(makeDocument("Unsaved test", []), path);
+    yield;
+    form.MnuViewGrid.Click();
+    yield* until(() => form.file.dirty);
+    check("a menu change marks the paper dirty", form.file.dirty, true);
+
+    form.MnuFileClose.Click();
+    let dlg = yield* nextForm(form);
+    check("closing a dirty paper asks first",
+          !!dlg && dlg.Text === "Unsaved changes",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    const cancel = buttonWithText(dlg, "Cancel");
+    check("the question offers Cancel", !!cancel, "missing Cancel");
+    if (!cancel) return;
+    cancel.Click();
+    yield* backTo(form);
+    check("Cancel keeps the paper open", !!form.file.document, form.Text);
+    check("and leaves the file untouched",
+          File.Load(path).indexOf('"show": true') < 0, File.Load(path));
+
+    form.MnuFileClose.Click();
+    dlg = yield* nextForm(form);
+    const save = dlg ? buttonWithText(dlg, "Save") : null;
+    check("the question offers Save", !!save, "missing Save");
+    if (!save) return;
+    save.Click();
+    yield* until(() => !form.file.document, 120);
+    check("Save writes the change",
+          File.Load(path).indexOf('"show": true') >= 0, File.Load(path));
+    check("and returns to the welcome page",
+          !form.file.document && form.Text === "Math Papper", form.Text);
+
+    form.newDocument(makeDocument("Unsaved test", []), path);
+    yield;
+    form.MnuViewGrid.Click();
+    yield* until(() => form.file.dirty);
+    form.MnuFileClose.Click();
+    dlg = yield* nextForm(form);
+    const discard = dlg ? buttonWithText(dlg, "Discard without saving") : null;
+    check("the question offers Discard", !!discard, "missing Discard");
+    if (!discard) return;
+    discard.Click();
+    yield* until(() => !form.file.document, 120);
+    check("Discard returns to the welcome page without saving",
+          !form.file.document && File.Load(path).indexOf('"show": true') >= 0,
+          form.Text);
+}
+
+/* Format > Equation format on the name x selected in the 2D editor: make a
+ * user style, rename it Vectors and check the saved name and style table. */
+function* phaseEquation(form) {
+    const path = scratchPath("equation.mpaper");
+    form.newDocument(makeDocument("Equation test", [
+        { type: "math", source: "x + 2 = 5", page: 1, x: 120, y: 120,
+          width: 380, height: 42 },
+        { type: "math", source: "a := x^2 + 1", page: 1, x: 120, y: 180,
+          width: 380, height: 42 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "math", "x + 2 = 5");
+    check("the formula exists", index >= 0, String(index));
+    if (index < 0) return;
+    const rect = form.sheetRect(index);
+    if (!rect) return;
+    const x = rect.x + rect.width / 2;
+    const y = rect.y + rect.height / 2;
+    form.PageCanvas_DblClick(x, y, 1, false, false);
+    yield;
+    check("double-clicking the formula opens the 2D editor",
+          !!form.session.edit && !form.session.edit.text, form.Status.Text);
+    if (!form.session.edit) return;
+    const view = form.session.edit.view;
+    view.MathCanvas_KeyPress("Home", false, false, false);
+    view.MathCanvas_KeyPress("Right", false, false, false);
+    yield;
+    const selected = view.selectionStyles();
+    check("the caret on x selects that name",
+          selected.names.indexOf("x") >= 0, JSON.stringify(selected.names));
+
+    form.MnuFormatEquation.Click();
+    const dlg = yield* nextForm(form);
+    check("Format > Equation format opens its dialog",
+          !!dlg && dlg.Text === "Equation format",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    check("the dialog targets the selected name x",
+          !!dlg.target && dlg.target.names.join(",") === "x",
+          dlg.target ? JSON.stringify(dlg.target.names) : "no target");
+    dlg.BtnNew.Click();
+    yield;
+    check("the new style is assigned to x before OK",
+          !!dlg.target && !!dlg.target.region &&
+          !!dlg.target.region.nameStyles &&
+          dlg.target.region.nameStyles.x === "User 1",
+          JSON.stringify(dlg.target && dlg.target.region ?
+                         dlg.target.region.nameStyles : null));
+    dlg.TxtName.Text = "Vectors";
+    dlg.TxtName.Emit("Activate");
+    yield;
+    dlg.BtnClose.Click();
+    yield* backTo(form);
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    check("the user style is saved",
+          !!saved.mathStyles && !!saved.mathStyles.user &&
+          !!saved.mathStyles.user.Vectors, JSON.stringify(saved.mathStyles));
+    let mathRegion = null;
+    for (const item of saved.regions)
+        if (item.type === "math" && item.source === "x + 2 = 5") mathRegion = item;
+    check("the formula is in the saved paper", !!mathRegion, "missing");
+    eq("the name x wears the user style",
+       mathRegion && mathRegion.nameStyles ? mathRegion.nameStyles.x : "",
+       "Vectors");
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
     ["textstyle", phaseTextStyle],
     ["commands", phaseCommands],
     ["example", phaseExample],
-    ["toc", phaseToc]
+    ["toc", phaseToc],
+    ["unsaved", phaseUnsaved],
+    ["equation", phaseEquation]
 ];
 
 function report() {

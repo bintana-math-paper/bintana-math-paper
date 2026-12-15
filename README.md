@@ -1305,17 +1305,17 @@ pastes it into another math region and saves; `tests/ui.sh` runs the
 in-process window test (`tests/ui/Driver.js`), which drives the real
 `PaperForm` widgets, menu items and dialogs with `Click()`, `Emit()` and
 `Bounds()` rather than screen coordinates: the document properties, result
-format, text styles and table-of-contents dialogs, the
-symbolic/context-menu commands and the read-only example flow are opened from
-their menus, operated through their controls and checked in the saved paper; `tests/typing.sh`,
-`tests/editing.sh` and `tests/equation.sh`
-type the Chapter 2 flow, the Chapter 4 editing rules and a
-math style into the real window and check the saved document; `tests/undo.sh` checks that text typed in place
+format, text styles, table-of-contents and equation-format dialogs, the
+symbolic/context-menu commands, the read-only example flow and the
+unsaved-changes question are opened from their menus or context menus,
+operated through their controls and checked in the saved paper;
+`tests/typing.sh` and `tests/editing.sh`
+type the Chapter 2 flow and the Chapter 4 editing rules into the real window
+and check the saved document; `tests/undo.sh` checks that text typed in place
 survives Undo/Redo and that a move is undone after a snapshot restore;
 `tests/facts.sh` checks that a facts card's Derivative, Integral and Plot
 land under the formula and that the derivative is one undo step;
-`tests/unsaved.sh` checks that the unsaved-changes question saves, discards or
-cancels; `tests/untitled.sh` seeds the cache with an unsaved paper, checks
+`tests/untitled.sh` seeds the cache with an unsaved paper, checks
 that Discard removes it and Recover opens it; `tests/welcome.sh` checks the
 page a start with no paper lands on, with its greyed commands and its ways in;
 `tests/pages.sh` checks that every page has a thumbnail and that opening one

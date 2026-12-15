@@ -677,8 +677,9 @@ selected, like an inserted derivation.
   and deleted.  A style is assigned to a name or number (the region keeps
   `nameStyles`/`numberStyles`), the font of a style is edited with the
   desktop's font button, and the preview redraws it.  Computed results always
-  draw in Constants.  `tests/equation.sh` makes and renames a style, assigns
-  it to a name and checks the saved document.
+  draw in Constants.  `tests/ui.sh` (the `equation` phase) opens the 2D
+  editor on a formula, selects a name, makes and renames a style, assigns it
+  and checks the saved document.
 - Done: **Greek and complex entry**: `Ctrl+G` converts the Roman letter at
   the caret (in a formula and in prose), `Ctrl+Shift+P` inserts π, and a
   numeric `j` suffix is read as the imaginary unit (`1j`, `2.5j`).  The

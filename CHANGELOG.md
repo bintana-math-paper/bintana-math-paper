@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The in-process window tests now cover unsaved changes and equation
+  styles.**  `tests/ui/Driver.js`'s `unsaved` phase marks a paper dirty from
+  the View menu and drives the Save, Discard and Cancel buttons of the real
+  question; its `equation` phase opens the 2D editor, selects the name x,
+  creates and renames a style from the real Format menu and checks the saved
+  nameStyles and mathStyles.
 - **The in-process window tests also cover examples and the table of
   contents.**  `tests/ui/Driver.js` now opens a shipped example read-only,
   checks that clicks and sheet keys leave it untouched, and uses **Edit a
