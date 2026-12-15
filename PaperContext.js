@@ -470,7 +470,7 @@ export class PaperContext {
             const clauses = StepSource.clauses(step.math);
             if (clauses !== null) {
                 for (const source of clauses)
-                    specs.push({ type: "math", source: source });
+                    specs.push({ type: "math", source: source, evaluate: false });
             } else if (step.math) {
                 specs.push({ type: "text", source: step.math, style: "body",
                              align: "left" });

@@ -1152,8 +1152,10 @@ margin and moves what follows down by exactly the block's height.  When the
 block, or a region below it, would cross the bottom margin, `addStepsAtEnd`
 puts them at the end of the paper through `placeNewRegion` instead: a page
 here is absolute geometry, and moving content across pages would reflow the
-person's layout.  Either way they are saved, moved, edited and evaluated like
-any other region.  The native half is
+person's layout.  The inserted math regions are display-only
+(`evaluate: false`), so a rule's equation stays notation instead of failing
+as a value; they are saved, moved and edited like any other region, and
+**Evaluate again** makes one live if it is a value.  The native half is
 FlowCE's step engine on Giac
 (the sibling `../bintana-giac-flow`, GPL-3); its library directory is
 `build/lib/giacflow` there, and `GiacFlow.Available` is false until that half is
