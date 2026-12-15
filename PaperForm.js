@@ -1864,8 +1864,8 @@ class PaperForm extends Form {
     definedNames() {
         return PaperContext.definedNames(this);
     }
-    addSteps(region, result) {
-        return PaperContext.addSteps(this, region, result);
+    addSteps(region, result, formulaCard) {
+        return PaperContext.addSteps(this, region, result, formulaCard);
     }
     placeStepsUnder(region, index, specs, what) {
         return PaperContext.placeStepsUnder(this, region, index, specs, what);

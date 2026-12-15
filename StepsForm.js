@@ -81,6 +81,7 @@ export class StepsForm extends Form {
         const state = computed && computed.state
                     ? computed.state : StepsForm.prepare(region, defined, selected);
         dlg.expression = state.source;
+        dlg.formulaCard = state.formulaCard || null;
         let result = computed && computed.result
                    ? computed.result : { ok: false, steps: [], answer: "" };
         let refusal = state.refusal;
@@ -375,7 +376,7 @@ export class StepsForm extends Form {
 
     BtnInsert_Click() {
         if (this.actions && this.actions.insert)
-            this.actions.insert(this.result);
+            this.actions.insert(this.result, this.formulaCard);
         this.Close();
     }
 

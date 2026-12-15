@@ -266,7 +266,7 @@ export class PaperContext {
                 integral: (expr) => form.addMathFrom(
                     "integrate(" + expr + ", x) =", "Integral", region),
                 plot: (expr) => form.addPlotFrom(expr, region),
-                insert: (result) => form.addSteps(region, result)
+                insert: (result, card) => form.addSteps(region, result, card)
             };
             FactsForm.show(region, actions, form.file.document.mathStyles,
                            form.definedNames());
@@ -302,7 +302,7 @@ export class PaperContext {
         const selected = PaperContext.selectedStepsSource(form, index);
 
         const actions = form.file.readOnly ? null : {
-            insert: (result) => form.addSteps(region, result)
+            insert: (result, card) => form.addSteps(region, result, card)
         };
         const styles = form.file.document.mathStyles;
         const defined = form.definedNames();
@@ -454,7 +454,7 @@ export class PaperContext {
      * block and what follows still fit on that page; otherwise at the end of
      * the paper, as before.  The steps are paper objects from then on --
      * saved, moved and edited like any other. */
-    static addSteps(form, region, result) {
+    static addSteps(form, region, result, formulaCard) {
         if (!form.canEdit())
             return;
         if (!result || !result.steps || !form.file.document)
@@ -463,6 +463,11 @@ export class PaperContext {
         if (index < 0)
             return;
         const specs = [];
+        if (formulaCard && formulaCard.formula) {
+            specs.push({ type: "text", align: "left", style: "body",
+                         source: (formulaCard.title ? formulaCard.title + ": " : "") +
+                                 formulaCard.formula });
+        }
         for (const step of result.steps) {
             if (step.title)
                 specs.push({ type: "text", source: step.title, style: "body",
