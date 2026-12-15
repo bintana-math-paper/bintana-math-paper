@@ -153,7 +153,7 @@ export class PaperPalette {
      * the crosshair (or under the last region) with it, as Mathcad does. */
     static paletteInsert(form, insert) {
         if (!form.canEdit()) return;
-        if (!form.document || !insert)
+        if (!form.file.document || !insert)
             return;
         if (insert === "@plot") {
             form.addRegion("plot");
@@ -171,16 +171,16 @@ export class PaperPalette {
             form.insertMatrix();
             return;
         }
-        if (form.sheetEdit) {
-            const view = form.sheetEdit.view;
+        if (form.session.edit) {
+            const view = form.session.edit.view;
             if (view.paletteAction && view.paletteAction(insert))
                 return;
-            if (form.sheetEdit.text) {
+            if (form.session.edit.text) {
                 form.Status.Text = "That goes in a formula, not in prose";
                 return;
             }
         }
-        if (!form.sheetEdit)
+        if (!form.session.edit)
             form.newMathWith(Catalog.templateOf(insert));
     }
 
@@ -190,45 +190,45 @@ export class PaperPalette {
         if (!template)
             return;
         let index;
-        if (form.sheetInsert) {
-            const point = form.sheetInsert;
-            form.sheetInsert = null;
+        if (form.session.insert) {
+            const point = form.session.insert;
+            form.session.insert = null;
             const page = form.pageSize();
             const margins = form.pageMargins();
             const x = Math.max(0, Math.min(page.width - margins.right - 120, point.x));
-            const y = Math.max(Document.contentTop(form.document),
+            const y = Math.max(Document.contentTop(form.file.document),
                                Math.min(page.height - 80, point.y));
             const data = { type: "math", source: "", page: point.page, x: x, y: y,
                            width: Math.max(120, page.width - x - margins.right),
                            height: 30 };
             form.flushEdits();
-            form.document.regions.push(data);
-            index = form.document.regions.length - 1;
+            form.file.document.regions.push(data);
+            index = form.file.document.regions.length - 1;
         } else {
             form.flushEdits();
             const data = form.placeNewRegion({ type: "math", source: "" });
-            form.document.regions.push(data);
-            index = form.document.regions.length - 1;
+            form.file.document.regions.push(data);
+            index = form.file.document.regions.length - 1;
         }
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit("Add a region");
         form.pageSelection = index;
         form.startSheetEdit(index);
-        if (form.sheetEdit && form.sheetEdit.view.insertTemplate)
-            form.sheetEdit.view.insertTemplate(template);
+        if (form.session.edit && form.session.edit.view.insertTemplate)
+            form.session.edit.view.insertTemplate(template);
     }
 
     /* The format bar follows the selection: text style, bold, italic,
      * underline, strike, lists, colour and alignment for prose; the result
      * format for a formula. */
     static updatePalette(form) {
-        if (!form.document)
+        if (!form.file.document)
             return;
-        const index = form.sheetEdit ? form.sheetEdit.index : form.pageSelection;
-        const region = index >= 0 && index < form.document.regions.length
-                     ? form.document.regions[index] : null;
+        const index = form.session.edit ? form.session.edit.index : form.pageSelection;
+        const region = index >= 0 && index < form.file.document.regions.length
+                     ? form.file.document.regions[index] : null;
         const text = !!region && region.type === "text";
         const math = !!region && region.type === "math";
         form.syncingFormatBar = true;
@@ -240,16 +240,16 @@ export class PaperPalette {
                               form.FmtAlignRight])
             button.Enabled = text;
         if (text) {
-            const names = Document.textStyleNames(form.document.textStyles);
+            const names = Document.textStyleNames(form.file.document.textStyles);
             form.FmtStyle.Items = Document.textStyleLabels(names);
             const at = names.indexOf(region.style || "body");
             form.FmtStyle.Index = at >= 0 ? at : names.indexOf("body");
             let edit = null;
-            if (form.sheetEdit && form.sheetEdit.text && form.sheetEdit.view)
-                edit = form.sheetEdit.view.edit;
+            if (form.session.edit && form.session.edit.text && form.session.edit.view)
+                edit = form.session.edit.view.edit;
             if (!edit)
                 edit = new TextEdit(region.source || "", region.rich === true);
-            if (!form.sheetEdit || !form.sheetEdit.text) {
+            if (!form.session.edit || !form.session.edit.text) {
                 edit.selectAll();
             }
             form.FmtColor.Value = edit.activeColor("color");
