@@ -692,7 +692,10 @@ selected, like an inserted derivation.
 
 - Constraint solve: a global search and a true constrained optimizer; the
   penalty method is local.
-- The second index reduction is slow on larger systems.
+- Done: the second index reduction compiles each constraint and explicit
+  right-hand side once and computes the state Hessian sharing its diagonal
+  points with the gradient (`2n² + 1` constraint values instead of `4n²`);
+  the twice-reduced pendulum (5 states, 30 steps) takes 188 ms, was 849 ms.
 - Done: nonlinear data fits (exponential, power, logistic) start from
   `Data.modelStarts` -- the data's own guess, deterministic spread starts and
   sign/rate variations -- and keep the lowest sum of squares; an exact fit

@@ -4372,6 +4372,16 @@ class MathPaperTest extends Test {
                    unit.regions[0].result);
         this.Eq(unit.regions[0].legend[0], "y1 [m]");
 
+        /* the algebraic constraint compiles directly for the second
+         * reduction, with its states' and x units, scaled to its equation
+         * unit (0.1 m is 10 cm) */
+        const constraint = OdeSolver.daeConstraintFunction(
+            "0 = y1 + y2 - 1 m",
+            [{ name: "y1", unit: "m" }, { name: "y2", unit: "m" }], "s", "cm");
+        this.Check(constraint !== null, "the DAE constraint compiles");
+        this.Check(Math.abs(constraint(0, [0.5, 0.4]) - 10) < 1e-9,
+                   "the constraint is in centimetres: " + constraint(0, [0.5, 0.4]));
+
         const path = Path.Join(Application.CacheDirectory,
                                "math-dae-test.pdf");
         const pages = Pdf.write(path, linear, this.engine);

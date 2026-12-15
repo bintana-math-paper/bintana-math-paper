@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The second index reduction is about 4.5 times faster.**  An algebraic
+  constraint compiles once as a function of `(x, states)` in its equation
+  unit (`OdeSolver.daeConstraintFunction`) instead of rebuilding the generic
+  DAE residual's key and argument array at every finite-difference point, the
+  state Hessian shares its diagonal points with the gradient and needs about
+  `2n² + 1` constraint values instead of `4n²`, and the explicit right-hand
+  sides compile once (`SolveBlock.compiledExpression`).  The twice-reduced
+  pendulum (5 states, 30 steps) drops from 849 ms to 188 ms while staying on
+  its constraint.
 - **Unit refusals in Show steps name the place.**  A unit inside a definite
   integral's limits, a limit's point, a sum's or product's bounds, a
   derivative's order or point, a Taylor polynomial's point or degree, or a
