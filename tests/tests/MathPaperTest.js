@@ -2761,6 +2761,10 @@ class MathPaperTest extends Test {
         this.Eq(Mathml.source(
             "<math><mrow><mn>2</mn><mo>∙</mo><mi>x</mi></mrow></math>"),
             "2 * x");
+        const plusMinus = this.Throws(() => Mathml.source(
+            "<math><mrow><mi>x</mi><mo>&plusmn;</mo><mn>1</mn></mrow></math>"));
+        this.Check(String(plusMinus).indexOf("±") >= 0 &&
+                   String(plusMinus).indexOf("linear form") >= 0, String(plusMinus));
         const aligned = Mathml.source(
             "<math><mrow><mtable displaystyle=\"true\" columnalign=\"right left\" " +
             "columnspacing=\"0em\"><mtr><mtd><mi>x</mi></mtd><mtd><mo>=</mo>" +

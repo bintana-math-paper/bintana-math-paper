@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML refuses the plus-or-minus sign.**  `±` and `∓` (also `&plusmn;`
+  and its aliases) are refused with a clear "has no linear form" error
+  instead of becoming a symbol multiplied by its neighbours; the paper has
+  one value per formula.
 - **MathJax/KaTeX `aligned` tables import as `align`.**  A two-column
   `columnalign="right left"` table with the equals signs at the start of its
   right cells becomes the paper's align matrix: rows `x = 1` and `= 2`
