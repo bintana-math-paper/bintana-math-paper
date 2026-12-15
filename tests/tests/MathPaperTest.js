@@ -1425,6 +1425,28 @@ class MathPaperTest extends Test {
                    "equation residual = 0.5") >= 0,
                    linear.regions[0].residual);
 
+        /* a coarse grid of seeds can miss the better constrained basin; the
+         * Halton spread reaches the minimum near (−0.43, −1.42), largest
+         * equation residual 0.065 instead of 0.15 at (−0.79, 0.60) */
+        const spread = Minerr.spreadSeeds(["x", "y"], new Map());
+        this.Check(spread.length === 12 &&
+                   spread[0][0] > -3 && spread[0][0] < 3 &&
+                   spread[11][0] === spread[11][0], "the spread seeds are fixed");
+        const other = this.doc();
+        other.regions.push({
+            type: "solve", mode: "minerr", variables: "x, y",
+            equations: "sin(-0.4*x - 0.1*y) = 0.3\ncos(-0.1*x + 0.4*y) = 0.8",
+            constraints: "x^2 + (y + 0.3)^2 <= 1.44"
+        });
+        this.engine.evaluateDocument(other);
+        this.Eq(other.regions[0].error, "");
+        const spreadResidual = Number(
+            other.regions[0].residual.split("equation residual = ")[1].split("\n")[0]);
+        this.Check(spreadResidual < 0.1,
+                   "the spread found the better basin: " + other.regions[0].residual);
+        this.Check(other.regions[0].residual.indexOf("(ok)") >= 0,
+                   "its constraint holds");
+
         const bad = this.doc();
         bad.regions.push({
             type: "solve", equations: "x = 1", variables: "x",

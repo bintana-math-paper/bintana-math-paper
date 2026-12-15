@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Global minerr search adds a deterministic Halton spread.**  Beside the
+  coarse grid of starting points, `Minerr.spreadSeeds` adds twelve
+  low-discrepancy points over each variable's bounds (or −3..3 without
+  bounds), so a constrained minimum between the grid lines is not missed: a
+  trigonometric constrained least-squares block whose grid seeds reached
+  (−0.79, 0.60) with largest equation residual 0.15 now finds
+  (−0.426, −1.422) with residual 0.065.  The active-set KKT polish runs up
+  to 32 steps instead of 16, so a slowly converging curved constraint
+  finishes at its exact point (`x = 2, y = 0`, not `y = −2.2E−10`).
 - **The second index reduction is about 4.5 times faster.**  An algebraic
   constraint compiles once as a function of `(x, states)` in its equation
   unit (`OdeSolver.daeConstraintFunction`) instead of rebuilding the generic

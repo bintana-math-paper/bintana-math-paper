@@ -690,8 +690,12 @@ selected, like an inserted derivation.
 
 ### 6. Numerical edges
 
-- Constraint solve: a global search and a true constrained optimizer; the
-  penalty method is local.
+- Done: constraint solve's global search adds twelve deterministic Halton
+  spread seeds (`Minerr.spreadSeeds`) beside the grid, and the active-set KKT
+  polish holds active constraints and bounds; the penalty method is the
+  starting path.  A constrained trigonometric least-squares block drops its
+  largest equation residual from 0.15 to 0.065 by finding the basin between
+  the grid lines.
 - Done: the second index reduction compiles each constraint and explicit
   right-hand side once and computes the state Hessian sharing its diagonal
   points with the gradient (`2n² + 1` constraint values instead of `4n²`);
