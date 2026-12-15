@@ -12,10 +12,10 @@
 export class SheetEditor {
 
     static createAtCursor(form, text, textRegion) {
-        if (!form.sheetInsert || !form.document)
+        if (!form.session.insert || !form.document)
             return;
-        const point = form.sheetInsert;
-        form.sheetInsert = null;
+        const point = form.session.insert;
+        form.session.insert = null;
         const page = form.pageSize();
         const margins = form.pageMargins();
         const x = Math.max(0, Math.min(page.width - margins.right - 120,
@@ -71,9 +71,9 @@ export class SheetEditor {
     }
 
     static commitSheetEdit(form) {
-        if (!form.sheetEdit)
+        if (!form.session.edit)
             return;
-        const index = form.sheetEdit.index;
+        const index = form.session.edit.index;
         const geometry = Document.geometryOf(form.document.regions[index]);
         form.finishSheetEdit();
         if (!geometry) {
@@ -87,7 +87,7 @@ export class SheetEditor {
             page++;
             y = Document.contentTop(form.document);
         }
-        form.sheetInsert = { page: page, x: geometry.x, y: y };
+        form.session.insert = { page: page, x: geometry.x, y: y };
         form.pageSelection = -1;
         form.renderPageView();
         form.PageCanvas.SetFocus();
@@ -146,7 +146,7 @@ export class SheetEditor {
             form.openTocSettings(index);
             return;
         }
-        if (form.sheetEdit)
+        if (form.session.edit)
             form.finishSheetEdit();
         const region = form.document.regions[index];
         const view = form.viewAt(index);
@@ -217,7 +217,7 @@ export class SheetEditor {
             ring.push(bar);
         }
 
-        form.sheetEdit = { index: index, host: host, view: view, text: text,
+        form.session.edit = { index: index, host: host, view: view, text: text,
                            ring: ring, box: null };
         form.updateSelectionInfo();
         view.onBareEscape = () => form.finishSheetEdit();
@@ -252,10 +252,10 @@ export class SheetEditor {
     }
 
     static placeSheetEditor(form) {
-        if (!form.sheetEdit)
+        if (!form.session.edit)
             return;
         const geometry = Document.geometryOf(
-            form.document.regions[form.sheetEdit.index]);
+            form.document.regions[form.session.edit.index]);
         if (!geometry)
             return;
         const zoom = form.sheetZoom();
@@ -263,7 +263,7 @@ export class SheetEditor {
         const x0 = form.sheetX0();
         const y0 = size.pad + (geometry.page - 1) *
                              (size.height * zoom + size.gap);
-        const edit = form.sheetEdit;
+        const edit = form.session.edit;
         if (edit.text) {
             /* The canvas is the region itself: it draws the paragraph with the
              * page's code at the sheet's scale, so it sits exactly where the
@@ -297,7 +297,7 @@ export class SheetEditor {
      * colour: the same `sheetRect` the selection uses, so a formula is
      * boxed by its ink and a paragraph by its column. */
     static placeEditRing(form) {
-        const edit = form.sheetEdit;
+        const edit = form.session.edit;
         if (!edit || !edit.ring)
             return;
         const rect = form.sheetRect(edit.index);
@@ -326,7 +326,7 @@ export class SheetEditor {
      * clips it to its strip, so the line is a real stroke -- antialias and
      * all -- rather than a filled two-pixel bar. */
     static drawEditRing(form, p, bar) {
-        const edit = form.sheetEdit;
+        const edit = form.session.edit;
         if (!edit || !edit.box)
             return;
         p.Push();
@@ -414,12 +414,12 @@ export class SheetEditor {
     }
 
     static finishSheetEdit(form) {
-        if (!form.sheetEdit)
+        if (!form.session.edit)
             return;
-        const edit = form.sheetEdit;
+        const edit = form.session.edit;
         if (edit.text && edit.view.stopEditing)
             edit.view.stopEditing();
-        form.sheetEdit = null;
+        form.session.edit = null;
         edit.view.onBareEscape = null;
         edit.view.Remove();
         edit.host.Remove();

@@ -29,7 +29,7 @@ export class SheetView {
         form.PageCanvas.Y = 0;
         form.PageCanvas.Width = width;
         form.PageCanvas.Height = height;
-        if (form.sheetEdit)
+        if (form.session.edit)
             form.placeSheetEditor();
         form.PageCanvas.Redraw();
     }
@@ -75,7 +75,7 @@ export class SheetView {
 
             /* A 3D plot paints a bitmap of itself at this resolution. */
             Pdf.sheetPixels = zoom * (Screen.Scale > 0 ? Screen.Scale : 1);
-            Pdf.sheetQuick = !!form.sheetResize || !!form.zoomTimer;
+            Pdf.sheetQuick = !!form.session.resize || !!form.zoomTimer;
             Pdf.sheetWait = form.scrolling();
             Plane.defer = (key, request) => form.planeDefer(key, request);
             try {
@@ -85,7 +85,7 @@ export class SheetView {
                     if (!geometry || region.type === "pagebreak" ||
                         geometry.page !== page)
                         continue;
-                    if (form.sheetEdit && form.sheetEdit.index === i)
+                    if (form.session.edit && form.session.edit.index === i)
                         continue;
                     if (form.findHit && form.findHit.index === i &&
                         region.type === "text") {
@@ -113,8 +113,8 @@ export class SheetView {
                 Plane.defer = null;
             }
 
-            if (form.sheetCrop && form.sheetCrop.page === page) {
-                const box = form.sheetCrop.box;
+            if (form.session.crop && form.session.crop.page === page) {
+                const box = form.session.crop.box;
                 const left = Math.min(box.x0, box.x1);
                 const top = Math.min(box.y0, box.y1);
                 const right = Math.max(box.x0, box.x1);
@@ -173,7 +173,7 @@ export class SheetView {
             const region = form.document.regions[index];
             if (!region || region.type === "pagebreak")
                 continue;
-            if (form.sheetEdit && form.sheetEdit.index === index)
+            if (form.session.edit && form.session.edit.index === index)
                 continue;
             const rect = form.sheetRect(index);
             if (!rect)
@@ -208,8 +208,8 @@ export class SheetView {
             }
         }
 
-        if (form.sheetInsert && !form.sheetEdit) {
-            const point = form.sheetInsert;
+        if (form.session.insert && !form.session.edit) {
+            const point = form.session.insert;
             const cx = form.sheetX0() + point.x * zoom;
             const cy = form.sheetPageY(point.page) + point.y * zoom;
             p.Color = "#3584e4";

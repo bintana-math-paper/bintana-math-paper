@@ -408,13 +408,13 @@ export class SheetGeometry {
 
     static applyCrop(form) {
         if (!form.canEdit()) return;
-        const crop = form.sheetCrop;
+        const crop = form.session.crop;
         if (!crop)
             return;
         const region = form.document.regions[crop.index];
         const geometry = region && Document.geometryOf(region);
         if (!geometry) {
-            form.sheetCrop = null;
+            form.session.crop = null;
             form.PageCanvas.Redraw();
             return;
         }
@@ -425,7 +425,7 @@ export class SheetGeometry {
                                Math.max(box.x0, box.x1));
         const bottom = Math.min(geometry.y + geometry.height,
                                 Math.max(box.y0, box.y1));
-        form.sheetCrop = null;
+        form.session.crop = null;
         if (right - left < 4 || bottom - top < 4) {
             form.PageCanvas.Redraw();
             form.updateStatus();

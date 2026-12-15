@@ -143,11 +143,11 @@ export class SheetRunner {
      * to show.  The text editor's blinking stops with its host, or it would
      * keep a timer on a widget that is gone. */
     clearSheet() {
-        if (this.form.sheetEdit) {
-            const edit = this.form.sheetEdit;
+        if (this.form.session.edit) {
+            const edit = this.form.session.edit;
             if (edit.text && edit.view.stopEditing)
                 edit.view.stopEditing();
-            this.form.sheetEdit = null;
+            this.form.session.edit = null;
             edit.view.onBareEscape = null;
             edit.view.Remove();
             edit.host.Remove();
@@ -155,10 +155,7 @@ export class SheetRunner {
                 for (let i = 0; i < edit.ring.length; i++)
                     edit.ring[i].Remove();
         }
-        this.form.sheetResize = null;
-        this.form.sheetDrag = null;
-        this.form.sheetInsert = null;
-        this.form.sheetCrop = null;
+        this.form.session.clear();
         this.form.views = [];
         this.form.Regions.Clear();
     }
@@ -309,7 +306,7 @@ export class SheetRunner {
         for (let i = 0; i < this.form.views.length; i++) {
             const view = this.form.views[i];
             view.stale = true;
-            if (this.form.sheetEdit && this.form.sheetEdit.view === view)
+            if (this.form.session.edit && this.form.session.edit.view === view)
                 this.presentView(view);
         }
         if (this.form.settingsView)
@@ -506,12 +503,12 @@ export class SheetRunner {
     warmSheet(delay) {
         if (this.warmTimer || this.form.closing || !this.form.document || !this.form.PageSurface.Visible)
             return;
-        if (this.passJob || this.sceneWork.length || this.form.zoomTimer || this.form.sheetResize)
+        if (this.passJob || this.sceneWork.length || this.form.zoomTimer || this.form.session.resize)
             return;
         this.warmTimer = Timer.After(delay || 20, () => {
             this.warmTimer = null;
             if (this.passJob || this.sceneWork.length || this.form.zoomTimer ||
-                this.form.sheetResize || this.form.closing)
+                this.form.session.resize || this.form.closing)
                 return;
             if (this.form.scrolling()) {
                 this.warmSheet(150);
@@ -542,7 +539,7 @@ export class SheetRunner {
             const geometry = Document.geometryOf(region);
             if (region.type === "plot3d" && region.scene && geometry &&
                 geometry.page >= shown.first && geometry.page <= shown.last &&
-                !(this.form.sheetEdit && this.form.sheetEdit.index === i))
+                !(this.form.session.edit && this.form.session.edit.index === i))
                 plots.push({ region: region, geometry: geometry,
                              distance: Math.abs(geometry.page - middle) });
         });

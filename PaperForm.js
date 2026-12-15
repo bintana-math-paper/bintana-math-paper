@@ -86,11 +86,7 @@ class PaperForm extends Form {
         this.zoomTimer = null;
         this.sheetDrawn = null;
         this.runner = new SheetRunner(this);
-        this.sheetEdit = null;
-        this.sheetResize = null;
-        this.sheetDrag = null;
-        this.sheetInsert = null;
-        this.sheetCrop = null;
+        this.session = new SheetSession();
         this.pagesDirty = true;
         this.pagesTimer = null;
         this.pageThumbs = [];
@@ -551,7 +547,7 @@ class PaperForm extends Form {
         if (this.startNoSidebar || (this.prefs && !this.prefs.sidebar))
             this.setSidebar(false);
         Timer.After(200, () => {
-            if (!this.sheetEdit)
+            if (!this.session.edit)
                 PageCanvas.SetFocus();
         });
     }
@@ -899,9 +895,9 @@ class PaperForm extends Form {
             return;
         region.source = state.source;
         region.rich = state.rich;
-        if (this.sheetEdit && this.sheetEdit.index === index &&
-            this.sheetEdit.view.data === region)
-            this.sheetEdit.view.applyState(state);
+        if (this.session.edit && this.session.edit.index === index &&
+            this.session.edit.view.data === region)
+            this.session.edit.view.applyState(state);
         this.recalculate();
         this.history.sync();
         this.dirty = true;
@@ -926,9 +922,9 @@ class PaperForm extends Form {
         PageSurface.Visible = true;
         this.updatePalette();
         this.renderPageView();
-        if (!this.sheetEdit)
+        if (!this.session.edit)
             Timer.After(0, () => {
-                if (!this.sheetEdit)
+                if (!this.session.edit)
                     PageCanvas.SetFocus();
             });
     }
@@ -1310,7 +1306,7 @@ class PaperForm extends Form {
         const found = this.definitionRegion(name);
         if (!found)
             return;
-        if (this.sheetEdit)
+        if (this.session.edit)
             this.finishSheetEdit();
         this.pageSelection = found.index;
         this.updateSelectionInfo();
@@ -1380,7 +1376,7 @@ class PaperForm extends Form {
             const tag = Document.tagValue(text.slice(1));
             const tagged = Document.taggedRegions(this.document, tag);
             if (tagged.length) {
-                if (this.sheetEdit)
+                if (this.session.edit)
                     this.finishSheetEdit();
                 this.pageSelection = tagged[0];
                 this.updateSelectionInfo();
@@ -1393,7 +1389,7 @@ class PaperForm extends Form {
             const name = text.slice(1);
             if (Dictionary.Has(anchors, name)) {
                 const anchor = anchors[name];
-                if (this.sheetEdit)
+                if (this.session.edit)
                     this.finishSheetEdit();
                 this.pageSelection = -1;
                 for (let i = 0; i < this.document.regions.length; i++) {

@@ -144,9 +144,9 @@ export class PaperContext {
             form.Status.Text = "Select an image to crop";
             return;
         }
-        form.sheetDrag = null;
-        form.sheetResize = null;
-        form.sheetCrop = {
+        form.session.drag = null;
+        form.session.resize = null;
+        form.session.crop = {
             index: index, page: geometry.page, drag: null,
             box: { x0: geometry.x, y0: geometry.y,
                    x1: geometry.x + geometry.width,

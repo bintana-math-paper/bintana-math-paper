@@ -14,17 +14,17 @@ export class SheetInput {
     static PageCanvas_MouseDown(form, x, y, button, ctrl, shift) {
         form.findHit = null;
         form.PageCanvas.SetFocus();
-        if (form.sheetEdit)
+        if (form.session.edit)
             form.finishSheetEdit();
 
-        if (form.sheetCrop) {
+        if (form.session.crop) {
             if (button === 3) {
-                form.sheetCrop = null;
+                form.session.crop = null;
                 form.PageCanvas.Redraw();
                 return;
             }
             if (button === 1) {
-                const crop = form.sheetCrop;
+                const crop = form.session.crop;
                 const region = form.document.regions[crop.index];
                 const geometry = region && Document.geometryOf(region);
                 const point = geometry ? form.sheetPoint(x, y) : null;
@@ -87,7 +87,7 @@ export class SheetInput {
             const region = form.document.regions[form.pageSelection];
             const geometry = Document.geometryOf(region);
             form.flushEdits();
-            form.sheetResize = {
+            form.session.resize = {
                 index: form.pageSelection,
                 handle: handle,
                 page: geometry.page,
@@ -103,7 +103,7 @@ export class SheetInput {
 
         const hit = form.pageHit(x, y);
         if (shift && hit) {
-            form.sheetInsert = null;
+            form.session.insert = null;
             form.extendGroupSelection(hit.index);
             form.updateSelectionInfo();
             form.PageCanvas.Redraw();
@@ -111,12 +111,12 @@ export class SheetInput {
         }
         if (!hit) {
             form.pageSelection = -1;
-            form.sheetInsert = form.sheetPoint(x, y);
+            form.session.insert = form.sheetPoint(x, y);
             form.updateSelectionInfo();
             form.PageCanvas.Redraw();
             return;
         }
-        form.sheetInsert = null;
+        form.session.insert = null;
         /* A press on one of several selected regions keeps the set, so the
          * drag moves them together; a group selects all its members; any
          * other press selects one. */
@@ -191,7 +191,7 @@ export class SheetInput {
                          least: form.regionLeastWidth(region,
                                                       geometry.width) });
         }
-        form.sheetDrag = {
+        form.session.drag = {
             index: hit.index,
             group: group,
             startX: x,
@@ -212,13 +212,13 @@ export class SheetInput {
          * under the pointer; the modal editor or settings dialog takes the
          * release, so without this the region would keep following the
          * pointer after the dialog closes. */
-        form.sheetDrag = null;
-        form.sheetResize = null;
+        form.session.drag = null;
+        form.session.resize = null;
         if (form.snapGuides) {
             form.snapGuides = null;
             form.PageCanvas.Redraw();
         }
-        if (form.sheetCrop) {
+        if (form.session.crop) {
             form.applyCrop();
             return;
         }
@@ -247,10 +247,10 @@ export class SheetInput {
     }
 
     static PageCanvas_MouseMove(form, x, y, button, ctrl, shift) {
-        if (!form.sheetCrop && !form.sheetDrag && !form.sheetResize)
+        if (!form.session.crop && !form.session.drag && !form.session.resize)
             form.updateSheetCursor(x, y);
-        if (form.sheetCrop && form.sheetCrop.drag) {
-            const crop = form.sheetCrop;
+        if (form.session.crop && form.session.crop.drag) {
+            const crop = form.session.crop;
             const region = form.document.regions[crop.index];
             const geometry = region && Document.geometryOf(region);
             const point = geometry ? form.sheetPoint(x, y) : null;
@@ -327,8 +327,8 @@ export class SheetInput {
             return;
         }
 
-        if (form.sheetDrag) {
-            const drag = form.sheetDrag;
+        if (form.session.drag) {
+            const drag = form.session.drag;
             if (!drag.moved && Math.abs(x - drag.startX) < 4 &&
                 Math.abs(y - drag.startY) < 4)
                 return;
@@ -377,9 +377,9 @@ export class SheetInput {
                                Math.round(primary.y);
             return;
         }
-        if (!form.sheetResize)
+        if (!form.session.resize)
             return;
-        const resize = form.sheetResize;
+        const resize = form.session.resize;
         const region = form.document.regions[resize.index];
         const zoom = form.sheetZoom();
         const dx = (x - resize.startX) / zoom;
@@ -467,8 +467,8 @@ export class SheetInput {
             form.snapGuides = null;
             form.PageCanvas.Redraw();
         }
-        if (form.sheetCrop && form.sheetCrop.drag) {
-            form.sheetCrop.drag = null;
+        if (form.session.crop && form.session.crop.drag) {
+            form.session.crop.drag = null;
             form.PageCanvas.Redraw();
             form.Status.Text = "Enter crops; Esc cancels";
             return;
@@ -491,9 +491,9 @@ export class SheetInput {
             return;
         }
 
-        if (form.sheetDrag) {
-            const drag = form.sheetDrag;
-            form.sheetDrag = null;
+        if (form.session.drag) {
+            const drag = form.session.drag;
+            form.session.drag = null;
             if (!drag.moved)
                 return;
             form.commit("Move a region");
@@ -501,10 +501,10 @@ export class SheetInput {
             form.updateStatus();
             return;
         }
-        if (!form.sheetResize)
+        if (!form.session.resize)
             return;
-        const resize = form.sheetResize;
-        form.sheetResize = null;
+        const resize = form.session.resize;
+        form.session.resize = null;
         const region = form.document.regions[resize.index];
         const width = region.width, height = region.height;
         if (width === resize.width && height === resize.height &&
@@ -543,22 +543,22 @@ export class SheetInput {
 
     static PageCanvas_KeyPress(form, key, ctrl, shift, alt) {
         if ((key === "Return" || key === "KP_Enter" || key === "Enter") &&
-            form.sheetCrop) {
+            form.session.crop) {
             form.applyCrop();
             return true;
         }
         if (key === "Escape") {
-            if (form.sheetCrop) {
-                form.sheetCrop = null;
+            if (form.session.crop) {
+                form.session.crop = null;
                 form.PageCanvas.Redraw();
                 return true;
             }
-            if (form.sheetEdit) {
+            if (form.session.edit) {
                 form.finishSheetEdit();
                 return true;
             }
-            if (form.sheetInsert) {
-                form.sheetInsert = null;
+            if (form.session.insert) {
+                form.session.insert = null;
                 form.PageCanvas.Redraw();
                 return true;
             }
@@ -570,7 +570,7 @@ export class SheetInput {
         }
         /* With the crop box open the sheet keys belong to it: an arrow or
          * a typing key must not nudge or scribble on the region below. */
-        if (form.sheetCrop)
+        if (form.session.crop)
             return true;
         /* The sheet's own edit keys, with no formula or paragraph open: the
          * editors answer these themselves while they have the focus. */
@@ -609,14 +609,14 @@ export class SheetInput {
             }
         }
         if ((key === "c" || key === "C") && !ctrl && !alt && !shift &&
-            !form.sheetCrop && form.pageSelection >= 0) {
+            !form.session.crop && form.pageSelection >= 0) {
             const region = form.document.regions[form.pageSelection];
             if (region && region.type === "image") {
                 form.MnuCtxCrop_Click();
                 return true;
             }
         }
-        if (form.sheetInsert && !ctrl && !alt && !form.readOnly) {
+        if (form.session.insert && !ctrl && !alt && !form.readOnly) {
             if (key === "quotedbl") {
                 form.createAtCursor("", true);
                 return true;
@@ -627,16 +627,16 @@ export class SheetInput {
                 return true;
             }
         }
-        if (form.pageSelection >= 0 && !form.readOnly && !form.sheetEdit &&
-            !form.sheetInsert && ctrl && !alt &&
+        if (form.pageSelection >= 0 && !form.readOnly && !form.session.edit &&
+            !form.session.insert && ctrl && !alt &&
             (key === "Left" || key === "Right" || key === "Up" || key === "Down" || key === "Home")) {
             const step = shift ? 15 : 5;
             return form.turnSelected(key === "Left" ? step : key === "Right" ? -step : 0,
                                      key === "Up" ? step : key === "Down" ? -step : 0,
                                      key === "Home");
         }
-        if (form.pageSelection >= 0 && !form.readOnly && !form.sheetEdit &&
-            !form.sheetInsert &&
+        if (form.pageSelection >= 0 && !form.readOnly && !form.session.edit &&
+            !form.session.insert &&
             (key === "Left" || key === "Right" || key === "Up" || key === "Down")) {
             const step = shift ? 10 : 1;
             const dx = key === "Left" ? -step : key === "Right" ? step : 0;

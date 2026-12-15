@@ -14,21 +14,21 @@ export class PaperFormat {
     static FmtStyle_Select(form) {
         if (form.syncingFormatBar || !form.document)
             return;
-        const index = form.sheetEdit ? form.sheetEdit.index : form.pageSelection;
+        const index = form.session.edit ? form.session.edit.index : form.pageSelection;
         const region = form.document.regions[index];
         if (!region || region.type !== "text")
             return;
         const names = Document.textStyleNames(form.document.textStyles);
         const style = names[form.FmtStyle.Index || 0] || "body";
-        if (form.sheetEdit && form.sheetEdit.text) {
+        if (form.session.edit && form.session.edit.text) {
             form.flushEdits();
             region.style = style;
-            form.sheetEdit.view.styleName = style;
-            form.sheetEdit.view.applyStyle();
+            form.session.edit.view.styleName = style;
+            form.session.edit.view.applyStyle();
             Pdf.refreshToc(form.document);
             form.recalculate();
             form.commit("Text style");
-            form.sheetEdit.view.SetFocusHere();
+            form.session.edit.view.SetFocusHere();
             return;
         }
         region.style = style;
@@ -75,16 +75,16 @@ export class PaperFormat {
     }
 
     static alignFromBar(form, align) {
-        if (form.sheetEdit && form.sheetEdit.text) {
-            const index = form.sheetEdit.index;
+        if (form.session.edit && form.session.edit.text) {
+            const index = form.session.edit.index;
             const region = form.document.regions[index];
             form.flushEdits();
             region.align = align;
-            form.sheetEdit.view.align = align;
-            form.sheetEdit.view.applyAlign();
+            form.session.edit.view.align = align;
+            form.session.edit.view.applyAlign();
             form.recalculate();
             form.commit("Align text");
-            form.sheetEdit.view.SetFocusHere();
+            form.session.edit.view.SetFocusHere();
             return;
         }
         form.setTextAlign(align);
@@ -116,8 +116,8 @@ export class PaperFormat {
             return;
         let region = null, names = [], numbers = [];
         let style = "Variables";
-        if (form.sheetEdit && !form.sheetEdit.text) {
-            const view = form.sheetEdit.view;
+        if (form.session.edit && !form.session.edit.text) {
+            const view = form.session.edit.view;
             region = view.data;
             const selected = view.selectionStyles();
             names = selected.names;
@@ -180,9 +180,9 @@ export class PaperFormat {
         if (!form.canEdit()) return;
         if (!form.document)
             return;
-        if (form.sheetEdit && form.sheetEdit.text) {
-            form.sheetEdit.view.formatAction(kind);
-            form.sheetEdit.view.SetFocusHere();
+        if (form.session.edit && form.session.edit.text) {
+            form.session.edit.view.formatAction(kind);
+            form.session.edit.view.SetFocusHere();
             return;
         }
         const region = form.document.regions[form.pageSelection];
@@ -206,10 +206,10 @@ export class PaperFormat {
     static textColor(form, kind, value) {
         if (!form.canEdit() || !form.document)
             return;
-        if (form.sheetEdit && form.sheetEdit.text) {
-            form.sheetEdit.view.colorAction(kind, value);
+        if (form.session.edit && form.session.edit.text) {
+            form.session.edit.view.colorAction(kind, value);
             form.colorBar(kind, value);
-            form.sheetEdit.view.SetFocusHere();
+            form.session.edit.view.SetFocusHere();
             return;
         }
         const region = form.document.regions[form.pageSelection];
@@ -235,11 +235,11 @@ export class PaperFormat {
     static openLinkDialog(form) {
         if (!form.canEdit() || !form.document)
             return;
-        if (!(form.sheetEdit && form.sheetEdit.text)) {
+        if (!(form.session.edit && form.session.edit.text)) {
             form.Status.Text = "Edit a paragraph and select the words to link";
             return;
         }
-        const view = form.sheetEdit.view;
+        const view = form.session.edit.view;
         const edit = view.edit;
         if (!edit.hasSelection) {
             form.Status.Text = "Select the words to link";
@@ -320,8 +320,8 @@ export class PaperFormat {
     static MnuFormatColor_Click(form) {
         if (!form.canEdit() || !form.document)
             return;
-        const current = form.sheetEdit && form.sheetEdit.text
-                      ? form.sheetEdit.view.edit.activeColor("color")
+        const current = form.session.edit && form.session.edit.text
+                      ? form.session.edit.view.edit.activeColor("color")
                       : form.colorAtSelection("color");
         Dialog.Color("Text color", { Current: current }, (value) => {
             form.textColor("color", value);
@@ -331,8 +331,8 @@ export class PaperFormat {
     static MnuFormatHighlight_Click(form) {
         if (!form.canEdit() || !form.document)
             return;
-        const current = form.sheetEdit && form.sheetEdit.text
-                      ? form.sheetEdit.view.edit.activeColor("bg")
+        const current = form.session.edit && form.session.edit.text
+                      ? form.session.edit.view.edit.activeColor("bg")
                       : form.colorAtSelection("bg");
         Dialog.Color("Highlight", { Current: current }, (value) => {
             form.textColor("bg", value);
@@ -343,8 +343,8 @@ export class PaperFormat {
     static MnuFormatNoHighlight_Click(form) { form.textColor("bg", ""); }
     static MnuFormatLink_Click(form) { form.openLinkDialog(); }
     static MnuFormatUnlink_Click(form) {
-        if (form.sheetEdit && form.sheetEdit.text) {
-            if (form.sheetEdit.view.applyLink(""))
+        if (form.session.edit && form.session.edit.text) {
+            if (form.session.edit.view.applyLink(""))
                 form.Status.Text = "Removed the link";
             else
                 form.Status.Text = "Select the linked words";

@@ -19,20 +19,20 @@ export class PaperRegions {
         const data = make();
 
         form.document.regions.push(data);
-        if (form.sheetInsert) {
+        if (form.session.insert) {
             const page = form.pageSize();
             const margins = form.pageMargins();
-            const x = Math.min(form.sheetInsert.x,
+            const x = Math.min(form.session.insert.x,
                                page.width - margins.right - 120);
             const width = page.width - x - margins.right;
-            data.page = form.sheetInsert.page;
+            data.page = form.session.insert.page;
             data.x = Math.max(0, x);
-            data.y = form.sheetInsert.y;
+            data.y = form.session.insert.y;
             data.width = Math.max(120, width);
             data.height = Math.max(30, Pdf.height(data, data.width,
                                                   form.document.mathStyles,
                                                   form.document.textStyles));
-            form.sheetInsert = null;
+            form.session.insert = null;
         } else {
             form.placeNewRegion(data);
         }
@@ -65,19 +65,19 @@ export class PaperRegions {
                        tocTitle: "Contents" };
         form.document.regions.push(data);
         Pdf.refreshToc(form.document);
-        if (form.sheetInsert) {
+        if (form.session.insert) {
             const page = form.pageSize();
             const margins = form.pageMargins();
-            const x = Math.min(form.sheetInsert.x,
+            const x = Math.min(form.session.insert.x,
                                page.width - margins.right - 120);
             const width = page.width - x - margins.right;
-            data.page = form.sheetInsert.page;
+            data.page = form.session.insert.page;
             data.x = Math.max(0, x);
-            data.y = form.sheetInsert.y;
+            data.y = form.session.insert.y;
             data.width = Math.max(120, width);
             data.height = Math.max(30, Pdf.height(data, data.width, null,
                                                   form.document.textStyles));
-            form.sheetInsert = null;
+            form.session.insert = null;
         } else {
             form.placeNewRegion(data);
         }
@@ -219,9 +219,9 @@ export class PaperRegions {
     }
 
     static pastePoint(form) {
-        if (form.sheetInsert)
-            return { page: form.sheetInsert.page,
-                     x: form.sheetInsert.x, y: form.sheetInsert.y };
+        if (form.session.insert)
+            return { page: form.session.insert.page,
+                     x: form.session.insert.x, y: form.session.insert.y };
         return form.dropPoint();
     }
 

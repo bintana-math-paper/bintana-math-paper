@@ -952,6 +952,10 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`SheetSession` (in `SheetSession.js`) owns the sheet's transient interaction
+state -- the in-place editor and the drag, resize, crop and insertion boxes --
+so a rebuild or a closed paper clears it in one place.
+
 `SheetRunner` (in `SheetRunner.js`) owns the running state of evaluation and
 3D scenes: the pass job and its waiters, plane-plot worker jobs, the queued
 and deferred scenes, their timers and cancelling them; the window creates one
