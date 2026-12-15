@@ -549,8 +549,10 @@ the paper.
 - Done: **Derivative**, **Integral** and **Plot** from the facts card go
   under the formula the card describes, as **Insert in the paper** does, and
   the insertion is one undo step (`tests/facts.sh`).
-- Show steps for a selected subexpression is a possible later cut; the region
-  source is what the dialog reads today.
+- Done: Show steps for a selected subexpression while a formula is edited in
+  place (`MathEdit.selectionSource` reads its common node, the dialog notes
+  the subexpression and skips the whole region's answer comparison); the
+  collapsed selection keeps the region source.
 - Done: the chain runs in `StepsTask`; a hard stop for a call that never
   reaches GiAC's interruption point still needs the engine in a process of
   its own.

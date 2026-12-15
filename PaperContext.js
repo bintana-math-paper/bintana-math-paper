@@ -239,6 +239,20 @@ export class PaperContext {
         }
     }
 
+    /* The selected subexpression while the formula is edited in place, or
+     * null when the selection is collapsed or covers the whole formula. */
+    static selectedStepsSource(form, index) {
+        const edit = form.session && form.session.edit;
+        if (!edit || edit.index !== index || edit.text || !edit.view)
+            return null;
+        try {
+            return MathEdit.selectionSource(edit.view.ast, edit.view.anchor,
+                                            edit.view.cursor);
+        } catch (error) {
+            return null;
+        }
+    }
+
     /* The chain runs in a Task: an integral can hold GiAC for longer than a
      * window should be frozen, and the plugin's worker half is safe.  A
      * refusal (units, parameters, a missing engine) opens the dialog at once;
@@ -251,6 +265,7 @@ export class PaperContext {
         const region = form.file.document.regions[index];
         if (!region || region.type !== "math")
             return;
+        const selected = PaperContext.selectedStepsSource(form, index);
 
         const actions = form.file.readOnly ? null : {
             insert: (result) => form.addSteps(region, result)
@@ -259,12 +274,12 @@ export class PaperContext {
         const defined = form.definedNames();
         let state = null;
         try {
-            state = StepsForm.prepare(region, defined);
+            state = StepsForm.prepare(region, defined, selected);
         } catch (error) {
             state = null;
         }
         if (!state || state.refusal || state.engine === null) {
-            StepsForm.show(region, actions, styles, defined);
+            StepsForm.show(region, actions, styles, defined, null, selected);
             return;
         }
 
@@ -273,7 +288,7 @@ export class PaperContext {
             if (form.closing)
                 return;
             form.Status.Text = "";
-            StepsForm.show(region, actions, styles, defined, computed);
+            StepsForm.show(region, actions, styles, defined, computed, selected);
         };
         task.Done = (answer) => {
             if (answer && answer.unavailable)
@@ -292,7 +307,7 @@ export class PaperContext {
                          assumes: state.assumes || [] });
         } catch (error) {
             form.Status.Text = "";
-            StepsForm.show(region, actions, styles, defined);
+            StepsForm.show(region, actions, styles, defined, null, selected);
         }
     }
 

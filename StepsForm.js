@@ -13,9 +13,12 @@ export class StepsForm extends Form {
     /* Everything the dialog needs from the paper, before the engine works:
      * the source, the translated engine text, the unit names to restore, and
      * the refusal (if any) from units, parameters or a missing library. */
-    static prepare(region, defined) {
-        const source = new Regex(/=\s*$/).Replace(
-            region && region.source ? region.source : "", "").trim();
+    static prepare(region, defined, selected) {
+        const chosen = typeof selected === "string" ? selected
+                     : (region && region.source ? region.source : "");
+        const source = new Regex(/=\s*$/).Replace(chosen, "").trim();
+        const selectedFormula = typeof selected === "string" &&
+                                selected.trim().length > 0;
         const available = typeof GiacFlow !== "undefined" && GiacFlow.Available;
         const wrapped = StepSource.assumptions(source);
         const formula = wrapped.source;
@@ -61,20 +64,21 @@ export class StepsForm extends Form {
         const assumes = assumptions.map((text) => StepSource.conditionEngine(text));
         return { source: formula, available: available, engine: engine,
                  renamed: renamed, unitNote: unitNote, refusal: refusal,
-                 assumptions: assumptions, assumes: assumes };
+                 assumptions: assumptions, assumes: assumes,
+                 selected: selectedFormula };
     }
 
     /* `computed` is what a Task brought back: { state, result, problems } or
      * { state, error }.  Without it the engine runs here, which is the
      * fallback for a caller that cannot use a Task. */
-    static show(region, actions, styles, defined, computed) {
+    static show(region, actions, styles, defined, computed, selected) {
         const dlg = new StepsForm();
         dlg.Modal = true;
         dlg.actions = actions || null;
         dlg.styles = styles || null;
         dlg.defined = defined || null;
         const state = computed && computed.state
-                    ? computed.state : StepsForm.prepare(region, defined);
+                    ? computed.state : StepsForm.prepare(region, defined, selected);
         dlg.expression = state.source;
         let result = computed && computed.result
                    ? computed.result : { ok: false, steps: [], answer: "" };
@@ -145,7 +149,7 @@ export class StepsForm extends Form {
          * warnings) is shown only when the paper's agrees with it. */
         const rests = StepSource.warnings(result.warnings);
         let agreed = null;
-        if (!refusal && !problem && !state.renamed && region &&
+        if (!refusal && !problem && !state.selected && !state.renamed && region &&
             region.result && !region.error &&
             !(Engine.passing || Engine.sceneTasks > 0))
             agreed = StepSource.agrees(region.result, result.answer, defined);
@@ -167,6 +171,8 @@ export class StepsForm extends Form {
             dlg.answer = result.answer || "";
             dlg.items = dlg.build(result);
             const notes = [];
+            if (state.selected)
+                notes.push("Steps of the selected subexpression.");
             if (state.assumptions && state.assumptions.length)
                 notes.push("Assuming " + state.assumptions.join(", ") + ".");
             if (state.unitNote)

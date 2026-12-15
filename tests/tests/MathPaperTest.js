@@ -6546,6 +6546,27 @@ class MathPaperTest extends Test {
                 leaves.push(box.slots[i].node);
         this.Eq(leaves.length, 2);
         this.Eq(MathEdit.commonAncestor(root, leaves[0], leaves[1]), root);
+        /* a slot selection is the subexpression its common node writes:
+         * a collapsed selection or one across the whole formula is null */
+        root = MathAst.parse("diff(x*sin(x), x) + 1");
+        const call = root.left;
+        const product = call.args[0];
+        this.Eq(MathEdit.selectionSource(root,
+                    { kind: "leaf", node: product.left },
+                    { kind: "leaf", node: product.right }),
+                MathAst.source(product), "the selected argument");
+        this.Eq(MathEdit.selectionSource(root,
+                    { kind: "leaf", node: product.left },
+                    { kind: "leaf", node: product.left }), null,
+                "a collapsed selection");
+        this.Eq(MathEdit.selectionSource(root,
+                    { kind: "leaf", node: product.left },
+                    { kind: "leaf", node: root.right }), null,
+                "a selection across the root is the whole formula");
+        this.Eq(MathEdit.selectionSource(root,
+                    { kind: "leaf", node: MathEdit.empty() },
+                    { kind: "leaf", node: product.right }), null,
+                "an empty slot is not a subexpression");
 
         root = MathAst.parse("[1,2;3,4]");
         box = MathLayout.layoutTree(root);

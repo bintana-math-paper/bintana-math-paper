@@ -131,8 +131,11 @@ the giacflow library and starts the application.
   `assuming(a != 0, integrate(1/(a^2+x^2), x))` (one or more comparisons
   `a > 0`, `b <= 2`, before the formula), passes each to GiAC's `assume`
   before the chain and its checks, and shows it above the steps as
-  `Assuming a != 0.`; the region itself evaluates the formula inside.  A
-  parameter that is only added or multiplied, or a name the paper defines,
+  `Assuming a != 0.`; the region itself evaluates the formula inside.  While
+  a formula is edited in place, selecting a subexpression and choosing Show
+  steps explains that subexpression (noted above the steps), skipping the
+  whole region's answer comparison; a collapsed selection keeps the region.
+  A parameter that is only added or multiplied, or a name the paper defines,
   is not a condition.  **Insert
   in the paper** places the derivation under the formula it explains -- each
   rule's name as text and its formula as math -- moving what follows down,

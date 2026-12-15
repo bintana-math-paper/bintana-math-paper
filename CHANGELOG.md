@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Show steps for the selected subexpression.**  While a formula is edited
+  in place, dragging or Shift+arrow selecting part of it and choosing **Math >
+  Show steps** explains that subexpression instead of the whole region: the
+  2D editor's slot selection gives its common tree node (`MathEdit.selectionSource`),
+  the dialog typesets the selected source, notes that it is a subexpression,
+  and skips comparing its answer against the whole region's result.  A
+  collapsed selection or one covering the whole formula keeps the region.
 - **A piecewise 3D surface directly in its equation.**  `z = cases([x² + y²,
   x ≥ 0; −x² + y²])` (with a final else row) and `z = if(x ≥ 0, x² + y²,
   −x² + y²)` now work in a 3D plot's surface, not only through a paper
