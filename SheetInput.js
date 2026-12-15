@@ -650,11 +650,11 @@ export class SheetInput {
             }
         }
         if (key === "+" || key === "=") {
-            form.setPageZoom(form.pageZoom + 0.1);
+            form.setPageZoom(form.pageState.zoom + 0.1);
             return true;
         }
         if (key === "-") {
-            form.setPageZoom(form.pageZoom - 0.1);
+            form.setPageZoom(form.pageState.zoom - 0.1);
             return true;
         }
         if (key === "0") {

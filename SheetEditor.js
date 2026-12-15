@@ -280,10 +280,10 @@ export class SheetEditor {
             edit.host.Height = height;
             edit.view.TextCanvas.Redraw();
         } else {
-            edit.view.zoom = form.pageZoom || 1;
+            edit.view.zoom = form.pageState.zoom || 1;
             if (edit.view.baseHeight)
                 edit.view.MathCanvas.Height =
-                    Math.round(edit.view.baseHeight * (form.pageZoom || 1));
+                    Math.round(edit.view.baseHeight * (form.pageState.zoom || 1));
             edit.host.X = Math.round(x0 + geometry.x * zoom - 4);
             edit.host.Y = Math.round(y0 + geometry.y * zoom - 1);
             edit.host.Width = Math.round(geometry.width * zoom + 8);

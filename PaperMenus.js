@@ -81,8 +81,8 @@ export class PaperMenus {
     static MnuEditPaste_Click(form) { form.pasteRegion(); }
     static MnuEditDelete_Click(form) { form.deleteSelected(); }
 
-    static MnuViewZoomIn_Click(form) { form.setPageZoom(form.pageZoom + 0.1); }
-    static MnuViewZoomOut_Click(form) { form.setPageZoom(form.pageZoom - 0.1); }
+    static MnuViewZoomIn_Click(form) { form.setPageZoom(form.pageState.zoom + 0.1); }
+    static MnuViewZoomOut_Click(form) { form.setPageZoom(form.pageState.zoom - 0.1); }
     static MnuViewZoomReset_Click(form) { form.setPageZoom(1); }
 
     static MnuViewGrid_Click(form, on) {
@@ -582,7 +582,7 @@ export class PaperMenus {
     static syncZoomMenu(form) {
         if (!form.zoomPresets)
             return;
-        const at = form.zoomPresets.indexOf(form.pageZoom || 1);
+        const at = form.zoomPresets.indexOf(form.pageState.zoom || 1);
         form.MnuViewZoom.Value = at;
     }
 
@@ -1008,11 +1008,11 @@ export class PaperMenus {
             form.schedulePages();
             return;
         }
-        form.pagesDirty = false;
-        form.pagesTimer = null;
+        form.pageState.dirty = false;
+        form.pageState.timer = null;
         const host = form.PagesHost;
         host.Clear();
-        form.pageThumbs = [];
+        form.pageState.thumbs = [];
         const page = Document.pageOf(form.file.document);
         const pages = Math.max(1, Pdf.pageCount(form.file.document));
         const scale = 0.25;
@@ -1065,19 +1065,19 @@ export class PaperMenus {
             label.Style = "dim-label";
             row.Add(label);
             host.Add(row);
-            form.pageThumbs.push(area);
+            form.pageState.thumbs.push(area);
         }
-        form.pagesAt = form.pageAtTop();
-        form.pagesCount = pages;
+        form.pageState.at = form.pageAtTop();
+        form.pageState.count = pages;
     }
 
     /* The current page's border: only the page that lost it and the one that
      * took it are drawn again. */
     static markPages(form, previous) {
-        if (!form.pageThumbs)
+        if (!form.pageState.thumbs)
             return;
-        const was = form.pageThumbs[(previous || 0) - 1];
-        const now = form.pageThumbs[form.pagesAt - 1];
+        const was = form.pageState.thumbs[(previous || 0) - 1];
+        const now = form.pageState.thumbs[form.pageState.at - 1];
         if (was)
             was.Redraw();
         if (now && now !== was)
@@ -1086,12 +1086,12 @@ export class PaperMenus {
 
     /* Coalesce the rebuilds a burst of edits would ask for. */
     static schedulePages(form) {
-        form.pagesDirty = true;
-        if (!form.pagesVisible() || form.pagesTimer)
+        form.pageState.dirty = true;
+        if (!form.pagesVisible() || form.pageState.timer)
             return;
-        form.pagesTimer = Timer.After(400, () => {
-            form.pagesTimer = null;
-            if (!form.pagesVisible() || !form.pagesDirty)
+        form.pageState.timer = Timer.After(400, () => {
+            form.pageState.timer = null;
+            if (!form.pagesVisible() || !form.pageState.dirty)
                 return;
             if (form.runner.passJob || form.runner.sceneWork.length) {
                 form.schedulePages();

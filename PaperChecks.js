@@ -135,14 +135,14 @@ export class PaperChecks {
 
             /* Showing the form.Pages tab draws one thumbnail per page. */
             form.showSideTab(1);
-            ok = eq("a thumbnail per page", form.pageThumbs.length, pages) && ok;
+            ok = eq("a thumbnail per page", form.pageState.thumbs.length, pages) && ok;
 
             const at = Math.min(3, pages);
             form.goToPage(at);
             ok = eq("the sheet shows the page asked for",
                     form.currentPageNumber(), at) && ok;
             ok = eq("and its thumbnail is the marked one",
-                    form.pagesAt, at) && ok;
+                    form.pageState.at, at) && ok;
 
             /* The regression: a page top is fractional and `ScrollY` reads
              * back rounded, so a scroll exactly at the top of page N used to
@@ -156,7 +156,7 @@ export class PaperChecks {
             form.goToPage(1);
             ok = eq("and back to the first page",
                     form.currentPageNumber(), 1) && ok;
-            ok = eq("marking the first page", form.pagesAt, 1) && ok;
+            ok = eq("marking the first page", form.pageState.at, 1) && ok;
         } catch (error) {
             Console.WriteLine("pages FAILED: " + error.message);
             ok = false;

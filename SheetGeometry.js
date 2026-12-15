@@ -52,7 +52,7 @@ export class SheetGeometry {
      * its physical size on a 96 dpi screen at 100 %, so a face looks the
      * size it prints. */
     static sheetZoom(form) {
-        return (form.pageZoom || 1) * Document.CanvasUnits;
+        return (form.pageState.zoom || 1) * Document.CanvasUnits;
     }
 
     static sheetSize(form) {

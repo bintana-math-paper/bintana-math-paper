@@ -46,7 +46,7 @@ export class SheetView {
         /* Every sheet is a white page, but only those near the view carry
          * their regions; scrolling to the next draws it (`Scroll_Scroll`). */
         const shown = form.sheetShown(pages);
-        form.sheetDrawn = shown;
+        form.pageState.drawn = shown;
 
         p.Color = "#e8e8e8";
         p.Rectangle(0, 0, width, height);
@@ -75,7 +75,7 @@ export class SheetView {
 
             /* A 3D plot paints a bitmap of itself at this resolution. */
             Pdf.sheetPixels = zoom * (Screen.Scale > 0 ? Screen.Scale : 1);
-            Pdf.sheetQuick = !!form.session.resize || !!form.zoomTimer;
+            Pdf.sheetQuick = !!form.session.resize || !!form.pageState.zoomTimer;
             Pdf.sheetWait = form.scrolling();
             Plane.defer = (key, request) => form.planeDefer(key, request);
             try {
@@ -223,7 +223,7 @@ export class SheetView {
 
         p.Font = "Cantarell 8";
         p.Color = "#666666";
-        const label = Math.round((form.pageZoom || 1) * 100) + "%";
+        const label = Math.round((form.pageState.zoom || 1) * 100) + "%";
         p.Text(label, width - p.TextWidth(label) - 8, 14);
     }
 
@@ -260,15 +260,15 @@ export class SheetView {
         form.scrollWatch.Reset().Start();
         /* The status names the page in view, and the Pages thumbnails mark
          * it; a scroll that crosses a page boundary updates both. */
-        if (form.file.document && form.pageAtTop() !== form.pagesAt)
+        if (form.file.document && form.pageAtTop() !== form.pageState.at)
             form.updateStatus();
         /* what this scroll left waiting is made once it stops */
         form.warmSheet(350);
-        if (!form.file.document || !form.PageSurface.Visible || !form.sheetDrawn)
+        if (!form.file.document || !form.PageSurface.Visible || !form.pageState.drawn)
             return;
         const shown = form.sheetShown();
-        if (shown.first < form.sheetDrawn.first ||
-            shown.last > form.sheetDrawn.last)
+        if (shown.first < form.pageState.drawn.first ||
+            shown.last > form.pageState.drawn.last)
             form.PageCanvas.Redraw();
     }
 

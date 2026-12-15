@@ -80,16 +80,9 @@ class PaperForm extends Form {
         this.findHit = null;
         this.untitledName = "untitled-" + Date.now().toString(36) +
                             ".mpaper.autosave";
-        this.pageZoom  = 1;
-        this.zoomTimer = null;
-        this.sheetDrawn = null;
+        this.pageState = new SheetPages();
         this.runner = new SheetRunner(this);
         this.session = new SheetSession();
-        this.pagesDirty = true;
-        this.pagesTimer = null;
-        this.pageThumbs = [];
-        this.pagesAt = 0;
-        this.pagesCount = 0;
 
         this.history = new History(
             () => this.file.document ? this.file.document.toJSON() : "",
@@ -860,7 +853,7 @@ class PaperForm extends Form {
     applyPageView() {
         if (!this.file.document)
             return;
-        BtnZoomMenu.Text = Math.round((this.pageZoom || 1) * 100) + "%";
+        BtnZoomMenu.Text = Math.round((this.pageState.zoom || 1) * 100) + "%";
         Regions.Visible = false;
         PageSurface.Visible = true;
         this.updatePalette();
@@ -1090,21 +1083,21 @@ class PaperForm extends Form {
         return SheetInput.PageCanvas_KeyPress(this, key, ctrl, shift, alt);
     }
     setPageZoom(value) {
-        this.pageZoom = Math.max(0.5, Math.min(3, Math.round(value * 100) / 100));
-        BtnZoomMenu.Text = Math.round(this.pageZoom * 100) + "%";
+        this.pageState.zoom = Math.max(0.5, Math.min(3, Math.round(value * 100) / 100));
+        BtnZoomMenu.Text = Math.round(this.pageState.zoom * 100) + "%";
         this.syncZoomMenu();
-        if (this.zoomTimer)
-            this.zoomTimer.Stop();
-        this.zoomTimer = Timer.After(250, () => {
-            this.zoomTimer = null;
+        if (this.pageState.zoomTimer)
+            this.pageState.zoomTimer.Stop();
+        this.pageState.zoomTimer = Timer.After(250, () => {
+            this.pageState.zoomTimer = null;
             PageCanvas.Redraw();
             this.warmSheet();
         });
         this.renderPageView();
     }
 
-    BtnZoomIn_Click()  { this.setPageZoom(this.pageZoom + 0.1); }
-    BtnZoomOut_Click() { this.setPageZoom(this.pageZoom - 0.1); }
+    BtnZoomIn_Click()  { this.setPageZoom(this.pageState.zoom + 0.1); }
+    BtnZoomOut_Click() { this.setPageZoom(this.pageState.zoom - 0.1); }
 
     BtnSidebar_Click() { this.setSidebar(!this.sidebarVisible); }
 
@@ -2136,12 +2129,12 @@ class PaperForm extends Form {
         const page = this.currentPageNumber();
         const pages = Math.max(1, Pdf.pageCount(this.file.document));
         const top = this.pageAtTop();
-        if (this.pagesAt !== top) {
-            const previous = this.pagesAt;
-            this.pagesAt = top;
+        if (this.pageState.at !== top) {
+            const previous = this.pageState.at;
+            this.pageState.at = top;
             this.markPages(previous);
         }
-        if (this.pagesCount !== pages)
+        if (this.pageState.count !== pages)
             this.schedulePages();
         let text = "Page " + page + " of " + pages + " · " +
                    this.file.document.regions.length + " region" +
@@ -2336,8 +2329,8 @@ class PaperForm extends Form {
             this.timer.Stop();
         if (this.recoveryTimer)
             this.recoveryTimer.Stop();
-        if (this.zoomTimer)
-            this.zoomTimer.Stop();
+        if (this.pageState.zoomTimer)
+            this.pageState.zoomTimer.Stop();
         this.closing = true;
         this.forgetRecovery();
         if (this.runner)

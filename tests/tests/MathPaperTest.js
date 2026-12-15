@@ -77,6 +77,23 @@ class MathPaperTest extends Test {
         this.Eq(selection.indices(document).join(","), "2");
     }
 
+    /* The sheet's page view: zoom, the pages last drawn, and the Pages
+     * thumbnails with the page they mark. */
+    testSheetPages() {
+        const pages = new SheetPages();
+        this.Check(pages.zoom === 1 && pages.dirty && pages.thumbs.length === 0 &&
+                   pages.at === 0 && pages.count === 0, "a fresh page view");
+        pages.invalidate();
+        this.Check(pages.dirty, "invalidate");
+        pages.setThumbs([{ page: 1 }, { page: 2 }], 2, 1);
+        this.Check(!pages.dirty && pages.timer === null && pages.count === 2 &&
+                   pages.at === 1 && pages.thumbs.length === 2, "the thumbnails");
+        pages.mark(2);
+        this.Eq(pages.at, 2);
+        pages.setThumbs([], 0, 0);
+        this.Eq(pages.count, 0);
+    }
+
     /* The open paper and its file: path, read-only example, unsaved changes
      * and the name the window title uses. */
     testDocumentState() {

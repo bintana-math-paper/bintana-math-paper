@@ -503,11 +503,11 @@ export class SheetRunner {
     warmSheet(delay) {
         if (this.warmTimer || this.form.closing || !this.form.file.document || !this.form.PageSurface.Visible)
             return;
-        if (this.passJob || this.sceneWork.length || this.form.zoomTimer || this.form.session.resize)
+        if (this.passJob || this.sceneWork.length || this.form.pageState.zoomTimer || this.form.session.resize)
             return;
         this.warmTimer = Timer.After(delay || 20, () => {
             this.warmTimer = null;
-            if (this.passJob || this.sceneWork.length || this.form.zoomTimer ||
+            if (this.passJob || this.sceneWork.length || this.form.pageState.zoomTimer ||
                 this.form.session.resize || this.form.closing)
                 return;
             if (this.form.scrolling()) {

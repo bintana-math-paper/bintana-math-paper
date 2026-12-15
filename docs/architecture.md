@@ -952,6 +952,9 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`SheetPages` (in `lib/mathpaper/SheetPages.js`) owns the page-view state: the
+zoom and its timer, the pages last drawn, and the thumbnails with their page.
+
 `DocumentState` (in `lib/mathpaper/DocumentState.js`) owns the open document,
 its path, read-only example identity and unsaved flag, with clear/load/
 mark-saved and the title name; the window's `this.file` is one.

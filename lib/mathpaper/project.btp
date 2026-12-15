@@ -26,6 +26,7 @@
     "RegionSelection.js",
     "History.js",
     "SheetViews.js",
+    "SheetPages.js",
     "LaunchOptions.js",
     "DocumentState.js",
     "Raster.js",
