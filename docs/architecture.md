@@ -169,19 +169,23 @@ function the paper defines) is GiAC's exact answer, checked as `→`'s is
 (a letter, then `_` or digits): a longer word is no variable.  A name the
 paper does not define keeps the warning `not defined, kept as a symbol`.
 
-The directional derivative and tangent-plane calls (`Symbolic.calculus3`):
-`dirv(f, [x, y], [a, b], [u1, u2])` (also `dirq` toward a point, `dirr` on
-an angle in radians and `dirdg` in degrees) is `∇f(P) · u/|u|`;
-`tplane(f, [x, y], [a, b])` answers `z = f(P) + ∇f(P) · (X − P)`, and
-`tplanei(F = c, [x, y, z], [a, b, c])` the implicit surface's plane
-`∇F(P) · (X − P) = 0`, expanded.  The variables may be left out (the free
-names of `f` in `x, y, z` order are taken), and a point may be positional
-`[1, 2]` or named `[x=1, y=2]`.  GiAC computes the partial derivatives at
-the point; the answer is checked here with numbers: a difference quotient
-for the gradient in the directional derivative, and the value, normal and
-linearity of the plane at the point (the implicit form also requires the
-point on the surface).  These operations keep their formula card for Show
-steps; the step engine's own chains for them are still the sibling's to add.
+The student-facing operations (`Symbolic.calculus3`) sit on the paper's
+GiAC-complementary core (`grad`, `diff`, `dot`, `norm`, ...):
+`dirderiv(f, [x, y], [a, b], [u1, u2])` is `∇f(P) · u/|u|`, and
+`tangentplane(f, [x, y], [a, b])` answers the explicit plane
+`z = f(P) + ∇f(P) · (X − P)`, while `tangentplane(F = c, [x, y, z], [a, b, c])`
+answers the implicit surface's plane `∇F(P) · (X − P) = 0`, expanded: the two
+variables make it explicit, three make it implicit.  The variables may be
+left out (the free names of `f` in `x, y, z` order are taken), and a point
+may be positional `[1, 2]` or named `[x=1, y=2]`.  GiAC computes the partial
+derivatives at the point; the answer is checked here with numbers: a
+difference quotient for the gradient in the directional derivative, and the
+value, normal and linearity of the plane at the point (the implicit form
+also requires the point on the surface).  The FlowCE spellings `dirv`,
+`dirq`, `dirr`, `dirdg`, `tplane` and `tplanei` stay as aliases; the Catalog
+offers only the two descriptive operations, and each has its formula card
+for Show steps.  The step engine's own chains for them are still the
+sibling's to add.
 
 A source that is a `dsolve` call is GiAC's `desolve` first
 (`Symbolic.dsolve`), then solved by `OdeSolve`, whose algebra is GiAC's too, which
@@ -1119,8 +1123,8 @@ under its title in the steps list, and `PaperForm.addSteps` writes it into
 the paper as a display-only math region before the rule's line; when the
 parser cannot read it (a `±` root) it stays as a `Formula: …` text line.
 The operation's `StepSource.formulaCard` (implicit differentiation,
-directional derivatives, tangent planes) is the reference card above the
-chain; it is shown even when the step engine refuses the operation, and
+`dirderiv`, `tangentplane`, and their FlowCE aliases) is the reference card
+above the chain; it is shown even when the step engine refuses the operation, and
 **Insert in the paper** writes it as the first text region of the block.
 The engine is unitless: `StepSource.
 unitNames` finds the literal units a formula writes (`3 m/s^2` is a quantity;

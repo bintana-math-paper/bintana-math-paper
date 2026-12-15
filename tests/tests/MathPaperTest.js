@@ -556,10 +556,13 @@ class MathPaperTest extends Test {
      * numbers and with a formula card for Show steps. */
     testCalculus3() {
         const cards = [
+            ["dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4])", "Directional derivative"],
             ["dirv(x^2 + y^2, [x, y], [1, 2], [3, 4])", "Directional derivative"],
             ["dirq(x^2 + y^2, [x, y], [1, 2], [4, 6])", "Directional derivative"],
             ["dirr(x^2 + y^2, [x, y], [1, 2], pi/2)", "Directional derivative"],
             ["dirdg(x^2 + y^2, [x, y], [1, 2], 90)", "Directional derivative"],
+            ["tangentplane(x^2 + y^2, [x, y], [1, 2])", "Tangent plane"],
+            ["tangentplane(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3])", "Tangent plane"],
             ["tplane(x^2 + y^2, [x, y], [1, 2])", "Tangent plane"],
             ["tplanei(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3])", "Tangent plane"]
         ];
@@ -577,6 +580,7 @@ class MathPaperTest extends Test {
         const document = this.doc();
         const sources = [
             ["x := 2", null, ""], ["y := 3", null, ""],
+            ["dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4]) =", "4.4", ""],
             ["dirv(x^2 + y^2, [x, y], [1, 2], [3, 4]) =", "4.4", ""],
             ["dirv(x^2 + y^2, [x, y], [1, 2], [3, 4]) →", "22 ∕ 5", ""],
             ["dirv(x^2 + y^2, [1, 2], [3, 4]) =", "4.4", ""],
@@ -584,6 +588,11 @@ class MathPaperTest extends Test {
             ["dirr(x^2 + y^2, [x, y], [1, 2], pi/2) =", "4", ""],
             ["dirdg(x^2 + y^2, [x, y], [1, 2], 90) =", "4", ""],
             ["tplane(x^2 + y^2, [x, y], [x=1, y=2]) =", "z = 2x + 4y − 5", ""],
+            ["tangentplane(x^2 + y^2, [x, y], [1, 2]) =", "z = 2x + 4y − 5", ""],
+            ["tangentplane(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3]) =",
+             "2x + 4y + 6z = 28", ""],
+            ["tangentplane(x^2 + y^2 + z^2 = 14, [1, 2, 3]) =",
+             "2x + 4y + 6z = 28", ""],
             ["tplanei(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3]) =",
              "2x + 4y + 6z = 28", ""],
             ["dirv(x^2 + y^2, [x, y], [1, 2], [0, 0]) =", null,
@@ -604,7 +613,7 @@ class MathPaperTest extends Test {
             if (entry[1] !== null)
                 this.Eq(region.result, entry[1], entry[0]);
         });
-        this.Eq(document.regions[8].resultTree.type, "binary",
+        this.Eq(document.regions[10].resultTree.type, "binary",
                 "a tangent plane is a relation");
     }
 
