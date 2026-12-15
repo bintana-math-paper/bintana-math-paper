@@ -2907,6 +2907,9 @@ class MathPaperTest extends Test {
         this.Eq(Mathml.source(
             "<math><mtext><![CDATA[sin]]></mtext><mo>(</mo><mi>x</mi><mo>)</mo></math>"),
             "sin(x)");
+        this.Eq(Mathml.source(
+            "<math><m:r><m:t>2</m:t></m:r><m:r><m:t>+</m:t></m:r>" +
+            "<m:r><m:t>x</m:t></m:r></math>"), "2 + x");
         this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));

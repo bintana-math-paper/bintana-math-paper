@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML unknown leaf elements keep their text.**  A namespaced/simple
+  run such as `<m:r><m:t>x</m:t></m:r>` imports its literal text (`2 + x`)
+  instead of an empty row; every element the walker does not name with
+  children falls back to its decoded text.
 - **`sin² x` without parentheses and `&leq;`/`&geq;`/`&neq;`.**  The
   exponent-before-argument call rule also accepts a bare next argument
   (`sin² x` is `(sin(x))^(2)`), and the entity table aliases the `leq`,
