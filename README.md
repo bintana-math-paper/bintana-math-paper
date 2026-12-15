@@ -920,7 +920,9 @@ needs plain arithmetic, without units.  A function the paper defines, also
 by cases (`h(x, y) := cases([x^2 + y^2, x >= 0; -x^2 + y^2])`), is
 written out with its arguments, so it is plain arithmetic too, in a 3D plot
 and in a 2D plot's implicit curves and families (`h(x, y) = C, C = 0, 25,
-100`).  The three axes have equal units unless the z range is more than
+100`).  A surface may also be written piecewise directly:
+`z = cases([x^2 + y^2, x >= 0; -x^2 + y^2])` (with a final else row) or
+`z = if(x >= 0, x^2 + y^2, -x^2 + y^2)`.  The three axes have equal units unless the z range is more than
 twice the wider of x and y, or under a quarter of it: then z is drawn
 shorter or longer by a whole ratio, written beside the axis, `z (1:8)` for
 z = y² − x² on [−8, 8]², `z (×3)` for sin(x)/x; the numbers on the axis

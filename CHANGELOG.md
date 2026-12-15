@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A piecewise 3D surface directly in its equation.**  `z = cases([x² + y²,
+  x ≥ 0; −x² + y²])` (with a final else row) and `z = if(x ≥ 0, x² + y²,
+  −x² + y²)` now work in a 3D plot's surface, not only through a paper
+  function: `Scene3D.bodyConstraints` ignores comparisons inside a call's
+  parentheses, and a surface's `cases` becomes nested `if`s before it is
+  compiled.  A `cases` without an else row says it needs one.
 - **Critical points at a kink or a cone's vertex.**  A cell whose gradient
   changes sign but where Newton fails (an `abs(x)` corner, `sqrt(x^2 + y^2)`
   at the origin) is searched without derivatives by a pattern search on `f`
@@ -53,7 +59,7 @@
   the formula does not state.  The region evaluates the formula inside the
   wrapper, and a malformed condition is the region's error.  `StepSource`
   gains `assumptions`, `conditionNames`, `missingConditions` and
-  `conditionEngine` (249 tests).
+  `conditionEngine` (250 tests).
 - **Simplify and Expand in the Math menu.**  The engine already answered
   `simplify`, `expand` and `normal` through GiAC, each checked with numbers;
   only `factor` was reachable.  **Math > Simplify** and **Math > Expand** wrap

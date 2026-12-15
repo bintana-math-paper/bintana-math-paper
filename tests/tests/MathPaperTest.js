@@ -7685,6 +7685,53 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
+    /* A surface can be piecewise directly: cases([...]) (with a final else
+     * row) and if(...) are explicit z = f(x, y), not mistaken for an
+     * inequality body because their comparisons sit inside parentheses. */
+    testPlot3DPiecewise() {
+        const document = this.doc();
+        const cases = this.plot3d([{ equation: "z = cases([x^2 + y^2, x >= 0; -x^2 + y^2])" }],
+            { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] } });
+        cases.curve = null;
+        const directIf = this.plot3d([{ equation: "z = if(x >= 0, x^2 + y^2, -x^2 + y^2)" }],
+            { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] } });
+        directIf.curve = null;
+        const threeRows = this.plot3d([{ equation: "z = cases([x + y, x < 0; x^2, x < 1; 2])" }],
+            { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] } });
+        threeRows.curve = null;
+        const noElse = this.plot3d([{ equation: "z = cases([x, x < 0])" }]);
+        noElse.curve = null;
+        document.regions.push(cases, directIf, threeRows, noElse);
+        this.engine.evaluateDocument(document);
+        this.Eq(cases.error, "");
+        this.Eq(directIf.error, "");
+        this.Eq(threeRows.error, "");
+        const surface = cases.scene.surfaces[0], alt = directIf.scene.surfaces[0];
+        this.Eq(surface.kind, "z");
+        this.Eq(alt.kind, "z");
+        this.Check(this.near(surface.G(2, 0, 4), 0, 1e-9) &&
+                   this.near(surface.G(-2, 0, -4), 0, 1e-9),
+                   "the cases branches, x >= 0 and the else");
+        this.Check(this.near(alt.G(2, 0, 4), 0, 1e-9) &&
+                   this.near(alt.G(-2, 0, -4), 0, 1e-9),
+                   "the if branches");
+        const many = threeRows.scene.surfaces[0];
+        this.Check(this.near(many.G(-2, 0, -2), 0, 1e-9) &&
+                   this.near(many.G(0.5, 0, 0.25), 0, 1e-9) &&
+                   this.near(many.G(1.5, 0, 2), 0, 1e-9),
+                   "three cases rows reach their branches");
+        this.Check(noElse.error.indexOf("final else row") >= 0, noElse.error);
+        this.Eq(Scene3D.bodyConstraints("z = if(x >= 0, 1, 2)"), null,
+                "a nested comparison is not a body inequality");
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-piecewise.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, cases));
+        this.Check(File.Info(png).Size > 20000, "the piecewise surface draws");
+        File.Delete(png);
+    }
+
     /* examples/3d-plots.mpaper: every statement is followed by its figure,
      * and the seven figures are calculated without an error. */
     testPlot3DExample() {
