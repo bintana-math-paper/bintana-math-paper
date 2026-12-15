@@ -6036,6 +6036,24 @@ class MathPaperTest extends Test {
         this.Check(plainLines[plainLines.length - 1].y +
                    Pdf.textCaret(paragraph, paragraph.model.text.length).height <=
                    paragraph.height + 2, "the lines fit the reserved height");
+
+        const richParagraph = Pdf.textLayout({ type: "text", rich: true,
+            source: "The quick **brown fox jumps** over the lazy dog. Pack my box " +
+                    "with five dozen *liquor jugs*. How vexingly quick daft zebras jump!" },
+            200, styles);
+        const richLines = Pdf.textLines(richParagraph.blocks[0],
+                                        richParagraph.font, richParagraph);
+        this.Check(richLines !== null && richLines.length > 1,
+                   "the rich paragraph splits at its lines");
+        this.Check(richLines[0].text.indexOf("<b>") >= 0 ||
+                   richLines.some((line) => line.text.indexOf("<b>") >= 0),
+                   "the markup runs survive the split");
+        this.Check(richLines[1].y > richLines[0].y,
+                   "the rich lines step down too");
+        const richPlain = new Regex(/<[^>]+>/g).Replace(
+            richLines.map((line) => line.text).join(""), "");
+        this.Eq(richPlain, richParagraph.model.text,
+                "the lines cover the whole block");
     }
 
     testPageBreak() {
