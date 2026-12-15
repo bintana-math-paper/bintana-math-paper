@@ -29,6 +29,7 @@
     "SheetPages.js",
     "FindState.js",
     "EditTrail.js",
+    "MathAssist.js",
     "LaunchOptions.js",
     "DocumentState.js",
     "Raster.js",

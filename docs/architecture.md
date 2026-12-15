@@ -952,6 +952,10 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`MathAssist` (in `lib/mathpaper/MathAssist.js`) gives a formula's completion
+words and the hover help for a slot (a function's signature or a definition/
+unit/constant), without the editor widgets.
+
 `EditTrail` (in `lib/mathpaper/EditTrail.js`) owns an in-place editor's local
 undo history and its bounded length; `MathRegion` keeps one.
 

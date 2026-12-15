@@ -1666,6 +1666,31 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* Completion words and hover help for a formula, apart from the widgets. */
+    testMathAssist() {
+        const words = ["sin", "sqrt", "cos", "sinh", "tan", "sec"];
+        this.Eq(MathAssist.completions(words, "s", false).length, 0);
+        this.Eq(MathAssist.completions(words, "s", true).join(","), "sin,sqrt,sinh,sec");
+        this.Eq(MathAssist.completions(words, "si", false).join(","), "sin,sinh");
+        this.Eq(MathAssist.completions(words, "sin", false).join(","), "sinh");
+        this.Eq(MathAssist.completions(words, "zz", false).length, 0);
+        const many = [];
+        for (let i = 0; i < 20; i++)
+            many.push("word" + i);
+        this.Eq(MathAssist.completions(many, "wo", false).length, 8);
+
+        const ast = MathAst.parse("sin(x) + mass");
+        const call = ast.left, arg = call.args[0], mass = ast.right;
+        const sinHelp = Catalog.help("sin");
+        this.Eq(MathAssist.help(ast, { kind: "leaf", node: arg }, null), sinHelp);
+        this.Eq(MathAssist.help(ast, { kind: "leaf", node: call }, null), sinHelp);
+        this.Eq(MathAssist.help(ast, { kind: "leaf", node: mass },
+                                (name) => name === "mass" ? "mass = 2 kg" : ""),
+               "mass = 2 kg");
+        this.Check(Catalog.help("kg").indexOf("kilogram") >= 0, Catalog.help("kg"));
+        this.Eq(MathAssist.help(ast, null, null), "");
+    }
+
     /* An editor's local undo trail: bounded history, redo side, and a new
      * edit dropping the future. */
     testEditTrail() {

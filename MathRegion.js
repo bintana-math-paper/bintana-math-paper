@@ -2115,17 +2115,7 @@ class MathRegion extends Component {
             this.closeCompletion();
             return;
         }
-        const prefix = word.text.toLowerCase();
-        const matches = [];
-        for (let i = 0; i < this.completion.length; i++) {
-            const item = this.completion[i];
-            if (item.toLowerCase().indexOf(prefix) === 0 &&
-                item !== word.text) {
-                matches.push(item);
-                if (matches.length >= 8)
-                    break;
-            }
-        }
+        const matches = MathAssist.completions(this.completion, word.text, force);
         if (!matches.length) {
             this.closeCompletion();
             return;
@@ -2189,38 +2179,7 @@ class MathRegion extends Component {
         const slot = this.slotAtPoint(x, y);
         if (!slot)
             return "";
-        let node = MathEdit.target(slot);
-        if (!node)
-            return "";
-        /* A name the paper defines answers with its value and region, and a
-         * unit or constant with Catalog's help. */
-        if (node.type === "sym" && this.definitionOf) {
-            const defined = this.definitionOf(node.name);
-            if (defined)
-                return defined;
-        }
-        if (node.type === "call") {
-            const defined = this.definitionOf && this.definitionOf(node.name);
-            return defined || Catalog.help(node.name);
-        }
-        let parent = MathEdit.parentOf(this.ast, node);
-        while (parent) {
-            if (parent.type === "call") {
-                const defined = this.definitionOf && this.definitionOf(parent.name);
-                return defined || Catalog.help(parent.name);
-            }
-            if (parent === this.ast)
-                break;
-            node = parent;
-            parent = MathEdit.parentOf(this.ast, node);
-        }
-        if (slot.kind === "leaf" && slot.node && slot.node.type === "sym") {
-            const defined = this.definitionOf && this.definitionOf(slot.node.name);
-            if (defined)
-                return defined;
-            return Catalog.help(slot.node.name);
-        }
-        return "";
+        return MathAssist.help(this.ast, slot, this.definitionOf);
     }
 
     /* ------------------------------------------------------------ drawing */
