@@ -669,8 +669,10 @@ selected, like an inserted derivation.
   (`if`, `mod`, `rem`) and **Symbolic** (`factor`, `simplify`, `expand`,
   `normal`) groups, with Comparison keeping the relations and Functions the
   ordinary functions.
-- Remaining: style-sensitive names (two variables that differ only by style
-  still share one name) and a true print layout for text.
+- Done by choice: names are style-insensitive (two `x`s with different
+  equation styles are the same variable); distinct names use literal
+  subscripts such as `v_0`, `v_1`, which the parser, definitions and engine
+  read as names.  Remaining: a true print layout for text.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported
