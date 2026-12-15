@@ -632,6 +632,7 @@ class MathPaperTest extends Test {
         const document = this.doc();
         for (const source of ["solve(x^2 + 1 = 0, x) =",
                               "solve(x^2 + x + 1 = 0, x) =",
+                              "solve(x^3 + 1 = 0, x) =",
                               "solve(x^2 - 4 = 0, x) ="])
             this.math(document, source);
         this.engine.evaluateDocument(document);
@@ -641,7 +642,9 @@ class MathPaperTest extends Test {
         this.Eq(r[1].error, "");
         this.Check(r[1].result.indexOf("√(3)") >= 0 &&
                    r[1].result.indexOf("i") >= 0, r[1].result);
-        this.Eq(r[2].result, "[−2  2]");
+        this.Check(r[2].result.indexOf("−1") >= 0 &&
+                   r[2].result.indexOf("√(3)") >= 0, r[2].result);
+        this.Eq(r[3].result, "[−2  2]");
     }
 
     /* A reason belongs to its region: a failed integral's diagnostic does

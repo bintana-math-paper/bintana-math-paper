@@ -14,10 +14,11 @@
   every sample in cell 0 there, while a query's cell followed its coordinate;
   the search walked up to seven rings of empty cells.  `y = 0` with `z = x`
   now draws in about 0.11 s instead of 1.0 s.
-- **Complex roots from `solve`.**  When GiAC's `solve` returns no real root,
-  the paper asks `csolve` and checks each root by substituting it with complex
-  arithmetic: `solve(x^2 + 1 = 0, x) =` is `[i  −i]`, and
-  `solve(x^2 + x + 1 = 0, x)` shows its `√(3)` conjugate pair.
+- **Complex roots from `solve`.**  The paper asks `csolve` and checks each
+  root by substituting it with complex arithmetic: `solve(x^2 + 1 = 0, x) =`
+  is `[i  −i]`, and `solve(x^3 + 1 = 0, x)` answers all three roots including
+  its `√(3)` conjugate pair (the simplify step now simplifies the `csolve`
+  call, not the `solve` that had dropped them).
 - **The double factorial `5!!`.**  `n!!` is now n(n−2)… (15 for `5!!`,
   48 for `6!!`, 1 for `0!!`); `(5!)!` is still 120!, and a negative whole
   number is the region's error.  Parsed in MathAst, written back as `!!`,
