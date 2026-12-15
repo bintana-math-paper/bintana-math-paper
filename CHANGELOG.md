@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **MathML imports floor, ceiling and norm fences.**  `&lfloor;`/`&rfloor;`,
+  `&lceil;`/`&rceil;` and `&Vert;` pairs import as `floor(...)`,
+  `ceil(...)` and `norm(...)`; the entity table also knows angle brackets,
+  `&cdot;`, `&cdots;`, `&ldots;`, `&nabla;`, `&partial;`, `&forall;`,
+  `&exists;`, `&in;`, `&notin;`, `&cup;`, `&cap;` and `&empty;`.
 - **MathML imports named entities and invisible operators.**  `Mathml.decode`
   now reads common named MathML/HTML entities (Greek letters, `&pi;`,
   `&minus;`, `&times;`, `&le;`/`&ge;`/`&ne;`, `&sum;`, `&int;`, `&infin;`,

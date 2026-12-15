@@ -2772,6 +2772,19 @@ class MathPaperTest extends Test {
             "<math><mi>sin</mi><mo>&ApplyFunction;</mo><mo>(</mo>" +
             "<mi>&alpha;</mi><mo>)</mo></math>") !== null,
             "named entities import as a parsable formula");
+        /* floor, ceiling and norm fences from LaTeX-like MathML */
+        this.Eq(Mathml.source(
+            "<math><mrow><mo>&lfloor;</mo><mfrac><mi>x</mi><mn>2</mn></mfrac>" +
+            "<mo>&rfloor;</mo></mrow></math>"), "floor((x)/(2))");
+        this.Eq(Mathml.source(
+            "<math><mrow><mo>&lceil;</mo><mi>x</mi><mo>&rceil;</mo></mrow></math>"),
+            "ceil(x)");
+        this.Eq(Mathml.source(
+            "<math><mrow><mo>&Vert;</mo><mi>v</mi><mo>&Vert;</mo></mrow></math>"),
+            "norm(v)");
+        this.Check(Mathml.parseSource(
+            "<math><mrow><mo>&lceil;</mo><mi>x</mi><mo>&rceil;</mo></mrow></math>") !== null,
+            "the ceiling fence parses");
         this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));
