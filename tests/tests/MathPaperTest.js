@@ -1666,6 +1666,26 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* `5!!` is the double factorial 15; `(5!)!` is still 120!. */
+    testDoubleFactorial() {
+        const document = this.doc();
+        for (const source of ["5!! =", "6!! =", "0!! =", "(3!)! =", "5! + 3!! =", "(-1)!! ="])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[0].result, "15");
+        this.Eq(r[1].result, "48");
+        this.Eq(r[2].result, "1");
+        this.Eq(r[3].result, "720");
+        this.Eq(r[4].result, "123");
+        this.Check(r[5].error.indexOf("double factorial") >= 0, r[5].error);
+        this.Eq(MathAst.source(MathAst.parse("5!! + (3!)!")), "5!! + (3!)!");
+        this.Eq(MathAst.parse("5!!").op, "!!");
+        this.Check(Mathml.math("5!!").indexOf("<mo>!!</mo>") > 0, Mathml.math("5!!"));
+        const compiled = new Engine().sampleNow("t!!", 0, 4, 5, "t");
+        this.Eq(compiled.join(","), "1,1,2,3,8");
+    }
+
     /* Numeric's result is drawn from the Formatter's tree: the text stays
      * as it was (1.844674407E19), the drawing writes × 10^19. */
     testResultTree() {

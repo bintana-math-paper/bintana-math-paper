@@ -9,6 +9,10 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **The double factorial `5!!`.**  `n!!` is now n(n−2)… (15 for `5!!`,
+  48 for `6!!`, 1 for `0!!`); `(5!)!` is still 120!, and a negative whole
+  number is the region's error.  Parsed in MathAst, written back as `!!`,
+  drawn by MathLayout, checked by SymbolicCheck and compiled for plots.
 - **Angle rates convert to frequencies in turns.**  `1 rpm to Hz` is
   `0.01666666667 Hz` (1/60 Hz) and `1 Hz to rad/s` is `6.283185307 rad/s`
   (2π rad/s), instead of `0.1047197551 Hz⋅rad` and `1 rad ∕ s ∕ rad`;
