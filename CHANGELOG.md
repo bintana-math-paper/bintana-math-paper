@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML angle fences and `mid` bars.**  `⟨…⟩` pairs (and an `mfenced`
+  with those open/close) import as parentheses; `&mid;`, `&VerticalLine;`
+  and U+2223/U+2758 bars work like `|`, so a matrix between them is still a
+  determinant.
 - **MathML reads CDATA text.**  `<mtext><![CDATA[sin]]></mtext>` is read as
   its literal text (before, the CDATA marker was taken for a tag and the
   text lost); `sin` in CDATA followed by `(x)` imports as `sin(x)`.

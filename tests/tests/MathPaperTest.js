@@ -2813,6 +2813,17 @@ class MathPaperTest extends Test {
         this.Eq(Mathml.source(
             "<math><mfenced open=\"|\" close=\"|\"><mi>x</mi></mfenced></math>"),
             "abs(x)");
+        this.Eq(Mathml.source(
+            "<math><mrow><mo>&lang;</mo><mi>x</mi><mo>&rang;</mo></mrow></math>"),
+            "(x)");
+        this.Eq(Mathml.source(
+            "<math><mfenced open=\"⟨\" close=\"⟩\"><mi>x</mi></mfenced></math>"),
+            "(x)");
+        this.Eq(Mathml.source(
+            "<math><mrow><mo>&mid;</mo><mtable><mtr><mtd><mn>1</mn></mtd>" +
+            "<mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd>" +
+            "<mtd><mn>4</mn></mtd></mtr></mtable><mo>&mid;</mo></mrow></math>"),
+            "det([1, 2; 3, 4])");
         /* the division sign is the paper's slash, and InvisibleComma drops */
         this.Eq(Mathml.source(
             "<math><mfrac><mrow><mi>a</mi><mo>&divide;</mo><mi>b</mi></mrow>" +
