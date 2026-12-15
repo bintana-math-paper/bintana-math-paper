@@ -37,8 +37,7 @@ class MathRegion extends Component {
         this.editorBox = null;
         this.editorAt = null;
         this.syncing = false;
-        this.history = [];
-        this.future = [];
+        this.trail = new EditTrail();
         this.inlineResult = "";
         this.spaceStart = null;
         this.onToText = null;
@@ -387,34 +386,31 @@ class MathRegion extends Component {
     recordEdit(source) {
         const snapshot = this.snapshotEdit(source);
         this.editBefore = snapshot.source;
-        this.history.push(snapshot);
-        if (this.history.length > 100)
-            this.history.shift();
-        this.future = [];
+        this.trail.record(snapshot);
         this.updateEditButtons();
     }
 
     updateEditButtons() {
-        BtnEditUndo.Enabled = this.history.length > 0;
-        BtnEditRedo.Enabled = this.future.length > 0;
+        BtnEditUndo.Enabled = this.trail.canUndo;
+        BtnEditRedo.Enabled = this.trail.canRedo;
     }
 
     undoEdit() {
-        if (!this.history.length)
+        if (!this.trail.canUndo)
             return;
         this.editBefore = null;
-        const snapshot = this.history.pop();
-        this.future.push(this.snapshotEdit());
-        this.restoreEdit(snapshot);
+        const snapshot = this.trail.undo(this.snapshotEdit());
+        if (snapshot)
+            this.restoreEdit(snapshot);
     }
 
     redoEdit() {
-        if (!this.future.length)
+        if (!this.trail.canRedo)
             return;
         this.editBefore = null;
-        const snapshot = this.future.pop();
-        this.history.push(this.snapshotEdit());
-        this.restoreEdit(snapshot);
+        const snapshot = this.trail.redo(this.snapshotEdit());
+        if (snapshot)
+            this.restoreEdit(snapshot);
     }
 
     wrapSelected(kind) {

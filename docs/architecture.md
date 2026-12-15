@@ -952,6 +952,9 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`EditTrail` (in `lib/mathpaper/EditTrail.js`) owns an in-place editor's local
+undo history and its bounded length; `MathRegion` keeps one.
+
 `FindState` (in `lib/mathpaper/FindState.js`) owns Find's options, query
 identity, current match and the occurrences it reads from the document.
 

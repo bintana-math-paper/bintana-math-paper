@@ -1666,6 +1666,29 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* An editor's local undo trail: bounded history, redo side, and a new
+     * edit dropping the future. */
+    testEditTrail() {
+        const trail = new EditTrail(2);
+        this.Check(!trail.canUndo && !trail.canRedo, "a fresh trail");
+        trail.record({ source: "a" });
+        trail.record({ source: "b" });
+        trail.record({ source: "c" });
+        this.Eq(trail.history.length, 2);
+        this.Eq(trail.history[0].source, "b");
+        const back = trail.undo({ source: "d" });
+        this.Eq(back.source, "c");
+        this.Check(trail.canRedo && trail.canUndo, "after undo");
+        const forward = trail.redo({ source: "c" });
+        this.Eq(forward.source, "d");
+        this.Check(!trail.canRedo, "after redo");
+        trail.record({ source: "e" });
+        this.Check(!trail.canRedo, "a new edit drops the redo side");
+        this.Eq(trail.undo({}).source, "e");
+        trail.clear();
+        this.Check(!trail.canUndo && !trail.canRedo, "clear");
+    }
+
     /* `5!!` is the double factorial 15; `(5!)!` is still 120!. */
     testDoubleFactorial() {
         const document = this.doc();
