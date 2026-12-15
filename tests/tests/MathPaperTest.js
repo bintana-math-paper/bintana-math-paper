@@ -2747,6 +2747,12 @@ class MathPaperTest extends Test {
             "<math><mrow><mi>a</mi><mo>&leq;</mo><mi>b</mi><mo>&geq;</mo>" +
             "<mi>c</mi></mrow></math>"), "a <= b >= c");
         this.Eq(Mathml.source(
+            "<math><mrow><mi>x</mi><mo>&equiv;</mo><mn>1</mn></mrow></math>"),
+            "x = 1");
+        this.Eq(Mathml.source(
+            "<math><mrow><mn>2</mn><mo>∙</mo><mi>x</mi></mrow></math>"),
+            "2 * x");
+        this.Eq(Mathml.source(
             "<math><mrow><munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo>" +
             "<msup><mn>0</mn><mo>+</mo></msup></mrow></munder><mfrac><mn>1</mn>" +
             "<mi>x</mi></mfrac></mrow></math>"), "limit((1)/(x), x, 0, 1)");
