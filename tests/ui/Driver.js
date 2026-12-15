@@ -1093,6 +1093,117 @@ function* phaseXlsx(form) {
           savedData ? savedData.source : "missing");
 }
 
+/* Insert > 3D plot opens its settings: S2 translucent and with normals, a
+ * helix in the points box, a drag on the preview, then turns on the sheet and
+ * the caballera view from Ctrl+click. */
+function* phasePlot3d(form) {
+    const path = scratchPath("plot3d.mpaper");
+    form.newDocument(makeDocument("3D plot test", []), path);
+    yield;
+    form.MnuInsertPlot3d.Click();
+    let dlg = yield* nextForm(form);
+    check("Insert > 3D plot opens its settings",
+          !!dlg && dlg.Text === "3D plot settings",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    yield* until(() => !!dlg.data, 200);
+    check("the preview built its scene", !!dlg.data && !!dlg.data.scene,
+          dlg.PreviewStatus.Text);
+    if (!dlg.data || !dlg.data.scene) return;
+    dlg.See2.Active = true;
+    dlg.Normal2.Index = 1;
+    dlg.PointsText.Text = "H: (2cos(t), 2sin(t), t/2), 0 <= t <= 2pi";
+    yield;
+    dlg.Preview_MouseDown(800, 250, 1);
+    dlg.Preview_MouseMove(780, 235);
+    dlg.Preview_MouseMove(750, 220);
+    dlg.Preview_MouseMove(730, 210);
+    dlg.Preview_MouseUp();
+    yield;
+    check("dragging the preview leaves a rotation",
+          !!dlg.view() && Array.isArray(dlg.view().rotation),
+          JSON.stringify(dlg.view()));
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    yield* until(() => regionIndex(form, "plot3d") >= 0);
+    const plotIndex = regionIndex(form, "plot3d");
+    check("the 3D plot region is in the paper", plotIndex >= 0,
+          form.Status.Text);
+    if (plotIndex < 0) return;
+    let region = form.file.document.regions[plotIndex];
+    eq("the first surface is the cone", region.surfaces[0].equation,
+       "z = sqrt(x^2 + y^2)");
+    eq("the side panel is cut-y0", region.panel, "cut-y0");
+    check("the drag left a rotation", !!region.view &&
+          Array.isArray(region.view.rotation), JSON.stringify(region.view));
+    eq("S2 is translucent", region.surfaces[1].translucent, true);
+    eq("S2 has normals", region.surfaces[1].normal, "n");
+    check("the helix is a path", !!region.paths && region.paths.length === 1 &&
+          region.paths[0].label === "H", JSON.stringify(region.paths));
+
+    yield* until(() => !Engine.passing && !!region.scene, 400);
+    check("the scene was built", !!region.scene, "no scene");
+    if (form.pageSelection !== plotIndex)
+        yield* clickRegion(form, plotIndex, 1);
+    const before = region.view.rotation.slice();
+    form.PageCanvas_KeyPress("Right", true, false, false);
+    yield;
+    form.PageCanvas_KeyPress("Right", true, false, false);
+    yield;
+    form.PageCanvas_KeyPress("Right", true, false, false);
+    yield;
+    const after = region.view.rotation.slice();
+    check("three Ctrl+Right presses turn the view 15 degrees about z",
+          after[0] === before[0] &&
+          ((before[1] - 15 - after[1] + 720) % 360) === 0,
+          JSON.stringify(before) + " -> " + JSON.stringify(after));
+    form.PageCanvas_KeyPress("Home", true, false, false);
+    yield;
+    eq("Ctrl+Home returns to the automatic view", region.view, undefined);
+
+    const rect = form.sheetRect(plotIndex);
+    const px = rect.x + rect.width / 2;
+    const py = rect.y + rect.height / 2;
+    form.PageCanvas_MouseDown(px, py, 1, true, false);
+    form.PageCanvas_MouseUp(px, py, 1, true, false);
+    dlg = yield* nextForm(form);
+    check("Ctrl+click opens the settings", !!dlg && dlg.Text === "3D plot settings",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.Projection.Index = 1;
+    dlg.Projection.Emit("Select");
+    yield;
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    yield* until(() => !!region.view && region.view.projection === "cavalier");
+    check("the caballera view is saved",
+          region.view.projection === "cavalier" &&
+          region.view.face === "front" &&
+          region.view.signs.join(",") === "1,1,1" &&
+          region.view.reduction === 0.5,
+          JSON.stringify(region.view));
+    if (form.pageSelection !== plotIndex)
+        yield* clickRegion(form, plotIndex, 1);
+    form.PageCanvas_KeyPress("Right", true, false, false);
+    yield;
+    check("a turn on the sheet leaves the caballera view",
+          !!region.view && Array.isArray(region.view.rotation) &&
+          !region.view.projection, JSON.stringify(region.view));
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    let savedPlot = null;
+    for (const item of saved.regions)
+        if (item.type === "plot3d") savedPlot = item;
+    check("the saved paper carries the 3D plot", !!savedPlot, path);
+    if (savedPlot) {
+        check("with its rotation and no caballera projection",
+              !!savedPlot.view && Array.isArray(savedPlot.view.rotation),
+              JSON.stringify(savedPlot.view));
+        eq("and its helix path", savedPlot.paths[0].label, "H");
+    }
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
@@ -1109,7 +1220,8 @@ const phases = [
     ["undo", phaseUndo],
     ["untitled", phaseUntitled],
     ["snap", phaseSnap],
-    ["xlsx", phaseXlsx]
+    ["xlsx", phaseXlsx],
+    ["plot3d", phasePlot3d]
 ];
 
 function report() {

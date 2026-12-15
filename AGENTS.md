@@ -121,14 +121,11 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
 # dialogs driven from tests/ui/Driver.js (document properties, result format,
 # text styles, commands, examples, table of contents, unsaved changes,
 # equation styles, facts, grouping, tags, palette, undo, untitled recovery,
-# snapping, xlsx import); MATH_UI_ONLY=document runs one phase
+# snapping, xlsx import, 3D plots); MATH_UI_ONLY=document runs one phase
 ./tests/ui.sh
 
 # Text typed where it prints: a dead-key accent, a bold word, a list
 ./tests/textedit.sh
-
-# Insert > 3D plot, a drag that turns its preview, the view in the saved paper
-./tests/plot3d.sh
 
 # The five intersection exercises as 3D plot regions, on the sheet
 ./tests/page.sh tests/plot3d.mpaper /tmp/plot3d

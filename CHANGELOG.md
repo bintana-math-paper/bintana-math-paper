@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The in-process window tests now cover 3D plot settings and turns, and C6
+  is done.**  The `plot3d` phase opens Insert > 3D plot, drives its real
+  settings dialog (S2 translucent, normals, helix path, preview drag, OK),
+  checks Ctrl+Right/Ctrl+Home and the caballera view from Ctrl+click, and
+  verifies the saved paper.  The remaining `xdotool` scripts are gesture
+  tests (typing, pointer drags, clipboard and drop).
 - **The in-process window tests now cover xlsx import.**
   `tests/ui/Driver.js`'s `xlsx` phase drops a minimal workbook built by
   `tests/ui.sh` on the sheet, checks the data region's source and verifies
