@@ -276,7 +276,7 @@ function Main() {
     if (mode === "run" && root && path) {
         const out = Parity.run(root);
         File.SaveJson(path, out);
-        Console.WriteLine("parity: froze " + Object.keys(out.answers).length +
+        Console.WriteLine("parity: froze " + Dictionary.Keys(out.answers).length +
                           " answers in " + path);
         return;
     }
