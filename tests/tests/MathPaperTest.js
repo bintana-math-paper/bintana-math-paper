@@ -2806,6 +2806,17 @@ class MathPaperTest extends Test {
         this.Eq(Mathml.source(
             "<math><mfenced open=\"|\" close=\"|\"><mi>x</mi></mfenced></math>"),
             "abs(x)");
+        /* the division sign is the paper's slash, and InvisibleComma drops */
+        this.Eq(Mathml.source(
+            "<math><mfrac><mrow><mi>a</mi><mo>&divide;</mo><mi>b</mi></mrow>" +
+            "<mn>2</mn></mfrac></math>"), "(a / b)/(2)");
+        this.Check(Mathml.parseSource(
+            "<math><mrow><mi>a</mi><mo>&divide;</mo><mi>b</mi></mrow></math>") !== null,
+            "the division sign imports as a parsable formula");
+        this.Eq(Mathml.source(
+            "<math><mrow><msub><mi>x</mi><mn>1</mn></msub>" +
+            "<mo>&InvisibleComma;</mo><msub><mi>x</mi><mn>2</mn></msub>" +
+            "</mrow></math>"), "x_1 x_2");
         this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));

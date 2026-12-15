@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML's division sign and invisible comma import as linear source.**
+  `<mo>÷</mo>` (U+00F7, also from `&divide;`) maps to the paper's `/`
+  instead of being left as a character the parser refuses, and
+  `&InvisibleComma;` is dropped like the other invisible separators.
 - **MathML vertical bars around a matrix import as a determinant.**  A
   `<mtable>` between `|` bars (or an `<mfenced open="|" close="|">`) was
   imported as `abs([...])`, which in the paper returns the matrix itself;
