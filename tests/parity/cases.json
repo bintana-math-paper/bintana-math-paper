@@ -279,6 +279,50 @@
    }
   },
   {
+   "id": "arithmetic/double-factorial-5",
+   "group": "arithmetic",
+   "source": "5!! =",
+   "reference": {
+    "value": "15.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(15)"
+   }
+  },
+  {
+   "id": "arithmetic/double-factorial-6",
+   "group": "arithmetic",
+   "source": "6!! =",
+   "reference": {
+    "value": "48.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(48)"
+   }
+  },
+  {
+   "id": "arithmetic/double-factorial-0",
+   "group": "arithmetic",
+   "source": "0!! =",
+   "reference": {
+    "value": "1.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mpf(1)"
+   }
+  },
+  {
+   "id": "arithmetic/factorial-of-factorial",
+   "group": "arithmetic",
+   "source": "(5!)! =",
+   "reference": {
+    "value": "6.68950291344912705758811805409e+198",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath",
+    "expression": "mp.factorial(120)"
+   }
+  },
+  {
    "id": "arithmetic/divide-by-zero",
    "group": "arithmetic",
    "source": "1/0 =",
@@ -3428,6 +3472,40 @@
     "equivalent": "x**2 + 3",
     "vars": [
      "x"
+    ]
+   }
+  },
+  {
+   "id": "symbolic/solve-real-pair",
+   "group": "symbolic",
+   "source": "solve(x^2 - 4 = 0, x) =",
+   "reference": {
+    "roots": [
+     "-2",
+     "2"
+    ]
+   }
+  },
+  {
+   "id": "symbolic/solve-complex-pair",
+   "group": "symbolic",
+   "source": "solve(x^2 + 1 = 0, x) =",
+   "reference": {
+    "roots": [
+     "i",
+     "-i"
+    ]
+   }
+  },
+  {
+   "id": "symbolic/solve-complex-cubic",
+   "group": "symbolic",
+   "source": "solve(x^3 + 1 = 0, x) =",
+   "reference": {
+    "roots": [
+     "-1",
+     "(1 + i*sqrt(3))/2",
+     "(1 - i*sqrt(3))/2"
     ]
    }
   },

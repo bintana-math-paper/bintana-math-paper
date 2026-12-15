@@ -304,6 +304,13 @@ def arithmetic():
     case("arithmetic/sqrt-negative", g, "sqrt(-4) =", {"equivalent": "2*I", "vars": []})
     case("arithmetic/complex-product", g, "(2 + 3i)*(1 - i) =",
          {"equivalent": "5 + I", "vars": []})
+    for name, source, mp in [
+        ("double-factorial-5", "5!!", "mpf(15)"),
+        ("double-factorial-6", "6!!", "mpf(48)"),
+        ("double-factorial-0", "0!!", "mpf(1)"),
+        ("factorial-of-factorial", "(5!)!", "mp.factorial(120)"),
+    ]:
+        case("arithmetic/" + name, g, source + " =", ref_number(mp))
     case("arithmetic/divide-by-zero", g, "1/0 =", error())
 
 
@@ -430,6 +437,15 @@ def symbolic():
     ]
     for i, (source, reference) in enumerate(rows):
         case("symbolic/%02d" % i, g, source + " =", reference)
+    # roots as a set, real or complex (a complex root is checked by
+    # substitution in the engine; the reference is SymPy's own numbers)
+    for name, source, roots in [
+        ("solve-real-pair", "solve(x^2 - 4 = 0, x)", ["-2", "2"]),
+        ("solve-complex-pair", "solve(x^2 + 1 = 0, x)", ["i", "-i"]),
+        ("solve-complex-cubic", "solve(x^3 + 1 = 0, x)",
+         ["-1", "(1 + i*sqrt(3))/2", "(1 - i*sqrt(3))/2"]),
+    ]:
+        case("symbolic/" + name, g, source + " =", {"roots": roots})
     # answers in special functions, which GiAC names otherwise (Zeta, Psi)
     for id, source, reference in [
         ("zeta-sum", "sum(1/k^3, 1, infinity, k)", "mp.zeta(3)"),

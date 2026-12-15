@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Parity cases for solve roots and double factorials.**  The corpus
+  (367 cases) pins the three complex roots of `solve(x^3 + 1 = 0, x)` and the
+  conjugate pair of `solve(x^2 + 1 = 0, x)` against SymPy root sets, plus
+  `5!!`, `6!!`, `0!!` and `(5!)!`; the frozen run is judged 363 right,
+  0 wrong, 1 missed (the known no-closed-form x³ tan⁴(x)).
 - **Nonlinear data fits try global starting points.**  An exponential, power
   or logistic fit starts from the data's own guess plus four deterministic
   spread points across its scale and sign and rate/sign variations around

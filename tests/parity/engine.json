@@ -216,6 +216,42 @@
       "error": "",
       "linear": "5 + i"
     },
+    "arithmetic/double-factorial-5": {
+      "result": "15",
+      "error": "",
+      "linear": "15",
+      "si": {
+        "value": 15,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/double-factorial-6": {
+      "result": "48",
+      "error": "",
+      "linear": "48",
+      "si": {
+        "value": 48,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/double-factorial-0": {
+      "result": "1",
+      "error": "",
+      "linear": "1",
+      "si": {
+        "value": 1,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "arithmetic/factorial-of-factorial": {
+      "result": "6.689502913E198",
+      "error": "",
+      "linear": "6.689502913E198",
+      "si": {
+        "value": 6.689502913e+198,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
     "arithmetic/divide-by-zero": {
       "result": "",
       "error": "division by zero"
@@ -2591,6 +2627,21 @@
       "result": "3 + x²",
       "error": "",
       "linear": "3 + x²"
+    },
+    "symbolic/solve-real-pair": {
+      "result": "[−2  2]",
+      "error": "",
+      "linear": "[-2 2]"
+    },
+    "symbolic/solve-complex-pair": {
+      "result": "[i  −i]",
+      "error": "",
+      "linear": "[i - i]"
+    },
+    "symbolic/solve-complex-cubic": {
+      "result": "[−1  (i ⋅ √(3) + 1) ∕ 2  ((−i) ⋅ √(3) + 1) ∕ 2]",
+      "error": "",
+      "linear": "[-1 (i ⋅ √(3) + 1) / (2 ((-i) ⋅ √(3) + 1)) / 2]"
     },
     "symbolic/zeta-sum": {
       "result": "1.202056903",

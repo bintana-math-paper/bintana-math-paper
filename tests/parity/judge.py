@@ -245,6 +245,41 @@ def judge_values(answer, reference):
     return "wrong", "%s, want %s" % (answer["result"], reference["values"])
 
 
+def judge_roots(answer, reference):
+    """A solve's roots as a set: each root the paper shows within 1e-9 of a
+    reference root (SymPy's own complex number), the counts equal."""
+    if answer.get("error"):
+        return "missed", "error: " + answer["error"]
+    if unanswered(answer):
+        return "open", unanswered(answer)
+    if unevaluated(answer):
+        return "wrong", unevaluated(answer)
+    parts = elements(answer.get("result", ""))
+    if parts is None:
+        return "wrong", "not a root list: " + answer["result"]
+    try:
+        got = [complex(sympy.N(sym(part), 40)) for part in parts]
+        want = [complex(sympy.N(sym(item), 40)) for item in reference["roots"]]
+    except Exception:
+        return "unread", answer["result"]
+    if len(got) != len(want):
+        return "wrong", "%s, want %d roots %s" % (answer["result"], len(want),
+                                                  reference["roots"])
+    used = [False] * len(want)
+    for value in got:
+        best = -1
+        for at, target in enumerate(want):
+            if used[at]:
+                continue
+            scale = max(1.0, abs(target))
+            if abs(value - target) <= 1e-9 * scale and best < 0:
+                best = at
+        if best < 0:
+            return "wrong", "%s, want %s" % (answer["result"], reference["roots"])
+        used[best] = True
+    return "right", ""
+
+
 def judge_complex(case, answer, reference):
     """A complex value: the answer's text (its last side, after ≈) as SymPy
     reads it, within the digits shown of the reference's modulus -- a part
@@ -281,6 +316,8 @@ def judge(case, answer):
         return judge_value(case, answer, reference)
     if "complex" in reference:
         return judge_complex(case, answer, reference)
+    if "roots" in reference:
+        return judge_roots(answer, reference)
     if "equivalent" in reference:
         return judge_equivalent(answer, reference)
     if "components" in reference:
