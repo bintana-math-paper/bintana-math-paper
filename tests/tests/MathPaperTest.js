@@ -8087,19 +8087,16 @@ class MathPaperTest extends Test {
         }
         this.Eq(plots[2].scene.curve.radius, undefined);
         this.Check(plots[4].scene.curve.closed, "the circle of the paraboloid and the plane");
-        /* placed by the flow, a paragraph has the room it takes a tenth
-         * narrower: the sheet's hinted fonts set lines wider than the PDF */
+        /* the flow reserves each paragraph at its printed width, and the
+         * PDF draws the sheet's own line breaks */
         Document.placeFlow(document);
-        let gaining = 0;
+        let paragraphs = 0;
         for (const text of document.regions.filter((r) => r.type === "text")) {
             const full = Pdf.height(text, text.width, document.mathStyles, document.textStyles);
-            const narrow = Pdf.height(text, text.width * 0.9, document.mathStyles,
-                                      document.textStyles);
-            this.Check(text.height >= narrow, "room for the sheet's lines: " + text.source.slice(0, 30));
-            if (narrow > full)
-                gaining++;
+            this.Eq(text.height, full, "the printed height is reserved: " + text.source.slice(0, 30));
+            paragraphs++;
         }
-        this.Check(gaining > 0, "some paragraph gains a line a tenth narrower");
+        this.Check(paragraphs > 0, "the paper has text paragraphs");
     }
 
     /* A surface is not cut where its formula has a removable singularity:

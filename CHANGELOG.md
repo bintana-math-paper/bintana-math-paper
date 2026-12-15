@@ -8,7 +8,9 @@
   `Pdf.textLines` takes the sheet's `Text.Lines` breaks or, for a rich block,
   reads the layout at its visible offsets and slices `Rich.markupRange` for
   each line; `Pdf.drawText` draws each line at those positions (alignment
-  still by `Text.Width`).
+  still by `Text.Width`).  The old flow placement no longer measures text a
+  tenth narrower (`textSlack`), since the printed lines are now the sheet's
+  and every paragraph's reserved height is its actual printed height.
 - **MathML prime derivatives import as `diff`.**  `f′(x)` imports as
   `diff(f(x), x)` and `f″(x)` (or a bare `f″ x` after ApplyFunction) as
   `diff(f(x), x, 2)`, when the argument is a single name.
