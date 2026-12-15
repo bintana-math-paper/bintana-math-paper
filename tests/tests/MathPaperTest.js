@@ -6017,6 +6017,25 @@ class MathPaperTest extends Test {
         const centred = Pdf.textLayout({ type: "text", source: "x", align: "center",
                                          style: "body" }, 300, styles);
         this.Check(Pdf.textCaret(centred, 0).x > 100, "a centred line starts centred");
+
+        /* a plain paragraph's print lines are the sheet's lines, with the
+         * caret offsets as their y; a markup block has no per-line list */
+        const paragraph = Pdf.textLayout({ type: "text", style: "body",
+            source: "The quick brown fox jumps over the lazy dog. Pack my box " +
+                    "with five dozen liquor jugs. How vexingly quick daft zebras jump!" },
+            200, styles);
+        const plainLines = Pdf.textLines(paragraph.blocks[0], paragraph.font);
+        const sheetLines = Text.Lines(paragraph.blocks[0].text, paragraph.font,
+                                      { Width: paragraph.blocks[0].options.Width });
+        this.Check(plainLines !== null && plainLines.length === sheetLines.length &&
+                   plainLines.length > 1, "the print lines match the sheet lines");
+        this.Eq(plainLines.map((line) => line.text).join("|"), sheetLines.join("|"));
+        this.Check(plainLines[1].y > plainLines[0].y, "the lines step down by the layout");
+        this.Eq(Pdf.textLines({ text: "**bold**", options: { Width: 200, Markup: true } },
+                              paragraph.font), null);
+        this.Check(plainLines[plainLines.length - 1].y +
+                   Pdf.textCaret(paragraph, paragraph.model.text.length).height <=
+                   paragraph.height + 2, "the lines fit the reserved height");
     }
 
     testPageBreak() {

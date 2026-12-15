@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Printed plain text keeps the sheet's line breaks and leading.**  The PDF
+  used to let the vector surface lay out a plain paragraph again, where
+  hinting is off, so its line breaks and line height could differ from the
+  sheet's.  `Pdf.textLines` takes the sheet's `Text.Lines` breaks and caret
+  offsets and `Pdf.drawText` draws each line at those positions (alignment
+  still by `Text.Width`); a markup block keeps its single Pango layout.
 - **MathML prime derivatives import as `diff`.**  `f′(x)` imports as
   `diff(f(x), x)` and `f″(x)` (or a bare `f″ x` after ApplyFunction) as
   `diff(f(x), x, 2)`, when the argument is a single name.
