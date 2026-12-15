@@ -23,7 +23,7 @@
     "PaperMenus.js",
     "PaperContext.js",
     "PaperRegions.js",
-    "PaperPass.js",
+    "SheetRunner.js",
     "DocumentForm.js",
     "ResultFormatForm.js",
     "EquationForm.js",

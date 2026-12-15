@@ -1004,7 +1004,7 @@ export class PaperMenus {
     static refreshPages(form) {
         if (!form.document || !form.PagesHost)
             return;
-        if (form.passJob || Engine.passing) {
+        if (form.runner.passJob || Engine.passing) {
             form.schedulePages();
             return;
         }
@@ -1093,7 +1093,7 @@ export class PaperMenus {
             form.pagesTimer = null;
             if (!form.pagesVisible() || !form.pagesDirty)
                 return;
-            if (form.passJob || form.sceneWork.length) {
+            if (form.runner.passJob || form.runner.sceneWork.length) {
                 form.schedulePages();
                 return;
             }

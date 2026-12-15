@@ -952,6 +952,11 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`SheetRunner` (in `SheetRunner.js`) owns the running state of evaluation and
+3D scenes: the pass job and its waiters, plane-plot worker jobs, the queued
+and deferred scenes, their timers and cancelling them; the window creates one
+`this.runner` and its methods delegate to it.
+
 `RegionSelection` (in `lib/mathpaper/RegionSelection.js`) owns the window's
 selected regions: one primary index and a set, checked against the document's
 regions, extended by Shift+click and group membership.  The window's

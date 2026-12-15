@@ -244,60 +244,6 @@ export class SheetView {
         return { first: at(top), last: at(bottom) };
     }
 
-    /* A plane plot the pass has not traced goes to a worker (`PlaneTask`)
-     * and the sheet is drawn again when it answers.  An answer for an older
-     * pass is dropped; one the worker could not give, a failed start or an
-     * error leave the plot to the window, as the PDF always does. */
-    static planeDefer(form, key, request) {
-        /* while a worker evaluates, the definitions are its: the request
-         * waits for the answer, which draws the sheet again */
-        if (Engine.passing)
-            return true;
-        if (form.planePass !== Engine.pass) {
-            form.planePass = Engine.pass;
-            form.planeWindow.clear();
-        }
-        const text = JSON.stringify(key);
-        if (form.planeWindow.has(text))
-            return false;
-        const running = form.planeJobs.get(text);
-        if (running && running.pass === Engine.pass)
-            return true;
-        /* a trace for an earlier pass is of no use: typing would pile them up */
-        if (running)
-            running.task.Stop({ KillAfter: 0 });
-        const pass = Engine.pass;
-        const task = new PlaneTask();
-        const job = { task: task, pass: pass };
-        const finish = (layout) => {
-            if (form.planeJobs.get(text) === job)
-                form.planeJobs.delete(text);
-            if (pass !== Engine.pass || form.closing)
-                return;
-            if (layout)
-                Engine.keep(key, layout);
-            else
-                form.planeWindow.add(text);
-            form.PageCanvas.Redraw();
-        };
-        task.Done = (answer) => finish(answer && answer.layout ? answer.layout : null);
-        task.Error = (message) => {
-            /* a stop of ours -- a newer pass, or the window closing -- is no
-             * failure to report */
-            if (!task.Cancelled)
-                Logger.Warning("math-papper plane worker: " + message);
-            finish(null);
-        };
-        try {
-            task.Start(request());
-        } catch (error) {
-            Logger.Warning("math-papper plane worker: " + Engine.message(error));
-            form.planeWindow.add(text);
-            return false;
-        }
-        form.planeJobs.set(text, job);
-        return true;
-    }
 
     /* Whether the sheet was scrolled in the last 300 ms: the scenes and the
      * bitmaps made between two events wait while it is, since each holds the

@@ -85,27 +85,7 @@ class PaperForm extends Form {
         this.pageZoom  = 1;
         this.zoomTimer = null;
         this.sheetDrawn = null;
-        /* Plane plots being traced in a worker, by layout key, and the keys
-         * a worker sent back to the window, for the pass in `planePass`. */
-        this.planeJobs = new Map();
-        this.planeWindow = new Set();
-        this.planePass = -1;
-        /* The pass a worker is evaluating, whether another was asked for
-         * meanwhile, what waits for its results, and whether this machine
-         * evaluates in the window instead (see `recalculate`). */
-        this.passJob = null;
-        this.passAgain = false;
-        this.passWaiters = [];
-        this.passHere = false;
-        /* The 3D scenes still to build after the last pass: the ones near the
-         * view (`sceneWork`) and the ones no page shows yet (`sceneLater`),
-         * one at a time (`nextScene`), and the timer that builds the next. */
-        this.sceneWork = [];
-        this.sceneLater = [];
-        this.sceneTimer = null;
-        /* The turn that makes the next 3D plot's sheet bitmap ahead of its
-         * first draw (`warmSheet`). */
-        this.warmTimer = null;
+        this.runner = new SheetRunner(this);
         this.sheetEdit = null;
         this.sheetResize = null;
         this.sheetDrag = null;
@@ -293,20 +273,10 @@ class PaperForm extends Form {
             this.timer.Stop();
             this.timer = null;
         }
-        if (this.planeJobs) {
-            this.planeJobs.forEach((job) => job.task.Stop({ KillAfter: 0 }));
-            this.planeJobs.clear();
-            if (this.planeWindow)
-                this.planeWindow.clear();
-        }
-        if (this.passJob) {
-            this.passJob.task.Stop({ KillAfter: 0 });
-            this.passJob = null;
-            Engine.passing = false;
-            this.passAgain = false;
-            this.passWaiters = [];
-        }
-        this.cancelScenes();
+        if (this.runner)
+            this.runner.stopJobs();
+        else
+            this.cancelScenes();
         this.document = null;
         this.path = "";
         this.readOnly = false;
@@ -602,72 +572,72 @@ class PaperForm extends Form {
 
     /* The region's editor, made now if this is the first time it is asked
      * for, loaded with the region and its last results. */
-    /* Evaluation and scenes live in PaperPass.js. */
+    /* Evaluation and scenes live in SheetRunner.js (`this.runner`). */
     static buildRegistry() {
-        return PaperPass.buildRegistry();
+        return SheetRunner.buildRegistry();
     }
     viewAt(index) {
-        return PaperPass.viewAt(this, index);
+        return this.runner.viewAt(index);
     }
     makeView(data, index) {
-        return PaperPass.makeView(this, data, index);
+        return this.runner.makeView(data, index);
     }
     rebuild() {
-        return PaperPass.rebuild(this);
+        return this.runner.rebuild();
     }
     clearSheet() {
-        return PaperPass.clearSheet(this);
+        return this.runner.clearSheet();
     }
     recalculate() {
-        return PaperPass.recalculate(this);
+        return this.runner.recalculate();
     }
     passInputs() {
-        return PaperPass.passInputs(this);
+        return this.runner.passInputs();
     }
     passDone(job, answer, why) {
-        return PaperPass.passDone(this, job, answer, why);
+        return this.runner.passDone(job, answer, why);
     }
     recalculateHere() {
-        return PaperPass.recalculateHere(this);
+        return this.runner.recalculateHere();
     }
     whenCalculated(fn) {
-        return PaperPass.whenCalculated(this, fn);
+        return this.runner.whenCalculated(fn);
     }
     presentView(view) {
-        return PaperPass.presentView(this, view);
+        return this.runner.presentView(view);
     }
     calculated(clean) {
-        return PaperPass.calculated(this, clean);
+        return this.runner.calculated(clean);
     }
     runWaiters() {
-        return PaperPass.runWaiters(this);
+        return this.runner.runWaiters();
     }
     queueScenes(work) {
-        return PaperPass.queueScenes(this, work);
+        return this.runner.queueScenes(work);
     }
     resumeScenes() {
-        return PaperPass.resumeScenes(this);
+        return this.runner.resumeScenes();
     }
     forceScenes() {
-        return PaperPass.forceScenes(this);
+        return this.runner.forceScenes();
     }
     finishScenes() {
-        return PaperPass.finishScenes(this);
+        return this.runner.finishScenes();
     }
     nextScene(delay) {
-        return PaperPass.nextScene(this, delay);
+        return this.runner.nextScene(delay);
     }
     startScene(job) {
-        return PaperPass.startScene(this, job);
+        return this.runner.startScene(job);
     }
     warmSheet(delay) {
-        return PaperPass.warmSheet(this, delay);
+        return this.runner.warmSheet(delay);
     }
     warmOne() {
-        return PaperPass.warmOne(this);
+        return this.runner.warmOne();
     }
     cancelScenes() {
-        return PaperPass.cancelScenes(this);
+        return this.runner.cancelScenes();
     }
 
     edited() {
@@ -1032,7 +1002,7 @@ class PaperForm extends Form {
         return SheetView.sheetShown(this, pages);
     }
     planeDefer(key, request) {
-        return SheetView.planeDefer(this, key, request);
+        return this.runner.planeDefer(key, request);
     }
     scrolling() {
         return SheetView.scrolling(this);
@@ -2265,10 +2235,10 @@ class PaperForm extends Form {
         if (warnings)
             text += " · " + warnings + " warning" +
                     (warnings === 1 ? "" : "s");
-        if (stale && !this.passJob && !this.sceneWork.length)
+        if (stale && !this.runner.passJob && !this.runner.sceneWork.length)
             text += " · " + stale + " result" + (stale === 1 ? "" : "s") +
                     (stale === 1 ? " needs" : " need") + " Calculate";
-        if (this.passJob || this.sceneWork.length)
+        if (this.runner.passJob || this.runner.sceneWork.length)
             text += " · calculating…";
         if (this.readOnly)
             text += " · read-only example";
@@ -2431,10 +2401,8 @@ class PaperForm extends Form {
             this.zoomTimer.Stop();
         this.closing = true;
         this.forgetRecovery();
-        this.planeJobs.forEach((job) => job.task.Stop({ KillAfter: 0 }));
-        if (this.passJob)
-            this.passJob.task.Stop({ KillAfter: 0 });
-        this.cancelScenes();
+        if (this.runner)
+            this.runner.stopJobs();
         return false;
     }
 }
