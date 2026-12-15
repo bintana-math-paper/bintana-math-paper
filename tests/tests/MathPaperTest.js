@@ -2774,6 +2774,13 @@ class MathPaperTest extends Test {
             "<math><mrow><mi>sin</mi><mo>&ApplyFunction;</mo><msup>" +
             "<mi>x</mi><mn>2</mn></msup></mrow></math>"), "sin((x)^(2))");
         this.Eq(Mathml.source(
+            "<math><mrow><msup><mi>f</mi><mo>′</mo></msup><mo>(</mo>" +
+            "<mi>x</mi><mo>)</mo></mrow></math>"), "diff(f(x), x)");
+        this.Eq(Mathml.source(
+            "<math><mrow><msup><mi>f</mi><mo>″</mo></msup>" +
+            "<mo>&ApplyFunction;</mo><mi>x</mi></mrow></math>"),
+            "diff(f(x), x, 2)");
+        this.Eq(Mathml.source(
             "<math><mrow><mi>a</mi><mo>&leq;</mo><mi>b</mi><mo>&geq;</mo>" +
             "<mi>c</mi></mrow></math>"), "a <= b >= c");
         /* identity/congruence has no linear form here: not silently = */

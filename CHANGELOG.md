@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **MathML prime derivatives import as `diff`.**  `f′(x)` imports as
+  `diff(f(x), x)` and `f″(x)` (or a bare `f″ x` after ApplyFunction) as
+  `diff(f(x), x, 2)`, when the argument is a single name.
 - **MathML `ApplyFunction` without parentheses is still a call.**  `sin` with
   an invisible application before `x` imports as `sin(x)` instead of the
   product `sin x`, and keeps surrounding terms: `y = sin x + 1` becomes
