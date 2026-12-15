@@ -9,6 +9,10 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **A parametric–parametric curve is a little coarser and quicker.**  Its
+  grid is 64 cells and each crossing is bisected 24 times (was 72 and 28),
+  so a sphere and cylinder draw in about 0.28 s instead of 0.35 s while each
+  point stays on both surfaces to 1e-8.
 - **A flat parametric surface's curve is fast again.**  The nearest-sample
   grid of a surface with no thickness along one axis (the plane y = 0) put
   every sample in cell 0 there, while a query's cell followed its coordinate;
