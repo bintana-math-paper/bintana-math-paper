@@ -621,6 +621,40 @@ class MathPaperTest extends Test {
         this.Eq(r[4].error, "GiAC finds no closed form for this integral");
     }
 
+    /* A GiAC server that stops without an answer is a crash, distinct from a
+     * timeout: the region carries the failure kind and an agent request for
+     * the formula, and a cached pass keeps both. */
+    testSymbolicCrash() {
+        const request = Symbolic.agentRequest(
+            { source: "integrate(x^2, x)", failure: "crash",
+              error: "GiAC crashed while working this out" },
+            "giac-flow 0.1.0, Giac test");
+        this.Check(request.indexOf("Formula: integrate(x^2, x)") >= 0, request);
+        this.Check(request.indexOf("Kind: crash") >= 0, request);
+        this.Check(request.indexOf("Engine: giac-flow") >= 0, request);
+
+        if (!Symbolic.Available || typeof GiacFlow === "undefined") {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const original = GiacFlow.call;
+        try {
+            GiacFlow.call = (req) => GiacFlow.failed(
+                req, false, "the engine stopped without an answer (exit 139)", 1, true);
+            const document = this.doc();
+            this.math(document, "integrate(x^2, x) =");
+            this.engine.evaluateDocument(document);
+            const region = document.regions[0];
+            this.Check(region.error.indexOf("crashed") >= 0, region.error);
+            this.Eq(region.failure, "crash");
+            this.engine.evaluateDocument(document);
+            this.Eq(region.failure, "crash", "a cached pass keeps the failure");
+        } finally {
+            GiacFlow.call = original;
+        }
+        this.Eq(GiacFlow.Eval("2+2"), "4");
+    }
+
     /* A polynomial with no real root answers its complex roots: GiAC's
      * csolve when solve says none, each checked by substitution with
      * complex arithmetic. */

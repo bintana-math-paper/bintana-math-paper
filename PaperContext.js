@@ -50,6 +50,8 @@ export class PaperContext {
                 items.push({ name: "MnuCtxFromMathml", text: "From MathML…" });
                 if (typeof GiacFlow !== "undefined" && GiacFlow.Available)
                     items.push({ name: "MnuCtxSteps", text: "Show steps" });
+                if (region.failure === "crash")
+                    items.push({ name: "MnuCtxAgent", text: "Copy for an agent" });
                 if (Engine.resultUnit(region.result) &&
                     Engine.resultQuantity(region.result))
                     items.push({ name: "MnuCtxConvert", text: "Convert to…" });
@@ -652,6 +654,19 @@ export class PaperContext {
         }
         Clipboard.Copy(text);
         form.Status.Text = "Copied the result";
+    }
+    static MnuCtxAgent_Click(form) {
+        const region = form.selectedRegion();
+        if (!region || region.type !== "math" || region.failure !== "crash")
+            return;
+        const version = typeof GiacFlow !== "undefined" && GiacFlow.Available
+                      ? GiacFlow.Version : "";
+        const request = typeof Symbolic !== "undefined"
+                      ? Symbolic.agentRequest(region, version) : "";
+        if (!request)
+            return;
+        Clipboard.Copy(request);
+        form.Status.Text = "Copied the formula and the engine failure for an agent";
     }
     static MnuCtxCopyLatex_Click(form) {
         const region = form.selectedRegion();

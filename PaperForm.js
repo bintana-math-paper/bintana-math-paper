@@ -1860,7 +1860,7 @@ class PaperForm extends Form {
 
     /* The context menu is built dynamically in PaperContext.buildPageMenu,
      * and its item names are spelled there as strings:
-        "MnuCtxAlignCenter", "MnuCtxAlignLeft", "MnuCtxAlignRight", "MnuCtxArgAdd",
+        "MnuCtxAgent", "MnuCtxAlignCenter", "MnuCtxAlignLeft", "MnuCtxAlignRight", "MnuCtxArgAdd",
         "MnuCtxArgDel", "MnuCtxBold", "MnuCtxBullets", "MnuCtxColAdd", "MnuCtxColDel",
         "MnuCtxColor", "MnuCtxConvert", "MnuCtxCopy", "MnuCtxCopyLatex", "MnuCtxCopyResult",
         "MnuCtxCrop", "MnuCtxDelete", "MnuCtxDisplay", "MnuCtxDoc", "MnuCtxDuplicate",
@@ -1970,6 +1970,9 @@ class PaperForm extends Form {
     }
     MnuCtxCopyLatex_Click() {
         return PaperContext.MnuCtxCopyLatex_Click(this);
+    }
+    MnuCtxAgent_Click() {
+        return PaperContext.MnuCtxAgent_Click(this);
     }
     MnuCtxPage_Click() {
         return PaperContext.MnuCtxPage_Click(this);
