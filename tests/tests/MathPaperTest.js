@@ -77,6 +77,36 @@ class MathPaperTest extends Test {
         this.Eq(selection.indices(document).join(","), "2");
     }
 
+    /* The command line a window starts with: debug outputs, checks, a
+     * dropped paper, watermark arguments, a test's commands and the start
+     * page, parsed apart from the window. */
+    testLaunchOptions() {
+        const none = LaunchOptions.parse([]);
+        this.Check(!none.output && !none.startPage && none.startInline === -1 &&
+                   none.invokeArgs.length === 0 && none.dropArgs.length === 0,
+                   "empty flags");
+        const options = LaunchOptions.parse([
+            "--capture=/tmp/out", "--mathml=/tmp/f.mml", "--pdf=/tmp/f.pdf",
+            "--check=/tmp/paper.mpaper", "--check-welcome", "--check-pages",
+            "--check-split", "--watermark=NAME", "--watermark-angle=45",
+            "--drop=/tmp/a.csv", "--page", "--no-sidebar", "--inline=2",
+            "--invoke=select:1,MnuMathFactor_Click", "--save=/tmp/saved.mpaper"
+        ]);
+        this.Eq(options.captureDirectory, "/tmp/out");
+        this.Eq(options.mathmlPath, "/tmp/f.mml");
+        this.Eq(options.pdfPath, "/tmp/f.pdf");
+        this.Check(options.checkFlag && options.checkPath === "/tmp/paper.mpaper", "check");
+        this.Check(options.checkWelcomeFlag && options.checkPagesFlag &&
+                   options.checkSplitFlag, "the checks");
+        this.Eq(options.watermarkArgs.length, 2);
+        this.Eq(options.dropArgs.length, 1);
+        this.Check(options.startPage && options.startNoSidebar, "the start");
+        this.Eq(options.startInline, 2);
+        this.Eq(options.invokeArgs.join(";"), "select:1,MnuMathFactor_Click");
+        this.Eq(options.savePath, "/tmp/saved.mpaper");
+        this.Check(options.output, "an output run");
+    }
+
     /* The window's views: a stub per region, replaced by the view when it
      * is made, with finding and the picked set in the collection. */
     testSheetViews() {

@@ -26,6 +26,7 @@
     "RegionSelection.js",
     "History.js",
     "SheetViews.js",
+    "LaunchOptions.js",
     "Raster.js",
     "Recovery.js",
     "LinearAlgebra.js",

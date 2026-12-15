@@ -141,8 +141,8 @@ export class PaperFiles {
     /* A copy in the cache means the last run ended with an unsaved paper:
      * read it, remove it, and ask. */
     static offerUntitledRecovery(form) {
-        if (form.captureDirectory || form.mathmlPath || form.pdfPath ||
-            form.checkFlag)
+        if (form.launch.captureDirectory || form.launch.mathmlPath || form.launch.pdfPath ||
+            form.launch.checkFlag)
             return;
         const files = Recovery.untitledFiles();
         if (!files.length)
@@ -178,8 +178,8 @@ export class PaperFiles {
      * save: read it, remove it, and ask.  A cancel keeps the paper as it is;
      * the copy is gone either way, because the question was asked. */
     static offerRecovery(form) {
-        if (form.closing || form.readOnly || form.captureDirectory ||
-            form.mathmlPath || form.pdfPath || form.checkFlag || !form.path ||
+        if (form.closing || form.readOnly || form.launch.captureDirectory ||
+            form.launch.mathmlPath || form.launch.pdfPath || form.launch.checkFlag || !form.path ||
             !Recovery.exists(form.path))
             return;
         const path = form.path;

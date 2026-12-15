@@ -92,9 +92,6 @@ class PaperForm extends Form {
         this.pageThumbs = [];
         this.pagesAt = 0;
         this.pagesCount = 0;
-        this.startPage = false;
-        this.startNoSidebar = false;
-        this.startInline = -1;
 
         this.history = new History(
             () => this.document ? this.document.toJSON() : "",
@@ -124,72 +121,24 @@ class PaperForm extends Form {
                 this.refreshPages();
         });
 
-        this.captureDirectory = "";
-        this.mathmlPath = "";
-        this.pdfPath = "";
-        this.checkFlag = false;
-        this.checkWelcomeFlag = false;
-        this.checkPagesFlag = false;
-        this.checkSplitFlag = false;
         this.readOnly = false;
         this.examplePath = "";
         this.templateFiles = [];
-        this.checkPath = "";
-        this.dropArgs = [];
-        this.watermarkArgs = [];
-        this.invokeArgs = [];
-        this.savePath = "";
-        for (let i = 0; i < Application.Arguments.length; i++) {
-            const argument = String(Application.Arguments[i]);
-            if (argument.indexOf("--watermark") === 0)
-                this.watermarkArgs.push(argument);
-            else if (argument.indexOf("--capture=") === 0)
-                this.captureDirectory = argument.slice(10);
-            else if (argument.indexOf("--mathml=") === 0)
-                this.mathmlPath = argument.slice(9);
-            else if (argument.indexOf("--pdf=") === 0)
-                this.pdfPath = argument.slice(6);
-            else if (argument.indexOf("--invoke=") === 0)
-                this.invokeArgs.push(argument.slice(9));
-            else if (argument.indexOf("--save=") === 0)
-                this.savePath = argument.slice(7);
-            else if (argument === "--check")
-                this.checkFlag = true;
-            else if (argument === "--check-welcome")
-                this.checkWelcomeFlag = true;
-            else if (argument === "--check-pages")
-                this.checkPagesFlag = true;
-            else if (argument === "--check-split")
-                this.checkSplitFlag = true;
-            else if (argument.indexOf("--check=") === 0) {
-                this.checkFlag = true;
-                this.checkPath = argument.slice(8);
-            }
-            else if (argument.indexOf("--drop=") === 0)
-                this.dropArgs.push(argument.slice(7));
-            else if (argument === "--page")
-                this.startPage = true;
-            else if (argument === "--no-sidebar")
-                this.startNoSidebar = true;
-            else if (argument.indexOf("--inline=") === 0) {
-                this.startInline = Number(argument.slice(9));
-                this.startPage = true;
-            }
-        }
+        this.launch = LaunchOptions.parse(Application.Arguments);
 
         /* A copy of the unsaved changes every half minute, beside the paper;
          * a clean save or close removes it (`autosave`). */
         this.recoveryTimer = Timer.Every(30000, () => this.autosave());
         /* A test may hand files as if they were dropped on the sheet. */
-        if (this.dropArgs.length)
+        if (this.launch.dropArgs.length)
             Timer.After(800, () => {
                 if (this.document)
-                    this.dropFiles(this.dropArgs, this.dropPoint());
+                    this.dropFiles(this.launch.dropArgs, this.dropPoint());
             });
 
         /* The empty-start check is about the window with nothing named, so it
          * neither opens a path nor reopens the last paper. */
-        if (this.checkWelcomeFlag) {
+        if (this.launch.checkWelcomeFlag) {
             this.showWelcome();
             Timer.After(150, () => this.checkWelcome());
             return;
@@ -197,23 +146,23 @@ class PaperForm extends Form {
 
         try {
             let given = Application.Arguments[0];
-            if ((!given || !File.Exists(given)) && this.checkPath &&
-                File.Exists(this.checkPath))
-                given = this.checkPath;
+            if ((!given || !File.Exists(given)) && this.launch.checkPath &&
+                File.Exists(this.launch.checkPath))
+                given = this.launch.checkPath;
             if (given && File.Exists(given) && this.open(given)) {
-                if (this.checkPagesFlag) {
+                if (this.launch.checkPagesFlag) {
                     Timer.After(600, () => this.whenCalculated(
                         () => this.checkPages()));
                     return;
                 }
-                if (this.checkSplitFlag) {
+                if (this.launch.checkSplitFlag) {
                     Timer.After(600, () => this.whenCalculated(
                         () => this.checkSplit()));
                     return;
                 }
-                if (this.startPage)
+                if (this.launch.startPage)
                     Timer.After(300, () => this.startPageView());
-                if (this.invokeArgs.length || this.savePath) {
+                if (this.launch.invokeArgs.length || this.launch.savePath) {
                     Timer.After(600, () => this.whenCalculated(
                         () => this.runInvokes()));
                     return;
@@ -226,8 +175,8 @@ class PaperForm extends Form {
         }
 
         /* With no paper named, the last one when the preference says so. */
-        if (this.prefs.reopen && !this.captureDirectory && !this.mathmlPath &&
-            !this.pdfPath && !this.checkFlag) {
+        if (this.prefs.reopen && !this.launch.captureDirectory && !this.launch.mathmlPath &&
+            !this.launch.pdfPath && !this.launch.checkFlag) {
             let last = "";
             try {
                 last = Settings.Get("lastFile", "");
@@ -241,7 +190,7 @@ class PaperForm extends Form {
         }
         this.showWelcome();
         Timer.After(150, () => this.offerUntitledRecovery());
-        if (this.startPage)
+        if (this.launch.startPage)
             Timer.After(300, () => this.startPageView());
         this.scheduleOutput();
     }
@@ -358,8 +307,8 @@ class PaperForm extends Form {
     startPageView() {
         if (!this.document)
             return;
-        if (this.startInline >= 0)
-            Timer.After(250, () => this.startSheetEdit(this.startInline));
+        if (this.launch.startInline >= 0)
+            Timer.After(250, () => this.startSheetEdit(this.launch.startInline));
     }
 
     /* Invoke one command by name without clicking its pixels: `select:<n>`
@@ -398,7 +347,7 @@ class PaperForm extends Form {
 
     runInvokes() {
         let ok = true;
-        for (const argument of this.invokeArgs) {
+        for (const argument of this.launch.invokeArgs) {
             for (const name of String(argument).split(",")) {
                 if (this.invokeCommand(name))
                     continue;
@@ -406,15 +355,15 @@ class PaperForm extends Form {
                 ok = false;
             }
         }
-        if (this.savePath && this.document) {
+        if (this.launch.savePath && this.document) {
             try {
                 this.flushEdits();
                 this.recalculate();
                 const title = Document.titleRegion(this.document);
                 this.document.title = title ? (title.source || "") : "";
-                File.Save(this.savePath, this.document.toJSON());
+                File.Save(this.launch.savePath, this.document.toJSON());
             } catch (error) {
-                Console.WriteLine("error: " + this.savePath + ": " + error.message);
+                Console.WriteLine("error: " + this.launch.savePath + ": " + error.message);
                 ok = false;
             }
         }
@@ -427,13 +376,13 @@ class PaperForm extends Form {
      * Widget.Capture(); `--mathml=<file>` writes the MathML HTML.  Both wait
      * for layout and then close. */
     scheduleOutput() {
-        if (!this.captureDirectory && !this.mathmlPath && !this.pdfPath &&
-            !this.checkFlag)
+        if (!this.launch.captureDirectory && !this.launch.mathmlPath && !this.launch.pdfPath &&
+            !this.launch.checkFlag)
             return;
         /* the results, and then a frame: the sheet changes size when they
          * are applied, and a control is captured once GTK has laid it out */
         Timer.After(1200, () => this.whenCalculated(() => Timer.After(100, () => {
-            if (this.checkFlag) {
+            if (this.launch.checkFlag) {
                 if (!this.document) {
                     Console.WriteLine("ok: no paper to check");
                     Application.Quit(0);
@@ -459,25 +408,25 @@ class PaperForm extends Form {
                 Application.Quit(problems.length ? 1 : 0);
                 return;
             }
-            if (this.captureDirectory) {
+            if (this.launch.captureDirectory) {
                 try {
                     File.SaveBytes(
-                        Path.Join(this.captureDirectory, "window.png"),
+                        Path.Join(this.launch.captureDirectory, "window.png"),
                         this.Capture());
                 } catch (error) {
                     Logger.Warning("math-papper capture: " + error.message);
                 }
             }
-            if (this.mathmlPath) {
+            if (this.launch.mathmlPath) {
                 try {
                     if (this.document)
-                        File.Save(this.mathmlPath,
+                        File.Save(this.launch.mathmlPath,
                                   Mathml.document(this.document));
                 } catch (error) {
                     Logger.Warning("math-papper MathML: " + error.message);
                 }
             }
-            if (this.pdfPath && !this.writePdfFromFlags()) {
+            if (this.launch.pdfPath && !this.writePdfFromFlags()) {
                 Application.Quit(this.pdfFailure);
                 return;
             }
@@ -491,7 +440,7 @@ class PaperForm extends Form {
      * failure is a line on the console and a status for the shell: 2 for a
      * flag that is not understood, 1 for the paper or the file. */
     writePdfFromFlags() {
-        const flags = Document.watermarkFlags(this.watermarkArgs);
+        const flags = Document.watermarkFlags(this.launch.watermarkArgs);
         if (flags.errors.length) {
             for (const error of flags.errors)
                 Console.WriteLine("error: " + error);
@@ -508,9 +457,9 @@ class PaperForm extends Form {
             if (flags.values)
                 this.document.watermark =
                     Document.watermarkWith(this.document, flags.values);
-            Pdf.write(this.pdfPath, this.document, this.engine);
+            Pdf.write(this.launch.pdfPath, this.document, this.engine);
         } catch (error) {
-            Console.WriteLine("error: " + this.pdfPath + ": " + error.message);
+            Console.WriteLine("error: " + this.launch.pdfPath + ": " + error.message);
             this.pdfFailure = 1;
             return false;
         } finally {
@@ -544,7 +493,7 @@ class PaperForm extends Form {
 
         this.history.reset();
         this.updateUndo();
-        if (this.startNoSidebar || (this.prefs && !this.prefs.sidebar))
+        if (this.launch.startNoSidebar || (this.prefs && !this.prefs.sidebar))
             this.setSidebar(false);
         Timer.After(200, () => {
             if (!this.session.edit)
@@ -1193,9 +1142,9 @@ class PaperForm extends Form {
     rememberSidebarWidth() {
         /* The person's window, not a `--check`, a capture or a test's
          * `--no-sidebar`: those have no choice to remember. */
-        if (!this.sidebarVisible || this.captureDirectory || this.mathmlPath ||
-            this.pdfPath || this.checkFlag || this.checkWelcomeFlag ||
-            this.checkPagesFlag || this.checkSplitFlag)
+        if (!this.sidebarVisible || this.launch.captureDirectory || this.launch.mathmlPath ||
+            this.launch.pdfPath || this.launch.checkFlag || this.launch.checkWelcomeFlag ||
+            this.launch.checkPagesFlag || this.launch.checkSplitFlag)
             return;
         const width = Math.round(Workspace.Position);
         if (width > 0 && width !== this.sidebarWidth) {
@@ -2377,9 +2326,9 @@ class PaperForm extends Form {
     /* Returning true keeps the window open: a paper with unsaved changes
      * asks first.  The debug flags close without asking. */
     Form_Close() {
-        if (this.dirty && !this.closeAgreed && !this.captureDirectory &&
-            !this.mathmlPath && !this.pdfPath && !this.checkFlag &&
-            !this.invokeArgs.length && !this.savePath) {
+        if (this.dirty && !this.closeAgreed && !this.launch.captureDirectory &&
+            !this.launch.mathmlPath && !this.launch.pdfPath && !this.launch.checkFlag &&
+            !this.launch.invokeArgs.length && !this.launch.savePath) {
             this.whenSaved(() => {
                 this.closeAgreed = true;
                 this.Close();
