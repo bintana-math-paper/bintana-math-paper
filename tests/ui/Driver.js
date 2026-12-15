@@ -73,6 +73,20 @@ function regionIndex(form, type, source) {
     return -1;
 }
 
+/* A click on the real PageCanvas at the centre of a region's sheet box. */
+function* clickRegion(form, index, button) {
+    const rect = form.sheetRect(index);
+    if (!rect)
+        return false;
+    const b = button || 1;
+    const x = rect.x + rect.width / 2;
+    const y = rect.y + rect.height / 2;
+    form.PageCanvas_MouseDown(x, y, b, false, false);
+    form.PageCanvas_MouseUp(x, y, b, false, false);
+    yield;
+    return true;
+}
+
 /* The document properties dialog, opened from the real File menu item. */
 function* phaseDocument(form) {
     const path = scratchPath("document.mpaper");
@@ -137,11 +151,7 @@ function* phaseResultFormat(form) {
     check("the formula has a sheet rectangle", !!rect && rect.width > 0,
           JSON.stringify(rect));
     if (!rect) return;
-    const x = rect.x + rect.width / 2;
-    const y = rect.y + rect.height / 2;
-    form.PageCanvas_MouseDown(x, y, 1, false, false);
-    form.PageCanvas_MouseUp(x, y, 1, false, false);
-    yield;
+    yield* clickRegion(form, index, 1);
     eq("a click selects the formula", form.pageSelection, index);
 
     form.MnuFormatResult.Click();
@@ -191,10 +201,78 @@ function* phaseTextStyle(form) {
         eq("its base is Body", saved.textStyles.Code.base, "body");
 }
 
+/* Math > Expand/Factor on the selected formulas and the plot's Iterated
+ * integral context menu, driven through the real menu controls. */
+function* phaseCommands(form) {
+    const path = scratchPath("commands.mpaper");
+    form.newDocument(makeDocument("Commands test", [
+        { type: "math", source: "(x + 1)^2 =", page: 1, x: 48, y: 84,
+          width: 300, height: 30 },
+        { type: "math", source: "x^2 - 1 =", page: 1, x: 48, y: 144,
+          width: 300, height: 30 },
+        { type: "plot", expression: "x^2 + y^2 <= 4, y >= x",
+          xmin: -3, xmax: 3, ymin: -3, ymax: 3, equal: true,
+          page: 1, x: 48, y: 204, width: 300, height: 220 }
+    ]), path);
+    yield;
+
+    const expandIndex = regionIndex(form, "math", "(x + 1)^2 =");
+    check("the first formula exists", expandIndex >= 0, String(expandIndex));
+    if (expandIndex < 0) return;
+    yield* clickRegion(form, expandIndex, 1);
+    eq("a click selects the first formula", form.pageSelection, expandIndex);
+    form.MnuMathExpand.Click();
+    yield* until(() => form.file.document.regions[expandIndex].source !== "(x + 1)^2 =");
+    eq("Math > Expand rewrites the selected formula",
+       form.file.document.regions[expandIndex].source, "expand((x + 1)^2) =");
+
+    const factorIndex = regionIndex(form, "math", "x^2 - 1 =");
+    check("the second formula exists", factorIndex >= 0, String(factorIndex));
+    if (factorIndex < 0) return;
+    yield* clickRegion(form, factorIndex, 1);
+    eq("a click selects the second formula", form.pageSelection, factorIndex);
+    form.MnuMathFactor.Click();
+    yield* until(() => form.file.document.regions[factorIndex].source !== "x^2 - 1 =");
+    eq("Math > Factor rewrites the selected formula",
+       form.file.document.regions[factorIndex].source, "factor(x^2 - 1) =");
+
+    const plotIndex = regionIndex(form, "plot");
+    check("the plot region exists", plotIndex >= 0, String(plotIndex));
+    if (plotIndex < 0) return;
+    yield* clickRegion(form, plotIndex, 3);
+    eq("a right click selects the plot", form.pageSelection, plotIndex);
+    check("the plot menu offers Iterated integral in both orders",
+          !!form.MnuCtxIntegralY && !!form.MnuCtxIntegralX,
+          "missing MnuCtxIntegralY/X");
+    if (!form.MnuCtxIntegralY || !form.MnuCtxIntegralX) return;
+    form.MnuCtxIntegralY.Click();
+    yield* until(() => {
+        for (const region of form.file.document.regions)
+            if (region.type === "math" &&
+                String(region.source || "").indexOf("integrate(integrate(1, ") === 0)
+                return true;
+        return false;
+    });
+    let inserted = null;
+    for (const region of form.file.document.regions)
+        if (region.type === "math" &&
+            String(region.source || "").indexOf("integrate(integrate(1, ") === 0)
+            inserted = region;
+    check("choosing Iterated integral inserts the math region", !!inserted,
+          form.Status.Text);
+    if (inserted) {
+        check("the inserted region is the y-first sum of integrals",
+              String(inserted.source).indexOf(", y)") > 0 &&
+              String(inserted.source).endsWith(", x) ="),
+              inserted.source);
+    }
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
-    ["textstyle", phaseTextStyle]
+    ["textstyle", phaseTextStyle],
+    ["commands", phaseCommands]
 ];
 
 function report() {

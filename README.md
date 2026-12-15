@@ -1305,8 +1305,9 @@ pastes it into another math region and saves; `tests/ui.sh` runs the
 in-process window test (`tests/ui/Driver.js`), which drives the real
 `PaperForm` widgets, menu items and dialogs with `Click()`, `Emit()` and
 `Bounds()` rather than screen coordinates: the document properties, result
-format and text styles dialogs are opened from their menus, operated through
-their controls and checked in the saved paper; `tests/typing.sh`,
+format and text styles dialogs and the symbolic/context-menu commands are
+opened from their menus, operated through their controls and checked in the
+saved paper; `tests/typing.sh`,
 `tests/editing.sh` and `tests/equation.sh`
 type the Chapter 2 flow, the Chapter 4 editing rules and a
 math style into the real window and check the saved document; `tests/undo.sh` checks that text typed in place
@@ -1327,8 +1328,7 @@ picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/complete.sh` types a name in the 2D editor and takes the completion;
 `tests/example.sh` opens a shipped example read-only and checks the Edit copy;
 `tests/group.sh` groups two regions and checks that they move and stack
-together; `tests/commands.sh` invokes menu handlers by name (`--invoke=select:1,MnuMathExpand_Click`)
-and saves the paper (`--save=<file>`) without clicking their pixels;
+together;
 `tests/xlsx.sh` imports and exports a workbook; `tests/menus.sh`
 checks that every menu item names its handler, with no window;
 `tests/textedit.sh` types a

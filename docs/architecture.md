@@ -987,8 +987,8 @@ its path, read-only example identity and unsaved flag, with clear/load/
 mark-saved and the title name; the window's `this.file` is one.
 
 `LaunchOptions` (in `lib/mathpaper/LaunchOptions.js`) parses the command line
--- capture, MathML, PDF, the checks, `--check=`, dropped files, watermark,
-tests' `--invoke`/`--save` and the starting page -- apart from the window.
+-- capture, MathML, PDF, the checks, `--check=`, dropped files, watermark
+and the starting page -- apart from the window.
 
 `SheetViews` (in `lib/mathpaper/SheetViews.js`) owns the view per region --
 a stub until the view is made -- with finding, iteration and the picked set;

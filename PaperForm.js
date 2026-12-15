@@ -149,11 +149,6 @@ class PaperForm extends Form {
                 }
                 if (this.launch.startPage)
                     Timer.After(300, () => this.startPageView());
-                if (this.launch.invokeArgs.length || this.launch.savePath) {
-                    Timer.After(600, () => this.whenCalculated(
-                        () => this.runInvokes()));
-                    return;
-                }
                 this.scheduleOutput();
                 return;
             }
@@ -292,67 +287,6 @@ class PaperForm extends Form {
             return;
         if (this.launch.startInline >= 0)
             Timer.After(250, () => this.startSheetEdit(this.launch.startInline));
-    }
-
-    /* Invoke one command by name without clicking its pixels: `select:<n>`
-     * selects region n, `Name` calls `Name_Click`, and any other zero-
-     * argument method of the form is called by its name.  A test passes
-     * `--invoke=select:0,MnuMathFactor_Click`; `--save=<file>` writes the
-     * paper after the commands and closes. */
-    invokeCommand(name) {
-        const command = String(name === undefined || name === null
-                               ? "" : name).trim();
-        if (!command)
-            return false;
-        if (command.indexOf("select:") === 0) {
-            const index = Number(command.slice(7));
-            if (!this.file.document || !Number.isInteger(index) || index < -1 ||
-                index >= this.file.document.regions.length)
-                return false;
-            this.pageSelection = index;
-            this.renderPageView();
-            this.updateSelectionInfo();
-            return true;
-        }
-        const handler = this[command + "_Click"];
-        if (typeof handler === "function") {
-            handler.call(this);
-            return true;
-        }
-        const method = this[command];
-        if (typeof method === "function" && command !== "invokeCommand" &&
-            command !== "runInvokes") {
-            method.call(this);
-            return true;
-        }
-        return false;
-    }
-
-    runInvokes() {
-        let ok = true;
-        for (const argument of this.launch.invokeArgs) {
-            for (const name of String(argument).split(",")) {
-                if (this.invokeCommand(name))
-                    continue;
-                Console.WriteLine("error: no command " + String(name).trim());
-                ok = false;
-            }
-        }
-        if (this.launch.savePath && this.file.document) {
-            try {
-                this.flushEdits();
-                this.recalculate();
-                const title = Document.titleRegion(this.file.document);
-                this.file.document.title = title ? (title.source || "") : "";
-                File.Save(this.launch.savePath, this.file.document.toJSON());
-            } catch (error) {
-                Console.WriteLine("error: " + this.launch.savePath + ": " + error.message);
-                ok = false;
-            }
-        }
-        this.file.dirty = false;
-        this.closeAgreed = true;
-        Application.Quit(ok ? 0 : 1);
     }
 
     /* Debug output: `--capture=<dir>` saves the window through
@@ -2320,8 +2254,7 @@ class PaperForm extends Form {
      * asks first.  The debug flags close without asking. */
     Form_Close() {
         if (this.file.dirty && !this.closeAgreed && !this.launch.captureDirectory &&
-            !this.launch.mathmlPath && !this.launch.pdfPath && !this.launch.checkFlag &&
-            !this.launch.invokeArgs.length && !this.launch.savePath) {
+            !this.launch.mathmlPath && !this.launch.pdfPath && !this.launch.checkFlag) {
             this.whenSaved(() => {
                 this.closeAgreed = true;
                 this.Close();

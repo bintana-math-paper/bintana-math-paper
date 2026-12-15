@@ -147,19 +147,17 @@ class MathPaperTest extends Test {
     }
 
     /* The command line a window starts with: debug outputs, checks, a
-     * dropped paper, watermark arguments, a test's commands and the start
-     * page, parsed apart from the window. */
+     * dropped paper, watermark arguments and the start page, parsed apart
+     * from the window. */
     testLaunchOptions() {
         const none = LaunchOptions.parse([]);
         this.Check(!none.output && !none.startPage && none.startInline === -1 &&
-                   none.invokeArgs.length === 0 && none.dropArgs.length === 0,
-                   "empty flags");
+                   none.dropArgs.length === 0, "empty flags");
         const options = LaunchOptions.parse([
             "--capture=/tmp/out", "--mathml=/tmp/f.mml", "--pdf=/tmp/f.pdf",
             "--check=/tmp/paper.mpaper", "--check-welcome", "--check-pages",
             "--check-split", "--watermark=NAME", "--watermark-angle=45",
-            "--drop=/tmp/a.csv", "--page", "--no-sidebar", "--inline=2",
-            "--invoke=select:1,MnuMathFactor_Click", "--save=/tmp/saved.mpaper"
+            "--drop=/tmp/a.csv", "--page", "--no-sidebar", "--inline=2"
         ]);
         this.Eq(options.captureDirectory, "/tmp/out");
         this.Eq(options.mathmlPath, "/tmp/f.mml");
@@ -171,8 +169,6 @@ class MathPaperTest extends Test {
         this.Eq(options.dropArgs.length, 1);
         this.Check(options.startPage && options.startNoSidebar, "the start");
         this.Eq(options.startInline, 2);
-        this.Eq(options.invokeArgs.join(";"), "select:1,MnuMathFactor_Click");
-        this.Eq(options.savePath, "/tmp/saved.mpaper");
         this.Check(options.output, "an output run");
     }
 

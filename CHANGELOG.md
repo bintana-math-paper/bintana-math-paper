@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The test-only `--invoke` and `--save` command-line hooks are gone.**
+  The symbolic menu items and the plot's iterated-integral context menu are
+  now tested by the in-process window driver (`tests/ui/Driver.js`, phase
+  `commands`) through real menu items and clicks, so the command-line hook
+  and its `LaunchOptions` fields were removed.
 - **A plot's region offers its iterated integral.**  Right-click a plot with a
   region of inequalities and use **Iterated integral** > **Integrate in y
   first (dy dx)** or **Integrate in x first (dx dy)**: `RegionBounds` solves
