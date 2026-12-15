@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- **MathML `≡` and the bullet operator.**  The identical-to sign maps to
-  the paper's `=`, and U+2219 (bullet operator) to `*`.
+- **MathML bullet operator.**  U+2219 (bullet operator) maps to `*`; the
+  identical-to sign `≡` is left as written (refused by the parser) because
+  identity or congruence is not silently the equality `=`.
 - **MathML operators inside a larger row keep their surroundings.**  A
   derivative fraction inside an equation (`dy/dx = 2x`) no longer drops the
   `= 2x` before it, and an integral with terms before and after

@@ -2746,9 +2746,11 @@ class MathPaperTest extends Test {
         this.Eq(Mathml.source(
             "<math><mrow><mi>a</mi><mo>&leq;</mo><mi>b</mi><mo>&geq;</mo>" +
             "<mi>c</mi></mrow></math>"), "a <= b >= c");
-        this.Eq(Mathml.source(
-            "<math><mrow><mi>x</mi><mo>&equiv;</mo><mn>1</mn></mrow></math>"),
-            "x = 1");
+        /* identity/congruence has no linear form here: not silently = */
+        const equiv = this.Throws(() => Mathml.source(
+            "<math><mrow><mi>x</mi><mo>&equiv;</mo><mn>1</mn></mrow></math>"));
+        this.Check(String(equiv).indexOf("≡") >= 0 && String(equiv).indexOf("=") < 0,
+                   String(equiv));
         this.Eq(Mathml.source(
             "<math><mrow><mn>2</mn><mo>∙</mo><mi>x</mi></mrow></math>"),
             "2 * x");
