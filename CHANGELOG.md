@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **MathML vertical bars around a matrix import as a determinant.**  A
+  `<mtable>` between `|` bars (or an `<mfenced open="|" close="|">`) was
+  imported as `abs([...])`, which in the paper returns the matrix itself;
+  it is now `det([...])` and evaluates to the determinant (`−2` for
+  `[1, 2; 3, 4]`).  `mfenced` also reads `‖`/`∥` as `norm`, `⌊`/`⌋` as
+  `floor` and `⌈`/`⌉` as `ceil`.
 - **MathML imports floor, ceiling and norm fences.**  `&lfloor;`/`&rfloor;`,
   `&lceil;`/`&rceil;` and `&Vert;` pairs import as `floor(...)`,
   `ceil(...)` and `norm(...)`; the entity table also knows angle brackets,

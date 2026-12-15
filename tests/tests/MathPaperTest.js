@@ -2785,6 +2785,27 @@ class MathPaperTest extends Test {
         this.Check(Mathml.parseSource(
             "<math><mrow><mo>&lceil;</mo><mi>x</mi><mo>&rceil;</mo></mrow></math>") !== null,
             "the ceiling fence parses");
+        /* vertical bars around a matrix are a determinant, not abs(matrix) */
+        const determinant = Mathml.source(
+            "<math><mrow><mo>|</mo><mtable><mtr><mtd><mn>1</mn></mtd>" +
+            "<mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd>" +
+            "<mtd><mn>4</mn></mtd></mtr></mtable><mo>|</mo></mrow></math>");
+        this.Eq(determinant, "det([1, 2; 3, 4])");
+        const detDoc = this.doc();
+        this.math(detDoc, determinant + " =");
+        this.engine.evaluateDocument(detDoc);
+        this.Eq(detDoc.regions[0].result, "−2");
+        this.Eq(Mathml.source(
+            "<math><mfenced open=\"|\" close=\"|\"><mtable><mtr><mtd><mn>1</mn>" +
+            "</mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd>" +
+            "<mtd><mn>4</mn></mtd></mtr></mtable></mfenced></math>"),
+            "det([1, 2; 3, 4])");
+        this.Eq(Mathml.source(
+            "<math><mfenced open=\"⌊\" close=\"⌋\"><mi>x</mi></mfenced></math>"),
+            "floor(x)");
+        this.Eq(Mathml.source(
+            "<math><mfenced open=\"|\" close=\"|\"><mi>x</mi></mfenced></math>"),
+            "abs(x)");
         this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));
