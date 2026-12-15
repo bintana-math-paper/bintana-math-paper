@@ -506,19 +506,21 @@ shows its chain and inserts it, with no local build.
 **Goal:** the two cases the step engine refuses today stop being refusals, or
 say exactly what they assume.
 
-- Units in limits and inside functions: a dimensional layer around the engine
-  (strip to base magnitudes, integrate, reattach) or a refusal that names the
-  place.  The current rule -- a literal unit outside the limits, functions,
-  exponents and solves is a constant factor -- covers `3 m/s^2 * x^2` and
-  stops there.
+- Done: units outside the limits, functions, exponents and solves are a
+  constant factor (`3 m/s^2 * x^2`); a unit in a definite integral's limits,
+  a limit's point, a sum's or product's bounds, a derivative's order or
+  point, a Taylor polynomial's point or degree, or inside a named function
+  is refused by Show steps naming that place (`StepSource.unitNames`'s
+  `place`).
 - Done: `assuming(a != 0, formula)` states one or more comparisons for Show
   steps; `StepSource.assumptions` checks them, `StepSource.missingConditions`
   settles the condition on the stated parameter, `StepsTask` and the dialog's
   fallback call GiAC's `assume` before the chain and its checks (in one run),
   and the dialog notes `Assuming a != 0.`.  The region evaluates the formula
   inside.  Detection stays as the gate for a chain with no stated condition.
-- Compound units in **Convert to…**: `m/s^2` has a unit but no catalog
-  quantity today.
+- Done: compound units in **Convert to…**: `m/s^2`, `kg/m^3` and `m^3/s` are
+  catalog quantities (Acceleration, Density, Flow), and a result's unit is
+  matched by its dimensions, so `6 N·m` converts as Energy.
 
 **Acceptance:** `integrate(1/(a^2+x^2), x)` shows its chain with the stated
 `a != 0`, and a unit in an integral's limit is either explained or refused

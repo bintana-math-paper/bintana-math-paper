@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Unit refusals in Show steps name the place.**  A unit inside a definite
+  integral's limits, a limit's point, a sum's or product's bounds, a
+  derivative's order or point, a Taylor polynomial's point or degree, or a
+  named function such as `sin()`, is refused saying which; `StepSource.unitNames`
+  returns that `place` beside its error category, and the dialog includes it.
 - **Parity cases for solve roots and double factorials.**  The corpus
   (367 cases) pins the three complex roots of `solve(x^3 + 1 = 0, x)` and the
   conjugate pair of `solve(x^2 + 1 = 0, x)` against SymPy root sets, plus

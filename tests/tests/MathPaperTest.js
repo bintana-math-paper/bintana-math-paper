@@ -9479,6 +9479,7 @@ class MathPaperTest extends Test {
         const names = (source, defined) =>
             StepSource.unitNames(source, defined).names.join(",");
         const error = (source) => StepSource.unitNames(source).error;
+        const place = (source) => StepSource.unitNames(source).place;
         this.Eq(names("3 m/s^2 * x^2"), "m,s");
         this.Eq(names("diff(3 m/s^2 * x^2, x)"), "m,s");
         this.Eq(names("integrate(3 m*x, 0, 1, x)"), "m");
@@ -9487,7 +9488,12 @@ class MathPaperTest extends Test {
                "a paper definition is not a unit");
 
         this.Eq(error("integrate(3 m*x, 0 m, 1, x)"), "limits");
+        this.Eq(place("integrate(3 m*x, 0 m, 1, x)"), "definite integral's limits");
+        this.Eq(place("limit(3 m*x, 0 m, x)"), "limit's point");
+        this.Eq(place("sum(3 m*n, 0 m, 2, n)"), "sum's bounds");
         this.Eq(error("diff(sin(3 m * x), x)"), "function");
+        this.Eq(place("diff(sin(3 m * x), x)"), "sin()");
+        this.Eq(place("diff(cos(3 m * x), x)"), "cos()");
         this.Eq(error("diff(x^(3 m), x)"), "exponent");
         this.Eq(error("solve(3 m = x, x)"), "solve");
         this.Eq(error("2 kg * 3 m/s^2"), "operation");

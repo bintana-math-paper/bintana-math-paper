@@ -30,7 +30,7 @@ export class StepsForm extends Form {
             expanded = StepSource.expanded(formula);
             units = StepSource.unitNames(expanded, defined);
             if (units.error) {
-                refusal = StepsForm.unitText(units.error);
+                refusal = StepsForm.unitText(units.error, units.place);
             } else if (units.names.length) {
                 renamed = StepSource.renameUnits(expanded, units.names);
                 engine = StepSource.engine(renamed.text);
@@ -190,11 +190,13 @@ export class StepsForm extends Form {
     }
 
     /* Why a formula with units is not sent to the unitless engine. */
-    static unitText(reason) {
+    static unitText(reason, place) {
         if (reason === "limits")
-            return "The step engine has no units, and these are in the limits: the steps are not shown.";
+            return "The step engine has no units, and these are in the " +
+                   (place || "limits") + ": the steps are not shown.";
         if (reason === "function")
-            return "The step engine has no units, and these are inside a function: the steps are not shown.";
+            return "The step engine has no units, and these are inside " +
+                   (place || "a function") + ": the steps are not shown.";
         if (reason === "exponent")
             return "The step engine has no units, and these are in an exponent: the steps are not shown.";
         if (reason === "solve")
