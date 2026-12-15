@@ -16,6 +16,7 @@
     "Scene3D.js",
     "Plot3D.js",
     "Plane.js",
+    "RegionBounds.js",
     "OdeSolve.js",
     "OdeSolver.js",
     "Minerr.js",

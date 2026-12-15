@@ -1865,7 +1865,8 @@ class PaperForm extends Form {
         "MnuCtxColor", "MnuCtxConvert", "MnuCtxCopy", "MnuCtxCopyLatex", "MnuCtxCopyResult",
         "MnuCtxCrop", "MnuCtxDelete", "MnuCtxDisplay", "MnuCtxDoc", "MnuCtxDuplicate",
         "MnuCtxEdit", "MnuCtxFacts", "MnuCtxFromLatex", "MnuCtxFromMathml",
-        "MnuCtxHighlight", "MnuCtxItalic", "MnuCtxNoColor", "MnuCtxNoHighlight",
+        "MnuCtxHighlight", "MnuCtxIntegralX", "MnuCtxIntegralY", "MnuCtxItalic",
+        "MnuCtxNoColor", "MnuCtxNoHighlight",
         "MnuCtxNumbers", "MnuCtxPage", "MnuCtxPaste", "MnuCtxPick", "MnuCtxPlot",
         "MnuCtxResult", "MnuCtxRowAdd", "MnuCtxRowDel", "MnuCtxSettings", "MnuCtxSource",
         "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
@@ -1889,6 +1890,12 @@ class PaperForm extends Form {
     }
     MnuCtxPlot_Click() {
         return PaperContext.MnuCtxPlot_Click(this);
+    }
+    MnuCtxIntegralY_Click() {
+        return PaperContext.MnuCtxIntegralY_Click(this);
+    }
+    MnuCtxIntegralX_Click() {
+        return PaperContext.MnuCtxIntegralX_Click(this);
     }
     MnuCtxResult_Click() {
         return PaperContext.MnuCtxResult_Click(this);

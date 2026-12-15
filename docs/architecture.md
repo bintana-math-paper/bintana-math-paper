@@ -38,7 +38,7 @@ lib/mathpaper
       ├── MathLayout ← MathEdit
       ├── OdeSolve
       ├── StepSource (the optional giac engine's bridge)
-      ├── Plot ── Plane
+      ├── Plot ── Plane ── RegionBounds
       ├── Scene3D ── Plot3D
       └── Pdf
 ```
@@ -656,7 +656,10 @@ term (an infinite sum by its partial sums, the tail no larger than its last
 step) -- and must agree with the answer to 1e-7 (1e-4 past a limit or an
 infinite sum).  An antiderivative is checked by its derivative, a Taylor
 polynomial by its error shrinking as h^(n+1), a solve by substituting each
-root.  An answer that names something the question did not, or that does
+root.  `Symbolic.solveRoots` solves one plain equation for one variable and
+checks each root the same way, returning the real roots as trees (an empty
+list for none); the plot's `RegionBounds` reads a region's boundary curves
+and crossings with it.  An answer that names something the question did not, or that does
 not check, is not shown: the region's error is GiAC's reason
 (`Symbolic.why`).  An answer that still holds the calculus it was asked
 (`Symbolic.leftUndone`: GiAC left the integral, sum, limit, derivative or
@@ -1511,6 +1514,28 @@ of their values, padded), widens the shorter span for equal units, draws a
 grid at round steps (`Plane.step`), the axes through O, and the items
 clipped to the frame, a region at 0.28, a parametric curve or a field line
 with three arrows the way it runs.
+
+### `RegionBounds.js`
+
+The iterated integral of a plot's region of inequalities.  `RegionBounds.plotRegion`
+finds the one region line (`Plane.classify`) and `RegionBounds.integral`
+returns the bounds for `inner` `"y"` or `"x"`, or the order with fewer
+pieces: `{ inner, outer, intervals, count, source }`, the source ending in
+`=` so the paper evaluates it.  Each constraint's boundary equation is solved
+for the inner variable through `Symbolic.solveRoots` (GiAC's `solve`, every
+root checked in the equation); a constraint independent of the inner
+variable is solved for the outer edge instead.  Outer critical values are
+those edges and every meeting of two boundary root curves (so a quadratic's
+two branches meet at the discriminant zero); consecutive values that are the
+same or a meeting that changes nothing merge.  Between two critical values
+the root values split the inner line and one test point between each pair
+finds the feasible bands, whose boundaries are the exact root expressions.
+A band reaching infinity or a feasible tail interval refuses the region as
+unbounded; a change of bands inside an interval that was not split refuses
+rather than returning wrong bounds.  `source` writes one outer integral per
+interval, summing its bands inside, with the nested calls in the paper's
+`integrate(integrand, lo, hi, var)` order.  The plot context menu's
+**Iterated integral** inserts it under the plot through `PaperContext.addMathFrom`.
 
 ### `OdeSolve.js`
 

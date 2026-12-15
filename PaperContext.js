@@ -30,8 +30,16 @@ export class PaperContext {
                              text: "Update table of contents" });
             } else if (region.type === "math" || region.type === "text")
                 items.push({ name: "MnuCtxEdit", text: "Edit in place" });
-            else if (region.type === "plot")
+            else if (region.type === "plot") {
                 items.push({ name: "MnuCtxPlot", text: "Plot settings…" });
+                if (RegionBounds.hasRegion(region.expression)) {
+                    items.push({ name: "MnuCtxRegionIntegral",
+                                 text: "Iterated integral", children: [
+                        { name: "MnuCtxIntegralY", text: "Integrate in y first (dy dx)" },
+                        { name: "MnuCtxIntegralX", text: "Integrate in x first (dx dy)" }
+                    ] });
+                }
+            }
             else
                 items.push({ name: "MnuCtxSettings", text: "Settings…" });
             const tag = Document.tagValue(region.tag);
@@ -132,6 +140,30 @@ export class PaperContext {
     static MnuCtxPlot_Click(form) {
         if (form.pageSelection >= 0)
             form.openRegionSettings(form.pageSelection);
+    }
+    static MnuCtxIntegralY_Click(form) {
+        return PaperContext.addRegionIntegral(form, "y");
+    }
+    static MnuCtxIntegralX_Click(form) {
+        return PaperContext.addRegionIntegral(form, "x");
+    }
+
+    /* The iterated integral of the selected plot's region: its bounds read
+     * off the inequalities, inserted under the plot as a math region. */
+    static addRegionIntegral(form, inner) {
+        if (!form.canEdit())
+            return;
+        const region = PaperContext.selectedRegion(form);
+        if (!region || region.type !== "plot")
+            return;
+        try {
+            const bounds = RegionBounds.integral(region.expression || "", inner,
+                                                 form.engine);
+            PaperContext.addMathFrom(form, bounds.source, "Iterated integral", region);
+            form.Status.Text = "Inserted the iterated integral";
+        } catch (error) {
+            form.Status.Text = "No iterated integral: " + error.message;
+        }
     }
     static MnuCtxResult_Click(form) { form.MnuFormatResult_Click(); }
     static MnuCtxCrop_Click(form) {

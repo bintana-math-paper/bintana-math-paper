@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **A plot's region offers its iterated integral.**  Right-click a plot with a
+  region of inequalities and use **Iterated integral** > **Integrate in y
+  first (dy dx)** or **Integrate in x first (dx dy)**: `RegionBounds` solves
+  each boundary for the inner variable with GiAC, splits the region at the
+  outer edges and at the meetings of boundary curves, and inserts the exact
+  sum of iterated integrals under the plot as a math region evaluated by the
+  paper.  Multiple bands in a slice and adjacent pieces with the same bounds
+  become one sum; an unbounded region, or one whose bounds GiAC cannot solve,
+  is refused instead of being clipped to the plot's range.
 - **MathML math-alphanumeric symbols import as plain letters.**  The styled
   Unicode letters a pasted MathML may carry (`𝑥`, bold `𝟏`, italic `𝛼`,
   `ℎ`, double-struck `ℂ`) normalize to `x`, `1`, `α`, `h`, `C`, so the

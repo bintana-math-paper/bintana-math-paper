@@ -886,7 +886,13 @@ backwards), `r = 1 + cos(θ), 0 <= θ <= 2pi` (polar), `x^2 + 4y^2 = 4`
 y >= x` (a region, shaded where every inequality holds, its edge dashed where
 one is strict, as the natural domain of a function or an integration region
 is drawn), and `field (2y - x, x) through (1, 0), (0, 1)` (a direction field
-and its field lines through those points, oriented by the field).  Beside the
+and its field lines through those points, oriented by the field).  A plot
+with a region has **Iterated integral** in its context menu: **Integrate in
+y first (dy dx)** or **Integrate in x first (dx dy)** reads that region's
+bounds off the inequalities (splitting into bands or several outer intervals
+where needed) and inserts the exact iterated integral under the plot as a
+math region the paper evaluates; a region with no finite bounds is refused
+rather than clipped to the plot's range.  Beside the
 x range a plot takes a **y range** (empty fits the curves and ends on round
 values) and **equal units**, so a circle is round.  The grid lines fall on
 round values (1, 2 or 5 times a power of ten) and both axes write them; a

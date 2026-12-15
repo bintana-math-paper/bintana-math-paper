@@ -965,6 +965,54 @@ class MathPaperTest extends Test {
         this.Check(png.Length > 3000, "drawn: " + png.Length);
     }
 
+    /* A planar region's iterated integral: the bounds read off its
+     * inequalities in either order, exact, and refused when unbounded. */
+    testRegionIntegralBounds() {
+        this.Check(!RegionBounds.hasRegion("sin(x)") &&
+                   RegionBounds.hasRegion("x^2 + y^2 <= 4, y >= x"),
+                   "a region line is recognized");
+        const area = (line, inner) => {
+            const bounds = RegionBounds.integral(line, inner, this.engine);
+            const document = this.doc();
+            this.math(document, bounds.source);
+            this.engine.evaluateDocument(document);
+            this.Eq(document.regions[0].error, "", bounds.source);
+            return document.regions[0].result;
+        };
+        const rectangle = RegionBounds.integral("0 <= x <= 2, 0 <= y <= 3", null,
+                                                this.engine);
+        this.Eq(rectangle.inner, "y");
+        this.Eq(rectangle.count, 1);
+        this.Eq(rectangle.source,
+                "integrate(integrate(1, 0, 3, y), 0, 2, x) =");
+        this.Eq(area("0 <= x <= 2, 0 <= y <= 3", null), "6");
+        this.Eq(area("x^2 + y^2 <= 4, y >= x", "y"), "6.283185307");
+        this.Eq(RegionBounds.integral("x^2 + y^2 <= 4, y >= x", null,
+                                      this.engine).count, 2);
+        this.Eq(area("x^2 + y^2 <= 4, y >= x", "x"), "6.283185307");
+        /* unit 9 item 01f: x first is one piece, y first two */
+        const lens = RegionBounds.integral("x^2 + y^2 <= 4, x + y^2 <= 2", null,
+                                           this.engine);
+        this.Eq(lens.inner, "x");
+        this.Eq(lens.count, 1);
+        this.Eq(area("x^2 + y^2 <= 4, x + y^2 <= 2", null), "9.384942627");
+        this.Eq(RegionBounds.integral("x^2 + y^2 <= 4, x + y^2 <= 2", "y",
+                                      this.engine).count, 2);
+        /* two bands in one x interval: the half disc without the small disc */
+        const annulus = RegionBounds.integral(
+            "x^2 + y^2 <= 4, x^2 + y^2 >= 2x, x >= 0", "y", this.engine);
+        this.Eq(annulus.intervals.length, 1);
+        this.Eq(annulus.count, 2);
+        this.Eq(area("x^2 + y^2 <= 4, x^2 + y^2 >= 2x, x >= 0", "y"),
+                "3.141592654");
+        for (const line of ["0 <= x <= 2, y >= 0", "(x+1)*(y-2x) > 0"]) {
+            let why = "";
+            try { RegionBounds.integral(line, null, this.engine); }
+            catch (error) { why = String(error.message || error); }
+            this.Check(why.indexOf("unbounded") >= 0, line + ": " + why);
+        }
+    }
+
     /* examples/plane.mpaper: six exercises, each followed by what its
      * figure shows and a solution sketch; every line of every plot is read
      * and drawn without an error, and TP12 13a's field lines lie on the

@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (251 tests).
+- a widget-free `lib/mathpaper` with a console test suite (252 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -460,7 +460,7 @@ the paper owns instead of a calculator per process.
   SymPy's numbers, so `solve(x^2 + 1 = 0, x)` and `solve(x^3 + 1 = 0, x)`
   (mixed real and complex roots) are pinned with the double factorials.
   `tests/parity/qalculate.json` stays as a frozen historical reference for
-  `judge.py --against`.  The library suite (251 tests) passes with no
+  `judge.py --against`.  The library suite (252 tests) passes with no
   Qalculate anywhere.
 - Done: `tests/editing.sh` passes, including "the name after a Space
   selection", which was open at the removal.  A definite integral with no
@@ -761,7 +761,7 @@ gap blocks:
   a name the paper uses as an unknown but Qalculate knew as a unit or a
   constant was reported in the region, with the way out.
 
-### B. A richer 2D plot (about 75 items together) (done, but the bounds)
+### B. A richer 2D plot (about 75 items together) (done)
 
 One plot region, a line per item, beside today's y = f(x):
 
@@ -773,8 +773,14 @@ One plot region, a line per item, beside today's y = f(x):
   (Orthogonal trajectories, families of curves: TP1, TP12.)
 - **B3. Regions from inequalities**, shaded where all hold, with their
   boundary: the natural domain of a function, an integration region, a
-  Green region.  (About 42 items, 14 asking for the drawing: TP2, TP8, TP9,
-  TP11.)  Remaining: the iterated integral's bounds read off the region.
+  Green region.  (done; about 42 items, 14 asking for the drawing: TP2, TP8,
+  TP9, TP11.)  The **Iterated integral** plot menu reads the bounds off the
+  region (`RegionBounds`) in either order: each boundary equation is solved
+  for the inner variable by GiAC, the outer critical values are the vertical
+  edges and the meetings of boundary curves (including a quadratic's two
+  branches), the feasible bands are found between them, and the exact sum of
+  iterated integrals is inserted under the plot; an unbounded region or one
+  whose boundaries cannot be solved is refused, not clipped to the range.
 - **B4. Fields**: a direction or vector field `field (2y - x, x)` and field
   lines through chosen points, oriented, by the ODE code.  (TP12 13, TP1.)
 - The plot keeps equal units on demand (a circle is round) and a y range.
