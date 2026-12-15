@@ -9,6 +9,11 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **A flat parametric surface's curve is fast again.**  The nearest-sample
+  grid of a surface with no thickness along one axis (the plane y = 0) put
+  every sample in cell 0 there, while a query's cell followed its coordinate;
+  the search walked up to seven rings of empty cells.  `y = 0` with `z = x`
+  now draws in about 0.11 s instead of 1.0 s.
 - **Complex roots from `solve`.**  When GiAC's `solve` returns no real root,
   the paper asks `csolve` and checks each root by substituting it with complex
   arithmetic: `solve(x^2 + 1 = 0, x) =` is `[i  −i]`, and
