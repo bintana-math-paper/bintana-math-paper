@@ -2879,6 +2879,17 @@ class MathPaperTest extends Test {
             "<math><mfrac><mrow><mi>d</mi><mi>f</mi></mrow>" +
             "<mrow><mi>d</mi><mi>x</mi></mrow></mfrac></math>"), "diff(f, x)");
         this.Eq(Mathml.source(
+            "<math><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow>" +
+            "<mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo>" +
+            "<mn>2</mn><mi>x</mi></mrow></math>"), "diff(y, x) = 2 x");
+        const externalIntegral = Mathml.source(
+            "<math><mrow><mn>1</mn><mo>+</mo><msubsup><mo>∫</mo><mn>0</mn>" +
+            "<mn>1</mn></msubsup><mi>x</mi><mo>d</mo><mi>x</mi><mo>+</mo>" +
+            "<mn>2</mn></mrow></math>");
+        this.Eq(externalIntegral, "1 + integrate(x, 0, 1, x) + 2");
+        this.Check(MathAst.parse(externalIntegral) !== null,
+                   "the surrounding equation's terms survive");
+        this.Eq(Mathml.source(
             "<math><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mi>f</mi>" +
             "</mrow><mrow><mi>d</mi><msup><mi>x</mi><mn>2</mn></msup></mrow>" +
             "</mfrac></math>"), "diff(f, x, 2)");

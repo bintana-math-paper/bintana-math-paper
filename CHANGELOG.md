@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **MathML operators inside a larger row keep their surroundings.**  A
+  derivative fraction inside an equation (`dy/dx = 2x`) no longer drops the
+  `= 2x` before it, and an integral with terms before and after
+  (`1 + ∫₀¹ x dx + 2`) keeps both; `Mathml.joinRow` puts the row's prefix and
+  suffix around the call, with the consumed differential range tracked.
 - **MathML unknown leaf elements keep their text.**  A namespaced/simple
   run such as `<m:r><m:t>x</m:t></m:r>` imports its literal text (`2 + x`)
   instead of an empty row; every element the walker does not name with
