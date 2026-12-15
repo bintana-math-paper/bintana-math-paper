@@ -1308,13 +1308,12 @@ in-process window test (`tests/ui/Driver.js`), which drives the real
 format, text styles, table-of-contents and equation-format dialogs, the
 symbolic/context-menu commands, the facts card's Derivative, Integral and
 Plot insertions, the read-only example flow, the unsaved-changes question,
-grouping, tags and links, and the palette with Insert unit are opened from
-their menus or context menus, operated through their controls and checked in
-the saved paper;
+grouping, tags and links, the palette with Insert unit, and the sheet's undo
+history are opened from their menus or context menus, operated through their
+controls and checked in the saved paper;
 `tests/typing.sh` and `tests/editing.sh`
 type the Chapter 2 flow and the Chapter 4 editing rules into the real window
-and check the saved document; `tests/undo.sh` checks that text typed in place
-survives Undo/Redo and that a move is undone after a snapshot restore;
+and check the saved document;
 `tests/untitled.sh` seeds the cache with an unsaved paper, checks
 that Discard removes it and Recover opens it; `tests/welcome.sh` checks the
 page a start with no paper lands on, with its greyed commands and its ways in;

@@ -864,6 +864,106 @@ function* phasePalette(form) {
           form.file.document.regions.map((r) => r.source).join(" | "));
 }
 
+/* The sheet's undo history: text typed in place is a step, a move is undone
+ * on the document as it is after a snapshot restore, and the title comes
+ * back. */
+function* phaseUndo(form) {
+    const path = scratchPath("undo.mpaper");
+    form.newDocument(makeDocument("Undo test", []), path);
+    yield;
+    const title = regionIndex(form, "text", "Undo test");
+    check("the paper has its title region", title >= 0,
+          form.file.document.regions.map((r) => r.source).join(" | "));
+
+    /* A paragraph typed in place at a crosshair. */
+    const point = canvasPoint(form, 1, 150, 240);
+    form.PageCanvas_MouseDown(point.x, point.y, 1, false, false);
+    form.PageCanvas_MouseUp(point.x, point.y, 1, false, false);
+    yield;
+    form.PageCanvas_KeyPress("quotedbl", false, false, false);
+    yield* until(() => !!form.session.edit && form.session.edit.text);
+    check("a text editor opened at the crosshair",
+          !!form.session.edit && form.session.edit.text, form.Status.Text);
+    if (!form.session.edit) return;
+    const editView = form.session.edit.view;
+    editView.TextCanvas_TextInput("hello");
+    editView.TextCanvas_KeyPress("Escape", false, false, false);
+    yield* until(() => !form.session.edit);
+    yield* until(() => !Engine.passing, 160);
+    yield;
+    let body = null;
+    for (let i = 0; i < form.file.document.regions.length; i++) {
+        const region = form.file.document.regions[i];
+        if (region.type === "text" && region.style === "body") body = region;
+    }
+    check("the paragraph typed hello", !!body && body.source === "hello",
+          body ? body.source : "none");
+    if (!body) return;
+
+    form.BtnUndo.Click();
+    yield;
+    let afterUndo = null;
+    for (const region of form.file.document.regions)
+        if (region.type === "text" && region.style === "body") afterUndo = region;
+    check("Undo takes the typed text away without losing the region",
+          !!afterUndo && afterUndo.source === "",
+          afterUndo ? afterUndo.source : "none");
+    form.BtnRedo.Click();
+    yield;
+    let afterRedo = null;
+    for (const region of form.file.document.regions)
+        if (region.type === "text" && region.style === "body") afterRedo = region;
+    eq("Redo brings the text back", afterRedo ? afterRedo.source : "none", "hello");
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    /* Let the evaluation pass settle: it refreshes the history's clean state
+     * before the next edit is committed. */
+    yield* until(() => !Engine.passing, 160);
+    yield;
+
+    let bodyIndex = -1;
+    for (let i = 0; i < form.file.document.regions.length; i++)
+        if (form.file.document.regions[i] === afterRedo) bodyIndex = i;
+    if (bodyIndex < 0) return;
+    const x0 = afterRedo.x, y0 = afterRedo.y;
+    const rect = form.sheetRect(bodyIndex);
+    const startX = rect.x + rect.width / 2;
+    const startY = rect.y + rect.height / 2;
+    const zoom = form.sheetZoom();
+    form.PageCanvas_MouseDown(startX, startY, 1, false, false);
+    form.PageCanvas_MouseMove(startX + 200 * zoom, startY + 60 * zoom, 1, false, false);
+    form.PageCanvas_MouseUp(startX + 200 * zoom, startY + 60 * zoom, 1, false, false);
+    yield;
+    check("a drag moves the paragraph down and right",
+          afterRedo.y !== y0 && afterRedo.x > x0 + 150,
+          afterRedo.x + ", " + afterRedo.y);
+    form.BtnSave.Click();
+    yield;
+
+    if (title >= 0) {
+        yield* clickRegion(form, title, 1);
+        form.PageCanvas_KeyPress("Delete", false, false, false);
+        yield;
+        eq("Delete takes the title away",
+           regionIndex(form, "text", "Undo test"), -1);
+        form.BtnSave.Click();
+        yield;
+        form.BtnUndo.Click();
+        yield;
+        form.BtnUndo.Click();
+        yield;
+        let restoredBody = null;
+        for (const region of form.file.document.regions)
+            if (region.type === "text" && region.style === "body") restoredBody = region;
+        check("the title and paragraph come back with two Undos",
+              regionIndex(form, "text", "Undo test") >= 0 &&
+              !!restoredBody && restoredBody.source === "hello" &&
+              restoredBody.y === y0,
+              (restoredBody ? restoredBody.source + " y=" + restoredBody.y
+                            : "no body") + " want y=" + y0);
+    }
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
@@ -876,7 +976,8 @@ const phases = [
     ["facts", phaseFacts],
     ["group", phaseGroup],
     ["tags", phaseTags],
-    ["palette", phasePalette]
+    ["palette", phasePalette],
+    ["undo", phaseUndo]
 ];
 
 function report() {

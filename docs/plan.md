@@ -624,7 +624,8 @@ selected, like an inserted derivation.
   drag moves, the handle resizes a plot or text block, `Delete` removes; all
   are undoable.  Every sheet edit is in the undo history: a dialog, text typed
   in place or a sidebar change is a step, or folds into the next one, and a
-  move is undone even after a snapshot restore.  `tests/undo.sh` pins both.  `+`/`-`/`0` zoom for reading.
+  move is undone even after a snapshot restore.  `tests/ui.sh` (the `undo`
+  phase) pins both.  `+`/`-`/`0` zoom for reading.
 - Done: `tests/page.sh` captures the sheet and `--inline=N` the in-place
   editor; the geometry round trip and its migration are pinned by the suite.
 - Done: the **title is a text region** like any other, with the `title`

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The in-process window tests now cover the undo history.**  `tests/ui/Driver.js`'s
+  `undo` phase types a paragraph in place through the real text input, undoes
+  and redoes it, drags it with the sheet's pointer handlers, deletes the title,
+  and checks that two Undos restore the title and put the paragraph back where
+  it was.
 - **The in-process window tests now cover tags, links and the palette.**
   `tests/ui/Driver.js`'s `tags` phase tags a math region from its context
   menu, selects prose in the 2D editor, opens Link with Ctrl+K, sets #detalle

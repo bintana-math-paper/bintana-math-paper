@@ -120,7 +120,7 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
 # In-process UI integration tests: the real window's widgets, menus and
 # dialogs driven from tests/ui/Driver.js (document properties, result format,
 # text styles, commands, examples, table of contents, unsaved changes,
-# equation styles, facts, grouping, tags, palette); MATH_UI_ONLY=document
+# equation styles, facts, grouping, tags, palette, undo); MATH_UI_ONLY=document
 # runs one phase
 ./tests/ui.sh
 
@@ -129,10 +129,6 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
 
 # Regions drawn to the margin, Shift moving freely, the arrows nudging
 ./tests/snap.sh
-
-# The sheet undo history (text typed in place survives Undo/Redo; a move is
-# undone after a snapshot restore)
-./tests/undo.sh
 
 # Insert > 3D plot, a drag that turns its preview, the view in the saved paper
 ./tests/plot3d.sh
