@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **MathML `munder`/`mover` keep non-accent scripts.**  A `munder` that is
+  not a `lim` becomes a subscript (`max` under `x` is `max_x`), and a
+  `mover` with a non-accent script is a power (`x` under `2` is `(x)^(2)`);
+  accents (hat, bar, dot, tilde, vector arrow) still decorate without
+  changing the source.
 - **MathML cases normalize condition cells.**  `Mathml.casesBody` drops the
   browser's `si` or TeX's `if` before a condition and turns an empty,
   `otherwise` or `else` condition into the single-cell final row:

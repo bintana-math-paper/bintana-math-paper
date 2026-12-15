@@ -2727,6 +2727,13 @@ class MathPaperTest extends Test {
             "1");
         this.Eq(Mathml.source(
             "<math><mover><mi>x</mi><mo>^</mo></mover></math>"), "x");
+        this.Eq(Mathml.source(
+            "<math><munder><mi>max</mi><mi>x</mi></munder></math>"), "max_x");
+        this.Eq(Mathml.source(
+            "<math><mover><mi>x</mi><mn>2</mn></mover></math>"), "(x)^(2)");
+        this.Eq(Mathml.source(
+            "<math><mover><mi>x</mi><mo>¯</mo></mover></math>"), "x",
+            "a bar accent stays decoration");
         this.Check(Mathml.math("binomial(5, 2)").indexOf(
                    "<mfrac linethickness=\"0\">") > 0,
                    Mathml.math("binomial(5, 2)"));
