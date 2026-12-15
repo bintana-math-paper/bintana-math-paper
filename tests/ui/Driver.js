@@ -268,11 +268,118 @@ function* phaseCommands(form) {
     }
 }
 
+/* A shipped example opens read-only, its controls say so, and Edit a copy
+ * makes an untitled editable paper without touching the example file. */
+function* phaseExample(form) {
+    const example = Path.Join(Application.Directory, "examples", "plane.mpaper");
+    check("the shipped example exists", File.Exists(example), example);
+    if (!File.Exists(example)) return;
+    const before = File.Load(example);
+    form.open(example);
+    yield* until(() => !!form.file.document && form.file.readOnly);
+    check("the example opens read-only", form.file.readOnly, form.Text);
+    check("the title says read-only", form.Text.indexOf("(read-only)") >= 0,
+          form.Text);
+    eq("the read-only bar is shown", form.ReadOnlyBar.Visible, true);
+    eq("the Edit a copy button is offered", form.BtnEditExample.Visible, true);
+    eq("and is not marked dirty", form.file.dirty, false);
+
+    let at = -1;
+    for (let i = 0; i < form.file.document.regions.length; i++) {
+        const geometry = Document.geometryOf(form.file.document.regions[i]);
+        if (geometry && geometry.page === 1) { at = i; break; }
+    }
+    if (at >= 0) {
+        yield* clickRegion(form, at, 1);
+        check("clicking a read-only region says so",
+              form.Status.Text.indexOf("read-only") >= 0, form.Status.Text);
+    }
+    const count = form.file.document.regions.length;
+    form.PageCanvas_KeyPress("Delete", false, false, false);
+    yield;
+    eq("a sheet key does not change the read-only paper",
+       form.file.document.regions.length, count);
+    eq("nor mark it dirty", form.file.dirty, false);
+
+    form.BtnEditExample.Click();
+    yield* until(() => !form.file.readOnly);
+    check("Edit a copy leaves read-only mode", !form.file.readOnly, form.Text);
+    check("the copy is untitled and marked modified",
+          form.Text.indexOf("•") >= 0 && form.Text.indexOf("(read-only)") < 0,
+          form.Text);
+    eq("the read-only bar goes away", form.ReadOnlyBar.Visible, false);
+    eq("the example file is unchanged", File.Load(example), before);
+}
+
+/* A live table of contents: inserted from the menu, refreshed from the title
+ * and headings, and its custom heading changed from the context menu. */
+function* phaseToc(form) {
+    const path = scratchPath("toc.mpaper");
+    form.newDocument(makeDocument("Informe", [
+        { type: "text", style: "title", source: "Informe", page: 1,
+          x: 48, y: 48, width: 499, height: 30 },
+        { type: "text", style: "heading", source: "Método", page: 1,
+          x: 48, y: 100, width: 499, height: 30 },
+        { type: "math", source: "detalle := 1", tag: "detalle", page: 1,
+          x: 48, y: 150, width: 499, height: 28 }
+    ]), path);
+    yield;
+    form.MnuInsertToc.Click();
+    yield;
+    let tocIndex = -1;
+    for (let i = 0; i < form.file.document.regions.length; i++)
+        if (form.file.document.regions[i].toc === true) tocIndex = i;
+    check("Insert > Table of contents inserts a live contents region",
+          tocIndex >= 0, String(tocIndex));
+    if (tocIndex < 0) return;
+    const region = form.file.document.regions[tocIndex];
+    eq("the contents lists the title and headings",
+       region.source, "**Contents**\n[Informe](#informe)\n[Método](#metodo)");
+    eq("the default heading is saved", region.tocTitle, "Contents");
+    check("a tagged non-heading region stays out",
+          region.source.indexOf("detalle") < 0, region.source);
+
+    yield* clickRegion(form, tocIndex, 3);
+    check("the contents context menu offers its heading",
+          !!form.MnuCtxToc, "missing MnuCtxToc");
+    if (!form.MnuCtxToc) return;
+    form.MnuCtxToc.Click();
+    const dlg = yield* nextForm(form);
+    check("Table of contents opens its dialog",
+          !!dlg && dlg.Text === "Table of contents",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.TocTitle.Text = "Contenido";
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    yield* until(() => region.source.indexOf("**Contenido**") === 0);
+    eq("the custom heading regenerates the contents", region.source,
+       "**Contenido**\n[Informe](#informe)\n[Método](#metodo)");
+    eq("and is kept as the contents heading", region.tocTitle, "Contenido");
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    let savedToc = null;
+    for (const item of saved.regions)
+        if (item.toc === true) savedToc = item;
+    check("the saved paper carries the contents", !!savedToc, path);
+    if (savedToc) {
+        eq("with the custom heading", savedToc.tocTitle, "Contenido");
+        check("and its generated links",
+              savedToc.source.indexOf("[Informe](#informe)") >= 0 &&
+              savedToc.source.indexOf("[Método](#metodo)") >= 0,
+              savedToc.source);
+    }
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
     ["textstyle", phaseTextStyle],
-    ["commands", phaseCommands]
+    ["commands", phaseCommands],
+    ["example", phaseExample],
+    ["toc", phaseToc]
 ];
 
 function report() {

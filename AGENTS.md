@@ -122,7 +122,8 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
 
 # In-process UI integration tests: the real window's widgets, menus and
 # dialogs driven from tests/ui/Driver.js (document properties, result format,
-# text styles); MATH_UI_ONLY=document runs one phase
+# text styles, commands, examples, table of contents); MATH_UI_ONLY=document
+# runs one phase
 ./tests/ui.sh
 
 # Text typed where it prints: a dead-key accent, a bold word, a list
@@ -130,9 +131,6 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
 
 # A region tag, prose links to it and to a web page, and Ctrl+click
 ./tests/tags.sh
-
-# Insert > Table of contents, its custom heading and generated links
-./tests/toc.sh
 
 # The palette at a crosshair and Insert unit (runs with the sidebar)
 ./tests/palette.sh

@@ -230,8 +230,9 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   link per entry with the page in a right-hand column.  Double-click it for
   its own heading (`Contents` by default, empty to hide it); it regenerates
   on open, after a rebuild and before a PDF or a bitmap, and never adds a
-  tag or a non-heading region.  `tests/toc.sh` inserts it from the menu,
-  retitles it and checks the generated links.
+  tag or a non-heading region.  `tests/ui.sh` (the `toc` phase) inserts it
+  from the menu, retitles it from the context menu and checks the generated
+  links.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
   per-curve labels already exist.
 

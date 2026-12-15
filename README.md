@@ -1305,9 +1305,9 @@ pastes it into another math region and saves; `tests/ui.sh` runs the
 in-process window test (`tests/ui/Driver.js`), which drives the real
 `PaperForm` widgets, menu items and dialogs with `Click()`, `Emit()` and
 `Bounds()` rather than screen coordinates: the document properties, result
-format and text styles dialogs and the symbolic/context-menu commands are
-opened from their menus, operated through their controls and checked in the
-saved paper; `tests/typing.sh`,
+format, text styles and table-of-contents dialogs, the
+symbolic/context-menu commands and the read-only example flow are opened from
+their menus, operated through their controls and checked in the saved paper; `tests/typing.sh`,
 `tests/editing.sh` and `tests/equation.sh`
 type the Chapter 2 flow, the Chapter 4 editing rules and a
 math style into the real window and check the saved document; `tests/undo.sh` checks that text typed in place
@@ -1326,7 +1326,6 @@ picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/watermark.sh` writes one copy per student with `--watermark` and reads each name back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;
 `tests/complete.sh` types a name in the 2D editor and takes the completion;
-`tests/example.sh` opens a shipped example read-only and checks the Edit copy;
 `tests/group.sh` groups two regions and checks that they move and stack
 together;
 `tests/xlsx.sh` imports and exports a workbook; `tests/menus.sh`
@@ -1334,8 +1333,7 @@ checks that every menu item names its handler, with no window;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold and underlined word, a bullet list, a
 numbered list and a literal star; `tests/tags.sh` tags a region, links prose
-to the tag and to a web page, and Ctrl+clicks the tag link; `tests/toc.sh`
-inserts a table of contents, titles it and checks its generated links;
+to the tag and to a web page, and Ctrl+clicks the tag link;
 `tests/palette.sh` starts a square root from the
 filtered palette at a crosshair and puts a unit after a number with Insert
 unit; `tests/definition.sh` Ctrl+clicks a name in a formula and deletes the

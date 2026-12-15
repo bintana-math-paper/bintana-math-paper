@@ -64,7 +64,6 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/check.sh"
     "$ROOT/tests/textedit.sh"
     "$ROOT/tests/tags.sh"
-    "$ROOT/tests/toc.sh"
     "$ROOT/tests/palette.sh"
     "$ROOT/tests/definition.sh"
     "$ROOT/tests/snap.sh"
@@ -72,7 +71,6 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/multiselect.sh"
     "$ROOT/tests/complete.sh"
     "$ROOT/tests/group.sh"
-    "$ROOT/tests/example.sh"
     "$ROOT/tests/xlsx.sh"
 else
     echo "clipboard: skipped (xvfb-run or xdotool not installed)"
@@ -80,7 +78,6 @@ else
     echo "editing: skipped (xvfb-run or xdotool not installed)"
     echo "textedit: skipped (xvfb-run or xdotool not installed)"
     echo "tags: skipped (xvfb-run or xdotool not installed)"
-    echo "toc: skipped (xvfb-run or xdotool not installed)"
     echo "palette: skipped (xvfb-run or xdotool not installed)"
     echo "definition: skipped (xvfb-run or xdotool not installed)"
     echo "snap: skipped (xvfb-run or xdotool not installed)"

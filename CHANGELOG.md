@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The in-process window tests also cover examples and the table of
+  contents.**  `tests/ui/Driver.js` now opens a shipped example read-only,
+  checks that clicks and sheet keys leave it untouched, and uses **Edit a
+  copy**; it inserts the contents from the Insert menu, changes its heading
+  through the context-menu dialog and checks the regenerated links.
 - **The test-only `--invoke` and `--save` command-line hooks are gone.**
   The symbolic menu items and the plot's iterated-integral context menu are
   now tested by the in-process window driver (`tests/ui/Driver.js`, phase
