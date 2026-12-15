@@ -169,6 +169,20 @@ function the paper defines) is GiAC's exact answer, checked as `→`'s is
 (a letter, then `_` or digits): a longer word is no variable.  A name the
 paper does not define keeps the warning `not defined, kept as a symbol`.
 
+The directional derivative and tangent-plane calls (`Symbolic.calculus3`):
+`dirv(f, [x, y], [a, b], [u1, u2])` (also `dirq` toward a point, `dirr` on
+an angle in radians and `dirdg` in degrees) is `∇f(P) · u/|u|`;
+`tplane(f, [x, y], [a, b])` answers `z = f(P) + ∇f(P) · (X − P)`, and
+`tplanei(F = c, [x, y, z], [a, b, c])` the implicit surface's plane
+`∇F(P) · (X − P) = 0`, expanded.  The variables may be left out (the free
+names of `f` in `x, y, z` order are taken), and a point may be positional
+`[1, 2]` or named `[x=1, y=2]`.  GiAC computes the partial derivatives at
+the point; the answer is checked here with numbers: a difference quotient
+for the gradient in the directional derivative, and the value, normal and
+linearity of the plane at the point (the implicit form also requires the
+point on the surface).  These operations keep their formula card for Show
+steps; the step engine's own chains for them are still the sibling's to add.
+
 A source that is a `dsolve` call is GiAC's `desolve` first
 (`Symbolic.dsolve`), then solved by `OdeSolve`, whose algebra is GiAC's too, which
 answers the solution with its own unknowns and their names, and written out
@@ -1099,7 +1113,16 @@ and orthogonal, which are `OdeSolve`'s.  It calls `GiacFlow.Steps`, then
 decide what the paper can read, and each rule's name and formula is drawn with
 `MathLayout` in the document's `mathStyles`, with the formula and its answer
 in the dialog's two drawing areas above the scroller; a line the parser cannot
-read stays as the engine's text.  The engine is unitless: `StepSource.
+read stays as the engine's text.  A rule's own formula (`step.formula`, such
+as `diff(x^n,x)=n*x^(n-1)` or `integrate(u,v)=u*v-integrate(v,u)`) is drawn
+under its title in the steps list, and `PaperForm.addSteps` writes it into
+the paper as a display-only math region before the rule's line; when the
+parser cannot read it (a `±` root) it stays as a `Formula: …` text line.
+The operation's `StepSource.formulaCard` (implicit differentiation,
+directional derivatives, tangent planes) is the reference card above the
+chain; it is shown even when the step engine refuses the operation, and
+**Insert in the paper** writes it as the first text region of the block.
+The engine is unitless: `StepSource.
 unitNames` finds the literal units a formula writes (`3 m/s^2` is a quantity;
 a lone `m` is a variable), refuses them in the limits, in a function, in an
 exponent or in a solve, and otherwise `renameUnits`/`restoreUnits` carry them

@@ -551,6 +551,63 @@ class MathPaperTest extends Test {
                    r[3].result);
     }
 
+    /* Directional derivatives and tangent planes: dirv, dirq, dirr, dirdg,
+     * tplane and tplanei, with variables explicit or inferred, checked with
+     * numbers and with a formula card for Show steps. */
+    testCalculus3() {
+        const cards = [
+            ["dirv(x^2 + y^2, [x, y], [1, 2], [3, 4])", "Directional derivative"],
+            ["dirq(x^2 + y^2, [x, y], [1, 2], [4, 6])", "Directional derivative"],
+            ["dirr(x^2 + y^2, [x, y], [1, 2], pi/2)", "Directional derivative"],
+            ["dirdg(x^2 + y^2, [x, y], [1, 2], 90)", "Directional derivative"],
+            ["tplane(x^2 + y^2, [x, y], [1, 2])", "Tangent plane"],
+            ["tplanei(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3])", "Tangent plane"]
+        ];
+        for (const entry of cards) {
+            const card = StepSource.formulaCard(entry[0]);
+            this.Check(card !== null && card.title === entry[1] && card.formula.length > 10,
+                       entry[0] + ": " + (card ? card.title + " " + card.formula : "none"));
+        }
+        this.Check(StepSource.formulaCard("diff(x^2, x)") === null,
+                   "a derivative has no operation card of its own");
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const document = this.doc();
+        const sources = [
+            ["x := 2", null, ""], ["y := 3", null, ""],
+            ["dirv(x^2 + y^2, [x, y], [1, 2], [3, 4]) =", "4.4", ""],
+            ["dirv(x^2 + y^2, [x, y], [1, 2], [3, 4]) →", "22 ∕ 5", ""],
+            ["dirv(x^2 + y^2, [1, 2], [3, 4]) =", "4.4", ""],
+            ["dirq(x^2 + y^2, [x, y], [1, 2], [4, 6]) =", "4.4", ""],
+            ["dirr(x^2 + y^2, [x, y], [1, 2], pi/2) =", "4", ""],
+            ["dirdg(x^2 + y^2, [x, y], [1, 2], 90) =", "4", ""],
+            ["tplane(x^2 + y^2, [x, y], [x=1, y=2]) =", "z = 2x + 4y − 5", ""],
+            ["tplanei(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3]) =",
+             "2x + 4y + 6z = 28", ""],
+            ["dirv(x^2 + y^2, [x, y], [1, 2], [0, 0]) =", null,
+             "the zero vector: no direction"],
+            ["tplanei(x^2 + y^2 + z^2 = 9, [x, y, z], [1, 2, 3]) =", null,
+             "this point is not on the surface"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            const region = document.regions[k];
+            if (entry[2])
+                this.Check(region.error.indexOf(entry[2]) >= 0,
+                           entry[0] + ": " + region.error);
+            else
+                this.Eq(region.error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Eq(region.result, entry[1], entry[0]);
+        });
+        this.Eq(document.regions[8].resultTree.type, "binary",
+                "a tangent plane is a relation");
+    }
+
     /* A unit in a definite integral's or a limit's limits: x = s U, U the
      * limits' SI unit, leaves U a constant factor and the limits numbers;
      * GiAC answers, Numeric writes the quantity.  Limits of two dimensions

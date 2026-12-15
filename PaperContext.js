@@ -472,6 +472,14 @@ export class PaperContext {
             if (step.title)
                 specs.push({ type: "text", source: step.title, style: "body",
                              align: "left" });
+            if (step.formula) {
+                const formula = StepSource.source(String(step.formula));
+                if (formula !== null)
+                    specs.push({ type: "math", source: formula, evaluate: false });
+                else
+                    specs.push({ type: "text", source: "Formula: " + step.formula,
+                                 style: "body", align: "left" });
+            }
             const clauses = StepSource.clauses(step.math);
             if (clauses !== null) {
                 for (const source of clauses)

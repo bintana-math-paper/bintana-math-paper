@@ -595,6 +595,51 @@ function* phaseFacts(form) {
     }
 }
 
+/* Show steps' formula cards and Insert in the paper: each rule's formula is
+ * drawn with the step, the operation's card comes first, and the inserted
+ * math regions are display-only so they do not fail as values. */
+function* phaseSteps(form) {
+    const path = scratchPath("steps.mpaper");
+    form.newDocument(makeDocument("Steps test", [
+        { type: "math", source: "implicitdiff(x^2 + y^2 = 25, x, y) =",
+          page: 1, x: 48, y: 120, width: 300, height: 30 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "math");
+    check("the implicit relation exists", index >= 0, String(index));
+    if (index < 0) return;
+    const region = form.file.document.regions[index];
+    const result = {
+        ok: true, answer: "-x/y",
+        steps: [
+            { title: "Power rule", formula: "diff(x^n,x)=n*x^(n-1)",
+              math: "diff(x^2,x)=(2*x)", depth: 0 },
+            { title: "", formula: "", math: "dy/dx=(-x/y)", depth: 0 }
+        ]
+    };
+    const probe = new StepsForm();
+    const items = probe.build(result);
+    probe.Close();
+    eq("a step keeps its formula", items[0].formula, "diff(x^n,x)=n*x^(n-1)");
+    check("and the formula is read by the paper's parser",
+          typeof items[0].formulaSource === "string" &&
+          items[0].formulaSource.indexOf("diff(") === 0,
+          String(items[0].formulaSource));
+    const card = StepSource.formulaCard(region.source);
+    check("implicitdiff has a formula card", !!card);
+    form.addSteps(region, result, card);
+    yield;
+    const regions = form.file.document.regions;
+    check("the formula card is inserted as text",
+          regions.some((r) => r.type === "text" &&
+                              r.source.indexOf("Implicit differentiation") >= 0));
+    check("the step formula is inserted as display-only math",
+          regions.some((r) => r.type === "math" && r.evaluate === false &&
+                              r.source.indexOf("diff(") === 0));
+    check("the inserted step math stays notation",
+          regions.every((r) => !r.error), JSON.stringify(regions.map((r) => r.error)));
+}
+
 /* Ctrl+G groups two selected paragraphs; clicking one moves the group with
  * the arrows; Ctrl+Shift+U ungroups them. */
 function* phaseGroup(form) {
@@ -1214,6 +1259,7 @@ const phases = [
     ["unsaved", phaseUnsaved],
     ["equation", phaseEquation],
     ["facts", phaseFacts],
+    ["steps", phaseSteps],
     ["group", phaseGroup],
     ["tags", phaseTags],
     ["palette", phasePalette],

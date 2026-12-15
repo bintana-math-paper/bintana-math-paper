@@ -165,10 +165,18 @@ export class StepsForm extends Form {
             dlg.note = refusal;
             dlg.items = [{ title: "", number: 0, depth: 0,
                            text: "No steps for this one." }];
+            if (state.formulaCard)
+                dlg.items.unshift({ title: "Formula card: " + state.formulaCard.title,
+                                    number: 0, depth: 0,
+                                    text: state.formulaCard.formula });
         } else if (problem) {
             dlg.note = StepsForm.problemText(problem);
             dlg.items = [{ title: "", number: 0, depth: 0,
                            text: "No steps for this one." }];
+            if (state.formulaCard)
+                dlg.items.unshift({ title: "Formula card: " + state.formulaCard.title,
+                                    number: 0, depth: 0,
+                                    text: state.formulaCard.formula });
         } else {
             dlg.answer = result.answer || "";
             dlg.items = dlg.build(result);
@@ -231,10 +239,13 @@ export class StepsForm extends Form {
             const clauses = StepSource.clauses(step.math);
             if (step.title)
                 number++;
+            const formula = step.formula ? String(step.formula) : "";
             items.push({
                 title: step.title || "",
                 number: step.title ? number : 0,
                 depth: step.depth || 0,
+                formula: formula,
+                formulaSource: formula ? StepSource.source(formula) : null,
                 sources: clauses,
                 text: clauses === null ? step.math : ""
             });
@@ -249,6 +260,14 @@ export class StepsForm extends Form {
         for (const item of items) {
             if (item.title)
                 height += 16;
+            if (item.formula) {
+                if (item.formulaSource) {
+                    const box = MathLayout.layout(item.formulaSource, null, this.styles);
+                    height += (box ? box.h : 16) + 6;
+                } else {
+                    height += 16;
+                }
+            }
             if (item.sources) {
                 for (const source of item.sources) {
                     const box = MathLayout.layout(source, null, this.styles);
@@ -354,6 +373,23 @@ export class StepsForm extends Form {
                 p.Font = "Sans 9";
                 p.Text(item.number + ". " + item.title, left(item.depth), y);
                 y += 16;
+            }
+            if (item.formula) {
+                const x = left(item.depth) + 12;
+                if (item.formulaSource) {
+                    const box = MathLayout.layout(item.formulaSource,
+                                                  MathLayout.painterMeasure(p),
+                                                  StepsForm.withColor(this.styles, "#666666"));
+                    if (box) {
+                        MathLayout.drawBox(p, box, x, y,
+                                           width - x - 6, box.h);
+                        y += box.h + 6;
+                    }
+                } else {
+                    p.Font = "Sans 8";
+                    p.Text("Formula: " + item.formula, x, y);
+                    y += 16;
+                }
             }
             if (item.sources) {
                 for (const source of item.sources) {
