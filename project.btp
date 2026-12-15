@@ -31,6 +31,7 @@
     "TextStyleForm.js",
     "MathRegion.js",
     "MathCanvasUI.js",
+    "MathEditUI.js",
     "TextRegion.js",
     "PlotRegion.js",
     "PlaneTask.js",

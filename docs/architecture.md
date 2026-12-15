@@ -952,6 +952,11 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`MathEditUI` (in `MathEditUI.js`) holds the formula view's editing actions
+(wrapping, templates, palette, define/minus/divide/Greek/π/evaluate, the local
+snapshots through EditTrail) and its cursor/selection/space-cycle helpers,
+taking the MathRegion as `view`.
+
 `MathCanvasUI` (in `MathCanvasUI.js`) draws the 2D formula canvas and handles
 its slots, pointer gestures and keyboard input, taking the MathRegion as
 `view`; the region keeps the widget handler wrappers.
