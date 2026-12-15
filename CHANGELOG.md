@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML `ApplyFunction` without parentheses is still a call.**  `sin` with
+  an invisible application before `x` imports as `sin(x)` instead of the
+  product `sin x`, and keeps surrounding terms: `y = sin x + 1` becomes
+  `y = sin(x) + 1`; `sin x^2` applies to the power.
 - **MathML keeps the derivative's point and a limit's side.**  Exporting
   `diff(x^3, x, 2, 1)` no longer drops the point: it exports as the `diff`
   call and imports back to evaluate 6.  A one-sided `limit(1/x, x, 0, 1)`
