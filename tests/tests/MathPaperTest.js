@@ -2844,6 +2844,23 @@ class MathPaperTest extends Test {
             "<mrow><mo>∂</mo><mi>x</mi></mrow></mfrac></math>"), "diff(f, x)");
         this.Eq(Mathml.source(Mathml.math("diff(x^3, x, 2)")),
                 "diff((x)^(3), x, 2)");
+        /* cases: an empty / otherwise condition is the final else row, and
+         * the browser's si or TeX's if label is not part of the condition */
+        this.Eq(Mathml.source(
+            "<math><mrow><mo>{</mo><mtable><mtr><mtd><mi>x</mi></mtd>" +
+            "<mtd><mi>x</mi><mo>&gt;</mo><mn>0</mn></mtd></mtr>" +
+            "<mtr><mtd><mn>0</mn></mtd><mtd></mtd></mtr></mtable></mrow></math>"),
+            "cases([x, x > 0; 0])");
+        this.Eq(Mathml.source(
+            "<math><mrow><mo>{</mo><mtable><mtr><mtd><mi>x</mi></mtd>" +
+            "<mtd><mtext>if </mtext><mi>x</mi><mo>&gt;</mo><mn>0</mn></mtd>" +
+            "</mtr><mtr><mtd><mn>0</mn></mtd><mtd><mtext>otherwise</mtext>" +
+            "</mtd></mtr></mtable></mrow></math>"), "cases([x, x > 0; 0])");
+        this.Eq(Mathml.source(
+            "<math><mfenced open=\"{\" close=\"}\"><mtable><mtr><mtd>" +
+            "<mn>1</mn></mtd><mtd><mtext>si </mtext><mi>x</mi><mo>&gt;</mo>" +
+            "<mn>0</mn></mtd></mtr></mtable></mfenced></math>"),
+            "cases([1, x > 0])");
         this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));

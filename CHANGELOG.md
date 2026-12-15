@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML cases normalize condition cells.**  `Mathml.casesBody` drops the
+  browser's `si` or TeX's `if` before a condition and turns an empty,
+  `otherwise` or `else` condition into the single-cell final row:
+  `{x if x > 0; 0 otherwise}` imports as `cases([x, x > 0; 0])`.
 - **MathML derivatives written as fractions import as `diff`.**  `df/dx`,
   `d²f/dx²` and `∂f/∂x` now import as `diff(f, x)`, `diff(f, x, 2)` and
   `diff(f, x)` instead of `(d f)/(d x)`; the exporter's `d²/dx²` over its
