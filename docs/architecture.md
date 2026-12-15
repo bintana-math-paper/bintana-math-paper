@@ -952,6 +952,10 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`MathCanvasUI` (in `MathCanvasUI.js`) draws the 2D formula canvas and handles
+its slots, pointer gestures and keyboard input, taking the MathRegion as
+`view`; the region keeps the widget handler wrappers.
+
 `MathAssist` (in `lib/mathpaper/MathAssist.js`) gives a formula's completion
 words and the hover help for a slot (a function's signature or a definition/
 unit/constant), without the editor widgets.
