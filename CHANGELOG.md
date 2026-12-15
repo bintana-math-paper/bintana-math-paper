@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`sin⁻¹(x)` imports as `asin(x)`, not a reciprocal power.**  The
+  exponent-before-argument rule now maps `sin`, `cos`, `tan`, `sinh`, `cosh`
+  and `tanh` with exponent `-1` to their inverse functions (`asin`, `acos`,
+  `atan`, `asinh`, `acosh`, `atanh`) with or without parentheses, while
+  `sin²(x)` stays `(sin(x))²`.
 - **MathML bullet operator.**  U+2219 (bullet operator) maps to `*`; the
   identical-to sign `≡` is left as written (refused by the parser) because
   identity or congruence is not silently the equality `=`.

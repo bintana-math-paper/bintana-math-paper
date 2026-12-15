@@ -2740,6 +2740,13 @@ class MathPaperTest extends Test {
             "<math><mrow><msup><mi>log</mi><mn>2</mn></msup><mo>(</mo>" +
             "<mi>x</mi><mo>)</mo></mrow></math>"), "(log(x))^(2)");
         this.Eq(Mathml.source(
+            "<math><mrow><msup><mi>sin</mi><mrow><mo>−</mo><mn>1</mn></mrow>" +
+            "</msup><mo>&ApplyFunction;</mo><mo>(</mo><mi>x</mi><mo>)</mo>" +
+            "</mrow></math>"), "asin(x)");
+        this.Eq(Mathml.source(
+            "<math><mrow><msup><mi>tan</mi><mn>-1</mn></msup>" +
+            "<mo>&ApplyFunction;</mo><mi>x</mi></mrow></math>"), "atan(x)");
+        this.Eq(Mathml.source(
             "<math><mrow><msup><mi>sin</mi><mn>2</mn></msup>" +
             "<mo>&ApplyFunction;</mo><mi>x</mi></mrow></math>"),
             "(sin(x))^(2)");
