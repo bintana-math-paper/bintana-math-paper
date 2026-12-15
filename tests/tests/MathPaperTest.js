@@ -1062,10 +1062,10 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(symbolicGuess);
         this.Eq(symbolicGuess.regions[0].error, "");
         this.Eq(symbolicGuess.regions[0].result, "x = 2");
-        this.Check(Math.abs(Engine.readNumber("pi") - Math.PI) < 1e-9,
-                   "" + Engine.readNumber("pi"));
-        this.Eq(Engine.guessValues("3,5", 1)[0], 3.5);
-        this.Eq(Engine.guessValues("1, 2", 2)[1], 2);
+        this.Check(Math.abs(SolveBlock.readNumber("pi") - Math.PI) < 1e-9,
+                   "" + SolveBlock.readNumber("pi"));
+        this.Eq(SolveBlock.guessValues("3,5", 1)[0], 3.5);
+        this.Eq(SolveBlock.guessValues("1, 2", 2)[1], 2);
 
         const badGuess = this.doc();
         badGuess.regions.push({
@@ -2539,11 +2539,11 @@ class MathPaperTest extends Test {
      * keeps its entries, determinant, inverse and spectrum, while the same
      * 1e-13 against a unit-scale answer is noise. */
     testScaleAwareFormat() {
-        this.Eq(Engine.formatSolveValue(1e-13), "0",
+        this.Eq(SolveBlock.formatSolveValue(1e-13), "0",
                 "without a scale the old floor stays");
-        this.Eq(Engine.formatSolveValue(1e-13, 1e-13), "1e-13");
-        this.Eq(Engine.formatSolveValue(1e-15, 1e-13), "1e-15");
-        this.Eq(Engine.formatSolveValue(1e-15, 1), "0");
+        this.Eq(SolveBlock.formatSolveValue(1e-13, 1e-13), "1e-13");
+        this.Eq(SolveBlock.formatSolveValue(1e-15, 1e-13), "1e-15");
+        this.Eq(SolveBlock.formatSolveValue(1e-15, 1), "0");
 
         const tiny = "1e-13, 0\n0, 1e-13";
         this.Check(LinearAlgebra.summary(tiny, "determinant").indexOf("1e-26") >= 0,
@@ -6933,7 +6933,7 @@ class MathPaperTest extends Test {
                               "cases([1, x > 0; 0])", "[x, y]"])
             this.Eq(Compiled.of(source), null, source + " is not compiled");
         /* A paper's numeric definition becomes a constant in the closure,
-         * Numeric's value of it (Engine.paperValue). */
+         * Numeric's value of it (SolveBlock.paperValue). */
         const paper = this.doc();
         this.math(paper, "height := 2.5");
         this.math(paper, "weight := 2 kg");

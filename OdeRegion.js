@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * The right-hand side is compiled with x and y as quantities
- * (`Engine.compiledOde`), or evaluated with them substituted
+ * (`OdeSolver.compiledOde`), or evaluated with them substituted
  * (`Engine.calculator`), so it can use the paper's scalar definitions and
  * units.  The
  * stiff switch uses implicit Euler at fixed steps, or adaptive implicit
