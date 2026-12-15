@@ -576,7 +576,7 @@ export class PaperContext {
         if (!ast)
             return { matrix: false, function: false };
         return {
-            matrix: PaperForm.firstMatrix(ast) !== null,
+            matrix: PaperContext.firstMatrix(ast) !== null,
             function: ast.type === "assign" &&
                       MathEdit.signatureContext(ast, ast) !== null
         };
@@ -589,7 +589,7 @@ export class PaperContext {
             return node;
         const children = MathEdit.children(node);
         for (let i = 0; i < children.length; i++) {
-            const found = PaperForm.firstMatrix(children[i]);
+            const found = PaperContext.firstMatrix(children[i]);
             if (found)
                 return found;
         }
@@ -608,7 +608,7 @@ export class PaperContext {
         } catch (error) {
             return;
         }
-        const matrix = PaperForm.firstMatrix(ast);
+        const matrix = PaperContext.firstMatrix(ast);
         if (!matrix)
             return;
         const context = MathEdit.matrixContext(ast, matrix);
