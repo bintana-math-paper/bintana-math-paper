@@ -551,20 +551,14 @@ class MathPaperTest extends Test {
                    r[3].result);
     }
 
-    /* Directional derivatives and tangent planes: dirv, dirq, dirr, dirdg,
-     * tplane and tplanei, with variables explicit or inferred, checked with
-     * numbers and with a formula card for Show steps. */
+    /* Directional derivatives and tangent planes: dirderiv and tangentplane,
+     * with variables explicit or inferred, checked with numbers and with a
+     * formula card for Show steps.  The old FlowCE names are not functions. */
     testCalculus3() {
         const cards = [
             ["dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4])", "Directional derivative"],
-            ["dirv(x^2 + y^2, [x, y], [1, 2], [3, 4])", "Directional derivative"],
-            ["dirq(x^2 + y^2, [x, y], [1, 2], [4, 6])", "Directional derivative"],
-            ["dirr(x^2 + y^2, [x, y], [1, 2], pi/2)", "Directional derivative"],
-            ["dirdg(x^2 + y^2, [x, y], [1, 2], 90)", "Directional derivative"],
             ["tangentplane(x^2 + y^2, [x, y], [1, 2])", "Tangent plane"],
-            ["tangentplane(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3])", "Tangent plane"],
-            ["tplane(x^2 + y^2, [x, y], [1, 2])", "Tangent plane"],
-            ["tplanei(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3])", "Tangent plane"]
+            ["tangentplane(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3])", "Tangent plane"]
         ];
         for (const entry of cards) {
             const card = StepSource.formulaCard(entry[0]);
@@ -581,24 +575,24 @@ class MathPaperTest extends Test {
         const sources = [
             ["x := 2", null, ""], ["y := 3", null, ""],
             ["dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4]) =", "4.4", ""],
-            ["dirv(x^2 + y^2, [x, y], [1, 2], [3, 4]) =", "4.4", ""],
-            ["dirv(x^2 + y^2, [x, y], [1, 2], [3, 4]) →", "22 ∕ 5", ""],
-            ["dirv(x^2 + y^2, [1, 2], [3, 4]) =", "4.4", ""],
-            ["dirq(x^2 + y^2, [x, y], [1, 2], [4, 6]) =", "4.4", ""],
-            ["dirr(x^2 + y^2, [x, y], [1, 2], pi/2) =", "4", ""],
-            ["dirdg(x^2 + y^2, [x, y], [1, 2], 90) =", "4", ""],
-            ["tplane(x^2 + y^2, [x, y], [x=1, y=2]) =", "z = 2x + 4y − 5", ""],
-            ["tangentplane(x^2 + y^2, [x, y], [1, 2]) =", "z = 2x + 4y − 5", ""],
+            ["dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4]) →", "22 ∕ 5", ""],
+            ["dirderiv(x^2 + y^2, [1, 2], [3, 4]) =", "4.4", ""],
+            ["tangentplane(x^2 + y^2, [x, y], [x=1, y=2]) =",
+             "z = 2x + 4y − 5", ""],
+            ["tangentplane(x^2 + y^2, [x, y], [1, 2]) =",
+             "z = 2x + 4y − 5", ""],
             ["tangentplane(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3]) =",
              "2x + 4y + 6z = 28", ""],
             ["tangentplane(x^2 + y^2 + z^2 = 14, [1, 2, 3]) =",
              "2x + 4y + 6z = 28", ""],
-            ["tplanei(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3]) =",
-             "2x + 4y + 6z = 28", ""],
-            ["dirv(x^2 + y^2, [x, y], [1, 2], [0, 0]) =", null,
+            ["dirderiv(x^2 + y^2, [x, y], [1, 2], [0, 0]) =", null,
              "the zero vector: no direction"],
-            ["tplanei(x^2 + y^2 + z^2 = 9, [x, y, z], [1, 2, 3]) =", null,
-             "this point is not on the surface"]
+            ["tangentplane(x^2 + y^2 + z^2 = 9, [x, y, z], [1, 2, 3]) =", null,
+             "this point is not on the surface"],
+            ["dirv(x^2 + y^2, [x, y], [1, 2], [3, 4]) =", null,
+             "not a function the paper knows"],
+            ["tplane(x^2 + y^2, [x, y], [1, 2]) =", null,
+             "not a function the paper knows"]
         ];
         for (const entry of sources)
             this.math(document, entry[0]);
@@ -613,7 +607,9 @@ class MathPaperTest extends Test {
             if (entry[1] !== null)
                 this.Eq(region.result, entry[1], entry[0]);
         });
-        this.Eq(document.regions[10].resultTree.type, "binary",
+        const plane = sources.findIndex((entry) =>
+            entry[0] === "tangentplane(x^2 + y^2, [x, y], [1, 2]) =");
+        this.Eq(document.regions[plane].resultTree.type, "binary",
                 "a tangent plane is a relation");
     }
 

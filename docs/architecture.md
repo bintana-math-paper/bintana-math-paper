@@ -181,11 +181,9 @@ may be positional `[1, 2]` or named `[x=1, y=2]`.  GiAC computes the partial
 derivatives at the point; the answer is checked here with numbers: a
 difference quotient for the gradient in the directional derivative, and the
 value, normal and linearity of the plane at the point (the implicit form
-also requires the point on the surface).  The FlowCE spellings `dirv`,
-`dirq`, `dirr`, `dirdg`, `tplane` and `tplanei` stay as aliases; the Catalog
-offers only the two descriptive operations, and each has its formula card
-for Show steps.  The step engine's own chains for them are still the
-sibling's to add.
+also requires the point on the surface).  Each has its formula card for
+Show steps; the step engine's own chains for them are still the sibling's
+to add.
 
 A source that is a `dsolve` call is GiAC's `desolve` first
 (`Symbolic.dsolve`), then solved by `OdeSolve`, whose algebra is GiAC's too, which
@@ -1123,8 +1121,8 @@ under its title in the steps list, and `PaperForm.addSteps` writes it into
 the paper as a display-only math region before the rule's line; when the
 parser cannot read it (a `±` root) it stays as a `Formula: …` text line.
 The operation's `StepSource.formulaCard` (implicit differentiation,
-`dirderiv`, `tangentplane`, and their FlowCE aliases) is the reference card
-above the chain; it is shown even when the step engine refuses the operation, and
+`dirderiv`, `tangentplane`) is the reference card above the chain; it is
+shown even when the step engine refuses the operation, and
 **Insert in the paper** writes it as the first text region of the block.
 The engine is unitless: `StepSource.
 unitNames` finds the literal units a formula writes (`3 m/s^2` is a quantity;
