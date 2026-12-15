@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Critical points at a kink or a cone's vertex.**  A cell whose gradient
+  changes sign but where Newton fails (an `abs(x)` corner, `sqrt(x^2 + y^2)`
+  at the origin) is searched without derivatives by a pattern search on `f`
+  and `−f`, classified by sampling around the point: `z = |x| + y²` finds
+  its minimum at `(0, 0, 0)`, `z = |x − 0.3| + (y − 0.4)²` at `(0.3, 0.4, 0)`,
+  `z = −|x| − y²` its maximum, and the cone its vertex.
 - **Global minerr search adds a deterministic Halton spread.**  Beside the
   coarse grid of starting points, `Minerr.spreadSeeds` adds twelve
   low-discrepancy points over each variable's bounds (or −3..3 without
@@ -44,7 +50,7 @@
   the formula does not state.  The region evaluates the formula inside the
   wrapper, and a malformed condition is the region's error.  `StepSource`
   gains `assumptions`, `conditionNames`, `missingConditions` and
-  `conditionEngine` (248 tests).
+  `conditionEngine` (249 tests).
 - **Simplify and Expand in the Math menu.**  The engine already answered
   `simplify`, `expand` and `normal` through GiAC, each checked with numbers;
   only `factor` was reachable.  **Math > Simplify** and **Math > Expand** wrap

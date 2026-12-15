@@ -7624,6 +7624,43 @@ class MathPaperTest extends Test {
                    Plot3D.describe(plot).join(" | "));
     }
 
+    /* An |x| kink or a cone's vertex has no gradient, so Newton fails there;
+     * the pattern-search fallback finds it inside the cell and samples f
+     * around it for min/max/saddle. */
+    testPlot3DCriticalKinks() {
+        const cases = [
+            ["z = abs(x) + y^2", "min", [0, 0, 0]],
+            ["z = abs(x - 0.3) + (y - 0.4)^2", "min", [0.3, 0.4, 0]],
+            ["z = -abs(x) - y^2", "max", [0, 0, 0]],
+            ["z = sqrt(x^2 + y^2)", "min", [0, 0, 0]]
+        ];
+        let drawn = null;
+        for (const [source, kind, at] of cases) {
+            const plot = this.plot3d([{ equation: source }],
+                { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] }, panel: "levels",
+                  levels: { of: 0, critical: true } });
+            plot.curve = null;
+            const document = this.doc();
+            document.regions.push(plot);
+            this.engine.evaluateDocument(document);
+            this.Eq(plot.error, "");
+            const cps = plot.scene.levels.criticalPoints;
+            this.Eq(cps.length, 1, source + ": " + cps.length + " points");
+            this.Eq(cps[0].kind, kind, source);
+            this.Check(this.near(cps[0].at[0], at[0], 1e-4) &&
+                       this.near(cps[0].at[1], at[1], 1e-4) &&
+                       this.near(cps[0].at[2], at[2], 1e-4),
+                       source + " at " + cps[0].at.join(", "));
+            drawn = plot;
+        }
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-plot3d-critical-kinks.png");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, drawn));
+        this.Check(File.Info(png).Size > 20000, "the kink critical points draw");
+        File.Delete(png);
+    }
+
     /* examples/3d-plots.mpaper: every statement is followed by its figure,
      * and the seven figures are calculated without an error. */
     testPlot3DExample() {
