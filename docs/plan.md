@@ -826,8 +826,9 @@ when it has something for it: a projection needs the curve.
 
 A piecewise 3D surface; Done: critical points of a surface with `abs` or a
 cone's vertex (pattern-search fallback when Newton fails, classified by
-sampling around the point); a radial surface's critical points (a circle of
-them, not hundreds).
+sampling around the point), and a radial surface's ring of stationary points
+(fitted as one critical circle, drawn dashed and labelled, instead of dozens
+of points).
 
 **Order:** A, then B (B1, B2, B3, B4), C, D, E, F.  Each step brings its
 tests, its README and docs lines, and a page of exercises to

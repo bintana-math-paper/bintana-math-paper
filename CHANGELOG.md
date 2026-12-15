@@ -7,7 +7,10 @@
   at the origin) is searched without derivatives by a pattern search on `f`
   and `−f`, classified by sampling around the point: `z = |x| + y²` finds
   its minimum at `(0, 0, 0)`, `z = |x − 0.3| + (y − 0.4)²` at `(0.3, 0.4, 0)`,
-  `z = −|x| − y²` its maximum, and the cone its vertex.
+  `z = −|x| − y²` its maximum, and the cone its vertex.  A whole ring of
+  stationary points at one height (a radial surface's minimum or maximum
+  circle) is fitted and collapsed to one dashed critical circle and label:
+  `z = (√(x² + y²) − 1)²` shows `min circle, r = 1` instead of 92 points.
 - **Global minerr search adds a deterministic Halton spread.**  Beside the
   coarse grid of starting points, `Minerr.spreadSeeds` adds twelve
   low-discrepancy points over each variable's bounds (or −3..3 without

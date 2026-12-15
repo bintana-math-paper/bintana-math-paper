@@ -7653,11 +7653,35 @@ class MathPaperTest extends Test {
                        source + " at " + cps[0].at.join(", "));
             drawn = plot;
         }
+        const radial = this.plot3d([{ equation: "z = (sqrt(x^2 + y^2) - 1)^2" }],
+            { range: { x: [-2, 2], y: [-2, 2], z: [-2, 3] }, panel: "levels",
+              levels: { of: 0, critical: true } });
+        radial.curve = null;
+        const radialDocument = this.doc();
+        radialDocument.regions.push(radial);
+        this.engine.evaluateDocument(radialDocument);
+        this.Eq(radial.error, "");
+        const ring = radial.scene.levels.criticalPoints;
+        this.Eq(ring.length, 1, "the minimum ring is one circle");
+        this.Eq(ring[0].kind, "min");
+        this.Check(ring[0].circle && ring[0].count > 20,
+                   "the ring is a fitted circle, not hundreds of points");
+        this.Check(this.near(ring[0].circle.center[0], 0, 1e-4) &&
+                   this.near(ring[0].circle.center[1], 0, 1e-4) &&
+                   this.near(ring[0].circle.radius, 1, 1e-4),
+                   JSON.stringify(ring[0].circle));
+        this.Check(radial.scene.points.some((q) =>
+                       q.label.indexOf("min circle, r = 1") === 0),
+                   radial.scene.points.map((q) => q.label).join(" | "));
+
         const png = Path.Join(Application.CacheDirectory,
                               "math-plot3d-critical-kinks.png");
         Drawing.Save(png, 800, 480, (p, w, h) =>
             Plot3D.drawRegion(p, w, h, drawn));
         this.Check(File.Info(png).Size > 20000, "the kink critical points draw");
+        Drawing.Save(png, 800, 480, (p, w, h) =>
+            Plot3D.drawRegion(p, w, h, radial));
+        this.Check(File.Info(png).Size > 20000, "the critical circle draws");
         File.Delete(png);
     }
 
