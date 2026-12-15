@@ -2868,6 +2868,9 @@ class MathPaperTest extends Test {
             "<mn>1</mn></mtd><mtd><mtext>si </mtext><mi>x</mi><mo>&gt;</mo>" +
             "<mn>0</mn></mtd></mtr></mtable></mfenced></math>"),
             "cases([1, x > 0])");
+        this.Eq(Mathml.source(
+            "<math><mtext><![CDATA[sin]]></mtext><mo>(</mo><mi>x</mi><mo>)</mo></math>"),
+            "sin(x)");
         this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));

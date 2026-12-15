@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **MathML reads CDATA text.**  `<mtext><![CDATA[sin]]></mtext>` is read as
+  its literal text (before, the CDATA marker was taken for a tag and the
+  text lost); `sin` in CDATA followed by `(x)` imports as `sin(x)`.
 - **MathML `munder`/`mover` keep non-accent scripts.**  A `munder` that is
   not a `lim` becomes a subscript (`max` under `x` is `max_x`), and a
   `mover` with a non-accent script is a power (`x` under `2` is `(x)^(2)`);
