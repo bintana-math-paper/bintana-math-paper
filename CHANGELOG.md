@@ -40,10 +40,12 @@
   compiled.  A `cases` without an else row says it needs one.
 - **Critical points at a kink or a cone's vertex.**  A cell whose gradient
   changes sign but where Newton fails (an `abs(x)` corner, `sqrt(x^2 + y^2)`
-  at the origin) is searched without derivatives by a pattern search on `f`
-  and `−f`, classified by sampling around the point: `z = |x| + y²` finds
-  its minimum at `(0, 0, 0)`, `z = |x − 0.3| + (y − 0.4)²` at `(0.3, 0.4, 0)`,
-  `z = −|x| − y²` its maximum, and the cone its vertex.  A whole ring of
+  at the origin) is searched without derivatives by coordinate pattern
+  searches toward the four min/max sign choices, classified by sampling
+  around the point: `z = |x| + y²` finds its minimum at `(0, 0, 0)`,
+  `z = |x − 0.3| + (y − 0.4)²` at `(0.3, 0.4, 0)`, `z = −|x| − y²` its
+  maximum, `z = |x| − y²` and its opposite their saddles, and the cone its
+  vertex.  A whole ring of
   stationary points at one height (a radial surface's minimum or maximum
   circle) is fitted and collapsed to one dashed critical circle and label:
   `z = (√(x² + y²) − 1)²` shows `min circle, r = 1` instead of 92 points.

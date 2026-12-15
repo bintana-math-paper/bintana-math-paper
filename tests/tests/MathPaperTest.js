@@ -7718,6 +7718,8 @@ class MathPaperTest extends Test {
             ["z = abs(x) + y^2", "min", [0, 0, 0]],
             ["z = abs(x - 0.3) + (y - 0.4)^2", "min", [0.3, 0.4, 0]],
             ["z = -abs(x) - y^2", "max", [0, 0, 0]],
+            ["z = abs(x) - y^2", "saddle", [0, 0, 0]],
+            ["z = -abs(x) + y^2", "saddle", [0, 0, 0]],
             ["z = sqrt(x^2 + y^2)", "min", [0, 0, 0]]
         ];
         let drawn = null;
