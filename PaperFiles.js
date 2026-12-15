@@ -31,9 +31,9 @@ export class PaperFiles {
     /* An example opens read-only; Edit makes an untitled copy that can be
      * changed and saved without touching the shipped file. */
     static setReadOnly(form, on, path) {
-        form.readOnly = on === true;
-        form.examplePath = form.readOnly ? (path || "") : "";
-        form.showReadOnlyBar(form.readOnly);
+        form.file.readOnly = on === true;
+        form.file.examplePath = form.file.readOnly ? (path || "") : "";
+        form.showReadOnlyBar(form.file.readOnly);
         form.updateTitle();
         form.updateStatus();
     }
@@ -49,13 +49,13 @@ export class PaperFiles {
     static BtnEditExample_Click(form) { form.editExampleCopy(); }
 
     static editExampleCopy(form) {
-        if (!form.readOnly || !form.document)
+        if (!form.file.readOnly || !form.file.document)
             return;
-        const copy = Document.parse(form.document.toJSON());
+        const copy = Document.parse(form.file.document.toJSON());
         form.newDocument(copy, "");
-        form.readOnly = false;
-        form.examplePath = "";
-        form.dirty = true;
+        form.file.readOnly = false;
+        form.file.examplePath = "";
+        form.file.dirty = true;
         form.showReadOnlyBar(false);
         form.updateTitle();
         form.updateStatus();
@@ -64,7 +64,7 @@ export class PaperFiles {
 
     /* Whether an action may change the paper; a read-only example says why. */
     static canEdit(form) {
-        if (!form.readOnly)
+        if (!form.file.readOnly)
             return true;
         form.Status.Text = "This example is read-only; use Edit a copy to change it";
         return false;
@@ -87,24 +87,24 @@ export class PaperFiles {
     }
 
     static save(form, path) {
-        if (form.readOnly && path === form.examplePath) {
+        if (form.file.readOnly && path === form.file.examplePath) {
             form.Status.Text = "This example is read-only; use Edit a copy";
             return;
         }
         try {
-            const wasUntitled = !form.path;
+            const wasUntitled = !form.file.path;
             form.flushEdits();
             form.recalculate();
-            const title = Document.titleRegion(form.document);
-            form.document.title = title ? (title.source || "") : "";
-            File.Save(path, form.document.toJSON());
-            form.path = path;
-            if (form.readOnly) {
-                form.readOnly = false;
-                form.examplePath = "";
+            const title = Document.titleRegion(form.file.document);
+            form.file.document.title = title ? (title.source || "") : "";
+            File.Save(path, form.file.document.toJSON());
+            form.file.path = path;
+            if (form.file.readOnly) {
+                form.file.readOnly = false;
+                form.file.examplePath = "";
                 form.showReadOnlyBar(false);
             }
-            form.dirty = false;
+            form.file.dirty = false;
             form.updateTitle();
             Recovery.clear(path);
             if (wasUntitled)
@@ -122,18 +122,18 @@ export class PaperFiles {
      * cache when the paper has never been saved.  A write that fails is
      * retried on the next turn, and the next save or close removes it. */
     static autosave(form) {
-        if (form.closing || !form.document || !form.dirty || form.readOnly)
+        if (form.closing || !form.file.document || !form.file.dirty || form.file.readOnly)
             return;
-        if (form.path)
-            Recovery.write(form.document, form.path);
+        if (form.file.path)
+            Recovery.write(form.file.document, form.file.path);
         else
-            Recovery.writeUntitled(form.document, form.untitledName);
+            Recovery.writeUntitled(form.file.document, form.untitledName);
     }
 
     /* Forget the copy of the paper that is about to be replaced or closed. */
     static forgetRecovery(form) {
-        if (form.path)
-            Recovery.clear(form.path);
+        if (form.file.path)
+            Recovery.clear(form.file.path);
         else
             Recovery.clearUntitled(form.untitledName);
     }
@@ -164,8 +164,8 @@ export class PaperFiles {
                 if (form.closing)
                     return;
                 form.newDocument(document, "");
-                form.dirty = true;
-                Recovery.writeUntitled(form.document, form.untitledName);
+                form.file.dirty = true;
+                Recovery.writeUntitled(form.file.document, form.untitledName);
                 form.updateTitle();
                 form.Status.Text = "Recovered an unsaved paper";
             }, { Title: "Recover an unsaved paper", Accept: "Recover",
@@ -178,11 +178,11 @@ export class PaperFiles {
      * save: read it, remove it, and ask.  A cancel keeps the paper as it is;
      * the copy is gone either way, because the question was asked. */
     static offerRecovery(form) {
-        if (form.closing || form.readOnly || form.launch.captureDirectory ||
-            form.launch.mathmlPath || form.launch.pdfPath || form.launch.checkFlag || !form.path ||
-            !Recovery.exists(form.path))
+        if (form.closing || form.file.readOnly || form.launch.captureDirectory ||
+            form.launch.mathmlPath || form.launch.pdfPath || form.launch.checkFlag || !form.file.path ||
+            !Recovery.exists(form.file.path))
             return;
-        const path = form.path;
+        const path = form.file.path;
         const document = Recovery.read(path);
         Recovery.clear(path);
         if (!document)
@@ -193,8 +193,8 @@ export class PaperFiles {
             if (form.closing)
                 return;
             form.newDocument(document, path);
-            form.dirty = true;
-            Recovery.write(form.document, path);
+            form.file.dirty = true;
+            Recovery.write(form.file.document, path);
             form.Status.Text = "Recovered " + Path.Name(path);
             form.updateStatus();
         }, { Title: "Recover autosaved changes", Accept: "Recover",
@@ -204,11 +204,11 @@ export class PaperFiles {
     /* File > Export as LaTeX and as MathML: the paper with its results, so
      * once the pass and its scenes are done. */
     static latex(form, path) {
-        form.exportText(path, "LaTeX", () => Latex.document(form.document));
+        form.exportText(path, "LaTeX", () => Latex.document(form.file.document));
     }
 
     static mathml(form, path) {
-        form.exportText(path, "MathML", () => Mathml.document(form.document));
+        form.exportText(path, "MathML", () => Mathml.document(form.file.document));
     }
 
     static exportText(form, path, kind, write) {
@@ -228,7 +228,7 @@ export class PaperFiles {
         form.recalculate();
         form.whenCalculated(() => {
             try {
-                const pages = Pdf.write(path, form.document, form.engine);
+                const pages = Pdf.write(path, form.file.document, form.engine);
                 form.Status.Text = "Wrote " + pages + " page" + (pages === 1 ? "" : "s") +
                                    " to " + path;
             } catch (error) {
@@ -243,7 +243,7 @@ export class PaperFiles {
         form.recalculate();
         form.whenCalculated(() => {
             try {
-                const bitmap = Pdf.pageBitmap(form.document, page, 2, form.engine);
+                const bitmap = Pdf.pageBitmap(form.file.document, page, 2, form.engine);
                 bitmap.Save(path);
                 form.Status.Text = "Wrote page " + page + " to " + path;
             } catch (error) {

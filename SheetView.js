@@ -10,7 +10,7 @@
 export class SheetView {
 
     static renderPageView(form) {
-        if (!form.document)
+        if (!form.file.document)
             return;
         const size = form.sheetSize();
         const zoom = form.sheetZoom();
@@ -35,7 +35,7 @@ export class SheetView {
     }
 
     static PageCanvas_Draw(form, p, width, height) {
-        if (!form.document)
+        if (!form.file.document)
             return;
         const size = form.sheetSize();
         const zoom = form.sheetZoom();
@@ -64,8 +64,8 @@ export class SheetView {
             p.LineWidth = 1;
             p.Rectangle(0, 0, pageW, pageH);
             p.Stroke();
-            Pdf.drawChrome(p, form.document, page, pages);
-            if (Document.marginGuidesOf(form.document))
+            Pdf.drawChrome(p, form.file.document, page, pages);
+            if (Document.marginGuidesOf(form.file.document))
                 form.drawMarginGuides(p, zoom);
 
             if (page < shown.first || page > shown.last) {
@@ -79,8 +79,8 @@ export class SheetView {
             Pdf.sheetWait = form.scrolling();
             Plane.defer = (key, request) => form.planeDefer(key, request);
             try {
-                for (let i = 0; i < form.document.regions.length; i++) {
-                    const region = form.document.regions[i];
+                for (let i = 0; i < form.file.document.regions.length; i++) {
+                    const region = form.file.document.regions[i];
                     const geometry = Document.geometryOf(region);
                     if (!geometry || region.type === "pagebreak" ||
                         geometry.page !== page)
@@ -90,7 +90,7 @@ export class SheetView {
                     if (form.findHit && form.findHit.index === i &&
                         region.type === "text") {
                         const layout = Pdf.textLayout(region, geometry.width,
-                                                      form.document.textStyles);
+                                                      form.file.document.textStyles);
                         const boxes = Pdf.textSelection(layout, form.findHit.start,
                                                         form.findHit.end);
                         p.Color = "rgba(255, 214, 0, 0.40)";
@@ -103,8 +103,8 @@ export class SheetView {
                         }
                     }
                     Pdf.draw(p, region, geometry.y, geometry.width, form.engine,
-                             geometry.x, form.document.mathStyles,
-                             form.document.textStyles);
+                             geometry.x, form.file.document.mathStyles,
+                             form.file.document.textStyles);
                 }
             } finally {
                 Pdf.sheetPixels = 0;
@@ -170,7 +170,7 @@ export class SheetView {
 
         const selectedIndices = form.selectedIndices();
         for (const index of selectedIndices) {
-            const region = form.document.regions[index];
+            const region = form.file.document.regions[index];
             if (!region || region.type === "pagebreak")
                 continue;
             if (form.session.edit && form.session.edit.index === index)
@@ -260,11 +260,11 @@ export class SheetView {
         form.scrollWatch.Reset().Start();
         /* The status names the page in view, and the Pages thumbnails mark
          * it; a scroll that crosses a page boundary updates both. */
-        if (form.document && form.pageAtTop() !== form.pagesAt)
+        if (form.file.document && form.pageAtTop() !== form.pagesAt)
             form.updateStatus();
         /* what this scroll left waiting is made once it stops */
         form.warmSheet(350);
-        if (!form.document || !form.PageSurface.Visible || !form.sheetDrawn)
+        if (!form.file.document || !form.PageSurface.Visible || !form.sheetDrawn)
             return;
         const shown = form.sheetShown();
         if (shown.first < form.sheetDrawn.first ||
@@ -289,7 +289,7 @@ export class SheetView {
     }
 
     static pageHit(form, x, y) {
-        if (!form.document)
+        if (!form.file.document)
             return null;
         const size = form.sheetSize();
         const zoom = form.sheetZoom();
@@ -302,8 +302,8 @@ export class SheetView {
             return null;
         const y0 = pad + (page - 1) * (pageH * zoom + gap);
         const lx = (x - x0) / zoom, ly = (y - y0) / zoom;
-        for (let i = form.document.regions.length - 1; i >= 0; i--) {
-            const region = form.document.regions[i];
+        for (let i = form.file.document.regions.length - 1; i >= 0; i--) {
+            const region = form.file.document.regions[i];
             const geometry = Document.geometryOf(region);
             if (!geometry || region.type === "pagebreak" ||
                 geometry.page !== page)

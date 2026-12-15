@@ -32,7 +32,7 @@ export class PaperChecks {
 
             /* A start with nothing named leaves nothing open, which is the
              * one thing the page exists to say. */
-            ok = eq("no paper is loaded", form.document, null) && ok;
+            ok = eq("no paper is loaded", form.file.document, null) && ok;
             ok = eq("and the page is the welcome one", form.Pages.Current,
                     PAGE_WELCOME) && ok;
 
@@ -93,14 +93,14 @@ export class PaperChecks {
             form.BtnWelcomeExample_Click();
             ok = eq("the example brings the workspace up", form.Pages.Current,
                     PAGE_WORK) && ok;
-            ok = eq("with a paper in it", form.document !== null, true) && ok;
+            ok = eq("with a paper in it", form.file.document !== null, true) && ok;
             ok = eq("and Save back", form.MnuFileSave.Enabled, true) && ok;
 
             /* Close paper is the way back, and the window is empty again. */
             form.closePaper();
             ok = eq("Close paper returns to the welcome page", form.Pages.Current,
                     PAGE_WELCOME) && ok;
-            ok = eq("with nothing open again", form.document, null) && ok;
+            ok = eq("with nothing open again", form.file.document, null) && ok;
             ok = eq("and the commands greyed again",
                     form.MnuFileSave.Enabled, false) && ok;
 
@@ -108,8 +108,8 @@ export class PaperChecks {
             form.BtnWelcomeNew_Click();
             ok = eq("New brings the workspace up", form.Pages.Current,
                     PAGE_WORK) && ok;
-            ok = eq("with a blank paper", form.document !== null, true) && ok;
-            ok = eq("and nothing to save yet", form.dirty, false) && ok;
+            ok = eq("with a blank paper", form.file.document !== null, true) && ok;
+            ok = eq("and nothing to save yet", form.file.dirty, false) && ok;
         } catch (error) {
             Console.WriteLine("welcome FAILED: " + error.message);
             ok = false;
@@ -125,12 +125,12 @@ export class PaperChecks {
         let ok = true;
         const eq = (what, got, want) => form.checkValue("pages", what, got, want);
         try {
-            ok = eq("there is a paper", form.document !== null, true) && ok;
-            if (!form.document) {
+            ok = eq("there is a paper", form.file.document !== null, true) && ok;
+            if (!form.file.document) {
                 Application.Quit(1);
                 return;
             }
-            const pages = Math.max(1, Pdf.pageCount(form.document));
+            const pages = Math.max(1, Pdf.pageCount(form.file.document));
             ok = eq("with more than one page", pages > 1, true) && ok;
 
             /* Showing the form.Pages tab draws one thumbnail per page. */

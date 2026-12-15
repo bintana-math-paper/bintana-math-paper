@@ -952,6 +952,10 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`DocumentState` (in `lib/mathpaper/DocumentState.js`) owns the open document,
+its path, read-only example identity and unsaved flag, with clear/load/
+mark-saved and the title name; the window's `this.file` is one.
+
 `LaunchOptions` (in `lib/mathpaper/LaunchOptions.js`) parses the command line
 -- capture, MathML, PDF, the checks, `--check=`, dropped files, watermark,
 tests' `--invoke`/`--save` and the starting page -- apart from the window.

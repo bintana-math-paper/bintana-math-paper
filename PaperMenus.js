@@ -20,15 +20,15 @@ export class PaperMenus {
 
     static openDocumentProperties(form) {
         if (!form.canEdit()) return;
-        if (!form.document)
+        if (!form.file.document)
             return;
         form.flushEdits();
-        DocumentForm.edit(form.document, () => {
+        DocumentForm.edit(form.file.document, () => {
             if (form.history.isClean()) {
                 form.renderPageView();
                 return;
             }
-            form.dirty = true;
+            form.file.dirty = true;
             form.rebuild();
             form.recalculate();
             form.renderPageView();
@@ -40,7 +40,7 @@ export class PaperMenus {
     static MnuFilePdf_Click(form) { form.BtnPdf_Click(); }
 
     static saveAs(form) {
-        const name = form.path ? Path.Name(form.path) : "paper.mpaper";
+        const name = form.file.path ? Path.Name(form.file.path) : "paper.mpaper";
         Dialog.SaveFile("Save the calculation paper",
                         { Name: name,
                           Filters: [["Math Papper", "*.mpaper"],
@@ -49,7 +49,7 @@ export class PaperMenus {
     }
 
     static MnuFilePrint_Click(form) {
-        if (!form.document)
+        if (!form.file.document)
             return;
         form.recalculate();
         form.whenCalculated(() => {
@@ -66,12 +66,12 @@ export class PaperMenus {
     }
 
     static PrintArea_Paginate(form, width, height) {
-        return form.document ? Pdf.pageCount(form.document) : 1;
+        return form.file.document ? Pdf.pageCount(form.file.document) : 1;
     }
 
     static PrintArea_DrawPage(form, p, page, width, height) {
-        if (form.document)
-            Pdf.drawPage(p, form.document, page, width, height, form.engine);
+        if (form.file.document)
+            Pdf.drawPage(p, form.file.document, page, width, height, form.engine);
     }
     static MnuFileQuit_Click(form) { form.Close(); }
 
@@ -86,13 +86,13 @@ export class PaperMenus {
     static MnuViewZoomReset_Click(form) { form.setPageZoom(1); }
 
     static MnuViewGrid_Click(form, on) {
-        if (!form.document)
+        if (!form.file.document)
             return;
         form.flushEdits();
-        const grid = Document.gridOf(form.document);
+        const grid = Document.gridOf(form.file.document);
         grid.show = on === undefined ? !grid.show : on === true;
-        form.document.grid = grid;
-        form.dirty = true;
+        form.file.document.grid = grid;
+        form.file.dirty = true;
         form.renderPageView();
         form.updatePageInfo();
         form.commit(grid.show ? "Show squared paper" : "Hide squared paper");
@@ -101,13 +101,13 @@ export class PaperMenus {
     }
 
     static MnuViewMargins_Click(form, on) {
-        if (!form.document)
+        if (!form.file.document)
             return;
         form.flushEdits();
-        const show = on === undefined ? !Document.marginGuidesOf(form.document)
+        const show = on === undefined ? !Document.marginGuidesOf(form.file.document)
                                       : on === true;
-        form.document.marginGuides = show;
-        form.dirty = true;
+        form.file.document.marginGuides = show;
+        form.file.dirty = true;
         form.renderPageView();
         form.updatePageInfo();
         form.commit(show ? "Show the margins" : "Hide the margins");
@@ -122,7 +122,7 @@ export class PaperMenus {
     static MnuInsertData_Click(form) { form.addRegion("data"); }
     static MnuInsertTable_Click(form) {
         form.addRegion("table");
-        const at = form.document.regions.length - 1;
+        const at = form.file.document.regions.length - 1;
         Timer.After(0, () => form.openRegionSettings(at));
     }
     static MnuInsertImage_Click(form) {
@@ -145,12 +145,12 @@ export class PaperMenus {
         const margins = form.pageMargins();
         return { page: form.currentPageNumber(),
                  x: margins.left,
-                 y: Document.contentTop(form.document) };
+                 y: Document.contentTop(form.file.document) };
     }
 
     static dropFiles(form, paths, point) {
         if (!form.canEdit()) return;
-        if (!form.document || !Array.isArray(paths) || !paths.length)
+        if (!form.file.document || !Array.isArray(paths) || !paths.length)
             return;
         for (let i = 0; i < paths.length; i++) {
             const path = paths[i];
@@ -315,14 +315,14 @@ export class PaperMenus {
             data.width = width;
             data.height = height;
         }
-        form.document.regions.push(data);
+        form.file.document.regions.push(data);
         if (!point)
             form.placeNewRegion(data);
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit(label);
-        const at = form.document.regions.indexOf(data);
+        const at = form.file.document.regions.indexOf(data);
         form.pageSelection = at;
         form.renderPageView();
         form.revealRegion(at);
@@ -365,7 +365,7 @@ export class PaperMenus {
             data.width = width;
             data.height = height;
         }
-        form.document.regions.push(data);
+        form.file.document.regions.push(data);
         if (!point) {
             form.placeNewRegion(data);
             data.width = width;
@@ -373,9 +373,9 @@ export class PaperMenus {
         }
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit(label);
-        const at = form.document.regions.indexOf(data);
+        const at = form.file.document.regions.indexOf(data);
         form.pageSelection = at;
         form.renderPageView();
         form.revealRegion(at);
@@ -561,7 +561,7 @@ export class PaperMenus {
             try {
                 const document = Document.parse(File.Load(path));
                 form.newDocument(document, "");
-                form.dirty = true;
+                form.file.dirty = true;
                 form.updateTitle();
                 form.updateStatus();
                 form.Status.Text = "New paper from " +
@@ -591,11 +591,11 @@ export class PaperMenus {
     /* Run `then` once the paper may be replaced: at once when it has no
      * unsaved changes; otherwise after Save, Discard or Cancel. */
     static whenSaved(form, then) {
-        if (!form.dirty || !form.document) {
+        if (!form.file.dirty || !form.file.document) {
             then();
             return;
         }
-        const name = form.path ? Path.Name(form.path) : "This paper";
+        const name = form.file.path ? Path.Name(form.file.path) : "This paper";
         const dlg = new Form();
         dlg.Text = "Unsaved changes";
         dlg.Modal = true;
@@ -627,7 +627,7 @@ export class PaperMenus {
         discard.On("Click", () => {
             dlg.Close();
             Timer.After(0, () => {
-                form.dirty = false;
+                form.file.dirty = false;
                 form.forgetRecovery();
                 then();
             });
@@ -661,9 +661,9 @@ export class PaperMenus {
     static saveThen(form, then) {
         if (!form.canEdit())
             return;
-        if (form.path) {
-            form.save(form.path);
-            if (then && !form.dirty)
+        if (form.file.path) {
+            form.save(form.file.path);
+            if (then && !form.file.dirty)
                 then();
             return;
         }
@@ -673,7 +673,7 @@ export class PaperMenus {
                                     ["All files", "*"]] },
                         (path) => {
             form.save(path);
-            if (then && !form.dirty)
+            if (then && !form.file.dirty)
                 then();
         });
     }
@@ -710,8 +710,8 @@ export class PaperMenus {
 
     static MnuEditCopyImage_Click(form) {
         const index = form.pageSelection;
-        const region = index >= 0 && form.document
-                     ? form.document.regions[index] : null;
+        const region = index >= 0 && form.file.document
+                     ? form.file.document.regions[index] : null;
         if (!region || region.type === "pagebreak") {
             form.Status.Text = "Select a region first";
             return;
@@ -843,11 +843,11 @@ export class PaperMenus {
     static findMatches(form, query) {
         const q = String(query || "").trim();
         const out = [];
-        if (!q || !form.document)
+        if (!q || !form.file.document)
             return out;
         const options = form.findOptions();
-        for (let i = 0; i < form.document.regions.length; i++) {
-            const region = form.document.regions[i];
+        for (let i = 0; i < form.file.document.regions.length; i++) {
+            const region = form.file.document.regions[i];
             if (region.type === "text") {
                 const plain = region.rich
                             ? Rich.plain(region.source || "")
@@ -889,7 +889,7 @@ export class PaperMenus {
         if (!matches.length) {
             form.findHit = null;
             form.findAt = -1;
-            if (form.document)
+            if (form.file.document)
                 form.PageCanvas.Redraw();
             return;
         }
@@ -925,11 +925,11 @@ export class PaperMenus {
      * none; the paper is rebuilt and the change is one undo step. */
     static replaceCurrent(form) {
         if (!form.canEdit()) return;
-        if (!form.findBox || !form.replaceBox || !form.document)
+        if (!form.findBox || !form.replaceBox || !form.file.document)
             return;
         const query = form.findBox.Text, replacement = form.replaceBox.Text;
         const at = form.pageSelection;
-        const region = at >= 0 ? form.document.regions[at] : null;
+        const region = at >= 0 ? form.file.document.regions[at] : null;
         if (!region) {
             form.findNext(1);
             return;
@@ -946,7 +946,7 @@ export class PaperMenus {
         }
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit("Replace");
         form.Status.Text = "Replaced " + count + " in region " + (at + 1);
         form.findNext(0);
@@ -955,12 +955,12 @@ export class PaperMenus {
     /* Replace every match in the paper, in one undo step. */
     static replaceAll(form) {
         if (!form.canEdit()) return;
-        if (!form.findBox || !form.replaceBox || !form.document)
+        if (!form.findBox || !form.replaceBox || !form.file.document)
             return;
         if (form.session.edit)
             form.finishSheetEdit();
         form.flushEdits();
-        const count = Document.replaceText(form.document, form.findBox.Text,
+        const count = Document.replaceText(form.file.document, form.findBox.Text,
                                            form.replaceBox.Text, undefined,
                                            form.findOptions());
         if (!count) {
@@ -969,7 +969,7 @@ export class PaperMenus {
         }
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit("Replace all");
         form.Status.Text = "Replaced " + count + " match" + (count === 1 ? "" : "es");
         form.findNext(0);
@@ -1002,7 +1002,7 @@ export class PaperMenus {
      * blue border.  The tab builds them when it is shown, not on every
      * keystroke. */
     static refreshPages(form) {
-        if (!form.document || !form.PagesHost)
+        if (!form.file.document || !form.PagesHost)
             return;
         if (form.runner.passJob || Engine.passing) {
             form.schedulePages();
@@ -1013,15 +1013,15 @@ export class PaperMenus {
         const host = form.PagesHost;
         host.Clear();
         form.pageThumbs = [];
-        const page = Document.pageOf(form.document);
-        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const page = Document.pageOf(form.file.document);
+        const pages = Math.max(1, Pdf.pageCount(form.file.document));
         const scale = 0.25;
         const width = Math.max(80, Math.round(page.width * scale));
         const height = Math.max(60, Math.round(page.height * scale));
         for (let n = 1; n <= pages; n++) {
             let bitmap = null;
             try {
-                bitmap = Pdf.pageBitmap(form.document, n, scale, form.engine);
+                bitmap = Pdf.pageBitmap(form.file.document, n, scale, form.engine);
             } catch (error) {
                 bitmap = null;
             }
@@ -1114,9 +1114,9 @@ export class PaperMenus {
     }
 
     static MnuViewPage_Click(form) {
-        if (!form.document)
+        if (!form.file.document)
             return;
-        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const pages = Math.max(1, Pdf.pageCount(form.file.document));
         AskText.Prompt("Page (1–" + pages + ")", (text) => {
             const page = Math.floor(Number(text));
             if (page >= 1 && page <= pages)
@@ -1127,9 +1127,9 @@ export class PaperMenus {
     }
 
     static goToPage(form, page) {
-        if (!form.document)
+        if (!form.file.document)
             return;
-        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const pages = Math.max(1, Pdf.pageCount(form.file.document));
         const at = Math.max(1, Math.min(pages, Math.floor(Number(page) || 1)));
         form.pageSelection = -1;
         form.updateSelectionInfo();
@@ -1139,9 +1139,9 @@ export class PaperMenus {
     }
 
     static stepPage(form, direction) {
-        if (!form.document)
+        if (!form.file.document)
             return;
-        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const pages = Math.max(1, Pdf.pageCount(form.file.document));
         const at = Math.max(1, Math.min(pages,
                                         form.currentPageNumber() + direction));
         form.goToPage(at);
@@ -1163,7 +1163,7 @@ export class PaperMenus {
     }
 
     static jumpToProblem(form, problem) {
-        if (!problem || !form.document)
+        if (!problem || !form.file.document)
             return;
         form.pageSelection = problem.index;
         form.updateSelectionInfo();
@@ -1173,7 +1173,7 @@ export class PaperMenus {
     }
 
     static showProblems(form) {
-        if (!form.document)
+        if (!form.file.document)
             return;
         if (!form.problemsPanel) {
             const panel = new Panel();
@@ -1223,9 +1223,9 @@ export class PaperMenus {
         const list = form.problemsList;
         list.Clear();
         const problems = [];
-        for (let i = 0; i < form.document.regions.length; i++) {
-            const error = form.regionError(form.document.regions[i]);
-            const warning = form.regionWarning(form.document.regions[i]);
+        for (let i = 0; i < form.file.document.regions.length; i++) {
+            const error = form.regionError(form.file.document.regions[i]);
+            const warning = form.regionWarning(form.file.document.regions[i]);
             if (error)
                 problems.push({ index: i, error: error });
             else if (warning)
@@ -1239,7 +1239,7 @@ export class PaperMenus {
         }
         for (let p = 0; p < problems.length; p++) {
             const problem = problems[p];
-            const region = form.document.regions[problem.index];
+            const region = form.file.document.regions[problem.index];
             const button = new Button();
             button.Text = "Region " + (problem.index + 1) + " · " +
                           form.regionLabel(region) + " — " + problem.error;
@@ -1380,7 +1380,7 @@ export class PaperMenus {
     static alignRegions(form, edge) {
         if (!form.canEdit()) return;
         const index = form.pageSelection;
-        const anchor = index >= 0 ? Document.geometryOf(form.document.regions[index]) : null;
+        const anchor = index >= 0 ? Document.geometryOf(form.file.document.regions[index]) : null;
         if (!anchor) {
             form.Status.Text = "Select the region the others line up with";
             return;
@@ -1390,13 +1390,13 @@ export class PaperMenus {
         let moved = 0;
         if (indices.length > 1) {
             /* The primary is the edge; the rest of the selection follows. */
-            moved = Document.alignSelected(form.document, indices, index, edge);
+            moved = Document.alignSelected(form.file.document, indices, index, edge);
         } else {
             /* One region selected: the regions around it line up with it. */
-            for (let i = 0; i < form.document.regions.length; i++) {
+            for (let i = 0; i < form.file.document.regions.length; i++) {
                 if (i === index)
                     continue;
-                const region = form.document.regions[i];
+                const region = form.file.document.regions[i];
                 const geometry = Document.geometryOf(region);
                 if (!geometry || geometry.page !== anchor.page)
                     continue;
@@ -1417,7 +1417,7 @@ export class PaperMenus {
                 }
             }
         }
-        form.dirty = true;
+        form.file.dirty = true;
         form.renderPageView();
         form.commit(edge === "left" ? "Align left edges" : "Align top edges");
         form.Status.Text = moved + " region" + (moved === 1 ? "" : "s") + " aligned";
@@ -1433,8 +1433,8 @@ export class PaperMenus {
             return;
         }
         form.flushEdits();
-        const moved = Document.distributeSelected(form.document, indices, axis);
-        form.dirty = true;
+        const moved = Document.distributeSelected(form.file.document, indices, axis);
+        form.file.dirty = true;
         form.renderPageView();
         form.updateSelectionInfo();
         form.commit(axis === "x" ? "Distribute horizontally"
@@ -1457,11 +1457,11 @@ export class PaperMenus {
      * moves down until it clears it, keeping 6 points between them. */
     static MnuFormatSeparate_Click(form) {
         if (!form.canEdit()) return;
-        if (!form.document)
+        if (!form.file.document)
             return;
         form.flushEdits();
-        const moved = Document.separateRegions(form.document, 6);
-        form.dirty = true;
+        const moved = Document.separateRegions(form.file.document, 6);
+        form.file.dirty = true;
         form.renderPageView();
         form.commit("Separate regions");
         form.Status.Text = moved ? moved + " region" + (moved === 1 ? "" : "s") + " moved"
@@ -1500,14 +1500,14 @@ export class PaperMenus {
      * the operation, keeping an equation's right side or a definition's
      * name.  With no formula selected it starts one with the call. */
     static symbolicRegion(form, operation, label) {
-        if (!form.document)
+        if (!form.file.document)
             return;
         const index = form.pageSelection;
-        const region = index >= 0 ? form.document.regions[index] : null;
+        const region = index >= 0 ? form.file.document.regions[index] : null;
         if (!region || region.type !== "math" ||
             !String(region.source || "").trim()) {
             form.addRegion("math");
-            const at = form.document.regions.length - 1;
+            const at = form.file.document.regions.length - 1;
             if (at >= 0)
                 form.setMathSource(at, operation + "()", label);
             return;

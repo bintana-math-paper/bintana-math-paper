@@ -25,7 +25,7 @@ export class SheetInput {
             }
             if (button === 1) {
                 const crop = form.session.crop;
-                const region = form.document.regions[crop.index];
+                const region = form.file.document.regions[crop.index];
                 const geometry = region && Document.geometryOf(region);
                 const point = geometry ? form.sheetPoint(x, y) : null;
                 /* A handle sits on the image border, so the press can land
@@ -71,7 +71,7 @@ export class SheetInput {
             return;
         }
 
-        if (form.readOnly && button !== 3) {
+        if (form.file.readOnly && button !== 3) {
             const hit = form.pageHit(x, y);
             if (hit) {
                 form.pageSelection = hit.index;
@@ -84,7 +84,7 @@ export class SheetInput {
 
         const handle = form.sheetHandleAt(x, y);
         if (handle) {
-            const region = form.document.regions[form.pageSelection];
+            const region = form.file.document.regions[form.pageSelection];
             const geometry = Document.geometryOf(region);
             form.flushEdits();
             form.session.resize = {
@@ -133,7 +133,7 @@ export class SheetInput {
         form.PageCanvas.Redraw();
         /* what was selected, and what is wrong with it: an error or a
          * warning is otherwise only drawn in red or amber */
-        const picked = form.document.regions[hit.index];
+        const picked = form.file.document.regions[hit.index];
         const problem = form.regionError(picked) || form.regionWarning(picked);
         const settings = picked && picked.type !== "math" &&
                          picked.type !== "text" && picked.type !== "pagebreak";
@@ -147,7 +147,7 @@ export class SheetInput {
                                    (settings ? ", Ctrl+click for settings"
                                              : ""));
 
-        if (hit.geometry && form.document.regions[hit.index].type === "plot") {
+        if (hit.geometry && form.file.document.regions[hit.index].type === "plot") {
             const rect = form.sheetRect(hit.index);
             if (rect && y > rect.y + rect.height - 30) {
                 form.openRegionSettings(hit.index);
@@ -160,15 +160,15 @@ export class SheetInput {
         }
 
         if (ctrl && !shift && hit.geometry &&
-            form.document.regions[hit.index].type === "plot3d" &&
-            form.document.regions[hit.index].scene) {
+            form.file.document.regions[hit.index].type === "plot3d" &&
+            form.file.document.regions[hit.index].scene) {
             form.pageSelection = hit.index;
             form.updateSelectionInfo();
             form.plot3dDrag = {
                 index: hit.index, startX: x, startY: y,
                 rotation: Plot3D.chooseView(
-                              form.document.regions[hit.index].scene,
-                              form.document.regions[hit.index]),
+                              form.file.document.regions[hit.index].scene,
+                              form.file.document.regions[hit.index]),
                 moved: false
             };
             form.PageCanvas.Redraw();
@@ -182,7 +182,7 @@ export class SheetInput {
         form.flushEdits();
         const group = [];
         for (const index of form.selectedIndices()) {
-            const region = form.document.regions[index];
+            const region = form.file.document.regions[index];
             const geometry = Document.geometryOf(region);
             if (!geometry || region.type === "pagebreak")
                 continue;
@@ -201,7 +201,7 @@ export class SheetInput {
             width: hit.geometry.width,
             height: hit.geometry.height,
             page: hit.geometry.page,
-            least: form.regionLeastWidth(form.document.regions[hit.index],
+            least: form.regionLeastWidth(form.file.document.regions[hit.index],
                                          hit.geometry.width),
             moved: false
         };
@@ -222,14 +222,14 @@ export class SheetInput {
             form.applyCrop();
             return;
         }
-        if (form.readOnly) {
+        if (form.file.readOnly) {
             form.Status.Text = "This example is read-only; use Edit a copy to change it";
             return;
         }
         const hit = form.pageHit(x, y);
         if (!hit)
             return;
-        const region = form.document.regions[hit.index];
+        const region = form.file.document.regions[hit.index];
         if (region.type === "math" || region.type === "text") {
             form.startSheetEdit(hit.index, false, form.sheetPoint(x, y));
         } else {
@@ -251,7 +251,7 @@ export class SheetInput {
             form.updateSheetCursor(x, y);
         if (form.session.crop && form.session.crop.drag) {
             const crop = form.session.crop;
-            const region = form.document.regions[crop.index];
+            const region = form.file.document.regions[crop.index];
             const geometry = region && Document.geometryOf(region);
             const point = geometry ? form.sheetPoint(x, y) : null;
             if (!point || point.page !== geometry.page)
@@ -309,7 +309,7 @@ export class SheetInput {
             if (Math.abs(dx) + Math.abs(dy) > 2)
                 drag.moved = true;
             if (drag.moved) {
-                const region = form.document.regions[drag.index];
+                const region = form.file.document.regions[drag.index];
                 if (region && region.scene) {
                     region.view = Document.plot3dView({
                         rotation: [drag.rotation[0] + dy * 0.5,
@@ -355,7 +355,7 @@ export class SheetInput {
                         : [{ index: drag.index, x: drag.x, y: drag.y,
                              least: drag.least }];
             for (const item of items) {
-                const region = form.document.regions[item.index];
+                const region = form.file.document.regions[item.index];
                 if (!region || region.type === "pagebreak")
                     continue;
                 const width = region.width;
@@ -370,7 +370,7 @@ export class SheetInput {
             }
             drag.moved = true;
             form.renderPageView();
-            const primary = form.document.regions[drag.index];
+            const primary = form.file.document.regions[drag.index];
             form.Status.Text = (items.length > 1 ? items.length + " regions"
                                                  : "Region " + (drag.index + 1)) +
                                " · " + Math.round(primary.x) + ", " +
@@ -380,7 +380,7 @@ export class SheetInput {
         if (!form.session.resize)
             return;
         const resize = form.session.resize;
-        const region = form.document.regions[resize.index];
+        const region = form.file.document.regions[resize.index];
         const zoom = form.sheetZoom();
         const dx = (x - resize.startX) / zoom;
         const dy = (y - resize.startY) / zoom;
@@ -423,12 +423,12 @@ export class SheetInput {
     /* The regions edited in place take an I-beam pointer; the rest of the
      * sheet keeps the arrow. */
     static updateSheetCursor(form, x, y) {
-        if (!form.document)
+        if (!form.file.document)
             return;
         const target = form.linkAtSheetPoint(x, y);
         const hit = form.pageHit(x, y);
-        const region = hit ? form.document.regions[hit.index] : null;
-        const editable = !form.readOnly && region &&
+        const region = hit ? form.file.document.regions[hit.index] : null;
+        const editable = !form.file.readOnly && region &&
                          (region.type === "text" || region.type === "math");
         const want = target ? "Hand" : editable ? "Text" : "Arrow";
         if (form.PageCanvas.Cursor !== want)
@@ -455,7 +455,7 @@ export class SheetInput {
     static PageCanvas_MouseCancel(form, x, y) {
         if (!form.plot3dDrag)
             return;
-        const region = form.document.regions[form.plot3dDrag.index];
+        const region = form.file.document.regions[form.plot3dDrag.index];
         if (region)
             region._plot3dTurning = false;
         form.plot3dDrag = null;
@@ -477,14 +477,14 @@ export class SheetInput {
         if (form.plot3dDrag) {
             const drag = form.plot3dDrag;
             form.plot3dDrag = null;
-            const region = form.document.regions[drag.index];
+            const region = form.file.document.regions[drag.index];
             if (region)
                 region._plot3dTurning = false;
             if (!drag.moved) {
                 form.openRegionSettings(drag.index);
                 return;
             }
-            form.dirty = true;
+            form.file.dirty = true;
             form.commit("Turn a 3D plot");
             form.updateStatus();
             form.PageCanvas.Redraw();
@@ -497,7 +497,7 @@ export class SheetInput {
             if (!drag.moved)
                 return;
             form.commit("Move a region");
-            form.dirty = true;
+            form.file.dirty = true;
             form.updateStatus();
             return;
         }
@@ -505,7 +505,7 @@ export class SheetInput {
             return;
         const resize = form.session.resize;
         form.session.resize = null;
-        const region = form.document.regions[resize.index];
+        const region = form.file.document.regions[resize.index];
         const width = region.width, height = region.height;
         if (width === resize.width && height === resize.height &&
             region.x === resize.x && region.y === resize.y)
@@ -513,7 +513,7 @@ export class SheetInput {
         form.fitSheetGeometry();
         form.renderPageView();
         form.commit("Resize a region");
-        form.dirty = true;
+        form.file.dirty = true;
         form.updateStatus();
     }
 
@@ -610,13 +610,13 @@ export class SheetInput {
         }
         if ((key === "c" || key === "C") && !ctrl && !alt && !shift &&
             !form.session.crop && form.pageSelection >= 0) {
-            const region = form.document.regions[form.pageSelection];
+            const region = form.file.document.regions[form.pageSelection];
             if (region && region.type === "image") {
                 form.MnuCtxCrop_Click();
                 return true;
             }
         }
-        if (form.session.insert && !ctrl && !alt && !form.readOnly) {
+        if (form.session.insert && !ctrl && !alt && !form.file.readOnly) {
             if (key === "quotedbl") {
                 form.createAtCursor("", true);
                 return true;
@@ -627,7 +627,7 @@ export class SheetInput {
                 return true;
             }
         }
-        if (form.pageSelection >= 0 && !form.readOnly && !form.session.edit &&
+        if (form.pageSelection >= 0 && !form.file.readOnly && !form.session.edit &&
             !form.session.insert && ctrl && !alt &&
             (key === "Left" || key === "Right" || key === "Up" || key === "Down" || key === "Home")) {
             const step = shift ? 15 : 5;
@@ -635,7 +635,7 @@ export class SheetInput {
                                      key === "Up" ? step : key === "Down" ? -step : 0,
                                      key === "Home");
         }
-        if (form.pageSelection >= 0 && !form.readOnly && !form.session.edit &&
+        if (form.pageSelection >= 0 && !form.file.readOnly && !form.session.edit &&
             !form.session.insert &&
             (key === "Left" || key === "Right" || key === "Up" || key === "Down")) {
             const step = shift ? 10 : 1;
@@ -644,7 +644,7 @@ export class SheetInput {
             return form.nudgeSelected(dx, dy);
         }
         if (key === "Delete" || key === "BackSpace") {
-            if (form.pageSelection >= 0 && !form.readOnly) {
+            if (form.pageSelection >= 0 && !form.file.readOnly) {
                 form.deleteSelected();
                 return true;
             }

@@ -14,8 +14,8 @@ export class PaperContext {
 
     static buildPageMenu(form) {
         const index = form.pageSelection;
-        const region = index >= 0 && index < form.document.regions.length
-                     ? form.document.regions[index] : null;
+        const region = index >= 0 && index < form.file.document.regions.length
+                     ? form.file.document.regions[index] : null;
         const items = [];
         if (!region) {
             items.push({ name: "MnuCtxPaste", text: "Paste a region" });
@@ -135,10 +135,10 @@ export class PaperContext {
     static MnuCtxCrop_Click(form) {
         if (!form.canEdit()) return;
         const index = form.pageSelection;
-        if (!form.document || index < 0 ||
-            index >= form.document.regions.length)
+        if (!form.file.document || index < 0 ||
+            index >= form.file.document.regions.length)
             return;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         const geometry = region && Document.geometryOf(region);
         if (!geometry || region.type !== "image") {
             form.Status.Text = "Select an image to crop";
@@ -158,10 +158,10 @@ export class PaperContext {
     static MnuCtxDisplay_Click(form) {
         if (!form.canEdit()) return;
         const index = form.pageSelection;
-        if (!form.document || index < 0 ||
-            index >= form.document.regions.length)
+        if (!form.file.document || index < 0 ||
+            index >= form.file.document.regions.length)
             return;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (!region || region.type !== "math")
             return;
         form.flushEdits();
@@ -170,7 +170,7 @@ export class PaperContext {
         else
             region.evaluate = false;
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit(region.evaluate === false ? "Display only"
                                               : "Evaluate again");
         form.updateSelectionInfo();
@@ -219,14 +219,14 @@ export class PaperContext {
     }
     static MnuCtxFacts_Click(form) {
         const index = form.pageSelection;
-        if (!form.document || index < 0 ||
-            index >= form.document.regions.length)
+        if (!form.file.document || index < 0 ||
+            index >= form.file.document.regions.length)
             return;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (region) {
             /* A read-only example shows the facts and the steps; its next
              * moves would write to the paper, so there are none. */
-            const actions = form.readOnly ? null : {
+            const actions = form.file.readOnly ? null : {
                 derivative: (expr) => form.addMathFrom(
                     "diff(" + expr + ", x) =", "Derivative", region),
                 integral: (expr) => form.addMathFrom(
@@ -234,7 +234,7 @@ export class PaperContext {
                 plot: (expr) => form.addPlotFrom(expr, region),
                 insert: (result) => form.addSteps(region, result)
             };
-            FactsForm.show(region, actions, form.document.mathStyles,
+            FactsForm.show(region, actions, form.file.document.mathStyles,
                            form.definedNames());
         }
     }
@@ -245,17 +245,17 @@ export class PaperContext {
      * only the call itself waits for the worker. */
     static MnuCtxSteps_Click(form) {
         const index = form.pageSelection;
-        if (!form.document || index < 0 ||
-            index >= form.document.regions.length)
+        if (!form.file.document || index < 0 ||
+            index >= form.file.document.regions.length)
             return;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (!region || region.type !== "math")
             return;
 
-        const actions = form.readOnly ? null : {
+        const actions = form.file.readOnly ? null : {
             insert: (result) => form.addSteps(region, result)
         };
-        const styles = form.document.mathStyles;
+        const styles = form.file.document.mathStyles;
         const defined = form.definedNames();
         let state = null;
         try {
@@ -305,17 +305,17 @@ export class PaperContext {
             return;
         const data = { type: "math", source: source };
         if (region) {
-            const index = form.document.regions.indexOf(region);
+            const index = form.file.document.regions.indexOf(region);
             if (index >= 0 && form.placeStepsUnder(region, index, [data], what))
                 return;
         }
         form.placeNewRegion(data);
-        form.document.regions.push(data);
+        form.file.document.regions.push(data);
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit(what);
-        const index = form.document.regions.indexOf(data);
+        const index = form.file.document.regions.indexOf(data);
         form.pageSelection = index;
         form.renderPageView();
         form.revealRegion(index);
@@ -329,18 +329,18 @@ export class PaperContext {
         data.xmin = -10;
         data.xmax = 10;
         if (region) {
-            const index = form.document.regions.indexOf(region);
+            const index = form.file.document.regions.indexOf(region);
             if (index >= 0 && form.placeStepsUnder(region, index, [data],
                                                      "Plot from the facts"))
                 return;
         }
         form.placeNewRegion(data);
-        form.document.regions.push(data);
+        form.file.document.regions.push(data);
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit("Plot from the facts");
-        const index = form.document.regions.indexOf(data);
+        const index = form.file.document.regions.indexOf(data);
         form.pageSelection = index;
         form.renderPageView();
         form.revealRegion(index);
@@ -352,9 +352,9 @@ export class PaperContext {
      * depends on a real parameter still reaches the engine as that name. */
     static definedNames(form) {
         const names = new Set();
-        if (!form.document)
+        if (!form.file.document)
             return names;
-        for (const region of form.document.regions) {
+        for (const region of form.file.document.regions) {
             if (region.type !== "math" || !region.source)
                 continue;
             let definition = null;
@@ -380,9 +380,9 @@ export class PaperContext {
     static addSteps(form, region, result) {
         if (!form.canEdit())
             return;
-        if (!result || !result.steps || !form.document)
+        if (!result || !result.steps || !form.file.document)
             return;
-        const index = form.document.regions.indexOf(region);
+        const index = form.file.document.regions.indexOf(region);
         if (index < 0)
             return;
         const specs = [];
@@ -425,8 +425,8 @@ export class PaperContext {
         for (const spec of specs) {
             let height = 0;
             try {
-                height = Pdf.height(spec, width, form.document.mathStyles,
-                                    form.document.textStyles);
+                height = Pdf.height(spec, width, form.file.document.mathStyles,
+                                    form.file.document.textStyles);
             } catch (error) {
                 height = 0;
             }
@@ -453,8 +453,8 @@ export class PaperContext {
         const footprint = height + 8;
 
         /* What is under the formula on this page must still fit after it. */
-        for (let i = 0; i < form.document.regions.length; i++) {
-            const other = form.document.regions[i];
+        for (let i = 0; i < form.file.document.regions.length; i++) {
+            const other = form.file.document.regions[i];
             if (i <= index)
                 continue;
             const geometry = Document.geometryOf(other);
@@ -466,9 +466,9 @@ export class PaperContext {
         }
 
         for (let i = 0; i < specs.length; i++)
-            form.document.regions.splice(index + 1 + i, 0, specs[i]);
-        for (let i = 0; i < form.document.regions.length; i++) {
-            const other = form.document.regions[i];
+            form.file.document.regions.splice(index + 1 + i, 0, specs[i]);
+        for (let i = 0; i < form.file.document.regions.length; i++) {
+            const other = form.file.document.regions[i];
             if (other === region || specs.indexOf(other) >= 0)
                 continue;
             const geometry = Document.geometryOf(other);
@@ -479,11 +479,11 @@ export class PaperContext {
 
         /* The insertion is the step, before the pass can record its own
          * snapshot and leave nothing for Undo to take away. */
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit(what || "Steps in the paper");
         form.rebuild();
         form.recalculate();
-        const lastIndex = form.document.regions.indexOf(specs[specs.length - 1]);
+        const lastIndex = form.file.document.regions.indexOf(specs[specs.length - 1]);
         form.pageSelection = lastIndex;
         form.renderPageView();
         form.revealRegion(lastIndex);
@@ -496,14 +496,14 @@ export class PaperContext {
         const added = [];
         for (const spec of specs) {
             form.placeNewRegion(spec);
-            form.document.regions.push(spec);
+            form.file.document.regions.push(spec);
             added.push(spec);
         }
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit("Steps in the paper");
         form.rebuild();
         form.recalculate();
-        const last = form.document.regions.indexOf(added[added.length - 1]);
+        const last = form.file.document.regions.indexOf(added[added.length - 1]);
         form.pageSelection = last;
         form.renderPageView();
         form.revealRegion(last);
@@ -653,7 +653,7 @@ export class PaperContext {
             form.Status.Text = "Select a region with a place on the page";
             return;
         }
-        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const pages = Math.max(1, Pdf.pageCount(form.file.document));
         AskText.Prompt("Move the region to a page (1–" + pages + ")",
                        (text) => {
             const page = Math.floor(Number(text));
@@ -667,15 +667,15 @@ export class PaperContext {
 
     static selectedRegion(form) {
         const index = form.pageSelection;
-        if (!form.document || index < 0 ||
-            index >= form.document.regions.length)
+        if (!form.file.document || index < 0 ||
+            index >= form.file.document.regions.length)
             return null;
-        return form.document.regions[index];
+        return form.file.document.regions[index];
     }
 
     static setMathSource(form, index, source, label) {
         if (!form.canEdit()) return;
-        const region = form.document && form.document.regions[index];
+        const region = form.file.document && form.file.document.regions[index];
         const text = String(source === undefined || source === null ? ""
                                                                     : source).trim();
         if (!region || region.type !== "math" || !text ||
@@ -683,7 +683,7 @@ export class PaperContext {
             return;
         form.flushEdits();
         region.source = text;
-        form.dirty = true;
+        form.file.dirty = true;
         form.rebuild();
         form.recalculate();
         form.pageSelection = index;
@@ -695,7 +695,7 @@ export class PaperContext {
 
     static moveRegionToPage(form, index, page) {
         if (!form.canEdit()) return;
-        const region = form.document && form.document.regions[index];
+        const region = form.file.document && form.file.document.regions[index];
         const geometry = region ? Document.geometryOf(region) : null;
         if (!geometry || geometry.page === page)
             return;
@@ -706,7 +706,7 @@ export class PaperContext {
                                         region.x));
         region.y = Math.max(0, Math.min(size.height - geometry.height,
                                         region.y));
-        form.dirty = true;
+        form.file.dirty = true;
         form.rebuild();
         form.pageSelection = index;
         form.renderPageView();
@@ -759,17 +759,17 @@ export class PaperContext {
     static setTextAlign(form, align) {
         if (!form.canEdit()) return;
         const index = form.pageSelection;
-        if (!form.document || index < 0 ||
-            index >= form.document.regions.length)
+        if (!form.file.document || index < 0 ||
+            index >= form.file.document.regions.length)
             return;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (region.type !== "text")
             return;
         region.align = Document.textAlign(align);
         const view = form.views.at(index);
         if (view && view.Load)
             view.Load(region);
-        form.dirty = true;
+        form.file.dirty = true;
         form.renderPageView();
         form.commit("Align text");
         form.updateSelectionInfo();
@@ -778,10 +778,10 @@ export class PaperContext {
 
     static openRegionSettings(form, index) {
         if (!form.canEdit()) return;
-        if (!form.document || index < 0 ||
-            index >= form.document.regions.length)
+        if (!form.file.document || index < 0 ||
+            index >= form.file.document.regions.length)
             return;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (!region)
             return;
         if (region.type === "math" || region.type === "text") {
@@ -792,7 +792,7 @@ export class PaperContext {
             form.flushEdits();
             ImageForm.edit(region, () => {
                 form.recalculate();
-                form.dirty = true;
+                form.file.dirty = true;
                 form.commit("Image settings");
                 form.updateSelectionInfo();
                 form.updateStatus();
@@ -803,7 +803,7 @@ export class PaperContext {
             form.flushEdits();
             Plot3DForm.edit(region, () => {
                 form.recalculate();
-                form.dirty = true;
+                form.file.dirty = true;
                 form.commit("3D plot settings");
                 form.updateSelectionInfo();
                 form.updateStatus();
@@ -812,9 +812,9 @@ export class PaperContext {
         }
         if (region.type === "table") {
             form.flushEdits();
-            TableForm.edit(region, form.document.textStyles, () => {
+            TableForm.edit(region, form.file.document.textStyles, () => {
                 form.recalculate();
-                form.dirty = true;
+                form.file.dirty = true;
                 form.commit("Table settings");
                 form.updateSelectionInfo();
                 form.updateStatus();
@@ -841,11 +841,11 @@ export class PaperContext {
         /* Cancel puts the region back as it was; the dialog edits it live,
          * so a copy is the only record of the inputs. */
         const before = Document.cloneRegion(region);
-        const wasDirty = form.dirty;
+        const wasDirty = form.file.dirty;
         let cancelled = false;
         view.data = region;
-        view.mathStyles = form.document.mathStyles;
-        view.textStyles = form.document.textStyles;
+        view.mathStyles = form.file.document.mathStyles;
+        view.textStyles = form.file.document.textStyles;
         view.Load(region);
         view.onChange = () => form.edited();
         if (view.setEngine)
@@ -917,8 +917,8 @@ export class PaperContext {
         dlg.On("Close", () => {
             form.settingsView = null;
             if (cancelled && before)
-                form.document.regions[index] = before;
-            form.dirty = cancelled ? wasDirty : true;
+                form.file.document.regions[index] = before;
+            form.file.dirty = cancelled ? wasDirty : true;
             form.rebuild();
             form.recalculate();
             form.renderPageView();
@@ -926,7 +926,7 @@ export class PaperContext {
             form.updateSelectionInfo();
             form.PageCanvas.Redraw();
             if (!cancelled)
-                form.commit(form.regionLabel(form.document.regions[index]) +
+                form.commit(form.regionLabel(form.file.document.regions[index]) +
                             " settings");
         });
         dlg.Show();

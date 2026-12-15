@@ -39,20 +39,20 @@ class PaperForm extends Form {
         this.selected.regions = value || [];
     }
     selectedIndices() {
-        return this.selected ? this.selected.indices(this.document) : [];
+        return this.selected ? this.selected.indices(this.file.document) : [];
     }
     extendSelection(index) {
         if (!this.selected)
             this.selected = new RegionSelection();
-        this.selected.extend(index, this.document);
+        this.selected.extend(index, this.file.document);
     }
     groupIndices(index) {
-        return this.selected ? this.selected.groupIndices(index, this.document) : [];
+        return this.selected ? this.selected.groupIndices(index, this.file.document) : [];
     }
     extendGroupSelection(index) {
         if (!this.selected)
             this.selected = new RegionSelection();
-        this.selected.extendGroup(index, this.document);
+        this.selected.extendGroup(index, this.file.document);
     }
     groupSelected() { return PaperRegions.groupSelected(this); }
     ungroupSelected() { return PaperRegions.ungroupSelected(this); }
@@ -63,11 +63,9 @@ class PaperForm extends Form {
         PaperForm.buildRegistry();
         this.engine    = new Engine();
         this.views     = new SheetViews();
-        this.document  = null;
-        this.path      = "";
+        this.file      = new DocumentState();
         this.timer     = null;
         this.recoveryTimer = null;
-        this.dirty     = false;
         this.selected  = new RegionSelection();
         this.pageSelection = -1;
         this.sidebarVisible = true;
@@ -94,7 +92,7 @@ class PaperForm extends Form {
         this.pagesCount = 0;
 
         this.history = new History(
-            () => this.document ? this.document.toJSON() : "",
+            () => this.file.document ? this.file.document.toJSON() : "",
             (text) => this.restoreDocument(text),
             () => this.updateUndo());
 
@@ -121,8 +119,8 @@ class PaperForm extends Form {
                 this.refreshPages();
         });
 
-        this.readOnly = false;
-        this.examplePath = "";
+        this.file.readOnly = false;
+        this.file.examplePath = "";
         this.templateFiles = [];
         this.launch = LaunchOptions.parse(Application.Arguments);
 
@@ -132,7 +130,7 @@ class PaperForm extends Form {
         /* A test may hand files as if they were dropped on the sheet. */
         if (this.launch.dropArgs.length)
             Timer.After(800, () => {
-                if (this.document)
+                if (this.file.document)
                     this.dropFiles(this.launch.dropArgs, this.dropPoint());
             });
 
@@ -222,11 +220,7 @@ class PaperForm extends Form {
             this.runner.stopJobs();
         else
             this.cancelScenes();
-        this.document = null;
-        this.path = "";
-        this.readOnly = false;
-        this.examplePath = "";
-        this.dirty = false;
+        this.file.clear();
         this.views.clear();
         if (this.history) {
             this.history.clear();
@@ -305,7 +299,7 @@ class PaperForm extends Form {
     }
 
     startPageView() {
-        if (!this.document)
+        if (!this.file.document)
             return;
         if (this.launch.startInline >= 0)
             Timer.After(250, () => this.startSheetEdit(this.launch.startInline));
@@ -323,8 +317,8 @@ class PaperForm extends Form {
             return false;
         if (command.indexOf("select:") === 0) {
             const index = Number(command.slice(7));
-            if (!this.document || !Number.isInteger(index) || index < -1 ||
-                index >= this.document.regions.length)
+            if (!this.file.document || !Number.isInteger(index) || index < -1 ||
+                index >= this.file.document.regions.length)
                 return false;
             this.pageSelection = index;
             this.renderPageView();
@@ -355,19 +349,19 @@ class PaperForm extends Form {
                 ok = false;
             }
         }
-        if (this.launch.savePath && this.document) {
+        if (this.launch.savePath && this.file.document) {
             try {
                 this.flushEdits();
                 this.recalculate();
-                const title = Document.titleRegion(this.document);
-                this.document.title = title ? (title.source || "") : "";
-                File.Save(this.launch.savePath, this.document.toJSON());
+                const title = Document.titleRegion(this.file.document);
+                this.file.document.title = title ? (title.source || "") : "";
+                File.Save(this.launch.savePath, this.file.document.toJSON());
             } catch (error) {
                 Console.WriteLine("error: " + this.launch.savePath + ": " + error.message);
                 ok = false;
             }
         }
-        this.dirty = false;
+        this.file.dirty = false;
         this.closeAgreed = true;
         Application.Quit(ok ? 0 : 1);
     }
@@ -383,28 +377,28 @@ class PaperForm extends Form {
          * are applied, and a control is captured once GTK has laid it out */
         Timer.After(1200, () => this.whenCalculated(() => Timer.After(100, () => {
             if (this.launch.checkFlag) {
-                if (!this.document) {
+                if (!this.file.document) {
                     Console.WriteLine("ok: no paper to check");
                     Application.Quit(0);
                     return;
                 }
                 const problems = [];
-                const dropped = this.document.dropped || [];
+                const dropped = this.file.document.dropped || [];
                 if (dropped.length)
                     problems.push(dropped.length +
                                   " region(s) were dropped on open");
-                for (let i = 0; i < this.document.regions.length; i++) {
-                    const error = this.regionError(this.document.regions[i]);
+                for (let i = 0; i < this.file.document.regions.length; i++) {
+                    const error = this.regionError(this.file.document.regions[i]);
                     if (error)
                         problems.push("Region " + (i + 1) + " (" +
-                                      this.regionLabel(this.document.regions[i]) +
+                                      this.regionLabel(this.file.document.regions[i]) +
                                       "): " + error);
                 }
                 for (const problem of problems)
                     Console.WriteLine(problem);
                 if (!problems.length)
                     Console.WriteLine("ok: " +
-                                      (this.path || "the paper"));
+                                      (this.file.path || "the paper"));
                 Application.Quit(problems.length ? 1 : 0);
                 return;
             }
@@ -419,9 +413,9 @@ class PaperForm extends Form {
             }
             if (this.launch.mathmlPath) {
                 try {
-                    if (this.document)
+                    if (this.file.document)
                         File.Save(this.launch.mathmlPath,
-                                  Mathml.document(this.document));
+                                  Mathml.document(this.file.document));
                 } catch (error) {
                     Logger.Warning("math-papper MathML: " + error.message);
                 }
@@ -447,23 +441,23 @@ class PaperForm extends Form {
             this.pdfFailure = 2;
             return false;
         }
-        if (!this.document) {
+        if (!this.file.document) {
             Console.WriteLine("error: no paper to write");
             this.pdfFailure = 1;
             return false;
         }
-        const own = this.document.watermark;
+        const own = this.file.document.watermark;
         try {
             if (flags.values)
-                this.document.watermark =
-                    Document.watermarkWith(this.document, flags.values);
-            Pdf.write(this.launch.pdfPath, this.document, this.engine);
+                this.file.document.watermark =
+                    Document.watermarkWith(this.file.document, flags.values);
+            Pdf.write(this.launch.pdfPath, this.file.document, this.engine);
         } catch (error) {
             Console.WriteLine("error: " + this.launch.pdfPath + ": " + error.message);
             this.pdfFailure = 1;
             return false;
         } finally {
-            this.document.watermark = own;
+            this.file.document.watermark = own;
         }
         return true;
     }
@@ -471,10 +465,10 @@ class PaperForm extends Form {
     /* ------------------------------------------------------------ document */
 
     newDocument(document, path) {
-        this.document = document;
-        this.path = path || "";
-        this.readOnly = false;
-        this.examplePath = "";
+        this.file.document = document;
+        this.file.path = path || "";
+        this.file.readOnly = false;
+        this.file.examplePath = "";
         this.showWork();
         this.showReadOnlyBar(false);
         /* An old flow paper is placed after it has been evaluated: the
@@ -488,7 +482,7 @@ class PaperForm extends Form {
         this.rebuild();
         Scroll.ScrollY = 0;
         this.recalculate();
-        this.dirty = false;
+        this.file.dirty = false;
         this.updateTitle();
 
         this.history.reset();
@@ -505,14 +499,14 @@ class PaperForm extends Form {
      * changes that are not saved.  The sheet's own title is a text region;
      * this one is the window manager's. */
     updateTitle() {
-        if (!this.document) {
+        if (!this.file.document) {
             this.Text = "Math Papper";
             return;
         }
-        const name = this.path ? Path.Name(this.path)
-                               : (this.document.title || "Untitled");
-        this.Text = name + (this.readOnly ? " (read-only)" : "") +
-                    (this.dirty ? " •" : "") + " — Math Papper";
+        const name = this.file.path ? Path.Name(this.file.path)
+                               : (this.file.document.title || "Untitled");
+        this.Text = name + (this.file.readOnly ? " (read-only)" : "") +
+                    (this.file.dirty ? " •" : "") + " — Math Papper";
     }
 
     /* The region's editor, made now if this is the first time it is asked
@@ -586,16 +580,16 @@ class PaperForm extends Form {
     }
 
     edited() {
-        if (this.readOnly)
+        if (this.file.readOnly)
             return;
         this.findHit = null;
-        if (this.document) {
-            const title = Document.titleRegion(this.document);
-            if (title && this.document.title !== title.source)
-                this.document.title = title.source || "";
-            Pdf.refreshToc(this.document);
+        if (this.file.document) {
+            const title = Document.titleRegion(this.file.document);
+            if (title && this.file.document.title !== title.source)
+                this.file.document.title = title.source || "";
+            Pdf.refreshToc(this.file.document);
         }
-        this.dirty = true;
+        this.file.dirty = true;
         this.updateTitle();
         this.schedulePages();
         if (this.timer)
@@ -621,14 +615,14 @@ class PaperForm extends Form {
     }
 
     snapshot() {
-        return this.document ? this.document.toJSON() : "";
+        return this.file.document ? this.file.document.toJSON() : "";
     }
 
     restoreDocument(text) {
-        this.document = Document.parse(text);
+        this.file.document = Document.parse(text);
         this.rebuild();
         this.recalculate();
-        this.dirty = true;
+        this.file.dirty = true;
     }
 
     restore(text) {
@@ -636,7 +630,7 @@ class PaperForm extends Form {
     }
 
     commit(text) {
-        if (!this.history.commit(text, this.readOnly))
+        if (!this.history.commit(text, this.file.readOnly))
             return false;
         this.updateUndo();
         this.schedulePages();
@@ -647,20 +641,20 @@ class PaperForm extends Form {
      * action about to be recorded or undone starts from the document as it
      * is.  Called before every step and before Undo/Redo. */
     flushEdits() {
-        if (this.document && this.history)
+        if (this.file.document && this.history)
             this.history.flush("Edit the paper");
     }
 
     undoStep() {
         this.flushEdits();
         if (this.history.undoStep())
-            this.dirty = true;
+            this.file.dirty = true;
     }
 
     redoStep() {
         this.flushEdits();
         if (this.history.redoStep())
-            this.dirty = true;
+            this.file.dirty = true;
     }
 
     /* ------------------------------------------------------------- regions */
@@ -782,7 +776,7 @@ class PaperForm extends Form {
         if (before === after)
             return;
         const region = view.data;
-        const index = this.document.regions.indexOf(region);
+        const index = this.file.document.regions.indexOf(region);
         if (index < 0)
             return;
         /* Anything else that changed since the last step is its own step,
@@ -797,7 +791,7 @@ class PaperForm extends Form {
     }
 
     applyRegionSource(index, source) {
-        const region = this.document.regions[index];
+        const region = this.file.document.regions[index];
         if (!region || region.type !== "math")
             return;
         let at = this.views.find((v) => v.data === region);
@@ -811,7 +805,7 @@ class PaperForm extends Form {
         view.applySource(source);
         this.recalculate();
         this.history.sync();
-        this.dirty = true;
+        this.file.dirty = true;
         this.updateUndo();
     }
 
@@ -820,7 +814,7 @@ class PaperForm extends Form {
      * text's state, so Undo puts the text back into the open editor. */
     recordTextEdit(view, before, after) {
         const region = view.data;
-        const index = this.document.regions.indexOf(region);
+        const index = this.file.document.regions.indexOf(region);
         if (index < 0)
             return;
         /* The height follows the text; measured for each side, so the
@@ -839,7 +833,7 @@ class PaperForm extends Form {
     }
 
     applyTextState(index, state) {
-        const region = this.document.regions[index];
+        const region = this.file.document.regions[index];
         if (!region || region.type !== "text")
             return;
         region.source = state.source;
@@ -849,14 +843,14 @@ class PaperForm extends Form {
             this.session.edit.view.applyState(state);
         this.recalculate();
         this.history.sync();
-        this.dirty = true;
+        this.file.dirty = true;
         this.updateUndo();
     }
 
     /* The sheet's view follows the window's width, and a narrow window may
      * clamp the divider: both the page and the palette are remeasured. */
     Form_Resize() {
-        if (this.document)
+        if (this.file.document)
             this.renderPageView();
         this.fitPalette();
     }
@@ -864,7 +858,7 @@ class PaperForm extends Form {
     /* --------------------------------------------------------------- sheet */
 
     applyPageView() {
-        if (!this.document)
+        if (!this.file.document)
             return;
         BtnZoomMenu.Text = Math.round((this.pageZoom || 1) * 100) + "%";
         Regions.Visible = false;
@@ -1206,9 +1200,9 @@ class PaperForm extends Form {
      * replaces the first, as Mathcad flags a redefinition. */
     refreshRedefinitions() {
         this.redefinitions = new Map();
-        if (!this.document)
+        if (!this.file.document)
             return;
-        for (const item of Engine.redefinitions(this.document)) {
+        for (const item of Engine.redefinitions(this.file.document)) {
             this.redefinitions.set(item.region,
                 item.name + " is already defined in region " +
                 (item.first.index + 1) + "; this definition replaces it");
@@ -1218,12 +1212,12 @@ class PaperForm extends Form {
     /* The last definition of a name, and what it is worth: the hover of a
      * formula and Ctrl+click on a name both ask here. */
     definitionRegion(name) {
-        if (!this.document || !name)
+        if (!this.file.document || !name)
             return null;
         const key = Engine.baseName(name);
         let found = null;
-        for (let i = 0; i < this.document.regions.length; i++) {
-            const region = this.document.regions[i];
+        for (let i = 0; i < this.file.document.regions.length; i++) {
+            const region = this.file.document.regions[i];
             if (region.type !== "math")
                 continue;
             let definition = null;
@@ -1265,7 +1259,7 @@ class PaperForm extends Form {
     }
 
     updateSelectionInfo() {
-        if (!this.document)
+        if (!this.file.document)
             return;
         this.updatePickButton();
         this.updatePalette();
@@ -1276,12 +1270,12 @@ class PaperForm extends Form {
      * there, laid out as the page lays it out, and the link whose range holds
      * the offset under the point. */
     linkAtSheetPoint(x, y) {
-        if (!this.document)
+        if (!this.file.document)
             return null;
         const hit = this.pageHit(x, y);
         if (!hit)
             return null;
-        const region = this.document.regions[hit.index];
+        const region = this.file.document.regions[hit.index];
         if (!region || region.type !== "text")
             return null;
         const geometry = Document.geometryOf(region);
@@ -1292,7 +1286,7 @@ class PaperForm extends Form {
         if (!model.links || !model.links.length)
             return null;
         const layout = Pdf.textLayout(region, geometry.width,
-                                      this.document.textStyles, model);
+                                      this.file.document.textStyles, model);
         const offset = Pdf.textIndexAt(layout, point.x - geometry.x,
                                        point.y - geometry.y);
         for (let i = 0; i < model.links.length; i++) {
@@ -1307,7 +1301,7 @@ class PaperForm extends Form {
      * the tagged region (or a heading or the title), and `#page:3` to a
      * page.  The same targets the PDF annotation carries. */
     followLink(target) {
-        if (!this.document)
+        if (!this.file.document)
             return false;
         const text = String(target === undefined || target === null
                             ? "" : target).trim();
@@ -1323,7 +1317,7 @@ class PaperForm extends Form {
                 }
             }
             const tag = Document.tagValue(text.slice(1));
-            const tagged = Document.taggedRegions(this.document, tag);
+            const tagged = Document.taggedRegions(this.file.document, tag);
             if (tagged.length) {
                 if (this.session.edit)
                     this.finishSheetEdit();
@@ -1334,15 +1328,15 @@ class PaperForm extends Form {
                 this.Status.Text = "Region " + (tagged[0] + 1) + " · #" + tag;
                 return true;
             }
-            const anchors = Pdf.outlineOf(this.document).anchors;
+            const anchors = Pdf.outlineOf(this.file.document).anchors;
             const name = text.slice(1);
             if (Dictionary.Has(anchors, name)) {
                 const anchor = anchors[name];
                 if (this.session.edit)
                     this.finishSheetEdit();
                 this.pageSelection = -1;
-                for (let i = 0; i < this.document.regions.length; i++) {
-                    const geometry = Document.geometryOf(this.document.regions[i]);
+                for (let i = 0; i < this.file.document.regions.length; i++) {
+                    const geometry = Document.geometryOf(this.file.document.regions[i]);
                     if (geometry && geometry.page === anchor.page &&
                         Math.abs(geometry.x - anchor.x) < 0.01 &&
                         Math.abs(geometry.y - anchor.y) < 0.01) {
@@ -1463,9 +1457,9 @@ class PaperForm extends Form {
     }
 
     revealRegion(index) {
-        if (!this.document)
+        if (!this.file.document)
             return;
-        const geometry = Document.geometryOf(this.document.regions[index]);
+        const geometry = Document.geometryOf(this.file.document.regions[index]);
         if (!geometry)
             return;
         this.revealPoint(geometry.page, geometry.y);
@@ -2122,7 +2116,7 @@ class PaperForm extends Form {
 
     updateStatus() {
         this.updateTitle();
-        if (!this.document) {
+        if (!this.file.document) {
             this.problemsCount = 0;
             Status.Tooltip = "";
             Status.Text = "No paper";
@@ -2130,17 +2124,17 @@ class PaperForm extends Form {
         }
 
         let errors = 0, warnings = 0;
-        for (let i = 0; i < this.document.regions.length; i++) {
-            if (this.regionError(this.document.regions[i]))
+        for (let i = 0; i < this.file.document.regions.length; i++) {
+            if (this.regionError(this.file.document.regions[i]))
                 errors++;
-            else if (this.regionWarning(this.document.regions[i]))
+            else if (this.regionWarning(this.file.document.regions[i]))
                 warnings++;
         }
 
         this.problemsCount = errors + warnings;
         Status.Tooltip = this.problemsCount ? "Click to see the problems" : "";
         const page = this.currentPageNumber();
-        const pages = Math.max(1, Pdf.pageCount(this.document));
+        const pages = Math.max(1, Pdf.pageCount(this.file.document));
         const top = this.pageAtTop();
         if (this.pagesAt !== top) {
             const previous = this.pagesAt;
@@ -2150,11 +2144,11 @@ class PaperForm extends Form {
         if (this.pagesCount !== pages)
             this.schedulePages();
         let text = "Page " + page + " of " + pages + " · " +
-                   this.document.regions.length + " region" +
-                   (this.document.regions.length === 1 ? "" : "s");
+                   this.file.document.regions.length + " region" +
+                   (this.file.document.regions.length === 1 ? "" : "s");
         const selected = this.pageSelection;
-        if (selected >= 0 && selected < this.document.regions.length) {
-            const region = this.document.regions[selected];
+        if (selected >= 0 && selected < this.file.document.regions.length) {
+            const region = this.file.document.regions[selected];
             const geometry = Document.geometryOf(region);
             text += " · " + this.regionLabel(region);
             const selectedTag = Document.tagValue(region.tag);
@@ -2168,8 +2162,8 @@ class PaperForm extends Form {
                         Math.round(geometry.y);
         }
         let stale = 0;
-        for (let i = 0; i < this.document.regions.length; i++) {
-            const region = this.document.regions[i];
+        for (let i = 0; i < this.file.document.regions.length; i++) {
+            const region = this.file.document.regions[i];
             if ((region.type === "math" || region.type === "solve" ||
                  region.type === "ode" || region.type === "plot3d") &&
                 Document.isStale(region))
@@ -2185,9 +2179,9 @@ class PaperForm extends Form {
                     (stale === 1 ? " needs" : " need") + " Calculate";
         if (this.runner.passJob || this.runner.sceneWork.length)
             text += " · calculating…";
-        if (this.readOnly)
+        if (this.file.readOnly)
             text += " · read-only example";
-        if (this.dirty)
+        if (this.file.dirty)
             text += " · modified";
         Status.Text = text;
     }
@@ -2196,14 +2190,14 @@ class PaperForm extends Form {
 
     Precision_Change() {
         if (!this.canEdit()) return;
-        if (!this.document)
+        if (!this.file.document)
             return;
         const precision = Document.precisionValue(Precision.Value);
-        if (this.document.precision === precision)
+        if (this.file.document.precision === precision)
             return;
         this.flushEdits();
-        this.document.precision = precision;
-        this.dirty = true;
+        this.file.document.precision = precision;
+        this.file.dirty = true;
         this.recalculate();
         this.commit("Precision");
     }
@@ -2249,20 +2243,20 @@ class PaperForm extends Form {
     }
 
     BtnPdf_Click() {
-        const name = this.path ? Path.Stem(this.path) + ".pdf" : "paper.pdf";
+        const name = this.file.path ? Path.Stem(this.file.path) + ".pdf" : "paper.pdf";
         Dialog.SaveFile("Export as PDF", { Name: name },
                         (path) => this.pdf(path));
     }
 
     MnuLatex_Click() {
-        const name = this.path ? Path.Stem(this.path) + ".tex" : "paper.tex";
+        const name = this.file.path ? Path.Stem(this.file.path) + ".tex" : "paper.tex";
         Dialog.SaveFile("Export as LaTeX",
                         { Name: name, Filters: [["LaTeX", "*.tex"]] },
                         (path) => this.latex(path));
     }
 
     MnuMathml_Click() {
-        const name = this.path ? Path.Stem(this.path) + ".html" : "paper.html";
+        const name = this.file.path ? Path.Stem(this.file.path) + ".html" : "paper.html";
         Dialog.SaveFile("Export as MathML",
                         { Name: name,
                           Filters: [["HTML with MathML", "*.html"]] },
@@ -2270,17 +2264,17 @@ class PaperForm extends Form {
     }
 
     MnuPng_Click() {
-        if (!this.document)
+        if (!this.file.document)
             return;
         let page = 1;
         if (this.pageSelection >= 0) {
-            const geometry = Document.geometryOf(this.document.regions[this.pageSelection]);
+            const geometry = Document.geometryOf(this.file.document.regions[this.pageSelection]);
             if (geometry)
                 page = geometry.page;
         } else {
             page = this.sheetShown().first;
         }
-        const name = (this.path ? Path.Stem(this.path) : "paper") + "-" + page + ".png";
+        const name = (this.file.path ? Path.Stem(this.file.path) : "paper") + "-" + page + ".png";
         Dialog.SaveFile("Export the page as PNG",
                         { Name: name, Filters: [["PNG images", "*.png"]] },
                         (path) => this.png(path, page));
@@ -2326,7 +2320,7 @@ class PaperForm extends Form {
     /* Returning true keeps the window open: a paper with unsaved changes
      * asks first.  The debug flags close without asking. */
     Form_Close() {
-        if (this.dirty && !this.closeAgreed && !this.launch.captureDirectory &&
+        if (this.file.dirty && !this.closeAgreed && !this.launch.captureDirectory &&
             !this.launch.mathmlPath && !this.launch.pdfPath && !this.launch.checkFlag &&
             !this.launch.invokeArgs.length && !this.launch.savePath) {
             this.whenSaved(() => {

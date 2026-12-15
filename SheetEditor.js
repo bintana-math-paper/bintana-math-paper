@@ -12,7 +12,7 @@
 export class SheetEditor {
 
     static createAtCursor(form, text, textRegion) {
-        if (!form.session.insert || !form.document)
+        if (!form.session.insert || !form.file.document)
             return;
         const point = form.session.insert;
         form.session.insert = null;
@@ -20,7 +20,7 @@ export class SheetEditor {
         const margins = form.pageMargins();
         const x = Math.max(0, Math.min(page.width - margins.right - 120,
                                        point.x));
-        const y = Math.max(Document.contentTop(form.document),
+        const y = Math.max(Document.contentTop(form.file.document),
                            Math.min(page.height - 80, point.y));
         const width = Math.max(120, page.width - x - margins.right);
         const data = textRegion
@@ -31,16 +31,16 @@ export class SheetEditor {
         data.y = y;
         data.width = width;
         data.height = Math.max(30, Pdf.height(data, width,
-                                              form.document.mathStyles,
-                                              form.document.textStyles));
+                                              form.file.document.mathStyles,
+                                              form.file.document.textStyles));
 
         form.flushEdits();
-        form.document.regions.push(data);
+        form.file.document.regions.push(data);
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit("Add a region");
-        const index = form.document.regions.indexOf(data);
+        const index = form.file.document.regions.indexOf(data);
         form.pageSelection = index;
         form.renderPageView();
         Timer.After(0, () => form.startSheetEdit(index, !textRegion));
@@ -49,9 +49,9 @@ export class SheetEditor {
     /* Space on a lone variable or number is Mathcad's way of turning the
      * math region into text; the source and the geometry stay. */
     static mathToText(form, index) {
-        if (!form.document)
+        if (!form.file.document)
             return;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (!region || region.type !== "math")
             return;
         form.flushEdits();
@@ -64,7 +64,7 @@ export class SheetEditor {
         delete region.format;
         form.finishSheetEdit();
         form.commit("Turn math into text");
-        form.dirty = true;
+        form.file.dirty = true;
         form.pageSelection = index;
         form.startSheetEdit(index, true);
         form.Status.Text = "The math region is text now";
@@ -74,7 +74,7 @@ export class SheetEditor {
         if (!form.session.edit)
             return;
         const index = form.session.edit.index;
-        const geometry = Document.geometryOf(form.document.regions[index]);
+        const geometry = Document.geometryOf(form.file.document.regions[index]);
         form.finishSheetEdit();
         if (!geometry) {
             form.PageCanvas.SetFocus();
@@ -85,7 +85,7 @@ export class SheetEditor {
         let y = geometry.y + geometry.height + 8;
         if (y > pageSize.height - 80) {
             page++;
-            y = Document.contentTop(form.document);
+            y = Document.contentTop(form.file.document);
         }
         form.session.insert = { page: page, x: geometry.x, y: y };
         form.pageSelection = -1;
@@ -100,16 +100,16 @@ export class SheetEditor {
     /* The table of contents' own heading.  The entries are not edited here:
      * they are the title and the headings of the paper. */
     static openTocSettings(form, index) {
-        if (!form.canEdit() || !form.document)
+        if (!form.canEdit() || !form.file.document)
             return;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (!region || region.toc !== true)
             return;
         form.flushEdits();
         TocForm.edit(region.tocTitle, (title) => {
             region.tocTitle = title;
-            form.dirty = true;
-            Pdf.refreshToc(form.document);
+            form.file.dirty = true;
+            Pdf.refreshToc(form.file.document);
             form.rebuild();
             form.pageSelection = index;
             form.updateSelectionInfo();
@@ -121,10 +121,10 @@ export class SheetEditor {
 
     /* Regenerate a table of contents from the paper as it is now. */
     static updateToc(form, index) {
-        if (!form.canEdit() || !form.document)
+        if (!form.canEdit() || !form.file.document)
             return;
         form.flushEdits();
-        Pdf.refreshToc(form.document);
+        Pdf.refreshToc(form.file.document);
         form.rebuild();
         form.recalculate();
         form.pageSelection = index;
@@ -139,16 +139,16 @@ export class SheetEditor {
      * the formula, and the palette above the sheet acts on it. */
     static startSheetEdit(form, index, atEnd, point) {
         if (!form.canEdit()) return;
-        if (!form.document)
+        if (!form.file.document)
             return;
-        const target = form.document.regions[index];
+        const target = form.file.document.regions[index];
         if (target && target.type === "text" && target.toc === true) {
             form.openTocSettings(index);
             return;
         }
         if (form.session.edit)
             form.finishSheetEdit();
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         const view = form.viewAt(index);
         const geometry = Document.geometryOf(region);
         if (!region || !view || !geometry)
@@ -184,7 +184,7 @@ export class SheetEditor {
             view.zoom = form.sheetZoom();
             /* The view was loaded when the sheet was built; an undo, a style
              * or a paste may have changed the region since. */
-            view.textStyles = form.document.textStyles;
+            view.textStyles = form.file.document.textStyles;
             view.Load(region);
         } else {
             /* Keep the result line under the formula: it is part of the
@@ -255,7 +255,7 @@ export class SheetEditor {
         if (!form.session.edit)
             return;
         const geometry = Document.geometryOf(
-            form.document.regions[form.session.edit.index]);
+            form.file.document.regions[form.session.edit.index]);
         if (!geometry)
             return;
         const zoom = form.sheetZoom();
@@ -348,24 +348,24 @@ export class SheetEditor {
             /* A page break is a blank page after the last one; the flow's
              * separators and the old format still read it. */
             let page = 1;
-            for (let i = 0; i < form.document.regions.length; i++) {
-                const other = Document.geometryOf(form.document.regions[i]);
+            for (let i = 0; i < form.file.document.regions.length; i++) {
+                const other = Document.geometryOf(form.file.document.regions[i]);
                 if (other && other.page >= page)
                     page = other.page;
             }
             region.page = page + 1;
             region.x = margins.left;
-            region.y = Document.contentTop(form.document);
+            region.y = Document.contentTop(form.file.document);
             region.width = width;
             region.height = 0;
             return region;
         }
         const height = Math.max(30, Pdf.height(region, width,
-                                               form.document.mathStyles,
-                                               form.document.textStyles));
-        let page = 1, y = Document.contentTop(form.document), found = false;
-        for (let i = 0; i < form.document.regions.length; i++) {
-            const other = form.document.regions[i];
+                                               form.file.document.mathStyles,
+                                               form.file.document.textStyles));
+        let page = 1, y = Document.contentTop(form.file.document), found = false;
+        for (let i = 0; i < form.file.document.regions.length; i++) {
+            const other = form.file.document.regions[i];
             if (other === region)
                 continue;
             const geometry = Document.geometryOf(other);
@@ -376,10 +376,10 @@ export class SheetEditor {
             found = true;
         }
         if (!found)
-            y = Document.contentTop(form.document);
+            y = Document.contentTop(form.file.document);
         if (y + height > pageSize.height - 36) {
             page++;
-            y = Document.contentTop(form.document);
+            y = Document.contentTop(form.file.document);
         }
         region.page = page;
         region.x = margins.left;
@@ -393,10 +393,10 @@ export class SheetEditor {
      * solve block grows to its set formulas but keeps a taller size the
      * person gave it; a plot or a data block keeps its size. */
     static fitSheetGeometry(form) {
-        if (!form.document)
+        if (!form.file.document)
             return;
-        for (let i = 0; i < form.document.regions.length; i++) {
-            const region = form.document.regions[i];
+        for (let i = 0; i < form.file.document.regions.length; i++) {
+            const region = form.file.document.regions[i];
             const geometry = Document.geometryOf(region);
             if (!geometry)
                 continue;
@@ -404,8 +404,8 @@ export class SheetEditor {
                          region.type === "table";
             if (fits || region.type === "matrix" || region.type === "solve") {
                 const height = Pdf.height(region, geometry.width,
-                                          form.document.mathStyles,
-                                          form.document.textStyles);
+                                          form.file.document.mathStyles,
+                                          form.file.document.textStyles);
                 if (height > 0 && (fits ? height !== geometry.height
                                         : height > geometry.height))
                     region.height = height;

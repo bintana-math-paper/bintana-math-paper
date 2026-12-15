@@ -18,7 +18,7 @@ export class PaperRegions {
             return;
         const data = make();
 
-        form.document.regions.push(data);
+        form.file.document.regions.push(data);
         if (form.session.insert) {
             const page = form.pageSize();
             const margins = form.pageMargins();
@@ -30,19 +30,19 @@ export class PaperRegions {
             data.y = form.session.insert.y;
             data.width = Math.max(120, width);
             data.height = Math.max(30, Pdf.height(data, data.width,
-                                                  form.document.mathStyles,
-                                                  form.document.textStyles));
+                                                  form.file.document.mathStyles,
+                                                  form.file.document.textStyles));
             form.session.insert = null;
         } else {
             form.placeNewRegion(data);
         }
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
 
         form.commit("Add a region");
 
-        const index = form.document.regions.indexOf(data);
+        const index = form.file.document.regions.indexOf(data);
         form.pageSelection = index;
         form.renderPageView();
         form.revealRegion(index);
@@ -57,14 +57,14 @@ export class PaperRegions {
     /* Insert a table of contents: an ordinary text region whose source is
      * generated from the paper's title, headings and tags on every rebuild. */
     static insertToc(form) {
-        if (!form.canEdit() || !form.document)
+        if (!form.canEdit() || !form.file.document)
             return;
         form.flushEdits();
         const data = { type: "text", source: "", style: "body",
                        align: "left", rich: true, toc: true,
                        tocTitle: "Contents" };
-        form.document.regions.push(data);
-        Pdf.refreshToc(form.document);
+        form.file.document.regions.push(data);
+        Pdf.refreshToc(form.file.document);
         if (form.session.insert) {
             const page = form.pageSize();
             const margins = form.pageMargins();
@@ -76,16 +76,16 @@ export class PaperRegions {
             data.y = form.session.insert.y;
             data.width = Math.max(120, width);
             data.height = Math.max(30, Pdf.height(data, data.width, null,
-                                                  form.document.textStyles));
+                                                  form.file.document.textStyles));
             form.session.insert = null;
         } else {
             form.placeNewRegion(data);
         }
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit("Insert a table of contents");
-        const index = form.document.regions.indexOf(data);
+        const index = form.file.document.regions.indexOf(data);
         form.pageSelection = index;
         form.renderPageView();
         form.revealRegion(index);
@@ -106,7 +106,7 @@ export class PaperRegions {
      * a graph, a text, a formula, a table, a matrix, a solve/ODE block or an
      * image.  A data region is its chart, not the table and summary above it. */
     static copyRegionImage(form, region) {
-        if (!region || !form.document || region.type === "pagebreak")
+        if (!region || !form.file.document || region.type === "pagebreak")
             return;
         const geometry = Document.geometryOf(region);
         let width = geometry ? geometry.width : 480;
@@ -121,7 +121,7 @@ export class PaperRegions {
         form.recalculate();
         form.whenCalculated(() => {
             try {
-                const bitmap = Pdf.regionBitmap(form.document, region, width,
+                const bitmap = Pdf.regionBitmap(form.file.document, region, width,
                                                 height, 2, form.engine);
                 Clipboard.CopyImage(bitmap.ToPng());
                 form.Status.Text = "Copied the region as an image";
@@ -166,29 +166,29 @@ export class PaperRegions {
             if (form.views.at(i).picked)
                 regions.push(form.views.at(i).data);
         if (!regions.length)
-            regions.push.apply(regions, form.document.regions);
+            regions.push.apply(regions, form.file.document.regions);
         Clipboard.Copy(Document.pagePayload(regions));
         form.Status.Text = "Copied " + regions.length + " region" +
                            (regions.length === 1 ? "" : "s");
     }
 
     static currentPageNumber(form) {
-        if (form.pageSelection >= 0 && form.document) {
-            const geometry = Document.geometryOf(form.document.regions[form.pageSelection]);
+        if (form.pageSelection >= 0 && form.file.document) {
+            const geometry = Document.geometryOf(form.file.document.regions[form.pageSelection]);
             if (geometry)
                 return geometry.page;
         }
-        return form.document ? form.pageAtTop() : 1;
+        return form.file.document ? form.pageAtTop() : 1;
     }
 
     /* The page at the top of the viewport: what the status and the form.Pages
      * thumbnails mean by "now", whether or not a region is selected. */
     static pageAtTop(form) {
-        if (!form.document)
+        if (!form.file.document)
             return 1;
         const size = form.sheetSize();
         const stride = size.height * form.sheetZoom() + size.gap;
-        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const pages = Math.max(1, Pdf.pageCount(form.file.document));
         const y = form.Scroll.ScrollY + 20;
         /* **A page top is a fraction of a pixel away from the scroll's
          * integer position.** `sheetPageY` is fractional and `ScrollY` is
@@ -267,7 +267,7 @@ export class PaperRegions {
         /* A region copied from a longer paper keeps its page, which may
          * not exist here: bring the whole payload to the page on screen
          * instead of leaving blank sheets between it and the view. */
-        const pages = Math.max(1, Pdf.pageCount(form.document));
+        const pages = Math.max(1, Pdf.pageCount(form.file.document));
         let first = Infinity;
         for (let i = 0; i < regions.length; i++) {
             const geometry = Document.geometryOf(regions[i]);
@@ -286,24 +286,24 @@ export class PaperRegions {
             /* A tag names one region: a pasted copy that repeats one already
              * here arrives without it. */
             const tag = Document.tagValue(regions[i].tag);
-            if (tag && Document.documentTags(form.document).indexOf(tag) >= 0)
+            if (tag && Document.documentTags(form.file.document).indexOf(tag) >= 0)
                 delete regions[i].tag;
-            form.document.regions.push(regions[i]);
+            form.file.document.regions.push(regions[i]);
         }
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
 
         form.commit(regions.length === 1 ? "Paste a region" : "Paste a page");
 
-        form.pageSelection = form.document.regions.length - 1;
+        form.pageSelection = form.file.document.regions.length - 1;
         form.renderPageView();
         form.Status.Text = regions.length === 1
                          ? "Pasted a region" : "Pasted " + regions.length + " regions";
     }
 
     static duplicateRegion(form, view) {
-        const at = form.document.regions.indexOf(view.data);
+        const at = form.file.document.regions.indexOf(view.data);
         if (at < 0)
             return;
 
@@ -318,10 +318,10 @@ export class PaperRegions {
         const page = form.pageSize();
         Document.nudgeGeometry(copy, 12, 12, page.width, page.height);
 
-        form.document.regions.splice(at + 1, 0, copy);
+        form.file.document.regions.splice(at + 1, 0, copy);
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
 
         form.commit("Duplicate a region");
 
@@ -330,18 +330,18 @@ export class PaperRegions {
     }
 
     static removeRegion(form, view) {
-        const at = form.document.regions.indexOf(view.data);
+        const at = form.file.document.regions.indexOf(view.data);
         if (at < 0)
             return;
 
         form.flushEdits();
-        const removed = form.document.regions[at];
+        const removed = form.file.document.regions[at];
         if (removed && removed.type === "text" && removed.style === "title")
-            form.document.title = "";
-        form.document.regions.splice(at, 1);
+            form.file.document.title = "";
+        form.file.document.regions.splice(at, 1);
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
 
         form.commit("Remove a region");
     }
@@ -361,8 +361,8 @@ export class PaperRegions {
         const id = "g" + Date.now().toString(36) + "-" +
                    ((form.groupSeq = (form.groupSeq || 0) + 1));
         for (const index of indices)
-            form.document.regions[index].group = id;
-        form.dirty = true;
+            form.file.document.regions[index].group = id;
+        form.file.dirty = true;
         form.rebuild();
         form.recalculate();
         form.selected.set(indices);
@@ -378,8 +378,8 @@ export class PaperRegions {
         form.flushEdits();
         let changed = 0;
         for (const index of indices) {
-            if (form.document.regions[index].group) {
-                delete form.document.regions[index].group;
+            if (form.file.document.regions[index].group) {
+                delete form.file.document.regions[index].group;
                 changed++;
             }
         }
@@ -387,7 +387,7 @@ export class PaperRegions {
             form.Status.Text = "The selection is not grouped";
             return;
         }
-        form.dirty = true;
+        form.file.dirty = true;
         form.rebuild();
         form.recalculate();
         form.selected.set(indices);
@@ -403,8 +403,8 @@ export class PaperRegions {
         if (!indices.length)
             return;
         form.flushEdits();
-        const moved = Document.reorderRegions(form.document, indices, front);
-        form.dirty = true;
+        const moved = Document.reorderRegions(form.file.document, indices, front);
+        form.file.dirty = true;
         form.rebuild();
         form.recalculate();
         form.selected.set(moved);

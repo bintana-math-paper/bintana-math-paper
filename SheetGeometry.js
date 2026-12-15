@@ -12,8 +12,8 @@ export class SheetGeometry {
 
     static sheetPages(form) {
         let pages = 1;
-        for (let i = 0; i < form.document.regions.length; i++) {
-            const geometry = Document.geometryOf(form.document.regions[i]);
+        for (let i = 0; i < form.file.document.regions.length; i++) {
+            const geometry = Document.geometryOf(form.file.document.regions[i]);
             if (geometry && geometry.page > pages)
                 pages = geometry.page;
         }
@@ -21,15 +21,15 @@ export class SheetGeometry {
     }
 
     static pageSize(form) {
-        return Document.pageOf(form.document);
+        return Document.pageOf(form.file.document);
     }
 
     static pageMargins(form) {
-        return Document.marginsOf(form.document);
+        return Document.marginsOf(form.file.document);
     }
 
     static updatePageInfo(form) {
-        if (!form.document)
+        if (!form.file.document)
             return;
         const page = form.pageSize();
         const margins = form.pageMargins();
@@ -44,8 +44,8 @@ export class SheetGeometry {
                         Document.millimetersFromPoints(margins.top) + "/" +
                         Document.millimetersFromPoints(margins.right) + "/" +
                         Document.millimetersFromPoints(margins.bottom) + " mm";
-        form.MnuViewGrid.Value = Document.gridOf(form.document).show;
-        form.MnuViewMargins.Value = Document.marginGuidesOf(form.document);
+        form.MnuViewGrid.Value = Document.gridOf(form.file.document).show;
+        form.MnuViewMargins.Value = Document.marginGuidesOf(form.file.document);
     }
 
     /* Screen pixels per page point: the page is in points and is shown at
@@ -95,7 +95,7 @@ export class SheetGeometry {
             return null;
         try {
             const size = region.inkBox || Pdf.mathInkSize(
-                Pdf.mathInk(region, form.document.mathStyles));
+                Pdf.mathInk(region, form.file.document.mathStyles));
             if (!(size.width > 0))
                 return null;
             return { width: size.width + 3, height: size.height + 3 };
@@ -109,21 +109,21 @@ export class SheetGeometry {
      * shown, the squared paper when it is on, and six screen pixels of
      * reach at the present zoom. */
     static snapContext(form, index) {
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         const page = Document.geometryOf(region).page;
         const others = [];
-        for (let i = 0; i < form.document.regions.length; i++) {
-            if (i === index || form.document.regions[i].type === "pagebreak")
+        for (let i = 0; i < form.file.document.regions.length; i++) {
+            if (i === index || form.file.document.regions[i].type === "pagebreak")
                 continue;
             const rect = form.regionRect(i);
             if (rect && rect.page === page)
                 others.push(rect);
         }
-        const grid = Document.gridOf(form.document);
+        const grid = Document.gridOf(form.file.document);
         return {
             page: form.pageSize(),
             margins: form.pageMargins(),
-            contentTop: Document.contentTop(form.document),
+            contentTop: Document.contentTop(form.file.document),
             threshold: 6 / form.sheetZoom(),
             gap: 8,
             grid: grid.show ? Document.pointsFromMillimeters(grid.size) : 0,
@@ -144,7 +144,7 @@ export class SheetGeometry {
         }
         let moved = 0;
         for (const index of indices) {
-            const region = form.document.regions[index];
+            const region = form.file.document.regions[index];
             const geometry = Document.geometryOf(region);
             if (!geometry || region.type === "pagebreak")
                 continue;
@@ -155,10 +155,10 @@ export class SheetGeometry {
         }
         if (!moved)
             return false;
-        form.dirty = true;
+        form.file.dirty = true;
         form.renderPageView();
         form.updateSelectionInfo();
-        const primary = form.document.regions[form.pageSelection];
+        const primary = form.file.document.regions[form.pageSelection];
         form.Status.Text = (moved > 1 ? moved + " regions"
                                       : "Region " + (form.pageSelection + 1)) +
                            " · " +
@@ -181,7 +181,7 @@ export class SheetGeometry {
      * of presses is one undo step. */
     static turnSelected(form, drz, drx, automatic) {
         const index = form.pageSelection;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (!region || region.type !== "plot3d" || !region.scene)
             return false;
         if (!form.turning) {
@@ -195,7 +195,7 @@ export class SheetGeometry {
             region.view = Document.plot3dView({ rotation: [rotation[0] + drx, rotation[1] + drz] });
         }
         region._plot3dTurning = !automatic;
-        form.dirty = true;
+        form.file.dirty = true;
         form.PageCanvas.Redraw();
         const shown = Plot3D.chooseView(region.scene, region);
         form.Status.Text = "3D plot " + (index + 1) + " · " +
@@ -223,7 +223,7 @@ export class SheetGeometry {
         if (region.type === "text") {
             try {
                 return Math.min(width, Math.max(40,
-                    Pdf.textNaturalWidth(region, form.document.textStyles) + 2));
+                    Pdf.textNaturalWidth(region, form.file.document.textStyles) + 2));
             } catch (error) {
                 return width;
             }
@@ -232,7 +232,7 @@ export class SheetGeometry {
     }
 
     static regionRect(form, index) {
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         const geometry = Document.geometryOf(region);
         if (!geometry)
             return null;
@@ -289,7 +289,7 @@ export class SheetGeometry {
     }
 
     static sheetPoint(form, x, y) {
-        if (!form.document)
+        if (!form.file.document)
             return null;
         const size = form.sheetSize();
         const zoom = form.sheetZoom();
@@ -315,18 +315,18 @@ export class SheetGeometry {
         let removed = 0;
         for (let k = indices.length - 1; k >= 0; k--) {
             const index = indices[k];
-            const region = form.document.regions[index];
+            const region = form.file.document.regions[index];
             if (!region)
                 continue;
             if (region.type === "text" && region.style === "title")
-                form.document.title = "";
-            form.document.regions.splice(index, 1);
+                form.file.document.title = "";
+            form.file.document.regions.splice(index, 1);
             removed++;
         }
         form.pageSelection = -1;
         form.rebuild();
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit(removed === 1 ? "Remove a region" : "Remove regions");
         form.Status.Text = removed === 1 ? "Removed a region"
                                          : "Removed " + removed + " regions";
@@ -345,7 +345,7 @@ export class SheetGeometry {
     static sheetHandleAt(form, x, y) {
         if (form.pageSelection < 0)
             return null;
-        const region = form.document.regions[form.pageSelection];
+        const region = form.file.document.regions[form.pageSelection];
         if (!form.sheetResizable(region))
             return null;
         const rect = form.sheetRect(form.pageSelection);
@@ -411,7 +411,7 @@ export class SheetGeometry {
         const crop = form.session.crop;
         if (!crop)
             return;
-        const region = form.document.regions[crop.index];
+        const region = form.file.document.regions[crop.index];
         const geometry = region && Document.geometryOf(region);
         if (!geometry) {
             form.session.crop = null;
@@ -454,7 +454,7 @@ export class SheetGeometry {
         region.width = Math.max(20, nextRight - nextLeft);
         region.height = Math.max(20, nextBottom - nextTop);
         form.recalculate();
-        form.dirty = true;
+        form.file.dirty = true;
         form.commit("Crop image");
         form.Status.Text = "Image cropped";
         form.PageCanvas.Redraw();

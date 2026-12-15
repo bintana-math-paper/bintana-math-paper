@@ -83,8 +83,8 @@ export class SheetRunner {
         const view = new View();
 
         view.data = data;
-        view.mathStyles = this.form.document.mathStyles;
-        view.textStyles = this.form.document.textStyles;
+        view.mathStyles = this.form.file.document.mathStyles;
+        view.textStyles = this.form.file.document.textStyles;
         view.picked = false;
         view.Load(data);
         view.onChange = () => this.form.edited();
@@ -110,9 +110,9 @@ export class SheetRunner {
     rebuild() {
         this.form.findHit = null;
         const scrollY = this.form.Scroll.ScrollY;
-        if (this.form.document) {
-            Pdf.refreshToc(this.form.document);
-            Document.placeFlow(this.form.document);
+        if (this.form.file.document) {
+            Pdf.refreshToc(this.form.file.document);
+            Document.placeFlow(this.form.file.document);
         }
         this.clearSheet();
 
@@ -120,13 +120,13 @@ export class SheetRunner {
          * (`viewAt`): they are hidden until a region is edited in place, and
          * making a hundred of them was most of the second a paper took to
          * open -- and again after every edit, which ends in a rebuild. */
-        for (let i = 0; i < this.form.document.regions.length; i++) {
-            const data = this.form.document.regions[i];
+        for (let i = 0; i < this.form.file.document.regions.length; i++) {
+            const data = this.form.file.document.regions[i];
             if (PaperForm.viewTypes.indexOf(data.type) >= 0)
                 this.form.views.add({ data: data, picked: false, stale: true, stub: true });
         }
 
-        this.form.Precision.Value = Document.precisionValue(this.form.document.precision);
+        this.form.Precision.Value = Document.precisionValue(this.form.file.document.precision);
         this.form.updatePageInfo();
         this.form.updatePickButton();
         this.form.pageSelection = -1;
@@ -192,7 +192,7 @@ export class SheetRunner {
         this.cancelScenes();
         let message;
         try {
-            message = Engine.passMessage(this.form.document);
+            message = Engine.passMessage(this.form.file.document);
         } catch (error) {
             this.recalculateHere();
             return;
@@ -219,8 +219,8 @@ export class SheetRunner {
     /* What a pass reads: every region's inputs, and the precision.  A move or
      * a resize is not among them. */
     passInputs() {
-        return JSON.stringify([this.form.document.precision,
-                               this.form.document.regions.map(Document.regionKey)]);
+        return JSON.stringify([this.form.file.document.precision,
+                               this.form.file.document.regions.map(Document.regionKey)]);
     }
 
     /* A worker answered.  Its answer is applied when the inputs it was asked
@@ -245,8 +245,8 @@ export class SheetRunner {
             return;
         }
         Engine.forget();
-        Engine.applyPass(this.form.document, answer);
-        this.queueScenes(this.form.engine.sceneWork(this.form.document));
+        Engine.applyPass(this.form.file.document, answer);
+        this.queueScenes(this.form.engine.sceneWork(this.form.file.document));
         this.calculated(job.clean);
     }
 
@@ -254,7 +254,7 @@ export class SheetRunner {
     recalculateHere() {
         this.cancelScenes();
         const clean = this.form.history.isClean();
-        this.form.engine.evaluateDocument(this.form.document);
+        this.form.engine.evaluateDocument(this.form.file.document);
         this.calculated(clean);
     }
 
@@ -294,8 +294,8 @@ export class SheetRunner {
         /* The inputs each region had when its result was made, so a later
          * edit can show that the result is old while the automatic
          * calculation is off. */
-        for (let i = 0; i < this.form.document.regions.length; i++) {
-            const region = this.form.document.regions[i];
+        for (let i = 0; i < this.form.file.document.regions.length; i++) {
+            const region = this.form.file.document.regions[i];
             region.evaluatedKey = Document.resultKey(region);
         }
 
@@ -501,7 +501,7 @@ export class SheetRunner {
      * finds its bitmap.  A pass, a zoom or a resize under way waits for its
      * end, which starts the turns again. */
     warmSheet(delay) {
-        if (this.warmTimer || this.form.closing || !this.form.document || !this.form.PageSurface.Visible)
+        if (this.warmTimer || this.form.closing || !this.form.file.document || !this.form.PageSurface.Visible)
             return;
         if (this.passJob || this.sceneWork.length || this.form.zoomTimer || this.form.session.resize)
             return;
@@ -535,7 +535,7 @@ export class SheetRunner {
         const middle = (shown.first + shown.last) / 2;
         const pixels = this.form.sheetZoom() * (Screen.Scale > 0 ? Screen.Scale : 1);
         const plots = [];
-        this.form.document.regions.forEach((region, i) => {
+        this.form.file.document.regions.forEach((region, i) => {
             const geometry = Document.geometryOf(region);
             if (region.type === "plot3d" && region.scene && geometry &&
                 geometry.page >= shown.first && geometry.page <= shown.last &&
@@ -546,8 +546,8 @@ export class SheetRunner {
         plots.sort((a, b) => a.distance - b.distance);
         for (const plot of plots)
             if (Pdf.prepareSheet(plot.region, plot.geometry.width,
-                                 this.form.document.mathStyles,
-                                 this.form.document.textStyles, pixels))
+                                 this.form.file.document.mathStyles,
+                                 this.form.file.document.textStyles, pixels))
                 return true;
         return false;
     }

@@ -77,6 +77,31 @@ class MathPaperTest extends Test {
         this.Eq(selection.indices(document).join(","), "2");
     }
 
+    /* The open paper and its file: path, read-only example, unsaved changes
+     * and the name the window title uses. */
+    testDocumentState() {
+        const file = new DocumentState();
+        this.Check(file.document === null && file.path === "" && !file.dirty &&
+                   !file.readOnly, "a new state has no paper");
+        this.Eq(file.name(), "");
+        const document = this.doc();
+        file.load(document, "/tmp/paper.mpaper", false);
+        this.Check(file.document === document && file.path === "/tmp/paper.mpaper" &&
+                   !file.dirty && !file.readOnly, "a loaded paper is clean");
+        this.Eq(file.name(), "paper.mpaper");
+        file.markDirty();
+        this.Check(file.dirty, "mark dirty");
+        file.markSaved("/tmp/other.mpaper");
+        this.Check(!file.dirty && file.path === "/tmp/other.mpaper", "mark saved");
+        file.load(document, "/tmp/example.mpaper", true);
+        this.Check(file.readOnly && file.examplePath === "/tmp/example.mpaper", "an example");
+        this.Check(file.isExample(["/tmp/example.mpaper"]), "a shipped example");
+        this.Check(!file.isExample(["/tmp/other.mpaper"]), "not another file");
+        file.clear();
+        this.Check(file.document === null && file.path === "" && !file.dirty &&
+                   !file.readOnly && file.examplePath === "", "clear");
+    }
+
     /* The command line a window starts with: debug outputs, checks, a
      * dropped paper, watermark arguments, a test's commands and the start
      * page, parsed apart from the window. */

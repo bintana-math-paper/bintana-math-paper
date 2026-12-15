@@ -12,20 +12,20 @@
 export class PaperFormat {
 
     static FmtStyle_Select(form) {
-        if (form.syncingFormatBar || !form.document)
+        if (form.syncingFormatBar || !form.file.document)
             return;
         const index = form.session.edit ? form.session.edit.index : form.pageSelection;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (!region || region.type !== "text")
             return;
-        const names = Document.textStyleNames(form.document.textStyles);
+        const names = Document.textStyleNames(form.file.document.textStyles);
         const style = names[form.FmtStyle.Index || 0] || "body";
         if (form.session.edit && form.session.edit.text) {
             form.flushEdits();
             region.style = style;
             form.session.edit.view.styleName = style;
             form.session.edit.view.applyStyle();
-            Pdf.refreshToc(form.document);
+            Pdf.refreshToc(form.file.document);
             form.recalculate();
             form.commit("Text style");
             form.session.edit.view.SetFocusHere();
@@ -35,8 +35,8 @@ export class PaperFormat {
         const view = form.views.at(index);
         if (view && view.Load)
             view.Load(region);
-        Pdf.refreshToc(form.document);
-        form.dirty = true;
+        Pdf.refreshToc(form.file.document);
+        form.file.dirty = true;
         form.renderPageView();
         form.commit("Text style");
         form.updateStatus();
@@ -59,7 +59,7 @@ export class PaperFormat {
     static FmtColor_Change(form) {
         const value = Rich.color(form.FmtColor.Value);
         if (form.syncingFormatBar || value === form.formatColor ||
-            !form.canEdit() || !form.document)
+            !form.canEdit() || !form.file.document)
             return;
         form.formatColor = value;
         form.textColor("color", value);
@@ -68,7 +68,7 @@ export class PaperFormat {
     static FmtHighlight_Change(form) {
         const value = Rich.color(form.FmtHighlight.Value);
         if (form.syncingFormatBar || value === form.formatHighlight ||
-            !form.canEdit() || !form.document)
+            !form.canEdit() || !form.file.document)
             return;
         form.formatHighlight = value;
         form.textColor("bg", value);
@@ -77,7 +77,7 @@ export class PaperFormat {
     static alignFromBar(form, align) {
         if (form.session.edit && form.session.edit.text) {
             const index = form.session.edit.index;
-            const region = form.document.regions[index];
+            const region = form.file.document.regions[index];
             form.flushEdits();
             region.align = align;
             form.session.edit.view.align = align;
@@ -91,10 +91,10 @@ export class PaperFormat {
     }
 
     static FmtResult_Select(form) {
-        if (form.syncingFormatBar || !form.document)
+        if (form.syncingFormatBar || !form.file.document)
             return;
         const index = form.pageSelection;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (!region || region.type !== "math")
             return;
         form.flushEdits();
@@ -112,7 +112,7 @@ export class PaperFormat {
 
     static MnuFormatEquation_Click(form) {
         if (!form.canEdit()) return;
-        if (!form.document)
+        if (!form.file.document)
             return;
         let region = null, names = [], numbers = [];
         let style = "Variables";
@@ -125,17 +125,17 @@ export class PaperFormat {
             style = view.styleOfSelection();
         } else {
             const index = form.pageSelection;
-            if (index >= 0 && index < form.document.regions.length &&
-                form.document.regions[index].type === "math")
-                region = form.document.regions[index];
+            if (index >= 0 && index < form.file.document.regions.length &&
+                form.file.document.regions[index].type === "math")
+                region = form.file.document.regions[index];
         }
         form.flushEdits();
         let closed = false;
-        EquationForm.edit(form.document,
+        EquationForm.edit(form.file.document,
                           { region: region, names: names, numbers: numbers,
                             style: style },
                           () => {
-                              form.dirty = true;
+                              form.file.dirty = true;
                               for (let i = 0; i < form.views.count; i++) {
                                   const view = form.views.at(i);
                                   if (view.data && view.data.type === "math" &&
@@ -178,14 +178,14 @@ export class PaperFormat {
      * being edited, or on the whole of a selected text region. */
     static textFormat(form, kind) {
         if (!form.canEdit()) return;
-        if (!form.document)
+        if (!form.file.document)
             return;
         if (form.session.edit && form.session.edit.text) {
             form.session.edit.view.formatAction(kind);
             form.session.edit.view.SetFocusHere();
             return;
         }
-        const region = form.document.regions[form.pageSelection];
+        const region = form.file.document.regions[form.pageSelection];
         if (!region || region.type !== "text") {
             form.Status.Text = "Select a text region, or edit one, to format it";
             return;
@@ -198,13 +198,13 @@ export class PaperFormat {
         region.rich = edit.rich;
         form.recalculate();
         form.commit(form.textFormatLabel(kind));
-        form.dirty = true;
+        form.file.dirty = true;
     }
 
     /* A text colour or a highlight: on the selection of the text being
      * edited, or on the whole of a selected text region. */
     static textColor(form, kind, value) {
-        if (!form.canEdit() || !form.document)
+        if (!form.canEdit() || !form.file.document)
             return;
         if (form.session.edit && form.session.edit.text) {
             form.session.edit.view.colorAction(kind, value);
@@ -212,7 +212,7 @@ export class PaperFormat {
             form.session.edit.view.SetFocusHere();
             return;
         }
-        const region = form.document.regions[form.pageSelection];
+        const region = form.file.document.regions[form.pageSelection];
         if (!region || region.type !== "text") {
             form.Status.Text = "Select a text region, or edit one to colour it";
             return;
@@ -225,7 +225,7 @@ export class PaperFormat {
         region.rich = true;
         form.recalculate();
         form.commit(kind === "bg" ? "Highlight" : "Text color");
-        form.dirty = true;
+        form.file.dirty = true;
         form.colorBar(kind, value);
     }
 
@@ -233,7 +233,7 @@ export class PaperFormat {
      * mail address, a #tag of this paper or a page.  The dialog offers the
      * paper's tags so a name does not have to be remembered. */
     static openLinkDialog(form) {
-        if (!form.canEdit() || !form.document)
+        if (!form.canEdit() || !form.file.document)
             return;
         if (!(form.session.edit && form.session.edit.text)) {
             form.Status.Text = "Edit a paragraph and select the words to link";
@@ -245,8 +245,8 @@ export class PaperFormat {
             form.Status.Text = "Select the words to link";
             return;
         }
-        const tags = Document.documentTags(form.document, -1);
-        const anchors = Pdf.outlineOf(form.document).anchors;
+        const tags = Document.documentTags(form.file.document, -1);
+        const anchors = Pdf.outlineOf(form.file.document).anchors;
         const known = Dictionary.Keys(anchors).sort();
         LinkForm.edit(edit.selectedText, edit.linkAtSelection(), tags, known,
                       (target) => {
@@ -255,7 +255,7 @@ export class PaperFormat {
                 return;
             }
             view.SetFocusHere();
-            form.dirty = true;
+            form.file.dirty = true;
             form.Status.Text = target ? "Linked the selection to " + target
                                       : "Removed the link";
         });
@@ -264,9 +264,9 @@ export class PaperFormat {
     /* Edit or remove the selected region's tag, the name its `#tag` links
      * use. */
     static openTagDialog(form, index) {
-        if (!form.canEdit() || !form.document)
+        if (!form.canEdit() || !form.file.document)
             return;
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         if (!region)
             return;
         if (!Document.geometryOf(region)) {
@@ -275,13 +275,13 @@ export class PaperFormat {
         }
         form.flushEdits();
         const current = Document.tagValue(region.tag);
-        const used = Document.documentTags(form.document, index);
+        const used = Document.documentTags(form.file.document, index);
         TagForm.edit(current, used, (tag) => {
             if (tag)
                 region.tag = tag;
             else
                 delete region.tag;
-            form.dirty = true;
+            form.file.dirty = true;
             form.rebuild();
             form.pageSelection = index;
             form.updateSelectionInfo();
@@ -308,8 +308,8 @@ export class PaperFormat {
     }
 
     static colorAtSelection(form, kind) {
-        const region = form.document &&
-                       form.document.regions[form.pageSelection];
+        const region = form.file.document &&
+                       form.file.document.regions[form.pageSelection];
         if (!region || region.type !== "text")
             return "";
         const edit = new TextEdit(region.source || "", region.rich === true);
@@ -318,7 +318,7 @@ export class PaperFormat {
     }
 
     static MnuFormatColor_Click(form) {
-        if (!form.canEdit() || !form.document)
+        if (!form.canEdit() || !form.file.document)
             return;
         const current = form.session.edit && form.session.edit.text
                       ? form.session.edit.view.edit.activeColor("color")
@@ -329,7 +329,7 @@ export class PaperFormat {
     }
 
     static MnuFormatHighlight_Click(form) {
-        if (!form.canEdit() || !form.document)
+        if (!form.canEdit() || !form.file.document)
             return;
         const current = form.session.edit && form.session.edit.text
                       ? form.session.edit.view.edit.activeColor("bg")
@@ -361,13 +361,13 @@ export class PaperFormat {
 
     static MnuFormatText_Click(form) {
         if (!form.canEdit()) return;
-        if (!form.document)
+        if (!form.file.document)
             return;
         form.flushEdits();
-        TextStyleForm.edit(form.document, () => {
+        TextStyleForm.edit(form.file.document, () => {
             if (form.history.isClean())
                 return;
-            form.dirty = true;
+            form.file.dirty = true;
             form.rebuild();
             form.recalculate();
             form.renderPageView();
@@ -378,9 +378,9 @@ export class PaperFormat {
 
     static MnuFormatPlot_Click(form) {
         const index = form.pageSelection;
-        if (!form.document || index < 0 ||
-            index >= form.document.regions.length ||
-            form.document.regions[index].type !== "plot") {
+        if (!form.file.document || index < 0 ||
+            index >= form.file.document.regions.length ||
+            form.file.document.regions[index].type !== "plot") {
             form.Status.Text = "Select a plot to format it";
             return;
         }
@@ -405,13 +405,13 @@ export class PaperFormat {
 
     static MnuFormatResult_Click(form) {
         const index = form.pageSelection;
-        if (!form.document || index < 0 ||
-            index >= form.document.regions.length ||
-            form.document.regions[index].type !== "math") {
+        if (!form.file.document || index < 0 ||
+            index >= form.file.document.regions.length ||
+            form.file.document.regions[index].type !== "math") {
             form.Status.Text = "Select a math region to format its result";
             return;
         }
-        const region = form.document.regions[index];
+        const region = form.file.document.regions[index];
         form.flushEdits();
         ResultFormatForm.edit(region,
             () => form.resultFormatChanged(region),
@@ -425,7 +425,7 @@ export class PaperFormat {
         if (!form.canEdit())
             return;
         region.cache = null;
-        form.dirty = true;
+        form.file.dirty = true;
         form.recalculate();
         form.refreshRegion(region);
         form.renderPageView();

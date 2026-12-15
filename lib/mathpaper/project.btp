@@ -27,6 +27,7 @@
     "History.js",
     "SheetViews.js",
     "LaunchOptions.js",
+    "DocumentState.js",
     "Raster.js",
     "Recovery.js",
     "LinearAlgebra.js",
