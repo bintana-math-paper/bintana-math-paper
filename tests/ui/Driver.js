@@ -964,6 +964,54 @@ function* phaseUndo(form) {
     }
 }
 
+/* An unsaved paper's autosave copy: the recovery question discards it or
+ * opens it with its changes; it lives in the cache, not beside a file. */
+function* phaseUntitled(form) {
+    form.showWelcome();
+    yield;
+    const name = "untitled-test.mpaper.autosave";
+    const copy = Recovery.untitledPath(name);
+    const seed = () => File.Save(copy, makeDocument("Recovered", [
+        { type: "text", source: "recuperado", style: "body", page: 1,
+          x: 48, y: 120, width: 499, height: 24 }
+    ]).toJSON());
+
+    seed();
+    form.offerUntitledRecovery();
+    let dlg = yield* nextForm(form);
+    check("an unsaved autosave copy asks first",
+          !!dlg && dlg.Text === "Recover an unsaved paper",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.BtnCancel.Click();
+    yield* backTo(form);
+    check("Discard removes the copy and leaves the welcome page",
+          !File.Exists(copy) && !form.file.document, form.Text);
+
+    seed();
+    form.offerUntitledRecovery();
+    dlg = yield* nextForm(form);
+    check("the question appears again", !!dlg, "no dialog");
+    if (!dlg) return;
+    dlg.BtnAccept.Click();
+    yield* backTo(form);
+    yield* until(() => !!form.file.document);
+    check("Recover opens the unsaved copy",
+          !!form.file.document && form.file.document.title === "Recovered",
+          form.file.document ? form.file.document.title : "none");
+    check("the recovered paper is marked modified and named Recovered",
+          form.file.dirty && form.Text.indexOf("Recovered") === 0, form.Text);
+    check("its autosave copy is kept while it is dirty",
+          Recovery.untitledFiles().length > 0, String(Recovery.untitledFiles().length));
+    /* Leave no recovery copy behind for later phases. */
+    for (const path of Recovery.untitledFiles()) {
+        const file = Path.Name(path);
+        Recovery.clearUntitled(file);
+    }
+    check("the test leaves no recovery copy in the cache",
+          Recovery.untitledFiles().length === 0, "cache still has a copy");
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
@@ -977,7 +1025,8 @@ const phases = [
     ["group", phaseGroup],
     ["tags", phaseTags],
     ["palette", phasePalette],
-    ["undo", phaseUndo]
+    ["undo", phaseUndo],
+    ["untitled", phaseUntitled]
 ];
 
 function report() {

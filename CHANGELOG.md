@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The in-process window tests now cover untitled recovery.**
+  `tests/ui/Driver.js`'s `untitled` phase seeds an unsaved paper in the
+  cache, opens the recovery question and checks that Discard removes the copy
+  and leaves the welcome page while Recover opens it with its title, dirty
+  mark and retained autosave.
 - **The in-process window tests now cover the undo history.**  `tests/ui/Driver.js`'s
   `undo` phase types a paragraph in place through the real text input, undoes
   and redoes it, drags it with the sheet's pointer handlers, deletes the title,
