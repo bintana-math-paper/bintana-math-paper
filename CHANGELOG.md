@@ -9,6 +9,10 @@
   and the Functions palette has Simplify and Expand buttons.  A compound unit
   is read by its dimensions now, so **Convert to…** offers Energy for `N⋅m`
   and works on a pretty result such as `9.84 ft ∕ s²`.
+- **Complex roots from `solve`.**  When GiAC's `solve` returns no real root,
+  the paper asks `csolve` and checks each root by substituting it with complex
+  arithmetic: `solve(x^2 + 1 = 0, x) =` is `[i  −i]`, and
+  `solve(x^2 + x + 1 = 0, x)` shows its `√(3)` conjugate pair.
 - **The double factorial `5!!`.**  `n!!` is now n(n−2)… (15 for `5!!`,
   48 for `6!!`, 1 for `0!!`); `(5!)!` is still 120!, and a negative whole
   number is the region's error.  Parsed in MathAst, written back as `!!`,

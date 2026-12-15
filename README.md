@@ -340,6 +340,9 @@ the giacflow library and starts the application.
   that `→` needs GiAC.
 - **Factorials**: `5!` is 120 and `5!!` is the double factorial 15
   (`(5!)!` is 120!), from exact integers to the paper's interval factorial.
+- **Complex roots of a polynomial**: `solve(x^2 + 1 = 0, x) =` answers
+  `[i  −i]`, and `solve(x^2 + x + 1 = 0, x)` its conjugate pair, each checked
+  by substitution with complex arithmetic.
 - **Complex numbers** with every digit right too: `sqrt(-4) =` is `2i`,
   `(1+2i)*(3-i) =` is `5 + 5i`, `(3 + 4i) Ω * 2 =` is `(6 + 8i) Ω`, and
   `e^(i*pi) + 1 =` is `0` where a double leaves 1.2E−16i.  A real function

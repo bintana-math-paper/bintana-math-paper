@@ -621,6 +621,29 @@ class MathPaperTest extends Test {
         this.Eq(r[4].error, "GiAC finds no closed form for this integral");
     }
 
+    /* A polynomial with no real root answers its complex roots: GiAC's
+     * csolve when solve says none, each checked by substitution with
+     * complex arithmetic. */
+    testComplexSolve() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const document = this.doc();
+        for (const source of ["solve(x^2 + 1 = 0, x) =",
+                              "solve(x^2 + x + 1 = 0, x) =",
+                              "solve(x^2 - 4 = 0, x) ="])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[0].error, "");
+        this.Eq(r[0].result, "[i  −i]");
+        this.Eq(r[1].error, "");
+        this.Check(r[1].result.indexOf("√(3)") >= 0 &&
+                   r[1].result.indexOf("i") >= 0, r[1].result);
+        this.Eq(r[2].result, "[−2  2]");
+    }
+
     /* A reason belongs to its region: a failed integral's diagnostic does
      * not explain a later formula, and a formula neither engine answers
      * says what Numeric saw (a logarithm of zero, a pole). */
