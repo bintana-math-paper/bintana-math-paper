@@ -1060,6 +1060,39 @@ function* phaseSnap(form) {
           savedBody ? String(savedBody.x) : "missing");
 }
 
+/* An .xlsx dropped on the sheet becomes a data region: its first sheet is
+ * read and its first row is the header. */
+function* phaseXlsx(form) {
+    const xlsx = Environment.Get("MATH_UI_XLSX") || "";
+    if (!xlsx || !File.Exists(xlsx))
+        return;
+    const path = scratchPath("xlsx.mpaper");
+    form.newDocument(makeDocument("Spreadsheet test", [
+        { type: "text", style: "title", source: "Spreadsheet test" }
+    ]), path);
+    yield;
+    form.dropFiles([xlsx], form.dropPoint());
+    yield;
+    let data = null;
+    for (const region of form.file.document.regions)
+        if (region.type === "data") data = region;
+    check("the workbook becomes one data region", !!data, form.Status.Text);
+    if (!data) return;
+    const source = String(data.source || "");
+    check("its first row is the header and the rows are the cells",
+          source.indexOf("x,y") === 0 && source.indexOf("1,2") >= 0 &&
+          source.indexOf("3,4") >= 0, source);
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    let savedData = null;
+    for (const region of saved.regions)
+        if (region.type === "data") savedData = region;
+    check("the saved paper keeps the imported sheet",
+          !!savedData && String(savedData.source || "").indexOf("x,y") >= 0,
+          savedData ? savedData.source : "missing");
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
@@ -1075,7 +1108,8 @@ const phases = [
     ["palette", phasePalette],
     ["undo", phaseUndo],
     ["untitled", phaseUntitled],
-    ["snap", phaseSnap]
+    ["snap", phaseSnap],
+    ["xlsx", phaseXlsx]
 ];
 
 function report() {

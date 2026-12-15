@@ -1309,8 +1309,8 @@ format, text styles, table-of-contents and equation-format dialogs, the
 symbolic/context-menu commands, the facts card's Derivative, Integral and
 Plot insertions, the read-only example flow, the unsaved-changes question,
 grouping, tags and links, the palette with Insert unit, the sheet's undo
-history, untitled recovery and snapping to the margins and arrows are operated
-through their controls and checked in the saved paper;
+history, untitled recovery, snapping to the margins and arrows, and xlsx
+import are operated through their controls and checked in the saved paper;
 `tests/typing.sh` and `tests/editing.sh`
 type the Chapter 2 flow and the Chapter 4 editing rules into the real window
 and check the saved document; `tests/welcome.sh` checks the
@@ -1323,8 +1323,8 @@ picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/watermark.sh` writes one copy per student with `--watermark` and reads each name back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;
 `tests/complete.sh` types a name in the 2D editor and takes the completion;
-`tests/xlsx.sh` imports and exports a workbook; `tests/menus.sh`
-checks that every menu item names its handler, with no window;
+`tests/menus.sh` checks that every menu item names its handler, with no
+window;
 `tests/textedit.sh` types a
 paragraph with a dead-key accent, a bold and underlined word, a bullet list, a
 numbered list and a literal star;

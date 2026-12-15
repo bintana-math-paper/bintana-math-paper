@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The in-process window tests now cover xlsx import.**
+  `tests/ui/Driver.js`'s `xlsx` phase drops a minimal workbook built by
+  `tests/ui.sh` on the sheet, checks the data region's source and verifies
+  the saved paper.
 - **The in-process window tests now cover snapping and nudging.**
   `tests/ui/Driver.js`'s `snap` phase drags a paragraph near the left margin
   with the pointer handlers, moves it freely with Shift, nudges it with Right
