@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **MathML imports and exports more presentation forms.**  `binomial(n, k)`
+  exports as a parentheses pair around a fraction with no bar and imports
+  back from the same form (as an `<mfenced>` too); the importer reads
+  `<msubsup>`, generic `<munderover>`, `<mmultiscripts>` postscripts,
+  `<menclose notation="radical">` and `<mpadded>`, and refuses MathML
+  prescripts clearly instead of dropping them.
 - **Boolean, Programming and Symbolic palette groups.**  The sidebar palette
   separates the logic buttons into **Boolean** (`∧ ∨ ¬`), gives **Programming**
   `if`, `mod` and `rem`, and moves `factor`, `simplify`, `expand` and the new

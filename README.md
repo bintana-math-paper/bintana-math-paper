@@ -569,7 +569,9 @@ the giacflow library and starts the application.
   in place (no panel), with a global math palette and `+`/`-`/`0` zoom,
   **MathML HTML export** that shows each formula's source beside its MathML,
   and **MML→** in a math region converts pasted MathML back to linear source,
-  including `mstyle`, `semantics`, `mfenced`, `menclose` and namespaced tags.
+  including `mstyle`, `semantics`, `mfenced`, `menclose` (a radical too),
+  `mpadded`, `msubsup`/`munderover`, `mmultiscripts`, displayed binomials
+  and namespaced tags.
 - Recalculate after a pause while typing, or `F9`/`Ctrl+R` / **Calculate**.
   With **Math > Automatic calculation** off, the sheet still re-measures as
   you type and evaluates only on F9; a result older than its region's inputs

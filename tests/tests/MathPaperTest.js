@@ -2727,6 +2727,32 @@ class MathPaperTest extends Test {
             "1");
         this.Eq(Mathml.source(
             "<math><mover><mi>x</mi><mo>^</mo></mover></math>"), "x");
+        this.Check(Mathml.math("binomial(5, 2)").indexOf(
+                   "<mfrac linethickness=\"0\">") > 0,
+                   Mathml.math("binomial(5, 2)"));
+        this.Eq(Mathml.source(Mathml.math("binomial(5, 2)")),
+                "binomial(5, 2)");
+        this.Eq(Mathml.source(
+            "<math><mfenced><mfrac linethickness=\"0\"><mi>n</mi><mi>k</mi>" +
+            "</mfrac></mfenced></math>"), "binomial(n, k)");
+        this.Eq(Mathml.source(
+            "<math><m:msubsup><m:mi>T</m:mi><m:mi>i</m:mi><m:mi>j</m:mi>" +
+            "</m:msubsup></math>"), "T_i^j");
+        this.Eq(Mathml.source(
+            "<math><munderover><mi>f</mi><mn>0</mn><mn>1</mn></munderover></math>"),
+            "f_0^1");
+        this.Eq(Mathml.source(
+            "<math><mmultiscripts><mi>x</mi><mn>1</mn><mn>2</mn><none/>" +
+            "<mn>3</mn></mmultiscripts></math>"), "x_1^2^3");
+        this.Check(this.Throws(() => Mathml.source(
+            "<math><mmultiscripts><mi>x</mi><none/><none/>" +
+            "<mprescripts/><mn>2</mn><mn>1</mn></mmultiscripts></math>"))
+            .message.indexOf("prescripts") >= 0, "prescripts are refused");
+        this.Eq(Mathml.source(
+            "<math><menclose notation=\"radical\"><mi>x</mi></menclose></math>"),
+            "sqrt(x)");
+        this.Eq(Mathml.source(
+            "<math><mpadded width=\"+1em\"><mn>7</mn></mpadded></math>"), "7");
         this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));
