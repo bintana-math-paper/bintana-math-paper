@@ -5100,6 +5100,15 @@ class MathPaperTest extends Test {
             }
         }
         this.Check(templates > 40, String(templates));
+        const names = groups.map((group) => group.name);
+        for (const name of ["Boolean", "Programming", "Symbolic"])
+            this.Check(names.indexOf(name) >= 0, "palette group " + name);
+        const group = (name) => groups[names.indexOf(name)].buttons
+            .map((button) => button.insert).join(",");
+        this.Eq(group("Boolean"), "■ ∧ ■,■ ∨ ■,not(■)");
+        this.Check(group("Programming").indexOf("if(■, ■, ■)") === 0,
+                   group("Programming"));
+        this.Eq(group("Symbolic"), "factor(■),simplify(■),expand(■),normal(■)");
 
         /* An editing action starts a new formula in its own shape. */
         let shapes = 0;

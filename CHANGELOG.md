@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Boolean, Programming and Symbolic palette groups.**  The sidebar palette
+  separates the logic buttons into **Boolean** (`∧ ∨ ¬`), gives **Programming**
+  `if`, `mod` and `rem`, and moves `factor`, `simplify`, `expand` and the new
+  `normal` into **Symbolic** (Functions keeps the ordinary function buttons
+  and Insert function); Comparison keeps the six relations.
 - **Show steps for the selected subexpression.**  While a formula is edited
   in place, dragging or Shift+arrow selecting part of it and choosing **Math >
   Show steps** explains that subexpression instead of the whole region: the

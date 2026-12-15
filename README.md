@@ -86,7 +86,8 @@ the giacflow library and starts the application.
   course, with drawings, live graphs and an English text.
 - A **sidebar with two tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Matrix, Functions, Units,
-  Greek, Graph), built from `Catalog`; a button goes into the open formula,
+  Greek, Graph, Boolean, Programming, Symbolic), built from `Catalog`; a
+  button goes into the open formula,
   types a letter into open prose, or **starts a new formula at the
   crosshair** with empty slots, as in Mathcad.  *Pages* shows a thumbnail of
   every page, each with a hairline edge and the one in view in blue; click one

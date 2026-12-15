@@ -665,9 +665,12 @@ selected, like an inserted derivation.
   numeric `j` suffix is read as the imaginary unit (`1j`, `2.5j`).  The
   Equation dialog also chooses the
   multiplication display: a dot, a times sign or a thin space.
+- Done: the sidebar palette's **Boolean** (`∧ ∨ ¬`), **Programming**
+  (`if`, `mod`, `rem`) and **Symbolic** (`factor`, `simplify`, `expand`,
+  `normal`) groups, with Comparison keeping the relations and Functions the
+  ordinary functions.
 - Remaining: style-sensitive names (two variables that differ only by style
-  still share one name), a true print layout for text, and the
-  Boolean, Programming and Symbolic groups.
+  still share one name) and a true print layout for text.
 - Done: a MathML HTML export shows each formula's source beside its MathML
   for an independent renderer.
 - Done: `Mathml.source` and the math region's `MML→` import the exported
