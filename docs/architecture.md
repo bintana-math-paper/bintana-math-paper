@@ -952,6 +952,10 @@ the linear source back through `MathAst.source`.  `Engine.evaluate` uses it on
 a pasted LaTeX expression without changing the region's source, and the math
 region's `TeX→` button uses it to rewrite the source itself.
 
+`SheetViews` (in `lib/mathpaper/SheetViews.js`) owns the view per region --
+a stub until the view is made -- with finding, iteration and the picked set;
+the window's `views` is one.
+
 `SheetSession` (in `SheetSession.js`) owns the sheet's transient interaction
 state -- the in-place editor and the drag, resize, crop and insertion boxes --
 so a rebuild or a closed paper clears it in one place.

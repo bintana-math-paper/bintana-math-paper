@@ -53,7 +53,7 @@ export class PaperContext {
                 if (Engine.resultUnit(region.result) &&
                     Engine.resultQuantity(region.result))
                     items.push({ name: "MnuCtxConvert", text: "Convert to…" });
-                const view = form.views[index];
+                const view = form.views.at(index);
                 items.push({ name: "MnuCtxPick",
                              text: view && view.picked
                                  ? "Do not pick for copy"
@@ -746,13 +746,13 @@ export class PaperContext {
     static MnuCtxAlignRight_Click(form) { form.setTextAlign("right"); }
     static MnuCtxCopy_Click(form) {
         if (form.pageSelection >= 0 &&
-            form.pageSelection < form.views.length)
-            form.copyRegion(form.views[form.pageSelection]);
+            form.pageSelection < form.views.count)
+            form.copyRegion(form.views.at(form.pageSelection));
     }
     static MnuCtxDuplicate_Click(form) {
         if (form.pageSelection >= 0 &&
-            form.pageSelection < form.views.length)
-            form.duplicateRegion(form.views[form.pageSelection]);
+            form.pageSelection < form.views.count)
+            form.duplicateRegion(form.views.at(form.pageSelection));
     }
     static MnuCtxDelete_Click(form) { form.deleteSelected(); }
 
@@ -766,7 +766,7 @@ export class PaperContext {
         if (region.type !== "text")
             return;
         region.align = Document.textAlign(align);
-        const view = form.views[index];
+        const view = form.views.at(index);
         if (view && view.Load)
             view.Load(region);
         form.dirty = true;

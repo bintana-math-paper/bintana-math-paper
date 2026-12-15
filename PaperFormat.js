@@ -32,7 +32,7 @@ export class PaperFormat {
             return;
         }
         region.style = style;
-        const view = form.views[index];
+        const view = form.views.at(index);
         if (view && view.Load)
             view.Load(region);
         Pdf.refreshToc(form.document);
@@ -136,8 +136,8 @@ export class PaperFormat {
                             style: style },
                           () => {
                               form.dirty = true;
-                              for (let i = 0; i < form.views.length; i++) {
-                                  const view = form.views[i];
+                              for (let i = 0; i < form.views.count; i++) {
+                                  const view = form.views.at(i);
                                   if (view.data && view.data.type === "math" &&
                                       view.StyleChanged)
                                       view.StyleChanged();
@@ -388,8 +388,8 @@ export class PaperFormat {
     }
 
     static refreshRegion(form, region) {
-        for (let i = 0; i < form.views.length; i++) {
-            const view = form.views[i];
+        for (let i = 0; i < form.views.count; i++) {
+            const view = form.views.at(i);
             if (view.data !== region)
                 continue;
             if (region.type === "plot" && view.Load) {

@@ -689,7 +689,7 @@ export class PaperMenus {
 
     static selectedView(form) {
         const index = form.pageSelection;
-        return index >= 0 && index < form.views.length ? form.views[index] : null;
+        return index >= 0 && index < form.views.count ? form.views.at(index) : null;
     }
 
     static MnuEditCut_Click(form) {
@@ -906,7 +906,7 @@ export class PaperMenus {
         }
         form.findAt = at;
         const hit = matches[at];
-        if (form.sheetEdit)
+        if (form.session.edit)
             form.finishSheetEdit();
         form.pageSelection = hit.index;
         form.findHit = hit.highlight
@@ -934,7 +934,7 @@ export class PaperMenus {
             form.findNext(1);
             return;
         }
-        if (form.sheetEdit)
+        if (form.session.edit)
             form.finishSheetEdit();
         form.flushEdits();
         const count = Document.replaceIn(region, query, replacement,
@@ -957,7 +957,7 @@ export class PaperMenus {
         if (!form.canEdit()) return;
         if (!form.findBox || !form.replaceBox || !form.document)
             return;
-        if (form.sheetEdit)
+        if (form.session.edit)
             form.finishSheetEdit();
         form.flushEdits();
         const count = Document.replaceText(form.document, form.findBox.Text,
@@ -1302,9 +1302,9 @@ export class PaperMenus {
      * palette button's would. */
     static insertFunction(form) {
         if (!form.canEdit()) return;
-        const back = form.sheetEdit ? form.sheetEdit.index : -1;
+        const back = form.session.edit ? form.session.edit.index : -1;
         InsertFunctionForm.choose((fn) => {
-            if (back >= 0 && (!form.sheetEdit || form.sheetEdit.index !== back))
+            if (back >= 0 && (!form.session.edit || form.session.edit.index !== back))
                 form.startSheetEdit(back, true);
             form.paletteInsert(fn.template);
         });
@@ -1312,9 +1312,9 @@ export class PaperMenus {
 
     static insertUnit(form) {
         if (!form.canEdit()) return;
-        const back = form.sheetEdit ? form.sheetEdit.index : -1;
+        const back = form.session.edit ? form.session.edit.index : -1;
         InsertUnitForm.choose(form.engine, (unit) => {
-            if (back >= 0 && (!form.sheetEdit || form.sheetEdit.index !== back))
+            if (back >= 0 && (!form.session.edit || form.session.edit.index !== back))
                 form.startSheetEdit(back, true);
             form.paletteInsert(unit.symbol);
         });

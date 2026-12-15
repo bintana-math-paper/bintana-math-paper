@@ -77,6 +77,28 @@ class MathPaperTest extends Test {
         this.Eq(selection.indices(document).join(","), "2");
     }
 
+    /* The window's views: a stub per region, replaced by the view when it
+     * is made, with finding and the picked set in the collection. */
+    testSheetViews() {
+        const views = new SheetViews();
+        this.Eq(views.count, 0);
+        views.add({ data: { region: "a" }, picked: false });
+        views.add({ data: { region: "b" }, picked: true });
+        this.Eq(views.count, 2);
+        this.Eq(views.at(1).data.region, "b");
+        this.Eq(views.find((v) => v.data.region === "b"), 1);
+        this.Eq(views.picked().length, 1);
+        this.Eq(views.picked()[0].region, "b");
+        views.set(0, { data: { region: "c" }, picked: true });
+        this.Eq(views.at(0).data.region, "c");
+        this.Eq(views.picked().length, 2);
+        let seen = 0;
+        views.forEach(() => seen++);
+        this.Eq(seen, 2);
+        views.clear();
+        this.Eq(views.count, 0);
+    }
+
     /* Undo/redo steps and the clean point, apart from the window: a step
      * stores one snapshot, a read-only history records nothing, and Undo and
      * Redo put each side back. */

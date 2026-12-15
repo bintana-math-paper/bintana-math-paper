@@ -42,7 +42,7 @@ export class SheetRunner {
     }
 
     viewAt(index) {
-        const stub = this.form.views[index];
+        const stub = this.form.views.at(index);
         if (!stub || !stub.stub)
             return stub || null;
         const view = this.makeView(stub.data, index);
@@ -50,7 +50,7 @@ export class SheetRunner {
             return null;
         view.picked = stub.picked;
         this.form.Regions.Add(view);
-        this.form.views[index] = view;
+        this.form.views.set(index, view);
         this.presentView(view);
         return view;
     }
@@ -123,7 +123,7 @@ export class SheetRunner {
         for (let i = 0; i < this.form.document.regions.length; i++) {
             const data = this.form.document.regions[i];
             if (PaperForm.viewTypes.indexOf(data.type) >= 0)
-                this.form.views.push({ data: data, picked: false, stale: true, stub: true });
+                this.form.views.add({ data: data, picked: false, stale: true, stub: true });
         }
 
         this.form.Precision.Value = Document.precisionValue(this.form.document.precision);
@@ -156,7 +156,7 @@ export class SheetRunner {
                     edit.ring[i].Remove();
         }
         this.form.session.clear();
-        this.form.views = [];
+        this.form.views.clear();
         this.form.Regions.Clear();
     }
 
@@ -303,8 +303,8 @@ export class SheetRunner {
          * the one open now shows the new result, the others when they open
          * (`presentView`) -- presenting thirty hidden editors was a quarter
          * of a second of every pass. */
-        for (let i = 0; i < this.form.views.length; i++) {
-            const view = this.form.views[i];
+        for (let i = 0; i < this.form.views.count; i++) {
+            const view = this.form.views.at(i);
             view.stale = true;
             if (this.form.session.edit && this.form.session.edit.view === view)
                 this.presentView(view);

@@ -62,7 +62,7 @@ class PaperForm extends Form {
     Form_Open() {
         PaperForm.buildRegistry();
         this.engine    = new Engine();
-        this.views     = [];
+        this.views     = new SheetViews();
         this.document  = null;
         this.path      = "";
         this.timer     = null;
@@ -278,7 +278,7 @@ class PaperForm extends Form {
         this.readOnly = false;
         this.examplePath = "";
         this.dirty = false;
-        this.views = [];
+        this.views.clear();
         if (this.history) {
             this.history.clear();
             this.updateUndo();
@@ -851,10 +851,10 @@ class PaperForm extends Form {
         const region = this.document.regions[index];
         if (!region || region.type !== "math")
             return;
-        let at = this.views.findIndex((v) => v.data === region);
+        let at = this.views.find((v) => v.data === region);
         if (at < 0) {
             this.rebuild();
-            at = this.views.findIndex((v) => v.data === region);
+            at = this.views.find((v) => v.data === region);
         }
         const view = at >= 0 ? this.viewAt(at) : null;
         if (!view)

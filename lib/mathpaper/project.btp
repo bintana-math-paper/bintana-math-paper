@@ -25,6 +25,7 @@
     "Tabular.js",
     "RegionSelection.js",
     "History.js",
+    "SheetViews.js",
     "Raster.js",
     "Recovery.js",
     "LinearAlgebra.js",

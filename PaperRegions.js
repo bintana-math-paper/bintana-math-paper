@@ -142,8 +142,8 @@ export class PaperRegions {
 
     static pickedCount(form) {
         let count = 0;
-        for (let i = 0; i < form.views.length; i++)
-            if (form.views[i].picked)
+        for (let i = 0; i < form.views.count; i++)
+            if (form.views.at(i).picked)
                 count++;
         return count;
     }
@@ -162,9 +162,9 @@ export class PaperRegions {
 
     static copyPage(form) {
         const regions = [];
-        for (let i = 0; i < form.views.length; i++)
-            if (form.views[i].picked)
-                regions.push(form.views[i].data);
+        for (let i = 0; i < form.views.count; i++)
+            if (form.views.at(i).picked)
+                regions.push(form.views.at(i).data);
         if (!regions.length)
             regions.push.apply(regions, form.document.regions);
         Clipboard.Copy(Document.pagePayload(regions));
