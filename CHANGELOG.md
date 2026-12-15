@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML one-sided limits import their direction.**  A `lim` with
+  `0^+` or `0^−` under it becomes the paper's one-sided
+  `limit(1/x, x, 0, 1)` / `limit(1/x, x, 0, -1)` instead of the unparsable
+  `(0)^(+)` point.
 - **MathML angle fences and `mid` bars.**  `⟨…⟩` pairs (and an `mfenced`
   with those open/close) import as parentheses; `&mid;`, `&VerticalLine;`
   and U+2223/U+2758 bars work like `|`, so a matrix between them is still a
