@@ -2831,6 +2831,19 @@ class MathPaperTest extends Test {
             "<math><mrow><munderover><mo>∫</mo><mn>0</mn><mn>1</mn>" +
             "</munderover><mi>x</mi><mo>d</mo><mi>x</mi></mrow></math>") !== null,
             "the displayed integral parses");
+        /* derivatives in the fraction-of-differentials form */
+        this.Eq(Mathml.source(
+            "<math><mfrac><mrow><mi>d</mi><mi>f</mi></mrow>" +
+            "<mrow><mi>d</mi><mi>x</mi></mrow></mfrac></math>"), "diff(f, x)");
+        this.Eq(Mathml.source(
+            "<math><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mi>f</mi>" +
+            "</mrow><mrow><mi>d</mi><msup><mi>x</mi><mn>2</mn></msup></mrow>" +
+            "</mfrac></math>"), "diff(f, x, 2)");
+        this.Eq(Mathml.source(
+            "<math><mfrac><mrow><mo>∂</mo><mi>f</mi></mrow>" +
+            "<mrow><mo>∂</mo><mi>x</mi></mrow></mfrac></math>"), "diff(f, x)");
+        this.Eq(Mathml.source(Mathml.math("diff(x^3, x, 2)")),
+                "diff((x)^(3), x, 2)");
         this.Eq(Mathml.source("<m:math><m:mn>1</m:mn></m:math>"), "1");
         const invalid = this.Throws(
             () => Mathml.source("<div>no math</div>"));

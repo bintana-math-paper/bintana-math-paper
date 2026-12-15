@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML derivatives written as fractions import as `diff`.**  `df/dx`,
+  `d²f/dx²` and `∂f/∂x` now import as `diff(f, x)`, `diff(f, x, 2)` and
+  `diff(f, x)` instead of `(d f)/(d x)`; the exporter's `d²/dx²` over its
+  subject keeps `diff((x)^(3), x, 2)`.
 - **MathML sums and integrals accept either script layout.**  A sum or
   product with sub/superscripts (`<msubsup>`) and an integral with
   under/over limits (`<munderover>`) import with the paper's argument order
