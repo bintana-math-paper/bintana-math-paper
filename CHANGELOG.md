@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML `sin²(x)` and `log²(x)` import as a squared call.**  A function
+  from the trigonometric, hyperbolic, logarithm or exponential family with a
+  superscript before its parentheses (with or without `&ApplyFunction;`)
+  becomes `(sin(x))^(2)` instead of the variable `sin` raised and multiplied.
 - **MathML one-sided limits import their direction.**  A `lim` with
   `0^+` or `0^−` under it becomes the paper's one-sided
   `limit(1/x, x, 0, 1)` / `limit(1/x, x, 0, -1)` instead of the unparsable
