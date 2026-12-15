@@ -635,9 +635,9 @@ selected, like an inserted derivation.
   watermark (text, angle, opacity and size) drawn under the writing on every
   page, on the sheet and in the PDF;
   **View > Margins** (or the dialog) shows the margins as a dashed frame on
-  the sheet only.  `tests/document.sh` opens the dialog, turns the margins
-  and the grid on,
-  chooses Letter landscape, saves and checks the JSON;
+  the sheet only.  `tests/ui.sh` (the `document` phase) opens the dialog from
+  the File menu, turns the margins and the grid on, fills the metadata and
+  watermark, saves and checks the JSON;
   `testDocumentProperties` pins the round trip and `Pdf.pageMap`.
 - Done: **text styles** are a table of named fonts.  Body, Heading and Title
   are the defaults; **Format > Text styles…** edits them and creates any
@@ -648,8 +648,9 @@ selected, like an inserted derivation.
   the actions for the selected region (edit, settings, result/plot format,
   text style, alignment, copy, duplicate and delete).  Plot double-click and
   Format > Plot format open a settings dialog with the expression, range,
-  labels, line style, width, color and legend.  `tests/textstyle.sh`
-  makes a style in the dialog and checks the saved document.
+  labels, line style, width, color and legend.  `tests/ui.sh` (the
+  `textstyle` phase) makes a style in the dialog and checks the saved
+  document.
 - Done: the **window in the Mathcad/SMath shape**: File (recent papers,
   Export, Close), Edit (region clipboard, Find, Preferences), View (bars on
   and off, zoom presets, fit width), Insert (Function…, Unit…, a matrix of

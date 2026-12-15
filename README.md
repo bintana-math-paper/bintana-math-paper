@@ -1301,11 +1301,15 @@ enters it deliberately and its reviewed answers are frozen with
 a fixed paper, compares its `pdftotext` output and checks a reference PNG
 hash; it is skipped when `pdftotext` is not installed.  `tests/clipboard.sh`
 runs the real window on a private `Xvfb` display, selects `1 + 2`, copies it,
-pastes it into another math region and saves; `tests/typing.sh`,
-`tests/editing.sh`, `tests/equation.sh`, `tests/document.sh` and
-`tests/textstyle.sh` type the Chapter 2 flow, the Chapter 4 editing rules, a
-math style, the document properties and a text style into the real window and
-check the saved document; `tests/undo.sh` checks that text typed in place
+pastes it into another math region and saves; `tests/ui.sh` runs the
+in-process window test (`tests/ui/Driver.js`), which drives the real
+`PaperForm` widgets, menu items and dialogs with `Click()`, `Emit()` and
+`Bounds()` rather than screen coordinates: the document properties, result
+format and text styles dialogs are opened from their menus, operated through
+their controls and checked in the saved paper; `tests/typing.sh`,
+`tests/editing.sh` and `tests/equation.sh`
+type the Chapter 2 flow, the Chapter 4 editing rules and a
+math style into the real window and check the saved document; `tests/undo.sh` checks that text typed in place
 survives Undo/Redo and that a move is undone after a snapshot restore;
 `tests/facts.sh` checks that a facts card's Derivative, Integral and Plot
 land under the formula and that the derivative is one undo step;
@@ -1320,8 +1324,6 @@ onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
 picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/watermark.sh` writes one copy per student with `--watermark` and reads each name back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;
-`tests/resultformat.sh` edits the detailed result format in its dialog and
-reads the places back from the saved paper;
 `tests/complete.sh` types a name in the 2D editor and takes the completion;
 `tests/example.sh` opens a shipped example read-only and checks the Edit copy;
 `tests/group.sh` groups two regions and checks that they move and stack

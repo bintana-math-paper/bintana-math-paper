@@ -32,11 +32,18 @@ export BINTANA_LIB_PATH="$ROOT/lib${GIAC_LIB:+:$GIAC_LIB}${BINTANA_LIB_PATH:+:$B
 
 "$BINTANA" check "$ROOT"
 "$BINTANA" check "$ROOT/tests"
+"$BINTANA" check "$ROOT/tests/ui"
 "$BINTANA" test "$ROOT/tests"
 "$ROOT/tests/menus.sh"
 
 "$ROOT/tests/golden.sh"
 "$ROOT/tests/parity.sh"
+
+if command -v xvfb-run >/dev/null 2>&1; then
+    "$ROOT/tests/ui.sh"
+else
+    echo "ui: skipped (xvfb-run not installed)"
+fi
 
 if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; then
     "$ROOT/tests/clipboard.sh"
@@ -44,9 +51,6 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/editing.sh"
     "$ROOT/tests/conversion.sh"
     "$ROOT/tests/equation.sh"
-    "$ROOT/tests/document.sh"
-    "$ROOT/tests/resultformat.sh"
-    "$ROOT/tests/textstyle.sh"
     "$ROOT/tests/undo.sh"
     "$ROOT/tests/unsaved.sh"
     "$ROOT/tests/untitled.sh"
@@ -75,11 +79,6 @@ else
     echo "clipboard: skipped (xvfb-run or xdotool not installed)"
     echo "typing: skipped (xvfb-run or xdotool not installed)"
     echo "editing: skipped (xvfb-run or xdotool not installed)"
-    echo "conversion: skipped (xvfb-run or xdotool not installed)"
-    echo "equation: skipped (xvfb-run or xdotool not installed)"
-    echo "document: skipped (xvfb-run or xdotool not installed)"
-    echo "resultformat: skipped (xvfb-run or xdotool not installed)"
-    echo "textstyle: skipped (xvfb-run or xdotool not installed)"
     echo "textedit: skipped (xvfb-run or xdotool not installed)"
     echo "tags: skipped (xvfb-run or xdotool not installed)"
     echo "toc: skipped (xvfb-run or xdotool not installed)"

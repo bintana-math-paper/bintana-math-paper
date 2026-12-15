@@ -1,0 +1,265 @@
+/*
+ * Integration test for Math Papper's window, driven in process.
+ *
+ * The test is a Bintana project whose startup form is the application's own
+ * PaperForm.  Driver.js wraps the real PaperForm.Form_Open and then drives the
+ * real widgets: menu items and buttons through Click(), text through the
+ * control's properties and Emit(), check buttons through Click(), waiting on
+ * the layout with until().  It does not click screen coordinates:
+ * xdotool stays only in the shell tests whose subject is a pointer or keyboard
+ * gesture (typing in the 2D editor, dragging, wheel zoom, drag and drop).
+ *
+ * Run it through tests/ui.sh (which starts it under xvfb-run with a scratch
+ * HOME).  A phase may be selected with MATH_UI_ONLY=document.
+ */
+"use strict";
+
+let passed = 0;
+const failures = [];
+const ran = [];
+
+function check(name, cond, detail) {
+    if (cond) passed++;
+    else failures.push(detail ? name + ": " + detail : name);
+}
+
+function eq(name, got, want) {
+    check(name, got === want,
+          "expected " + JSON.stringify(want) + ", got " + JSON.stringify(got));
+}
+
+function* until(what, tries) {
+    let left = tries || 80;
+    while (left-- > 0 && !what()) yield;
+    return what();
+}
+
+function* nextForm(owner) {
+    let found = null;
+    for (let i = 0; i < 80 && !found; i++) {
+        const active = Application.ActiveForm();
+        if (active && active !== owner) found = active;
+        else yield;
+    }
+    return found;
+}
+
+function* backTo(form) {
+    return yield* until(() => Application.ActiveForm() === form);
+}
+
+function scratchPath(name) {
+    const base = Environment.Get("MATH_UI_SCRATCH") ||
+                 Path.Join(Environment.TempDirectory, "bta-math-papper-ui");
+    return Path.Join(base, name);
+}
+
+function makeDocument(title, regions) {
+    return Document.parse(JSON.stringify({
+        format: "bintana-mathpaper/1",
+        title: title,
+        precision: 10,
+        margin: 48,
+        regions: regions || []
+    }));
+}
+
+function regionIndex(form, type, source) {
+    for (let i = 0; i < form.file.document.regions.length; i++) {
+        const region = form.file.document.regions[i];
+        if (region.type === type && (source === undefined || region.source === source))
+            return i;
+    }
+    return -1;
+}
+
+/* The document properties dialog, opened from the real File menu item. */
+function* phaseDocument(form) {
+    const path = scratchPath("document.mpaper");
+    form.newDocument(makeDocument("Document test", []), path);
+    yield;
+    form.MnuFileProperties.Click();
+    const dlg = yield* nextForm(form);
+    check("File > Document properties opens the dialog",
+          !!dlg && dlg.Text === "Document properties",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+
+    /* Page tab: the margins on the sheet and squared paper. */
+    dlg.MarginGuides.Active = true;
+    dlg.GridOn.Active = true;
+    yield;
+
+    /* Metadata tab. */
+    dlg.Props.Current = 1;
+    yield;
+    dlg.Author.Text = "Ada Lovelace";
+    dlg.Subject.Text = "Analytical engine";
+    dlg.Keywords.Text = "notes, engine";
+    yield;
+
+    /* Watermark tab: on, with the DRAFT it comes with. */
+    dlg.Props.Current = 2;
+    yield;
+    dlg.WatermarkOn.Active = true;
+    yield;
+
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+
+    /* Save with the toolbar button and check what was written. */
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    check("Save wrote the paper", File.Exists(path), path);
+    const saved = JSON.parse(File.Load(path));
+    eq("the squared paper is saved", saved.grid.show, true);
+    eq("the margins are shown on the sheet", saved.marginGuides, true);
+    eq("the PDF author is saved", saved.author, "Ada Lovelace");
+    eq("the PDF subject is saved", saved.subject, "Analytical engine");
+    eq("the PDF keywords are saved", saved.keywords, "notes, engine");
+    eq("the watermark is on", saved.watermark.enabled, true);
+    eq("and keeps its text", saved.watermark.text, "DRAFT");
+}
+
+/* Format > Result format: select the formula through the canvas, open the
+ * dialog from the menu, change Places, close and save. */
+function* phaseResultFormat(form) {
+    const path = scratchPath("resultformat.mpaper");
+    form.newDocument(makeDocument("Result format test", [
+        { type: "math", source: "2 + 2 =", page: 1, x: 48, y: 120,
+          width: 300, height: 30 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "math");
+    check("the math region exists", index >= 0, String(index));
+    if (index < 0) return;
+    const rect = form.sheetRect(index);
+    check("the formula has a sheet rectangle", !!rect && rect.width > 0,
+          JSON.stringify(rect));
+    if (!rect) return;
+    const x = rect.x + rect.width / 2;
+    const y = rect.y + rect.height / 2;
+    form.PageCanvas_MouseDown(x, y, 1, false, false);
+    form.PageCanvas_MouseUp(x, y, 1, false, false);
+    yield;
+    eq("a click selects the formula", form.pageSelection, index);
+
+    form.MnuFormatResult.Click();
+    const dlg = yield* nextForm(form);
+    check("Format > Result format opens its dialog",
+          !!dlg && dlg.Text === "Result format",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.SpnPlaces.Value = 5;
+    dlg.SpnPlaces.Emit("Change");
+    yield;
+    dlg.BtnClose.Click();
+    yield* backTo(form);
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    const math = saved.regions[regionIndex(form, "math")];
+    eq("Places is written to the region", math.format.places, 5);
+}
+
+/* Format > Text styles: make a derived style, name it Code and accept. */
+function* phaseTextStyle(form) {
+    const path = scratchPath("textstyle.mpaper");
+    form.newDocument(makeDocument("Text style test", []), path);
+    yield;
+    form.MnuFormatText.Click();
+    const dlg = yield* nextForm(form);
+    check("Format > Text styles opens its dialog",
+          !!dlg && dlg.Text === "Text styles",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.BtnNew.Click();
+    yield;
+    dlg.TxtName.Text = "Code";
+    dlg.TxtName.Emit("Activate");
+    yield;
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    check("the made style is saved", !!saved.textStyles && !!saved.textStyles.Code,
+          JSON.stringify(saved.textStyles));
+    if (saved.textStyles && saved.textStyles.Code)
+        eq("its base is Body", saved.textStyles.Code.base, "body");
+}
+
+const phases = [
+    ["document", phaseDocument],
+    ["resultformat", phaseResultFormat],
+    ["textstyle", phaseTextStyle]
+];
+
+function report() {
+    for (const line of failures) Console.WriteLine("FAIL " + line);
+    Console.WriteLine(passed + " passed, " + failures.length + " failed (" +
+                      ran.join(", ") + ")");
+    Application.Quit(failures.length ? 1 : 0);
+}
+
+function drive(form) {
+    const only = Environment.Get("MATH_UI_ONLY") || "";
+    let which = phases;
+    if (only) {
+        which = [];
+        for (const p of phases)
+            if (p[0] === only) which.push(p);
+    }
+    function* whole(form) {
+        for (const p of which) {
+            ran.push(p[0]);
+            try {
+                yield* p[1](form);
+            } catch (error) {
+                failures.push(p[0] + ": " + error.message);
+            }
+            yield;
+        }
+    }
+    const steps = whole(form);
+    const step = () => {
+        let done;
+        try {
+            done = steps.next().done;
+        } catch (error) {
+            failures.push("driver: " + error.message);
+            report();
+            return;
+        }
+        if (!done) {
+            Timer.After(30, step);
+            return;
+        }
+        report();
+    };
+    step();
+}
+
+/* Wrap the application's own Form_Open: the real window starts first, then
+ * the driver takes over once the canvas has a size. */
+const originalFormOpen = PaperForm.prototype.Form_Open;
+PaperForm.prototype.Form_Open = function () {
+    try {
+        originalFormOpen.call(this);
+    } catch (error) {
+        failures.push("Form_Open: " + error.message);
+        report();
+        return;
+    }
+    const form = this;
+    const wait = (tries) => {
+        if (form.PageCanvas.Bounds().Width > 0 || tries > 80) {
+            drive(form);
+            return;
+        }
+        Timer.After(25, () => wait(tries + 1));
+    };
+    Timer.After(25, () => wait(0));
+};

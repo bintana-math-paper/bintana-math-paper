@@ -120,11 +120,10 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
 # The Chapter 4 math styles (Format > Equation, a user style on a name)
 ./tests/equation.sh
 
-# The document properties dialog (page, margins, title, header, footer, grid)
-./tests/document.sh
-
-# The text styles dialog (a style derived from Body)
-./tests/textstyle.sh
+# In-process UI integration tests: the real window's widgets, menus and
+# dialogs driven from tests/ui/Driver.js (document properties, result format,
+# text styles); MATH_UI_ONLY=document runs one phase
+./tests/ui.sh
 
 # Text typed where it prints: a dead-key accent, a bold word, a list
 ./tests/textedit.sh
