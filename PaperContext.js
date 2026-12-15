@@ -288,7 +288,8 @@ export class PaperContext {
         task.Error = (why) => show({ state: state, error: why });
         form.Status.Text = "Calculating the steps…";
         try {
-            task.Start({ engine: state.engine, timeout: 20000, server: GiacFlow.Server });
+            task.Start({ engine: state.engine, timeout: 20000, server: GiacFlow.Server,
+                         assumes: state.assumes || [] });
         } catch (error) {
             form.Status.Text = "";
             StepsForm.show(region, actions, styles, defined);

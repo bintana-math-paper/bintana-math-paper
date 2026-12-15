@@ -127,8 +127,13 @@ the giacflow library and starts the application.
   parameter the steps may quietly assume something about -- one being divided
   by, an exponent, the inside of a logarithm or a square root, a symbolic
   solve, a sum to infinity -- is refused naming it, since the engine does not
-  state its conditions.  A parameter that is only added or multiplied, or a
-  name the paper defines, is not a condition.  **Insert
+  state its conditions -- unless a formula states one: Show steps reads
+  `assuming(a != 0, integrate(1/(a^2+x^2), x))` (one or more comparisons
+  `a > 0`, `b <= 2`, before the formula), passes each to GiAC's `assume`
+  before the chain and its checks, and shows it above the steps as
+  `Assuming a != 0.`; the region itself evaluates the formula inside.  A
+  parameter that is only added or multiplied, or a name the paper defines,
+  is not a condition.  **Insert
   in the paper** places the derivation under the formula it explains -- each
   rule's name as text and its formula as math -- moving what follows down,
   or at the end of the paper when that page has no room; either way they are

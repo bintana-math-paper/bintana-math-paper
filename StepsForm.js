@@ -17,21 +17,28 @@ export class StepsForm extends Form {
         const source = new Regex(/=\s*$/).Replace(
             region && region.source ? region.source : "", "").trim();
         const available = typeof GiacFlow !== "undefined" && GiacFlow.Available;
-        const expanded = StepSource.expanded(source);
-        const units = StepSource.unitNames(expanded, defined);
+        const wrapped = StepSource.assumptions(source);
+        const formula = wrapped.source;
+        const assumptions = wrapped.conditions;
+        let expanded = formula;
+        let units = { names: [], error: "" };
         let renamed = null;
         let engine = null;
         let unitNote = "";
-        let refusal = null;
-        if (units.error) {
-            refusal = StepsForm.unitText(units.error);
-        } else if (units.names.length) {
-            renamed = StepSource.renameUnits(expanded, units.names);
-            engine = StepSource.engine(renamed.text);
-            unitNote = "Units (" + units.names.join(", ") +
-                       ") are taken as nonzero constant factors.";
-        } else {
-            engine = StepSource.engine(expanded);
+        let refusal = wrapped.error ? wrapped.error : null;
+        if (!refusal) {
+            expanded = StepSource.expanded(formula);
+            units = StepSource.unitNames(expanded, defined);
+            if (units.error) {
+                refusal = StepsForm.unitText(units.error);
+            } else if (units.names.length) {
+                renamed = StepSource.renameUnits(expanded, units.names);
+                engine = StepSource.engine(renamed.text);
+                unitNote = "Units (" + units.names.join(", ") +
+                           ") are taken as nonzero constant factors.";
+            } else {
+                engine = StepSource.engine(expanded);
+            }
         }
         let conditions = [];
         if (!refusal && engine !== null) {
@@ -42,16 +49,19 @@ export class StepsForm extends Form {
             }
             conditions = StepSource.conditions(engine, known);
         }
+        const missing = StepSource.missingConditions(conditions, assumptions);
         if (!refusal && engine === null)
             refusal = "The paper solves this one: the step engine has no derivation for it.";
-        else if (!refusal && conditions.length)
-            refusal = "The steps depend on " + conditions.join(", ") +
+        else if (!refusal && missing.length)
+            refusal = "The steps depend on " + missing.join(", ") +
                       ", and the engine does not state the conditions it " +
                       "assumes: they are not shown.";
         else if (!refusal && !available)
             refusal = "GiacFlow is not available: build or install the giacflow library";
-        return { source: source, available: available, engine: engine,
-                 renamed: renamed, unitNote: unitNote, refusal: refusal };
+        const assumes = assumptions.map((text) => StepSource.conditionEngine(text));
+        return { source: formula, available: available, engine: engine,
+                 renamed: renamed, unitNote: unitNote, refusal: refusal,
+                 assumptions: assumptions, assumes: assumes };
     }
 
     /* `computed` is what a Task brought back: { state, result, problems } or
@@ -90,18 +100,32 @@ export class StepsForm extends Form {
                 }
             }
         } else if (!refusal) {
+            const assumes = state.assumes || [];
+            let problems = [];
             try {
-                result = GiacFlow.Steps(state.engine);
+                if (assumes.length)
+                    GiacFlow.Begin();
+                try {
+                    for (const condition of assumes)
+                        GiacFlow.Eval("assume(" + condition + ")");
+                    result = GiacFlow.Steps(state.engine);
+                    if (result && result.ok && !result.timeout &&
+                        result.steps && result.steps.length)
+                        problems = GiacFlow.Verify(state.engine, result);
+                } finally {
+                    if (assumes.length)
+                        GiacFlow.End();
+                }
             } catch (error) {
                 result = { ok: false, steps: [],
                            answer: String(error.message || error) };
+                problems = [];
             }
             if (result.timeout) {
                 refusal = "The engine did not finish in time: the steps are not shown.";
             } else if (StepsForm.broken(result)) {
                 refusal = "The engine could not explain this one.";
             } else {
-                const problems = GiacFlow.Verify(state.engine, result);
                 if (problems.length) {
                     problem = problems[0];
                 } else if (state.renamed) {
@@ -142,7 +166,11 @@ export class StepsForm extends Form {
         } else {
             dlg.answer = result.answer || "";
             dlg.items = dlg.build(result);
-            const notes = state.unitNote ? [state.unitNote] : [];
+            const notes = [];
+            if (state.assumptions && state.assumptions.length)
+                notes.push("Assuming " + state.assumptions.join(", ") + ".");
+            if (state.unitNote)
+                notes.push(state.unitNote);
             for (const note of rests.notes)
                 notes.push(note);
             for (let i = notes.length - 1; i >= 0; i--)

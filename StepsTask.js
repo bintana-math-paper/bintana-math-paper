@@ -20,6 +20,8 @@ export class StepsTask extends Task {
         /* the chain and its checks share one server */
         GiacFlow.Begin();
         try {
+            for (const condition of message.assumes || [])
+                GiacFlow.Eval("assume(" + condition + ")");
             const result = GiacFlow.Steps(message.engine, message.timeout, this.Cancellable);
             let problems = [];
             if (result.ok && !result.timeout && result.steps &&

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Stated assumptions for Show steps.**  `assuming(a != 0,
+  integrate(1/(a^2+x^2), x))` passes each comparison to GiAC's `assume`
+  before the chain and its checks, shows `Assuming a != 0.` above the steps,
+  and satisfies the condition on `a`; the engine still refuses a parameter
+  the formula does not state.  The region evaluates the formula inside the
+  wrapper, and a malformed condition is the region's error.  `StepSource`
+  gains `assumptions`, `conditionNames`, `missingConditions` and
+  `conditionEngine` (248 tests).
 - **Simplify and Expand in the Math menu.**  The engine already answered
   `simplify`, `expand` and `normal` through GiAC, each checked with numbers;
   only `factor` was reachable.  **Math > Simplify** and **Math > Expand** wrap

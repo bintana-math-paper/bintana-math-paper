@@ -9512,6 +9512,51 @@ class MathPaperTest extends Test {
                "a definition removes the condition");
     }
 
+    /* An assumption for Show steps is written `assuming(a != 0, formula)`;
+     * its comparisons are checked, the formula inside is what the region
+     * evaluates, and a stated parameter settles the condition on it. */
+    testStepAssumptions() {
+        const parsed = StepSource.assumptions(
+            "assuming(a != 0, integrate(1/(a^2+x^2), x))");
+        this.Eq(parsed.error, "");
+        this.Eq(parsed.conditions.join("|"), "a != 0");
+        this.Check(parsed.source.indexOf("integrate(") === 0, parsed.source);
+        this.Eq(StepSource.conditions(parsed.source, null).join(","), "a");
+        this.Eq(StepSource.missingConditions(["a"], parsed.conditions).join(","), "");
+        this.Eq(StepSource.missingConditions(["a", "b"], parsed.conditions).join(","), "b");
+        const several = StepSource.assumptions(
+            "assuming(a > 0, b <= 2, integrate(x, x))");
+        this.Eq(several.error, "");
+        this.Eq(several.conditions.join("|"), "a > 0|b <= 2");
+        this.Eq(StepSource.assumptions("assuming(a > 0, assuming(a != 0, x))").conditions.join("|"),
+                "a > 0|a != 0");
+        this.Eq(StepSource.conditionEngine("a ≠ 0"), "a != 0");
+        this.Eq(StepSource.assumptions("integrate(x, x)").conditions.length, 0,
+                "a formula without assuming is unchanged");
+        this.Check(StepSource.assumptions("assuming(a > 0)").error !== "",
+                   "assuming needs a formula");
+        this.Check(StepSource.assumptions("assuming(a + 1, x)").error !== "",
+                   "an assumption is a comparison");
+        this.Check(StepSource.assumptions("assuming(2 > 1, x)").error !== "",
+                   "an assumption needs a parameter");
+        this.Check(StepSource.assumptions("assuming(abs(a) > 0, x)").error !== "",
+                   "an assumption takes arithmetic, not calls");
+        this.Check(StepSource.assumptions("diff(assuming(a > 0, x), x)").error !== "",
+                   "assuming wraps a whole formula");
+        this.Check(StepSource.engine("assuming(a > 0, x)") === null,
+                   "the engine never sees assuming");
+
+        const document = this.doc();
+        this.math(document, "assuming(a > 0, integrate(1/(a^2+x^2), x)) =");
+        this.math(document, "assuming(x + 1, integrate(x, x)) =");
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[0].error, "");
+        this.Check(r[0].result.indexOf("atan(") >= 0 &&
+                   r[0].result.indexOf("a") >= 0, r[0].result);
+        this.Check(r[1].error.indexOf("comparison") >= 0, r[1].error);
+    }
+
     /* The step engine's math lines: the paper reads one when MathAst can
      * parse it, and refuses the notation the paper does not have (a ± root, a
      * series' ..., a GiAC unit) instead of drawing it wrong. */

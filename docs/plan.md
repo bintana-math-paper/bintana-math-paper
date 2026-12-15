@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (247 tests).
+- a widget-free `lib/mathpaper` with a console test suite (248 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -458,7 +458,7 @@ the paper owns instead of a calculator per process.
   right, 0 wrong, 1 missed (`integrate(x^3 tan(x)^4, x)`: no closed form,
   which the region says).
   `tests/parity/qalculate.json` stays as a frozen historical reference for
-  `judge.py --against`.  The library suite (247 tests) passes with no
+  `judge.py --against`.  The library suite (248 tests) passes with no
   Qalculate anywhere.
 - Done: `tests/editing.sh` passes, including "the name after a Space
   selection", which was open at the removal.  A definite integral with no
@@ -509,10 +509,12 @@ say exactly what they assume.
   place.  The current rule -- a literal unit outside the limits, functions,
   exponents and solves is a constant factor -- covers `3 m/s^2 * x^2` and
   stops there.
-- Assumptions: a paper syntax or field for `a > 0`, `a != 0`, passed to GiAC
-  so the chain is valid under that condition and shown with it, instead of
-  `StepSource.conditions` refusing the parameter.  Detection stays as the gate
-  for a chain with no stated condition.
+- Done: `assuming(a != 0, formula)` states one or more comparisons for Show
+  steps; `StepSource.assumptions` checks them, `StepSource.missingConditions`
+  settles the condition on the stated parameter, `StepsTask` and the dialog's
+  fallback call GiAC's `assume` before the chain and its checks (in one run),
+  and the dialog notes `Assuming a != 0.`.  The region evaluates the formula
+  inside.  Detection stays as the gate for a chain with no stated condition.
 - Compound units in **Convert to…**: `m/s^2` has a unit but no catalog
   quantity today.
 
