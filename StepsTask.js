@@ -21,14 +21,21 @@ export class StepsTask extends Task {
         GiacFlow.Begin();
         try {
             for (const condition of message.assumes || [])
-                GiacFlow.Eval("assume(" + condition + ")");
+                GiacFlow.Eval("assume(" + condition + ")", 2000, this.Cancellable);
             const result = GiacFlow.Steps(message.engine, message.timeout, this.Cancellable);
             let problems = [];
             if (result.ok && !result.timeout && result.steps &&
-                result.steps.length)
-                problems = GiacFlow.Verify(message.engine, result);
+                result.steps.length) {
+                const probe = (expression) => GiacFlow.Eval(
+                    expression, 2000, this.Cancellable);
+                problems = GiacFlow.Verify(message.engine, result, probe);
+            }
+            if (this.Stopping)
+                return { cancelled: true };
             return { result: result, problems: problems };
         } catch (error) {
+            if (this.Stopping)
+                return { cancelled: true };
             return { error: String(error.message || error) };
         } finally {
             GiacFlow.End();

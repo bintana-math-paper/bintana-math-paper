@@ -1119,7 +1119,11 @@ translated input and the server's path (`GiacFlow.Server`; a worker has no
 The chain and its checks share one `giac-flow-server` (`GiacFlow.Begin`
 and `End` around them, over the runtime's `Exec.Open`): GiAC's own timeout
 arrives late, so a server still running past a call's budget and a margin
-is ended, and the task's `Cancellable` ends it at once.  `GiacFlow.Verify` in the sibling library is the corpus's chain check on the live
+is ended, and the task's `Cancellable` ends it at once; `StepsTask` passes
+that token to the assumption evaluations and to every `GiacFlow.Verify`
+line check.  `SheetRunner.startSteps` stops a chain replaced by another,
+`stopJobs` stops it when the paper closes, and a result for a task or
+region no longer current is ignored.  `GiacFlow.Verify` in the sibling library is the corpus's chain check on the live
 engine: the chain must begin from the operation asked, its last non-check line
 must reach the answer (`GiacFlow.Eval` of the difference, zero or numeric), and a
 "no real solution" claim must not sit beside a real root; a chain that fails

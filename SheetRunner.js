@@ -24,6 +24,20 @@ export class SheetRunner {
         this.sceneLater = [];
         this.sceneTimer = null;
         this.warmTimer = null;
+        this.stepsTask = null;
+    }
+
+    /* A step chain has a server of its own in the worker: a new chain
+     * replaces the old one and closing the paper stops it at once. */
+    startSteps(task) {
+        if (this.stepsTask)
+            this.stepsTask.Stop({ KillAfter: 0 });
+        this.stepsTask = task;
+    }
+
+    finishSteps(task) {
+        if (this.stepsTask === task)
+            this.stepsTask = null;
     }
 
     /* Stop every job of the paper that is going away. */
@@ -37,6 +51,10 @@ export class SheetRunner {
             Engine.passing = false;
             this.passAgain = false;
             this.passWaiters = [];
+        }
+        if (this.stepsTask) {
+            this.stepsTask.Stop({ KillAfter: 0 });
+            this.stepsTask = null;
         }
         this.cancelScenes();
     }

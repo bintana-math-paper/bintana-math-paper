@@ -286,28 +286,55 @@ export class PaperContext {
         }
 
         const task = new StepsTask();
+        const runner = form.runner;
+        if (runner)
+            runner.startSteps(task);
+        const current = () => !runner || runner.stepsTask === task;
         const show = (computed) => {
             if (form.closing)
                 return;
+            if (!form.file.document ||
+                form.file.document.regions.indexOf(region) < 0) {
+                form.Status.Text = "";
+                return;
+            }
+            if (computed && computed.cancelled) {
+                form.Status.Text = "";
+                return;
+            }
             form.Status.Text = "";
             StepsForm.show(region, actions, styles, defined, computed, selected);
         };
         task.Done = (answer) => {
+            if (!current())
+                return;
+            if (runner)
+                runner.finishSteps(task);
             if (answer && answer.unavailable)
                 show({ state: state,
                        error: "The engine is not available in the worker." });
             else if (answer && answer.error)
                 show({ state: state, error: answer.error });
+            else if (answer && answer.cancelled)
+                show({ cancelled: true });
             else
                 show({ state: state, result: answer.result,
                        problems: answer.problems });
         };
-        task.Error = (why) => show({ state: state, error: why });
+        task.Error = (why) => {
+            if (!current())
+                return;
+            if (runner)
+                runner.finishSteps(task);
+            show({ state: state, error: why });
+        };
         form.Status.Text = "Calculating the steps…";
         try {
             task.Start({ engine: state.engine, timeout: 20000, server: GiacFlow.Server,
                          assumes: state.assumes || [] });
         } catch (error) {
+            if (runner)
+                runner.finishSteps(task);
             form.Status.Text = "";
             StepsForm.show(region, actions, styles, defined, null, selected);
         }

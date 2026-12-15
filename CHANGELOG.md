@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Show steps stops its worker when replaced or when the paper closes.**
+  `SheetRunner.startSteps` keeps the running `StepsTask` and stops the old
+  one when another chain starts; `stopJobs` stops it when the paper goes
+  away, and a result for a removed region or a cancelled task no longer
+  opens the dialog.  The worker also hands its `Cancellable` to the
+  assumption evaluations and to every line check of `GiacFlow.Verify`, so a
+  stop ends the giac-flow-server process during the whole chain.
 - **Printed text keeps the sheet's line breaks and leading.**  The PDF used
   to let the vector surface lay out a paragraph again, where hinting is off,
   so its line breaks and line height could differ from the sheet's.

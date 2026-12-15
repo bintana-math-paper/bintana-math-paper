@@ -553,9 +553,12 @@ the paper.
   place (`MathEdit.selectionSource` reads its common node, the dialog notes
   the subexpression and skips the whole region's answer comparison); the
   collapsed selection keeps the region source.
-- Done: the chain runs in `StepsTask`; a hard stop for a call that never
-  reaches GiAC's interruption point still needs the engine in a process of
-  its own.
+- Done: the chain runs in `StepsTask`; `giac-flow-server` is a process of
+  its own, and the runtime's `Session.Ask` ends it on its timeout or a
+  `Cancellable` (which `StepsTask` passes to the assumptions and every
+  `GiacFlow.Verify` line check too).  `SheetRunner.startSteps`/`stopJobs`
+  stop a replaced chain or one whose paper closed, and stale results are
+  ignored.
 
 **Acceptance:** a fact's next move appears under its formula, undoable and
 selected, like an inserted derivation.
