@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathJax/KaTeX `aligned` tables import as `align`.**  A two-column
+  `columnalign="right left"` table with the equals signs at the start of its
+  right cells becomes the paper's align matrix: rows `x = 1` and `= 2`
+  import as `align([x, 1; , 2])`.
 - **`sin⁻¹(x)` imports as `asin(x)`, not a reciprocal power.**  The
   exponent-before-argument rule now maps `sin`, `cos`, `tan`, `sinh`, `cosh`
   and `tanh` with exponent `-1` to their inverse functions (`asin`, `acos`,

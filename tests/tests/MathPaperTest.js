@@ -2761,6 +2761,13 @@ class MathPaperTest extends Test {
         this.Eq(Mathml.source(
             "<math><mrow><mn>2</mn><mo>∙</mo><mi>x</mi></mrow></math>"),
             "2 * x");
+        const aligned = Mathml.source(
+            "<math><mrow><mtable displaystyle=\"true\" columnalign=\"right left\" " +
+            "columnspacing=\"0em\"><mtr><mtd><mi>x</mi></mtd><mtd><mo>=</mo>" +
+            "<mn>1</mn></mtd></mtr><mtr><mtd></mtd><mtd><mo>=</mo><mn>2</mn>" +
+            "</mtd></mtr></mtable></mrow></math>");
+        this.Eq(aligned, "align([x, 1; , 2])");
+        this.Check(MathAst.parse(aligned) !== null, "the aligned table parses");
         this.Eq(Mathml.source(
             "<math><mrow><munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo>" +
             "<msup><mn>0</mn><mo>+</mo></msup></mrow></munder><mfrac><mn>1</mn>" +
