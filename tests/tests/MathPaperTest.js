@@ -7158,6 +7158,73 @@ class MathPaperTest extends Test {
         this.Eq(Compiled.of("c * x"), null, "a constant with a unit is not a number");
     }
 
+    /* Deterministic generated expressions answer the same in Compiled and
+     * Numeric at sample points, and every catalog unit formats to SI and
+     * reads back as the same quantity. */
+    testPropertyChecks() {
+        let seed = 20261215;
+        const random = () => {
+            seed = (seed * 1103515245 + 12345) % 2147483648;
+            return seed / 2147483648;
+        };
+        const pick = (list) => list[Math.floor(random() * list.length)];
+        const atom = () => pick(["x", "y", "z", "1.5", "2", "0.5", "pi"]);
+        const expr = (depth) => {
+            if (depth <= 0)
+                return atom();
+            const kind = Math.floor(random() * 12);
+            const a = expr(depth - 1);
+            switch (kind) {
+            case 0: return "sin(" + a + ")";
+            case 1: return "cos(" + a + ")";
+            case 2: return "exp(sin(" + a + "))";
+            case 3: return "abs(" + a + ")";
+            case 4: return "ln(abs(" + a + ") + 1)";
+            case 5: return "sqrt(abs(" + a + "))";
+            case 6: return "(" + a + ")/(abs(" + a + ") + 1)";
+            case 7: return "(abs(" + a + ") + 1)^2";
+            case 8: return "(" + a + ")*(2 - abs(sin(" + a + ")))";
+            case 9: return "-(" + a + ")";
+            case 10: return "(" + a + ")^2";
+            default: return "(" + a + ")" + pick(["+", "-", "*"]) + "(" + expr(depth - 1) + ")";
+            }
+        };
+        const points = [[0.3, -1.1, 0.7], [-1.7, 0.4, -0.9], [1.2, 0.8, 0.2]];
+        let compared = 0;
+        for (let i = 0; i < 100; i++) {
+            const source = expr(2);
+            const f = Compiled.of(source);
+            this.Check(f !== null, "compiles: " + source);
+            for (const q of points) {
+                const text = Engine.substitute(source, { x: String(q[0]),
+                                                         y: String(q[1]),
+                                                         z: String(q[2]) }, "");
+                const near = Numeric.approximate(MathAst.parse(text), {});
+                const expected = Number.isFinite(near) ? near : null;
+                const got = f ? f(q[0], q[1], q[2]) : null;
+                if (expected === null) {
+                    this.Eq(got, null, source + " at " + q.join(", "));
+                    continue;
+                }
+                compared++;
+                this.Check(got !== null &&
+                           Math.abs(got - expected) <= 1e-8 * Math.max(1, Math.abs(expected)),
+                           source + " at " + q.join(", ") + ": " + got + " vs " + expected);
+            }
+        }
+        this.Check(compared > 250, "compared " + compared + " generated values");
+
+        for (const row of Catalog.units) {
+            const q = Units.quantity(2.5, row.symbol);
+            const shown = Units.format(q, { system: "SI" });
+            const back = Units.quantity(shown.value, shown.unit);
+            const same = back.dims.every((d, i) => Math.abs(d - q.dims[i]) <= 1e-9) &&
+                         Math.abs(back.value - q.value) <= 1e-9 * Math.max(1, Math.abs(q.value));
+            this.Check(same, row.symbol + " formats to " + shown.unit + " and reads back: " +
+                       shown.value + " " + shown.unit);
+        }
+    }
+
     /* Two cylinders meet in vertical lines, found on one's mesh. */
     testPlot3DTwoCylinders() {
         const document = this.doc();
