@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`sin² x` without parentheses and `&leq;`/`&geq;`/`&neq;`.**  The
+  exponent-before-argument call rule also accepts a bare next argument
+  (`sin² x` is `(sin(x))^(2)`), and the entity table aliases the `leq`,
+  `geq` and `neq` spellings to `≤`, `≥`, `≠`.
 - **MathML `sin²(x)` and `log²(x)` import as a squared call.**  A function
   from the trigonometric, hyperbolic, logarithm or exponential family with a
   superscript before its parentheses (with or without `&ApplyFunction;`)
