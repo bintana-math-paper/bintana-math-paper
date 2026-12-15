@@ -60,7 +60,6 @@ if command -v xvfb-run >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1; th
     "$ROOT/tests/check.sh"
     "$ROOT/tests/textedit.sh"
     "$ROOT/tests/definition.sh"
-    "$ROOT/tests/snap.sh"
     "$ROOT/tests/plot3d.sh"
     "$ROOT/tests/multiselect.sh"
     "$ROOT/tests/complete.sh"

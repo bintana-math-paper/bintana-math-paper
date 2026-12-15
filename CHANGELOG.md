@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The in-process window tests now cover snapping and nudging.**
+  `tests/ui/Driver.js`'s `snap` phase drags a paragraph near the left margin
+  with the pointer handlers, moves it freely with Shift, nudges it with Right
+  and checks the saved position.
 - **The in-process window tests now cover untitled recovery.**
   `tests/ui/Driver.js`'s `untitled` phase seeds an unsaved paper in the
   cache, opens the recovery question and checks that Discard removes the copy

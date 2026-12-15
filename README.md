@@ -1309,8 +1309,8 @@ format, text styles, table-of-contents and equation-format dialogs, the
 symbolic/context-menu commands, the facts card's Derivative, Integral and
 Plot insertions, the read-only example flow, the unsaved-changes question,
 grouping, tags and links, the palette with Insert unit, the sheet's undo
-history and untitled recovery are opened from their menus or context menus,
-operated through their controls and checked in the saved paper;
+history, untitled recovery and snapping to the margins and arrows are operated
+through their controls and checked in the saved paper;
 `tests/typing.sh` and `tests/editing.sh`
 type the Chapter 2 flow and the Chapter 4 editing rules into the real window
 and check the saved document; `tests/welcome.sh` checks the
@@ -1330,8 +1330,7 @@ paragraph with a dead-key accent, a bold and underlined word, a bullet list, a
 numbered list and a literal star;
 `tests/definition.sh` Ctrl+clicks a name in a formula and deletes the
 definition it went to;
-`tests/snap.sh` drags a paragraph onto the margin, moves it with Shift and
-nudges it with the arrows; `tests/plot3d.sh` inserts a 3D plot, turns its
+`tests/plot3d.sh` inserts a 3D plot, turns its
 preview by dragging, turns it on the sheet with Ctrl+arrows, gives it back
 its automatic view with Ctrl+Home and checks each saved view.  The window
 scripts are skipped when `xdotool` or `xvfb-run` is missing; `tests/menus.sh`

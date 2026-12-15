@@ -1012,6 +1012,54 @@ function* phaseUntitled(form) {
           Recovery.untitledFiles().length === 0, "cache still has a copy");
 }
 
+/* Regions snap to the margins and to each other, Shift moves one freely and
+ * the arrows nudge it a point at a time. */
+function* phaseSnap(form) {
+    const path = scratchPath("snap.mpaper");
+    form.newDocument(makeDocument("Snap test", [
+        { type: "text", style: "body", source: "Snap me", page: 1,
+          x: 70, y: 200, width: 200, height: 20 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "text", "Snap me");
+    check("the paragraph exists", index >= 0, String(index));
+    if (index < 0) return;
+    const region = form.file.document.regions[index];
+    const zoom = form.sheetZoom();
+    function* drag(dx, dy, shift) {
+        const rect = form.sheetRect(index);
+        const x = rect.x + Math.min(40, rect.width / 2);
+        const y = rect.y + rect.height / 2;
+        form.PageCanvas_MouseDown(x, y, 1, false, false);
+        form.PageCanvas_MouseMove(x + dx * zoom, y + dy * zoom, 1, false, shift === true);
+        form.PageCanvas_MouseUp(x + dx * zoom, y + dy * zoom, 1, false, false);
+        yield;
+    }
+
+    yield* drag(-20, 0, false);
+    check("dragging near the margin settles on it",
+          Math.abs(region.x - 48) < 0.6, String(region.x));
+    yield* drag(7.5, 0, true);
+    check("Shift moves it freely to x 55.5",
+          Math.abs(region.x - 55.5) < 0.6, String(region.x));
+    eq("the drag leaves the paragraph selected", form.pageSelection, index);
+    form.PageCanvas_KeyPress("Right", false, false, false);
+    yield;
+    form.PageCanvas_KeyPress("Right", false, false, false);
+    yield;
+    check("two Right presses nudge it to x 57.5",
+          Math.abs(region.x - 57.5) < 0.6, String(region.x));
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    let savedBody = null;
+    for (const item of saved.regions)
+        if (item.type === "text" && item.style === "body") savedBody = item;
+    check("the saved paragraph is at x 57.5",
+          !!savedBody && Math.abs(savedBody.x - 57.5) < 0.6,
+          savedBody ? String(savedBody.x) : "missing");
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
@@ -1026,7 +1074,8 @@ const phases = [
     ["tags", phaseTags],
     ["palette", phasePalette],
     ["undo", phaseUndo],
-    ["untitled", phaseUntitled]
+    ["untitled", phaseUntitled],
+    ["snap", phaseSnap]
 ];
 
 function report() {
