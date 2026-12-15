@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML math-alphanumeric symbols import as plain letters.**  The styled
+  Unicode letters a pasted MathML may carry (`𝑥`, bold `𝟏`, italic `𝛼`,
+  `ℎ`, double-struck `ℂ`) normalize to `x`, `1`, `α`, `h`, `C`, so the
+  formula joins the paper's own names and definitions.
 - **Show steps stops its worker when replaced or when the paper closes.**
   `SheetRunner.startSteps` keeps the running `StepsTask` and stops the old
   one when another chain starts; `stopJobs` stops it when the paper goes

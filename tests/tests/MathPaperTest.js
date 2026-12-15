@@ -2886,6 +2886,15 @@ class MathPaperTest extends Test {
             "<math><mi>&alpha;</mi><mo>&ne;</mo><mn>0</mn></math>"),
             "α != 0");
         this.Eq(Mathml.source(
+            "<math><mrow><mi>&#x1D465;</mi><mo>+</mo><mn>&#x1D7CF;</mn>" +
+            "</mrow></math>"), "x + 1");
+        this.Eq(Mathml.source(
+            "<math><mrow><mi>&#x1D6FC;</mi><mo>=</mo><mi>&#x1D6FD;</mi>" +
+            "</mrow></math>"), "α = β");
+        this.Eq(Mathml.source(
+            "<math><mrow><mi>&#x210E;</mi><mo>(</mo><mi>x</mi><mo>)</mo>" +
+            "</mrow></math>"), "h(x)");
+        this.Eq(Mathml.source(
             "<math><mi>&DifferentialD;</mi><mi>x</mi></math>"), "d x");
         this.Eq(Mathml.source(
             "<math><mi>&ExponentialE;</mi><mo>&InvisiblePlus;</mo>" +
