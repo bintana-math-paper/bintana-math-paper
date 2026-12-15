@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Radicals taller than `.s3` assemble the STIX MATH glyphs.**  Instead of
+  the drawn fallback, `MathLayout.radicalAssembly` stacks the font's `s4`
+  bottom hook, `x` extenders and `t` top bar with the MATH table's advances
+  and 0.1 em overlap, choosing as many extenders as the radicand needs; the
+  drawn `pathRoot` stays as the fallback for a font without those glyphs.
 - **MathML imports and exports more presentation forms.**  `binomial(n, k)`
   exports as a parentheses pair around a fraction with no bar and imports
   back from the same form (as an `<mfenced>` too); the importer reads

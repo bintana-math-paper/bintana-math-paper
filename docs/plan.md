@@ -688,8 +688,9 @@ selected, like an inserted derivation.
 - Done: `Text.Glyph` in the runtime reads a glyph outline by name with
   HarfBuzz (Pango resolves the font); radicals use the real `uni221A`/`.s1`/
   `.s2`/`.s3` variants, not a scaled or hand-drawn sign.
-- Remaining: the MATH glyph assembly (base, extender, top bar) for radicals
-  taller than `.s3`; the fallback covers them today.
+- Done: the MATH glyph assembly (base `s4`, `x` extender, top bar `t`) for
+  radicals taller than `.s3` (`MathLayout.radicalAssembly`), with the drawn
+  `pathRoot` as fallback.
 - Remaining: a full MathML importer, Flatpak, DOCX or Mathcad import; LaTeX
   remains the interchange format.
 

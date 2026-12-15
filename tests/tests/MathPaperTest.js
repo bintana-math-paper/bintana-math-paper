@@ -6972,6 +6972,17 @@ class MathPaperTest extends Test {
         const tallContent = this.slot(tallRoot, "root.content");
         this.Check(tallRoot.h < tallContent.h * 1.2,
                    "the tall root's tail stays close to the radicand");
+        /* taller than the font's s3 variant: the MATH assembly stacks the
+         * s4 base, x extenders and t top bar, one more extender per step */
+        const one = MathLayout.radicalAssembly(3.0 * 11, 11);
+        const two = MathLayout.radicalAssembly(3.6 * 11, 11);
+        this.Check(one && one.assembly.count === 1 && one.top > 2.9,
+                   "assembly for a 3 em radical: " + JSON.stringify(one));
+        this.Check(two && two.assembly.count === 3,
+                   "assembly adds extenders for 3.6 em: " + JSON.stringify(two));
+        const huge = MathLayout.layout("sqrt(1/(1/(1/(1/(1/(1/2))))))");
+        this.Check(huge !== null && huge.h > 3 * 11,
+                   "a very tall root lays out");
         this.Check(this.hasSlot(root, "root.content"), "a root has a content slot");
         this.Check(this.hasSlot(MathLayout.layout("root(x, 3)"), "root.index"),
                    "a root can have an index");
