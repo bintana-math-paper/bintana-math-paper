@@ -365,7 +365,7 @@ export class PaperFormat {
             return;
         form.flushEdits();
         TextStyleForm.edit(form.document, () => {
-            if (form.snapshot() === form.committed)
+            if (form.history.isClean())
                 return;
             form.dirty = true;
             form.rebuild();

@@ -955,7 +955,10 @@ region's `TeX→` button uses it to rewrite the source itself.
 `RegionSelection` (in `lib/mathpaper/RegionSelection.js`) owns the window's
 selected regions: one primary index and a set, checked against the document's
 regions, extended by Shift+click and group membership.  The window's
-`pageSelection` is its primary and `selection` its set.
+`pageSelection` is its primary and `selection` its set.  `History` (in
+`lib/mathpaper/History.js`) owns the undo/redo stack and the clean point: the
+window gives it snapshot/restore callbacks; `commit`, `flush`, `record`,
+`undoStep` and `redoStep` replace the window's own snapshot bookkeeping.
 
 `MathEdit.path`/`MathEdit.nodeAt` address a node by keys and array indices.
 `MathRegion` keeps a local history of `{ source, cursor path, anchor path,

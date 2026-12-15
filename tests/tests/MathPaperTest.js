@@ -77,6 +77,53 @@ class MathPaperTest extends Test {
         this.Eq(selection.indices(document).join(","), "2");
     }
 
+    /* Undo/redo steps and the clean point, apart from the window: a step
+     * stores one snapshot, a read-only history records nothing, and Undo and
+     * Redo put each side back. */
+    testHistory() {
+        let state = "a", changes = 0;
+        const history = new History(() => state,
+                                    (text) => { state = text; },
+                                    () => { changes++; });
+        history.reset();
+        this.Check(history.isClean() && !history.canUndo && !history.canRedo,
+                   "a new document is clean with no steps");
+        this.Check(!history.commit("Refused", true), "a read-only commit records nothing");
+        state = "b";
+        this.Check(history.commit("Edit", false), "commit records a step");
+        this.Check(history.isClean() && history.canUndo && !history.canRedo, "after a commit");
+        this.Check(!history.commit("Same", false), "the same snapshot is not a step");
+        state = "uncommitted";
+        this.Check(!history.isClean(), "an uncommitted change is not clean");
+
+        state = "a";
+        history.reset();
+        state = "b";
+        history.commit("One", false);
+        state = "c";
+        history.commit("Two", false);
+        this.Check(history.undoStep(), "undo the second");
+        this.Eq(state, "b");
+        this.Check(history.isClean() && history.canRedo, "back at the first step");
+        this.Check(history.undoStep(), "undo the first");
+        this.Eq(state, "a");
+        this.Check(!history.canUndo && history.canRedo, "at the start");
+        this.Check(history.redoStep() && history.redoStep(), "redo both");
+        this.Eq(state, "c");
+        this.Check(!history.canRedo && history.canUndo, "at the end");
+
+        state = "d";
+        history.record("Formula", () => {}, () => {});
+        this.Check(history.isClean() && history.canUndo, "a recorded step moves committed");
+        this.Eq(history.committed, "d");
+        history.sync();
+        this.Eq(history.committed, "d");
+        history.clear();
+        this.Check(!history.canUndo && !history.canRedo && history.committed === "",
+                   "clear forgets the steps");
+        this.Check(changes > 0, "onChange ran");
+    }
+
     /* What is not a value: a sum of different dimensions and a division by
      * zero are errors; a name nothing defines is a warning.
      * Compatible units, complex numbers and angles stay values. */

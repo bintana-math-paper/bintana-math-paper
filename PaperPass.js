@@ -160,7 +160,7 @@ export class PaperPass {
         /* A formula and a paragraph take their height from the evaluation;
          * when nothing was pending, that derived change is not an edit and
          * must not become an undo step of its own. */
-        const clean = form.snapshot() === form.committed;
+        const clean = form.history.isClean();
         /* a new pass takes the definitions the scenes would read */
         form.cancelScenes();
         let message;
@@ -226,7 +226,7 @@ export class PaperPass {
     /* The pass on this thread, for where a worker cannot do it. */
     static recalculateHere(form) {
         form.cancelScenes();
-        const clean = form.snapshot() === form.committed;
+        const clean = form.history.isClean();
         form.engine.evaluateDocument(form.document);
         form.calculated(clean);
     }
@@ -262,11 +262,7 @@ export class PaperPass {
     /* What every pass ends with, wherever it ran. */
     static calculated(form, clean) {
         form.fitSheetGeometry();
-        if (clean) {
-            form.committed = form.snapshot();
-            if (form.currentState)
-                form.currentState.text = form.committed;
-        }
+        form.history.refresh(clean);
 
         /* The inputs each region had when its result was made, so a later
          * edit can show that the result is old while the automatic

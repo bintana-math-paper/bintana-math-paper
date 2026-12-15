@@ -24,7 +24,7 @@ export class PaperMenus {
             return;
         form.flushEdits();
         DocumentForm.edit(form.document, () => {
-            if (form.snapshot() === form.committed) {
+            if (form.history.isClean()) {
                 form.renderPageView();
                 return;
             }

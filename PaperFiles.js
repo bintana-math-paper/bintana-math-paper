@@ -109,7 +109,7 @@ export class PaperFiles {
             Recovery.clear(path);
             if (wasUntitled)
                 Recovery.clearUntitled(form.untitledName);
-            form.undo.MarkClean();
+            form.history.markClean();
             form.updateUndo();
             form.Status.Text = "Saved " + path;
             form.rememberRecent(path);

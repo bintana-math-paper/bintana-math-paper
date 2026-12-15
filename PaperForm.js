@@ -120,14 +120,10 @@ class PaperForm extends Form {
         this.startNoSidebar = false;
         this.startInline = -1;
 
-        this.undo = new UndoStack();
-        this.undo.Limit = 100;
-        /* The document as the last undo step left it; see `commit`. */
-        this.committed = "";
-        /* The state the last undo step left: one object shared with the step
-         * beside it, so an undo entry holds one snapshot and not two. */
-        this.currentState = null;
-        this.undo.OnChange = () => this.updateUndo();
+        this.history = new History(
+            () => this.document ? this.document.toJSON() : "",
+            (text) => this.restoreDocument(text),
+            () => this.updateUndo());
 
         this.loadPreferences();
         Workspace.Position = this.sidebarWidth;
@@ -317,13 +313,10 @@ class PaperForm extends Form {
         this.examplePath = "";
         this.dirty = false;
         this.views = [];
-        if (this.undo) {
-            this.undo.Clear();
-            this.undo.MarkClean();
+        if (this.history) {
+            this.history.clear();
             this.updateUndo();
         }
-        this.committed = "";
-        this.currentState = null;
         this.pageSelection = -1;
         Pages.Current = PAGE_WELCOME;
         this.documentCommands(false);
@@ -583,10 +576,7 @@ class PaperForm extends Form {
         this.dirty = false;
         this.updateTitle();
 
-        this.undo.Clear();
-        this.undo.MarkClean();
-        this.committed = this.snapshot();
-        this.currentState = { text: this.committed };
+        this.history.reset();
         this.updateUndo();
         if (this.startNoSidebar || (this.prefs && !this.prefs.sidebar))
             this.setSidebar(false);
@@ -716,45 +706,23 @@ class PaperForm extends Form {
     }
 
     snapshot() {
-        return this.document.toJSON();
+        return this.document ? this.document.toJSON() : "";
     }
 
-    restore(text) {
+    restoreDocument(text) {
         this.document = Document.parse(text);
         this.rebuild();
         this.recalculate();
-        this.committed = this.snapshot();
-        if (this.currentState)
-            this.currentState.text = this.committed;
         this.dirty = true;
-        this.updateUndo();
     }
 
-    /* One undo step, from the document as the last step left it
-     * (`committed`) to the document as it is.  The step's "before" is never
-     * a fresh snapshot: a change that recorded no step of its own -- a
-     * settings dialog, a sidebar field, text typed in place -- is folded into
-     * the next step instead of being dropped by a later Undo/Redo that
-     * restores a snapshot taken without it.  Each state is one object shared
-     * with the step beside it, so a step holds one snapshot and not two. */
+    restore(text) {
+        this.history.restore(text);
+    }
+
     commit(text) {
-        if (this.readOnly)
+        if (!this.history.commit(text, this.readOnly))
             return false;
-        const after = this.snapshot();
-        if (after === this.committed)
-            return false;
-        const before = this.currentState || { text: this.committed };
-        const next = { text: after };
-        this.committed = after;
-        this.currentState = next;
-        /* Add's first callback is the redo, the second the undo. */
-        this.undo.Add(text, () => {
-            this.currentState = next;
-            this.restore(next.text);
-        }, () => {
-            this.currentState = before;
-            this.restore(before.text);
-        });
         this.updateUndo();
         this.schedulePages();
         return true;
@@ -764,19 +732,19 @@ class PaperForm extends Form {
      * action about to be recorded or undone starts from the document as it
      * is.  Called before every step and before Undo/Redo. */
     flushEdits() {
-        if (this.document)
-            this.commit("Edit the paper");
+        if (this.document && this.history)
+            this.history.flush("Edit the paper");
     }
 
     undoStep() {
         this.flushEdits();
-        if (this.undo.Undo())
+        if (this.history.undoStep())
             this.dirty = true;
     }
 
     redoStep() {
         this.flushEdits();
-        if (this.undo.Redo())
+        if (this.history.redoStep())
             this.dirty = true;
     }
 
@@ -907,10 +875,9 @@ class PaperForm extends Form {
         region.source = before;
         this.flushEdits();
         region.source = after;
-        this.undo.Add("Edit a formula",
-                      () => this.applyRegionSource(index, after),
-                      () => this.applyRegionSource(index, before));
-        this.committed = this.snapshot();
+        this.history.record("Edit a formula",
+                            () => this.applyRegionSource(index, after),
+                            () => this.applyRegionSource(index, before));
         this.updateUndo();
     }
 
@@ -928,7 +895,7 @@ class PaperForm extends Form {
             return;
         view.applySource(source);
         this.recalculate();
-        this.committed = this.snapshot();
+        this.history.sync();
         this.dirty = true;
         this.updateUndo();
     }
@@ -950,10 +917,9 @@ class PaperForm extends Form {
         region.source = after.source;
         region.rich = after.rich;
         this.fitSheetGeometry();
-        this.undo.Add("Edit text",
-                      () => this.applyTextState(index, after),
-                      () => this.applyTextState(index, before));
-        this.committed = this.snapshot();
+        this.history.record("Edit text",
+                            () => this.applyTextState(index, after),
+                            () => this.applyTextState(index, before));
         this.updateUndo();
     }
 
@@ -967,7 +933,7 @@ class PaperForm extends Form {
             this.sheetEdit.view.data === region)
             this.sheetEdit.view.applyState(state);
         this.recalculate();
-        this.committed = this.snapshot();
+        this.history.sync();
         this.dirty = true;
         this.updateUndo();
     }
@@ -2193,9 +2159,9 @@ class PaperForm extends Form {
     }
 
     updateUndo() {
-        if (this.undo) {
-            BtnUndo.Enabled = this.undo.CanUndo;
-            BtnRedo.Enabled = this.undo.CanRedo;
+        if (this.history) {
+            BtnUndo.Enabled = this.history.canUndo;
+            BtnRedo.Enabled = this.history.canRedo;
         }
     }
 
