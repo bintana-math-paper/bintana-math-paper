@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The in-process window tests now cover tags, links and the palette.**
+  `tests/ui/Driver.js`'s `tags` phase tags a math region from its context
+  menu, selects prose in the 2D editor, opens Link with Ctrl+K, sets #detalle
+  and https://example.com, and Ctrl+clicks the tag link before Delete takes
+  the region away; the `palette` phase sets crosshairs, clicks the real
+  square-root button and the filtered one, types into the new formulas and
+  inserts kg from the Insert unit dialog.
 - **The in-process window tests now cover the facts card and grouping.**
   `tests/ui/Driver.js`'s `facts` phase opens What is this? from the formula's
   context menu, presses Derivative, Integral and Plot, checks where each

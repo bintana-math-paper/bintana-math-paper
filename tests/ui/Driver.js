@@ -649,6 +649,221 @@ function* phaseGroup(form) {
     }
 }
 
+/* A region is tagged from its context menu, prose is linked to the tag and
+ * to a web page through the Link dialog, and Ctrl+click on the tag link
+ * selects the tagged region so Delete takes it away. */
+function* phaseTags(form) {
+    const path = scratchPath("tags.mpaper");
+    form.newDocument(makeDocument("Tags test", [
+        { type: "text", style: "title", source: "Tags test", page: 1,
+          x: 48, y: 48, width: 499, height: 30 },
+        { type: "text", rich: true, source: "detalle", page: 1,
+          x: 48, y: 79, width: 499, height: 30 },
+        { type: "text", rich: true, source: "sitio", page: 1,
+          x: 48, y: 129, width: 499, height: 30 },
+        { type: "math", source: "detalle := 1", page: 1,
+          x: 48, y: 179, width: 499, height: 28 }
+    ]), path);
+    yield;
+    let mathIndex = regionIndex(form, "math", "detalle := 1");
+    check("the tagged candidate exists", mathIndex >= 0, String(mathIndex));
+    if (mathIndex < 0) return;
+
+    yield* clickRegion(form, mathIndex, 3);
+    check("the math context menu offers Tag", !!form.MnuCtxTag, "missing MnuCtxTag");
+    if (!form.MnuCtxTag) return;
+    form.MnuCtxTag.Click();
+    let dlg = yield* nextForm(form);
+    check("Tag opens its dialog", !!dlg && dlg.Text === "Tag",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.TagName.Text = "detalle";
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    eq("the region carries the tag",
+       form.file.document.regions[mathIndex].tag, "detalle");
+
+    function* linkText(what, address) {
+        const index = regionIndex(form, "text", what);
+        if (index < 0) {
+            check("the prose " + what + " exists", false, String(index));
+            return false;
+        }
+        const rect = form.sheetRect(index);
+        form.PageCanvas_DblClick(rect.x + rect.width / 2,
+                                 rect.y + rect.height / 2, 1, false, false);
+        yield;
+        check("double-clicking " + what + " edits it in place",
+              !!form.session.edit && form.session.edit.text,
+              form.Status.Text);
+        if (!form.session.edit) return false;
+        const view = form.session.edit.view;
+        view.TextCanvas_KeyPress("a", true, false, false);
+        view.TextCanvas_KeyPress("k", true, false, false);
+        const linkDlg = yield* nextForm(form);
+        check("Ctrl+K opens Link for " + what,
+              !!linkDlg && linkDlg.Text === "Link",
+              linkDlg ? linkDlg.Text : "no active form");
+        if (!linkDlg) return false;
+        linkDlg.Address.Text = address;
+        linkDlg.BtnOk.Click();
+        yield* backTo(form);
+        view.TextCanvas_KeyPress("Escape", false, false, false);
+        yield* until(() => !form.session.edit);
+        return true;
+    }
+
+    check("linking detalle to its tag", yield* linkText("detalle", "#detalle"),
+          form.Status.Text);
+    check("linking sitio to a web page",
+          yield* linkText("sitio", "https://example.com"), form.Status.Text);
+    let linkedTag = -1, linkedSite = -1;
+    for (let i = 0; i < form.file.document.regions.length; i++) {
+        const region = form.file.document.regions[i];
+        if (region.type !== "text") continue;
+        if (region.source === "[detalle](#detalle)") linkedTag = i;
+        if (region.source === "[sitio](https://example.com)") linkedSite = i;
+    }
+    eq("the prose detalle links to the tag", linkedTag >= 0, true);
+    eq("the prose sitio links to the web page", linkedSite >= 0, true);
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    let savedTag = null, savedLinks = [];
+    for (const region of saved.regions) {
+        if (region.type === "math" && region.source === "detalle := 1")
+            savedTag = region.tag;
+        if (region.type === "text") savedLinks.push(region.source || "");
+    }
+    eq("the saved math region keeps its tag", savedTag, "detalle");
+    check("the saved prose keeps both links",
+          savedLinks.indexOf("[detalle](#detalle)") >= 0 &&
+          savedLinks.indexOf("[sitio](https://example.com)") >= 0,
+          JSON.stringify(savedLinks));
+
+    if (linkedTag < 0) return;
+    const rect = form.sheetRect(linkedTag);
+    let point = null;
+    for (let dy = 2; dy < rect.height && !point; dy += 4)
+        for (let dx = 2; dx < rect.width && !point; dx += 4)
+            if (form.linkAtSheetPoint(rect.x + dx, rect.y + dy) === "#detalle")
+                point = { x: rect.x + dx, y: rect.y + dy };
+    check("the tag link is hit-tested on the sheet", !!point,
+          JSON.stringify(rect));
+    if (!point) return;
+    form.PageCanvas_MouseDown(point.x, point.y, 1, true, false);
+    form.PageCanvas_MouseUp(point.x, point.y, 1, true, false);
+    yield;
+    eq("Ctrl+click on the tag link selects the tagged region",
+       form.pageSelection, mathIndex);
+    form.PageCanvas_KeyPress("Delete", false, false, false);
+    yield;
+    eq("Delete takes the selected tagged region away",
+       regionIndex(form, "math", "detalle := 1"), -1);
+    form.BtnSave.Click();
+    yield* until(() => File.Load(path).indexOf("detalle := 1") < 0);
+    check("the saved paper no longer carries it",
+          File.Load(path).indexOf("detalle := 1") < 0, File.Load(path));
+}
+
+function canvasPoint(form, page, x, y) {
+    const zoom = form.sheetZoom();
+    const size = form.sheetSize();
+    return {
+        x: form.sheetX0() + x * zoom,
+        y: size.pad + (page - 1) * (size.height * zoom + size.gap) + y * zoom
+    };
+}
+
+function paletteButton(form, insert) {
+    for (const entry of form.paletteFlows || [])
+        for (const item of entry.items)
+            if (item.spec.insert === insert && item.button.Visible)
+                return item.button;
+    return null;
+}
+
+/* The sidebar math palette and Insert > Unit: a crosshair and the square
+ * root start a formula, the filter narrows to sqrt, and Ctrl+U's dialog puts
+ * kg after 3. */
+function* phasePalette(form) {
+    const path = scratchPath("palette.mpaper");
+    form.newDocument(makeDocument("Palette test", []), path);
+    yield;
+    check("the sidebar palette is visible", form.sidebarVisible === true,
+          String(form.sidebarVisible));
+
+    function* crosshair(x, y) {
+        const point = canvasPoint(form, 1, x, y);
+        form.PageCanvas_MouseDown(point.x, point.y, 1, false, false);
+        form.PageCanvas_MouseUp(point.x, point.y, 1, false, false);
+        yield;
+        return !!form.session.insert;
+    }
+    function* typeFormula(text, expect) {
+        check("a formula editor opened", !!form.session.edit, form.Status.Text);
+        if (!form.session.edit) return false;
+        const view = form.session.edit.view;
+        for (let i = 0; i < text.length; i++)
+            view.MathCanvas_KeyPress(text[i], false, false, false);
+        view.MathCanvas_KeyPress("Escape", false, false, false);
+        yield* until(() => !form.session.edit);
+        let found = false;
+        for (const region of form.file.document.regions)
+            if (region.type === "math" && region.source === expect) found = true;
+        check("the formula is " + expect, found,
+              form.file.document.regions.map((r) => r.source).join(" | "));
+        return found;
+    }
+
+    check("a blank crosshair is set", yield* crosshair(180, 240));
+    const root = paletteButton(form, "@sqrt");
+    check("the palette has its square root button", !!root, "missing sqrt");
+    if (!root) return;
+    root.Click();
+    yield;
+    yield* typeFormula("16", "sqrt(16)");
+
+    check("a second crosshair is set", yield* crosshair(180, 340));
+    form.paletteSearch.Text = "sqrt";
+    yield;
+    check("the filter keeps the square root visible",
+          !!paletteButton(form, "@sqrt"), "sqrt hidden by filter");
+    const filtered = paletteButton(form, "@sqrt");
+    if (filtered) filtered.Click();
+    yield;
+    yield* typeFormula("25", "sqrt(25)");
+
+    check("a third crosshair is set", yield* crosshair(180, 450));
+    form.PageCanvas_KeyPress("3", false, false, false);
+    yield;
+    form.BtnUnit.Click();
+    const dlg = yield* nextForm(form);
+    check("Insert unit opens its dialog",
+          !!dlg && dlg.Text === "Insert unit",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.Search.Text = "kg";
+    dlg.Search.Emit("Change");
+    yield;
+    check("kg is selected in the unit list",
+          !!dlg.selected() && dlg.selected().symbol === "kg",
+          dlg.Detail.Text);
+    dlg.BtnInsert.Click();
+    yield* backTo(form);
+    yield;
+    if (form.session.edit) {
+        form.session.edit.view.MathCanvas_KeyPress("Escape", false, false, false);
+        yield* until(() => !form.session.edit);
+    }
+    let kilograms = false;
+    for (const region of form.file.document.regions)
+        if (region.type === "math" && region.source === "3 kg") kilograms = true;
+    check("the unit makes the formula 3 kg", kilograms,
+          form.file.document.regions.map((r) => r.source).join(" | "));
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
@@ -659,7 +874,9 @@ const phases = [
     ["unsaved", phaseUnsaved],
     ["equation", phaseEquation],
     ["facts", phaseFacts],
-    ["group", phaseGroup]
+    ["group", phaseGroup],
+    ["tags", phaseTags],
+    ["palette", phasePalette]
 ];
 
 function report() {
