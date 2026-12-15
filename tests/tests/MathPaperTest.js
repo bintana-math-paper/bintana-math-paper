@@ -2701,6 +2701,19 @@ class MathPaperTest extends Test {
         this.Check(limitBack.indexOf("limit(") === 0, limitBack);
         this.Eq(Mathml.source(Mathml.math("diff(x^3, x, 2)")),
                 "diff((x)^(3), x, 2)");
+        const atPoint = Mathml.source(Mathml.math("diff(x^3, x, 2, 1)"));
+        this.Eq(atPoint, "diff((x)^(3) , x , 2 , 1)");
+        const atPointDoc = this.doc();
+        this.math(atPointDoc, atPoint + " =");
+        this.engine.evaluateDocument(atPointDoc);
+        this.Eq(atPointDoc.regions[0].result, "6");
+        this.Check(Mathml.math("limit(1/x, x, 0, 1)").indexOf(
+                       "<msup><mn>0</mn><mo>+</mo></msup>") > 0,
+                   Mathml.math("limit(1/x, x, 0, 1)"));
+        this.Eq(Mathml.source(Mathml.math("limit(1/x, x, 0, 1)")),
+                "limit((1)/(x), x, 0, 1)");
+        this.Eq(Mathml.source(Mathml.math("limit(1/x, x, 0, -1)")),
+                "limit((1)/(x), x, 0, -1)");
         this.Eq(Mathml.source(Mathml.math("integrate(x^2, x)")),
                 "integrate((x)^(2), x)");
         this.Eq(Mathml.source(Mathml.math("log(x, 10)")), "log(x, 10)");

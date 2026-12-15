@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **MathML keeps the derivative's point and a limit's side.**  Exporting
+  `diff(x^3, x, 2, 1)` no longer drops the point: it exports as the `diff`
+  call and imports back to evaluate 6.  A one-sided `limit(1/x, x, 0, 1)`
+  exports its `0^+` (or `0^−` for `-1`) and imports with the fourth argument.
 - **MathML refuses the plus-or-minus sign.**  `±` and `∓` (also `&plusmn;`
   and its aliases) are refused with a clear "has no linear form" error
   instead of becoming a symbol multiplied by its neighbours; the paper has
