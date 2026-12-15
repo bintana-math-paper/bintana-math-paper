@@ -517,6 +517,40 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[2].resultTree.type, "matrix", "a gradient's tree is a matrix");
     }
 
+    /* implicitdiff(eq, x, y): dy/dx of the implicit relation, with y a
+     * function of x; the paper's x and y stay free when they have values,
+     * the result is checked by differentiating the relation, and Show steps
+     * has its formula card. */
+    testImplicitDiff() {
+        const card = StepSource.formulaCard("implicitdiff(x^2 + y^2 = 25, x, y)");
+        this.Check(card !== null && card.formula.indexOf("dy/dx") >= 0 &&
+                   card.formula.indexOf("∂F/∂x") >= 0, "formula card");
+        this.Check(StepSource.engine("implicitdiff(x^2 + y^2 = 25, x, y)")
+                   .indexOf("implicitdiff(") === 0, "the order stays the engine's");
+        this.Eq(StepSource.parameters("implicitdiff(x^2 + y^2 = a, x, y)", null).join(","),
+                "a", "x and y are the relation's variables");
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const document = this.doc();
+        this.math(document, "x := 2");
+        this.math(document, "y := 3");
+        this.math(document, "implicitdiff(x^2 + y^2 = 25, x, y) =");
+        this.math(document, "implicitdiff(x*y = 6, x, y) =");
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[0].error, "");
+        this.Eq(r[1].error, "");
+        this.Eq(r[2].error, "");
+        this.Check(r[2].result.indexOf("x") >= 0 && r[2].result.indexOf("y") >= 0 &&
+                   r[2].result.indexOf("−") >= 0, r[2].result);
+        this.Eq(StepSource.agrees(r[2].result, "-x/y", null), true,
+                "the paper's and engine's answers agree");
+        this.Check(r[3].result.indexOf("x") >= 0 && r[3].result.indexOf("y") >= 0,
+                   r[3].result);
+    }
+
     /* A unit in a definite integral's or a limit's limits: x = s U, U the
      * limits' SI unit, leaves U a constant factor and the limits numbers;
      * GiAC answers, Numeric writes the quantity.  Limits of two dimensions

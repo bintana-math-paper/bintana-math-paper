@@ -65,6 +65,7 @@ export class StepsForm extends Form {
         return { source: formula, available: available, engine: engine,
                  renamed: renamed, unitNote: unitNote, refusal: refusal,
                  assumptions: assumptions, assumes: assumes,
+                 formulaCard: StepSource.formulaCard(formula),
                  selected: selectedFormula };
     }
 
@@ -182,6 +183,10 @@ export class StepsForm extends Form {
             for (let i = notes.length - 1; i >= 0; i--)
                 dlg.items.unshift({ title: "", number: 0, depth: 0,
                                     text: notes[i] });
+            if (state.formulaCard)
+                dlg.items.unshift({ title: "Formula card: " + state.formulaCard.title,
+                                    number: 0, depth: 0,
+                                    text: state.formulaCard.formula });
         }
         dlg.StepsView.Height = Math.max(80, dlg.measure(dlg.items) + 8);
         dlg.BtnInsert.Visible = !refusal && !problem &&
