@@ -689,7 +689,11 @@ selected, like an inserted derivation.
 - Constraint solve: a global search and a true constrained optimizer; the
   penalty method is local.
 - The second index reduction is slow on larger systems.
-- Nonlinear data fits need global starting points; the fit is local.
+- Done: nonlinear data fits (exponential, power, logistic) start from
+  `Data.modelStarts` -- the data's own guess, deterministic spread starts and
+  sign/rate variations -- and keep the lowest sum of squares; an exact fit
+  stops at the first seed.  A noisy decreasing logistic table drops from sse
+  31.9 to 8.41.
 
 ## Plan: the Análisis Matemático II exercise guide
 

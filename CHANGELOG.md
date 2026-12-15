@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Nonlinear data fits try global starting points.**  An exponential, power
+  or logistic fit starts from the data's own guess plus four deterministic
+  spread points across its scale and sign and rate/sign variations around
+  the first guess, keeping the lowest sum of squares (and stopping at the
+  first exact fit).  A noisy decreasing logistic table whose first guess
+  reached sse 31.9 (L = 3.06, k = 116, x₀ = −9087) now fits with sse 8.41
+  (L = 5.113, k = −0.798, x₀ = 2.911).
 - **Stated assumptions for Show steps.**  `assuming(a != 0,
   integrate(1/(a^2+x^2), x))` passes each comparison to GiAC's `assume`
   before the chain and its checks, shows `Assuming a != 0.` above the steps,

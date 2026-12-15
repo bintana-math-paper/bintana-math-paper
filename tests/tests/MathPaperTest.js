@@ -2262,6 +2262,27 @@ class MathPaperTest extends Test {
         this.Check(Math.abs(logisticFit.r2 - 1) < 1e-9,
                    String(logisticFit.r2));
 
+        /* a noisy decreasing logistic table has several local minima: the
+         * first guess alone reaches sse 31.9 (L = 3.06, k = 116, x0 = -9087);
+         * the deterministic starts find the better basin, sse 8.41 */
+        const noisyLogistic = Data.pairs(
+            "x, y\n-0.4713, 5.1085\n-0.0007, 3.3972\n0.1332, 5.4399\n" +
+            "0.2168, 3.1212\n0.6437, 6.2591\n2.9343, 2.435\n3.0966, 2.0712\n" +
+            "3.4304, 1.652\n3.8652, 1.7873\n4.6112, 1.183\n4.8656, 1.2602");
+        this.Check(Data.modelStarts(noisyLogistic.values, "logistic").length === 8,
+                   "the logistic starts are fixed");
+        const noisyFit = Data.nonlinear(noisyLogistic, "logistic");
+        const pinnedFit = Data.nonlinear(noisyLogistic, "logistic",
+            Data.modelInitial(noisyLogistic.values, "logistic"));
+        this.Check(noisyFit !== null && noisyFit.sse < 9,
+                   noisyFit ? String(noisyFit.sse) : "no fit");
+        this.Check(pinnedFit !== null && pinnedFit.sse > 25,
+                   "the first guess alone stays in its worse basin");
+        this.Check(Math.abs(noisyFit.coefficients[0] - 5.113) < 0.02 &&
+                   Math.abs(noisyFit.coefficients[1] + 0.798) < 0.01 &&
+                   Math.abs(noisyFit.coefficients[2] - 2.911) < 0.02,
+                   JSON.stringify(noisyFit.coefficients));
+
         const expChart = Path.Join(Application.CacheDirectory,
                                    "math-data-exp-test.png");
         Drawing.Save(expChart, 320, 200, (p, width, height) => {
