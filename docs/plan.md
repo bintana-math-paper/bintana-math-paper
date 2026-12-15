@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (250 tests).
+- a widget-free `lib/mathpaper` with a console test suite (251 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -460,7 +460,7 @@ the paper owns instead of a calculator per process.
   SymPy's numbers, so `solve(x^2 + 1 = 0, x)` and `solve(x^3 + 1 = 0, x)`
   (mixed real and complex roots) are pinned with the double factorials.
   `tests/parity/qalculate.json` stays as a frozen historical reference for
-  `judge.py --against`.  The library suite (250 tests) passes with no
+  `judge.py --against`.  The library suite (251 tests) passes with no
   Qalculate anywhere.
 - Done: `tests/editing.sh` passes, including "the name after a Space
   selection", which was open at the removal.  A definite integral with no

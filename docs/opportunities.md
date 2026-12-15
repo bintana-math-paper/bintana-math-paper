@@ -20,7 +20,7 @@ the rest are ordered by what they cost against what they return.
 
 ## Where the project is strong
 
-- The suite is an executable contract: 250 library tests, the golden PDF, and
+- The suite is an executable contract: 251 library tests, the golden PDF, and
   twenty-eight scripts that drive the real window.  It passes.
 - The widget-free library, the worker pass, the per-region cache, the saved
   linear source and the PDF that draws the sheet's own coordinates are the
