@@ -90,7 +90,9 @@ export class SheetView {
                     if (form.findState.hit && form.findState.hit.index === i &&
                         region.type === "text") {
                         const layout = Pdf.textLayout(region, geometry.width,
-                                                      form.file.document.textStyles);
+                                                      form.file.document.textStyles,
+                                                      null, null,
+                                                      form.file.document.mathStyles);
                         const boxes = Pdf.textSelection(layout, form.findState.hit.start,
                                                         form.findState.hit.end);
                         p.Color = "rgba(255, 214, 0, 0.40)";

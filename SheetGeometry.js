@@ -223,7 +223,8 @@ export class SheetGeometry {
         if (region.type === "text") {
             try {
                 return Math.min(width, Math.max(40,
-                    Pdf.textNaturalWidth(region, form.file.document.textStyles) + 2));
+                    Pdf.textNaturalWidth(region, form.file.document.textStyles,
+                                         form.file.document.mathStyles) + 2));
             } catch (error) {
                 return width;
             }

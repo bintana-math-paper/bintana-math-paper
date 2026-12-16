@@ -1452,6 +1452,10 @@
           "text": "Link… (Ctrl+K)"
         },
         {
+          "name": "MnuFormatMath",
+          "text": "Inline math… (Ctrl+Shift+M)"
+        },
+        {
           "name": "MnuFormatUnlink",
           "text": "Remove link (Ctrl+Shift+K)"
         },

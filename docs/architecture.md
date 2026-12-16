@@ -8,7 +8,7 @@ curve is a view recomputed from it.
 
 ```text
 PaperForm
-  ├── TextRegion      plain prose
+  ├── TextRegion      prose, with inline math in a rich paragraph
   ├── DataRegion      CSV table + summary
   ├── MatrixRegion    matrix + one operation
   ├── TableRegion     a grid of text cells
@@ -310,19 +310,32 @@ height the paragraph draws in, in the sheet, the print preview and the PDF.
 `Text`, the `Drawing` painter and a widget's painter share the desktop's font
 resolution, so the measurement holds without a painter.
 
+A block with inline math is laid out by `Pdf.layoutMixedBlock` instead: its
+text runs are still measured by Pango, but each `$…$` is a `MathLayout` box
+scaled to the text style's size and treated as one unbreakable word, wrapped
+with the words into lines and placed on the text baseline with its axis in
+step.  `block.mixed` holds those lines, their text segments and math boxes;
+`Pdf.drawText` draws a math box with `MathLayout.drawBox` in the same
+coordinates, and the caret, hit test and selection read those lines through
+`Pdf.mixedCaret`, `Pdf.mixedIndexAt` and `Pdf.mixedSelection`.  A block with
+no formula keeps Pango's own wrapping and line splitting, so nothing changes
+for ordinary prose.
+
 ### `Rich.js`
 
 The source of a rich region is the file's: `**bold**`, `*italic*`,
 `__underline__`, `~~strikethrough~~`, `^superscript^`, `~subscript~`,
-`[color=#rrggbb]…[/color]`, `[bg=#rrggbb]…[/bg]`, `- ` bullets, `1. `
-numbers and `[label](target)` links, and a backslash before a marker for the
-literal character.  `Rich.parse(source, rich)` turns it into the **model**
-that is read and edited -- `{ text, marks, bullets, numbers, colors, bgs,
-links }`: the visible text with its paragraphs joined by `\n`, a
+`$…$` inline math, `[color=#rrggbb]…[/color]`, `[bg=#rrggbb]…[/bg]`, `- `
+bullets, `1. ` numbers and `[label](target)` links, and a backslash before a
+marker for the literal character.  `Rich.parse(source, rich)` turns it into
+the **model** that is read and edited -- `{ text, marks, bullets, numbers,
+colors, bgs, links, maths }`: the visible text with its paragraphs joined by
+`\n`, a
 `Rich.Bold | Rich.Italic | Rich.Underline | Rich.Strike | Rich.Superscript |
 Rich.Subscript` mark per character, a bullet and a number flag per paragraph,
 a `#rrggbb` colour and
-background per character, and a `{ start, end, target }` per link -- and
+background per character, a `{ start, end, target }` per link, and a
+`{ start, end, source }` per inline formula -- and
 `Rich.serialize(model, rich)` writes it back, closing the markers at each
 paragraph's end and escaping what would read as one.  A plain region's model is
 its source, with links still read.  `Rich.markupRange(model, from, to)` is the
@@ -330,16 +343,21 @@ Pango markup whose laid-out text is exactly that slice, with the link label
 underlined and in `Rich.LinkColor`, the runs bold, italic, underlined, struck
 through, raised or lowered, coloured or highlighted, so an index into a block is an index into
 the model.  `Rich.runs`/`plain`/`pango` read a source directly (the LaTeX
-exporter uses them).  `TextEdit` moves and trims `links`, `colors` and `bgs`
-with the text, and a numbered or bullet paragraph that is split or joined keeps
-its marker.
+exporter uses them).  `TextEdit` moves and trims `links`, `maths`, `colors`
+and `bgs` with the text: an inline formula is one atom to the caret and the
+selection, deleted as a whole by Backspace/Delete, and `math(source)`
+replaces the selection with one (one line, trimmed), while `mathAtSelection`
+answers the source when the selection is exactly a formula.  A numbered or
+bullet paragraph that is split or joined keeps its marker.
 
-`Pdf.textLayout(region, width, styles, [model], [underline])` builds the blocks
-from the model: a run of prose paragraphs is one block and each item a block
-of its own, indented by `Pdf.listIndent` with its bullet or number right
-aligned a `Pdf.markerGap` before its first character, so both kinds of list
-line up; each block knows its `start`..`end` in the model, and a numbered one
-counts its run.
+`Pdf.textLayout(region, width, styles, [model], [underline], [mathStyles])`
+builds the blocks from the model: a run of prose paragraphs is one block and
+each item a block of its own, indented by `Pdf.listIndent` with its bullet or
+number right aligned a `Pdf.markerGap` before its first character, so both
+kinds of list line up; each block knows its `start`..`end` in the model, and
+a numbered one counts its run.  Inline math uses the text style's size and
+the paper's math fonts (`Pdf.inlineMathStyle`), with no color of its own so it
+follows the paragraph's colour.
 A table of contents is a text region with `toc: true`: one block per line,
 its entries are `[heading](#anchor)` and its page number is drawn in a
 column of its own at the region's right, so the link stays on the label.
@@ -349,9 +367,11 @@ is not saved.
 `Pdf.textCaret`, `Pdf.textIndexAt` and `Pdf.textSelection` answer the caret,
 the offset under a point and a selection's rectangles on that same layout
 (`Text.Caret`, `Text.IndexAt` and `Text.Bounds`), from the region's top-left.
-LaTeX writes an `itemize` or `enumerate` list, and `\underline`, `\sout`,
+LaTeX writes an `itemize` or `enumerate` list, `\underline`, `\sout`,
 `\textsuperscript`, `\textsubscript`, `\textcolor` and `\colorbox` for the
-runs.
+runs, and `$…$` for inline math; MathML writes an inline `<math>` for it.
+**Format > Inline math…** (**Ctrl+Shift+M**) opens the formula dialog on a
+prose selection (or an existing formula selected by double-clicking it).
 
 ### `Catalog.js`
 
@@ -753,12 +773,14 @@ and the operations -- insert over the selection, BackSpace/Delete by character
 (never half a surrogate pair) or word, Return (an item continues the list; on
 an empty item it ends it), `- ` + Space or `1. ` + Space as a new item,
 BackSpace at an item's start removing its marker, bold, italic, underline,
-strike, superscript, subscript and a colour on a selection or as the style of
+strike, superscript, subscript, a colour on a selection or as the style of
 what is typed next,
-bullet or numbered items on the selected paragraphs.  A typed character takes
-the marks and colour of the one before it in its paragraph.  A mark, a colour
-or a list turns a plain region rich (its literal stars are escaped, never
-read).  Moves that
+bullet or numbered items on the selected paragraphs, and an inline formula as
+one atom (`math`, `mathAtSelection`): arrow keys step over it, a double click
+selects it, and a selection can wrap all of it.  A typed character takes
+the marks and colour of the one before it in its paragraph.  A mark, a colour,
+a list or an inline formula turns a plain region rich (its literal stars are
+escaped, never read).  Moves that
 need lines (Up/Down, Home/End) are the view's, through the layout.
 
 ### `Mathml.js`

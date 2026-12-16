@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Inline math inside prose.**  A rich text region reads `$…$` as one line
+  of math source (trimmed, `\$` for a dollar; literal in a plain region) and
+  draws it typeset on the paragraph's baseline at the text style's size,
+  wrapping the words and formulas together in the sheet, the PDF, LaTeX
+  (`$…$`) and MathML (inline `<math>`).  `Rich` carries `maths` in its model,
+  `TextEdit` treats a formula as one atom (arrow keys step over it, a double
+  click selects it, Backspace removes it), and **Format > Inline math…** or
+  **Ctrl+Shift+M** opens the dialog for the words selected (or the formula
+  selected again to change it).  The in-process window test's `inline` phase
+  drives the shortcut and dialog.
 - **The in-process window tests now cover 3D plot settings and turns, and C6
   is done.**  The `plot3d` phase opens Insert > 3D plot, drives its real
   settings dialog (S2 translucent, normals, helix path, preview drag, OK),

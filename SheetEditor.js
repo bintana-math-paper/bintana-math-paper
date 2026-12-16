@@ -185,6 +185,7 @@ export class SheetEditor {
             /* The view was loaded when the sheet was built; an undo, a style
              * or a paste may have changed the region since. */
             view.textStyles = form.file.document.textStyles;
+            view.mathStyles = form.file.document.mathStyles;
             view.Load(region);
         } else {
             /* Keep the result line under the formula: it is part of the
@@ -229,6 +230,7 @@ export class SheetEditor {
             view.onResize = () => form.placeSheetEditor();
             view.onFollowLink = (target) => form.followLink(target);
             view.onLink = () => form.openLinkDialog();
+            view.onMath = () => form.openInlineMathDialog();
             view.onTag = () => form.openTagDialog(index);
             view.onHoverLink = (target) => {
                 if (target)

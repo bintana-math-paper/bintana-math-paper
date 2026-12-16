@@ -842,6 +842,76 @@ function* phaseTags(form) {
           File.Load(path).indexOf("detalle := 1") < 0, File.Load(path));
 }
 
+/* Inline math in prose: Ctrl+Shift+M on a selection opens the formula dialog,
+ * the text saves `$…$`, and double-clicking the formula edits its source. */
+function* phaseInlineMath(form) {
+    const path = scratchPath("inline.mpaper");
+    form.newDocument(makeDocument("Inline math", [
+        { type: "text", style: "title", source: "Inline math", page: 1,
+          x: 48, y: 48, width: 499, height: 30 },
+        { type: "text", rich: true, source: "Area is base and more.", page: 1,
+          x: 48, y: 84, width: 499, height: 30 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "text", "Area is base and more.");
+    check("the prose region exists", index >= 0, String(index));
+    if (index < 0) return;
+    const rect = form.sheetRect(index);
+    form.PageCanvas_DblClick(rect.x + rect.width / 2,
+                             rect.y + rect.height / 2, 1, false, false);
+    yield;
+    check("double-clicking the paragraph edits it in place",
+          !!form.session.edit && form.session.edit.text,
+          form.Status.Text);
+    if (!form.session.edit || !form.session.edit.text) return;
+    const view = form.session.edit.view;
+    const at = view.edit.text.indexOf("base");
+    view.edit.moveTo(at);
+    view.edit.moveTo(at + 4, true);
+    view.TextCanvas_KeyPress("m", true, true, false);
+    let dlg = yield* nextForm(form);
+    check("Ctrl+Shift+M opens the inline math dialog",
+          !!dlg && dlg.Text === "Inline math",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    eq("the dialog starts with the selected text", dlg.TxtValue.Text, "base");
+    dlg.TxtValue.Text = "b^2";
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    eq("the selection became $b^2$", view.edit.source,
+       "Area is $b^2$ and more.");
+    check("the paragraph lays out a mixed block",
+          !!view.layout().blocks[0].mixed, view.edit.source);
+    view.edit.selectWord(view.edit.maths[0].start);
+    view.TextCanvas_KeyPress("m", true, true, false);
+    dlg = yield* nextForm(form);
+    check("selecting the formula opens the dialog again", !!dlg,
+          "no active form");
+    if (!dlg) return;
+    eq("the dialog shows the existing formula", dlg.TxtValue.Text, "b^2");
+    dlg.TxtValue.Text = "c^2";
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    eq("the formula was replaced", view.edit.source,
+       "Area is $c^2$ and more.");
+    view.TextCanvas_KeyPress("Escape", false, false, false);
+    yield* until(() => !form.session.edit);
+    const region = form.file.document.regions[index];
+    eq("the region keeps the inline math source", region.source,
+       "Area is $c^2$ and more.");
+    eq("and stays rich", region.rich, true);
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    let savedText = null;
+    for (const item of saved.regions)
+        if (item.type === "text" && item.style === "body")
+            savedText = item;
+    check("the saved paper keeps the inline math",
+          !!savedText && savedText.source === "Area is $c^2$ and more." &&
+          savedText.rich === true, JSON.stringify(savedText));
+}
+
 function canvasPoint(form, page, x, y) {
     const zoom = form.sheetZoom();
     const size = form.sheetSize();
@@ -1310,6 +1380,7 @@ const phases = [
     ["steps", phaseSteps],
     ["group", phaseGroup],
     ["tags", phaseTags],
+    ["inline", phaseInlineMath],
     ["palette", phasePalette],
     ["undo", phaseUndo],
     ["untitled", phaseUntitled],

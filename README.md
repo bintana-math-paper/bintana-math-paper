@@ -55,7 +55,8 @@ the giacflow library and starts the application.
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break, table of contents), **Format** (result, plot, equation and
   text styles, bold/italic/underline/strikethrough/superscript/subscript, bullet and numbered
-  lists, text colour and highlight, links and region tags, text alignment, *Align and distribute
+  lists, text colour and highlight, links, inline math and region tags,
+  text alignment, *Align and distribute
   regions*, group/ungroup and *Separate overlapping regions*), **Math** (Calculate now, Automatic
   calculation, Simplify, Expand, Factor) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
@@ -75,7 +76,9 @@ the giacflow library and starts the application.
   the selection: a paragraph's style, bold, italic, underline, strikethrough,
   superscript, subscript, bullet and numbered lists, text colour, highlight,
   a link to the selected words and alignment; a
-  formula's result format; the paper's significant digits.
+  formula's result format; the paper's significant digits.  **Format >
+  Inline math…** (**Ctrl+Shift+M**) puts a typeset formula inside the
+  paragraph being edited, as `$…$` in the source.
 - **Templates and examples**, apart.  **File > Templates** opens a starting
   point (units, a solve block, an ODE, data, a plot, a multivariable calculus sheet or a
   blank paper) as an untitled paper that can be changed and saved.  **File > Examples** opens the
@@ -257,10 +260,16 @@ the giacflow library and starts the application.
   subscript, and the format bar or **Format** also sets a **text colour** and
   a **highlight**; `- ` at the start of a paragraph or **Ctrl+Shift+L** makes
   a bullet item, and `1. ` or **Ctrl+Shift+O** a numbered one, that Return
-  continues and a second Return ends.  The file keeps `**bold**`, `*italic*`,
+  continues and a second Return ends.  Math sits inside the prose too:
+  select the words, or put the caret where the formula goes, and **Format >
+  Inline math…** (**Ctrl+Shift+M**) turns them into `$x^2$`; the formula is
+  drawn typeset on the line at the paragraph's size in the sheet, the PDF
+  and the LaTeX and MathML exports, and double-clicking it with the paragraph
+  and Ctrl+Shift+M edits its source.  It is notation, not evaluated.  The
+  file keeps `**bold**`, `*italic*`,
   `__underline__`, `~~strikethrough~~`, `^superscript^`, `~subscript~`,
-  `[color=#e01b24]…[/color]`, `[bg=#fff3a3]…[/bg]`, `- ` and `1. ` markers,
-  with a backslash for a literal one.  A paragraph can also carry links:
+  `$…$`, `[color=#e01b24]…[/color]`, `[bg=#fff3a3]…[/bg]`, `- ` and `1. `
+  markers, with a backslash for a literal one.  A paragraph can also carry links:
   `[label](https://example.com)` opens outside, `[label](#metodo)` goes to
   the bookmark of that title or heading and `[label](#page:3)` to a page;
   any region can instead carry a **tag** (**Ctrl+Shift+T** or the context

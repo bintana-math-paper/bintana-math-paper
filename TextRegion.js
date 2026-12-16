@@ -80,12 +80,42 @@ class TextRegion extends Component {
             for (let i = 0; i < text.length; i++)
                 added.push(mark);
             marks.splice(at, 0, ...added);
-            model = { text: model.text.slice(0, at) + text + model.text.slice(at),
-                      marks: marks, bullets: model.bullets };
+            const colours = Array.isArray(model.colors)
+                          ? model.colors.slice() : [];
+            const highlights = Array.isArray(model.bgs) ? model.bgs.slice() : [];
+            if (colours.length) {
+                const addedColors = [];
+                for (let i = 0; i < text.length; i++)
+                    addedColors.push(this.edit.colorAt("color", at));
+                colours.splice(at, 0, ...addedColors);
+            }
+            if (highlights.length) {
+                const addedBgs = [];
+                for (let i = 0; i < text.length; i++)
+                    addedBgs.push(this.edit.colorAt("bg", at));
+                highlights.splice(at, 0, ...addedBgs);
+            }
+            const maths = Array.isArray(model.maths)
+                        ? model.maths.map((span) => span.start >= at
+                            ? { start: span.start + text.length,
+                                end: span.end + text.length,
+                                source: span.source }
+                            : { start: span.start, end: span.end,
+                                source: span.source })
+                        : [];
+            const next = { ...model,
+                           text: model.text.slice(0, at) + text +
+                                 model.text.slice(at),
+                           marks: marks, maths: maths };
+            if (colours.length)
+                next.colors = colours;
+            if (highlights.length)
+                next.bgs = highlights;
+            model = next;
             underline = [at, at + text.length];
         }
         return Pdf.textLayout(region, this.regionWidth(), this.textStyles,
-                              model, underline);
+                              model, underline, this.mathStyles);
     }
 
     /* The height the paragraph takes on the page, in points. */
@@ -311,6 +341,11 @@ class TextRegion extends Component {
                 return true;
             }
             if (k === "k" && shift) { this.applyLink(""); return true; }
+            if (k === "m" && shift) {
+                if (this.onMath)
+                    this.onMath();
+                return true;
+            }
             if (k === "t" && shift) {
                 if (this.onTag)
                     this.onTag();
@@ -427,6 +462,17 @@ class TextRegion extends Component {
         this.closeGroup();
         this.changed();
         return linked;
+    }
+
+    /* The selection (or the caret) becomes an inline formula, as one undo
+     * step. */
+    applyMath(source) {
+        this.closeGroup();
+        this.beginChange();
+        const added = this.edit.math(source);
+        this.closeGroup();
+        this.changed();
+        return added;
     }
 
     /* Up and Down keep the caret's x on the next line, as long as the

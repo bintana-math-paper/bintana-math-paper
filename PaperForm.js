@@ -255,8 +255,8 @@ class PaperForm extends Form {
             "MnuInsertOde", "MnuInsertFunction", "MnuInsertUnit",
             "MnuInsertGreek", "MnuInsertPage",
             "MnuFormatResult", "MnuFormatPlot", "MnuFormatCrop",
-            "MnuFormatEquation", "MnuFormatText", "MnuFormatBold",
-            "MnuFormatItalic", "MnuFormatList",
+            "MnuFormatEquation", "MnuFormatText", "MnuFormatMath",
+            "MnuFormatBold", "MnuFormatItalic", "MnuFormatList",
             "MnuFormatAlignLeft", "MnuFormatAlignCenter",
             "MnuFormatAlignRight",
             "MnuFormatRegionsLeft", "MnuFormatRegionsTop",
@@ -1209,7 +1209,8 @@ class PaperForm extends Form {
         if (!model.links || !model.links.length)
             return null;
         const layout = Pdf.textLayout(region, geometry.width,
-                                      this.file.document.textStyles, model);
+                                      this.file.document.textStyles, model,
+                                      null, this.file.document.mathStyles);
         const offset = Pdf.textIndexAt(layout, point.x - geometry.x,
                                        point.y - geometry.y);
         for (let i = 0; i < model.links.length; i++) {
@@ -1328,8 +1329,14 @@ class PaperForm extends Form {
     openLinkDialog() {
         return PaperFormat.openLinkDialog(this);
     }
+    openInlineMathDialog() {
+        return PaperFormat.openInlineMathDialog(this);
+    }
     openTagDialog(index) {
         return PaperFormat.openTagDialog(this, index);
+    }
+    MnuFormatMath_Click() {
+        return PaperFormat.MnuFormatMath_Click(this);
     }
     colorBar(kind, value) {
         return PaperFormat.colorBar(this, kind, value);

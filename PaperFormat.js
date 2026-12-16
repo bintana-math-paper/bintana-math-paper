@@ -261,6 +261,36 @@ export class PaperFormat {
         });
     }
 
+    /* Put linear math inside the prose being edited: the selection becomes
+     * `$…$` (or its source, when it already was one), and with no selection
+     * the formula is inserted at the caret. */
+    static openInlineMathDialog(form) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        if (!(form.session.edit && form.session.edit.text)) {
+            form.Status.Text = "Edit a paragraph to put math inside it";
+            return;
+        }
+        const view = form.session.edit.view;
+        const edit = view.edit;
+        const current = edit.mathAtSelection();
+        const initial = current ||
+                        (edit.hasSelection ? edit.selectedText : "");
+        AskText.Prompt("Formula inside the text", (source) => {
+            if (!view.applyMath(source)) {
+                form.Status.Text = "Write a one-line formula";
+                return;
+            }
+            view.SetFocusHere();
+            form.file.dirty = true;
+            form.Status.Text = "Inline math: " + source;
+        }, { Title: "Inline math", Initial: initial });
+    }
+
+    static MnuFormatMath_Click(form) {
+        PaperFormat.openInlineMathDialog(form);
+    }
+
     /* Edit or remove the selected region's tag, the name its `#tag` links
      * use. */
     static openTagDialog(form, index) {

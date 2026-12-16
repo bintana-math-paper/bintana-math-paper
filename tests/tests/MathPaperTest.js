@@ -5998,6 +5998,129 @@ class MathPaperTest extends Test {
         this.Eq(Rich.markup("1. one\n2. two"), "1. one\n2. two");
     }
 
+    /* Inline math: `$…$` in rich prose, its model and source round trip,
+     * the atom the editor moves over, the mixed draw and its exports. */
+    testInlineMath() {
+        const model = Rich.parse("Energy $E = m c^2$ and \\$5.", true);
+        this.Eq(model.text, "Energy E = m c^2 and $5.");
+        this.Eq(model.maths.length, 1);
+        this.Eq(model.maths[0].source, "E = m c^2");
+        this.Eq(model.maths[0].start, 7);
+        this.Eq(model.text.slice(model.maths[0].start, model.maths[0].end),
+                "E = m c^2");
+        this.Eq(Rich.serialize(model, true),
+                "Energy $E = m c^2$ and \\$5.");
+        this.Eq(Rich.plain("Energy $E = m c^2$ and \\$5."),
+                "Energy E = m c^2 and $5.");
+        this.Eq(Rich.parse("a $ b", true).maths.length, 0);
+        this.Eq(Rich.parse("a $$ b", true).maths.length, 0);
+        const dollar = Rich.parse("cost $a \\$ b$", true);
+        this.Eq(dollar.maths.length, 1);
+        this.Eq(dollar.maths[0].source, "a $ b");
+        this.Eq(Rich.serialize(dollar, true), "cost $a \\$ b$");
+        this.Eq(Rich.parse("a $x$ b", false).maths.length, 0);
+        this.Eq(Rich.serialize(Rich.parse("a $x$ b", false), false),
+                "a $x$ b");
+
+        const edit = new TextEdit("The area is base times height.", true);
+        const at = edit.text.indexOf("base");
+        edit.moveTo(at);
+        edit.moveTo(edit.text.indexOf("."), true);
+        this.Check(edit.math("b*h"), "the selection became inline math");
+        this.Eq(edit.source, "The area is $b*h$.");
+        this.Eq(edit.maths[0].source, "b*h");
+        const after = edit.caret;
+        edit.left(false, false);
+        this.Eq(edit.caret, edit.maths[0].start);
+        edit.left(false, false);
+        this.Eq(edit.caret, edit.maths[0].start - 1);
+        edit.right(false, false);
+        this.Eq(edit.caret, edit.maths[0].start);
+        edit.right(false, false);
+        this.Eq(edit.caret, edit.maths[0].end);
+        this.Eq(edit.caret, after);
+
+        edit.selectWord(edit.maths[0].start);
+        this.Eq(edit.selectedText, "b*h");
+        this.Eq(edit.mathAtSelection(), "b*h");
+        edit.math("b*h/2");
+        this.Eq(edit.source, "The area is $b*h/2$.");
+        edit.selectAll();
+        edit.insert("plain");
+        this.Eq(edit.source, "plain");
+        this.Eq(edit.maths.length, 0);
+
+        const atom = new TextEdit("value $x^2$ now", true);
+        atom.moveTo(atom.text.indexOf("x^2") + 3);
+        atom.backspace(false);
+        this.Eq(atom.source, "value  now");
+
+        const second = new TextEdit("value $x^2$ now", true);
+        second.moveTo(second.text.indexOf("x^2"));
+        second.deleteForward(false);
+        this.Eq(second.source, "value  now");
+
+        const styles = Document.defaultTextStyles();
+        const mathStyles = Document.defaultMathStyles();
+        const region = { type: "text", rich: true, style: "body",
+                         align: "left",
+                         source: "The area of $x^2 + y^2$ is $1/2$ of the circle." };
+        const layout = Pdf.textLayout(region, 320, styles, null, null,
+                                      mathStyles);
+        const block = layout.blocks[0];
+        this.Check(!!block.mixed, "the paragraph has a mixed layout");
+        this.Check(block.mixed.lines.length >= 1, "the mixed paragraph has lines");
+        const spans = layout.model.maths;
+        this.Eq(spans.length, 2);
+        const start = Pdf.textCaret(layout, spans[0].start);
+        const end = Pdf.textCaret(layout, spans[0].end);
+        this.Check(end.x > start.x + 5, "the first formula takes room");
+        const hit = Pdf.textIndexAt(layout,
+                                    (start.x + end.x) / 2,
+                                    start.y + start.height / 2);
+        this.Check(hit === spans[0].start || hit === spans[0].end,
+                   "a click inside the formula lands on its edge: " + hit);
+        const boxes = Pdf.textSelection(layout, spans[0].start, spans[0].end);
+        this.Check(boxes.length >= 1 && boxes[0].width > 5,
+                   "the formula has a selection box");
+        const narrow = Pdf.textLayout(region, 140, styles, null, null,
+                                      mathStyles);
+        this.Check(narrow.blocks[0].mixed.lines.length > 1,
+                   "the text wraps around the formulas");
+        this.Check(narrow.height > layout.height,
+                   "the wrapped paragraph is taller");
+
+        const document = this.doc();
+        document.regions.push({ ...region, page: 1, x: 48, y: 100,
+                                width: 320, height: layout.height });
+        const saved = Document.parse(document.toJSON());
+        this.Eq(saved.regions[0].source, region.source);
+        this.Eq(saved.regions[0].rich, true);
+
+        const tex = Latex.document(document);
+        this.Check(tex.indexOf("$x^{2} + y^{2}$") >= 0, tex);
+        this.Check(tex.indexOf("\\frac{1}{2}") >= 0, tex);
+        const html = Mathml.document(document);
+        this.Check(html.indexOf('display="inline"') >= 0, html);
+        this.Check(html.indexOf("<msup>") >= 0, html);
+        this.Check(html.indexOf("<mfrac>") >= 0, html);
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-inline-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the inline-math PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the inline-math PDF was written");
+        File.Delete(path);
+
+        const png = Path.Join(Application.CacheDirectory,
+                              "math-inline-test.png");
+        Drawing.Save(png, 340, 180, (p, width, height) => {
+            Pdf.drawText(p, layout, 10, 10);
+        });
+        this.Check(File.Info(png).Size > 0, "the inline math drew a PNG");
+        File.Delete(png);
+    }
+
     testTextEdit() {
         const edit = new TextEdit("hello", false);
         this.Eq(edit.caret, 5);

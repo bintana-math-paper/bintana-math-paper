@@ -61,6 +61,7 @@ export class ShortcutsForm extends Form {
                 ["Ctrl+Shift+Up / Ctrl+Shift+Down", "Superscript / subscript"],
                 ["Ctrl+Shift+L / Ctrl+Shift+O", "Bullet / numbered list"],
                 ["Ctrl+K / Ctrl+Shift+K", "Link the selection / remove its link"],
+                ["Ctrl+Shift+M", "Inline math in the paragraph"],
                 ["Ctrl+Shift+T", "Tag the selected region"],
                 ["- and Space", "Start a bullet item"],
                 ["1. and Space", "Start a numbered item"],

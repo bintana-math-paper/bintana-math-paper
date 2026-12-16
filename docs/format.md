@@ -173,8 +173,8 @@ it wants the metadata title on the page.
 ### `text`
 
 Prose.  One text region can hold paragraphs, inline bold, italic, underline,
-strikethrough, superscript, subscript and coloured runs, and bullet or
-numbered lists.
+strikethrough, superscript, subscript, coloured runs, inline math and bullet
+or numbered lists.
 
 | field | type | default | meaning |
 |---|---|---|---|
@@ -197,6 +197,12 @@ With `rich: false` the source is literal text.  With `rich: true`:
 - `**bold**`, `*italic*`, `__underline__`, `~~strikethrough~~`,
   `^superscript^` and `~subscript~` toggle; superscript and subscript replace
   each other;
+- `$…$` is inline math: the text between the dollars is one line of the
+  paper's math source (trimmed, with `\$` for a dollar sign) and is drawn
+  typeset inside the paragraph at the text style's size, on the line's
+  baseline.  It is notation, not a definition or an expression: it is not
+  evaluated and does not enter the names.  With `rich: false` the dollars are
+  literal text;
 - `[color=#rrggbb]…[/color]` and `[bg=#rrggbb]…[/bg]` set a run's text colour
   and its background (a highlight); both may nest, and the application writes
   the colour as `#rrggbb`;
@@ -204,15 +210,19 @@ With `rich: false` the source is literal text.  With `rich: true`:
   `1. ` a numbered item.  Consecutive numbered paragraphs count from one; a
   bullet or prose starts a new count, and the number in the source is rewritten
   to the one the page shows;
-- `\*`, `\-`, `\_`, `\~`, `\^`, `\.`, `\[`, `\]` and `\\` are the literal
-  character;
+- `\*`, `\-`, `\_`, `\~`, `\^`, `\$`, `\.`, `\[`, `\]` and `\\` are the
+  literal character;
 - markers toggle within the prose; the application closes them at the end of
   each paragraph, and a list item starts with no marks.
 
-Bold, italic, underline, strike, superscript, subscript, colour, a highlight
-and a list also make a region rich when edited in the application, so `rich`
-is an input, not a decoration.  A paragraph that only looks like a list marker is escaped:
-`\- not an item` and `2026\. was a year`.
+Bold, italic, underline, strike, superscript, subscript, inline math, colour,
+a highlight and a list also make a region rich when edited in the
+application, so `rich` is an input, not a decoration.  A paragraph that only
+looks like a list marker is escaped: `\- not an item` and `2026\. was a year`.
+Inline math is edited through **Format > Inline math…** (**Ctrl+Shift+M**),
+which replaces the selected words (or the formula already selected) with
+`$…$`; the PDF draws the paragraph's text and formulas on the same lines and
+the LaTeX and MathML exports write the formulas as `$…$` and inline `<math>`.
 
 ### Links and tags
 
