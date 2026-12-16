@@ -77,16 +77,16 @@ the giacflow library and starts the application.
   a link to the selected words and alignment; a
   formula's result format; the paper's significant digits.
 - **Templates and examples**, apart.  **File > Templates** opens a starting
-  point (units, a solve block, an ODE, data, a plot or a blank paper) as an
-  untitled paper that can be changed and saved.  **File > Examples** opens the
+  point (units, a solve block, an ODE, data, a plot, a Cálculo 3 sheet or a
+  blank paper) as an untitled paper that can be changed and saved.  **File > Examples** opens the
   shipped papers read-only, with a bar under the toolbars that says so and an
   **Edit a copy** button that makes an untitled copy; the example file is never
   written.  The
   `physics-sampler.mpaper` example is a seven-problem tour of a first physics
   course, with drawings, live graphs and an English text.
 - A **sidebar with two tabs**.  *Math* is the palette in folding groups
-  (Calculator, Evaluation, Comparison, Calculus, Matrix, Functions, Units,
-  Greek, Graph, Boolean, Programming, Symbolic), built from `Catalog`; a
+  (Calculator, Evaluation, Comparison, Calculus, Calculus 3, Matrix, Functions,
+  Units, Greek, Graph, Boolean, Programming, Symbolic), built from `Catalog`; a
   button goes into the open formula,
   types a letter into open prose, or **starts a new formula at the
   crosshair** with empty slots, as in Mathcad.  *Pages* shows a thumbnail of

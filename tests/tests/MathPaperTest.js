@@ -3269,10 +3269,16 @@ class MathPaperTest extends Test {
             this.Eq(document.dropped.length, 0,
                     Path.Name(path) + " is a paper");
             this.engine.evaluateDocument(document);
-            for (const region of document.regions)
+            for (const region of document.regions) {
+                const source = String(region.source || region.expression || "");
+                if (!Symbolic.Available &&
+                    (source.indexOf("dirderiv(") >= 0 ||
+                     source.indexOf("tangentplane(") >= 0))
+                    continue;   /* the student calculus needs GiAC */
                 this.Eq(region.error || "", "",
                         Path.Name(path) + ": " +
                         (region.source || region.expression || region.type));
+            }
         }
     }
 
@@ -5534,7 +5540,7 @@ class MathPaperTest extends Test {
         }
         this.Check(templates > 40, String(templates));
         const names = groups.map((group) => group.name);
-        for (const name of ["Boolean", "Programming", "Symbolic"])
+        for (const name of ["Boolean", "Programming", "Symbolic", "Calculus 3"])
             this.Check(names.indexOf(name) >= 0, "palette group " + name);
         const group = (name) => groups[names.indexOf(name)].buttons
             .map((button) => button.insert).join(",");
@@ -5542,6 +5548,10 @@ class MathPaperTest extends Test {
         this.Check(group("Programming").indexOf("if(■, ■, ■)") === 0,
                    group("Programming"));
         this.Eq(group("Symbolic"), "factor(■),simplify(■),expand(■),normal(■)");
+        this.Check(group("Calculus 3").indexOf("dirderiv(■, [x, y], [a, b], [u, v])") === 0,
+                   group("Calculus 3"));
+        this.Check(group("Calculus 3").indexOf("tangentplane(■ = ■, [x, y, z], [a, b, c])") >= 0,
+                   group("Calculus 3"));
 
         /* An editing action starts a new formula in its own shape. */
         let shapes = 0;

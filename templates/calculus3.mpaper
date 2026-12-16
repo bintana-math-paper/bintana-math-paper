@@ -1,0 +1,14 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Calculus 3: directional derivative and tangent plane",
+  "precision": 10,
+  "regions": [
+    { "type": "text", "style": "title", "source": "Calculus 3: directional derivative and tangent plane" },
+    { "type": "text", "source": "dirderiv(f, [x, y], [a, b], v) is the directional derivative of f at P = (a, b) along v; v is normalized inside. Select a formula and choose Math > Show steps (or right-click) for the formula card and the worked chain." },
+    { "type": "math", "source": "dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4]) =" },
+    { "type": "text", "source": "tangentplane(f, [x, y], [a, b]) answers the tangent plane z = f(a, b) + ...; with an equation in x, y, z it answers an implicit surface's tangent plane at a point on the surface." },
+    { "type": "math", "source": "tangentplane(x^2 + y^2, [x, y], [1, 2]) =" },
+    { "type": "math", "source": "tangentplane(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3]) =" },
+    { "type": "text", "source": "The paper's core also has grad(f, [x, y]), dot, norm, diff, hessian and laplacian; dirderiv and tangentplane are the student helpers on top of them." }
+  ]
+}
