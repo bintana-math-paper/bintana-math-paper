@@ -9,7 +9,10 @@
   soft-wrapped line to the column, leaving each paragraph's last line and
   lines ended by `\n` on the left; plain prose, rich runs and inline math all
   use it, and the caret, hit test and selection account for the stretched
-  spaces.  `testJustifiedText` and the `justify` UI phase pin it.
+  spaces.  Every soft-wrapped line is drawn word by word, even one whose
+  measured tokens happen to fill the column exactly, so the sheet's hinted
+  glyphs cannot push its last word past the margin.  `testJustifiedText` and
+  the `justify` UI phase pin it.
 - **The 2D editor's Space grows through an outer call or wrapper.**  Selecting
   `sqrt(x^2 + y^2)` now reaches the whole `sqrt` call (not only its radicand)
   and outlines the whole root, sign and bar included (`outer` bounds on its

@@ -6212,6 +6212,17 @@ class MathPaperTest extends Test {
         this.Check(Math.abs(right.x + right.width - block.options.Width) < 1,
                    "the justified line reaches the right edge: " +
                    JSON.stringify(right));
+        /* Every soft-wrapped line is drawn word by word, including one whose
+         * measured tokens happen to fill the column exactly, so the sheet's
+         * hinted glyphs do not push its last word past the margin. */
+        for (let l = 0; l < block.mixed.lines.length - 1; l++) {
+            const line = block.mixed.lines[l];
+            this.Check(line.segments.length > 1,
+                       "wrapped line " + l + " is tokenized");
+            const edge = line.segments[line.segments.length - 1];
+            this.Check(edge.x + edge.width <= block.options.Width + 0.01,
+                       "wrapped line " + l + " stays inside the column");
+        }
         const started = Pdf.textCaret(layout, 0);
         this.Eq(started.x, 0);
         const boxes = Pdf.textSelection(layout, 0, 24);
