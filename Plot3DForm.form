@@ -60,7 +60,8 @@
               "Surfaces",
               "Space",
               "Marks",
-              "Level curves"
+              "Level curves",
+              "Tangent plane"
             ],
             "HExpand": true,
             "VExpand": true
@@ -1115,6 +1116,100 @@
                     "Tooltip": "Critical points on the four edges of the range (Lagrange)",
                     "AccessibleName": "Mark the critical points on the boundary"
                   }
+                }
+              ]
+            },
+            {
+              "type": "Panel",
+              "name": "TangentPage",
+              "properties": {
+                "Arrangement": "Vertical",
+                "Spacing": 8,
+                "HAlign": "Fill",
+                "Margin": 12,
+                "HExpand": true,
+                "VExpand": true
+              },
+              "children": [
+                {
+                  "type": "Label",
+                  "name": "LblTangent",
+                  "properties": {
+                    "Text": "A plane tangent to a surface at a point: write x, y for z = f(x, y), or x, y, z on an implicit surface.",
+                    "VAlign": "Center",
+                    "Style": "dim-label",
+                    "Wrap": true,
+                    "HExpand": true
+                  }
+                },
+                {
+                  "type": "Panel",
+                  "name": "TangentRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "CheckButton",
+                      "name": "ChkTangent",
+                      "properties": {
+                        "Width": 150,
+                        "Height": 34,
+                        "Text": "Tangent plane of",
+                        "Tooltip": "Draw the plane tangent to the chosen surface at the point below",
+                        "AccessibleName": "Draw a tangent plane"
+                      }
+                    },
+                    {
+                      "type": "ComboBox",
+                      "name": "TangentOf",
+                      "properties": {
+                        "Width": 80,
+                        "Height": 34,
+                        "Items": [
+                          "S1",
+                          "S2",
+                          "S3"
+                        ],
+                        "Index": 0,
+                        "Tooltip": "The surface the tangent plane touches",
+                        "AccessibleName": "Surface of the tangent plane"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "TangentAtRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 8,
+                    "HAlign": "Fill"
+                  },
+                  "children": [
+                    {
+                      "type": "Label",
+                      "name": "LblTangentAt",
+                      "properties": {
+                        "Width": 70,
+                        "Text": "at",
+                        "VAlign": "Center"
+                      }
+                    },
+                    {
+                      "type": "TextBox",
+                      "name": "TangentAt",
+                      "properties": {
+                        "Height": 34,
+                        "Placeholder": "x, y",
+                        "Tooltip": "The point of tangency: x, y for an explicit surface, or x, y, z on an implicit surface",
+                        "AccessibleName": "Tangent plane point",
+                        "HExpand": true
+                      }
+                    }
+                  ]
                 }
               ]
             }

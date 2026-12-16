@@ -77,7 +77,7 @@ The region kinds are:
 | `image` | `data` (base64), `pixelWidth`, `pixelHeight`, `crop`, `alt`; display size in the region geometry |
 | document | `title`, `precision` (1–15, default 10), `margin` (24–96 pt, default 48) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
-| `plot3d` | `title`, `surfaces`, `curve`, `range`, `points`, `references`, `panel`; `view` beside them |
+| `plot3d` | `title`, `surfaces`, `curve`, `range`, `points`, `references`, `levels`, `tangent`, `panel`; `view` beside them |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
 | `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
 
@@ -1808,6 +1808,13 @@ power of ten that gives five values strictly inside the function's range
 clipped to z), and each level as `Scene3D.levelSet` of `f − c`
 (`Scene3D.contour` when `f` does not compile), cut at a disc domain's edge
 and lifted to `z = c`.  The gradient is a central difference.
+`tangentPlane` serves `tangent`: for an explicit `z = f(x, y)` it evaluates
+`f` and its gradient at `x, y`, and for an implicit surface or cylinder its
+gradient at `x, y, z` (refusing a point off the surface); the normal is
+normalized and a large square in the plane, marked `param: true` so the
+drawer clips it to the box, is added as a translucent `tangent` surface with
+its point `P` marked.  `Plot3D` draws it in the depth order like any other
+surface and the key names the surface it touches.
 `criticalPoints` seeds Newton on ∇f (numerical Hessian) from each cell of a
 48 × 48 grid where both partial derivatives change sign, takes a root at a
 nearby half-integer point when that point's gradient is as small (the exact

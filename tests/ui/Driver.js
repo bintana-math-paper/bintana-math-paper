@@ -1188,7 +1188,13 @@ function* phasePlot3d(form) {
     dlg.See2.Active = true;
     dlg.Normal2.Index = 1;
     dlg.PointsText.Text = "H: (2cos(t), 2sin(t), t/2), 0 <= t <= 2pi";
+    dlg.ChkTangent.Active = true;
+    dlg.TangentAt.Text = "1, 1";
     yield;
+    yield* until(() => !!dlg.data && !!dlg.data.scene && !!dlg.data.scene.tangent, 200);
+    check("the tangent plane is in the preview",
+          !!dlg.data && !!dlg.data.scene && !!dlg.data.scene.tangent,
+          dlg.PreviewStatus.Text);
     dlg.Preview_MouseDown(800, 250, 1);
     dlg.Preview_MouseMove(780, 235);
     dlg.Preview_MouseMove(750, 220);
@@ -1213,11 +1219,15 @@ function* phasePlot3d(form) {
           Array.isArray(region.view.rotation), JSON.stringify(region.view));
     eq("S2 is translucent", region.surfaces[1].translucent, true);
     eq("S2 has normals", region.surfaces[1].normal, "n");
+    eq("the tangent plane is saved with its point", region.tangent && region.tangent.at, "1, 1");
     check("the helix is a path", !!region.paths && region.paths.length === 1 &&
           region.paths[0].label === "H", JSON.stringify(region.paths));
 
     yield* until(() => !Engine.passing && !!region.scene, 400);
     check("the scene was built", !!region.scene, "no scene");
+    check("the scene has the tangent plane", !!region.scene && !!region.scene.tangent &&
+          region.scene.surfaces.some((surface) => surface.kind === "tangent"),
+          "no tangent plane");
     if (form.pageSelection !== plotIndex)
         yield* clickRegion(form, plotIndex, 1);
     const before = region.view.rotation.slice();

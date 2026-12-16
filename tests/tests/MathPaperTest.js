@@ -8377,6 +8377,64 @@ class MathPaperTest extends Test {
     /* A compiled surface is sampled finely; its outline is drawn where it
      * turns from the viewer: on the paraboloid, where the true normal is
      * square to the line of sight. */
+    /* A tangent plane on a plot3d: explicit z = f(x, y) from x, y, an
+     * implicit surface from x, y, z on it; the plane is drawn, marked at P,
+     * named in the key and saved with its surface index mapped. */
+    testPlot3DTangentPlane() {
+        const document = this.doc();
+        const explicit = this.plot3d([{ equation: "z = x^2 + y^2" }], {
+            range: { x: [-2, 2], y: [-2, 2], z: [-1, 9] },
+            tangent: { of: 0, at: "1, 1" }, curve: null });
+        document.regions.push(explicit);
+        this.engine.evaluateDocument(document);
+        this.Eq(explicit.error, "");
+        this.Check(!!explicit.scene.tangent, "the explicit tangent plane is built");
+        if (explicit.scene.tangent) {
+            const t = explicit.scene.tangent;
+            this.Check(Math.abs(t.at[2] - 2) < 1e-6, "z = f(1, 1) = 2");
+            this.Check(Math.abs(t.normal[0] + 2 / 3) < 1e-5 &&
+                       Math.abs(t.normal[1] + 2 / 3) < 1e-5 &&
+                       Math.abs(t.normal[2] - 1 / 3) < 1e-5,
+                       "the normal is (-2, -2, 1) normalized: " + t.normal.join(","));
+        }
+        this.Check(explicit.scene.surfaces.some((s) => s.kind === "tangent"),
+                   "the plane is a surface of the scene");
+        const png = Path.Join(Application.CacheDirectory, "math-plot3d-tangent.png");
+        Drawing.Save(png, 800, 480, (p, w, h) => Plot3D.drawRegion(p, w, h, explicit));
+        this.Check(File.Info(png).Size > 20000, "the tangent plane draws");
+        File.Delete(png);
+        const restored = Scene3D.fromData(JSON.parse(JSON.stringify(explicit.scene.toData())));
+        this.Check(restored.surfaces.some((s) => s.kind === "tangent") &&
+                   !!restored.tangent, "the tangent plane survives the scene round trip");
+
+        const implicitDoc = this.doc();
+        const implicit = this.plot3d([{ equation: "x^2 + y^2 + z^2 = 9" }], {
+            range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] },
+            tangent: { of: 0, at: "1, 2, 2" }, curve: null });
+        implicitDoc.regions.push(implicit);
+        this.engine.evaluateDocument(implicitDoc);
+        this.Eq(implicit.error, "");
+        this.Check(!!implicit.scene.tangent &&
+                   Math.abs(implicit.scene.tangent.normal[0] - 1 / 3) < 1e-5 &&
+                   Math.abs(implicit.scene.tangent.normal[1] - 2 / 3) < 1e-5 &&
+                   Math.abs(implicit.scene.tangent.normal[2] - 2 / 3) < 1e-5,
+                   "the implicit normal is the gradient");
+        const off = this.plot3d([{ equation: "x^2 + y^2 + z^2 = 9" }], {
+            range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] },
+            tangent: { of: 0, at: "1, 2, 3" }, curve: null });
+        const offDoc = this.doc();
+        offDoc.regions.push(off);
+        this.engine.evaluateDocument(offDoc);
+        this.Check(off.error.indexOf("not on") >= 0, off.error);
+        const mapped = Document.plot3dValue({
+            type: "plot3d",
+            surfaces: [{ equation: "" }, { equation: "z = x^2 + y^2" }],
+            tangent: { of: 1, at: "1, 1" } });
+        this.Eq(mapped.tangent.of, 0, "the tangent plane's surface index follows the kept list");
+        this.Check(Plot3D.describe(explicit).some((line) => line.indexOf("tangent plane") >= 0),
+                   "the description names the tangent plane");
+    }
+
     testPlot3DOutline() {
         const document = this.doc();
         const region = this.plot3d([{ equation: "z = 6 - x^2 - y^2" }],

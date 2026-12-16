@@ -342,6 +342,7 @@ by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
 | `levels.critical` | boolean | `false` | mark where ∇f = 0, as `max`, `min`, `saddle` (or `critical` when the Hessian cannot tell) |
 | `levels.gradientField` | boolean | `false` | draw a grid of ∇f arrows on the base plane |
 | `levels.boundary` | boolean | `false` | mark the critical points on the four edges of the range (Lagrange), as `max`, `min` (or `critical` when the second derivative cannot tell) |
+| `tangent` | object or null | `null` | `{ of, at, label }`: a translucent tangent plane to `surfaces[of]` drawn with the point `P` marked; `at` is `"x, y"` for an explicit `z = f(x, y)` or `"x, y, z"` on an implicit surface, and `label` defaults to `"T"` |
 | `panel` | string | `"projection"` | `projection` (the curve on the xy plane), `cut-y0` (the plane y = 0), `levels` (the level curves on the xy plane; only with `levels`, otherwise `projection`) or `none`; a projection with no curve draws the level curves when there are some, otherwise no panel; the cut of surfaces z = f(x) with no y is titled as their projection on the xz plane; z in the cut is drawn at the figure's ratio |
 | `view` | object | automatic | `{ rotation: [rx, rz] }` in degrees: `rx` from the z axis (0–180), `rz` about it; or `{ projection: "cavalier", face, signs, angle, reduction }`: `face` is `front` (x–z true), `right` (y–z) or `top` (x–y), and `signs` is the octant, three `1`/`-1` for the x, y and z axes drawn towards the viewer, the right and the up (default `[1, 1, 1]`); a negative sign mirrors that axis, which keeps its name and puts its negative values on the other side.  `angle` (10–80°) and `reduction` (0.1–1) are read; the dialog writes 45° and the chosen 50/100 %.  `back`, `left` and `bottom` are read as the front/right/top faces with that depth sign, and an older `depth: "back"` as the front face with `signs: [1, -1, 1]` |
 
@@ -355,8 +356,8 @@ curve).
 
 `curve.of` counts the surfaces that are kept: when an empty surface is
 dropped, the indexes are mapped to the ones left, and a curve that no longer
-names two different surfaces is dropped; `levels.of` is mapped the same way,
-and dropped when its surface is.  The `view` is saved beside the
+names two different surfaces is dropped; `levels.of` and `tangent.of` are
+mapped the same way, and dropped when their surface is.  The `view` is saved beside the
 region, outside the fields the result cache reads, like `format`: turning
 the figure never recomputes it.  Without `view` the figure looks along the
 book's direction (x towards the reader) unless that sees a plane or the

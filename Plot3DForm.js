@@ -85,6 +85,10 @@ export class Plot3DForm extends Form {
         this.ChkCritical.Active = l ? l.critical : true;
         this.ChkGradientField.Active = l ? l.gradientField === true : false;
         this.ChkBoundary.Active = l ? l.boundary === true : false;
+        const tangent = region.tangent;
+        this.ChkTangent.Active = !!tangent;
+        this.TangentOf.Index = tangent ? Math.max(0, Math.min(2, Number(tangent.of) || 0)) : 0;
+        this.TangentAt.Text = tangent ? tangent.at : "";
         this.PointsText.Text = (region.points || []).concat(region.paths || [])
             .map((q) => q.label + ": " + q.at).join("\n");
         const view = Document.plot3dView(region.view);
@@ -174,6 +178,9 @@ export class Plot3DForm extends Form {
                       gradientField: this.ChkGradientField.Active,
                       boundary: this.ChkBoundary.Active }
                   : null,
+            tangent: this.ChkTangent.Active
+                   ? { of: this.TangentOf.Index, at: this.TangentAt.Text.trim() }
+                   : null,
             panel: ["projection", "cut-y0", "levels", "none"][this.SidePanel.Index] || "projection"
         });
     }
@@ -391,6 +398,9 @@ export class Plot3DForm extends Form {
     ChkCritical_Click()    { this.changed(); }
     ChkGradientField_Click() { this.changed(); }
     ChkBoundary_Click()    { this.changed(); }
+    ChkTangent_Click()     { this.changed(); }
+    TangentOf_Select()     { this.changed(); }
+    TangentAt_Change()     { this.changed(); }
     PointsText_Change()    { this.changed(); }
 
     /* The fields into the region; the view beside them.  The scene is the
