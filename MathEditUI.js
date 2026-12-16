@@ -482,7 +482,10 @@ export class MathEditUI {
         if (!node)
             node = view.ast;
         const parent = MathEdit.parentOf(view.ast, node);
-        if (!parent) {
+        /* An assignment, a trailing `=` and a conversion are envelopes around
+         * an expression, not an expression of their own: Space must leave a
+         * value selected so a typed unit or operator still applies to it. */
+        if (!parent || parent.type === "assign" || parent.type === "eval") {
             view.resetSpaceCycle();
             return;
         }
@@ -670,7 +673,7 @@ export class MathEditUI {
                 (slot.kind === "root.content" ||
                  slot.kind === "paren.content" ||
                  slot.kind === "abs.content"))
-                return slot;
+                return slot.outer || slot;
         }
         return null;
     }

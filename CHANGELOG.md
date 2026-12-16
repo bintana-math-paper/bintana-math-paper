@@ -4,8 +4,9 @@
 
 - **The 2D editor's Space grows through an outer call or wrapper.**  Selecting
   `sqrt(x^2 + y^2)` now reaches the whole `sqrt` call (not only its radicand)
-  and outlines the selected root; `/` then puts the whole root over an empty
-  denominator, and typing `x` gives `sqrt(x^2 + y^2) / x`.  The selected outer
+  and outlines the whole root, sign and bar included (`outer` bounds on its
+  wrapper slot); `/` then puts the whole root over an empty denominator, and
+  typing `x` gives `sqrt(x^2 + y^2) / x`.  The selected outer
   node is held apart from the leaf range that shows it, so a click, arrow or
   edit drops it naturally.  The `inlineRoot` UI phase covers the flow.
 - **Inline math inside prose.**  A rich text region reads `$…$` as one line

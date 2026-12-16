@@ -970,8 +970,15 @@ function* phaseInlineRoot(form) {
           selected ? MathAst.source(selected) : "none");
     const box = MathLayout.layoutTree(pop.view.ast, undefined,
                                       pop.view.mathStyle());
-    check("the selected root has a frame", !!pop.view.selectionFrame(box),
-          "no frame");
+    const frame = pop.view.selectionFrame(box);
+    let content = null;
+    for (const slot of box.slots)
+        if (slot.kind === "root.content")
+            content = slot;
+    check("the selected root has a frame", !!frame, "no frame");
+    check("the frame covers the radical sign, not just its interior",
+          !!frame && !!content && frame.x < content.x &&
+          frame.w > content.w, JSON.stringify({ frame: frame, content: content }));
     pop.view.MathCanvas_KeyPress("slash", false, false, false);
     check("`/` put the whole root over an empty denominator",
           !!pop.view.ast && pop.view.ast.type === "binary" &&
