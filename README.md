@@ -985,7 +985,8 @@ each other, and the key's equations are typeset like a formula.
 
 **Tangent plane** (the dialog's last tab) draws a translucent plane tangent
 to one surface at a point, with the tangency point marked `P`: write `1, 1`
-for `z = f(x, y)`, or `1, 2, 2` on an implicit surface.  Its equation is the
+for `z = f(x, y)`, `1, 2, 2` on an implicit surface, or `u, v` on a
+parametric surface.  Its equation is the
 plane `z = f(P) + ∇f(P) · (X − P)` or `∇F(P) · (X − P) = 0`; a point off the
 surface is refused with the reason.  **Normal line** draws the line through
 `P` along the surface's normal, solid where seen and faint where a surface

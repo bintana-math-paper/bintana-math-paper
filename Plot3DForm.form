@@ -1135,7 +1135,7 @@
                   "type": "Label",
                   "name": "LblTangent",
                   "properties": {
-                    "Text": "A plane tangent to a surface at a point: write x, y for z = f(x, y), or x, y, z on an implicit surface.",
+                    "Text": "A plane tangent to a surface at a point: write x, y for z = f(x, y), x, y, z on an implicit surface, or u, v on a parametric surface.",
                     "VAlign": "Center",
                     "Style": "dim-label",
                     "Wrap": true,
@@ -1203,8 +1203,8 @@
                       "name": "TangentAt",
                       "properties": {
                         "Height": 34,
-                        "Placeholder": "x, y",
-                        "Tooltip": "The point of tangency: x, y for an explicit surface, or x, y, z on an implicit surface",
+                        "Placeholder": "x, y  or  u, v",
+                        "Tooltip": "The point of tangency: x, y for an explicit surface, x, y, z on an implicit surface, or u, v on a parametric surface",
                         "AccessibleName": "Tangent plane point",
                         "HExpand": true
                       }

@@ -1811,11 +1811,13 @@ clipped to z), and each level as `Scene3D.levelSet` of `f − c`
 (`Scene3D.contour` when `f` does not compile), cut at a disc domain's edge
 and lifted to `z = c`.  The gradient is a central difference.
 `tangentPlane` serves `tangent`: for an explicit `z = f(x, y)` it evaluates
-`f` and its gradient at `x, y`, and for an implicit surface or cylinder its
-gradient at `x, y, z` (refusing a point off the surface); the normal is
-normalized and a large square in the plane, marked `param: true` so the
-drawer clips it to the box, is added as a translucent `tangent` surface with
-its point `P` marked.  `Plot3D` draws it in the depth order like any other
+`f` and its gradient at `x, y`, for an implicit surface or cylinder its
+gradient at `x, y, z` (refusing a point off the surface), and for a
+parametric `X = F(u, v)` the point and its derivatives `X_u`, `X_v` at
+`u, v` (requiring the point inside its domain and `X_u × X_v` nonzero); the
+normal is normalized and a large square in the plane, marked `param: true`
+so the drawer clips it to the box, is added as a translucent `tangent`
+surface with its point `P` marked.  `Plot3D` draws it in the depth order like any other
 surface and the key names the surface it touches; `tangent.normal: true`
 also draws the normal line through `P`, with an arrow at its positive end.
 `criticalPoints` seeds Newton on ∇f (numerical Hessian) from each cell of a

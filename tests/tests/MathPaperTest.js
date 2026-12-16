@@ -8452,6 +8452,36 @@ class MathPaperTest extends Test {
                    Math.abs(implicit.scene.tangent.normal[1] - 2 / 3) < 1e-5 &&
                    Math.abs(implicit.scene.tangent.normal[2] - 2 / 3) < 1e-5,
                    "the implicit normal is the gradient");
+        const paramPlot = this.plot3d([{
+            equation: "X = (u - v^2, v^2/u, u/v), 1.2 <= u <= 2.8, 1.2 <= v <= 2.8"
+        }], { range: { x: [-3, 3], y: [-3, 3], z: [0, 4] },
+              tangent: { of: 0, at: "2, 2", normal: true }, curve: null });
+        const paramDoc = this.doc();
+        paramDoc.regions.push(paramPlot);
+        this.engine.evaluateDocument(paramDoc);
+        this.Eq(paramPlot.error, "");
+        const tp = paramPlot.scene.tangent;
+        this.Check(!!tp && this.near(tp.at[0], -2, 1e-5) &&
+                   this.near(tp.at[1], 2, 1e-5) && this.near(tp.at[2], 1, 1e-5),
+                   "the parametric point is A = (−2, 2, 1): " +
+                   (tp ? tp.at.join(",") : "none"));
+        this.Check(!!tp && Math.abs(Math.abs(tp.normal[0] * 1 + tp.normal[1] * 3 +
+                                            tp.normal[2] * 4) - Math.hypot(1, 3, 4)) < 1e-4,
+                   "the parametric normal is parallel to (1, 3, 4): " +
+                   (tp ? tp.normal.join(",") : "none"));
+        const paramPng = Path.Join(Application.CacheDirectory, "math-plot3d-tangent-param.png");
+        Drawing.Save(paramPng, 800, 480, (p, w, h) => Plot3D.drawRegion(p, w, h, paramPlot));
+        this.Check(File.Info(paramPng).Size > 20000, "the parametric tangent plane draws");
+        File.Delete(paramPng);
+        const offDomain = this.plot3d([{
+            equation: "X = (u, v, u^2 + v^2), 0 <= u <= 1, 0 <= v <= 1"
+        }], { range: { x: [0, 1], y: [0, 1], z: [0, 2] },
+              tangent: { of: 0, at: "2, 1" }, curve: null });
+        const offDomainDoc = this.doc();
+        offDomainDoc.regions.push(offDomain);
+        this.engine.evaluateDocument(offDomainDoc);
+        this.Check(offDomain.error.indexOf("outside the parametric domain") >= 0,
+                   offDomain.error);
         const off = this.plot3d([{ equation: "x^2 + y^2 + z^2 = 9" }], {
             range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] },
             tangent: { of: 0, at: "1, 2, 3" }, curve: null });
