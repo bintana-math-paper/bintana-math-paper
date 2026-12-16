@@ -43,6 +43,8 @@ class MathRegion extends Component {
         this.onToText = null;
         this.anchor = null;
         this.caret = 0;
+        this.selectionNode = null;
+        this.selectionHold = null;
         this.dragging = false;
         this.resizing = null;
         this.selectionHandles = [];
@@ -164,6 +166,9 @@ class MathRegion extends Component {
                 return false;
             this.ast = ast;
             this.mode = "2d";
+            this.selectionNode = null;
+            this.selectionHold = null;
+            this.spaceStart = null;
             this.cursor = this.firstCursor();
             this.anchor = this.cursor;
                 Input.Visible = false;
@@ -191,6 +196,9 @@ class MathRegion extends Component {
         this.cursor = null;
         this.anchor = null;
         this.caret = 0;
+        this.selectionNode = null;
+        this.selectionHold = null;
+        this.spaceStart = null;
         this.resizing = null;
         this.selectionHandles = [];
         this.moving = false;
@@ -443,6 +451,9 @@ class MathRegion extends Component {
 
     syncFromAst() {
         const source = this.ast ? MathAst.source(this.ast) : "";
+        this.selectionNode = null;
+        this.selectionHold = null;
+        this.spaceStart = null;
         this.syncing = true;
         Input.Text = source;
         this.syncing = false;
@@ -463,6 +474,9 @@ class MathRegion extends Component {
     }
 
     applySource(source) {
+        this.selectionNode = null;
+        this.selectionHold = null;
+        this.spaceStart = null;
         this.syncing = true;
         Input.Text = source;
         this.syncing = false;
@@ -540,6 +554,9 @@ class MathRegion extends Component {
     }
     selectedSlots(box) {
         return MathEditUI.selectedSlots(this, box);
+    }
+    selectionFrame(box) {
+        return MathEditUI.selectionFrame(this, box);
     }
     selectionTarget() {
         return MathEditUI.selectionTarget(this);

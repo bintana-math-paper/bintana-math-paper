@@ -935,6 +935,64 @@ function* phaseInlineMath(form) {
           savedText.rich === true, JSON.stringify(savedText));
 }
 
+/* Space grows the selection through an outer sqrt call, then `/` puts the
+ * whole root over an empty denominator and typing x fills it. */
+function* phaseInlineRoot(form) {
+    const path = scratchPath("inline-root.mpaper");
+    form.newDocument(makeDocument("Root select", [
+        { type: "text", style: "title", source: "Root select", page: 1,
+          x: 48, y: 48, width: 499, height: 30 },
+        { type: "text", rich: true, source: "raiz", page: 1,
+          x: 48, y: 84, width: 499, height: 30 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "text", "raiz");
+    check("the prose region exists", index >= 0, String(index));
+    if (index < 0) return;
+    const rect = form.sheetRect(index);
+    form.PageCanvas_DblClick(rect.x + rect.width / 2,
+                             rect.y + rect.height / 2, 1, false, false);
+    yield;
+    if (!form.session.edit || !form.session.edit.text) return;
+    const textView = form.session.edit.view;
+    textView.edit.moveTo(textView.edit.text.length);
+    textView.TextCanvas_KeyPress("m", true, true, false);
+    yield;
+    const pop = form.session.inlineMath;
+    check("the inline math popover opened", !!pop, form.Status.Text);
+    if (!pop) return;
+    pop.view.applySource("sqrt(x^2 + y^2)");
+    for (let i = 0; i < 3; i++)
+        pop.view.MathCanvas_KeyPress("space", false, false, false);
+    const selected = pop.view.selectionTarget();
+    check("Space selected the whole sqrt call",
+          !!selected && selected.type === "call" && selected.name === "sqrt",
+          selected ? MathAst.source(selected) : "none");
+    const box = MathLayout.layoutTree(pop.view.ast, undefined,
+                                      pop.view.mathStyle());
+    check("the selected root has a frame", !!pop.view.selectionFrame(box),
+          "no frame");
+    pop.view.MathCanvas_KeyPress("slash", false, false, false);
+    check("`/` put the whole root over an empty denominator",
+          !!pop.view.ast && pop.view.ast.type === "binary" &&
+          pop.view.ast.op === "/" && pop.view.ast.left.type === "call" &&
+          pop.view.ast.left.name === "sqrt",
+          MathAst.source(pop.view.ast));
+    pop.view.MathCanvas_KeyPress("x", false, false, false);
+    check("typing x filled the denominator",
+          pop.view.ast.type === "binary" && pop.view.ast.op === "/" &&
+          pop.view.ast.right.type === "sym" && pop.view.ast.right.name === "x",
+          MathAst.source(pop.view.ast));
+    const quotient = MathAst.source(pop.view.ast);
+    pop.accept.Click();
+    yield;
+    check("the paragraph holds the quotient",
+          textView.edit.source === "raiz$" + quotient + "$",
+          textView.edit.source);
+    textView.TextCanvas_KeyPress("Escape", false, false, false);
+    yield* until(() => !form.session.edit);
+}
+
 function canvasPoint(form, page, x, y) {
     const zoom = form.sheetZoom();
     const size = form.sheetSize();
@@ -1404,6 +1462,7 @@ const phases = [
     ["group", phaseGroup],
     ["tags", phaseTags],
     ["inline", phaseInlineMath],
+    ["inlineRoot", phaseInlineRoot],
     ["palette", phasePalette],
     ["undo", phaseUndo],
     ["untitled", phaseUntitled],

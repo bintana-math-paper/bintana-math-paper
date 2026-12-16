@@ -7217,6 +7217,9 @@ class MathPaperTest extends Test {
                 leaves.push(box.slots[i].node);
         this.Eq(leaves.length, 2);
         this.Eq(MathEdit.commonAncestor(root, leaves[0], leaves[1]), root);
+        this.Check(MathEdit.contains(root, leaves[0]), "a leaf is in its tree");
+        this.Check(!MathEdit.contains(root, { type: "sym", name: "x" }),
+                   "another node is not");
         /* a slot selection is the subexpression its common node writes:
          * a collapsed selection or one across the whole formula is null */
         root = MathAst.parse("diff(x*sin(x), x) + 1");

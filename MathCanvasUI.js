@@ -56,6 +56,15 @@ export class MathCanvasUI {
         }
 
         const selected = view.selectedSlots(box);
+        const frame = view.selectionFrame ? view.selectionFrame(box) : null;
+        if (frame) {
+            p.Color = "rgba(53,132,228,0.10)";
+            p.Rectangle(at.x + frame.x * at.scale,
+                        at.y + frame.y * at.scale,
+                        Math.max(2, frame.w * at.scale),
+                        Math.max(12, frame.h * at.scale));
+            p.Fill();
+        }
 
         p.Color = "rgba(53,132,228,0.12)";
         for (let i = 0; i < selected.length; i++) {
@@ -65,6 +74,15 @@ export class MathCanvasUI {
                         Math.max(2, slot.w * at.scale),
                         Math.max(12, slot.h * at.scale));
             p.Fill();
+        }
+        if (frame) {
+            p.Color = "#3574e2";
+            p.LineWidth = 1.2;
+            p.Rectangle(at.x + frame.x * at.scale,
+                        at.y + frame.y * at.scale,
+                        Math.max(2, frame.w * at.scale),
+                        Math.max(12, frame.h * at.scale));
+            p.Stroke();
         }
 
         if (focus.kind === "binary.op" || focus.kind === "fraction.op" ||
@@ -215,6 +233,9 @@ export class MathCanvasUI {
         const slot = view.slotAtPoint(x, y);
         if (!slot)
             return;
+        view.spaceStart = null;
+        view.selectionNode = null;
+        view.selectionHold = null;
         view.cursor = { node: slot.node, kind: slot.kind, index: slot.index };
         view.caret = view.caretFromPoint(slot, x);
         if (!shift || !view.anchor)
@@ -509,6 +530,8 @@ export class MathCanvasUI {
         }
         if (key === "Insert") {
             if (view.cursor && view.cursor.kind === "leaf") {
+                view.selectionNode = null;
+                view.selectionHold = null;
                 const length = MathEdit.textOf(view.cursor.node).length;
                 view.caret = view.caret === 0 ? length : 0;
                 view.MathCanvas.Redraw();
@@ -523,11 +546,15 @@ export class MathCanvasUI {
             view.cursor.kind === "leaf") {
             const length = MathEdit.textOf(view.cursor.node).length;
             if (key === "Left" && view.caret > 0) {
+                view.selectionNode = null;
+                view.selectionHold = null;
                 view.caret--;
                 view.MathCanvas.Redraw();
                 return true;
             }
             if (key === "Right" && view.caret < length) {
+                view.selectionNode = null;
+                view.selectionHold = null;
                 view.caret++;
                 view.MathCanvas.Redraw();
                 return true;

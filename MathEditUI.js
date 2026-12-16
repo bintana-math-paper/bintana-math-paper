@@ -426,44 +426,61 @@ export class MathEditUI {
     /* Space takes the selection out one expression at a time -- term, its
      * denominator or argument, the whole expression -- and one more brings
      * the editing lines back to where the cycle began. */
+    /* The start of the word before `at`: spaces and punctuation first, then
+     * the word.  An inline formula is one word. */
+    static sameSlot(a, b) {
+        return !!a && !!b && a.node === b.node && a.kind === b.kind &&
+               (a.index || 0) === (b.index || 0);
+    }
+
+    static copySlot(slot) {
+        return slot ? { node: slot.node, kind: slot.kind, index: slot.index }
+                    : null;
+    }
+
+    /* Space grows the selection by tree ancestors, including an outer call
+     * such as `sqrt(…)` whose leaves alone would only name its argument.
+     * `selectionNode` holds that outer node while `selectionHold` keeps the
+     * leaf range that shows it, so a later click or edit drops it naturally. */
     static expandSelection(view) {
         if (!view.ast)
             return;
         const firstCycle = !view.spaceStart;
-        if (firstCycle)
-            view.spaceStart = { anchor: view.anchor, cursor: view.cursor,
-                                caret: view.caret };
+        if (firstCycle) {
+            view.spaceStart = {
+                anchor: MathEditUI.copySlot(view.anchor),
+                cursor: MathEditUI.copySlot(view.cursor),
+                caret: view.caret || 0,
+                selectionNode: view.selectionNode || null,
+                selectionHold: view.selectionHold
+                    ? { anchor: MathEditUI.copySlot(view.selectionHold.anchor),
+                        cursor: MathEditUI.copySlot(view.selectionHold.cursor),
+                        caret: view.selectionHold.caret || 0 }
+                    : null
+            };
+        }
         if (!view.anchor || !view.cursor) {
             const last = MathEdit.lastLeaf(view.ast);
             if (last) {
-                view.cursor = { node: last,
-                                kind: last.type === "empty" ? "empty" : "leaf" };
-                view.anchor = view.cursor;
+                const slot = { node: last,
+                               kind: last.type === "empty" ? "empty" : "leaf" };
+                view.cursor = MathEditUI.copySlot(slot);
+                view.anchor = MathEditUI.copySlot(slot);
             }
         }
-        let target = view.selectionTarget() || view.cursor ||
-                     { node: view.ast, kind: "leaf" };
-        let node = target.node || view.ast;
-        if (node === view.ast) {
-            if (!firstCycle) {
-                view.resetSpaceCycle();
-                return;
-            }
+        let node = view.selectionTarget();
+        if (!node) {
             const last = MathEdit.lastLeaf(view.ast);
-            if (!last) {
-                view.resetSpaceCycle();
-                return;
+            if (last) {
+                const slot = { node: last,
+                               kind: last.type === "empty" ? "empty" : "leaf" };
+                view.cursor = MathEditUI.copySlot(slot);
+                view.anchor = MathEditUI.copySlot(slot);
+                node = last;
             }
-            node = last;
-            view.cursor = { node: last,
-                            kind: last.type === "empty" ? "empty" : "leaf" };
-            view.anchor = view.cursor;
         }
-        if (view.anchor && view.cursor &&
-            (view.anchor.node !== view.cursor.node ||
-             view.anchor.kind !== view.cursor.kind))
-            node = MathEdit.commonAncestor(view.ast, view.anchor.node,
-                                           view.cursor.node) || node;
+        if (!node)
+            node = view.ast;
         const parent = MathEdit.parentOf(view.ast, node);
         if (!parent) {
             view.resetSpaceCycle();
@@ -475,11 +492,17 @@ export class MathEditUI {
             view.resetSpaceCycle();
             return;
         }
-        view.anchor = { node: first,
-                        kind: first.type === "empty" ? "empty" : "leaf" };
-        view.cursor = { node: last,
-                        kind: last.type === "empty" ? "empty" : "leaf" };
+        const anchor = { node: first,
+                         kind: first.type === "empty" ? "empty" : "leaf" };
+        const cursor = { node: last,
+                         kind: last.type === "empty" ? "empty" : "leaf" };
+        view.anchor = anchor;
+        view.cursor = cursor;
         view.caret = MathEdit.textOf(last).length;
+        view.selectionNode = parent;
+        view.selectionHold = { anchor: MathEditUI.copySlot(anchor),
+                               cursor: MathEditUI.copySlot(cursor),
+                               caret: view.caret };
         view.updateMatrixTools();
         view.MathCanvas.Redraw();
     }
@@ -487,11 +510,18 @@ export class MathEditUI {
     static resetSpaceCycle(view) {
         const start = view.spaceStart;
         view.spaceStart = null;
+        view.selectionNode = null;
+        view.selectionHold = null;
         if (!start)
             return;
         view.anchor = start.anchor;
         view.cursor = start.cursor;
         view.caret = start.caret || 0;
+        if (start.selectionNode &&
+            MathEdit.contains(view.ast, start.selectionNode)) {
+            view.selectionNode = start.selectionNode;
+            view.selectionHold = start.selectionHold;
+        }
         view.updateMatrixTools();
         view.MathCanvas.Redraw();
     }
@@ -511,6 +541,9 @@ export class MathEditUI {
         }
         if (!last)
             return;
+        view.spaceStart = null;
+        view.selectionNode = null;
+        view.selectionHold = null;
         view.cursor = { node: last.node, kind: last.kind,
                         index: last.index };
         view.anchor = view.cursor;
@@ -557,6 +590,9 @@ export class MathEditUI {
             at = 0;
         if (at >= slots.length)
             at = slots.length - 1;
+        view.spaceStart = null;
+        view.selectionNode = null;
+        view.selectionHold = null;
         view.cursor = { node: slots[at].node, kind: slots[at].kind,
                         index: slots[at].index };
         if (!extend)
@@ -602,6 +638,13 @@ export class MathEditUI {
     }
 
     static selectionTarget(view) {
+        const hold = view.selectionHold;
+        if (view.selectionNode && hold && view.anchor && view.cursor &&
+            MathEdit.contains(view.ast, view.selectionNode) &&
+            MathEditUI.sameSlot(view.anchor, hold.anchor) &&
+            MathEditUI.sameSlot(view.cursor, hold.cursor) &&
+            (view.caret || 0) === (hold.caret || 0))
+            return view.selectionNode;
         const a = MathEdit.target(view.anchor || view.cursor);
         const b = MathEdit.target(view.cursor);
         if (!a)
@@ -611,6 +654,25 @@ export class MathEditUI {
         if (a === b)
             return a;
         return MathEdit.commonAncestor(view.ast, a, b) || b;
+    }
+
+    /* The wrapper slot a held selection covers, so the canvas can outline
+     * `sqrt(…)`, `(…)` or `|…|` when the whole expression is selected. */
+    static selectionFrame(view, box) {
+        if (!box || !view.selectionNode || !view.selectionHold)
+            return null;
+        const target = MathEditUI.selectionTarget(view);
+        if (!target || target !== view.selectionNode)
+            return null;
+        for (let i = 0; i < box.slots.length; i++) {
+            const slot = box.slots[i];
+            if (slot.node === target &&
+                (slot.kind === "root.content" ||
+                 slot.kind === "paren.content" ||
+                 slot.kind === "abs.content"))
+                return slot;
+        }
+        return null;
     }
 
     /* The names and numbers the editing lines cover, for the Equation
