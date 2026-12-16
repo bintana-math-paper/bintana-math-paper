@@ -4,7 +4,7 @@
   "properties": {
     "Text": "Preferences",
     "Width": 460,
-    "Height": 380,
+    "Height": 590,
     "Arrangement": "Vertical",
     "Spacing": 10,
     "Padding": 16,
@@ -147,6 +147,126 @@
           }
         }
       ]
+    },
+    {
+      "type": "Label",
+      "name": "LblNewMath",
+      "properties": {
+        "Text": "New formulas",
+        "Style": "heading",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "DefaultFormatOn",
+      "properties": {
+        "Text": "Use a result format for new formulas"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "DefaultFormatModeRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblDefaultFormatMode",
+          "properties": {
+            "Text": "Mode",
+            "HExpand": true,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "DefaultFormatMode",
+          "properties": {
+            "Items": [
+              "General",
+              "Decimal",
+              "Scientific",
+              "Engineering"
+            ],
+            "Index": 0,
+            "Width": 150,
+            "AccessibleName": "Default result format"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "DefaultFormatNumbersRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblDefaultFormatPlaces",
+          "properties": {
+            "Text": "Places",
+            "HExpand": true,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "DefaultFormatPlaces",
+          "properties": {
+            "Width": 90,
+            "Min": 0,
+            "Max": 12,
+            "Decimals": 0,
+            "Value": 3,
+            "AccessibleName": "Default places"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblDefaultFormatThreshold",
+          "properties": {
+            "Text": "Exponent from",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "DefaultFormatThreshold",
+          "properties": {
+            "Width": 90,
+            "Min": 0,
+            "Max": 15,
+            "Decimals": 0,
+            "Value": 3,
+            "AccessibleName": "Default exponent threshold"
+          }
+        }
+      ]
+    },
+    {
+      "type": "CheckButton",
+      "name": "DefaultFormatTrailing",
+      "properties": {
+        "Text": "Keep trailing zeros"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblDefaultFormatHint",
+      "properties": {
+        "Text": "Applied to each new math region; a region's own format still wins.",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Start"
+      }
     },
     {
       "type": "Label",

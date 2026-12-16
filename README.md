@@ -53,9 +53,9 @@ the giacflow library and starts the application.
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
-  matrix of slots in a formula, a Greek letter, page break, table of contents), **Text** (text styles, character
+  matrix of slots in a formula, a Greek letter, page break, separator, table of contents, Snippet…), **Text** (text styles, character
   formatting, lists, colours, links, inline math and text alignment), **Region** (copy/paste region format,
-  crop, tag, *Align and distribute regions*, separate, group/ungroup and stacking), **Format** (borders and
+  crop, tag, *Save selection as snippet…*, *Align and distribute regions*, separate, group/ungroup and stacking), **Format** (borders and
   shading, result, plot and equation formats), **Math** (Calculate now, Automatic
   calculation, Simplify, Expand, Factor) and
   **Help** (keyboard shortcuts, notation sheet, About).
@@ -171,6 +171,20 @@ the giacflow library and starts the application.
   typeset with `MathLayout`; its buttons add a Derivative, an Integral or a
   Plot of the function under the formula, as an ordinary region (and at the
   end of the paper when the page has no room).
+- **Snippets**, **separators** and **protected regions**.  Select one or more
+  regions and use **Region > Save selection as snippet…** (or the region's
+  context menu) to keep them in Settings as a named block with an optional
+  description; **Insert > Snippet…** searches them, inserts one at the
+  crosshair or under the last region, preserving the selection's relative
+  placement, and deletes snippets that are no longer wanted.  A snippet is
+  saved without tags, groups, locks or results, and its inserted regions start
+  unlocked.  **Insert > Separator** places a horizontal rule that can be
+  dragged and resized on the sheet and exports as a LaTeX rule and an HTML
+  `<hr>`.  Any region can be **protected** from its context menu: a protected
+  region refuses in-place editing, settings, moving, resizing, deletion,
+  formatting and cropping, and shows *protected* in the status bar; **Unprotect
+  region** restores editing.  The lock is saved in the paper as `locked: true`
+  and never invalidates a result.
 - **Insert function** (F2 or Ctrl+Shift+F) and **Insert unit** (F4 or Ctrl+U)
   dialogs search by name and description, by category or quantity; every
   function and unit they offer is evaluated by the test suite.  **Find**
@@ -179,8 +193,10 @@ the giacflow library and starts the application.
   **Whole word** narrow it.  It also replaces in the selected region or across
   the paper, one undo step, in the fields a person edits (never a computed
   result).  **Preferences** (Ctrl+,) keep automatic
-  calculation, the delay after typing, the digits of a new paper, the sidebar
-  at start, reopening the last paper and the number of recent papers.
+  calculation, the delay after typing, the digits of a new paper, an optional
+  default result format for new formulas (mode, places, exponent threshold and
+  trailing zeros), the sidebar at start, reopening the last paper and the
+  number of recent papers.
   **Format > Result format…** brings the result card into view;
   **Format > Plot format…** opens the plot settings dialog, with one tab per
   curve and whose x and y
@@ -1247,7 +1263,8 @@ reader of the old format; `margin` on a `Document` reads the left margin and
 sets all four.
 
 Regions are `math`, `text`, `data`, `matrix`, `table`, `image`, `plot`,
-`plot3d`, `solve` and `ode`.  Only source fields are saved; results are recomputed on open.  The
+`plot3d`, `solve`, `ode`, `pagebreak` and `separator`; any region may also
+carry `locked: true` to protect it from edits.  Only source fields are saved; results are recomputed on open.  The
 **Pick** checkbox is runtime selection only.  `Copy` stores a versioned region
 payload; `Copy picked` or `Copy all` stores a page payload.  PDF export uses
 the same 2D typesetter and plot code as the screen.
@@ -1287,6 +1304,10 @@ PaperForm            window, menus, toolbar, format bar, sidebar, regions and un
 InsertFunctionForm   Insert > Function: search, category, signature, example
 InsertUnitForm       Insert > Unit: search, quantity, value in base units
 PreferencesForm      Edit > Preferences, kept in Settings
+SnippetForm          Insert > Snippet: search, insert or delete snippets
+SnippetSaveForm      name and description of a saved selection
+PaperSnippets        saving, loading and placing snippets on the sheet
+SeparatorRegion      the view class of a horizontal separator
 ShortcutsForm        Help > Keyboard shortcuts
 DocumentForm         page, margins, header, footer, grid and watermark
 ResultFormatForm     places, exponent threshold and trailing zeros of a result
@@ -1321,6 +1342,7 @@ lib/mathpaper/       the widget-free library
   Rich.js              bold, italic, underline, strike, lists, colours and links: source <-> model
   TextEdit.js          caret, selection and typing over that model
   Catalog.js           functions, units and palette buttons, with templates
+  Snippets.js          named paper fragments: normalize, extract and search
   LinearAlgebra.js     determinant, inverse and eigenvalues (real or complex)
   MathAst.js           source tree and linear round trip
   MathLatex.js         display-LaTeX reader

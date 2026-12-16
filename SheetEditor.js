@@ -25,7 +25,7 @@ export class SheetEditor {
         const width = Math.max(120, page.width - x - margins.right);
         const data = textRegion
             ? { type: "text", source: "", style: "body", rich: false }
-            : { type: "math", source: text };
+            : form.newMathData({ type: "math", source: text });
         data.page = point.page;
         data.x = x;
         data.y = y;
@@ -105,6 +105,8 @@ export class SheetEditor {
         const region = form.file.document.regions[index];
         if (!region || region.toc !== true)
             return;
+        if (form.refuseLocked(region))
+            return;
         form.flushEdits();
         TocForm.edit(region.tocTitle, (title) => {
             region.tocTitle = title;
@@ -144,6 +146,8 @@ export class SheetEditor {
         if (form.session.inlineMath)
             form.closeInlineMath(false, false);
         const target = form.file.document.regions[index];
+        if (form.refuseLocked(target))
+            return;
         if (target && target.type === "text" && target.toc === true) {
             form.openTocSettings(index);
             return;

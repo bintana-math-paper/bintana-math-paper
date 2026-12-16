@@ -19,6 +19,8 @@ export class PaperFormat {
         const region = form.file.document.regions[index];
         if (!region || region.type !== "text")
             return;
+        if (form.refuseLocked(region))
+            return;
         const names = Document.textStyleNames(form.file.document.textStyles);
         const style = names[form.FmtStyle.Index || 0] || "body";
         if (form.session.edit && form.session.edit.text) {
@@ -189,7 +191,8 @@ export class PaperFormat {
         const targets = [];
         for (const index of indices || []) {
             const region = form.file.document.regions[index];
-            if (region && region.type !== "pagebreak")
+            if (region && region.type !== "pagebreak" &&
+                region.locked !== true)
                 targets.push(region);
         }
         if (!targets.length) {
@@ -279,6 +282,8 @@ export class PaperFormat {
         const region = form.file.document.regions[index];
         if (!region || region.type !== "math")
             return;
+        if (form.refuseLocked(region))
+            return;
         form.flushEdits();
         const modes = ["general", "decimal", "scientific", "engineering"];
         const current = ResultFormat.of(region.format) ||
@@ -308,8 +313,11 @@ export class PaperFormat {
         } else {
             const index = form.pageSelection;
             if (index >= 0 && index < form.file.document.regions.length &&
-                form.file.document.regions[index].type === "math")
+                form.file.document.regions[index].type === "math") {
                 region = form.file.document.regions[index];
+                if (form.refuseLocked(region))
+                    return;
+            }
         }
         form.flushEdits();
         let closed = false;
@@ -372,6 +380,8 @@ export class PaperFormat {
             form.Status.Text = "Select a text region, or edit one, to format it";
             return;
         }
+        if (form.refuseLocked(region))
+            return;
         form.flushEdits();
         const edit = new TextEdit(region.source || "", region.rich === true);
         edit.selectAll();
@@ -399,6 +409,8 @@ export class PaperFormat {
             form.Status.Text = "Select a text region, or edit one to colour it";
             return;
         }
+        if (form.refuseLocked(region))
+            return;
         form.flushEdits();
         const edit = new TextEdit(region.source || "", region.rich === true);
         edit.selectAll();
@@ -637,6 +649,8 @@ export class PaperFormat {
         const region = form.file.document.regions[index];
         if (!region)
             return;
+        if (form.refuseLocked(region))
+            return;
         if (!Document.geometryOf(region)) {
             form.Status.Text = "A page break has no region to tag; link to a page";
             return;
@@ -784,6 +798,8 @@ export class PaperFormat {
             return;
         }
         const region = form.file.document.regions[index];
+        if (form.refuseLocked(region))
+            return;
         form.flushEdits();
         ResultFormatForm.edit(region,
             () => form.resultFormatChanged(region),

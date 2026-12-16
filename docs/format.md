@@ -106,6 +106,7 @@ A region is one JSON object.  Every region has:
 | `tag` | string | optional name a `#tag` link reaches; see [Links and tags](#links-and-tags).  Case-sensitive, at most 64 characters, unique in the paper; it is display-only and not part of the cache key |
 | `group` | string | optional name shared by regions that select and move together; a click on one selects them all.  It is display-only and not part of the cache key |
 | `frame` | object | optional [borders and background fill](#borders-and-shading) of the shown rectangle; display-only and not part of the cache key |
+| `locked` | boolean | `true` protects the region from editing, moving, resizing, formatting and deletion in the application; display-only and not part of the cache key |
 
 The region's *inputs* are the type-specific fields listed below.  Anything
 else is ignored by the reader, including computed fields such as `result`,
@@ -565,6 +566,13 @@ explicit/implicit mismatch is reported as that region's error.
 
 `{ "type": "pagebreak" }`.  In flow layout it starts a new page.  With
 explicit geometry it is ignored; change `page` on the regions instead.
+
+### `separator`
+
+`{ "type": "separator" }` draws a horizontal rule across its box, centred
+vertically: 16 points high in flow layout, or the region's own `height` when
+placed.  It is a selectable, movable and resizable region with no source or
+result; LaTeX exports it as a rule and MathML as `<hr>`.
 
 ## Result format
 

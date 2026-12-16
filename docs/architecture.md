@@ -16,6 +16,9 @@ PaperForm
   ├── RegionFormatForm  borders and background fill of selected regions
   ├── ImageRegion     a base64 picture
   ├── ImageForm       crop and display size of an image
+  ├── SeparatorRegion a horizontal rule
+  ├── SnippetForm     Insert > Snippet: search, insert or delete saved snippets
+  ├── SnippetSaveForm name and description of a saved selection
   ├── Latex           the paper as a LaTeX document
   ├── MathRegion      linear source + 2D canvas + result
   ├── PlotRegion      expression + range + plot
@@ -39,6 +42,7 @@ lib/mathpaper
       ├── MathLayout ← MathEdit
       ├── OdeSolve
       ├── StepSource (the optional giac engine's bridge)
+      ├── Snippets (named fragments: normalize, extract, search)
       ├── Plot ── Plane ── RegionBounds
       ├── Scene3D ── Plot3D
       └── Pdf
@@ -63,10 +67,10 @@ Defines `bintana-mathpaper/1`:
 ```
 
 Every region may also carry the document-local `tag` a `#tag` link reaches,
-or a `frame` of optional border lines, background fill and padding.
-They are read by `Document.parse` and `Document.regionData`, so they are
-saved and cloned, and left out of `regionKey`/`resultKey`, since they change
-no result.  A frame's sides (`top`, `right`, `bottom`, `left`) each have a
+a `frame` of optional border lines, background fill and padding, or `locked`
+when the user protected it from editing.  They are read by `Document.parse`
+and `Document.regionData`, so they are saved and cloned, and left out of
+`regionKey`/`resultKey`, since they change no result.  A frame's sides (`top`, `right`, `bottom`, `left`) each have a
 width and colour; `Pdf.draw` paints its fill behind the region's content and
 strokes the lines around the box `Pdf.frameRect` computes (`Pdf.frameBox`
 plus `frame.padding`, a formula's ink box or another region's placed
@@ -93,6 +97,8 @@ The region kinds are:
 | `plot3d` | `title`, `surfaces`, `curve`, `range`, `points`, `references`, `levels`, `tangent`, `panel`; `view` beside them |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
 | `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
+| `pagebreak` | none; starts a page in flow layout |
+| `separator` | none; a horizontal rule drawn across its geometry |
 
 `Document.parse` is deliberately defensive: unknown region kinds are dropped,
 missing fields get defaults and a non-document throws a sentence.  `toData`
@@ -310,6 +316,8 @@ uses it once to give an old document its coordinates.  The PDF itself reads
 the geometry, so the sheet and `Pdf.write` share the coordinates rather than
 the map.
 A `pagebreak` region is an explicit blank page and exports as `\newpage`.
+A `separator` region is a horizontal rule; its flow height is 16 points and
+its LaTeX export is a `\rule`.
 
 A region's `x` is its own (the old flow put every one at the document
 `margin`); the header, the footer, the watermark and the migration use the
@@ -1347,8 +1355,11 @@ and `InsertUnitForm` list `Catalog` entries; `TagForm` names a region,
 `LinkForm` links a prose selection, offering the paper's tags, and `TocForm`
 titles a table of contents;
 `PreferencesForm` edits what `Settings` keeps (automatic calculation, the
-delay, a new paper's digits, the sidebar at start, reopening the last paper,
-the number of recent papers); `ShortcutsForm` lists the keys; About is `AboutBox` from `lib/dialog`.  The
+delay, a new paper's digits, an optional default result format for new math
+regions, the sidebar at start, reopening the last paper, the number of recent
+papers); `SnippetForm` searches the snippets `PaperSnippets` keeps in Settings
+and `SnippetSaveForm` names a saved selection; `SeparatorRegion` is the view
+class of a separator; `ShortcutsForm` lists the keys; About is `AboutBox` from `lib/dialog`.  The
 zoom presets, the matrix size and Find are popovers built in code
 (`Popover.Show`).  `whenSaved(then)` asks with `Confirm` before a paper with
 unsaved changes is closed or replaced, and `Form_Close` returns true to keep

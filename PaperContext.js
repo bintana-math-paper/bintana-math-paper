@@ -23,6 +23,12 @@ export class PaperContext {
             items.push({ separator: true });
             items.push({ name: "MnuCtxDoc",
                          text: "Document properties…" });
+        } else if (region.locked === true) {
+            items.push({ name: "MnuCtxUnprotect", text: "Unprotect region" });
+            items.push({ separator: true });
+            if (region.result || region.latex)
+                items.push({ name: "MnuCtxCopyResult", text: "Copy result" });
+            items.push({ name: "MnuCtxCopy", text: "Copy this region" });
         } else {
             if (region.type === "text" && region.toc === true) {
                 items.push({ name: "MnuCtxToc",
@@ -41,11 +47,12 @@ export class PaperContext {
                     ] });
                 }
             }
-            else
+            else if (region.type !== "separator")
                 items.push({ name: "MnuCtxSettings", text: "Settings…" });
             const tag = Document.tagValue(region.tag);
-            items.push({ name: "MnuCtxTag",
-                         text: tag ? "Tag… (#" + tag + ")" : "Tag…" });
+            if (region.type !== "separator")
+                items.push({ name: "MnuCtxTag",
+                             text: tag ? "Tag… (#" + tag + ")" : "Tag…" });
             if (region.type === "math")
                 items.push({ name: "MnuCtxResult",
                              text: "Result format…" });
@@ -87,7 +94,8 @@ export class PaperContext {
                     ] });
                 }
             }
-            items.push({ name: "MnuCtxFacts", text: "What is this?" });
+            if (region.type !== "separator")
+                items.push({ name: "MnuCtxFacts", text: "What is this?" });
             if (region.result || region.latex)
                 items.push({ name: "MnuCtxCopyResult", text: "Copy result" });
             if (Latex.result(region) && Latex.result(region) !== region.result)
@@ -159,8 +167,11 @@ export class PaperContext {
                 items.push({ name: "MnuCtxCrop", text: "Crop…" });
             items.push({ name: "MnuCtxCopy", text: "Copy this region" });
             items.push({ name: "MnuCtxDuplicate", text: "Duplicate" });
+            items.push({ name: "MnuCtxSaveSnippet",
+                         text: "Save selection as snippet…" });
             if (Document.geometryOf(region))
                 items.push({ name: "MnuCtxPage", text: "Move to page…" });
+            items.push({ name: "MnuCtxProtect", text: "Protect region" });
             items.push({ name: "MnuCtxDelete", text: "Delete" });
         }
         form.PageCanvas.Menu = items;
@@ -207,6 +218,11 @@ export class PaperContext {
     static MnuCtxResult_Click(form) { form.MnuFormatResult_Click(); }
     static MnuCtxCrop_Click(form) {
         if (!form.canEdit()) return;
+        if (form.pageSelection >= 0 &&
+            form.file.document &&
+            form.file.document.regions[form.pageSelection] &&
+            form.refuseLocked(form.file.document.regions[form.pageSelection]))
+            return;
         const index = form.pageSelection;
         if (!form.file.document || index < 0 ||
             index >= form.file.document.regions.length)
@@ -419,7 +435,7 @@ export class PaperContext {
     static addMathFrom(form, source, what, region) {
         if (!form.canEdit())
             return;
-        const data = { type: "math", source: source };
+        const data = form.newMathData({ type: "math", source: source });
         if (region) {
             const index = form.file.document.regions.indexOf(region);
             if (index >= 0 && form.placeStepsUnder(region, index, [data], what))
@@ -918,6 +934,32 @@ export class PaperContext {
     }
     static MnuCtxDelete_Click(form) { form.deleteSelected(); }
 
+    static setProtected(form, locked) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        const index = form.pageSelection;
+        const region = index >= 0 ? form.file.document.regions[index] : null;
+        if (!region || (region.locked === true) === locked)
+            return;
+        form.flushEdits();
+        if (locked)
+            region.locked = true;
+        else
+            delete region.locked;
+        form.file.dirty = true;
+        form.rebuild();
+        form.pageSelection = index;
+        form.renderPageView();
+        form.updateSelectionInfo();
+        form.commit(locked ? "Protect region" : "Unprotect region");
+        form.Status.Text = locked
+            ? "Region " + (index + 1) + " protected"
+            : "Region " + (index + 1) + " unprotected";
+    }
+    static MnuCtxProtect_Click(form) { PaperContext.setProtected(form, true); }
+    static MnuCtxUnprotect_Click(form) { PaperContext.setProtected(form, false); }
+    static MnuCtxSaveSnippet_Click(form) { PaperSnippets.saveSelection(form); }
+
     static setTextAlign(form, align) {
         if (!form.canEdit())
             return;
@@ -928,7 +970,7 @@ export class PaperContext {
         let aligned = 0, changed = 0;
         for (const index of indices) {
             const region = form.file.document.regions[index];
-            if (!region || region.type !== "text")
+            if (!region || region.type !== "text" || region.locked === true)
                 continue;
             aligned++;
             if (region.align === value)
@@ -972,7 +1014,7 @@ export class PaperContext {
         for (const index of selected) {
             const region = form.file.document.regions[index];
             if (region && region.type !== "pagebreak" &&
-                Document.geometryOf(region))
+                region.locked !== true && Document.geometryOf(region))
                 targets.push(index);
         }
         if (!targets.length) {
@@ -1103,6 +1145,8 @@ export class PaperContext {
             return;
         const region = form.file.document.regions[index];
         if (!region)
+            return;
+        if (form.refuseLocked(region))
             return;
         if (region.type === "math" || region.type === "text") {
             form.startSheetEdit(index);

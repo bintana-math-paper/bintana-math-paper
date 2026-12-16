@@ -1,0 +1,104 @@
+{
+  "format": "bintana-form/1",
+  "class": "SnippetForm",
+  "properties": {
+    "Text": "Snippets",
+    "Width": 540,
+    "Height": 470,
+    "Arrangement": "Vertical",
+    "Spacing": 10,
+    "Padding": 16,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "LblTitle",
+      "properties": {
+        "Text": "Snippets",
+        "Style": "heading",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblHint",
+      "properties": {
+        "Text": "Reusable blocks saved from a paper.  Insert one at the crosshair, or under the last region.",
+        "Wrap": true,
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "Search",
+      "properties": {
+        "Placeholder": "Search snippets",
+        "AccessibleName": "Search snippets",
+        "HExpand": true
+      }
+    },
+    {
+      "type": "ListBox",
+      "name": "List",
+      "properties": {
+        "HExpand": true,
+        "VExpand": true,
+        "AccessibleName": "Snippets"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Preview",
+      "properties": {
+        "Text": "",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnDelete",
+          "properties": {
+            "Text": "Delete"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "BtnSpacer",
+          "properties": {
+            "Text": "",
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnClose",
+          "properties": {
+            "Text": "Close",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnInsert",
+          "properties": {
+            "Text": "Insert",
+            "Style": "suggested-action",
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -387,6 +387,9 @@ export class PaperMenus {
     static MnuInsertSolve_Click(form) { form.addRegion("solve"); }
     static MnuInsertOde_Click(form) { form.addRegion("ode"); }
     static MnuInsertPage_Click(form) { form.addRegion("pagebreak"); }
+    static MnuInsertSeparator_Click(form) { form.addRegion("separator"); }
+    static MnuInsertSnippet_Click(form) { PaperSnippets.openManager(form); }
+    static MnuRegionSaveSnippet_Click(form) { PaperSnippets.saveSelection(form); }
 
     /* ------------------------------------------------------- preferences */
 
@@ -404,7 +407,8 @@ export class PaperMenus {
             sidebar: get("showSidebar", true) !== false,
             reopen: get("reopenLast", false) === true,
             recent: Math.max(0, Math.min(20, Number(get("recentCount", 8)) || 0)),
-            precision: Document.precisionValue(get("defaultPrecision", 10))
+            precision: Document.precisionValue(get("defaultPrecision", 10)),
+            resultFormat: ResultFormat.of(get("defaultResultFormat", null))
         };
         form.recentFiles = [];
         const recent = get("recentFiles", []);
@@ -697,6 +701,8 @@ export class PaperMenus {
         const view = form.selectedView();
         if (!view)
             return;
+        if (form.refuseLocked(view.data))
+            return;
         form.copyRegion(view);
         form.deleteSelected();
         form.Status.Text = "The region is on the clipboard";
@@ -735,6 +741,8 @@ export class PaperMenus {
             form.savePreference("reopenLast", prefs.reopen);
             form.savePreference("recentCount", prefs.recent);
             form.savePreference("defaultPrecision", prefs.precision);
+            form.savePreference("defaultResultFormat",
+                                prefs.resultFormat ? ResultFormat.of(prefs.resultFormat) : null);
             form.setAutoCalc(prefs.auto);
             form.showRecent();
             form.Status.Text = "Preferences saved";
@@ -1355,6 +1363,8 @@ export class PaperMenus {
             form.Status.Text = "Select the region the others line up with";
             return;
         }
+        if (form.refuseLocked(anchorRegion))
+            return;
         const rectAt = (i) => form.regionRect(i);
         const leastAt = (region, geometry) =>
             form.regionLeastWidth(region, geometry.width);
@@ -1365,7 +1375,10 @@ export class PaperMenus {
                          vcenter: "vertical centers", bottom: "bottom edges" };
         const label = labels[edge] || "edges";
         form.flushEdits();
-        const indices = form.selectedIndices();
+        const indices = form.selectedIndices().filter((i) => {
+            const region = form.file.document.regions[i];
+            return region && region.locked !== true;
+        });
         let moved = 0;
         if (indices.length > 1) {
             /* The primary is the edge; the rest of the selection follows. */
@@ -1391,7 +1404,7 @@ export class PaperMenus {
                 const region = form.file.document.regions[i];
                 const geometry = Document.geometryOf(region);
                 const rect = geometry ? rectAt(i) : null;
-                if (!geometry || !rect ||
+                if (!geometry || !rect || region.locked === true ||
                     geometry.page !== anchorGeometry.page)
                     continue;
                 if (horizontal) {
@@ -1430,7 +1443,10 @@ export class PaperMenus {
      * others become equal. */
     static distributeRegions(form, axis) {
         if (!form.canEdit()) return;
-        const indices = form.selectedIndices();
+        const indices = form.selectedIndices().filter((i) => {
+            const region = form.file.document.regions[i];
+            return region && region.locked !== true;
+        });
         if (indices.length < 3) {
             form.Status.Text = "Select three regions to distribute";
             return;

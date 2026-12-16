@@ -1587,6 +1587,30 @@ class PaperForm extends Form {
     MnuInsertPage_Click() {
         return PaperMenus.MnuInsertPage_Click(this);
     }
+    MnuInsertSeparator_Click() {
+        return PaperMenus.MnuInsertSeparator_Click(this);
+    }
+    MnuInsertSnippet_Click() {
+        return PaperMenus.MnuInsertSnippet_Click(this);
+    }
+    MnuRegionSaveSnippet_Click() {
+        return PaperMenus.MnuRegionSaveSnippet_Click(this);
+    }
+    regionLocked(region) {
+        return !!(region && region.locked === true);
+    }
+    newMathData(data) {
+        if (data && data.type === "math" && !data.format && this.prefs &&
+            this.prefs.resultFormat)
+            data.format = ResultFormat.of(this.prefs.resultFormat);
+        return data;
+    }
+    refuseLocked(region) {
+        if (!this.regionLocked(region))
+            return false;
+        this.Status.Text = "This region is protected; right-click it and choose Unprotect region";
+        return true;
+    }
     loadPreferences() {
         return PaperMenus.loadPreferences(this);
     }
@@ -1887,6 +1911,7 @@ class PaperForm extends Form {
         "MnuCtxRegionStyle9", "MnuCtxRegionStyle10", "MnuCtxRegionStyle11",
         "MnuCtxRegionStyle12",
         "MnuCtxResult", "MnuCtxRowAdd", "MnuCtxRowDel", "MnuCtxSettings", "MnuCtxSource",
+        "MnuCtxProtect", "MnuCtxUnprotect", "MnuCtxSaveSnippet",
         "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
         "MnuCtxTextStyles", "MnuCtxToc", "MnuCtxTocUpdate", "MnuCtxUnderline",
      */
@@ -2148,6 +2173,15 @@ class PaperForm extends Form {
     }
     MnuCtxDelete_Click() {
         return PaperContext.MnuCtxDelete_Click(this);
+    }
+    MnuCtxProtect_Click() {
+        return PaperContext.MnuCtxProtect_Click(this);
+    }
+    MnuCtxUnprotect_Click() {
+        return PaperContext.MnuCtxUnprotect_Click(this);
+    }
+    MnuCtxSaveSnippet_Click() {
+        return PaperContext.MnuCtxSaveSnippet_Click(this);
     }
     setTextAlign(align) {
         return PaperContext.setTextAlign(this, align);
@@ -2450,12 +2484,14 @@ PaperForm.regionLabels = new Map([
     ["math", "Math"], ["text", "Text"], ["plot", "Plot"],
     ["plot3d", "3D plot"], ["data", "Data"], ["matrix", "Matrix"],
     ["table", "Table"], ["image", "Image"], ["solve", "Solve"],
-    ["ode", "ODE"], ["pagebreak", "Page break"]
+    ["ode", "ODE"], ["pagebreak", "Page break"],
+    ["separator", "Separator"]
 ]);
 PaperForm.regionDefaults = new Map([
     ["math", () => ({ type: "math", source: "" })],
     ["text", () => ({ type: "text", source: "" })],
     ["pagebreak", () => ({ type: "pagebreak" })],
+    ["separator", () => ({ type: "separator" })],
     ["data", () => ({ type: "data", source: "x, y\n1, 2\n2, 4\n3, 5",
                       xcolumn: "", ycolumn: "", chart: "scatter",
                       degree: 1, bins: 0, model: "polynomial",

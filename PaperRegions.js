@@ -16,7 +16,7 @@ export class PaperRegions {
         const make = PaperForm.regionDefaults.get(type);
         if (!make)
             return;
-        const data = make();
+        const data = form.newMathData(make());
 
         form.file.document.regions.push(data);
         if (form.session.insert) {
@@ -281,6 +281,7 @@ export class PaperRegions {
             const geometry = Document.geometryOf(regions[i]);
             if (geometry && shift)
                 regions[i].page = geometry.page + shift;
+            delete regions[i].locked;
             Document.nudgeGeometry(regions[i], 12, 12,
                                    page.width, page.height);
             /* A tag names one region: a pasted copy that repeats one already
@@ -312,9 +313,10 @@ export class PaperRegions {
         if (!copy)
             return;
         /* A tag names one region, and one table of contents is the paper's;
-         * the copy is ordinary prose. */
+         * the copy is ordinary prose.  A copy is never protected. */
         delete copy.tag;
         delete copy.toc;
+        delete copy.locked;
         const page = form.pageSize();
         Document.nudgeGeometry(copy, 12, 12, page.width, page.height);
 
@@ -332,6 +334,8 @@ export class PaperRegions {
     static removeRegion(form, view) {
         const at = form.file.document.regions.indexOf(view.data);
         if (at < 0)
+            return;
+        if (form.refuseLocked(form.file.document.regions[at]))
             return;
 
         form.flushEdits();

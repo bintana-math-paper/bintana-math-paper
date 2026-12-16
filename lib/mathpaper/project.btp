@@ -48,6 +48,7 @@
     "Special.js",
     "Symbolic.js",
     "Formatter.js",
-    "StepSource.js"
+    "StepSource.js",
+    "Snippets.js"
   ]
 }

@@ -80,6 +80,7 @@ export class SheetRunner {
             ["math", MathRegion],
             ["text", TextRegion],
             ["pagebreak", PageBreakRegion],
+            ["separator", SeparatorRegion],
             ["data", DataRegion],
             ["matrix", MatrixRegion],
             ["plot", PlotRegion],

@@ -2159,6 +2159,285 @@ function* phasePlot3d(form) {
     }
 }
 
+/* Edit > Preferences: a default result format is kept in Settings and
+ * applied to new math regions until the region sets its own. */
+function* phasePreferences(form) {
+    const path = scratchPath("preferences.mpaper");
+    form.newDocument(makeDocument("Preferences test", []), path);
+    yield;
+    form.MnuEditPreferences.Click();
+    let dlg = yield* nextForm(form);
+    check("Edit > Preferences opens its dialog",
+          !!dlg && dlg.Text === "Preferences",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.DefaultFormatOn.Active = true;
+    dlg.DefaultFormatMode.Index = 1;
+    dlg.DefaultFormatPlaces.Value = 2;
+    dlg.DefaultFormatThreshold.Value = 4;
+    dlg.DefaultFormatTrailing.Active = true;
+    yield;
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    const kept = Settings.Get("defaultResultFormat", null);
+    check("the default format is saved in Settings",
+          !!kept && kept.mode === "decimal" && kept.places === 2 &&
+          kept.threshold === 4 && kept.trailing === true,
+          JSON.stringify(kept));
+
+    form.session.insert = { page: 1, x: 48, y: 120 };
+    form.MnuInsertMath.Click();
+    yield* until(() => form.file.document.regions.length === 1);
+    yield* until(() => !!form.session.edit);
+    if (form.session.edit) {
+        form.finishSheetEdit();
+        yield;
+    }
+    const firstIndex = regionIndex(form, "math");
+    const first = firstIndex >= 0 ? form.file.document.regions[firstIndex] : null;
+    check("a new math region takes the default result format",
+          !!first && !!first.format && first.format.mode === "decimal" &&
+          first.format.places === 2 && first.format.threshold === 4 &&
+          first.format.trailing === true,
+          JSON.stringify(first && first.format));
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    check("the region keeps its default format in the paper",
+          saved.regions.some((r) => r.type === "math" && r.format &&
+              r.format.mode === "decimal" && r.format.places === 2),
+          JSON.stringify(saved.regions));
+
+    form.MnuEditPreferences.Click();
+    dlg = yield* nextForm(form);
+    check("Preferences reopens with the saved default format",
+          !!dlg && dlg.DefaultFormatOn.Active === true &&
+          dlg.DefaultFormatMode.Index === 1 &&
+          dlg.DefaultFormatPlaces.Value === 2 &&
+          dlg.DefaultFormatThreshold.Value === 4 &&
+          dlg.DefaultFormatTrailing.Active === true,
+          dlg ? [dlg.DefaultFormatOn.Active, dlg.DefaultFormatMode.Index,
+                 dlg.DefaultFormatPlaces.Value].join("/") : "no dialog");
+    if (!dlg) return;
+    dlg.DefaultFormatOn.Active = false;
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    check("turning the default format off clears the setting",
+          !Settings.Get("defaultResultFormat", null),
+          JSON.stringify(Settings.Get("defaultResultFormat", null)));
+
+    form.session.insert = { page: 1, x: 48, y: 220 };
+    form.MnuInsertMath.Click();
+    yield* until(() => form.file.document.regions.length === 2);
+    yield* until(() => !!form.session.edit);
+    if (form.session.edit) {
+        form.finishSheetEdit();
+        yield;
+    }
+    const second = form.file.document.regions.filter((r) => r.type === "math")[1];
+    check("a new math region has no format when the default is off",
+          !!second && second.format === undefined,
+          JSON.stringify(second && second.format));
+}
+
+/* The separator region and the region lock: Insert > Separator draws a rule,
+ * and a protected region refuses edits, moves and deletion until unprotecting
+ * it from the context menu; both survive a save and a reload. */
+function* phaseRegions(form) {
+    Settings.Set("snippets", []);
+    const path = scratchPath("regions.mpaper");
+    form.newDocument(makeDocument("Region tools test", [
+        { type: "math", source: "1 + 1 =", page: 1, x: 48, y: 100,
+          width: 300, height: 30 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "math", "1 + 1 =");
+    check("the formula exists", index >= 0, String(index));
+    if (index < 0) return;
+
+    form.session.insert = { page: 1, x: 48, y: 200 };
+    const beforeInsert = form.file.document.regions.length;
+    form.MnuInsertSeparator.Click();
+    yield* until(() => form.file.document.regions.length === beforeInsert + 1);
+    const separator = form.file.document.regions.find((r) => r.type === "separator");
+    check("Insert > Separator adds a separator region",
+          !!separator && separator.page === 1 &&
+          typeof separator.width === "number",
+          JSON.stringify(separator));
+    eq("the separator has its label", form.regionLabel(separator), "Separator");
+    eq("the separator measures 16 points in flow", Pdf.height({ type: "separator" }), 16);
+
+    yield* clickRegion(form, index, 3);
+    check("the context menu offers Protect region",
+          !!form.MnuCtxProtect, form.Status.Text);
+    if (!form.MnuCtxProtect) return;
+    form.MnuCtxProtect.Click();
+    yield;
+    eq("Protect region locks the region",
+       form.file.document.regions[index].locked, true);
+
+    const rect = form.sheetRect(index);
+    form.PageCanvas_DblClick(rect.x + rect.width / 2, rect.y + rect.height / 2,
+                             1, false, false);
+    yield;
+    check("double-clicking a protected formula does not edit it",
+          !form.session.edit, form.Status.Text);
+    check("the status says the region is protected",
+          form.Status.Text.indexOf("protected") >= 0, form.Status.Text);
+
+    form.PageCanvas_KeyPress("Delete", false, false, false);
+    yield;
+    check("Delete leaves a protected region in place",
+          regionIndex(form, "math", "1 + 1 =") >= 0, form.Status.Text);
+
+    const before = { x: form.file.document.regions[index].x,
+                     y: form.file.document.regions[index].y };
+    form.PageCanvas_MouseDown(rect.x + rect.width / 2, rect.y + rect.height / 2,
+                              1, false, false);
+    form.PageCanvas_MouseMove(rect.x + rect.width / 2 + 80,
+                              rect.y + rect.height / 2 + 40,
+                              1, false, false);
+    form.PageCanvas_MouseUp(rect.x + rect.width / 2 + 80,
+                            rect.y + rect.height / 2 + 40,
+                            1, false, false);
+    yield;
+    eq("a protected region does not move",
+       form.file.document.regions[index].x, before.x);
+    eq("neither vertically", form.file.document.regions[index].y, before.y);
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    check("the saved paper has the separator and the lock",
+          saved.regions.some((r) => r.type === "separator") &&
+          saved.regions.some((r) => r.type === "math" && r.locked === true),
+          JSON.stringify(saved.regions));
+
+    yield* clickRegion(form, index, 3);
+    check("a protected region's menu offers Unprotect region",
+          !!form.MnuCtxUnprotect, form.Status.Text);
+    if (!form.MnuCtxUnprotect) return;
+    form.MnuCtxUnprotect.Click();
+    yield;
+    eq("Unprotect region removes the lock",
+       form.file.document.regions[index].locked, undefined);
+    const unlocked = form.sheetRect(index);
+    form.PageCanvas_DblClick(unlocked.x + unlocked.width / 2,
+                             unlocked.y + unlocked.height / 2,
+                             1, false, false);
+    yield;
+    check("an unprotected formula can be edited again",
+          !!form.session.edit, form.Status.Text);
+    if (form.session.edit) {
+        form.finishSheetEdit();
+        yield;
+    }
+}
+
+/* Snippets: save the selected regions from Region > Save selection as
+ * snippet…, find one in Insert > Snippet… and place it at the crosshair,
+ * and delete it from the manager. */
+function* phaseSnippets(form) {
+    Settings.Set("snippets", []);
+    const path = scratchPath("snippets.mpaper");
+    form.newDocument(makeDocument("Snippet test", [
+        { type: "math", source: "a := 2", tag: "dato", locked: true,
+          page: 1, x: 48, y: 100, width: 300, height: 30 },
+        { type: "text", source: "A note", page: 1, x: 48, y: 140,
+          width: 420, height: 24 }
+    ]), path);
+    yield;
+    const mathAt = regionIndex(form, "math", "a := 2");
+    const textAt = regionIndex(form, "text", "A note");
+    check("the snippet source regions exist", mathAt >= 0 && textAt >= 0,
+          mathAt + "/" + textAt);
+    if (mathAt < 0 || textAt < 0) return;
+    form.selected.set([mathAt, textAt]);
+    form.updateSelectionInfo();
+    yield;
+    form.MnuRegionSaveSnippet.Click();
+    let dlg = yield* nextForm(form);
+    check("Region > Save selection as snippet opens its dialog",
+          !!dlg && dlg.Text === "Save a snippet",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.SnippetTitle.Text = "Two blocks";
+    dlg.SnippetDescription.Text = "A formula with its note";
+    dlg.BtnSave.Click();
+    yield* backTo(form);
+    const stored = Settings.Get("snippets", []);
+    check("the snippet is saved in Settings with its two regions",
+          Array.isArray(stored) && stored.length === 1 &&
+          stored[0].title === "Two blocks" &&
+          stored[0].regions.length === 2 &&
+          stored[0].regions[0].locked === undefined &&
+          stored[0].regions[0].tag === undefined &&
+          stored[0].regions[1].y === 40,
+          JSON.stringify(stored));
+
+    const target = scratchPath("snippets-insert.mpaper");
+    form.newDocument(makeDocument("Insert snippet", []), target);
+    yield;
+    form.session.insert = { page: 1, x: 120, y: 160 };
+    form.MnuInsertSnippet.Click();
+    dlg = yield* nextForm(form);
+    check("Insert > Snippet opens the snippet manager",
+          !!dlg && dlg.Text === "Snippets",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    check("the manager lists the saved snippet",
+          dlg.List.Items.length === 1 &&
+          dlg.List.Items[0].indexOf("Two blocks") === 0,
+          JSON.stringify(dlg.List.Items));
+    dlg.BtnInsert.Click();
+    yield* backTo(form);
+    yield* until(() => form.file.document.regions.length === 3);
+    const placed = form.file.document.regions.slice(-2);
+    check("the snippet's two regions are inserted at the crosshair",
+          placed.length === 2 && placed[0].type === "math" &&
+          placed[0].source === "a := 2" && placed[0].x === 120 &&
+          placed[0].y === 160 && placed[1].type === "text" &&
+          placed[1].x === 120 && placed[1].y === 200,
+          JSON.stringify(placed.map((r) => [r.type, r.x, r.y])));
+    check("the inserted regions are unlocked and untagged",
+          placed[0].locked === undefined && placed[0].tag === undefined,
+          JSON.stringify(placed[0]));
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(target));
+    const saved = JSON.parse(File.Load(target));
+    check("the inserted snippet is saved in the paper",
+          saved.regions.some((r) => r.type === "math" && r.source === "a := 2"),
+          JSON.stringify(saved.regions));
+
+    form.session.insert = null;
+    form.MnuInsertSnippet.Click();
+    dlg = yield* nextForm(form);
+    if (!dlg) return;
+    dlg.BtnInsert.Click();
+    yield* backTo(form);
+    yield* until(() => form.file.document.regions.length === 5);
+    const below = form.file.document.regions.slice(-2);
+    check("a snippet with no crosshair lands under the last region",
+          below.length === 2 && below[0].type === "math" &&
+          below[0].source === "a := 2" && below[0].x === 48 &&
+          below[0].y > placed[0].y,
+          JSON.stringify(below.map((r) => [r.type, r.x, r.y])));
+
+    form.MnuInsertSnippet.Click();
+    dlg = yield* nextForm(form);
+    if (!dlg) return;
+    dlg.BtnDelete.Click();
+    yield;
+    dlg.BtnClose.Click();
+    yield* backTo(form);
+    const after = Settings.Get("snippets", []);
+    check("Delete removes the snippet from Settings",
+          Array.isArray(after) && after.length === 0,
+          JSON.stringify(after));
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
@@ -2185,7 +2464,10 @@ const phases = [
     ["untitled", phaseUntitled],
     ["snap", phaseSnap],
     ["xlsx", phaseXlsx],
-    ["plot3d", phasePlot3d]
+    ["plot3d", phasePlot3d],
+    ["preferences", phasePreferences],
+    ["regions", phaseRegions],
+    ["snippets", phaseSnippets]
 ];
 
 function report() {

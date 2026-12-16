@@ -206,15 +206,17 @@ export class PaperPalette {
             const x = Math.max(0, Math.min(page.width - margins.right - 120, point.x));
             const y = Math.max(Document.contentTop(form.file.document),
                                Math.min(page.height - 80, point.y));
-            const data = { type: "math", source: "", page: point.page, x: x, y: y,
-                           width: Math.max(120, page.width - x - margins.right),
-                           height: 30 };
+            const data = form.newMathData({
+                type: "math", source: "", page: point.page, x: x, y: y,
+                width: Math.max(120, page.width - x - margins.right),
+                height: 30 });
             form.flushEdits();
             form.file.document.regions.push(data);
             index = form.file.document.regions.length - 1;
         } else {
             form.flushEdits();
-            const data = form.placeNewRegion({ type: "math", source: "" });
+            const data = form.placeNewRegion(
+                form.newMathData({ type: "math", source: "" }));
             form.file.document.regions.push(data);
             index = form.file.document.regions.length - 1;
         }

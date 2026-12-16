@@ -139,17 +139,24 @@ export class SheetInput {
          * warning is otherwise only drawn in red or amber */
         const picked = form.file.document.regions[hit.index];
         const problem = form.regionError(picked) || form.regionWarning(picked);
+        const separator = picked && picked.type === "separator";
         const settings = picked && picked.type !== "math" &&
-                         picked.type !== "text" && picked.type !== "pagebreak";
+                         picked.type !== "text" && picked.type !== "pagebreak" &&
+                         !separator;
         const pickedTag = Document.tagValue(picked && picked.tag);
         form.Status.Text = form.regionLabel(picked) + " · page " +
                            hit.geometry.page +
                            (pickedTag ? " · #" + pickedTag : "") +
-                           (ctrl ? " · opening settings"
+                           (picked && picked.locked === true
+                               ? " · protected"
+                               : ctrl ? " · opening settings"
                                  : problem ? " · " + problem
+                                 : separator ? ""
                                  : " · double-click to edit" +
                                    (settings ? ", Ctrl+click for settings"
                                              : ""));
+        if (picked && picked.locked === true)
+            return;
 
         if (hit.geometry && form.file.document.regions[hit.index].type === "plot") {
             const rect = form.sheetRect(hit.index);
@@ -188,7 +195,8 @@ export class SheetInput {
         for (const index of form.selectedIndices()) {
             const region = form.file.document.regions[index];
             const geometry = Document.geometryOf(region);
-            if (!geometry || region.type === "pagebreak")
+            if (!geometry || region.type === "pagebreak" ||
+                region.locked === true)
                 continue;
             group.push({ index: index, x: geometry.x, y: geometry.y,
                          width: geometry.width,
@@ -234,6 +242,15 @@ export class SheetInput {
         if (!hit)
             return;
         const region = form.file.document.regions[hit.index];
+        if (region.locked === true) {
+            form.pageSelection = hit.index;
+            form.updateSelectionInfo();
+            form.PageCanvas.Redraw();
+            form.refuseLocked(region);
+            return;
+        }
+        if (region.type === "separator")
+            return;
         if (region.type === "math" || region.type === "text") {
             form.startSheetEdit(hit.index, false, form.sheetPoint(x, y));
         } else {

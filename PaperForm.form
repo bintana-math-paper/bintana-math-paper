@@ -1516,8 +1516,16 @@
           "text": "Page break"
         },
         {
+          "name": "MnuInsertSeparator",
+          "text": "Separator"
+        },
+        {
           "name": "MnuInsertToc",
           "text": "Table of contents"
+        },
+        {
+          "name": "MnuInsertSnippet",
+          "text": "Snippet…"
         }
       ]
     },
@@ -1653,6 +1661,10 @@
         {
           "name": "MnuFormatTag",
           "text": "Tag this region… (Ctrl+Shift+T)"
+        },
+        {
+          "name": "MnuRegionSaveSnippet",
+          "text": "Save selection as snippet…"
         },
         {
           "separator": true

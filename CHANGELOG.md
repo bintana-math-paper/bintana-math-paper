@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- **Snippets, separators, protected regions and a default result format.**
+  **Region > Save selection as snippet…** and the region context menu save the
+  selected regions under a name and optional description in Settings;
+  **Insert > Snippet…** searches, inserts at the crosshair (or under the last
+  region), preserves relative placement, and deletes snippets.  The new
+  `Snippets` library module normalizes fragments (dropping tags, groups,
+  locks, contents flags and results) and `PaperSnippets` places them as
+  ordinary regions; the manager is `SnippetForm` and the naming dialog is
+  `SnippetSaveForm`.  **Insert > Separator** adds a horizontal rule region
+  (16 pt in flow, draggable/resizable, drawn by the sheet and PDF, `\rule`
+  in LaTeX and `<hr>` in MathML).  Any region's context menu offers **Protect
+  region**: a protected region refuses in-place editing, settings, dragging,
+  resizing, deletion, formatting, cropping and tag changes, shows *protected*
+  in the status, and is stored as `locked: true` without invalidating its
+  result; **Unprotect region** restores editing.  **Edit > Preferences** adds
+  an optional **default result format** for new math regions (mode, places,
+  exponent threshold, trailing zeros), saved in Settings as
+  `defaultResultFormat` and applied when a new formula region is created.
+  Covered by `testSeparator`, `testLockedRegion`, `testSnippets`, the
+  extended `testRegionKinds`/`testParseFuzz` and the `preferences`, `regions`
+  and `snippets` UI phases.
 - **Menu bar reorganized.**  Text formatting and alignment moved to a new
   **Text** menu, and region layout (copy/paste format, crop, tag, align and
   distribute, separate, group/ungroup, stacking) to a new **Region** menu;

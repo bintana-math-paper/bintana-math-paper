@@ -133,7 +133,8 @@ export class SheetGeometry {
         for (const index of indices) {
             const region = form.file.document.regions[index];
             const geometry = Document.geometryOf(region);
-            if (!geometry || region.type === "pagebreak")
+            if (!geometry || region.type === "pagebreak" ||
+                region.locked === true)
                 continue;
             Document.moveRegion(region, geometry, dx, dy, page,
                                 form.regionLeastWidth(region,
@@ -170,6 +171,8 @@ export class SheetGeometry {
         const index = form.pageSelection;
         const region = form.file.document.regions[index];
         if (!region || region.type !== "plot3d" || !region.scene)
+            return false;
+        if (form.refuseLocked(region))
             return false;
         if (!form.turning) {
             form.flushEdits();
@@ -300,31 +303,48 @@ export class SheetGeometry {
         if (!indices.length)
             return;
         form.flushEdits();
-        let removed = 0;
+        let removed = 0, protectedCount = 0;
         for (let k = indices.length - 1; k >= 0; k--) {
             const index = indices[k];
             const region = form.file.document.regions[index];
             if (!region)
                 continue;
+            if (region.locked === true) {
+                protectedCount++;
+                continue;
+            }
             if (region.type === "text" && region.style === "title")
                 form.file.document.title = "";
             form.file.document.regions.splice(index, 1);
             removed++;
         }
+        if (!removed) {
+            if (protectedCount)
+                form.Status.Text = protectedCount === 1
+                    ? "This region is protected; unprotect it before deleting"
+                    : "These regions are protected; unprotect them before deleting";
+            return;
+        }
+        if (protectedCount)
+            form.Status.Text = protectedCount + " protected region" +
+                               (protectedCount === 1 ? "" : "s") + " left";
         form.pageSelection = -1;
         form.rebuild();
         form.recalculate();
         form.file.dirty = true;
         form.commit(removed === 1 ? "Remove a region" : "Remove regions");
-        form.Status.Text = removed === 1 ? "Removed a region"
-                                         : "Removed " + removed + " regions";
+        if (!protectedCount)
+            form.Status.Text = removed === 1 ? "Removed a region"
+                                             : "Removed " + removed + " regions";
     }
 
     static sheetResizable(form, region) {
         /* Only the two whose drawing follows their rectangle; the block
          * types keep their own chart size until they get a settings card. */
-        return region && (region.type === "plot" || region.type === "text" ||
-                          region.type === "image" || region.type === "plot3d");
+        return region && region.locked !== true &&
+               (region.type === "plot" || region.type === "text" ||
+                region.type === "image" || region.type === "plot3d" ||
+                region.type === "separator");
     }
 
     /* The resize grips of the selected region: an image gets the eight

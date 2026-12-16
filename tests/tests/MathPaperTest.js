@@ -6763,6 +6763,106 @@ class MathPaperTest extends Test {
                 "the lines cover the whole block");
     }
 
+    testSeparator() {
+        const document = this.doc();
+        document.regions.push({ type: "text", source: "Before" });
+        document.regions.push({ type: "separator", page: 1, x: 48, y: 120,
+                                width: 400, height: 30 });
+        document.regions.push({ type: "text", source: "After" });
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[1].type, "separator");
+        this.Eq(parsed.regions[1].x, 48);
+        this.Eq(parsed.regions[1].height, 30);
+        this.Eq(Pdf.height(parsed.regions[1]), 16);
+        this.Check(Latex.document(document).indexOf("\\rule{\\linewidth}{0.4pt}") > 0,
+                   "the separator exports as a rule");
+        this.Check(Mathml.document(document).indexOf("<hr>") > 0,
+                   "the separator exports as a horizontal rule");
+        const payload = Document.regionPayload(document.regions[1]);
+        const copy = Document.regionFromPayload(payload);
+        this.Eq(copy.type, "separator");
+        this.Eq(copy.width, 400);
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-separator-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Eq(pages, 1);
+        this.Check(File.Info(path).Size > 0, "the separator PDF was written");
+        File.Delete(path);
+    }
+
+    testLockedRegion() {
+        const raw = { type: "math", source: "a := 2", locked: true,
+                      tag: "data", page: 1, x: 48, y: 100, width: 200,
+                      height: 24 };
+        const parsed = Document.parse(JSON.stringify({
+            format: "bintana-mathpaper/1", regions: [raw]
+        }));
+        this.Eq(parsed.regions[0].locked, true);
+        const data = Document.regionData(parsed.regions[0]);
+        this.Eq(data.locked, true);
+        const copy = Document.cloneRegion(parsed.regions[0]);
+        this.Eq(copy.locked, true);
+        const key = Document.regionKey(parsed.regions[0]);
+        const resultKey = Document.resultKey(parsed.regions[0]);
+        parsed.regions[0].locked = false;
+        this.Eq(Document.regionKey(parsed.regions[0]), key,
+                "protecting a region does not invalidate its result");
+        this.Eq(Document.resultKey(parsed.regions[0]), resultKey,
+                "protecting a region does not make its result stale");
+        const unlocked = Document.parse(JSON.stringify({
+            format: "bintana-mathpaper/1",
+            regions: [{ type: "math", source: "a := 2", locked: "yes" }]
+        }));
+        this.Eq(unlocked.regions[0].locked, undefined,
+                "only a real boolean protects a region");
+    }
+
+    testSnippets() {
+        const document = this.doc();
+        document.regions.push({ type: "math", source: "a := 2",
+                                tag: "data", group: "g", locked: true,
+                                page: 1, x: 48, y: 100, width: 300, height: 30 });
+        document.regions.push({ type: "text", source: "A note",
+                                toc: true,
+                                page: 1, x: 48, y: 140, width: 420, height: 24 });
+        const snippet = Snippets.fromSelection(document, [0, 1], "  Blocks  ",
+                                                " two regions ");
+        this.Eq(snippet.title, "Blocks");
+        this.Eq(snippet.description, "two regions");
+        this.Eq(snippet.regions.length, 2);
+        this.Eq(snippet.regions[0].x, 0);
+        this.Eq(snippet.regions[0].y, 0);
+        this.Eq(snippet.regions[1].x, 0);
+        this.Eq(snippet.regions[1].y, 40);
+        this.Eq(snippet.regions[1].width, 420);
+        this.Eq(snippet.regions[0].locked, undefined,
+                "a snippet does not keep the source region's lock");
+        this.Eq(snippet.regions[0].tag, undefined,
+                "a snippet does not keep the source region's tag");
+        this.Eq(snippet.regions[0].group, undefined,
+                "a snippet does not keep the source region's group");
+        this.Eq(snippet.regions[1].toc, undefined,
+                "a snippet does not keep the generated contents flag");
+        const extent = Snippets.extent(snippet);
+        this.Eq(extent.width, 420);
+        this.Eq(extent.height, 64);
+        this.Eq(Snippets.search([snippet], "note").length, 0);
+        this.Eq(Snippets.search([snippet], "blocks").length, 1);
+
+        const stored = Snippets.normalizeList([
+            snippet, { title: "", regions: snippet.regions },
+            { title: "Empty", regions: [{ type: "nope" }] }, null
+        ]);
+        this.Eq(stored.length, 1);
+        this.Eq(stored[0].title, "Blocks");
+        this.Eq(Document.regionData(stored[0].regions[0]).type, "math");
+        const again = Snippets.normalize(stored[0]);
+        this.Eq(JSON.stringify(again), JSON.stringify(stored[0]),
+                "a snippet normalizes to itself");
+        this.Check(Snippets.fromSelection(document, [], "None", "") === null,
+                   "no regions means no snippet");
+    }
+
     testPageBreak() {
         const document = this.doc();
         document.regions.push({ type: "text", source: "Before" });
@@ -6926,8 +7026,9 @@ class MathPaperTest extends Test {
      * region opens with its defaults and normalizing it twice changes
      * nothing.  An unknown type is dropped, not guessed at. */
     testRegionKinds() {
-        const types = ["math", "text", "pagebreak", "data", "matrix",
-                       "table", "image", "plot", "plot3d", "solve", "ode"];
+        const types = ["math", "text", "pagebreak", "separator", "data",
+                       "matrix", "table", "image", "plot", "plot3d", "solve",
+                       "ode"];
         this.Eq(Document.kinds.size, types.length,
                 "every region kind is registered");
         this.Eq(Pdf.kinds.size, types.length,
@@ -7015,9 +7116,9 @@ class MathPaperTest extends Test {
 
         const values = [null, 3, "text", [], {}, true, NaN, undefined,
                         "1, 2\n3, 4", "#ff0000", { a: 1 }, ["1", "2"]];
-        const types = ["math", "text", "pagebreak", "data", "matrix",
-                       "table", "image", "plot", "plot3d", "solve", "ode",
-                       "unknown"];
+        const types = ["math", "text", "pagebreak", "separator", "data",
+                       "matrix", "table", "image", "plot", "plot3d", "solve",
+                       "ode", "unknown"];
         const fields = ["source", "expression", "equations", "rows",
                         "xmin", "xmax", "ymin", "ymax", "surfaces", "view",
                         "crop", "pixelWidth", "pixelHeight", "order",
