@@ -7500,6 +7500,33 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* exp(u) is drawn as e^u, with the exponent still editable, and MathML
+     * exports the same power. */
+    testExpLayout() {
+        const box = MathLayout.layout("exp(x^2 + 1)");
+        this.Check(box !== null && box.w > 0, "exp lays out");
+        this.Check(box.slots.some((slot) => slot.kind === "call.argument" &&
+                                   slot.node && slot.node.name === "exp"),
+                   "exp is drawn as a power with its argument editable");
+        const target = MathEdit.target(box.slots.find((slot) =>
+            slot.kind === "call.argument" && slot.node && slot.node.name === "exp"));
+        this.Check(!!target && target.type === "binary", "the exponent target is the argument");
+        const simple = MathLayout.layout("exp(x)");
+        const explicit = MathLayout.layout("e^x");
+        this.Check(simple !== null && explicit !== null &&
+                   Math.abs(simple.w - explicit.w) < 1,
+                   "exp(x) and e^x have the same width: " + simple.w + " / " + explicit.w);
+        const mathml = Mathml.math("exp(x)");
+        this.Check(mathml.indexOf("<msup><mi>e</mi>") >= 0, mathml);
+        const path = Path.Join(Application.CacheDirectory, "math-layout-exp.png");
+        Drawing.Save(path, 260, 80, (p, width, height) => {
+            p.Color = p.Foreground;
+            MathLayout.draw(p, 6, 4, "exp((x - 1)^2 + y^2)", width - 12, 60);
+        });
+        this.Check(File.Info(path).Size > 0, "exp draws a PNG");
+        File.Delete(path);
+    }
+
     testMathLayoutDraw() {
         const path = Path.Join(Application.CacheDirectory, "math-layout-test.png");
         Drawing.Save(path, 320, 180, (p, width, height) => {

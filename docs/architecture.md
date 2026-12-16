@@ -1438,7 +1438,9 @@ bar, and the top arm is drawn.  Its ink bbox, stem, hook top and the font
 ascent are STIX's, so the bar starts at the arm and the sign's tail stays
 close to the radicand instead of stretching the whole glyph.
 
-`casesBox` reuses the matrix cell layout with a `braceBox` path on the left;
+`exp(u)` is set as `e^u`, as the results and LaTeX write it, with the
+exponent still a `call.argument` slot so a click edits the argument; MathML
+exports the same power.  `casesBox` reuses the matrix cell layout with a `braceBox` path on the left;
 its cells are `matrix.cell` slots, so the matrix row/column tools edit a
 piecewise function without a second editor.  `alignBox` right-aligns the left
 column, draws the `=` and left-aligns the right column; a one-cell row spans
