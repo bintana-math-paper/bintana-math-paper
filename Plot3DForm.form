@@ -1210,6 +1210,17 @@
                       }
                     }
                   ]
+                },
+                {
+                  "type": "CheckButton",
+                  "name": "ChkTangentNormal",
+                  "properties": {
+                    "Height": 34,
+                    "Text": "Normal line",
+                    "Tooltip": "Draw the line through P along the surface's normal, with an arrow",
+                    "AccessibleName": "Draw the normal line at the tangent point",
+                    "HAlign": "Start"
+                  }
                 }
               ]
             }

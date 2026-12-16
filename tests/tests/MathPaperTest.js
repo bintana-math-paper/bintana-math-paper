@@ -8384,7 +8384,7 @@ class MathPaperTest extends Test {
         const document = this.doc();
         const explicit = this.plot3d([{ equation: "z = x^2 + y^2" }], {
             range: { x: [-2, 2], y: [-2, 2], z: [-1, 9] },
-            tangent: { of: 0, at: "1, 1" }, curve: null });
+            tangent: { of: 0, at: "1, 1", normal: true }, curve: null });
         document.regions.push(explicit);
         this.engine.evaluateDocument(document);
         this.Eq(explicit.error, "");
@@ -8399,6 +8399,12 @@ class MathPaperTest extends Test {
         }
         this.Check(explicit.scene.surfaces.some((s) => s.kind === "tangent"),
                    "the plane is a surface of the scene");
+        this.Eq(explicit.scene.tangent && explicit.scene.tangent.normalLine, true,
+                "the normal line is on");
+        const plot = new Plot3D(explicit.scene, explicit, {});
+        this.Check(plot.keyRows().some((row) =>
+                  String(row.name || "").indexOf("normal of") >= 0),
+                  "the key names the normal line");
         const png = Path.Join(Application.CacheDirectory, "math-plot3d-tangent.png");
         Drawing.Save(png, 800, 480, (p, w, h) => Plot3D.drawRegion(p, w, h, explicit));
         this.Check(File.Info(png).Size > 20000, "the tangent plane draws");
@@ -8429,10 +8435,12 @@ class MathPaperTest extends Test {
         const mapped = Document.plot3dValue({
             type: "plot3d",
             surfaces: [{ equation: "" }, { equation: "z = x^2 + y^2" }],
-            tangent: { of: 1, at: "1, 1" } });
+            tangent: { of: 1, at: "1, 1", normal: true } });
         this.Eq(mapped.tangent.of, 0, "the tangent plane's surface index follows the kept list");
-        this.Check(Plot3D.describe(explicit).some((line) => line.indexOf("tangent plane") >= 0),
-                   "the description names the tangent plane");
+        this.Eq(mapped.tangent.normal, true, "the normal flag is kept");
+        this.Check(Plot3D.describe(explicit).some((line) => line.indexOf("tangent plane") >= 0) &&
+                   Plot3D.describe(explicit).some((line) => line.indexOf("normal line") >= 0),
+                   "the description names the tangent plane and normal line");
     }
 
     testPlot3DOutline() {

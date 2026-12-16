@@ -1814,7 +1814,8 @@ gradient at `x, y, z` (refusing a point off the surface); the normal is
 normalized and a large square in the plane, marked `param: true` so the
 drawer clips it to the box, is added as a translucent `tangent` surface with
 its point `P` marked.  `Plot3D` draws it in the depth order like any other
-surface and the key names the surface it touches.
+surface and the key names the surface it touches; `tangent.normal: true`
+also draws the normal line through `P`, with an arrow at its positive end.
 `criticalPoints` seeds Newton on ∇f (numerical Hessian) from each cell of a
 48 × 48 grid where both partial derivatives change sign, takes a root at a
 nearby half-integer point when that point's gradient is as small (the exact

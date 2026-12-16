@@ -89,6 +89,7 @@ export class Plot3DForm extends Form {
         this.ChkTangent.Active = !!tangent;
         this.TangentOf.Index = tangent ? Math.max(0, Math.min(2, Number(tangent.of) || 0)) : 0;
         this.TangentAt.Text = tangent ? tangent.at : "";
+        this.ChkTangentNormal.Active = tangent ? tangent.normal === true : false;
         this.PointsText.Text = (region.points || []).concat(region.paths || [])
             .map((q) => q.label + ": " + q.at).join("\n");
         const view = Document.plot3dView(region.view);
@@ -179,7 +180,8 @@ export class Plot3DForm extends Form {
                       boundary: this.ChkBoundary.Active }
                   : null,
             tangent: this.ChkTangent.Active
-                   ? { of: this.TangentOf.Index, at: this.TangentAt.Text.trim() }
+                   ? { of: this.TangentOf.Index, at: this.TangentAt.Text.trim(),
+                       normal: this.ChkTangentNormal.Active === true }
                    : null,
             panel: ["projection", "cut-y0", "levels", "none"][this.SidePanel.Index] || "projection"
         });
@@ -401,6 +403,7 @@ export class Plot3DForm extends Form {
     ChkTangent_Click()     { this.changed(); }
     TangentOf_Select()     { this.changed(); }
     TangentAt_Change()     { this.changed(); }
+    ChkTangentNormal_Click() { this.changed(); }
     PointsText_Change()    { this.changed(); }
 
     /* The fields into the region; the view beside them.  The scene is the

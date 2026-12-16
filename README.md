@@ -987,7 +987,9 @@ each other, and the key's equations are typeset like a formula.
 to one surface at a point, with the tangency point marked `P`: write `1, 1`
 for `z = f(x, y)`, or `1, 2, 2` on an implicit surface.  Its equation is the
 plane `z = f(P) + ∇f(P) · (X − P)` or `∇F(P) · (X − P) = 0`; a point off the
-surface is refused with the reason.  **Level curves** belong to one explicit surface `z = f(x, y)`: the values
+surface is refused with the reason.  **Normal line** draws the line through
+`P` along the surface's normal, solid where seen and faint where a surface
+covers it.  **Level curves** belong to one explicit surface `z = f(x, y)`: the values
 you list (`-2, -1, 0, 1, 2`, each may use the paper's definitions), or five
 to eleven round ones inside the z range.  They are drawn on the surface,
 coloured from violet (low) to yellow (high), with their shadow dashed on the
