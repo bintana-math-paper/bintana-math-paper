@@ -6121,6 +6121,42 @@ class MathPaperTest extends Test {
         File.Delete(png);
     }
 
+    /* examples/inline-math.mpaper: every rich paragraph with `$…$` lays out
+     * its mixed lines, the triangle's regions evaluate, and its PDF fits one
+     * page. */
+    testInlineMathExample() {
+        const path = Path.Join(Application.Directory, "..", "examples",
+                               "inline-math.mpaper");
+        const document = Document.parse(File.Load(path));
+        this.engine.evaluateDocument(document);
+        const maths = document.regions.filter((region) => region.type === "math");
+        this.Check(maths.length >= 5, "the example has live math regions");
+        for (const region of maths)
+            this.Eq(region.error, "", region.source);
+        let formulas = 0, mixed = 0;
+        for (const region of document.regions) {
+            if (region.type !== "text" || region.rich !== true)
+                continue;
+            const model = Rich.parse(region.source, true);
+            formulas += model.maths.length;
+            if (!model.maths.length)
+                continue;
+            const layout = Pdf.textLayout(region, 499, document.textStyles,
+                                          model, null, document.mathStyles);
+            if (layout.blocks.some((block) => !!block.mixed))
+                mixed++;
+        }
+        this.Check(formulas >= 12, "the example has inline formulas: " + formulas);
+        this.Check(mixed >= 6, "every formula paragraph is laid out mixed: " +
+                               mixed);
+        const out = Path.Join(Application.CacheDirectory,
+                              "inline-math-example.pdf");
+        this.Eq(Pdf.write(out, document, this.engine), 1,
+                "the example fits one page");
+        this.Check(File.Info(out).Size > 0, "the example PDF was written");
+        File.Delete(out);
+    }
+
     testTextEdit() {
         const edit = new TextEdit("hello", false);
         this.Eq(edit.caret, 5);

@@ -86,7 +86,8 @@ the giacflow library and starts the application.
   **Edit a copy** button that makes an untitled copy; the example file is never
   written.  The
   `physics-sampler.mpaper` example is a seven-problem tour of a first physics
-  course, with drawings, live graphs and an English text.
+  course, with drawings, live graphs and an English text; `inline-math.mpaper`
+  is a one-page tour of `$…$` in paragraphs, headings, lists and colours.
 - A **sidebar with two tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Multivariable, Matrix, Functions,
   Units, Greek, Graph, Boolean, Programming, Symbolic), built from `Catalog`; a

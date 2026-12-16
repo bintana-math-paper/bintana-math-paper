@@ -11,7 +11,8 @@
   click selects it, Backspace removes it), and **Format > Inline math…** or
   **Ctrl+Shift+M** opens the dialog for the words selected (or the formula
   selected again to change it).  The in-process window test's `inline` phase
-  drives the shortcut and dialog.
+  drives the shortcut and dialog, and `examples/inline-math.mpaper` is a
+  one-page tour with the triangle's live values beside the prose.
 - **The in-process window tests now cover 3D plot settings and turns, and C6
   is done.**  The `plot3d` phase opens Insert > 3D plot, drives its real
   settings dialog (S2 translucent, normals, helix path, preview drag, OK),
