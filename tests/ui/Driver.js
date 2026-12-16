@@ -776,7 +776,16 @@ function* phaseAlign(form) {
     form.MnuFormatDistributeH.Click();
     yield;
     eq("horizontal distribute centers the middle gap", b.x, 250);
-    form.MnuFormatRegionsRight.Click();
+    yield* clickRegion(form, gamma, 3);
+    check("right-click on the selected region keeps the selection",
+          form.selectedIndices().length === 3, form.Status.Text);
+    check("the context menu offers region alignment",
+          !!form.MnuCtxRegionsRight && !!form.MnuCtxDistributeH,
+          "missing MnuCtxRegions submenu");
+    if (form.MnuCtxRegionsRight)
+        form.MnuCtxRegionsRight.Click();
+    else
+        form.MnuFormatRegionsRight.Click();
     yield;
     eq("right edges align to the primary", b.x, 360);
     eq("and the first follows", a.x, 320);
@@ -800,6 +809,13 @@ function* phaseAlign(form) {
     yield;
     eq("left edges align to the primary", a.x, 380);
     eq("and the middle follows", b.x, 380);
+    if (form.FmtAlignCenter)
+        form.FmtAlignCenter.Click();
+    yield;
+    check("the format bar aligns the text of all three regions",
+          a.align === "center" && b.align === "center" &&
+          c.align === "center",
+          a.align + "/" + b.align + "/" + c.align);
 
     form.BtnSave.Click();
     yield* until(() => File.Exists(path));
@@ -811,7 +827,10 @@ function* phaseAlign(form) {
           !!bySource.Alpha && !!bySource.Beta && !!bySource.Gamma &&
           bySource.Alpha.x === 380 && bySource.Beta.x === 380 &&
           bySource.Alpha.y === 290 && bySource.Beta.y === 300 &&
-          bySource.Gamma.y === 280, JSON.stringify(bySource));
+          bySource.Gamma.y === 280 &&
+          bySource.Alpha.align === "center" &&
+          bySource.Beta.align === "center" &&
+          bySource.Gamma.align === "center", JSON.stringify(bySource));
 }
 
 /* A region is tagged from its context menu, prose is linked to the tag and

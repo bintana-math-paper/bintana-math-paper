@@ -116,6 +116,24 @@ export class PaperContext {
                     { name: "MnuCtxAlignJustify", text: "Justify" }
                 ] });
             }
+            const selected = form.selectedIndices();
+            if (Document.geometryOf(region))
+                items.push({ name: "MnuCtxRegions",
+                             text: selected.length > 1
+                                 ? "Align and distribute regions"
+                                 : "Align nearby regions",
+                             children: [
+                    { name: "MnuCtxRegionsLeft", text: "Left edges" },
+                    { name: "MnuCtxRegionsCenter", text: "Horizontal centers" },
+                    { name: "MnuCtxRegionsRight", text: "Right edges" },
+                    { separator: true },
+                    { name: "MnuCtxRegionsTop", text: "Top edges" },
+                    { name: "MnuCtxRegionsMiddle", text: "Vertical centers" },
+                    { name: "MnuCtxRegionsBottom", text: "Bottom edges" },
+                    { separator: true },
+                    { name: "MnuCtxDistributeH", text: "Distribute horizontally" },
+                    { name: "MnuCtxDistributeV", text: "Distribute vertically" }
+                ] });
             items.push({ separator: true });
             if (region.type === "image")
                 items.push({ name: "MnuCtxCrop", text: "Crop…" });
@@ -849,6 +867,14 @@ export class PaperContext {
     static MnuCtxAlignCenter_Click(form) { form.setTextAlign("center"); }
     static MnuCtxAlignRight_Click(form) { form.setTextAlign("right"); }
     static MnuCtxAlignJustify_Click(form) { form.setTextAlign("justify"); }
+    static MnuCtxRegionsLeft_Click(form) { form.alignRegions("left"); }
+    static MnuCtxRegionsCenter_Click(form) { form.alignRegions("hcenter"); }
+    static MnuCtxRegionsRight_Click(form) { form.alignRegions("right"); }
+    static MnuCtxRegionsTop_Click(form) { form.alignRegions("top"); }
+    static MnuCtxRegionsMiddle_Click(form) { form.alignRegions("vcenter"); }
+    static MnuCtxRegionsBottom_Click(form) { form.alignRegions("bottom"); }
+    static MnuCtxDistributeH_Click(form) { form.distributeRegions("x"); }
+    static MnuCtxDistributeV_Click(form) { form.distributeRegions("y"); }
     static MnuCtxCopy_Click(form) {
         if (form.pageSelection >= 0 &&
             form.pageSelection < form.views.count)
@@ -862,23 +888,41 @@ export class PaperContext {
     static MnuCtxDelete_Click(form) { form.deleteSelected(); }
 
     static setTextAlign(form, align) {
-        if (!form.canEdit()) return;
-        const index = form.pageSelection;
-        if (!form.file.document || index < 0 ||
-            index >= form.file.document.regions.length)
+        if (!form.canEdit())
             return;
-        const region = form.file.document.regions[index];
-        if (region.type !== "text")
+        if (!form.file.document)
             return;
-        region.align = Document.textAlign(align);
-        const view = form.views.at(index);
-        if (view && view.Load)
-            view.Load(region);
+        const value = Document.textAlign(align);
+        const indices = form.selectedIndices();
+        let aligned = 0, changed = 0;
+        for (const index of indices) {
+            const region = form.file.document.regions[index];
+            if (!region || region.type !== "text")
+                continue;
+            aligned++;
+            if (region.align === value)
+                continue;
+            region.align = value;
+            changed++;
+            const view = form.views.at(index);
+            if (view && view.Load)
+                view.Load(region);
+        }
+        if (!aligned) {
+            form.Status.Text = "Select a text region to align its text";
+            return;
+        }
+        if (!changed) {
+            form.Status.Text = "The selected text is already aligned " + value;
+            return;
+        }
         form.file.dirty = true;
         form.renderPageView();
         form.commit("Align text");
         form.updateSelectionInfo();
         form.updateStatus();
+        form.Status.Text = aligned + " text region" +
+                           (aligned === 1 ? "" : "s") + " aligned " + value;
     }
 
     static openRegionSettings(form, index) {

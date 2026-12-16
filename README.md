@@ -244,6 +244,9 @@ the giacflow library and starts the application.
   horizontally** and **Distribute vertically** equalize the gaps between
   three or more regions on each page.  **Ctrl+G** groups the selection and
   **Ctrl+Shift+U** ungroups it; a click on a member then selects the group.
+  The same alignment and distribution actions are in the region's right-click
+  menu while the multi-selection is kept, and the format bar's text-alignment
+  buttons set the text alignment of every selected text region.
   *Format > Bring to front* and *Send to back* change the stacking order.  A resized region's right edge meets the margin the same
   way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's

@@ -64,7 +64,11 @@ export class SheetInput {
 
         if (button === 3) {
             const hit = form.pageHit(x, y);
-            form.pageSelection = hit ? hit.index : -1;
+            if (hit && form.selected && form.selected.contains(hit.index)) {
+                form.selected.primary = hit.index;
+            } else {
+                form.pageSelection = hit ? hit.index : -1;
+            }
             form.updateSelectionInfo();
             form.renderPageView();
             form.buildPageMenu();

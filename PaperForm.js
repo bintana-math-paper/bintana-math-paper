@@ -1835,6 +1835,9 @@ class PaperForm extends Form {
         "MnuCtxHighlight", "MnuCtxIntegralX", "MnuCtxIntegralY", "MnuCtxItalic",
         "MnuCtxNoColor", "MnuCtxNoHighlight",
         "MnuCtxNumbers", "MnuCtxPage", "MnuCtxPaste", "MnuCtxPick", "MnuCtxPlot",
+        "MnuCtxRegions", "MnuCtxRegionsBottom", "MnuCtxRegionsCenter",
+        "MnuCtxRegionsLeft", "MnuCtxRegionsMiddle", "MnuCtxRegionsRight",
+        "MnuCtxRegionsTop", "MnuCtxDistributeH", "MnuCtxDistributeV",
         "MnuCtxResult", "MnuCtxRowAdd", "MnuCtxRowDel", "MnuCtxSettings", "MnuCtxSource",
         "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
         "MnuCtxTextStyles", "MnuCtxToc", "MnuCtxTocUpdate", "MnuCtxUnderline",
@@ -2019,6 +2022,30 @@ class PaperForm extends Form {
     }
     MnuCtxAlignJustify_Click() {
         return PaperContext.MnuCtxAlignJustify_Click(this);
+    }
+    MnuCtxRegionsLeft_Click() {
+        return PaperContext.MnuCtxRegionsLeft_Click(this);
+    }
+    MnuCtxRegionsCenter_Click() {
+        return PaperContext.MnuCtxRegionsCenter_Click(this);
+    }
+    MnuCtxRegionsRight_Click() {
+        return PaperContext.MnuCtxRegionsRight_Click(this);
+    }
+    MnuCtxRegionsTop_Click() {
+        return PaperContext.MnuCtxRegionsTop_Click(this);
+    }
+    MnuCtxRegionsMiddle_Click() {
+        return PaperContext.MnuCtxRegionsMiddle_Click(this);
+    }
+    MnuCtxRegionsBottom_Click() {
+        return PaperContext.MnuCtxRegionsBottom_Click(this);
+    }
+    MnuCtxDistributeH_Click() {
+        return PaperContext.MnuCtxDistributeH_Click(this);
+    }
+    MnuCtxDistributeV_Click() {
+        return PaperContext.MnuCtxDistributeV_Click(this);
     }
     MnuCtxCopy_Click() {
         return PaperContext.MnuCtxCopy_Click(this);
