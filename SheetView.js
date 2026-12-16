@@ -222,11 +222,6 @@ export class SheetView {
             p.LineTo(cx, cy + 7);
             p.Stroke();
         }
-
-        p.Font = "Cantarell 8";
-        p.Color = "#666666";
-        const label = Math.round((form.pageState.zoom || 1) * 100) + "%";
-        p.Text(label, width - p.TextWidth(label) - 8, 14);
     }
 
     /* The sheets the view shows, and one view's height of them above and

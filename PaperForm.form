@@ -824,18 +824,6 @@
                   }
                 },
                 {
-                  "type": "Label",
-                  "name": "PageInfo",
-                  "properties": {
-                    "Text": "",
-                    "Style": "dim-label",
-                    "HExpand": true,
-                    "HAlign": "End",
-                    "VAlign": "Center",
-                    "Tooltip": "Page size and margins; edit them in File > Document properties"
-                  }
-                },
-                {
                   "type": "Button",
                   "name": "BtnDocProperties",
                   "properties": {

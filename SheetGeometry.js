@@ -31,19 +31,6 @@ export class SheetGeometry {
     static updatePageInfo(form) {
         if (!form.file.document)
             return;
-        const page = form.pageSize();
-        const margins = form.pageMargins();
-        const names = { a4: "A4", letter: "Letter", legal: "Legal",
-                        a5: "A5", a3: "A3", custom: "Custom" };
-        form.PageInfo.Text = (names[page.size] || "Custom") + " · " +
-                        Math.round(Document.millimetersFromPoints(page.width)) +
-                        " × " +
-                        Math.round(Document.millimetersFromPoints(page.height)) +
-                        " mm · margins " +
-                        Document.millimetersFromPoints(margins.left) + "/" +
-                        Document.millimetersFromPoints(margins.top) + "/" +
-                        Document.millimetersFromPoints(margins.right) + "/" +
-                        Document.millimetersFromPoints(margins.bottom) + " mm";
         form.MnuViewGrid.Value = Document.gridOf(form.file.document).show;
         form.MnuViewMargins.Value = Document.marginGuidesOf(form.file.document);
     }

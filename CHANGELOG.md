@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The format bar drops its page-size and margins label**, and the sheet
+  drops its zoom-percentage overlay: the toolbar's zoom menu already shows
+  the zoom, and File > Document properties shows the page and margins.
 - **Justified text.**  A text region's alignment now includes `justify`:
   **Justify** in the format bar, **Format > Align text**, the context menu's
   Align submenu and the sidebar's TextAlign combo.  The mixed line layout
