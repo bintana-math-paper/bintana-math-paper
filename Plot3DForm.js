@@ -45,8 +45,8 @@ export class Plot3DForm extends Form {
         const surfaces = region.surfaces || [];
         for (let i = 0; i < 3; i++) {
             const s = surfaces[i] || {};
-            this["Eq" + (i + 1)].Text = MathSyntax.toDisplay(s.equation || "") +
-                (s.g ? " ; G = " + MathSyntax.toDisplay(s.g) : "");
+            this["Eq" + (i + 1)].Text = (s.equation || "") +
+                (s.g ? " ; G = " + s.g : "");
             this["Name" + (i + 1)].Text = s.label || "";
             this["Dom" + (i + 1)].Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(s.domain));
             this["See" + (i + 1)].Active = s.translucent === true;
@@ -58,15 +58,12 @@ export class Plot3DForm extends Form {
         this.CurveB.Index = c ? Math.min(2, c.of[1]) : 1;
         this.CurveName.Text = c ? c.name : "C";
         this.Orientation.Index = c && c.orientation === "cw" ? 1 : 0;
-        this.CurveFrom.Text = MathSyntax.toDisplay(c ? c.from || "" : "");
-        this.CurveTo.Text = MathSyntax.toDisplay(c ? c.to || "" : "");
+        this.CurveFrom.Text = c ? c.from || "" : "";
+        this.CurveTo.Text = c ? c.to || "" : "";
         const r = region.range;
-        this.XMin.Text = MathSyntax.toDisplay(String(r.x[0]));
-        this.XMax.Text = MathSyntax.toDisplay(String(r.x[1]));
-        this.YMin.Text = MathSyntax.toDisplay(String(r.y[0]));
-        this.YMax.Text = MathSyntax.toDisplay(String(r.y[1]));
-        this.ZMin.Text = MathSyntax.toDisplay(String(r.z[0]));
-        this.ZMax.Text = MathSyntax.toDisplay(String(r.z[1]));
+        this.XMin.Text = String(r.x[0]); this.XMax.Text = String(r.x[1]);
+        this.YMin.Text = String(r.y[0]); this.YMax.Text = String(r.y[1]);
+        this.ZMin.Text = String(r.z[0]); this.ZMax.Text = String(r.z[1]);
         const refs = region.references;
         this.ChkAxes.Active = refs.axes !== false;
         this.ChkProjection.Active = refs.projection !== false;
@@ -83,18 +80,18 @@ export class Plot3DForm extends Form {
         const l = region.levels;
         this.ChkLevels.Active = !!l;
         this.LevelsOf.Index = l ? Math.min(2, l.of) : 0;
-        this.LevelValues.Text = MathSyntax.toDisplay(l ? l.values : "");
-        this.GradientAt.Text = MathSyntax.toDisplay(l ? l.gradient : "");
+        this.LevelValues.Text = l ? l.values : "";
+        this.GradientAt.Text = l ? l.gradient : "";
         this.ChkCritical.Active = l ? l.critical : true;
         this.ChkGradientField.Active = l ? l.gradientField === true : false;
         this.ChkBoundary.Active = l ? l.boundary === true : false;
         const tangent = region.tangent;
         this.ChkTangent.Active = !!tangent;
         this.TangentOf.Index = tangent ? Math.max(0, Math.min(2, Number(tangent.of) || 0)) : 0;
-        this.TangentAt.Text = MathSyntax.toDisplay(tangent ? tangent.at : "");
+        this.TangentAt.Text = tangent ? tangent.at : "";
         this.ChkTangentNormal.Active = tangent ? tangent.normal === true : false;
         this.PointsText.Text = (region.points || []).concat(region.paths || [])
-            .map((q) => q.label + ": " + MathSyntax.toDisplay(q.at)).join("\n");
+            .map((q) => q.label + ": " + q.at).join("\n");
         const view = Document.plot3dView(region.view);
         const cavalier = view && view.projection === "cavalier";
         this.Projection.Index = cavalier ? 1 : 0;
@@ -119,9 +116,8 @@ export class Plot3DForm extends Form {
              * a cases block's semicolons are part of the equation. */
             const bar = text.indexOf("; G =");
             surfaces.push({
-                equation: MathSyntax.toCanonical(
-                    bar >= 0 ? text.slice(0, bar) : text).trim(),
-                g: bar >= 0 ? MathSyntax.toCanonical(text.slice(bar + 5)).trim() : "",
+                equation: (bar >= 0 ? text.slice(0, bar) : text).trim(),
+                g: bar >= 0 ? text.slice(bar + 5).trim() : "",
                 label: this["Name" + i].Text,
                 domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect",
                 translucent: this["See" + i].Active,
@@ -140,13 +136,12 @@ export class Plot3DForm extends Form {
         for (const line of String(this.PointsText.Text || "").split("\n")) {
             const colon = line.indexOf(":");
             if (colon < 0) {
-                const at = MathSyntax.toCanonical(line).trim();
-                if (at)
-                    (isCurve(at) ? paths : points).push({ label: isCurve(at) ? "C" : "P",
-                                                          at: at });
+                if (line.trim())
+                    (isCurve(line) ? paths : points).push({ label: isCurve(line) ? "C" : "P",
+                                                            at: line.trim() });
                 continue;
             }
-            const at = MathSyntax.toCanonical(line.slice(colon + 1)).trim();
+            const at = line.slice(colon + 1).trim();
             if (isCurve(at))
                 paths.push({ label: line.slice(0, colon).trim() || "C", at: at });
             else
@@ -166,17 +161,11 @@ export class Plot3DForm extends Form {
                  ? { of: [this.CurveA.Index, this.CurveB.Index],
                      name: this.CurveName.Text,
                      orientation: this.Orientation.Index === 1 ? "cw" : "ccw",
-                     from: MathSyntax.toCanonical(this.CurveFrom.Text).trim(),
-                     to: MathSyntax.toCanonical(this.CurveTo.Text).trim() }
+                     from: this.CurveFrom.Text.trim(), to: this.CurveTo.Text.trim() }
                  : null,
-            range: {
-                x: [Number(MathSyntax.toCanonical(this.XMin.Text)),
-                    Number(MathSyntax.toCanonical(this.XMax.Text))],
-                y: [Number(MathSyntax.toCanonical(this.YMin.Text)),
-                    Number(MathSyntax.toCanonical(this.YMax.Text))],
-                z: [Number(MathSyntax.toCanonical(this.ZMin.Text)),
-                    Number(MathSyntax.toCanonical(this.ZMax.Text))]
-            },
+            range: { x: [Number(this.XMin.Text), Number(this.XMax.Text)],
+                     y: [Number(this.YMin.Text), Number(this.YMax.Text)],
+                     z: [Number(this.ZMin.Text), Number(this.ZMax.Text)] },
             points: points,
             paths: paths,
             references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
@@ -184,16 +173,14 @@ export class Plot3DForm extends Form {
                           planes: ["full", "positive", "none"][this.Planes.Index] || "full",
                           curvePoints: marks, tnb: this.ChkTNB.Active },
             levels: this.ChkLevels.Active
-                  ? { of: this.LevelsOf.Index,
-                      values: MathSyntax.toCanonical(this.LevelValues.Text).trim(),
-                      gradient: MathSyntax.toCanonical(this.GradientAt.Text).trim(),
+                  ? { of: this.LevelsOf.Index, values: this.LevelValues.Text.trim(),
+                      gradient: this.GradientAt.Text.trim(),
                       critical: this.ChkCritical.Active,
                       gradientField: this.ChkGradientField.Active,
                       boundary: this.ChkBoundary.Active }
                   : null,
             tangent: this.ChkTangent.Active
-                   ? { of: this.TangentOf.Index,
-                       at: MathSyntax.toCanonical(this.TangentAt.Text).trim(),
+                   ? { of: this.TangentOf.Index, at: this.TangentAt.Text.trim(),
                        normal: this.ChkTangentNormal.Active === true }
                    : null,
             panel: ["projection", "cut-y0", "levels", "none"][this.SidePanel.Index] || "projection"

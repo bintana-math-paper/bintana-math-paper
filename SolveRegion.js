@@ -18,15 +18,15 @@ class SolveRegion extends Component {
     Load(data) {
         /* Keep `this.data` null while the fields raise Change. */
         this.data = null;
-        Equations.Text = MathSyntax.toDisplay(data.equations || "");
-        Variables.Text = MathSyntax.toDisplay(data.variables || "");
+        Equations.Text = data.equations || "";
+        Variables.Text = data.variables || "";
         Mode.Items = ["Find", "Minimise the error"];
         Mode.Index = data.mode === "minerr" ? 1 : 0;
-        Constraints.Text = MathSyntax.toDisplay(data.constraints || "");
+        Constraints.Text = data.constraints || "";
         this.updateMode();
-        Guess.Text = MathSyntax.toDisplay(data.guess || "");
-        Limits.Text = MathSyntax.toDisplay(data.bounds || "");
-        Weights.Text = MathSyntax.toDisplay(data.weights || "");
+        Guess.Text = data.guess || "";
+        Limits.Text = data.bounds || "";
+        Weights.Text = data.weights || "";
         Result.Text = "";
         Residual.Text = "";
         Residual.Visible = false;
@@ -62,13 +62,13 @@ class SolveRegion extends Component {
     changed() {
         if (!this.data)
             return;
-        this.data.equations = MathSyntax.toCanonical(Equations.Text);
-        this.data.variables = MathSyntax.toCanonical(Variables.Text);
+        this.data.equations = Equations.Text;
+        this.data.variables = Variables.Text;
         this.data.mode = Mode.Index === 1 ? "minerr" : "find";
-        this.data.constraints = MathSyntax.toCanonical(Constraints.Text);
-        this.data.guess = MathSyntax.toCanonical(Guess.Text);
-        this.data.bounds = MathSyntax.toCanonical(Limits.Text);
-        this.data.weights = MathSyntax.toCanonical(Weights.Text);
+        this.data.constraints = Constraints.Text;
+        this.data.guess = Guess.Text;
+        this.data.bounds = Limits.Text;
+        this.data.weights = Weights.Text;
         if (this.onChange)
             this.onChange();
     }

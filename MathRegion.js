@@ -23,16 +23,8 @@ class MathRegion extends Component {
         Input.Completion = this.completion;
     }
 
-    get Formula() { return this.sourceText(); }
-    set Formula(value) { this.applySource(String(value)); }
-
-    /* The linear source the paper stores, apart from how Input.Text shows
-     * it with the person's decimal and argument symbols. */
-    sourceText() {
-        if (typeof this.canonical === "string")
-            return this.canonical;
-        return MathSyntax.toCanonical(String(Input.Text || ""));
-    }
+    get Formula() { return Input.Text; }
+    set Formula(value) { Input.Text = String(value); }
 
     Load(data) {
         if (this.baseTooltip === undefined)
@@ -65,16 +57,15 @@ class MathRegion extends Component {
         this.zoom = this.zoom || 1;
         this.baseHeight = null;
 
-        this.canonical = String(data.source || "");
         this.syncing = true;
-        Input.Text = MathSyntax.toDisplay(this.canonical);
+        Input.Text = data.source || "";
         this.syncing = false;
 
         Output.Text = "";
         Output.Visible = true;
         ResultView.Visible = false;
 
-        const parsed = this.parseSource(this.canonical);
+        const parsed = this.parseSource(Input.Text);
         this.setMode(parsed ? "2d" : "text");
     }
 
@@ -170,7 +161,7 @@ class MathRegion extends Component {
 
     setMode(mode) {
         if (mode === "2d") {
-            const ast = this.ast || this.parseSource(this.sourceText());
+            const ast = this.ast || this.parseSource(Input.Text);
             if (!ast)
                 return false;
             this.ast = ast;
@@ -393,32 +384,32 @@ class MathRegion extends Component {
     }
 
     BtnLatex_Click() {
-        const source = String(Input.Text || "").trim();
+        const source = Input.Text.trim();
         if (!source)
             return;
         try {
             const linear = MathLatex.source(source);
             if (!linear)
                 throw new Error("there is nothing to convert");
-            this.applySource(linear);
-            if (this.onChange)
-                this.onChange();
+            Input.Text = linear;
+            this.ast = null;
+            this.changed();
         } catch (error) {
             Message.Error("Could not read the LaTeX: {0}", error.message);
         }
     }
 
     BtnMathml_Click() {
-        const source = String(Input.Text || "").trim();
+        const source = Input.Text.trim();
         if (!source)
             return;
         try {
             const linear = Mathml.source(source);
             if (!linear)
                 throw new Error("there is nothing to convert");
-            this.applySource(linear);
-            if (this.onChange)
-                this.onChange();
+            Input.Text = linear;
+            this.ast = null;
+            this.changed();
         } catch (error) {
             Message.Error("Could not read the MathML: {0}", error.message);
         }
@@ -441,17 +432,15 @@ class MathRegion extends Component {
     Input_Change() {
         if (this.syncing)
             return;
-        const source = MathSyntax.toCanonical(String(Input.Text || ""));
-        this.canonical = source;
         if (this.data)
-            this.data.source = source;
+            this.data.source = Input.Text;
 
         if (this.mode === "text") {
             this.ast = null;
             this.resizePreview();
             Preview.Redraw();
         } else {
-            this.ast = this.parseSource(source);
+            this.ast = this.parseSource(Input.Text);
             this.cursor = this.firstCursor();
             this.anchor = this.cursor;
             this.caret = this.caretEnd(this.cursor);
@@ -465,12 +454,11 @@ class MathRegion extends Component {
 
     syncFromAst() {
         const source = this.ast ? MathAst.source(this.ast) : "";
-        this.canonical = source;
         this.selectionNode = null;
         this.selectionHold = null;
         this.spaceStart = null;
         this.syncing = true;
-        Input.Text = MathSyntax.toDisplay(source);
+        Input.Text = source;
         this.syncing = false;
 
         if (this.data)
@@ -489,20 +477,18 @@ class MathRegion extends Component {
     }
 
     applySource(source) {
-        const canonical = typeof source === "string" ? source : "";
-        this.canonical = canonical;
         this.selectionNode = null;
         this.selectionHold = null;
         this.spaceStart = null;
         this.syncing = true;
-        Input.Text = MathSyntax.toDisplay(canonical);
+        Input.Text = source;
         this.syncing = false;
         this.editBefore = null;
         if (this.data)
-            this.data.source = canonical;
+            this.data.source = source;
 
         if (this.mode === "2d") {
-            const ast = this.parseSource(canonical);
+            const ast = this.parseSource(source);
             if (ast) {
                 this.ast = ast;
                 this.cursor = this.firstCursor();
@@ -522,7 +508,7 @@ class MathRegion extends Component {
     }
 
     resizePreview() {
-        const box = MathLayout.layout(this.sourceText(), undefined, this.mathStyle());
+        const box = MathLayout.layout(Input.Text, undefined, this.mathStyle());
         const height = box ? Math.ceil(box.h) + 8 : 28;
         Preview.Height = Math.max(28, Math.min(140, height));
     }
@@ -748,10 +734,9 @@ class MathRegion extends Component {
     }
 
     Preview_Draw(p, width, height) {
-        const source = this.sourceText();
-        if (!source || !source.trim())
+        if (!Input.Text || !Input.Text.trim())
             return;
-        MathLayout.draw(p, 4, 3, source, width - 8, height - 6,
+        MathLayout.draw(p, 4, 3, Input.Text, width - 8, height - 6,
                         this.mathStyle());
     }
 

@@ -9,7 +9,7 @@ class MatrixRegion extends Component {
 
     Load(data) {
         this.data = null;
-        Input.Text = MathSyntax.toDisplay(data.source || "");
+        Input.Text = data.source || "";
         Operation.Items = ["Determinant", "Inverse", "Eigenvalues", "Trace",
                            "Rank", "Transpose", "Solve", "LU", "QR", "SVD",
                            "Multiply", "Residual"];
@@ -24,7 +24,7 @@ class MatrixRegion extends Component {
                         : data.operation === "svd" ? 9
                         : data.operation === "multiply" ? 10
                         : data.operation === "residual" ? 11 : 0;
-        Right.Text = MathSyntax.toDisplay(data.right || "");
+        Right.Text = data.right || "";
         this.data = data;
         this.update();
     }
@@ -32,9 +32,7 @@ class MatrixRegion extends Component {
     update() {
         if (!this.data)
             return;
-        const source = MathSyntax.toCanonical(String(Input.Text || ""));
-        const right = MathSyntax.toCanonical(String(Right.Text || ""));
-        this.data.source = source;
+        this.data.source = Input.Text;
         this.data.operation = Operation.Index === 1 ? "inverse"
                            : Operation.Index === 2 ? "eigenvalues"
                            : Operation.Index === 3 ? "trace"
@@ -47,10 +45,10 @@ class MatrixRegion extends Component {
                            : Operation.Index === 10 ? "multiply"
                            : Operation.Index === 11 ? "residual"
                            : "determinant";
-        this.data.right = right;
+        this.data.right = Right.Text;
         try {
-            Result.Text = LinearAlgebra.summary(source, this.data.operation,
-                                                right);
+            Result.Text = LinearAlgebra.summary(Input.Text, this.data.operation,
+                                                Right.Text);
         } catch (error) {
             Result.Text = "Error: " + error.message;
         }

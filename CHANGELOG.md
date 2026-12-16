@@ -2,16 +2,6 @@
 
 ## Unreleased
 
-- **Keyboard syntax in every formula field.**  The decimal symbol and
-  argument separator chosen in **Preferences > Keyboard** now apply to the
-  math region's linear source and **Linear source…** dialog, and to the
-  formula fields of solve, ODE, plot, 3D plot and matrix regions: fields
-  show the chosen symbols (`3,14`, `f(1; 2)`) while their regions keep the
-  canonical `.` and `,` source.  `MathSyntax.toDisplay`/`toCanonical`
-  translate single and multi-line expressions, lists, ranges (`..`) and
-  matrix rows (a `|` row separator inside `[...]` while arguments use `;`).
-  Covered by the extended `testSyntaxPreferences` and the `syntax` UI phase,
-  which also checks the linear source, solve, matrix, plot and ODE views.
 - **Snippets, separators, protected regions and a default result format.**
   **Region > Save selection as snippet…** and the region context menu save the
   selected regions under a name and optional description in Settings;

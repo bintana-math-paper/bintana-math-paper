@@ -22,13 +22,13 @@ class OdeRegion extends Component {
          * until they hold the loaded values, or changed() writes the form's
          * defaults back over the document. */
         this.data = null;
-        Expression.Text = MathSyntax.toDisplay(data.expression || "");
-        X0.Text = MathSyntax.toDisplay(String(data.x0 === undefined ? 0 : data.x0));
-        Y0.Text = MathSyntax.toDisplay(String(data.y0 === undefined ? 1 : data.y0));
-        X1.Text = MathSyntax.toDisplay(String(data.x1 === undefined ? 2 : data.x1));
+        Expression.Text = data.expression || "";
+        X0.Text = String(data.x0 === undefined ? 0 : data.x0);
+        Y0.Text = String(data.y0 === undefined ? 1 : data.y0);
+        X1.Text = String(data.x1 === undefined ? 2 : data.x1);
         Steps.Text = String(data.steps === undefined ? 40 : data.steps);
-        Tolerance.Text = MathSyntax.toDisplay(data.tolerance || "");
-        Event.Text = MathSyntax.toDisplay(data.event || "");
+        Tolerance.Text = data.tolerance || "";
+        Event.Text = data.event || "";
         Stiff.Active = data.stiff === true;
         /* the box says what it chooses: a bare "1" beside "stiff" did not */
         OrderBox.Items = ["y′", "y″", "y‴", "y⁽⁴⁾", "y⁽⁵⁾", "y⁽⁶⁾"];
@@ -37,7 +37,7 @@ class OdeRegion extends Component {
         Reduce.Items = ["None", "Once", "Twice"];
         Reduce.Index = data.reduce === "twice" ? 2
                      : (data.reduce === true || data.reduce === "once") ? 1 : 0;
-        DY0.Text = MathSyntax.toDisplay(data.dy0 || "");
+        DY0.Text = data.dy0 || "";
         this.updateMode();
         Result.Text = "";
         Records.Text = "";
@@ -93,16 +93,16 @@ class OdeRegion extends Component {
     changed() {
         if (!this.data)
             return;
-        this.data.expression = MathSyntax.toCanonical(Expression.Text);
-        this.data.x0 = MathSyntax.toCanonical(X0.Text);
-        this.data.y0 = MathSyntax.toCanonical(Y0.Text);
-        this.data.x1 = MathSyntax.toCanonical(X1.Text);
+        this.data.expression = Expression.Text;
+        this.data.x0 = X0.Text;
+        this.data.y0 = Y0.Text;
+        this.data.x1 = X1.Text;
         this.data.steps = Steps.Text;
-        this.data.tolerance = MathSyntax.toCanonical(Tolerance.Text);
-        this.data.event = MathSyntax.toCanonical(Event.Text);
+        this.data.tolerance = Tolerance.Text;
+        this.data.event = Event.Text;
         this.data.stiff = Stiff.Active;
         this.data.order = OrderBox.Index >= 0 ? OrderBox.Index + 1 : 1;
-        this.data.dy0 = MathSyntax.toCanonical(DY0.Text);
+        this.data.dy0 = DY0.Text;
         this.data.dae = Dae.Active === true;
         this.data.reduce = Reduce.Index === 1 ? "once"
                          : Reduce.Index === 2 ? "twice" : "none";

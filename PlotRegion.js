@@ -26,12 +26,12 @@ class PlotRegion extends Component {
         XLabel.Text = data.xlabel || "";
         YLabel.Text = data.ylabel || "";
         /* a bound written as a formula comes back as written */
-        Min.Text = MathSyntax.toDisplay(data.xminText || String(data.xmin));
-        Max.Text = MathSyntax.toDisplay(data.xmaxText || String(data.xmax));
-        YMin.Text = MathSyntax.toDisplay(data.yminText ||
-                    (Engine.finite(data.ymin) ? String(data.ymin) : ""));
-        YMax.Text = MathSyntax.toDisplay(data.ymaxText ||
-                    (Engine.finite(data.ymax) ? String(data.ymax) : ""));
+        Min.Text = data.xminText || String(data.xmin);
+        Max.Text = data.xmaxText || String(data.xmax);
+        YMin.Text = data.yminText ||
+                    (Engine.finite(data.ymin) ? String(data.ymin) : "");
+        YMax.Text = data.ymaxText ||
+                    (Engine.finite(data.ymax) ? String(data.ymax) : "");
         Equal.Active = data.equal === true;
         XPi.Active = data.xpi === true;
         LegendPos.Index = ["top-left", "top-right", "bottom-left",
@@ -110,8 +110,7 @@ class PlotRegion extends Component {
         let shown = "";
         const current = this.curves[CurveTabs.Current];
         for (const curve of this.curves) {
-            curve.problem = Plot.lineProblem(MathSyntax.toCanonical(
-                curve.editor.Text.split("\n").join(" ")));
+            curve.problem = Plot.lineProblem(curve.editor.Text.split("\n").join(" "));
             curve.tab.Text = this.caption(curve);
             if (curve === current)
                 shown = curve.problem;
@@ -145,7 +144,7 @@ class PlotRegion extends Component {
         editor.Style = "frame";
         editor.AccessibleName = "Curve formula";
         editor.Tooltip = "e.g. sin(x), or (cos(t), sin(t)), or x^2 + y^2 = 1";
-        editor.Text = MathSyntax.toDisplay(formula);
+        editor.Text = formula;
         page.Add(editor);
         const row = new Panel();
         row.Arrangement = "Horizontal";
@@ -287,8 +286,7 @@ class PlotRegion extends Component {
             return;
         const formulas = [], names = [], lines = [];
         for (const curve of this.curves) {
-            const text = MathSyntax.toCanonical(
-                curve.editor.Text.split("\n").join(" ")).trim();
+            const text = curve.editor.Text.split("\n").join(" ").trim();
             if (!text)
                 continue;
             formulas.push(text);
@@ -314,8 +312,8 @@ class PlotRegion extends Component {
         this.data.labels = names.some((name) => name) ? names.join(", ") : "";
         this.data.xlabel = XLabel.Text;
         this.data.ylabel = YLabel.Text;
-        this.data.xmin = this.bound(MathSyntax.toCanonical(Min.Text), "xminText");
-        this.data.xmax = this.bound(MathSyntax.toCanonical(Max.Text), "xmaxText");
+        this.data.xmin = this.bound(Min.Text, "xminText");
+        this.data.xmax = this.bound(Max.Text, "xmaxText");
         /* A range the plot cannot draw is a region error, so it reaches the
          * Problems panel; the canvas says the same where the curve would
          * be. */
@@ -326,8 +324,8 @@ class PlotRegion extends Component {
             delete this.data.error;
         let note = problem || "";
         /* the y range only when both ends are numbers, lower first */
-        const ylo = this.bound(MathSyntax.toCanonical(YMin.Text), "yminText");
-        const yhi = this.bound(MathSyntax.toCanonical(YMax.Text), "ymaxText");
+        const ylo = this.bound(YMin.Text, "yminText");
+        const yhi = this.bound(YMax.Text, "ymaxText");
         if (YMin.Text.trim() && YMax.Text.trim() && Engine.finite(ylo) && Engine.finite(yhi) && yhi > ylo) {
             this.data.ymin = ylo;
             this.data.ymax = yhi;
@@ -380,8 +378,8 @@ class PlotRegion extends Component {
         if (!Engine.finite(xmin) || !Engine.finite(xmax) || xmin >= xmax)
             return;
         this.adjusting = true;
-        Min.Text = MathSyntax.toDisplay(this.rangeText(xmin));
-        Max.Text = MathSyntax.toDisplay(this.rangeText(xmax));
+        Min.Text = this.rangeText(xmin);
+        Max.Text = this.rangeText(xmax);
         this.adjusting = false;
         if (!this.data)
             return;

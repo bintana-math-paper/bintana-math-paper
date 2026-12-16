@@ -198,10 +198,8 @@ the giacflow library and starts the application.
   trailing zeros), the keyboard's **decimal symbol** (`.` or `,`) and
   **argument separator** (`,` or `;`), the sidebar at start, reopening the
   last paper and the number of recent papers.  The keyboard setting changes
-  what is typed and drawn in every formula field -- the sheet's 2D editor and
-  its linear source, inline math, and the formula fields of solve, ODE, plot,
-  3D plot and matrix regions (`3,14`, `f(1; 2)`); the `.mpaper` file always
-  keeps `.` decimals and `,` arguments, so papers stay portable.
+  what is typed and drawn on the sheet (`3,14`, `f(1; 2)`); the `.mpaper`
+  file always keeps `.` decimals and `,` arguments, so papers stay portable.
   **Format > Result format…** brings the result card into view;
   **Format > Plot format…** opens the plot settings dialog, with one tab per
   curve and whose x and y
