@@ -1384,15 +1384,20 @@ restores the region.
 
 ### Keyboard syntax
 
-`MathSyntax` carries the two symbols the person types and sees on the sheet:
+`MathSyntax` carries the two symbols the person types and sees in formulas:
 `decimal` (`.` or `,`) and `argument` (`,` or `;`; a decimal comma forces the
 semicolon argument separator).  The `.mpaper` source is always canonical:
 `MathSyntax.inputKey` maps the main keyboard's comma and semicolon keys (and
 always the keypad's `KP_Decimal`/`KP_Separator`) to canonical `.` and `,` for
-the 2D editor, `MathLayout` draws numbers and argument separators with the
-chosen symbols, and `Pdf.mathLayout` includes both symbols in its cache key
-so a preference change redraws the sheet.  `MathEditUI.addArgument` lets the
-argument separator start another place in the enclosing call.
+the 2D editor, `toDisplay`/`toCanonical` translate formula fields (the
+`MathRegion` linear `Input`, the Linear source dialog, Solve, ODE, Plot,
+Plot3D and Matrix fields), `MathLayout` draws numbers and argument separators
+with the chosen symbols, and `Pdf.mathLayout` includes both symbols in its
+cache key so a preference change redraws the sheet.
+`MathEditUI.addArgument` lets the argument separator start another place in
+the enclosing call.  `toDisplay` keeps a range's `..` and writes a matrix row
+as `|` inside `[...]` while the argument separator is `;`, so `toCanonical`
+can reverse the text without confusing the two.
 
 ### Result format
 

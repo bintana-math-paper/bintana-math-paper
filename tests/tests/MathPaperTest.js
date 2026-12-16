@@ -7480,6 +7480,20 @@ class MathPaperTest extends Test {
             this.Eq(MathSyntax.inputKey("comma"), ".");
             this.Eq(MathSyntax.inputKey("semicolon"), ",");
             this.Eq(MathSyntax.displayArgument(), ";");
+            this.Eq(MathSyntax.toDisplay("max(1.5, 2)"), "max(1,5; 2)");
+            this.Eq(MathSyntax.toCanonical("max(1,5; 2)"), "max(1.5, 2)");
+            this.Eq(MathSyntax.toDisplay("x: -1.5..1.5, y: 0..3"),
+                    "x: -1,5..1,5; y: 0..3");
+            this.Eq(MathSyntax.toCanonical("x: -1,5..1,5; y: 0..3"),
+                    "x: -1.5..1.5, y: 0..3");
+            this.Eq(MathSyntax.toDisplay("1.5, 2\n3, 4"),
+                    "1,5; 2\n3; 4");
+            this.Eq(MathSyntax.toCanonical("1,5; 2\n3; 4"),
+                    "1.5, 2\n3, 4");
+            this.Eq(MathSyntax.toDisplay("[1.5, 2; 3, 4]"),
+                    "[1,5; 2| 3; 4]");
+            this.Eq(MathSyntax.toCanonical("[1,5; 2| 3; 4]"),
+                    "[1.5, 2; 3, 4]");
             const box = MathLayout.layout("f(1.5, 2)");
             const leaves = [];
             for (const slot of box.slots)
@@ -7496,6 +7510,11 @@ class MathPaperTest extends Test {
             this.Eq(MathSyntax.inputKey("comma"), "");
             this.Eq(MathSyntax.inputKey("semicolon"), ",");
             this.Eq(MathSyntax.displayNumber("3.14"), "3.14");
+            this.Eq(MathSyntax.toDisplay("max(1.5, 2)"), "max(1.5; 2)");
+            this.Eq(MathSyntax.toCanonical("max(1.5; 2)"), "max(1.5, 2)");
+            MathSyntax.set(".", ",");
+            this.Eq(MathSyntax.toDisplay("max(1.5, 2)"), "max(1.5, 2)");
+            this.Eq(MathSyntax.toCanonical("max(1.5, 2)"), "max(1.5, 2)");
             const canvas = MathLayout.layout("f(1.5, 2)");
             const plain = canvas.slots.filter((slot) => slot.kind === "leaf")
                                       .map((slot) => slot.text);

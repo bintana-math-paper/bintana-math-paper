@@ -11,7 +11,10 @@ The reader is `Document.parse` in `lib/mathpaper/Document.js`; the writer is
 so that a program other than the application can produce a paper the
 application opens unchanged.  Numbers always write `.` as the decimal point
 and function arguments always use `,`; the application's **Preferences >
-Keyboard** setting only changes what is typed and seen on the sheet.
+Keyboard** setting only changes what is typed and seen in formula fields
+(the sheet's 2D editor and linear source, inline math, solve, ODE, plot, 3D
+plot and matrix fields).  The application converts the chosen symbols back
+to this canonical form when it saves the paper.
 
 ## A smallest paper
 

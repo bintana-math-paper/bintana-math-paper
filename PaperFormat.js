@@ -616,7 +616,9 @@ export class PaperFormat {
         if (!session)
             return false;
         if (accept) {
-            const source = String(session.view.Input.Text || "").trim();
+            const source = String(session.view.sourceText
+                                 ? session.view.sourceText()
+                                 : session.view.Input.Text || "").trim();
             if (!source) {
                 form.Status.Text = "Write a formula, or Cancel to leave it";
                 return false;

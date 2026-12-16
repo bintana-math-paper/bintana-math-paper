@@ -2293,6 +2293,113 @@ function* phaseSyntax(form) {
               r.source === "f(1.5, 2.5) ="),
           JSON.stringify(saved.regions));
 
+    /* Every formula field uses the same keyboard symbols while the paper
+     * keeps canonical source. */
+    const fields = scratchPath("syntax-fields.mpaper");
+    form.newDocument(makeDocument("Syntax fields", [
+        { type: "math", source: "max(1.5, 2)", page: 1, x: 48, y: 120,
+          width: 300, height: 30 },
+        { type: "solve", equations: "x + y = 3.5\nx - y = 1",
+          variables: "x, y", guess: "3.5, 1", bounds: "x: -5..5, y: 0..3",
+          weights: "", constraints: "", mode: "find", page: 1,
+          x: 48, y: 160, width: 300, height: 120 },
+        { type: "matrix", source: "1.5, 2\n3, 4", operation: "determinant",
+          right: "1.5, 2", page: 1, x: 48, y: 300, width: 300, height: 80 },
+        { type: "plot", expression: "max(1.5, 2)", xmin: 0, xmax: 6.283185307,
+          page: 1, x: 48, y: 420, width: 360, height: 220 },
+        { type: "ode", expression: "-y * cos(0.5)", x0: "0.5", y0: "1",
+          x1: "2.5", steps: "40", tolerance: "", event: "", stiff: false,
+          order: 1, dy0: "", dae: false, page: 1, x: 48, y: 680,
+          width: 300, height: 100 }
+    ]), fields);
+    yield;
+    const mathAt = regionIndex(form, "math", "max(1.5, 2)");
+    const solveAt = regionIndex(form, "solve");
+    const matrixAt = regionIndex(form, "matrix");
+    const plotAt = regionIndex(form, "plot");
+    const odeAt = regionIndex(form, "ode");
+    check("the formula-field regions exist",
+          mathAt >= 0 && solveAt >= 0 && matrixAt >= 0 &&
+          plotAt >= 0 && odeAt >= 0,
+          [mathAt, solveAt, matrixAt, plotAt, odeAt].join(","));
+    if (mathAt < 0 || solveAt < 0 || matrixAt < 0 || plotAt < 0 || odeAt < 0)
+        return;
+
+    const mathView = form.viewAt(mathAt);
+    eq("the linear source shows the chosen decimal and argument symbols",
+       String(mathView.Input.Text), "max(1,5; 2)");
+    mathView.Input.Text = "min(1,5; 2,5)";
+    mathView.Input_Change();
+    yield;
+    eq("the linear source stores canonical source",
+       form.file.document.regions[mathAt].source, "min(1.5, 2.5)");
+
+    const solveView = form.viewAt(solveAt);
+    check("the solve fields show local syntax",
+          String(solveView.Equations.Text) === "x + y = 3,5\nx - y = 1" &&
+          String(solveView.Variables.Text) === "x; y" &&
+          String(solveView.Guess.Text) === "3,5; 1" &&
+          String(solveView.Limits.Text) === "x: -5..5; y: 0..3",
+          [solveView.Equations.Text, solveView.Variables.Text,
+           solveView.Guess.Text, solveView.Limits.Text].join(" | "));
+    solveView.Equations.Text = "x + y = 4,5";
+    solveView.Equations_Change();
+    solveView.Guess.Text = "2,5; 0,5";
+    solveView.Guess_Change();
+    yield;
+    check("the solve block stores canonical equations and guess",
+          form.file.document.regions[solveAt].equations === "x + y = 4.5" &&
+          form.file.document.regions[solveAt].guess === "2.5, 0.5",
+          JSON.stringify([form.file.document.regions[solveAt].equations,
+                          form.file.document.regions[solveAt].guess]));
+
+    const matrixView = form.viewAt(matrixAt);
+    check("the matrix fields show local syntax",
+          String(matrixView.Input.Text) === "1,5; 2\n3; 4" &&
+          String(matrixView.Right.Text) === "1,5; 2",
+          matrixView.Input.Text + " / " + matrixView.Right.Text);
+    matrixView.Input.Text = "1,5; 2,5\n3; 4";
+    matrixView.Right.Text = "1,5; 2,5";
+    matrixView.Input_Change();
+    matrixView.Right_Change();
+    yield;
+    check("the matrix stores canonical source and right side",
+          form.file.document.regions[matrixAt].source === "1.5, 2.5\n3, 4" &&
+          form.file.document.regions[matrixAt].right === "1.5, 2.5",
+          JSON.stringify([form.file.document.regions[matrixAt].source,
+                          form.file.document.regions[matrixAt].right]));
+
+    const plotView = form.viewAt(plotAt);
+    check("the plot curve shows local syntax",
+          String(plotView.curves[0].editor.Text) === "max(1,5; 2)",
+          String(plotView.curves[0].editor.Text));
+    plotView.curves[0].editor.Text = "max(1,5; 3)";
+    plotView.changed();
+    plotView.Min.Text = "0,5";
+    plotView.Min_Change();
+    yield;
+    check("the plot stores canonical curve and range formula",
+          form.file.document.regions[plotAt].expression === "max(1.5, 3)" &&
+          form.file.document.regions[plotAt].xmin === 0.5,
+          JSON.stringify([form.file.document.regions[plotAt].expression,
+                          form.file.document.regions[plotAt].xmin]));
+
+    const odeView = form.viewAt(odeAt);
+    check("the ODE fields show local syntax",
+          String(odeView.Expression.Text) === "-y * cos(0,5)" &&
+          String(odeView.X0.Text) === "0,5",
+          odeView.Expression.Text + " / " + odeView.X0.Text);
+    odeView.Expression.Text = "-y * cos(1,5)";
+    odeView.Expression_Change();
+    odeView.X0.Text = "1,5";
+    odeView.X0_Change();
+    yield;
+    check("the ODE stores canonical expression and initial point",
+          form.file.document.regions[odeAt].expression === "-y * cos(1.5)" &&
+          form.file.document.regions[odeAt].x0 === "1.5",
+          JSON.stringify([form.file.document.regions[odeAt].expression,
+                          form.file.document.regions[odeAt].x0]));
+
     form.MnuEditPreferences.Click();
     dlg = yield* nextForm(form);
     if (!dlg) return;

@@ -271,8 +271,10 @@ export class PaperContext {
         if (!region || region.type !== "math")
             return;
         AskText.Prompt("Linear source", (text) => {
-            form.setMathSource(index, text, "Edit the linear source");
-        }, { Title: "Linear source", Initial: region.source || "" });
+            form.setMathSource(index, MathSyntax.toCanonical(text),
+                               "Edit the linear source");
+        }, { Title: "Linear source",
+             Initial: MathSyntax.toDisplay(region.source || "") });
     }
     static MnuCtxFromLatex_Click(form) {
         const index = form.pageSelection;
