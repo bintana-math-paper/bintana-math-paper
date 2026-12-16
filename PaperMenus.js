@@ -401,6 +401,10 @@ export class PaperMenus {
                 return fallback;
             }
         };
+        const decimalSymbol = MathSyntax.normalizeDecimal(
+            get("decimalSymbol", "."));
+        const argumentSeparator = MathSyntax.normalizeArgument(
+            decimalSymbol, get("argumentSeparator", ","));
         form.prefs = {
             auto: get("autoCalculate", true) !== false,
             delay: Math.max(50, Math.min(5000, Number(get("calculateDelay", 250)) || 250)),
@@ -408,8 +412,11 @@ export class PaperMenus {
             reopen: get("reopenLast", false) === true,
             recent: Math.max(0, Math.min(20, Number(get("recentCount", 8)) || 0)),
             precision: Document.precisionValue(get("defaultPrecision", 10)),
-            resultFormat: ResultFormat.of(get("defaultResultFormat", null))
+            resultFormat: ResultFormat.of(get("defaultResultFormat", null)),
+            decimalSymbol: decimalSymbol,
+            argumentSeparator: argumentSeparator
         };
+        MathSyntax.set(decimalSymbol, argumentSeparator);
         form.recentFiles = [];
         const recent = get("recentFiles", []);
         if (Array.isArray(recent))
@@ -743,8 +750,21 @@ export class PaperMenus {
             form.savePreference("defaultPrecision", prefs.precision);
             form.savePreference("defaultResultFormat",
                                 prefs.resultFormat ? ResultFormat.of(prefs.resultFormat) : null);
+            form.savePreference("decimalSymbol", prefs.decimalSymbol);
+            form.savePreference("argumentSeparator", prefs.argumentSeparator);
+            MathSyntax.set(prefs.decimalSymbol, prefs.argumentSeparator);
+            if (Pdf.layouts) {
+                Pdf.layouts.clear();
+                if (Pdf.lastLayouts)
+                    Pdf.lastLayouts.clear();
+            }
             form.setAutoCalc(prefs.auto);
             form.showRecent();
+            form.renderPageView();
+            if (form.session.edit &&
+                form.session.edit.view.MathCanvas)
+                form.session.edit.view.MathCanvas.Redraw();
+            form.updateSelectionInfo();
             form.Status.Text = "Preferences saved";
         });
     }

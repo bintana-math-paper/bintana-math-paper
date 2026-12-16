@@ -195,8 +195,11 @@ the giacflow library and starts the application.
   result).  **Preferences** (Ctrl+,) keep automatic
   calculation, the delay after typing, the digits of a new paper, an optional
   default result format for new formulas (mode, places, exponent threshold and
-  trailing zeros), the sidebar at start, reopening the last paper and the
-  number of recent papers.
+  trailing zeros), the keyboard's **decimal symbol** (`.` or `,`) and
+  **argument separator** (`,` or `;`), the sidebar at start, reopening the
+  last paper and the number of recent papers.  The keyboard setting changes
+  what is typed and drawn on the sheet (`3,14`, `f(1; 2)`); the `.mpaper`
+  file always keeps `.` decimals and `,` arguments, so papers stay portable.
   **Format > Result format…** brings the result card into view;
   **Format > Plot format…** opens the plot settings dialog, with one tab per
   curve and whose x and y
@@ -1342,6 +1345,7 @@ lib/mathpaper/       the widget-free library
   Rich.js              bold, italic, underline, strike, lists, colours and links: source <-> model
   TextEdit.js          caret, selection and typing over that model
   Catalog.js           functions, units and palette buttons, with templates
+  MathSyntax.js        keyboard decimal/argument symbols over canonical source
   Snippets.js          named paper fragments: normalize, extract and search
   LinearAlgebra.js     determinant, inverse and eigenvalues (real or complex)
   MathAst.js           source tree and linear round trip

@@ -42,6 +42,7 @@
     "Catalog.js",
     "Mathml.js",
     "ResultFormat.js",
+    "MathSyntax.js",
     "Units.js",
     "UnitCatalog.js",
     "Numeric.js",

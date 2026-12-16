@@ -18,6 +18,10 @@ export class PreferencesForm extends Form {
         dlg.ShowSidebar.Active = prefs.sidebar;
         dlg.ReopenLast.Active = prefs.reopen;
         dlg.RecentCount.Value = prefs.recent;
+        const decimal = MathSyntax.normalizeDecimal(prefs.decimalSymbol);
+        const argument = MathSyntax.normalizeArgument(decimal, prefs.argumentSeparator);
+        dlg.DecimalSymbol.Index = decimal === "," ? 1 : 0;
+        dlg.ArgumentSeparator.Index = argument === ";" ? 1 : 0;
         const format = ResultFormat.of(prefs.resultFormat) ||
                        { mode: "general", places: 3, threshold: 3,
                          trailing: false };
@@ -31,7 +35,27 @@ export class PreferencesForm extends Form {
         return dlg;
     }
 
+    DecimalSymbol_Select() {
+        if (!this.DecimalSymbol || !this.ArgumentSeparator)
+            return;
+        if (this.DecimalSymbol.Index === 1 &&
+            this.ArgumentSeparator.Index === 0)
+            this.ArgumentSeparator.Index = 1;
+    }
+
+    ArgumentSeparator_Select() {
+        if (!this.DecimalSymbol || !this.ArgumentSeparator)
+            return;
+        if (this.DecimalSymbol.Index === 1 &&
+            this.ArgumentSeparator.Index === 0)
+            this.ArgumentSeparator.Index = 1;
+    }
+
     BtnOk_Click() {
+        const decimalSymbol = MathSyntax.normalizeDecimal(
+            this.DecimalSymbol.Index === 1 ? "," : ".");
+        const argumentSeparator = MathSyntax.normalizeArgument(
+            decimalSymbol, this.ArgumentSeparator.Index === 1 ? ";" : ",");
         const modes = ["general", "decimal", "scientific", "engineering"];
         const resultFormat = DefaultFormatOn.Active === true
             ? ResultFormat.of({
@@ -48,7 +72,9 @@ export class PreferencesForm extends Form {
             sidebar: ShowSidebar.Active === true,
             reopen: ReopenLast.Active === true,
             recent: Math.round(RecentCount.Value),
-            resultFormat: resultFormat
+            resultFormat: resultFormat,
+            decimalSymbol: decimalSymbol,
+            argumentSeparator: argumentSeparator
         };
         const accept = this.onAccept;
         this.Close();

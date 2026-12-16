@@ -406,8 +406,9 @@ export class MathCanvasUI {
     static MathCanvas_KeyPress(view, key, ctrl, shift, alt) {
         if (view.mode !== "2d")
             return false;
-        const keypad = key.indexOf("KP_") === 0;
-        key = MathEdit.normalizeKey(key);
+        const rawKey = key;
+        const keypad = rawKey.indexOf("KP_") === 0;
+        key = MathEdit.normalizeKey(rawKey);
         /* a selection Space made: a name typed now multiplies it */
         const spaced = !!view.spaceStart;
         if (key !== "space")
@@ -758,12 +759,14 @@ export class MathCanvasUI {
         else if (key === "parenright") text = ")";
         else if (key === "bracketleft") text = "[";
         else if (key === "bracketright") text = "]";
-        else if (key === "comma") text = ",";
-        else if (key === "semicolon") text = ";";
+        else if (key === "comma") text = MathSyntax.inputKey(rawKey);
+        else if (key === "semicolon") text = MathSyntax.inputKey(rawKey);
         else if (key === "apostrophe") text = "'";
         else if (key === "underscore") text = "_";
         else if (key === "space") text = " ";
 
+        if (text === "")
+            return true;
         if (text.length !== 1 || text === " ")
             return false;
 
@@ -780,6 +783,13 @@ export class MathCanvasUI {
                 view.anchor = view.cursor;
                 view.caret = MathEdit.textOf(unit).length;
             }
+        }
+
+        /* The argument separator adds a place in the enclosing call. */
+        if (text === ",") {
+            if (view.addArgument && view.addArgument())
+                return true;
+            return true;
         }
 
         /* `:` after a name starts a definition. */

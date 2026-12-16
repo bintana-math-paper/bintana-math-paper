@@ -9,7 +9,9 @@ recomputes them from the sources every time the paper is opened or printed.
 The reader is `Document.parse` in `lib/mathpaper/Document.js`; the writer is
 `Document.toData`/`toJSON`.  This page is the contract between them, written
 so that a program other than the application can produce a paper the
-application opens unchanged.
+application opens unchanged.  Numbers always write `.` as the decimal point
+and function arguments always use `,`; the application's **Preferences >
+Keyboard** setting only changes what is typed and seen on the sheet.
 
 ## A smallest paper
 

@@ -375,6 +375,50 @@ export class MathEditUI {
         view.MathCanvas.SetFocus();
     }
 
+    /* The argument separator typed inside a call starts another argument
+     * after the one under the cursor; an empty place is left for the next
+     * character, and the caret moves there. */
+    static addArgument(view) {
+        if (!view.ast)
+            return false;
+        const target = view.selectionTarget();
+        if (!target)
+            return false;
+        let node = target, call = null, argIndex = -1;
+        while (node) {
+            const parent = MathEdit.parentOf(view.ast, node);
+            if (!parent)
+                break;
+            if (parent.type === "call") {
+                for (let i = 0; i < parent.args.length; i++) {
+                    if (parent.args[i] === node ||
+                        MathEdit.contains(parent.args[i], target)) {
+                        call = parent;
+                        argIndex = i;
+                        break;
+                    }
+                }
+                if (call)
+                    break;
+            }
+            if (parent === view.ast)
+                break;
+            node = parent;
+        }
+        if (!call)
+            return false;
+        view.recordEdit();
+        const empty = MathEdit.empty();
+        call.args.splice(argIndex + 1, 0, empty);
+        view.cursor = { node: call, kind: "call.argument",
+                        index: argIndex + 1 };
+        view.anchor = view.cursor;
+        view.caret = 0;
+        view.syncFromAst();
+        view.MathCanvas.SetFocus();
+        return true;
+    }
+
     static typeText(view, text) {
         if (!view.ast || !text)
             return;

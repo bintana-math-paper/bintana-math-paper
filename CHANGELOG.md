@@ -23,6 +23,18 @@
   Covered by `testSeparator`, `testLockedRegion`, `testSnippets`, the
   extended `testRegionKinds`/`testParseFuzz` and the `preferences`, `regions`
   and `snippets` UI phases.
+- **Keyboard decimal and argument separator preferences.**  **Edit >
+  Preferences > Keyboard** chooses the decimal symbol (`.` or `,`) and the
+  function argument separator (`,` or `;`); a decimal comma automatically
+  selects `;` for arguments.  The sheet maps the main keyboard's comma and
+  semicolon keys, and always maps the numeric keypad's `KP_Decimal` and
+  `KP_Separator`, to canonical source; MathLayout draws numbers and call
+  separators with the chosen symbols, and typing the argument separator
+  inside a call starts another argument (`MathEditUI.addArgument`).  The
+  `.mpaper` file remains canonical (`.` decimals, `,` arguments).  The new
+  `MathSyntax` library module holds the symbols and key mapping; `testSyntaxPreferences` and the `syntax` UI phase cover the preference, keypad
+  decimal, typing `f(1,5; 2,5)` into canonical `f(1.5, 2.5) =`, and its
+  display layout.
 - **Menu bar reorganized.**  Text formatting and alignment moved to a new
   **Text** menu, and region layout (copy/paste format, crop, tag, align and
   distribute, separate, group/ungroup, stacking) to a new **Region** menu;

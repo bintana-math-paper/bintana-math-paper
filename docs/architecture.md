@@ -43,6 +43,7 @@ lib/mathpaper
       ├── OdeSolve
       ├── StepSource (the optional giac engine's bridge)
       ├── Snippets (named fragments: normalize, extract, search)
+      ├── MathSyntax (keyboard decimal/argument symbols; canonical source)
       ├── Plot ── Plane ── RegionBounds
       ├── Scene3D ── Plot3D
       └── Pdf
@@ -1356,8 +1357,8 @@ and `InsertUnitForm` list `Catalog` entries; `TagForm` names a region,
 titles a table of contents;
 `PreferencesForm` edits what `Settings` keeps (automatic calculation, the
 delay, a new paper's digits, an optional default result format for new math
-regions, the sidebar at start, reopening the last paper, the number of recent
-papers); `SnippetForm` searches the snippets `PaperSnippets` keeps in Settings
+regions, the keyboard's decimal symbol and argument separator, the sidebar
+at start, reopening the last paper, the number of recent papers); `SnippetForm` searches the snippets `PaperSnippets` keeps in Settings
 and `SnippetSaveForm` names a saved selection; `SeparatorRegion` is the view
 class of a separator; `ShortcutsForm` lists the keys; About is `AboutBox` from `lib/dialog`.  The
 zoom presets, the matrix size and Find are popovers built in code
@@ -1380,6 +1381,18 @@ selected plot; double-clicking the graph (or one of its axis labels) opens
 the plot settings dialog, which embeds the same `PlotRegion` with its live
 `Canvas`, so an expression or a range is drawn as it is typed and Cancel
 restores the region.
+
+### Keyboard syntax
+
+`MathSyntax` carries the two symbols the person types and sees on the sheet:
+`decimal` (`.` or `,`) and `argument` (`,` or `;`; a decimal comma forces the
+semicolon argument separator).  The `.mpaper` source is always canonical:
+`MathSyntax.inputKey` maps the main keyboard's comma and semicolon keys (and
+always the keypad's `KP_Decimal`/`KP_Separator`) to canonical `.` and `,` for
+the 2D editor, `MathLayout` draws numbers and argument separators with the
+chosen symbols, and `Pdf.mathLayout` includes both symbols in its cache key
+so a preference change redraws the sheet.  `MathEditUI.addArgument` lets the
+argument separator start another place in the enclosing call.
 
 ### Result format
 

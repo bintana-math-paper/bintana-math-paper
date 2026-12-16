@@ -7467,6 +7467,44 @@ class MathPaperTest extends Test {
         this.Eq(document.regions[1].result, "3");
     }
 
+    testSyntaxPreferences() {
+        try {
+            const prefs = MathSyntax.set(",", ",");
+            this.Eq(prefs.decimal, ",");
+            this.Eq(prefs.argument, ";");
+            this.Eq(MathSyntax.displayNumber("3.14"), "3,14");
+            this.Eq(MathSyntax.displayNumber("1e-3"), "1e-3");
+            this.Eq(MathSyntax.inputKey("KP_Decimal"), ".");
+            this.Eq(MathSyntax.inputKey("KP_Separator"), ".");
+            this.Eq(MathSyntax.inputKey("period"), ".");
+            this.Eq(MathSyntax.inputKey("comma"), ".");
+            this.Eq(MathSyntax.inputKey("semicolon"), ",");
+            this.Eq(MathSyntax.displayArgument(), ";");
+            const box = MathLayout.layout("f(1.5, 2)");
+            const leaves = [];
+            for (const slot of box.slots)
+                if (slot.kind === "leaf")
+                    leaves.push(slot.text);
+            this.Check(leaves.indexOf("1,5") >= 0, JSON.stringify(leaves));
+
+            MathSyntax.set(".", ",");
+            this.Eq(MathSyntax.inputKey("comma"), ",");
+            this.Eq(MathSyntax.inputKey("semicolon"), "");
+            this.Eq(MathSyntax.inputKey("period"), ".");
+            this.Eq(MathSyntax.inputKey("KP_Decimal"), ".", "keypad decimal");
+            MathSyntax.set(".", ";");
+            this.Eq(MathSyntax.inputKey("comma"), "");
+            this.Eq(MathSyntax.inputKey("semicolon"), ",");
+            this.Eq(MathSyntax.displayNumber("3.14"), "3.14");
+            const canvas = MathLayout.layout("f(1.5, 2)");
+            const plain = canvas.slots.filter((slot) => slot.kind === "leaf")
+                                      .map((slot) => slot.text);
+            this.Check(plain.indexOf("1.5") >= 0, JSON.stringify(plain));
+        } finally {
+            MathSyntax.set(".", ",");
+        }
+    }
+
     testResultFormat() {
         const decimal = ResultFormat.of({ mode: "decimal", places: 2,
                                           trailing: false });

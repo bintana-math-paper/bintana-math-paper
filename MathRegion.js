@@ -355,6 +355,9 @@ class MathRegion extends Component {
     typeText(text) {
         return MathEditUI.typeText(this, text);
     }
+    addArgument() {
+        return MathEditUI.addArgument(this);
+    }
     BtnFraction_Click() {
         return MathEditUI.BtnFraction_Click(this);
     }

@@ -2241,6 +2241,80 @@ function* phasePreferences(form) {
           JSON.stringify(second && second.format));
 }
 
+/* Keyboard syntax preferences: decimal comma and semicolon arguments are
+ * used while typing and drawing, and the saved paper stays canonical. */
+function* phaseSyntax(form) {
+    const path = scratchPath("syntax.mpaper");
+    form.newDocument(makeDocument("Syntax test", []), path);
+    yield;
+    form.MnuEditPreferences.Click();
+    let dlg = yield* nextForm(form);
+    check("Preferences opens for the keyboard syntax",
+          !!dlg && dlg.Text === "Preferences",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.DecimalSymbol.Index = 1;
+    dlg.DecimalSymbol.Emit("Select");
+    yield;
+    eq("a decimal comma switches the argument separator to semicolon",
+       dlg.ArgumentSeparator.Index, 1);
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    eq("the decimal symbol is saved", Settings.Get("decimalSymbol", ""), ",");
+    eq("the argument separator is saved",
+       Settings.Get("argumentSeparator", ""), ";");
+    check("the sheet uses the chosen syntax",
+          MathSyntax.decimal === "," && MathSyntax.argument === ";",
+          MathSyntax.decimal + " / " + MathSyntax.argument);
+
+    form.session.insert = { page: 1, x: 48, y: 120 };
+    form.MnuInsertMath.Click();
+    yield* until(() => !!form.session.edit);
+    if (!form.session.edit) return;
+    const view = form.session.edit.view;
+    const keys = ["f", "parenleft", "1", "KP_Decimal", "5",
+                  "semicolon", "2", "comma", "5", "parenright", "equal"];
+    for (const key of keys) {
+        view.MathCanvas_KeyPress(key, false, false, false);
+        yield;
+    }
+    view.MathCanvas_KeyPress("Escape", false, false, false);
+    yield* until(() => !form.session.edit);
+    const at = regionIndex(form, "math");
+    const source = at >= 0 ? form.file.document.regions[at].source : "";
+    eq("the formula typed with comma and semicolon is stored canonically",
+       source, "f(1.5, 2.5) =");
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    check("the saved paper stays canonical",
+          saved.regions.some((r) => r.type === "math" &&
+              r.source === "f(1.5, 2.5) ="),
+          JSON.stringify(saved.regions));
+
+    form.MnuEditPreferences.Click();
+    dlg = yield* nextForm(form);
+    if (!dlg) return;
+    check("Preferences reopens with the keyboard syntax",
+          dlg.DecimalSymbol.Index === 1 && dlg.ArgumentSeparator.Index === 1,
+          dlg.DecimalSymbol.Index + "/" + dlg.ArgumentSeparator.Index);
+    dlg.DecimalSymbol.Index = 0;
+    dlg.DecimalSymbol.Emit("Select");
+    dlg.ArgumentSeparator.Index = 0;
+    dlg.ArgumentSeparator.Emit("Select");
+    yield;
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    eq("the decimal symbol returns to a point",
+       Settings.Get("decimalSymbol", ""), ".");
+    eq("and the argument separator to a comma",
+       Settings.Get("argumentSeparator", ""), ",");
+    check("the sheet syntax follows the preference back",
+          MathSyntax.decimal === "." && MathSyntax.argument === ",",
+          MathSyntax.decimal + " / " + MathSyntax.argument);
+}
+
 /* The separator region and the region lock: Insert > Separator draws a rule,
  * and a protected region refuses edits, moves and deletion until unprotecting
  * it from the context menu; both survive a save and a reload. */
@@ -2467,7 +2541,8 @@ const phases = [
     ["plot3d", phasePlot3d],
     ["preferences", phasePreferences],
     ["regions", phaseRegions],
-    ["snippets", phaseSnippets]
+    ["snippets", phaseSnippets],
+    ["syntax", phaseSyntax]
 ];
 
 function report() {

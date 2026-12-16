@@ -4,7 +4,7 @@
   "properties": {
     "Text": "Preferences",
     "Width": 460,
-    "Height": 590,
+    "Height": 720,
     "Arrangement": "Vertical",
     "Spacing": 10,
     "Padding": 16,
@@ -147,6 +147,95 @@
           }
         }
       ]
+    },
+    {
+      "type": "Label",
+      "name": "LblKeyboard",
+      "properties": {
+        "Text": "Keyboard",
+        "Style": "heading",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "DecimalSymbolRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblDecimalSymbol",
+          "properties": {
+            "Text": "Decimal symbol",
+            "HExpand": true,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "DecimalSymbol",
+          "properties": {
+            "Items": [
+              ".",
+              ","
+            ],
+            "Index": 0,
+            "Width": 120,
+            "AccessibleName": "Decimal symbol"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "ArgumentSeparatorRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblArgumentSeparator",
+          "properties": {
+            "Text": "Argument separator",
+            "HExpand": true,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "ArgumentSeparator",
+          "properties": {
+            "Items": [
+              ",",
+              ";"
+            ],
+            "Index": 0,
+            "Width": 120,
+            "AccessibleName": "Argument separator"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "LblKeyboardHint",
+      "properties": {
+        "Text": "Used for typing and drawing formulas.  The .mpaper file always stores . and ,.",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Separator",
+      "properties": {}
     },
     {
       "type": "Label",
