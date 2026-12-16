@@ -261,9 +261,86 @@ export class PaperFormat {
         });
     }
 
-    /* Put linear math inside the prose being edited: the selection becomes
-     * `$…$` (or its source, when it already was one), and with no selection
-     * the formula is inserted at the caret. */
+    /* Build the one reusable inline-math popover: the 2D math editor
+     * (`MathRegion`) with Cancel and Insert/Apply, so the sidebar palette
+     * acts on the formula through `PaperPalette.paletteInsert`. */
+    static buildInlineMath(form) {
+        const host = new Panel();
+        host.Arrangement = "Vertical";
+        host.Spacing = 4;
+        host.Margin = 8;
+        host.Width = 420;
+        const top = new Panel();
+        top.Arrangement = "Horizontal";
+        top.Spacing = 6;
+        const title = new Label();
+        title.Text = "Inline math";
+        title.Style = "heading";
+        title.HAlign = "Start";
+        title.HExpand = true;
+        const cancel = new Button();
+        cancel.Text = "Cancel";
+        cancel.On("Click", () => PaperFormat.closeInlineMath(form, false, true));
+        const accept = new Button();
+        accept.Text = "Insert";
+        accept.Style = "suggested-action";
+        accept.On("Click", () => PaperFormat.closeInlineMath(form, true, true));
+        top.Add(title);
+        top.Add(cancel);
+        top.Add(accept);
+        const view = new MathRegion();
+        view.HExpand = true;
+        view.Width = 400;
+        view.Margin = 0;
+        view.Spacing = 0;
+        view.Header.Visible = false;
+        view.Output.Visible = false;
+        view.ResultView.Visible = false;
+        view.onCommit = () => PaperFormat.closeInlineMath(form, true, true);
+        view.onBareEscape = () => PaperFormat.closeInlineMath(form, false, true);
+        view.onChange = () => {};
+        view.onDefinition = (name) => {
+            PaperFormat.closeInlineMath(form, false, true);
+            if (form.goToDefinition)
+                form.goToDefinition(name);
+        };
+        view.Input.On("Activate",
+                      () => PaperFormat.closeInlineMath(form, true, true));
+        host.Add(top);
+        host.Add(view);
+        form.inlineMathHost = host;
+        form.inlineMathView = view;
+        form.inlineMathTitle = title;
+        form.inlineMathCancel = cancel;
+        form.inlineMathAccept = accept;
+    }
+
+    /* Where the popover points, in the text canvas's own pixels: the first
+     * line of the selection, or the caret when nothing is selected. */
+    static inlineMathRect(textView) {
+        const layout = textView.lastLayout || textView.layout();
+        const edit = textView.edit;
+        let box = null;
+        if (edit.hasSelection) {
+            const boxes = Pdf.textSelection(layout, edit.selectionStart,
+                                            edit.selectionEnd);
+            if (boxes.length)
+                box = boxes[0];
+        }
+        if (!box) {
+            const caret = Pdf.textCaret(layout, edit.caret);
+            box = { x: caret.x, y: caret.y, width: 1, height: caret.height };
+        }
+        const zoom = textView.zoom || 1;
+        return { X: box.x * zoom, Y: box.y * zoom,
+                 Width: Math.max(1, box.width * zoom),
+                 Height: Math.max(1, box.height * zoom) };
+    }
+
+    /* Open the WYSIWYG editor for the selected inline math, the selected
+     * words, or an insertion at the caret.  The palette stays available:
+     * `PaperPalette.paletteInsert` sends its buttons here while the popover
+     * is open, and the sheet's text editor remains the selection's owner. */
     static openInlineMathDialog(form) {
         if (!form.canEdit() || !form.file.document)
             return;
@@ -271,20 +348,99 @@ export class PaperFormat {
             form.Status.Text = "Edit a paragraph to put math inside it";
             return;
         }
-        const view = form.session.edit.view;
-        const edit = view.edit;
-        const current = edit.mathAtSelection();
+        if (form.session.inlineMath)
+            PaperFormat.closeInlineMath(form, false, false);
+        const textView = form.session.edit.view;
+        const edit = textView.edit;
+        const current = edit.mathForEdit();
         const initial = current ||
                         (edit.hasSelection ? edit.selectedText : "");
-        AskText.Prompt("Formula inside the text", (source) => {
-            if (!view.applyMath(source)) {
-                form.Status.Text = "Write a one-line formula";
+        const editing = current !== "";
+        if (!form.inlineMathHost)
+            PaperFormat.buildInlineMath(form);
+        const view = form.inlineMathView;
+        const host = form.inlineMathHost;
+        view.mathStyles = form.file.document.mathStyles;
+        view.textStyles = form.file.document.textStyles;
+        view.zoom = 1;
+        view.definitionOf = (name) => form.definitionOf(name);
+        if (view.setCompletion)
+            view.setCompletion(Catalog.completionWords(form.engine.defined));
+        view.data = { type: "math", source: initial };
+        view.Load(view.data);
+        view.Header.Visible = false;
+        view.Output.Visible = false;
+        view.ResultView.Visible = false;
+        view.onCommit = () => PaperFormat.closeInlineMath(form, true, true);
+        view.onBareEscape = () => PaperFormat.closeInlineMath(form, false, true);
+        view.onChange = () => {};
+        if (view.mode === "2d" && view.caretToEnd)
+            view.caretToEnd();
+        form.inlineMathTitle.Text = editing ? "Edit inline math" : "Inline math";
+        form.inlineMathAccept.Text = editing ? "Apply" : "Insert";
+        const session = { host: host, view: view, textView: textView,
+                          accept: form.inlineMathAccept,
+                          cancel: form.inlineMathCancel,
+                          editing: editing };
+        form.session.inlineMath = session;
+        const rect = PaperFormat.inlineMathRect(textView);
+        try {
+            Popover.Show(host, textView.TextCanvas, {
+                Position: "Bottom",
+                Autohide: false,
+                Rect: rect,
+                Closed: () => {
+                    if (form.session.inlineMath === session) {
+                        form.session.inlineMath = null;
+                        if (textView.SetFocusHere)
+                            textView.SetFocusHere();
+                    }
+                }
+            });
+        } catch (error) {
+            form.session.inlineMath = null;
+            form.Status.Text = "Could not open the inline math editor: " +
+                               Engine.message(error);
+            return;
+        }
+        Timer.After(0, () => {
+            if (form.session.inlineMath !== session)
                 return;
+            if (view.SetFocusHere)
+                view.SetFocusHere();
+            if (view.MathCanvas && view.MathCanvas.Redraw)
+                view.MathCanvas.Redraw();
+        });
+        form.Status.Text = "Editing inline math · the palette acts on the " +
+                           "formula · Enter applies, Esc cancels";
+    }
+
+    /* Close the inline-math popover: accept writes the formula into the
+     * text, cancel leaves the paragraph as it was. */
+    static closeInlineMath(form, accept, refocus) {
+        const session = form.session.inlineMath;
+        if (!session)
+            return false;
+        if (accept) {
+            const source = String(session.view.Input.Text || "").trim();
+            if (!source) {
+                form.Status.Text = "Write a formula, or Cancel to leave it";
+                return false;
             }
-            view.SetFocusHere();
+            if (!session.textView.applyMath(source)) {
+                form.Status.Text = "Write a one-line formula";
+                return false;
+            }
             form.file.dirty = true;
             form.Status.Text = "Inline math: " + source;
-        }, { Title: "Inline math", Initial: initial });
+        } else {
+            form.updateStatus();
+        }
+        form.session.inlineMath = null;
+        Popover.Close(session.host);
+        if (refocus !== false && session.textView && session.textView.SetFocusHere)
+            session.textView.SetFocusHere();
+        return true;
     }
 
     static MnuFormatMath_Click(form) {

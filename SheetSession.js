@@ -12,6 +12,7 @@ export class SheetSession {
 
     constructor() {
         this.edit = null;
+        this.inlineMath = null;
         this.drag = null;
         this.resize = null;
         this.crop = null;
@@ -20,6 +21,7 @@ export class SheetSession {
 
     clear() {
         this.edit = null;
+        this.inlineMath = null;
         this.drag = null;
         this.resize = null;
         this.crop = null;

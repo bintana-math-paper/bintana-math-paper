@@ -77,8 +77,9 @@ the giacflow library and starts the application.
   superscript, subscript, bullet and numbered lists, text colour, highlight,
   a link to the selected words and alignment; a
   formula's result format; the paper's significant digits.  **Format >
-  Inline math…** (**Ctrl+Shift+M**) puts a typeset formula inside the
-  paragraph being edited, as `$…$` in the source.
+  Inline math…** (**Ctrl+Shift+M**) opens the 2D math editor in a popover
+  over the paragraph; the sidebar's palette acts on that formula, and Enter
+  writes it as `$…$` in the source.
 - **Templates and examples**, apart.  **File > Templates** opens a starting
   point (units, a solve block, an ODE, data, a plot, a multivariable calculus sheet or a
   blank paper) as an untitled paper that can be changed and saved.  **File > Examples** opens the
@@ -266,7 +267,9 @@ the giacflow library and starts the application.
   Inline math…** (**Ctrl+Shift+M**) turns them into `$x^2$`; the formula is
   drawn typeset on the line at the paragraph's size in the sheet, the PDF
   and the LaTeX and MathML exports, and double-clicking it with the paragraph
-  and Ctrl+Shift+M edits its source.  It is notation, not evaluated.  The
+  and Ctrl+Shift+M reopens the 2D editor popover, where the sidebar's palette
+  inserts its templates, functions and symbols.  It is notation, not
+  evaluated.  The
   file keeps `**bold**`, `*italic*`,
   `__underline__`, `~~strikethrough~~`, `^superscript^`, `~subscript~`,
   `$…$`, `[color=#e01b24]…[/color]`, `[bg=#fff3a3]…[/bg]`, `- ` and `1. `

@@ -1332,6 +1332,9 @@ class PaperForm extends Form {
     openInlineMathDialog() {
         return PaperFormat.openInlineMathDialog(this);
     }
+    closeInlineMath(accept, refocus) {
+        return PaperFormat.closeInlineMath(this, accept, refocus);
+    }
     openTagDialog(index) {
         return PaperFormat.openTagDialog(this, index);
     }

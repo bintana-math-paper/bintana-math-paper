@@ -161,6 +161,8 @@ export class SheetRunner {
      * to show.  The text editor's blinking stops with its host, or it would
      * keep a timer on a widget that is gone. */
     clearSheet() {
+        if (this.form.session.inlineMath)
+            this.form.closeInlineMath(false, false);
         if (this.form.session.edit) {
             const edit = this.form.session.edit;
             if (edit.text && edit.view.stopEditing)

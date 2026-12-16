@@ -221,8 +221,9 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
 - Done: **inline math in prose**: `$…$` in a rich text region is one line of
   math source drawn typeset on the paragraph's baseline at the text style's
   size (`Pdf.layoutMixedBlock`), with `Rich`'s `maths` model, the text editor
-  treating it as one atom, Format > Inline math… (Ctrl+Shift+M), and `$…$`
-  / inline `<math>` in the LaTeX and MathML exports.
+  treating it as one atom, Format > Inline math… (Ctrl+Shift+M) opening the
+  2D WYSIWYG `MathRegion` in a popover that the sidebar palette acts on, and
+  `$…$` / inline `<math>` in the LaTeX and MathML exports.
 - Done: **region tags and links**: any region has a `tag`, set with
   Ctrl+Shift+T or the context menu's Tag…, and a prose selection is linked
   with Ctrl+K to a `#tag`, a `#page:3`, a website or a `mailto:` address.

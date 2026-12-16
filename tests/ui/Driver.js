@@ -842,8 +842,9 @@ function* phaseTags(form) {
           File.Load(path).indexOf("detalle := 1") < 0, File.Load(path));
 }
 
-/* Inline math in prose: Ctrl+Shift+M on a selection opens the formula dialog,
- * the text saves `$…$`, and double-clicking the formula edits its source. */
+/* Inline math in prose: Ctrl+Shift+M opens the 2D editor in a popover, the
+ * sidebar palette acts on the formula, Enter applies it, and the paragraph
+ * keeps `$…$`. */
 function* phaseInlineMath(form) {
     const path = scratchPath("inline.mpaper");
     form.newDocument(makeDocument("Inline math", [
@@ -869,29 +870,51 @@ function* phaseInlineMath(form) {
     view.edit.moveTo(at);
     view.edit.moveTo(at + 4, true);
     view.TextCanvas_KeyPress("m", true, true, false);
-    let dlg = yield* nextForm(form);
-    check("Ctrl+Shift+M opens the inline math dialog",
-          !!dlg && dlg.Text === "Inline math",
-          dlg ? dlg.Text : "no active form");
-    if (!dlg) return;
-    eq("the dialog starts with the selected text", dlg.TxtValue.Text, "base");
-    dlg.TxtValue.Text = "b^2";
-    dlg.BtnOk.Click();
-    yield* backTo(form);
-    eq("the selection became $b^2$", view.edit.source,
-       "Area is $b^2$ and more.");
+    yield;
+    check("Ctrl+Shift+M opens the inline math popover",
+          !!form.session.inlineMath, form.Status.Text);
+    if (!form.session.inlineMath) return;
+    let pop = form.session.inlineMath;
+    check("the popover reuses the 2D math editor",
+          !!pop.view && pop.view.mode === "2d" && pop.view.MathCanvas.Visible,
+          pop.view ? pop.view.mode : "no view");
+    eq("the editor starts with the selected text",
+       String(pop.view.Input.Text), "base");
+    pop.view.applySource("");
+    for (const key of ["b", "asciicircum", "2"])
+        pop.view.MathCanvas_KeyPress(key, false, false, false);
+    const built = String(pop.view.Input.Text);
+    check("the WYSIWYG editor built the power",
+          built.indexOf("b ^") === 0 && built.indexOf("2") > 0, built);
+    const pi = paletteButton(form, "π");
+    check("the sidebar palette is still reachable", !!pi, "no π button");
+    if (pi) pi.Click();
+    yield;
+    const withPi = String(pop.view.Input.Text);
+    check("the palette inserted into the inline formula",
+          withPi.indexOf("π") >= 0 && withPi !== built, withPi);
+    pop.accept.Click();
+    yield;
+    check("Apply closed the popover", !form.session.inlineMath,
+          form.Status.Text);
+    eq("the selection became the built formula", view.edit.source,
+       "Area is $" + withPi + "$ and more.");
     check("the paragraph lays out a mixed block",
           !!view.layout().blocks[0].mixed, view.edit.source);
     view.edit.selectWord(view.edit.maths[0].start);
     view.TextCanvas_KeyPress("m", true, true, false);
-    dlg = yield* nextForm(form);
-    check("selecting the formula opens the dialog again", !!dlg,
-          "no active form");
-    if (!dlg) return;
-    eq("the dialog shows the existing formula", dlg.TxtValue.Text, "b^2");
-    dlg.TxtValue.Text = "c^2";
-    dlg.BtnOk.Click();
-    yield* backTo(form);
+    yield;
+    pop = form.session.inlineMath;
+    check("selecting the formula opens the popover again", !!pop,
+          form.Status.Text);
+    if (!pop) return;
+    eq("the editor shows the existing formula",
+       String(pop.view.Input.Text), withPi);
+    pop.view.applySource("c^2");
+    pop.view.MathCanvas_KeyPress("Return", false, false, false);
+    yield;
+    check("Enter applies the formula", !form.session.inlineMath,
+          form.Status.Text);
     eq("the formula was replaced", view.edit.source,
        "Area is $c^2$ and more.");
     view.TextCanvas_KeyPress("Escape", false, false, false);

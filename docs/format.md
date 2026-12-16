@@ -220,9 +220,12 @@ a highlight and a list also make a region rich when edited in the
 application, so `rich` is an input, not a decoration.  A paragraph that only
 looks like a list marker is escaped: `\- not an item` and `2026\. was a year`.
 Inline math is edited through **Format > Inline math…** (**Ctrl+Shift+M**),
-which replaces the selected words (or the formula already selected) with
-`$…$`; the PDF draws the paragraph's text and formulas on the same lines and
-the LaTeX and MathML exports write the formulas as `$…$` and inline `<math>`.
+which opens the 2D editor in a popover: the sidebar's math palette inserts
+its templates, functions and symbols into the formula, Enter/Apply replaces
+the selected words (or the formula already selected) with `$…$`, and
+Esc/Cancel leaves the paragraph as it was.  The PDF draws the paragraph's
+text and formulas on the same lines and the LaTeX and MathML exports write
+the formulas as `$…$` and inline `<math>`.
 
 ### Links and tags
 

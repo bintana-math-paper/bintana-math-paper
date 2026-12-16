@@ -70,7 +70,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "**Cómo editarlo.** Doble clic en un párrafo y seleccioná las palabras; **Ctrl+Shift+M** (o **Format > Inline math…**) las convierte en una fórmula. Con el párrafo abierto, doble clic sobre una fórmula la selecciona para cambiarla."
+      "source": "**Cómo editarlo.** Doble clic en un párrafo y seleccioná las palabras; **Ctrl+Shift+M** (o **Format > Inline math…**) abre el editor 2D en un popover y el panel lateral actúa sobre la fórmula (plantillas, funciones, letras griegas). Enter la aplica y Esc cancela. Con el párrafo abierto, doble clic sobre una fórmula la selecciona para cambiarla."
     }
   ]
 }

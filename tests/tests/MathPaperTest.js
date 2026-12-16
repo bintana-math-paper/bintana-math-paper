@@ -6043,6 +6043,7 @@ class MathPaperTest extends Test {
         edit.selectWord(edit.maths[0].start);
         this.Eq(edit.selectedText, "b*h");
         this.Eq(edit.mathAtSelection(), "b*h");
+        this.Eq(edit.mathForEdit(), "b*h");
         edit.math("b*h/2");
         this.Eq(edit.source, "The area is $b*h/2$.");
         edit.selectAll();

@@ -347,7 +347,8 @@ exporter uses them).  `TextEdit` moves and trims `links`, `maths`, `colors`
 and `bgs` with the text: an inline formula is one atom to the caret and the
 selection, deleted as a whole by Backspace/Delete, and `math(source)`
 replaces the selection with one (one line, trimmed), while `mathAtSelection`
-answers the source when the selection is exactly a formula.  A numbered or
+and `mathForEdit` answer the source of the selected formula or the formula
+under the selection/caret.  A numbered or
 bullet paragraph that is split or joined keeps its marker.
 
 `Pdf.textLayout(region, width, styles, [model], [underline], [mathStyles])`
@@ -370,8 +371,14 @@ the offset under a point and a selection's rectangles on that same layout
 LaTeX writes an `itemize` or `enumerate` list, `\underline`, `\sout`,
 `\textsuperscript`, `\textsubscript`, `\textcolor` and `\colorbox` for the
 runs, and `$…$` for inline math; MathML writes an inline `<math>` for it.
-**Format > Inline math…** (**Ctrl+Shift+M**) opens the formula dialog on a
-prose selection (or an existing formula selected by double-clicking it).
+**Format > Inline math…** (**Ctrl+Shift+M**) opens a popover anchored to the
+prose selection (or an existing formula selected by double-clicking it) with
+a `MathRegion` in its 2D view: `PaperFormat.buildInlineMath` creates the
+reusable popover (`form.session.inlineMath`), `PaperPalette.paletteInsert`
+sends the sidebar's palette buttons to that view's `paletteAction`, Enter or
+Apply writes `$…$` into the paragraph through `TextRegion.applyMath`, and
+Esc or Cancel leaves it as it was.  `TextEdit.mathForEdit` answers the
+formula under the selection or caret so a double-click reopens its source.
 
 ### `Catalog.js`
 

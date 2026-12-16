@@ -171,6 +171,14 @@ export class PaperPalette {
             form.insertMatrix();
             return;
         }
+        if (form.session.inlineMath) {
+            const view = form.session.inlineMath.view;
+            if (view.paletteAction && view.paletteAction(insert)) {
+                if (view.SetFocusHere)
+                    view.SetFocusHere();
+                return;
+            }
+        }
         if (form.session.edit) {
             const view = form.session.edit.view;
             if (view.paletteAction && view.paletteAction(insert))

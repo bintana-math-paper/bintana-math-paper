@@ -141,6 +141,8 @@ export class SheetEditor {
         if (!form.canEdit()) return;
         if (!form.file.document)
             return;
+        if (form.session.inlineMath)
+            form.closeInlineMath(false, false);
         const target = form.file.document.regions[index];
         if (target && target.type === "text" && target.toc === true) {
             form.openTocSettings(index);
@@ -231,6 +233,10 @@ export class SheetEditor {
             view.onFollowLink = (target) => form.followLink(target);
             view.onLink = () => form.openLinkDialog();
             view.onMath = () => form.openInlineMathDialog();
+            view.onInlineClose = () => {
+                if (!form.closeInlineMath(true, false))
+                    form.closeInlineMath(false, false);
+            };
             view.onTag = () => form.openTagDialog(index);
             view.onHoverLink = (target) => {
                 if (target)
@@ -418,6 +424,9 @@ export class SheetEditor {
     static finishSheetEdit(form) {
         if (!form.session.edit)
             return;
+        if (form.session.inlineMath &&
+            !form.closeInlineMath(true, false))
+            form.closeInlineMath(false, false);
         const edit = form.session.edit;
         if (edit.text && edit.view.stopEditing)
             edit.view.stopEditing();

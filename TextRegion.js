@@ -513,6 +513,8 @@ class TextRegion extends Component {
     TextCanvas_MouseDown(x, y, button, ctrl, shift) {
         if (!this.edit || button !== 1)
             return;
+        if (this.onInlineClose)
+            this.onInlineClose();
         const offset = this.pointAt(x, y);
         if (ctrl) {
             const link = this.edit.linkAt(offset);
