@@ -3336,6 +3336,8 @@ class MathPaperTest extends Test {
         this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "left"), 2);
         this.Eq(document.regions[1].x, 100);
         this.Eq(document.regions[2].x, 100);
+        this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "left"), 0,
+                "already aligned regions are not moved or counted");
 
         place();
         this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "hcenter"), 2);

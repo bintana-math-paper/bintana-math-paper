@@ -809,6 +809,11 @@ function* phaseAlign(form) {
     yield;
     eq("left edges align to the primary", a.x, 380);
     eq("and the middle follows", b.x, 380);
+    form.MnuFormatRegionsLeft.Click();
+    yield;
+    check("an already aligned selection says so and stays put",
+          form.Status.Text.indexOf("already aligned") >= 0 &&
+          a.x === 380 && b.x === 380, form.Status.Text);
     if (form.FmtAlignCenter)
         form.FmtAlignCenter.Click();
     yield;

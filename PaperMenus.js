@@ -1404,8 +1404,15 @@ export class PaperMenus {
                 moved++;
             }
         }
+        if (!moved) {
+            form.Status.Text = indices.length > 1
+                ? "The selected regions are already aligned on their " + label
+                : "No nearby region needed aligning to the " + label;
+            return;
+        }
         form.file.dirty = true;
         form.renderPageView();
+        form.updateSelectionInfo();
         form.commit("Align " + label);
         form.Status.Text = moved + " region" + (moved === 1 ? "" : "s") +
                            " aligned to " + label;
@@ -1422,6 +1429,10 @@ export class PaperMenus {
         }
         form.flushEdits();
         const moved = Document.distributeSelected(form.file.document, indices, axis);
+        if (!moved) {
+            form.Status.Text = "The selected regions are already distributed";
+            return;
+        }
         form.file.dirty = true;
         form.renderPageView();
         form.updateSelectionInfo();
