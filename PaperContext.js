@@ -117,6 +117,9 @@ export class PaperContext {
                 ] });
             }
             const selected = form.selectedIndices();
+            if (Document.geometryOf(region) && region.type !== "pagebreak")
+                items.push({ name: "MnuCtxFrame",
+                             text: "Borders and shading…" });
             if (Document.geometryOf(region))
                 items.push({ name: "MnuCtxRegions",
                              text: selected.length > 1
@@ -867,6 +870,7 @@ export class PaperContext {
     static MnuCtxAlignCenter_Click(form) { form.setTextAlign("center"); }
     static MnuCtxAlignRight_Click(form) { form.setTextAlign("right"); }
     static MnuCtxAlignJustify_Click(form) { form.setTextAlign("justify"); }
+    static MnuCtxFrame_Click(form) { form.openRegionFrameDialog(); }
     static MnuCtxRegionsLeft_Click(form) { form.alignRegions("left"); }
     static MnuCtxRegionsCenter_Click(form) { form.alignRegions("hcenter"); }
     static MnuCtxRegionsRight_Click(form) { form.alignRegions("right"); }
@@ -923,6 +927,59 @@ export class PaperContext {
         form.updateStatus();
         form.Status.Text = aligned + " text region" +
                            (aligned === 1 ? "" : "s") + " aligned " + value;
+    }
+
+    /* Borders and background fill of the selected regions.  The primary
+     * region's frame fills the dialog; OK applies the same frame to every
+     * selected region with geometry, in one undo step.  Cancel changes
+     * nothing because the dialog does not edit the regions while open. */
+    static openRegionFrameDialog(form) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        const selected = form.selectedIndices();
+        if (!selected.length) {
+            form.Status.Text = "Select a region to format its borders";
+            return;
+        }
+        const targets = [];
+        for (const index of selected) {
+            const region = form.file.document.regions[index];
+            if (region && region.type !== "pagebreak" &&
+                Document.geometryOf(region))
+                targets.push(index);
+        }
+        if (!targets.length) {
+            form.Status.Text = "Select a region on the sheet to format its borders";
+            return;
+        }
+        const primary = targets.indexOf(form.pageSelection) >= 0
+                      ? form.pageSelection : targets[0];
+        const region = form.file.document.regions[primary];
+        form.flushEdits();
+        RegionFormatForm.edit(region, targets.length, (frame) => {
+            if (!form.file.document)
+                return;
+            for (const index of targets) {
+                const target = form.file.document.regions[index];
+                if (!target)
+                    continue;
+                const value = frame ? Document.frameValue(frame) : null;
+                if (value)
+                    target.frame = value;
+                else
+                    delete target.frame;
+            }
+            form.file.dirty = true;
+            form.renderPageView();
+            form.updateSelectionInfo();
+            form.updateStatus();
+            form.commit(frame ? "Borders and shading"
+                              : "Clear borders and shading");
+            form.Status.Text = targets.length === 1
+                ? "Borders and shading changed"
+                : "Borders and shading of " + targets.length +
+                  " regions changed";
+        });
     }
 
     static openRegionSettings(form, index) {

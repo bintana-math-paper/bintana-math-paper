@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Region borders and shading.**  Any region can carry a `frame` with
+  independent top, bottom, left and right border lines (each with its own
+  width 0.25–12 pt and colour) and a background fill, for highlighting titles
+  like Word's paragraph borders and shading.  **Format > Borders and
+  shading…** and the region's context menu open `RegionFormatForm` with a
+  preview; OK applies the frame to every selected region in one undo step.
+  `Document.frameValue` normalises and persists it, while `Pdf.draw` paints
+  the fill behind the content and strokes the lines around the shown box
+  (`Pdf.frameBox`: a formula's ink box or a text region's column) in the
+  sheet and the PDF.  The frame is saved and cloned but stays out of the
+  result/input keys as display-only.  `testRegionFrame` and the `frame` UI
+  phase cover normalization, persistence, drawing and both menu paths.
 - **Align and distribute regions is complete.**  The Format submenu offers
   left edges, horizontal centers and right edges, then top edges, vertical
   centers and bottom edges, all to the primary region; with one region

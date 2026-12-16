@@ -229,6 +229,12 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   paragraphs, leaving each paragraph's last line left-aligned; the format bar,
   menus, context menu and sidebar offer it, with `testJustifiedText` and a UI
   phase.
+- Done: **borders and shading for regions**: every region can carry a `frame`
+  with independent top, bottom, left and right lines (width 0.25–12 pt and
+  colour per side) plus an optional fill; Format > Borders and shading… and
+  the context menu edit all selected regions with a live preview, and the
+  frame is drawn on the sheet and PDF around the shown box.  `testRegionFrame`
+  and the `frame` UI phase cover it.
 - Done: **inline math in prose**: `$…$` in a rich text region is one line of
   math source drawn typeset on the paragraph's baseline at the text style's
   size (`Pdf.layoutMixedBlock`), with `Rich`'s `maths` model, the text editor

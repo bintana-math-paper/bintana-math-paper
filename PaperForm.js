@@ -255,7 +255,8 @@ class PaperForm extends Form {
             "MnuInsertOde", "MnuInsertFunction", "MnuInsertUnit",
             "MnuInsertGreek", "MnuInsertPage",
             "MnuFormatResult", "MnuFormatPlot", "MnuFormatCrop",
-            "MnuFormatEquation", "MnuFormatText", "MnuFormatMath",
+            "MnuFormatEquation", "MnuFormatText", "MnuFormatFrame",
+            "MnuFormatMath",
             "MnuFormatBold", "MnuFormatItalic", "MnuFormatList",
             "MnuFormatAlignLeft", "MnuFormatAlignCenter",
             "MnuFormatAlignRight", "MnuFormatAlignJustify",
@@ -1379,6 +1380,9 @@ class PaperForm extends Form {
     MnuFormatText_Click() {
         return PaperFormat.MnuFormatText_Click(this);
     }
+    MnuFormatFrame_Click() {
+        return PaperFormat.MnuFormatFrame_Click(this);
+    }
     MnuFormatPlot_Click() {
         return PaperFormat.MnuFormatPlot_Click(this);
     }
@@ -1838,6 +1842,7 @@ class PaperForm extends Form {
         "MnuCtxRegions", "MnuCtxRegionsBottom", "MnuCtxRegionsCenter",
         "MnuCtxRegionsLeft", "MnuCtxRegionsMiddle", "MnuCtxRegionsRight",
         "MnuCtxRegionsTop", "MnuCtxDistributeH", "MnuCtxDistributeV",
+        "MnuCtxFrame",
         "MnuCtxResult", "MnuCtxRowAdd", "MnuCtxRowDel", "MnuCtxSettings", "MnuCtxSource",
         "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
         "MnuCtxTextStyles", "MnuCtxToc", "MnuCtxTocUpdate", "MnuCtxUnderline",
@@ -2023,6 +2028,9 @@ class PaperForm extends Form {
     MnuCtxAlignJustify_Click() {
         return PaperContext.MnuCtxAlignJustify_Click(this);
     }
+    MnuCtxFrame_Click() {
+        return PaperContext.MnuCtxFrame_Click(this);
+    }
     MnuCtxRegionsLeft_Click() {
         return PaperContext.MnuCtxRegionsLeft_Click(this);
     }
@@ -2061,6 +2069,9 @@ class PaperForm extends Form {
     }
     openRegionSettings(index) {
         return PaperContext.openRegionSettings(this, index);
+    }
+    openRegionFrameDialog() {
+        return PaperContext.openRegionFrameDialog(this);
     }
 
     updateUndo() {

@@ -13,6 +13,7 @@ PaperForm
   ├── MatrixRegion    matrix + one operation
   ├── TableRegion     a grid of text cells
   ├── TableForm       edit a table's rows, header, alignment and style
+  ├── RegionFormatForm  borders and background fill of selected regions
   ├── ImageRegion     a base64 picture
   ├── ImageForm       crop and display size of an image
   ├── Latex           the paper as a LaTeX document
@@ -61,9 +62,14 @@ Defines `bintana-mathpaper/1`:
 }
 ```
 
-Every region may also carry the document-local `tag` a `#tag` link reaches.
-It is read by `Document.parse` and `Document.regionData`, so it is saved and
-cloned, and left out of `regionKey`/`resultKey`, since it changes no result.
+Every region may also carry the document-local `tag` a `#tag` link reaches,
+or a `frame` of optional border lines and background fill.
+They are read by `Document.parse` and `Document.regionData`, so they are
+saved and cloned, and left out of `regionKey`/`resultKey`, since they change
+no result.  A frame's sides (`top`, `right`, `bottom`, `left`) each have a
+width and colour; `Pdf.draw` paints its fill behind the region's content and
+strokes the lines around the box `Pdf.frameBox` computes (a formula's ink box
+or another region's placed rectangle).
 
 The region kinds are:
 
@@ -2090,7 +2096,10 @@ source crop and makes the box the region's rectangle, so the picture keeps
 its place and scale and only the box remains.  Esc cancels.
 `TableForm` edits them one line per row with `|` between cells, plus header,
 alignment and style; the dialog updates the region and the paper re-measures
-it.
+it.  `RegionFormatForm` edits the selected region's (or regions') `frame`
+with a preview: a checkbox, width and colour for each side and an optional
+background fill, applied on OK in one undo step by
+`PaperContext.openRegionFrameDialog`.
 
 The sheet's furniture is the document's: `page` (size, orientation, width,
 height), `margins` (four), `header` and `footer` (enabled, text, alignment,

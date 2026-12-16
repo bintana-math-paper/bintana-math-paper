@@ -3407,6 +3407,118 @@ class MathPaperTest extends Test {
         this.Eq(multi.regions[7].x, 30);
     }
 
+    /* A region frame: optional fill and per-side width and colour, saved
+     * and cloned for every kind, not part of either cache key, drawn on
+     * the page around its shown box (a title's column or a formula's ink). */
+    testRegionFrame() {
+        const normalized = Document.frameValue({
+            fill: "rgb(255, 242, 204)",
+            top: { width: 3, color: "rgb(28, 113, 216)" },
+            bottom: { width: 0, color: "#000000" },
+            left: { width: 99, color: "#abc" },
+            right: { width: 0.1, color: "not-a-color" }
+        });
+        this.Eq(normalized.fill, "#fff2cc", "fill is #rrggbb");
+        this.Check(normalized.top.width === 3 &&
+                   normalized.top.color === "#1c71d8", "top side");
+        this.Check(normalized.bottom === undefined, "zero width drops a side");
+        this.Check(normalized.left.width === 12 &&
+                   normalized.left.color === "#aabbcc", "width clamps");
+        this.Check(normalized.right.width === 0.25 &&
+                   normalized.right.color === "#000000",
+                   "minimum width and default colour");
+        this.Check(Document.frameValue({ top: { width: 0 } }) === null,
+                   "an empty frame is absent");
+        this.Check(Document.frameValue({ fill: "" }) === null,
+                   "no fill is absent");
+
+        const document = this.doc();
+        const title = {
+            type: "text", source: "Highlighted title", style: "title",
+            page: 1, x: 40, y: 80, width: 300, height: 25,
+            frame: {
+                fill: "rgb(255, 242, 204)",
+                top: { width: 3, color: "rgb(28, 113, 216)" },
+                bottom: { width: 1.5, color: "#e01b24" },
+                left: { width: 0.5, color: "#000" },
+                right: { width: 2, color: "#0f0" }
+            }
+        };
+        document.regions.push(title);
+        const parsed = Document.parse(document.toJSON());
+        this.Check(parsed.regions[0].frame &&
+                   parsed.regions[0].frame.top.width === 3 &&
+                   parsed.regions[0].frame.fill === "#fff2cc",
+                   "the frame is saved and parsed");
+        this.Eq(Document.regionKey(parsed.regions[0]),
+                Document.regionKey({ ...parsed.regions[0], frame: undefined }),
+                "a frame is not part of the input key");
+        this.Eq(Document.resultKey(parsed.regions[0]),
+                Document.resultKey({ ...parsed.regions[0], frame: undefined }),
+                "a frame does not invalidate a result");
+        const cloned = Document.cloneRegion(parsed.regions[0]);
+        this.Check(cloned.frame && cloned.frame.right.width === 2,
+                   "a cloned region keeps its frame");
+
+        const calls = [];
+        let color = "", lineWidth = 1;
+        const painter = {
+            set Color(value) { color = String(value); calls.push("color " + color); },
+            get Color() { return color; },
+            set LineWidth(value) { lineWidth = value; calls.push("width " + value); },
+            get LineWidth() { return lineWidth; },
+            set LineDash(value) { calls.push("dash " + JSON.stringify(value)); },
+            get LineDash() { return []; },
+            set Font(value) { calls.push("font " + value); },
+            get Font() { return "Cantarell 11"; },
+            set Antialias(value) { },
+            get Antialias() { return true; },
+            Push() { calls.push("push"); }, Pop() { calls.push("pop"); },
+            Rectangle(x, y, w, h) {
+                calls.push("rect " + [x, y, w, h].map(
+                    (v) => Math.round(v * 100) / 100).join(" "));
+            },
+            Fill() { calls.push("fill"); },
+            Stroke() { calls.push("stroke"); },
+            MoveTo(x, y) { calls.push("move " + x + " " + y); },
+            LineTo(x, y) { calls.push("line " + x + " " + y); },
+            Text(text) { calls.push("text " + text); }
+        };
+        Pdf.draw(painter, parsed.regions[0], 80, 300, this.engine, 40,
+                 parsed.mathStyles, parsed.textStyles);
+        const fillAt = calls.indexOf("fill");
+        const textAt = calls.findIndex((call) => call === "text Highlighted title");
+        const firstStroke = calls.indexOf("stroke");
+        this.Check(fillAt >= 0 && textAt > fillAt && firstStroke > textAt,
+                   "the fill is behind the text and the border in front");
+        this.Check(calls.indexOf("rect 40 80 300 25") === fillAt - 1,
+                   "the fill covers the region box: " + calls.join(" | "));
+        for (const expected of [
+            "color #1c71d8", "width 3", "move 40 80", "line 340 80",
+            "color #e01b24", "width 1.5", "move 40 105", "line 340 105",
+            "color #000000", "width 0.5", "move 40 80", "line 40 105",
+            "color #00ff00", "width 2", "move 340 80", "line 340 105"
+        ])
+            this.Check(calls.indexOf(expected) >= 0,
+                       "the frame draws " + expected + ": " + calls.join(" | "));
+
+        const math = { type: "math", source: "x =", result: "1",
+                       page: 1, x: 48, y: 40, width: 400, height: 22,
+                       frame: { top: { width: 1, color: "#000000" } } };
+        const box = Pdf.frameBox(math, 400, parsed.mathStyles,
+                                 parsed.textStyles, null);
+        this.Check(box.width >= 60 && box.width < 400 && box.height >= 12,
+                   "a formula's frame follows its ink, not the column: " +
+                   JSON.stringify(box));
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-frame-test.pdf");
+        const pages = Pdf.write(path, parsed, this.engine);
+        this.Check(pages >= 1, "the framed PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the framed PDF was written");
+        File.Delete(path);
+    }
+
     /* Convert to replaces an earlier target, keeps a trailing `=`, and
      * reads the quantity of a result's unit from the catalog. */
     testConvertSource() {

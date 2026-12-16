@@ -47,6 +47,7 @@
     "PageBreakRegion.js",
     "TableRegion.js",
     "TableForm.js",
+    "RegionFormatForm.js",
     "ImageRegion.js",
     "ImageForm.js",
     "InsertFunctionForm.js",

@@ -1406,6 +1406,10 @@
           "text": "Text styles…"
         },
         {
+          "name": "MnuFormatFrame",
+          "text": "Borders and shading…"
+        },
+        {
           "separator": true
         },
         {

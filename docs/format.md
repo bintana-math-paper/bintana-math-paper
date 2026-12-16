@@ -104,6 +104,7 @@ A region is one JSON object.  Every region has:
 | `format` | object | optional result spelling; see [Result format](#result-format) |
 | `tag` | string | optional name a `#tag` link reaches; see [Links and tags](#links-and-tags).  Case-sensitive, at most 64 characters, unique in the paper; it is display-only and not part of the cache key |
 | `group` | string | optional name shared by regions that select and move together; a click on one selects them all.  It is display-only and not part of the cache key |
+| `frame` | object | optional [borders and background fill](#borders-and-shading) of the shown rectangle; display-only and not part of the cache key |
 
 The region's *inputs* are the type-specific fields listed below.  Anything
 else is ignored by the reader, including computed fields such as `result`,
@@ -149,6 +150,38 @@ and the PDF draws them in array order.  A `pagebreak` region is ignored when
 every region has geometry; use `page` instead.  A math or text region's
 height is recomputed from its content after evaluation; a plot, data or
 matrix region keeps the given height.
+
+### Borders and shading (`frame`)
+
+Any region may add a `frame`: an optional background fill and independent
+border lines on the four sides of its shown rectangle (the region's column
+box for text, its ink box for a formula).  Each side has its own width in
+points and colour; a side whose width is absent or zero is not drawn.
+
+```json
+"frame": {
+  "fill": "#fff2cc",
+  "top": { "width": 3, "color": "#1c71d8" },
+  "bottom": { "width": 1.5, "color": "#e01b24" },
+  "left": { "width": 0.5, "color": "#000000" },
+  "right": { "width": 2, "color": "#00ff00" }
+}
+```
+
+| field | type | default | meaning |
+|---|---|---|---|
+| `fill` | string | none | background colour behind the region, written `#rrggbb` |
+| `top`, `right`, `bottom`, `left` | object | none | `{ width, color }` for that side |
+| `width` | number | none | line width in points, 0.25–12; absent or 0 leaves the side undrawn |
+| `color` | string | `"#000000"` | line colour, written `#rrggbb` |
+
+The reader accepts `#rgb`, `#rrggbb` and `rgb(…)`/`rgba(…)` colours and
+normalises them to `#rrggbb`.  The frame is saved and cloned with the region
+but is display-only: it never changes evaluation, the result cache or the
+undo recomputation.  The sheet and the PDF draw the fill under the content
+and the border lines over it.  **Format > Borders and shading…** and the
+region's context menu edit the frame of the selected regions, offering a
+width, a colour and a checkbox for each side plus the fill.
 
 ### The title
 

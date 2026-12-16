@@ -564,6 +564,10 @@ export class PaperFormat {
         });
     }
 
+    static MnuFormatFrame_Click(form) {
+        PaperContext.openRegionFrameDialog(form);
+    }
+
     static MnuFormatPlot_Click(form) {
         const index = form.pageSelection;
         if (!form.file.document || index < 0 ||

@@ -54,7 +54,7 @@ the giacflow library and starts the application.
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break, table of contents), **Format** (result, plot, equation and
-  text styles, bold/italic/underline/strikethrough/superscript/subscript, bullet and numbered
+  text styles, borders and shading, bold/italic/underline/strikethrough/superscript/subscript, bullet and numbered
   lists, text colour and highlight, links, inline math and region tags,
   text alignment, *Align and distribute
   regions*, group/ungroup and *Separate overlapping regions*), **Math** (Calculate now, Automatic
@@ -248,6 +248,15 @@ the giacflow library and starts the application.
   The same alignment and distribution actions are in the region's right-click
   menu while the multi-selection is kept, and the format bar's text-alignment
   buttons set the text alignment of every selected text region.
+  Any region can carry **borders and a background fill**: **Format > Borders
+  and shading…**, or **Borders and shading…** in the region's right-click
+  menu, checks each side of its rectangle (Top, Bottom, Left, Right) with its
+  own width and color, and an optional fill behind the region.  A title can
+  therefore get a shaded box, a rule underneath or a colored frame like
+  Word's paragraph borders.  The same frame is applied to every selected
+  region, with a preview in the dialog; the sheet and the PDF draw the fill
+  behind the content and the lines around its shown box (a formula's ink box,
+  a title's column).
   *Format > Bring to front* and *Send to back* change the stacking order.  A resized region's right edge meets the margin the same
   way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's

@@ -915,6 +915,117 @@ function* phaseAlignMath(form) {
               r.source === "0" && r.x === 48), path);
 }
 
+/* Format > Borders and shading: per-side width and colour plus a fill on
+ * the selected regions, from the menu and from the kept context menu. */
+function* phaseFrame(form) {
+    const path = scratchPath("frame.mpaper");
+    form.newDocument(makeDocument("Frame test", [
+        { type: "text", style: "title", source: "Highlighted title", page: 1,
+          x: 48, y: 48, width: 499.28, height: 25 },
+        { type: "math", source: "a := 1 + 2", page: 1,
+          x: 48, y: 84, width: 499.28, height: 22 }
+    ]), path);
+    yield;
+    yield* until(() => !form.timer && !form.runner.passJob);
+    const title = regionIndex(form, "text", "Highlighted title");
+    const math = regionIndex(form, "math", "a := 1 + 2");
+    check("the title and formula exist", title >= 0 && math >= 0,
+          title + "/" + math);
+    if (title < 0 || math < 0) return;
+    yield* clickRegion(form, title, 1);
+    yield* clickRegion(form, math, 1, true);
+    eq("both regions are selected", form.selectedIndices().length, 2);
+
+    check("Format offers Borders and shading",
+          !!form.MnuFormatFrame && form.MnuFormatFrame.Enabled,
+          form.Status.Text);
+    if (!form.MnuFormatFrame) return;
+    form.MnuFormatFrame.Click();
+    let dlg = yield* nextForm(form);
+    check("Borders and shading opens its dialog",
+          !!dlg && dlg.Text === "Borders and shading",
+          dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.TopOn.Active = true;
+    dlg.TopWidth.Value = 3;
+    dlg.TopColor.Value = "rgb(28,113,216)";
+    dlg.BottomOn.Active = true;
+    dlg.BottomWidth.Value = 1.5;
+    dlg.BottomColor.Value = "rgb(224,27,36)";
+    dlg.FillOn.Active = true;
+    dlg.FillColor.Value = "rgb(255,242,204)";
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+
+    const titleFrame = form.file.document.regions[title].frame;
+    const mathFrame = form.file.document.regions[math].frame;
+    check("every selected region gets the top and bottom lines and fill",
+          !!titleFrame && !!mathFrame &&
+          titleFrame.top.width === 3 && titleFrame.top.color === "#1c71d8" &&
+          titleFrame.bottom.width === 1.5 &&
+          titleFrame.bottom.color === "#e01b24" &&
+          titleFrame.fill === "#fff2cc" &&
+          !titleFrame.left && !titleFrame.right &&
+          mathFrame.top.width === 3 && mathFrame.fill === "#fff2cc",
+          JSON.stringify([titleFrame, mathFrame]));
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    let saved = JSON.parse(File.Load(path));
+    check("the saved paper keeps both frames",
+          saved.regions.some((r) => r.type === "text" &&
+              r.frame && r.frame.top.width === 3 &&
+              r.frame.fill === "#fff2cc") &&
+          saved.regions.some((r) => r.type === "math" &&
+              r.frame && r.frame.bottom.width === 1.5),
+          JSON.stringify(saved.regions.map((r) => r.frame)));
+
+    yield* clickRegion(form, title, 3);
+    check("right-clicking a selected title keeps both selected and offers Borders",
+          form.selectedIndices().length === 2 && !!form.MnuCtxFrame,
+          form.selectedIndices().join(",") + " / " + form.Status.Text);
+    if (!form.MnuCtxFrame) return;
+    form.MnuCtxFrame.Click();
+    dlg = yield* nextForm(form);
+    check("the context menu opens the frame dialog with the current values",
+          !!dlg && dlg.TopOn.Active === true &&
+          Math.abs(dlg.TopWidth.Value - 3) < 0.01 && dlg.FillOn.Active === true,
+          dlg ? [dlg.TopOn.Active, dlg.TopWidth.Value, dlg.FillOn.Active].join("/") : "no dialog");
+    if (!dlg) return;
+    dlg.BottomOn.Active = false;
+    dlg.FillOn.Active = false;
+    dlg.LeftOn.Active = true;
+    dlg.LeftWidth.Value = 0.5;
+    dlg.LeftColor.Value = "rgb(0,0,0)";
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    const updated = form.file.document.regions[title].frame;
+    const updatedMath = form.file.document.regions[math].frame;
+    check("the context menu dialog replaces the frame on every selected region",
+          !!updated && !!updatedMath &&
+          updated.top.width === 3 && updated.bottom === undefined &&
+          updated.fill === undefined && updated.left.width === 0.5 &&
+          updatedMath.left.width === 0.5 && updatedMath.bottom === undefined,
+          JSON.stringify([updated, updatedMath]));
+
+    form.MnuFormatFrame.Click();
+    dlg = yield* nextForm(form);
+    if (!dlg) return;
+    dlg.TopOn.Active = false;
+    dlg.LeftOn.Active = false;
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    check("turning every side and the fill off removes the frame",
+          form.file.document.regions[title].frame === undefined &&
+          form.file.document.regions[math].frame === undefined,
+          JSON.stringify([form.file.document.regions[title].frame,
+                          form.file.document.regions[math].frame]));
+    saved = JSON.parse(File.Load(path));
+    check("the saved paper still has the earlier frame until saved again",
+          saved.regions.some((r) => r.frame && r.frame.fill === "#fff2cc"),
+          path);
+}
+
 /* A region is tagged from its context menu, prose is linked to the tag and
  * to a web page through the Link dialog, and Ctrl+click on the tag link
  * selects the tagged region so Delete takes it away. */
@@ -1715,6 +1826,7 @@ const phases = [
     ["group", phaseGroup],
     ["align", phaseAlign],
     ["alignMath", phaseAlignMath],
+    ["frame", phaseFrame],
     ["tags", phaseTags],
     ["inline", phaseInlineMath],
     ["inlineRoot", phaseInlineRoot],

@@ -1,0 +1,276 @@
+{
+  "format": "bintana-form/1",
+  "class": "RegionFormatForm",
+  "properties": {
+    "Text": "Borders and shading",
+    "Width": 560,
+    "Height": 432,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "LblHint",
+      "properties": {
+        "X": 14,
+        "Y": 14,
+        "Width": 532,
+        "Height": 34,
+        "Text": "Check the sides of the region's rectangle, and pick each side's width and color.  The fill sits behind the region.",
+        "Style": "dim-label",
+        "Wrap": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblSide",
+      "properties": {
+        "X": 14,
+        "Y": 56,
+        "Width": 130,
+        "Height": 24,
+        "Text": "Side",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblWidth",
+      "properties": {
+        "X": 166,
+        "Y": 56,
+        "Width": 130,
+        "Height": 24,
+        "Text": "Width (pt)",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblColor",
+      "properties": {
+        "X": 314,
+        "Y": 56,
+        "Width": 130,
+        "Height": 24,
+        "Text": "Color",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "TopOn",
+      "properties": {
+        "X": 14,
+        "Y": 82,
+        "Width": 140,
+        "Height": 34,
+        "Text": "Top",
+        "AccessibleName": "Top border"
+      }
+    },
+    {
+      "type": "SpinBox",
+      "name": "TopWidth",
+      "properties": {
+        "X": 166,
+        "Y": 82,
+        "Width": 130,
+        "Height": 34,
+        "Min": 0.25,
+        "Max": 12,
+        "Step": 0.25,
+        "Decimals": 2,
+        "Value": 1,
+        "AccessibleName": "Top border width in points"
+      }
+    },
+    {
+      "type": "ColorButton",
+      "name": "TopColor",
+      "properties": {
+        "X": 314,
+        "Y": 82,
+        "Width": 90,
+        "Height": 34,
+        "AccessibleName": "Top border color"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "BottomOn",
+      "properties": {
+        "X": 14,
+        "Y": 120,
+        "Width": 140,
+        "Height": 34,
+        "Text": "Bottom",
+        "AccessibleName": "Bottom border"
+      }
+    },
+    {
+      "type": "SpinBox",
+      "name": "BottomWidth",
+      "properties": {
+        "X": 166,
+        "Y": 120,
+        "Width": 130,
+        "Height": 34,
+        "Min": 0.25,
+        "Max": 12,
+        "Step": 0.25,
+        "Decimals": 2,
+        "Value": 1,
+        "AccessibleName": "Bottom border width in points"
+      }
+    },
+    {
+      "type": "ColorButton",
+      "name": "BottomColor",
+      "properties": {
+        "X": 314,
+        "Y": 120,
+        "Width": 90,
+        "Height": 34,
+        "AccessibleName": "Bottom border color"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "LeftOn",
+      "properties": {
+        "X": 14,
+        "Y": 158,
+        "Width": 140,
+        "Height": 34,
+        "Text": "Left",
+        "AccessibleName": "Left border"
+      }
+    },
+    {
+      "type": "SpinBox",
+      "name": "LeftWidth",
+      "properties": {
+        "X": 166,
+        "Y": 158,
+        "Width": 130,
+        "Height": 34,
+        "Min": 0.25,
+        "Max": 12,
+        "Step": 0.25,
+        "Decimals": 2,
+        "Value": 1,
+        "AccessibleName": "Left border width in points"
+      }
+    },
+    {
+      "type": "ColorButton",
+      "name": "LeftColor",
+      "properties": {
+        "X": 314,
+        "Y": 158,
+        "Width": 90,
+        "Height": 34,
+        "AccessibleName": "Left border color"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "RightOn",
+      "properties": {
+        "X": 14,
+        "Y": 196,
+        "Width": 140,
+        "Height": 34,
+        "Text": "Right",
+        "AccessibleName": "Right border"
+      }
+    },
+    {
+      "type": "SpinBox",
+      "name": "RightWidth",
+      "properties": {
+        "X": 166,
+        "Y": 196,
+        "Width": 130,
+        "Height": 34,
+        "Min": 0.25,
+        "Max": 12,
+        "Step": 0.25,
+        "Decimals": 2,
+        "Value": 1,
+        "AccessibleName": "Right border width in points"
+      }
+    },
+    {
+      "type": "ColorButton",
+      "name": "RightColor",
+      "properties": {
+        "X": 314,
+        "Y": 196,
+        "Width": 90,
+        "Height": 34,
+        "AccessibleName": "Right border color"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "FillOn",
+      "properties": {
+        "X": 14,
+        "Y": 240,
+        "Width": 180,
+        "Height": 34,
+        "Text": "Background fill",
+        "AccessibleName": "Background fill"
+      }
+    },
+    {
+      "type": "ColorButton",
+      "name": "FillColor",
+      "properties": {
+        "X": 206,
+        "Y": 240,
+        "Width": 110,
+        "Height": 34,
+        "AccessibleName": "Background fill color"
+      }
+    },
+    {
+      "type": "DrawingArea",
+      "name": "Preview",
+      "properties": {
+        "X": 14,
+        "Y": 288,
+        "Width": 532,
+        "Height": 68,
+        "Tooltip": "A sample of the checked sides and fill"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnCancel",
+      "properties": {
+        "X": 334,
+        "Y": 374,
+        "Width": 100,
+        "Height": 36,
+        "Text": "Cancel",
+        "Cancel": true
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnOk",
+      "properties": {
+        "X": 440,
+        "Y": 374,
+        "Width": 106,
+        "Height": 36,
+        "Text": "OK",
+        "Style": "suggested-action",
+        "Default": true
+      }
+    }
+  ]
+}
