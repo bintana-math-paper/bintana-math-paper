@@ -3519,6 +3519,74 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* Reusable region styles: built-in title/note/code presets, custom
+     * styles persisted with the paper, padded frame geometry, and matching
+     * a region to the style it wears. */
+    testRegionStyles() {
+        const padded = Document.frameValue({
+            fill: "#ffffff", padding: 99, top: { width: 1, color: "#000" }
+        });
+        this.Eq(padded.padding, 24, "padding clamps to 24 points");
+        this.Check(Document.frameValue({ padding: 8 }) === null,
+                   "padding alone is not a frame");
+        this.Check(Document.frameValue({
+            fill: "#fff", padding: 4, top: { width: 1, color: "#000" }
+        }).padding === 4, "padding is kept with the frame");
+
+        const document = this.doc();
+        const names = Document.regionStyleNames(document);
+        for (const name of ["Title highlight", "Note highlight", "Code block"])
+            this.Check(names.indexOf(name) >= 0, "built-in style " + name);
+        const title = Document.regionStyleSpec(document, "Title highlight");
+        this.Check(title.textStyle === "title" && title.align === "left" &&
+                   title.frame.fill === "#fff2cc" &&
+                   title.frame.padding === 4 &&
+                   title.frame.top.width === 2 &&
+                   title.frame.top.color === "#1c71d8",
+                   JSON.stringify(title));
+        this.Eq(Document.customRegionStyleName("Title highlight"), "",
+                "built-in style names are reserved");
+        this.Eq(Document.customRegionStyleName("  My style  "), "My style",
+                "custom style name trims");
+
+        document.regionStyles = {
+            "My style": {
+                frame: { fill: "rgb(255, 0, 0)", padding: 6,
+                         top: { width: 4, color: "#00f" } },
+                textStyle: "heading", align: "center"
+            },
+            "": { frame: { fill: "#fff" } },
+            "Bad": { frame: { top: { width: 0 } } }
+        };
+        const parsed = Document.parse(document.toJSON());
+        this.Check(!!parsed.regionStyles["My style"] &&
+                   parsed.regionStyles["My style"].frame.fill === "#ff0000" &&
+                   parsed.regionStyles["My style"].frame.top.width === 4 &&
+                   parsed.regionStyles["My style"].textStyle === "heading" &&
+                   parsed.regionStyles["My style"].align === "center",
+                   JSON.stringify(parsed.regionStyles));
+        this.Check(parsed.regionStyles[""] === undefined &&
+                   parsed.regionStyles.Bad === undefined,
+                   "invalid custom styles are dropped");
+        this.Check(Document.regionStyleNames(parsed).indexOf("My style") >= 0,
+                   "the custom style is listed");
+
+        const region = { type: "text", source: "Title", style: "title",
+                         align: "left", width: 300, height: 25,
+                         frame: title.frame };
+        this.Eq(Document.regionStyleForRegion(parsed, region),
+                "Title highlight", "a region matches its frame and text style");
+        region.align = "center";
+        this.Eq(Document.regionStyleForRegion(parsed, region), "",
+                "changed alignment no longer matches");
+        const rect = Pdf.frameRect(region, 40, 80, 300, parsed.mathStyles,
+                                   parsed.textStyles, null,
+                                   { fill: "#ffffff", padding: 6 });
+        this.Check(rect.x === 34 && rect.y === 74 &&
+                   rect.width === 312 && rect.height === 37,
+                   JSON.stringify(rect));
+    }
+
     /* Convert to replaces an earlier target, keeps a trailing `=`, and
      * reads the quantity of a result's unit from the catalog. */
     testConvertSource() {

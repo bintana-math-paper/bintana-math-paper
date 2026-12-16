@@ -63,13 +63,20 @@ Defines `bintana-mathpaper/1`:
 ```
 
 Every region may also carry the document-local `tag` a `#tag` link reaches,
-or a `frame` of optional border lines and background fill.
+or a `frame` of optional border lines, background fill and padding.
 They are read by `Document.parse` and `Document.regionData`, so they are
 saved and cloned, and left out of `regionKey`/`resultKey`, since they change
 no result.  A frame's sides (`top`, `right`, `bottom`, `left`) each have a
 width and colour; `Pdf.draw` paints its fill behind the region's content and
-strokes the lines around the box `Pdf.frameBox` computes (a formula's ink box
-or another region's placed rectangle).
+strokes the lines around the box `Pdf.frameRect` computes (`Pdf.frameBox`
+plus `frame.padding`, a formula's ink box or another region's placed
+rectangle).
+
+`Document.regionStyles` keeps custom reusable region styles (a frame plus an
+optional prose text style and alignment); `Document.defaultRegionStyles`
+provides the built-ins *Title highlight*, *Note highlight* and *Code block*.
+`Document.regionStyleSpec` and `Document.regionStyleForRegion` feed the
+format bar's Region combo and the context-menu style submenu.
 
 The region kinds are:
 
@@ -2097,9 +2104,14 @@ its place and scale and only the box remains.  Esc cancels.
 `TableForm` edits them one line per row with `|` between cells, plus header,
 alignment and style; the dialog updates the region and the paper re-measures
 it.  `RegionFormatForm` edits the selected region's (or regions') `frame`
-with a preview: a checkbox, width and colour for each side and an optional
-background fill, applied on OK in one undo step by
-`PaperContext.openRegionFrameDialog`.
+and reusable style with a live preview: a checkbox, width and colour for
+each side, an optional background fill, padding, presets and a style list
+with **Save style** / **Delete**.  `PaperContext.openRegionFrameDialog`
+snapshots the targets and previews every change on the sheet; Cancel
+restores them, while OK applies the frame (and any preset's text style and
+alignment) to every selected region in one undo step.  `PaperFormat` applies
+`Document.regionStyleSpec` from the format bar or context menu and carries
+**Copy region format** / **Paste region format** in `form.formatClipboard`.
 
 The sheet's furniture is the document's: `page` (size, orientation, width,
 height), `margins` (four), `header` and `footer` (enabled, text, alignment,

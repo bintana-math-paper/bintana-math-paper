@@ -73,6 +73,7 @@ class PaperForm extends Form {
         this.syncingFormat = false;
         this.syncingPlot = false;
         this.syncingTextStyle = false;
+        this.formatClipboard = null;
         this.findState = new FindState();
         this.untitledName = "untitled-" + Date.now().toString(36) +
                             ".mpaper.autosave";
@@ -256,6 +257,7 @@ class PaperForm extends Form {
             "MnuInsertGreek", "MnuInsertPage",
             "MnuFormatResult", "MnuFormatPlot", "MnuFormatCrop",
             "MnuFormatEquation", "MnuFormatText", "MnuFormatFrame",
+            "MnuFormatCopyFormat", "MnuFormatPasteFormat",
             "MnuFormatMath",
             "MnuFormatBold", "MnuFormatItalic", "MnuFormatList",
             "MnuFormatAlignLeft", "MnuFormatAlignCenter",
@@ -953,6 +955,33 @@ class PaperForm extends Form {
     FmtAlignJustify_Click() {
         return PaperFormat.FmtAlignJustify_Click(this);
     }
+    FmtRegionStyle_Select() {
+        return PaperFormat.FmtRegionStyle_Select(this);
+    }
+    FmtRegionLeft_Click() {
+        return PaperFormat.FmtRegionLeft_Click(this);
+    }
+    FmtRegionCenter_Click() {
+        return PaperFormat.FmtRegionCenter_Click(this);
+    }
+    FmtRegionRight_Click() {
+        return PaperFormat.FmtRegionRight_Click(this);
+    }
+    FmtRegionTop_Click() {
+        return PaperFormat.FmtRegionTop_Click(this);
+    }
+    FmtRegionMiddle_Click() {
+        return PaperFormat.FmtRegionMiddle_Click(this);
+    }
+    FmtRegionBottom_Click() {
+        return PaperFormat.FmtRegionBottom_Click(this);
+    }
+    FmtRegionDistributeH_Click() {
+        return PaperFormat.FmtRegionDistributeH_Click(this);
+    }
+    FmtRegionDistributeV_Click() {
+        return PaperFormat.FmtRegionDistributeV_Click(this);
+    }
     FmtLink_Click() {
         return PaperFormat.FmtLink_Click(this);
     }
@@ -1382,6 +1411,18 @@ class PaperForm extends Form {
     }
     MnuFormatFrame_Click() {
         return PaperFormat.MnuFormatFrame_Click(this);
+    }
+    MnuFormatCopyFormat_Click() {
+        return PaperFormat.copyRegionFormat(this);
+    }
+    MnuFormatPasteFormat_Click() {
+        return PaperFormat.applyRegionFormat(this);
+    }
+    copyRegionFormat() {
+        return PaperFormat.copyRegionFormat(this);
+    }
+    applyRegionFormat() {
+        return PaperFormat.applyRegionFormat(this);
     }
     MnuFormatPlot_Click() {
         return PaperFormat.MnuFormatPlot_Click(this);
@@ -1842,7 +1883,12 @@ class PaperForm extends Form {
         "MnuCtxRegions", "MnuCtxRegionsBottom", "MnuCtxRegionsCenter",
         "MnuCtxRegionsLeft", "MnuCtxRegionsMiddle", "MnuCtxRegionsRight",
         "MnuCtxRegionsTop", "MnuCtxDistributeH", "MnuCtxDistributeV",
-        "MnuCtxFrame",
+        "MnuCtxFrame", "MnuCtxCopyFormat", "MnuCtxApplyFormat",
+        "MnuCtxRegionStyles", "MnuCtxRegionStyle1", "MnuCtxRegionStyle2",
+        "MnuCtxRegionStyle3", "MnuCtxRegionStyle4", "MnuCtxRegionStyle5",
+        "MnuCtxRegionStyle6", "MnuCtxRegionStyle7", "MnuCtxRegionStyle8",
+        "MnuCtxRegionStyle9", "MnuCtxRegionStyle10", "MnuCtxRegionStyle11",
+        "MnuCtxRegionStyle12",
         "MnuCtxResult", "MnuCtxRowAdd", "MnuCtxRowDel", "MnuCtxSettings", "MnuCtxSource",
         "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
         "MnuCtxTextStyles", "MnuCtxToc", "MnuCtxTocUpdate", "MnuCtxUnderline",
@@ -2031,6 +2077,48 @@ class PaperForm extends Form {
     MnuCtxFrame_Click() {
         return PaperContext.MnuCtxFrame_Click(this);
     }
+    MnuCtxCopyFormat_Click() {
+        return PaperContext.MnuCtxCopyFormat_Click(this);
+    }
+    MnuCtxApplyFormat_Click() {
+        return PaperContext.MnuCtxApplyFormat_Click(this);
+    }
+    MnuCtxRegionStyle1_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 1);
+    }
+    MnuCtxRegionStyle2_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 2);
+    }
+    MnuCtxRegionStyle3_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 3);
+    }
+    MnuCtxRegionStyle4_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 4);
+    }
+    MnuCtxRegionStyle5_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 5);
+    }
+    MnuCtxRegionStyle6_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 6);
+    }
+    MnuCtxRegionStyle7_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 7);
+    }
+    MnuCtxRegionStyle8_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 8);
+    }
+    MnuCtxRegionStyle9_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 9);
+    }
+    MnuCtxRegionStyle10_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 10);
+    }
+    MnuCtxRegionStyle11_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 11);
+    }
+    MnuCtxRegionStyle12_Click() {
+        return PaperContext.MnuCtxRegionStyleSlot_Click(this, 12);
+    }
     MnuCtxRegionsLeft_Click() {
         return PaperContext.MnuCtxRegionsLeft_Click(this);
     }
@@ -2154,10 +2242,14 @@ class PaperForm extends Form {
                    this.file.document.regions.length + " region" +
                    (this.file.document.regions.length === 1 ? "" : "s");
         const selected = this.pageSelection;
+        const selectedAll = this.selectedIndices();
+        if (selectedAll.length > 1)
+            text += " · " + selectedAll.length + " regions selected";
         if (selected >= 0 && selected < this.file.document.regions.length) {
             const region = this.file.document.regions[selected];
             const geometry = Document.geometryOf(region);
-            text += " · " + this.regionLabel(region);
+            text += " · " + this.regionLabel(region) +
+                    (selectedAll.length > 1 ? " (primary)" : "");
             const selectedTag = Document.tagValue(region.tag);
             if (selectedTag)
                 text += " · #" + selectedTag;

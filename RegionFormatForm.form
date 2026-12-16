@@ -3,8 +3,8 @@
   "class": "RegionFormatForm",
   "properties": {
     "Text": "Borders and shading",
-    "Width": 560,
-    "Height": 432,
+    "Width": 620,
+    "Height": 552,
     "Resizable": false
   },
   "children": [
@@ -13,12 +13,91 @@
       "name": "LblHint",
       "properties": {
         "X": 14,
-        "Y": 14,
-        "Width": 532,
-        "Height": 34,
-        "Text": "Check the sides of the region's rectangle, and pick each side's width and color.  The fill sits behind the region.",
+        "Y": 12,
+        "Width": 592,
+        "Height": 30,
+        "Text": "Check the sides of the region's rectangle, and pick each side's width and color.  The fill sits behind the region; padding moves the frame out from the content.",
         "Style": "dim-label",
         "Wrap": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblStyle",
+      "properties": {
+        "X": 14,
+        "Y": 50,
+        "Width": 44,
+        "Height": 24,
+        "Text": "Style",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "StyleList",
+      "properties": {
+        "X": 62,
+        "Y": 46,
+        "Width": 196,
+        "Height": 34,
+        "Items": [
+          "(manual)"
+        ],
+        "Index": 0,
+        "Tooltip": "Apply a saved region style, or start from manual settings",
+        "AccessibleName": "Region style"
+      }
+    },
+    {
+      "type": "TextBox",
+      "name": "StyleName",
+      "properties": {
+        "X": 270,
+        "Y": 46,
+        "Width": 164,
+        "Height": 34,
+        "Text": "My style",
+        "Tooltip": "Name to save the current settings as a region style",
+        "AccessibleName": "New region style name"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnSaveStyle",
+      "properties": {
+        "X": 444,
+        "Y": 46,
+        "Width": 88,
+        "Height": 34,
+        "Text": "Save style",
+        "Tooltip": "Save these settings as a reusable region style"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "BtnDeleteStyle",
+      "properties": {
+        "X": 540,
+        "Y": 46,
+        "Width": 66,
+        "Height": 34,
+        "Text": "Delete",
+        "Tooltip": "Delete the selected custom region style",
+        "Enabled": false
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblStyleInfo",
+      "properties": {
+        "X": 14,
+        "Y": 84,
+        "Width": 592,
+        "Height": 24,
+        "Text": "Manual frame: the text style and alignment stay as they are.",
+        "Style": "dim-label",
+        "VAlign": "Center"
       }
     },
     {
@@ -26,7 +105,7 @@
       "name": "LblSide",
       "properties": {
         "X": 14,
-        "Y": 56,
+        "Y": 114,
         "Width": 130,
         "Height": 24,
         "Text": "Side",
@@ -38,7 +117,7 @@
       "name": "LblWidth",
       "properties": {
         "X": 166,
-        "Y": 56,
+        "Y": 114,
         "Width": 130,
         "Height": 24,
         "Text": "Width (pt)",
@@ -50,7 +129,7 @@
       "name": "LblColor",
       "properties": {
         "X": 314,
-        "Y": 56,
+        "Y": 114,
         "Width": 130,
         "Height": 24,
         "Text": "Color",
@@ -62,7 +141,7 @@
       "name": "TopOn",
       "properties": {
         "X": 14,
-        "Y": 82,
+        "Y": 140,
         "Width": 140,
         "Height": 34,
         "Text": "Top",
@@ -74,7 +153,7 @@
       "name": "TopWidth",
       "properties": {
         "X": 166,
-        "Y": 82,
+        "Y": 140,
         "Width": 130,
         "Height": 34,
         "Min": 0.25,
@@ -90,7 +169,7 @@
       "name": "TopColor",
       "properties": {
         "X": 314,
-        "Y": 82,
+        "Y": 140,
         "Width": 90,
         "Height": 34,
         "AccessibleName": "Top border color"
@@ -101,7 +180,7 @@
       "name": "BottomOn",
       "properties": {
         "X": 14,
-        "Y": 120,
+        "Y": 178,
         "Width": 140,
         "Height": 34,
         "Text": "Bottom",
@@ -113,7 +192,7 @@
       "name": "BottomWidth",
       "properties": {
         "X": 166,
-        "Y": 120,
+        "Y": 178,
         "Width": 130,
         "Height": 34,
         "Min": 0.25,
@@ -129,7 +208,7 @@
       "name": "BottomColor",
       "properties": {
         "X": 314,
-        "Y": 120,
+        "Y": 178,
         "Width": 90,
         "Height": 34,
         "AccessibleName": "Bottom border color"
@@ -140,7 +219,7 @@
       "name": "LeftOn",
       "properties": {
         "X": 14,
-        "Y": 158,
+        "Y": 216,
         "Width": 140,
         "Height": 34,
         "Text": "Left",
@@ -152,7 +231,7 @@
       "name": "LeftWidth",
       "properties": {
         "X": 166,
-        "Y": 158,
+        "Y": 216,
         "Width": 130,
         "Height": 34,
         "Min": 0.25,
@@ -168,7 +247,7 @@
       "name": "LeftColor",
       "properties": {
         "X": 314,
-        "Y": 158,
+        "Y": 216,
         "Width": 90,
         "Height": 34,
         "AccessibleName": "Left border color"
@@ -179,7 +258,7 @@
       "name": "RightOn",
       "properties": {
         "X": 14,
-        "Y": 196,
+        "Y": 254,
         "Width": 140,
         "Height": 34,
         "Text": "Right",
@@ -191,7 +270,7 @@
       "name": "RightWidth",
       "properties": {
         "X": 166,
-        "Y": 196,
+        "Y": 254,
         "Width": 130,
         "Height": 34,
         "Min": 0.25,
@@ -207,7 +286,7 @@
       "name": "RightColor",
       "properties": {
         "X": 314,
-        "Y": 196,
+        "Y": 254,
         "Width": 90,
         "Height": 34,
         "AccessibleName": "Right border color"
@@ -218,7 +297,7 @@
       "name": "FillOn",
       "properties": {
         "X": 14,
-        "Y": 240,
+        "Y": 298,
         "Width": 180,
         "Height": 34,
         "Text": "Background fill",
@@ -230,10 +309,99 @@
       "name": "FillColor",
       "properties": {
         "X": 206,
-        "Y": 240,
+        "Y": 298,
         "Width": 110,
         "Height": 34,
         "AccessibleName": "Background fill color"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblPadding",
+      "properties": {
+        "X": 338,
+        "Y": 302,
+        "Width": 62,
+        "Height": 24,
+        "Text": "Padding",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "SpinBox",
+      "name": "PadValue",
+      "properties": {
+        "X": 408,
+        "Y": 298,
+        "Width": 108,
+        "Height": 34,
+        "Min": 0,
+        "Max": 24,
+        "Step": 1,
+        "Decimals": 1,
+        "Value": 0,
+        "Tooltip": "Space between the content and the frame, in points",
+        "AccessibleName": "Frame padding in points"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblPresets",
+      "properties": {
+        "X": 14,
+        "Y": 342,
+        "Width": 74,
+        "Height": 34,
+        "Text": "Presets",
+        "VAlign": "Center"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "PresetBox",
+      "properties": {
+        "X": 92,
+        "Y": 342,
+        "Width": 150,
+        "Height": 34,
+        "Text": "Highlighted box",
+        "Tooltip": "Blue outline, pale fill and a little padding"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "PresetRule",
+      "properties": {
+        "X": 248,
+        "Y": 342,
+        "Width": 112,
+        "Height": 34,
+        "Text": "Bottom line",
+        "Tooltip": "A rule under the region"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "PresetFill",
+      "properties": {
+        "X": 366,
+        "Y": 342,
+        "Width": 94,
+        "Height": 34,
+        "Text": "Fill only",
+        "Tooltip": "Background fill with no border lines"
+      }
+    },
+    {
+      "type": "Button",
+      "name": "PresetClear",
+      "properties": {
+        "X": 466,
+        "Y": 342,
+        "Width": 94,
+        "Height": 34,
+        "Text": "Clear",
+        "Tooltip": "Remove borders, fill and padding"
       }
     },
     {
@@ -241,20 +409,20 @@
       "name": "Preview",
       "properties": {
         "X": 14,
-        "Y": 288,
-        "Width": 532,
-        "Height": 68,
-        "Tooltip": "A sample of the checked sides and fill"
+        "Y": 388,
+        "Width": 592,
+        "Height": 88,
+        "Tooltip": "A sample of the checked sides, fill and padding"
       }
     },
     {
       "type": "Button",
       "name": "BtnCancel",
       "properties": {
-        "X": 334,
-        "Y": 374,
+        "X": 392,
+        "Y": 492,
         "Width": 100,
-        "Height": 36,
+        "Height": 38,
         "Text": "Cancel",
         "Cancel": true
       }
@@ -263,10 +431,10 @@
       "type": "Button",
       "name": "BtnOk",
       "properties": {
-        "X": 440,
-        "Y": 374,
-        "Width": 106,
-        "Height": 36,
+        "X": 498,
+        "Y": 492,
+        "Width": 108,
+        "Height": 38,
         "Text": "OK",
         "Style": "suggested-action",
         "Default": true

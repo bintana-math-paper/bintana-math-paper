@@ -824,6 +824,149 @@
                   }
                 },
                 {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 5,
+                    "Height": 24
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblRegionStyle",
+                  "properties": {
+                    "Text": "Region",
+                    "Style": "dim-label",
+                    "VAlign": "Center"
+                  }
+                },
+                {
+                  "type": "ComboBox",
+                  "name": "FmtRegionStyle",
+                  "properties": {
+                    "Items": [
+                      "(manual)"
+                    ],
+                    "Index": 0,
+                    "Width": 132,
+                    "Tooltip": "Region style: borders, shading and text style",
+                    "AccessibleName": "Region style",
+                    "Enabled": false
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtRegionLeft",
+                  "properties": {
+                    "Tooltip": "Align left edges to the primary region (Ctrl+Alt+L)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "align-horizontal-left-symbolic",
+                    "Visible": false,
+                    "Enabled": false
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtRegionCenter",
+                  "properties": {
+                    "Tooltip": "Align horizontal centers to the primary region (Ctrl+Alt+C)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "align-horizontal-center-symbolic",
+                    "Visible": false,
+                    "Enabled": false
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtRegionRight",
+                  "properties": {
+                    "Tooltip": "Align right edges to the primary region (Ctrl+Alt+R)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "align-horizontal-right-symbolic",
+                    "Visible": false,
+                    "Enabled": false
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtRegionTop",
+                  "properties": {
+                    "Tooltip": "Align top edges to the primary region (Ctrl+Alt+T)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "align-vertical-top-symbolic",
+                    "Visible": false,
+                    "Enabled": false
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtRegionMiddle",
+                  "properties": {
+                    "Tooltip": "Align vertical centers to the primary region (Ctrl+Alt+M)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "align-vertical-center-symbolic",
+                    "Visible": false,
+                    "Enabled": false
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtRegionBottom",
+                  "properties": {
+                    "Tooltip": "Align bottom edges to the primary region (Ctrl+Alt+B)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "align-vertical-bottom-symbolic",
+                    "Visible": false,
+                    "Enabled": false
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtRegionDistributeH",
+                  "properties": {
+                    "Tooltip": "Distribute horizontally with equal gaps (Ctrl+Alt+H)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "distribute-horizontal-gaps-symbolic",
+                    "Visible": false,
+                    "Enabled": false
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtRegionDistributeV",
+                  "properties": {
+                    "Tooltip": "Distribute vertically with equal gaps (Ctrl+Alt+V)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "distribute-vertical-gaps-symbolic",
+                    "Visible": false,
+                    "Enabled": false
+                  }
+                },
+                {
                   "type": "Button",
                   "name": "BtnDocProperties",
                   "properties": {
@@ -1407,7 +1550,15 @@
         },
         {
           "name": "MnuFormatFrame",
-          "text": "Borders and shading…"
+          "text": "Borders and shading… (Ctrl+Shift+B)"
+        },
+        {
+          "name": "MnuFormatCopyFormat",
+          "text": "Copy region format (Ctrl+Shift+C)"
+        },
+        {
+          "name": "MnuFormatPasteFormat",
+          "text": "Paste region format (Ctrl+Shift+V)"
         },
         {
           "separator": true

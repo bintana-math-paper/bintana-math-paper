@@ -578,6 +578,17 @@ export class SheetInput {
             return true;
         /* The sheet's own edit keys, with no formula or paragraph open: the
          * editors answer these themselves while they have the focus. */
+        if (ctrl && alt) {
+            const k = key.length === 1 ? key.toLowerCase() : key;
+            const edges = { l: "left", c: "hcenter", r: "right",
+                            t: "top", m: "vcenter", b: "bottom" };
+            if (edges[k]) {
+                form.alignRegions(edges[k]);
+                return true;
+            }
+            if (k === "h") { form.distributeRegions("x"); return true; }
+            if (k === "v") { form.distributeRegions("y"); return true; }
+        }
         if (ctrl && !alt) {
             if (key === "Page_Up" || key === "Page_Down") {
                 form.stepPage(key === "Page_Up" ? -1 : 1);
@@ -592,9 +603,25 @@ export class SheetInput {
                 return true;
             }
             if (k === "y") { form.redoStep(); return true; }
-            if (k === "c") { form.MnuEditCopyRegion_Click(); return true; }
+            if (k === "b" && shift) {
+                form.openRegionFrameDialog();
+                return true;
+            }
+            if (k === "c") {
+                if (shift)
+                    form.copyRegionFormat();
+                else
+                    form.MnuEditCopyRegion_Click();
+                return true;
+            }
             if (k === "x") { form.MnuEditCut_Click(); return true; }
-            if (k === "v") { form.pasteRegion(); return true; }
+            if (k === "v") {
+                if (shift)
+                    form.applyRegionFormat();
+                else
+                    form.pasteRegion();
+                return true;
+            }
             if (k === "d") { form.MnuEditDuplicate_Click(); return true; }
             if (k === "g" && !shift) {
                 form.groupSelected();

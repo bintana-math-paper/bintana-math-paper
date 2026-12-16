@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Region formatting tools.**  Borders and shading now previews live on the
+  sheet (Cancel restores, OK is one undo step), adds a **padding** field
+  (`frame.padding`, 0–24 pt around the content), preset buttons (Highlighted
+  box, Bottom line, Fill only, Clear) and custom **regionStyles** saved with
+  the paper beside three built-ins (Title highlight, Note highlight, Code
+  block).  The format bar's **Region** combo and the context menu's **Apply
+  region style** submenu apply a complete style (frame plus prose text style
+  and alignment); **Copy region format** / **Paste region format**
+  (Ctrl+Shift+C/V) repeat it on other regions.  The format bar shows compact
+  alignment/distribution buttons for a multi-selection, and the status bar
+  names the selected count and primary; **Ctrl+Shift+B** opens Borders and
+  shading and **Ctrl+Alt+L/C/R/T/M/B/H/V** align or distribute.  Covered by
+  `testRegionStyles`, the extended `testRegionFrame`, `phaseFrame`,
+  `phaseRegionTools` and `phaseRegionStyles`.
 - **Region borders and shading.**  Any region can carry a `frame` with
   independent top, bottom, left and right border lines (each with its own
   width 0.25–12 pt and colour) and a background fill, for highlighting titles

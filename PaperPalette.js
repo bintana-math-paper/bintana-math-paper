@@ -274,6 +274,32 @@ export class PaperPalette {
             const format = region.format ? ResultFormat.of(region.format) : null;
             form.FmtResult.Index = format ? Math.max(0, modes.indexOf(format.mode)) : 0;
         }
+        const styleNames = Document.regionStyleNames(form.file.document);
+        const styleItems = ["(manual)"];
+        for (let i = 0; i < styleNames.length; i++)
+            styleItems.push(styleNames[i]);
+        form.FmtRegionStyle.Items = styleItems;
+        const selectable = !!region && region.type !== "pagebreak" &&
+                           !form.session.edit && form.canEdit();
+        form.FmtRegionStyle.Enabled = selectable;
+        if (selectable) {
+            const matched = Document.regionStyleForRegion(form.file.document,
+                                                          region);
+            form.FmtRegionStyle.Index = matched
+                ? styleNames.indexOf(matched) + 1 : 0;
+        } else {
+            form.FmtRegionStyle.Index = 0;
+        }
+        const multi = !form.session.edit &&
+                      form.selectedIndices().length > 1;
+        for (const button of [form.FmtRegionLeft, form.FmtRegionCenter,
+                              form.FmtRegionRight, form.FmtRegionTop,
+                              form.FmtRegionMiddle, form.FmtRegionBottom,
+                              form.FmtRegionDistributeH,
+                              form.FmtRegionDistributeV]) {
+            button.Visible = multi;
+            button.Enabled = multi && form.canEdit();
+        }
         form.syncingFormatBar = false;
     }
 }

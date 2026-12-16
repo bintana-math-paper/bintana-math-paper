@@ -54,7 +54,7 @@ the giacflow library and starts the application.
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, page break, table of contents), **Format** (result, plot, equation and
-  text styles, borders and shading, bold/italic/underline/strikethrough/superscript/subscript, bullet and numbered
+  text styles, borders and shading, region styles and copy/paste region format, bold/italic/underline/strikethrough/superscript/subscript, bullet and numbered
   lists, text colour and highlight, links, inline math and region tags,
   text alignment, *Align and distribute
   regions*, group/ungroup and *Separate overlapping regions*), **Math** (Calculate now, Automatic
@@ -76,7 +76,10 @@ the giacflow library and starts the application.
   the selection: a paragraph's style, bold, italic, underline, strikethrough,
   superscript, subscript, bullet and numbered lists, inline math, text
   colour, highlight, a link to the selected words and alignment; a
-  formula's result format; the paper's significant digits.  **Format >
+  formula's result format; the selected region's saved **region style**; the
+  paper's significant digits.  With two or more regions selected it also
+  shows compact buttons for the six region alignments and both distributions
+  (also **Ctrl+Alt+L/C/R/T/M/B**, **Ctrl+Alt+H/V**).  **Format >
   Inline math…**, its calculator button in the format bar or **Ctrl+Shift+M**
   opens the 2D math editor in a popover over the paragraph; the sidebar's palette acts
   on that formula, and Enter writes it as `$…$` in the source.
@@ -246,17 +249,28 @@ the giacflow library and starts the application.
   a math region is its small ink box, while a text region spans its column.  **Ctrl+G** groups the selection and
   **Ctrl+Shift+U** ungroups it; a click on a member then selects the group.
   The same alignment and distribution actions are in the region's right-click
-  menu while the multi-selection is kept, and the format bar's text-alignment
-  buttons set the text alignment of every selected text region.
+  menu while the multi-selection is kept, in the format bar's compact
+  alignment buttons with a status line naming how many regions are selected
+  and which is primary, and on the keyboard (**Ctrl+Alt+L/C/R/T/M/B** to align,
+  **Ctrl+Alt+H/V** to distribute).
   Any region can carry **borders and a background fill**: **Format > Borders
-  and shading…**, or **Borders and shading…** in the region's right-click
-  menu, checks each side of its rectangle (Top, Bottom, Left, Right) with its
-  own width and color, and an optional fill behind the region.  A title can
-  therefore get a shaded box, a rule underneath or a colored frame like
-  Word's paragraph borders.  The same frame is applied to every selected
-  region, with a preview in the dialog; the sheet and the PDF draw the fill
-  behind the content and the lines around its shown box (a formula's ink box,
-  a title's column).
+  and shading…** (**Ctrl+Shift+B**), or **Borders and shading…** in the
+  region's right-click menu, checks each side of its rectangle (Top, Bottom,
+  Left, Right) with its own width and color, an optional fill behind the
+  region and **padding** that moves the frame out from the content.  A title
+  can therefore get a shaded box, a rule underneath or a colored frame like
+  Word's paragraph borders.  The dialog previews the frame **live on the sheet**
+  (Cancel restores it, OK keeps one undo step), offers presets (**Highlighted
+  box**, **Bottom line**, **Fill only**, **Clear**) and manages **region
+  styles**: built-ins *Title highlight*, *Note highlight* and *Code block*,
+  or custom styles saved with the paper (a frame plus a text style and
+  alignment).  A style is applied from the dialog, the format bar's **Region**
+  combo or the context menu's **Apply region style** submenu.  The same
+  frame is applied to every selected region; the sheet and the PDF draw the
+  fill behind the content and the lines around its shown box plus padding (a
+  formula's ink box, a title's column).  **Copy region format**
+  (**Ctrl+Shift+C**) and **Paste region format** (**Ctrl+Shift+V**) repeat a
+  region's frame, text style and alignment on other selected regions.
   *Format > Bring to front* and *Send to back* change the stacking order.  A resized region's right edge meets the margin the same
   way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's

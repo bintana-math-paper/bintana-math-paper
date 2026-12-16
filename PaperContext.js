@@ -2,7 +2,8 @@
  * PaperContext -- the region context menu and the settings dialogs it
  * opens: display only, linear source, LaTeX/MathML import, facts, steps,
  * conversion, tags, matrix and parameter tools, copy result, moving a
- * region to another page, text alignment and region settings.
+ * region to another page, text alignment, borders/region styles, copy/paste
+ * format, region settings and align/distribute.
  * Each function takes the window as `form`; the window keeps methods of the
  * same names.
  *
@@ -117,9 +118,25 @@ export class PaperContext {
                 ] });
             }
             const selected = form.selectedIndices();
-            if (Document.geometryOf(region) && region.type !== "pagebreak")
+            if (Document.geometryOf(region) && region.type !== "pagebreak") {
                 items.push({ name: "MnuCtxFrame",
                              text: "Borders and shading…" });
+                items.push({ name: "MnuCtxCopyFormat",
+                             text: "Copy region format" });
+                items.push({ name: "MnuCtxApplyFormat",
+                             text: "Paste region format" });
+                const styleNames = Document.regionStyleNames(form.file.document);
+                if (styleNames.length) {
+                    const children = [];
+                    const count = Math.min(12, styleNames.length);
+                    for (let i = 0; i < count; i++)
+                        children.push({ name: "MnuCtxRegionStyle" + (i + 1),
+                                        text: styleNames[i] });
+                    items.push({ name: "MnuCtxRegionStyles",
+                                 text: "Apply region style",
+                                 children: children });
+                }
+            }
             if (Document.geometryOf(region))
                 items.push({ name: "MnuCtxRegions",
                              text: selected.length > 1
@@ -871,6 +888,16 @@ export class PaperContext {
     static MnuCtxAlignRight_Click(form) { form.setTextAlign("right"); }
     static MnuCtxAlignJustify_Click(form) { form.setTextAlign("justify"); }
     static MnuCtxFrame_Click(form) { form.openRegionFrameDialog(); }
+    static MnuCtxCopyFormat_Click(form) { PaperFormat.copyRegionFormat(form); }
+    static MnuCtxApplyFormat_Click(form) { PaperFormat.applyRegionFormat(form); }
+    static MnuCtxRegionStyleSlot_Click(form, slot) {
+        const names = Document.regionStyleNames(form.file.document);
+        const name = names[slot - 1];
+        if (name)
+            PaperFormat.applyRegionStyleName(form, name);
+        else
+            form.Status.Text = "That region style is no longer available";
+    }
     static MnuCtxRegionsLeft_Click(form) { form.alignRegions("left"); }
     static MnuCtxRegionsCenter_Click(form) { form.alignRegions("hcenter"); }
     static MnuCtxRegionsRight_Click(form) { form.alignRegions("right"); }
@@ -929,10 +956,10 @@ export class PaperContext {
                            (aligned === 1 ? "" : "s") + " aligned " + value;
     }
 
-    /* Borders and background fill of the selected regions.  The primary
-     * region's frame fills the dialog; OK applies the same frame to every
-     * selected region with geometry, in one undo step.  Cancel changes
-     * nothing because the dialog does not edit the regions while open. */
+    /* Borders, background fill, padding and reusable region styles of the
+     * selected regions.  The dialog previews its changes live on the sheet;
+     * Cancel restores the regions, and OK applies the frame (and any preset's
+     * text style and alignment) to every selected region in one undo step. */
     static openRegionFrameDialog(form) {
         if (!form.canEdit() || !form.file.document)
             return;
@@ -956,29 +983,116 @@ export class PaperContext {
                       ? form.pageSelection : targets[0];
         const region = form.file.document.regions[primary];
         form.flushEdits();
-        RegionFormatForm.edit(region, targets.length, (frame) => {
-            if (!form.file.document)
-                return;
-            for (const index of targets) {
-                const target = form.file.document.regions[index];
+        const wasDirty = form.file.dirty;
+        const initialJson = form.file.document.toJSON();
+        const snapshots = [];
+        for (const index of targets) {
+            const target = form.file.document.regions[index];
+            const snapshot = {
+                index: index,
+                frame: target.frame ? JSON.parse(JSON.stringify(target.frame))
+                                    : null,
+                hadStyle: target.style !== undefined,
+                style: target.style,
+                hadAlign: target.align !== undefined,
+                align: target.align
+            };
+            snapshots.push(snapshot);
+        }
+        let stylePending = false;
+        let styleLabel = "Region styles";
+        const applySpec = (spec) => {
+            for (const snapshot of snapshots) {
+                const target = form.file.document.regions[snapshot.index];
                 if (!target)
                     continue;
-                const value = frame ? Document.frameValue(frame) : null;
-                if (value)
-                    target.frame = value;
+                PaperFormat.applySpecToRegion(
+                    form.file.document, target, spec,
+                    target.type === "text"
+                    ? { style: snapshot.hadStyle
+                             ? snapshot.style : undefined,
+                        align: snapshot.hadAlign
+                             ? snapshot.align : undefined }
+                    : undefined);
+            }
+        };
+        const restore = () => {
+            for (const snapshot of snapshots) {
+                const target = form.file.document.regions[snapshot.index];
+                if (!target)
+                    continue;
+                if (snapshot.frame)
+                    target.frame = Document.frameValue(snapshot.frame);
                 else
                     delete target.frame;
+                if (target.type === "text") {
+                    if (snapshot.hadStyle)
+                        target.style = snapshot.style;
+                    else
+                        delete target.style;
+                    if (snapshot.hadAlign)
+                        target.align = snapshot.align;
+                    else
+                        delete target.align;
+                }
             }
-            form.file.dirty = true;
+            form.fitSheetGeometry();
             form.renderPageView();
             form.updateSelectionInfo();
             form.updateStatus();
-            form.commit(frame ? "Borders and shading"
-                              : "Clear borders and shading");
-            form.Status.Text = targets.length === 1
-                ? "Borders and shading changed"
-                : "Borders and shading of " + targets.length +
-                  " regions changed";
+        };
+        const finish = (label) => {
+            const changed = form.file.document.toJSON() !== initialJson;
+            form.fitSheetGeometry();
+            form.renderPageView();
+            form.updateSelectionInfo();
+            form.updateStatus();
+            if (!changed) {
+                form.file.dirty = wasDirty;
+                return false;
+            }
+            form.file.dirty = true;
+            form.commit(label);
+            return true;
+        };
+        RegionFormatForm.edit(form.file.document, region, targets.length, {
+            preview: (spec) => {
+                applySpec(spec);
+                form.fitSheetGeometry();
+                form.renderPageView();
+                form.updateSelectionInfo();
+                form.updateStatus();
+            },
+            styleChange: (label) => {
+                stylePending = true;
+                styleLabel = label || styleLabel;
+                form.updateSelectionInfo();
+            },
+            cancel: () => {
+                restore();
+                if (stylePending) {
+                    finish(styleLabel);
+                    form.Status.Text = styleLabel;
+                } else {
+                    form.file.dirty = wasDirty;
+                    form.updateStatus();
+                }
+            },
+            accept: (spec) => {
+                applySpec(spec);
+                const label = spec && (spec.frame || spec.textStyle || spec.align)
+                            ? "Borders and shading"
+                            : stylePending ? styleLabel
+                                           : "Clear borders and shading";
+                if (finish(label)) {
+                    form.Status.Text = targets.length === 1
+                        ? "Borders and shading changed"
+                        : "Borders and shading of " + targets.length +
+                          " regions changed";
+                } else {
+                    form.Status.Text = "The region format did not change";
+                }
+            }
         });
     }
 

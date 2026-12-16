@@ -1,7 +1,8 @@
 /*
  * PaperFormat -- the format bar and the Format menu: text styles and
- * alignment, bold/italic/underline/strike, super- and subscript, colour,
- * highlight, links, tags, plot settings and result format.
+ * alignment, region styles and alignment buttons, the format painter,
+ * bold/italic/underline/strike, super- and subscript, colour, highlight,
+ * links, tags, plot settings and result format.
  * Each function takes the window as `form`; the window keeps methods of the
  * same names.
  *
@@ -90,6 +91,185 @@ export class PaperFormat {
             return;
         }
         form.setTextAlign(align);
+    }
+
+    /* Format bar quick actions for a multi-selection. */
+    static FmtRegionLeft_Click(form) { PaperMenus.alignRegions(form, "left"); }
+    static FmtRegionCenter_Click(form) { PaperMenus.alignRegions(form, "hcenter"); }
+    static FmtRegionRight_Click(form) { PaperMenus.alignRegions(form, "right"); }
+    static FmtRegionTop_Click(form) { PaperMenus.alignRegions(form, "top"); }
+    static FmtRegionMiddle_Click(form) { PaperMenus.alignRegions(form, "vcenter"); }
+    static FmtRegionBottom_Click(form) { PaperMenus.alignRegions(form, "bottom"); }
+    static FmtRegionDistributeH_Click(form) {
+        PaperMenus.distributeRegions(form, "x");
+    }
+    static FmtRegionDistributeV_Click(form) {
+        PaperMenus.distributeRegions(form, "y");
+    }
+
+    static FmtRegionStyle_Select(form) {
+        if (form.syncingFormatBar || !form.file.document)
+            return;
+        const index = form.FmtRegionStyle.Index || 0;
+        if (index <= 0)
+            return;
+        const names = Document.regionStyleNames(form.file.document);
+        const name = names[index - 1];
+        if (name)
+            PaperFormat.applyRegionStyleName(form, name);
+    }
+
+    /* Apply a region style (frame, and for prose its text style and
+     * alignment) to the selected regions. */
+    static applyRegionStyleName(form, name) {
+        const spec = Document.regionStyleSpec(form.file.document, name);
+        if (!spec)
+            return;
+        const selected = form.selectedIndices();
+        const changed = PaperFormat.applyRegionSpec(form, selected, spec,
+                                                     "Apply region style");
+        if (!changed) {
+            form.Status.Text = "The selected region already uses the style " +
+                               name;
+            form.updateSelectionInfo();
+            return;
+        }
+        form.Status.Text = "Region style " + name + " applied to " +
+                           changed + " region" + (changed === 1 ? "" : "s");
+    }
+
+    /* One persisted frame/region style on one region.  `baseline` restores
+     * the prose style and alignment when `spec` does not carry them, which
+     * is how the frame dialog's live preview can return to the original
+     * after trying a preset. */
+    static applySpecToRegion(document, region, spec, baseline) {
+        if (!document || !region || region.type === "pagebreak")
+            return false;
+        let changed = false;
+        const frame = spec && spec.frame
+                    ? Document.frameValue(spec.frame) : null;
+        const beforeFrame = JSON.stringify(Document.frameValue(region.frame));
+        if (frame)
+            region.frame = frame;
+        else
+            delete region.frame;
+        if (beforeFrame !== JSON.stringify(Document.frameValue(region.frame)))
+            changed = true;
+        if (region.type === "text") {
+            let style = region.style || "body";
+            let align = Document.textAlign(region.align);
+            if (spec && spec.textStyle) {
+                const wanted = Document.textStyleName(spec.textStyle);
+                const names = Document.textStyleNames(document.textStyles);
+                if (wanted && names.indexOf(wanted) >= 0)
+                    style = wanted;
+            } else if (baseline && baseline.style !== undefined) {
+                style = baseline.style;
+            }
+            if (spec && spec.align)
+                align = Document.textAlign(spec.align);
+            else if (baseline && baseline.align !== undefined)
+                align = baseline.align;
+            if ((region.style || "body") !== style) {
+                region.style = style;
+                changed = true;
+            }
+            if (Document.textAlign(region.align) !== align) {
+                region.align = align;
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /* Apply a region style to the selected regions in one undo step. */
+    static applyRegionSpec(form, indices, spec, label) {
+        if (!form.canEdit() || !form.file.document)
+            return 0;
+        const targets = [];
+        for (const index of indices || []) {
+            const region = form.file.document.regions[index];
+            if (region && region.type !== "pagebreak")
+                targets.push(region);
+        }
+        if (!targets.length) {
+            form.Status.Text = "Select a region to format";
+            return 0;
+        }
+        form.flushEdits();
+        let changed = 0;
+        let textChanged = false;
+        for (const region of targets) {
+            const wasText = region.type === "text";
+            if (PaperFormat.applySpecToRegion(form.file.document, region,
+                                              spec)) {
+                changed++;
+                if (wasText)
+                    textChanged = true;
+            }
+        }
+        if (!changed)
+            return 0;
+        if (textChanged)
+            form.fitSheetGeometry();
+        form.file.dirty = true;
+        form.renderPageView();
+        form.updateSelectionInfo();
+        form.updateStatus();
+        form.commit(label || "Format region");
+        return changed;
+    }
+
+    /* Copy the selected region's visual format (frame and, for prose, text
+     * style and alignment) to paste it on other regions. */
+    static copyRegionFormat(form) {
+        if (!form.file.document)
+            return;
+        const index = form.pageSelection;
+        const region = index >= 0
+                     ? form.file.document.regions[index] : null;
+        if (!region || region.type === "pagebreak") {
+            form.Status.Text = "Select a region to copy its format";
+            return;
+        }
+        const spec = Document.regionStyleValue({
+            frame: region.frame,
+            textStyle: region.type === "text" ? region.style : "",
+            align: region.type === "text"
+                 ? Document.textAlign(region.align) : ""
+        });
+        form.formatClipboard = { spec: spec };
+        const parts = spec && spec.frame
+                    ? "borders/shading" : "format";
+        form.Status.Text = "Copied the region's " + parts +
+                           (region.type === "text"
+                            ? ", text style and alignment" : "") +
+                           " · Ctrl+Shift+V pastes it";
+    }
+
+    static applyRegionFormat(form) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        if (!form.formatClipboard) {
+            form.Status.Text =
+                "Copy a region's format first (Ctrl+Shift+C)";
+            return;
+        }
+        const indices = form.selectedIndices();
+        if (!indices.length) {
+            form.Status.Text = "Select regions to paste the format";
+            return;
+        }
+        const changed = PaperFormat.applyRegionSpec(
+            form, indices, form.formatClipboard.spec, "Paste region format");
+        if (!changed) {
+            form.Status.Text =
+                "The selected region already has that format";
+            form.updateSelectionInfo();
+            return;
+        }
+        form.Status.Text = "Pasted the format to " + changed + " region" +
+                           (changed === 1 ? "" : "s");
     }
 
     static FmtResult_Select(form) {

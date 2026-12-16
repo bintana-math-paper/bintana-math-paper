@@ -235,6 +235,13 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   the context menu edit all selected regions with a live preview, and the
   frame is drawn on the sheet and PDF around the shown box.  `testRegionFrame`
   and the `frame` UI phase cover it.
+- Done: **region formatting tools**: reusable `regionStyles` (built-in Title
+  highlight, Note highlight, Code block plus custom styles with Save/Delete),
+  live preview, presets and padding in Borders and shading, the format bar's
+  Region combo and multi-selection alignment buttons, copy/paste region
+  format (Ctrl+Shift+C/V), and shortcuts for Borders (Ctrl+Shift+B) and
+  align/distribute (Ctrl+Alt+…).  `testRegionStyles`, `testRegionFrame` and
+  the `frame`, `regionTools` and `regionStyles` UI phases cover it.
 - Done: **inline math in prose**: `$…$` in a rich text region is one line of
   math source drawn typeset on the paragraph's baseline at the text style's
   size (`Pdf.layoutMixedBlock`), with `Rich`'s `maths` model, the text editor

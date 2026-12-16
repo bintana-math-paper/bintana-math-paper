@@ -954,19 +954,73 @@ function* phaseFrame(form) {
     dlg.BottomColor.Value = "rgb(224,27,36)";
     dlg.FillOn.Active = true;
     dlg.FillColor.Value = "rgb(255,242,204)";
+    dlg.PadValue.Value = 5;
+    yield;
+    const previewTitle = form.file.document.regions[title].frame;
+    const previewMath = form.file.document.regions[math].frame;
+    check("the dialog previews the frame live on both selected regions",
+          !!previewTitle && !!previewMath &&
+          previewTitle.top.width === 3 && previewTitle.fill === "#fff2cc" &&
+          previewTitle.padding === 5 && previewMath.top.width === 3 &&
+          form.file.dirty === false,
+          JSON.stringify([previewTitle, previewMath, form.file.dirty]));
+    dlg.PresetRule.Click();
+    yield;
+    const ruleFrame = form.file.document.regions[title].frame;
+    check("the Bottom line preset previews only a bottom rule",
+          !!ruleFrame && !ruleFrame.top && !ruleFrame.left &&
+          !ruleFrame.right && !ruleFrame.fill &&
+          ruleFrame.bottom.width === 3 && ruleFrame.padding === 2,
+          JSON.stringify(ruleFrame));
+    dlg.PresetFill.Click();
+    yield;
+    const fillFrame = form.file.document.regions[title].frame;
+    check("the Fill only preset previews a fill without lines",
+          !!fillFrame && fillFrame.fill === "#fff2cc" &&
+          !fillFrame.top && !fillFrame.bottom && fillFrame.padding === 4,
+          JSON.stringify(fillFrame));
+    dlg.PresetClear.Click();
+    yield;
+    check("the Clear preset removes the previewed frame",
+          form.file.document.regions[title].frame === undefined &&
+          form.file.document.regions[math].frame === undefined,
+          JSON.stringify([form.file.document.regions[title].frame,
+                          form.file.document.regions[math].frame]));
+    dlg.BtnCancel.Click();
+    yield* backTo(form);
+    check("Cancel restores the regions and leaves the paper clean",
+          form.file.document.regions[title].frame === undefined &&
+          form.file.document.regions[math].frame === undefined &&
+          form.file.dirty === false,
+          JSON.stringify([form.file.document.regions[title].frame,
+                          form.file.document.regions[math].frame,
+                          form.file.dirty]));
+    form.MnuFormatFrame.Click();
+    dlg = yield* nextForm(form);
+    if (!dlg || !dlg.TopOn) return;
+    dlg.TopOn.Active = true;
+    dlg.TopWidth.Value = 3;
+    dlg.TopColor.Value = "rgb(28,113,216)";
+    dlg.BottomOn.Active = true;
+    dlg.BottomWidth.Value = 1.5;
+    dlg.BottomColor.Value = "rgb(224,27,36)";
+    dlg.FillOn.Active = true;
+    dlg.FillColor.Value = "rgb(255,242,204)";
+    dlg.PadValue.Value = 5;
     dlg.BtnOk.Click();
     yield* backTo(form);
 
     const titleFrame = form.file.document.regions[title].frame;
     const mathFrame = form.file.document.regions[math].frame;
-    check("every selected region gets the top and bottom lines and fill",
+    check("every selected region gets the top and bottom lines, fill and padding",
           !!titleFrame && !!mathFrame &&
           titleFrame.top.width === 3 && titleFrame.top.color === "#1c71d8" &&
           titleFrame.bottom.width === 1.5 &&
           titleFrame.bottom.color === "#e01b24" &&
-          titleFrame.fill === "#fff2cc" &&
+          titleFrame.fill === "#fff2cc" && titleFrame.padding === 5 &&
           !titleFrame.left && !titleFrame.right &&
-          mathFrame.top.width === 3 && mathFrame.fill === "#fff2cc",
+          mathFrame.top.width === 3 && mathFrame.fill === "#fff2cc" &&
+          mathFrame.padding === 5,
           JSON.stringify([titleFrame, mathFrame]));
 
     form.BtnSave.Click();
@@ -975,7 +1029,7 @@ function* phaseFrame(form) {
     check("the saved paper keeps both frames",
           saved.regions.some((r) => r.type === "text" &&
               r.frame && r.frame.top.width === 3 &&
-              r.frame.fill === "#fff2cc") &&
+              r.frame.fill === "#fff2cc" && r.frame.padding === 5) &&
           saved.regions.some((r) => r.type === "math" &&
               r.frame && r.frame.bottom.width === 1.5),
           JSON.stringify(saved.regions.map((r) => r.frame)));
@@ -989,8 +1043,10 @@ function* phaseFrame(form) {
     dlg = yield* nextForm(form);
     check("the context menu opens the frame dialog with the current values",
           !!dlg && dlg.TopOn.Active === true &&
-          Math.abs(dlg.TopWidth.Value - 3) < 0.01 && dlg.FillOn.Active === true,
-          dlg ? [dlg.TopOn.Active, dlg.TopWidth.Value, dlg.FillOn.Active].join("/") : "no dialog");
+          Math.abs(dlg.TopWidth.Value - 3) < 0.01 && dlg.FillOn.Active === true &&
+          Math.abs(dlg.PadValue.Value - 5) < 0.01,
+          dlg ? [dlg.TopOn.Active, dlg.TopWidth.Value, dlg.FillOn.Active,
+                 dlg.PadValue.Value].join("/") : "no dialog");
     if (!dlg) return;
     dlg.BottomOn.Active = false;
     dlg.FillOn.Active = false;
@@ -1024,6 +1080,288 @@ function* phaseFrame(form) {
     check("the saved paper still has the earlier frame until saved again",
           saved.regions.some((r) => r.frame && r.frame.fill === "#fff2cc"),
           path);
+}
+
+/* Format-bar alignment buttons for a multi-selection, the multi-selection
+ * status line, region-format shortcuts and the format painter. */
+function* phaseRegionTools(form) {
+    const path = scratchPath("region-tools.mpaper");
+    form.newDocument(makeDocument("Region tools", [
+        { type: "text", style: "body", source: "Alpha", page: 1,
+          x: 80, y: 100, width: 120, height: 30 },
+        { type: "text", style: "body", source: "Beta", page: 1,
+          x: 220, y: 180, width: 80, height: 20 },
+        { type: "text", style: "body", source: "Gamma", page: 1,
+          x: 380, y: 280, width: 60, height: 40 }
+    ]), path);
+    yield;
+    yield* until(() => !form.timer && !form.runner.passJob);
+    const alpha = regionIndex(form, "text", "Alpha");
+    const beta = regionIndex(form, "text", "Beta");
+    const gamma = regionIndex(form, "text", "Gamma");
+    check("the three text regions exist", alpha >= 0 && beta >= 0 && gamma >= 0,
+          alpha + "/" + beta + "/" + gamma);
+    if (alpha < 0 || beta < 0 || gamma < 0) return;
+    const a = form.file.document.regions[alpha];
+    const b = form.file.document.regions[beta];
+    const c = form.file.document.regions[gamma];
+    a.height = 30;
+    b.height = 20;
+    c.height = 40;
+    form.renderPageView();
+    yield;
+
+    yield* clickRegion(form, alpha, 1);
+    yield* clickRegion(form, beta, 1, true);
+    yield* clickRegion(form, gamma, 1, true);
+    check("the format bar shows region alignment for a multi-selection",
+          form.FmtRegionLeft.Visible === true &&
+          form.FmtRegionLeft.Enabled === true &&
+          form.FmtRegionMiddle.Visible === true &&
+          form.FmtRegionDistributeH.Visible === true &&
+          form.FmtRegionDistributeV.Visible === true &&
+          form.FmtRegionStyle.Enabled === true,
+          [form.FmtRegionLeft.Visible, form.FmtRegionLeft.Enabled,
+           form.FmtRegionStyle.Enabled].join("/"));
+    check("the status names the multi-selection and its primary",
+          form.Status.Text.indexOf("3 regions selected") >= 0 &&
+          form.Status.Text.indexOf("(primary)") >= 0,
+          form.Status.Text);
+    check("the region style combo lists the built-in styles",
+          form.FmtRegionStyle.Items.indexOf("Title highlight") >= 0 &&
+          form.FmtRegionStyle.Items.indexOf("Note highlight") >= 0 &&
+          form.FmtRegionStyle.Items.indexOf("Code block") >= 0,
+          JSON.stringify(form.FmtRegionStyle.Items));
+
+    form.FmtRegionDistributeV.Click();
+    yield;
+    eq("the format bar distributes vertically", b.y, 195);
+    form.FmtRegionDistributeH.Click();
+    yield;
+    eq("the format bar distributes horizontally", b.x, 250);
+    form.FmtRegionRight.Click();
+    yield;
+    eq("the format bar aligns right edges", a.x, 320);
+    eq("and the middle follows", b.x, 360);
+    form.FmtRegionLeft.Click();
+    yield;
+    eq("the format bar aligns left edges", a.x, 380);
+    eq("and the middle follows", b.x, 380);
+    form.PageCanvas_KeyPress("t", true, false, true);
+    yield;
+    eq("Ctrl+Alt+T aligns top edges", a.y, 280);
+    eq("and the middle follows", b.y, 280);
+    a.x = 80; a.y = 100;
+    b.x = 220; b.y = 180;
+    c.x = 380; c.y = 280;
+    form.renderPageView();
+    yield;
+
+    /* Ctrl+Shift+B opens Borders and shading; the preset previews and OK
+     * applies it. */
+    yield* clickRegion(form, alpha, 1);
+    form.PageCanvas_KeyPress("b", true, true, false);
+    let dlg = yield* nextForm(form);
+    check("Ctrl+Shift+B opens Borders and shading",
+          !!dlg && dlg.Text === "Borders and shading" &&
+          !!dlg.PresetBox,
+          dlg ? dlg.Text : "no active form");
+    if (!dlg || !dlg.PresetBox) return;
+    dlg.PresetBox.Click();
+    yield;
+    check("the highlighted-box preset previews live",
+          !!form.file.document.regions[alpha].frame &&
+          form.file.document.regions[alpha].frame.fill === "#fff2cc" &&
+          form.file.document.regions[alpha].frame.padding === 4,
+          JSON.stringify(form.file.document.regions[alpha].frame));
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    check("the preset frame is applied",
+          form.file.document.regions[alpha].frame.top.width === 2 &&
+          form.file.document.regions[alpha].frame.top.color === "#1c71d8" &&
+          form.file.document.regions[alpha].frame.fill === "#fff2cc",
+          JSON.stringify(form.file.document.regions[alpha].frame));
+
+    form.PageCanvas_KeyPress("c", true, true, false);
+    check("Ctrl+Shift+C copies the region format",
+          !!form.formatClipboard && !!form.formatClipboard.spec,
+          form.Status.Text);
+    yield* clickRegion(form, beta, 1);
+    yield* clickRegion(form, gamma, 1, true);
+    form.PageCanvas_KeyPress("v", true, true, false);
+    yield;
+    check("Ctrl+Shift+V pastes the format on both selected regions",
+          form.file.document.regions[beta].frame &&
+          form.file.document.regions[gamma].frame &&
+          form.file.document.regions[beta].frame.top.width === 2 &&
+          form.file.document.regions[gamma].frame.fill === "#fff2cc",
+          JSON.stringify([form.file.document.regions[beta].frame,
+                          form.file.document.regions[gamma].frame]));
+
+    /* A built-in region style from the format bar carries the text style. */
+    yield* clickRegion(form, beta, 1);
+    const titleAt = form.FmtRegionStyle.Items.indexOf("Title highlight");
+    check("the format bar has Title highlight", titleAt > 0,
+          JSON.stringify(form.FmtRegionStyle.Items));
+    if (titleAt > 0) {
+        form.FmtRegionStyle.Index = titleAt;
+        form.FmtRegionStyle.Emit("Select");
+        yield;
+    }
+    check("the format bar applies Title highlight to text",
+          form.file.document.regions[beta].style === "title" &&
+          form.file.document.regions[beta].frame.fill === "#fff2cc" &&
+          form.file.document.regions[beta].frame.padding === 4,
+          form.file.document.regions[beta].style + " / " +
+          JSON.stringify(form.file.document.regions[beta].frame));
+
+    /* The context menu keeps the selection and lists region styles. */
+    yield* clickRegion(form, gamma, 3);
+    check("the context menu offers region styles",
+          !!form.MnuCtxRegionStyle2 && !!form.MnuCtxRegionStyle3 &&
+          !!form.MnuCtxCopyFormat && !!form.MnuCtxApplyFormat,
+          "missing context region-style items");
+    if (form.MnuCtxRegionStyle2)
+        form.MnuCtxRegionStyle2.Click();
+    yield;
+    check("Note highlight from the context menu sets frame and text style",
+          form.file.document.regions[gamma].style === "note" &&
+          form.file.document.regions[gamma].frame.left.width === 3 &&
+          form.file.document.regions[gamma].frame.fill === "#f6f5f4" &&
+          form.file.document.regions[gamma].frame.padding === 6,
+          form.file.document.regions[gamma].style + " / " +
+          JSON.stringify(form.file.document.regions[gamma].frame));
+
+    /* Copying from a title-styled region carries its text style too. */
+    yield* clickRegion(form, beta, 1);
+    form.PageCanvas_KeyPress("c", true, true, false);
+    yield* clickRegion(form, gamma, 1);
+    form.PageCanvas_KeyPress("v", true, true, false);
+    yield;
+    check("the format painter copies text style and alignment too",
+          form.file.document.regions[gamma].style === "title" &&
+          form.file.document.regions[gamma].frame.top.width === 2 &&
+          form.file.document.regions[gamma].frame.fill === "#fff2cc",
+          form.file.document.regions[gamma].style + " / " +
+          JSON.stringify(form.file.document.regions[gamma].frame));
+}
+
+/* Saving, applying and deleting a custom region style. */
+function* phaseRegionStyles(form) {
+    const path = scratchPath("region-styles.mpaper");
+    form.newDocument(makeDocument("Region styles", [
+        { type: "text", style: "body", source: "Important note", page: 1,
+          x: 48, y: 100, width: 300, height: 30 },
+        { type: "text", style: "body", source: "Second note", page: 1,
+          x: 48, y: 160, width: 300, height: 30 }
+    ]), path);
+    yield;
+    yield* until(() => !form.timer && !form.runner.passJob);
+    const note = regionIndex(form, "text", "Important note");
+    const second = regionIndex(form, "text", "Second note");
+    check("the two notes exist", note >= 0 && second >= 0,
+          note + "/" + second);
+    if (note < 0 || second < 0) return;
+    yield* clickRegion(form, note, 1);
+    form.MnuFormatFrame.Click();
+    let dlg = yield* nextForm(form);
+    check("the style list is in Borders and shading",
+          !!dlg && dlg.StyleList.Items.indexOf("Title highlight") >= 0 &&
+          !!dlg.StyleName && !!dlg.BtnSaveStyle && !!dlg.BtnDeleteStyle,
+          dlg ? JSON.stringify(dlg.StyleList.Items) : "no dialog");
+    if (!dlg || !dlg.BtnSaveStyle) return;
+    dlg.TopOn.Active = true;
+    dlg.TopWidth.Value = 4;
+    dlg.TopColor.Value = "rgb(53,132,228)";
+    dlg.FillOn.Active = true;
+    dlg.FillColor.Value = "rgb(246,245,244)";
+    dlg.PadValue.Value = 6;
+    dlg.StyleName.Text = "My note";
+    dlg.BtnSaveStyle.Click();
+    yield;
+    const savedStyle = form.file.document.regionStyles["My note"];
+    check("Save style writes the custom region style",
+          !!savedStyle && savedStyle.frame.top.width === 4 &&
+          savedStyle.frame.top.color === "#3584e4" &&
+          savedStyle.frame.fill === "#f6f5f4" &&
+          savedStyle.frame.padding === 6 &&
+          savedStyle.textStyle === "body",
+          JSON.stringify(form.file.document.regionStyles));
+    check("the dialog keeps the saved style selected and offers Delete",
+          dlg.BtnDeleteStyle.Enabled === true &&
+          dlg.StyleList.Items.indexOf("My note") >= 0 &&
+          dlg.StyleList.Index === dlg.StyleList.Items.indexOf("My note"),
+          [dlg.BtnDeleteStyle.Enabled, dlg.StyleList.Index,
+           dlg.StyleList.Items.join(",")].join(" / "));
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    check("the note wears the frame of the saved style",
+          !!form.file.document.regions[note].frame &&
+          form.file.document.regions[note].frame.top.width === 4 &&
+          form.file.document.regions[note].frame.fill === "#f6f5f4",
+          JSON.stringify(form.file.document.regions[note].frame));
+
+    yield* clickRegion(form, second, 1);
+    const customAt = form.FmtRegionStyle.Items.indexOf("My note");
+    check("the format bar lists the custom region style", customAt > 0,
+          JSON.stringify(form.FmtRegionStyle.Items));
+    if (customAt > 0) {
+        form.FmtRegionStyle.Index = customAt;
+        form.FmtRegionStyle.Emit("Select");
+        yield;
+    }
+    check("the format bar applies the custom region style",
+          form.file.document.regions[second].frame &&
+          form.file.document.regions[second].frame.top.width === 4 &&
+          form.file.document.regions[second].frame.fill === "#f6f5f4" &&
+          form.file.document.regions[second].frame.padding === 6 &&
+          form.file.document.regions[second].style === "body",
+          JSON.stringify(form.file.document.regions[second].frame));
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    let saved = JSON.parse(File.Load(path));
+    check("the custom region style is saved with the paper",
+          !!saved.regionStyles && !!saved.regionStyles["My note"] &&
+          saved.regionStyles["My note"].frame.top.width === 4,
+          JSON.stringify(saved.regionStyles));
+
+    form.MnuFormatFrame.Click();
+    dlg = yield* nextForm(form);
+    check("the dialog recognises the matched custom style",
+          !!dlg && dlg.StyleList.Index ===
+          dlg.StyleList.Items.indexOf("My note"),
+          dlg ? dlg.StyleList.Index + "/" +
+                dlg.StyleList.Items.join(",") : "no dialog");
+    if (!dlg || !dlg.BtnDeleteStyle) return;
+    dlg.BtnDeleteStyle.Click();
+    yield;
+    check("Delete removes the custom style from the paper",
+          !form.file.document.regionStyles["My note"] &&
+          dlg.StyleList.Items.indexOf("My note") < 0 &&
+          dlg.BtnDeleteStyle.Enabled === false,
+          JSON.stringify(form.file.document.regionStyles));
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    check("the region keeps its frame after its style is deleted",
+          !!form.file.document.regions[second].frame &&
+          form.file.document.regions[second].frame.top.width === 4,
+          JSON.stringify(form.file.document.regions[second].frame));
+
+    form.BtnSave.Click();
+    yield;
+    yield* until(() => {
+        try {
+            const paper = JSON.parse(File.Load(path));
+            return !paper.regionStyles || !paper.regionStyles["My note"];
+        } catch (error) {
+            return false;
+        }
+    });
+    saved = JSON.parse(File.Load(path));
+    check("the saved paper has no deleted custom style",
+          !saved.regionStyles || !saved.regionStyles["My note"],
+          JSON.stringify(saved.regionStyles));
 }
 
 /* A region is tagged from its context menu, prose is linked to the tag and
@@ -1827,6 +2165,8 @@ const phases = [
     ["align", phaseAlign],
     ["alignMath", phaseAlignMath],
     ["frame", phaseFrame],
+    ["regionTools", phaseRegionTools],
+    ["regionStyles", phaseRegionStyles],
     ["tags", phaseTags],
     ["inline", phaseInlineMath],
     ["inlineRoot", phaseInlineRoot],

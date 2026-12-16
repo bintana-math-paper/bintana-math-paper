@@ -55,6 +55,7 @@ bintana-gui /path/to/bintana-math-papper paper.mpaper
 | `grid` | object | hidden, 5 mm | `{ show, size }`, `size` in millimetres 2–25 |
 | `textStyles` | object | body/heading/title | named text styles; see [Styles](#styles) |
 | `mathStyles` | object | STIX Two Math | equation fonts, colour and multiplication sign |
+| `regionStyles` | object | `{}` | custom named region styles (built-ins are always available); see [Region styles](#region-styles) |
 | `regions` | array | required | the document, in order |
 
 `Document.parse` throws `"this is not a Math Papper document (...)"` when the
@@ -161,6 +162,7 @@ points and colour; a side whose width is absent or zero is not drawn.
 ```json
 "frame": {
   "fill": "#fff2cc",
+  "padding": 4,
   "top": { "width": 3, "color": "#1c71d8" },
   "bottom": { "width": 1.5, "color": "#e01b24" },
   "left": { "width": 0.5, "color": "#000000" },
@@ -171,17 +173,23 @@ points and colour; a side whose width is absent or zero is not drawn.
 | field | type | default | meaning |
 |---|---|---|---|
 | `fill` | string | none | background colour behind the region, written `#rrggbb` |
+| `padding` | number | `0` | space in points (0–24) added outside the content box; the frame surrounds the padded box |
 | `top`, `right`, `bottom`, `left` | object | none | `{ width, color }` for that side |
 | `width` | number | none | line width in points, 0.25–12; absent or 0 leaves the side undrawn |
 | `color` | string | `"#000000"` | line colour, written `#rrggbb` |
 
 The reader accepts `#rgb`, `#rrggbb` and `rgb(…)`/`rgba(…)` colours and
-normalises them to `#rrggbb`.  The frame is saved and cloned with the region
-but is display-only: it never changes evaluation, the result cache or the
-undo recomputation.  The sheet and the PDF draw the fill under the content
-and the border lines over it.  **Format > Borders and shading…** and the
-region's context menu edit the frame of the selected regions, offering a
-width, a colour and a checkbox for each side plus the fill.
+normalises them to `#rrggbb`.  Padding alone without a fill or any side is
+not a frame and is dropped.  The frame is saved and cloned with the region
+but is display-only: it never changes evaluation, the result cache or
+whether a result is stale.  The sheet and the PDF draw the fill under the
+content and the border lines over it, expanded by `padding`.  **Format >
+Borders and shading…** (**Ctrl+Shift+B**) and the region's context menu edit
+the frame of the selected regions with a **live preview on the sheet**:
+Cancel restores the previous frames, OK keeps one undo step, and presets
+offer a highlighted box, a bottom rule, fill only or clear.  **Copy region
+format** (**Ctrl+Shift+C**) and **Paste region format** (**Ctrl+Shift+V**)
+repeat the frame plus, for prose, the text style and alignment.
 
 ### The title
 
@@ -607,6 +615,36 @@ Fields: `family` (string), `size` (points, 6–96), `bold`, `italic`
 comes from its base; an unresolved name falls back to `body`.  The three
 defaults above are used when the table omits them.  A font object inside
 `mathStyles` is clamped to 6–72 points.
+
+### `regionStyles`
+
+Reusable named region styles live in `regionStyles`, beside `textStyles`
+and `mathStyles`.  The built-ins **Title highlight**, **Note highlight** and
+**Code block** are always available and are not written to the file; the
+table stores the custom styles made by the user:
+
+```json
+"regionStyles": {
+  "My note": {
+    "frame": { "fill": "#f6f5f4", "padding": 6,
+               "top": { "width": 4, "color": "#3584e4" } },
+    "textStyle": "body", "align": "left"
+  }
+}
+```
+
+| field | type | meaning |
+|---|---|---|
+| `frame` | object | the [frame](#borders-and-shading-frame) to apply |
+| `textStyle` | string | optional name from `textStyles` to apply to text regions |
+| `align` | string | optional `left`, `center`, `right` or `justify` for text regions |
+
+A style with only a frame applies it to any region; `textStyle` and `align`
+change only text regions.  The format bar's **Region** combo and the
+context menu's **Apply region style** submenu apply a style to the selected
+regions; in **Borders and shading…** the style list, **Save style** and
+**Delete** (custom styles only) manage the table.  Built-in names are
+reserved and a custom style name is trimmed and at most 40 characters.
 
 ### `mathStyles`
 
