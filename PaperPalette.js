@@ -245,7 +245,7 @@ export class PaperPalette {
                               form.FmtSuperscript, form.FmtSubscript,
                               form.FmtList, form.FmtNumbers, form.FmtColor, form.FmtHighlight,
                               form.FmtLink, form.FmtAlignLeft, form.FmtAlignCenter,
-                              form.FmtAlignRight])
+                              form.FmtAlignRight, form.FmtAlignJustify])
             button.Enabled = text;
         if (text) {
             const names = Document.textStyleNames(form.file.document.textStyles);

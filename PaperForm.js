@@ -258,7 +258,7 @@ class PaperForm extends Form {
             "MnuFormatEquation", "MnuFormatText", "MnuFormatMath",
             "MnuFormatBold", "MnuFormatItalic", "MnuFormatList",
             "MnuFormatAlignLeft", "MnuFormatAlignCenter",
-            "MnuFormatAlignRight",
+            "MnuFormatAlignRight", "MnuFormatAlignJustify",
             "MnuFormatRegionsLeft", "MnuFormatRegionsTop",
             "MnuFormatDistributeH", "MnuFormatDistributeV",
             "MnuFormatSeparate",
@@ -943,6 +943,9 @@ class PaperForm extends Form {
     }
     FmtAlignRight_Click() {
         return PaperFormat.FmtAlignRight_Click(this);
+    }
+    FmtAlignJustify_Click() {
+        return PaperFormat.FmtAlignJustify_Click(this);
     }
     FmtLink_Click() {
         return PaperFormat.FmtLink_Click(this);
@@ -1726,6 +1729,9 @@ class PaperForm extends Form {
     MnuFormatAlignRight_Click() {
         return PaperMenus.MnuFormatAlignRight_Click(this);
     }
+    MnuFormatAlignJustify_Click() {
+        return PaperMenus.MnuFormatAlignJustify_Click(this);
+    }
     alignRegions(edge) {
         return PaperMenus.alignRegions(this, edge);
     }
@@ -1804,7 +1810,7 @@ class PaperForm extends Form {
 
     /* The context menu is built dynamically in PaperContext.buildPageMenu,
      * and its item names are spelled there as strings:
-        "MnuCtxAgent", "MnuCtxAlignCenter", "MnuCtxAlignLeft", "MnuCtxAlignRight", "MnuCtxArgAdd",
+        "MnuCtxAgent", "MnuCtxAlignCenter", "MnuCtxAlignJustify", "MnuCtxAlignLeft", "MnuCtxAlignRight", "MnuCtxArgAdd",
         "MnuCtxArgDel", "MnuCtxBold", "MnuCtxBullets", "MnuCtxColAdd", "MnuCtxColDel",
         "MnuCtxColor", "MnuCtxConvert", "MnuCtxCopy", "MnuCtxCopyLatex", "MnuCtxCopyResult",
         "MnuCtxCrop", "MnuCtxDelete", "MnuCtxDisplay", "MnuCtxDoc", "MnuCtxDuplicate",
@@ -1993,6 +1999,9 @@ class PaperForm extends Form {
     }
     MnuCtxAlignRight_Click() {
         return PaperContext.MnuCtxAlignRight_Click(this);
+    }
+    MnuCtxAlignJustify_Click() {
+        return PaperContext.MnuCtxAlignJustify_Click(this);
     }
     MnuCtxCopy_Click() {
         return PaperContext.MnuCtxCopy_Click(this);

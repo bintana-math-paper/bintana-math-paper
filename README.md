@@ -248,14 +248,16 @@ the giacflow library and starts the application.
   A text region wears a **text style** chosen in the sidebar or the context
   menu: **Body**, **Heading**, **Title**, **Subtitle**, **Subheading**,
   **Caption**, **Quote**, **Note** and **Code**, or any style made in
-  **Format > Text styles…**; its **alignment** (Left, Center, Right) is in the sidebar
+  **Format > Text styles…**; its **alignment** (Left, Center, Right, Justify) is in the sidebar
   and in the context menu's Align submenu.  That dialog edits the built-in styles (the last six derive from Body or
   Heading, so they follow a change to those) and creates styles
   derived from an existing one (change the base or the font); deleting a style
   returns its regions to its base.  A heading is a `\section*` in the LaTeX
   export.  A paragraph is **typed where it prints**: double-click it and the
   page's own drawing of it takes a caret, so the font, the line breaks and
-  the alignment are the printed ones at any zoom.  Accents from a dead key
+  the alignment are the printed ones at any zoom.  **Justify** stretches the
+  word spaces of every wrapped line except the last line of a paragraph, in
+  plain prose, rich runs and paragraphs with inline math.  Accents from a dead key
   and an input method work.  **Ctrl+B** and **Ctrl+I** make the selection
   bold or italic, **Ctrl+Shift+D** underlines it, **Ctrl+Shift+X** strikes it
   through, **Ctrl+Shift+Up** and **Ctrl+Shift+Down** make it superscript or

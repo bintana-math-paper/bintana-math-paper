@@ -1339,6 +1339,7 @@ export class PaperMenus {
     static MnuFormatAlignLeft_Click(form) { form.alignFromBar("left"); }
     static MnuFormatAlignCenter_Click(form) { form.alignFromBar("center"); }
     static MnuFormatAlignRight_Click(form) { form.alignFromBar("right"); }
+    static MnuFormatAlignJustify_Click(form) { form.alignFromBar("justify"); }
 
     /* Align regions: every region on the selection's page that overlaps it
      * vertically (left edges) or horizontally (top edges) takes its edge. */

@@ -218,6 +218,11 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   `1. ` + Space), in the PDF through Pango markup and in LaTeX with
   `\textbf`/`\textit`/`\underline`/`\sout`/`\textsuperscript`/
   `\textsubscript`/`\textcolor`/`\colorbox` and `itemize`/`enumerate`.
+- Done: **justified text**: alignment `justify` stretches the word spaces of
+  each soft-wrapped line to the column in plain, rich and inline-math
+  paragraphs, leaving each paragraph's last line left-aligned; the format bar,
+  menus, context menu and sidebar offer it, with `testJustifiedText` and a UI
+  phase.
 - Done: **inline math in prose**: `$…$` in a rich text region is one line of
   math source drawn typeset on the paragraph's baseline at the text style's
   size (`Pdf.layoutMixedBlock`), with `Rich`'s `maths` model, the text editor

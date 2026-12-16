@@ -6180,6 +6180,82 @@ class MathPaperTest extends Test {
         File.Delete(out);
     }
 
+    /* Justified text stretches the word spaces of every soft-wrapped line to
+     * the column width, leaving the last line of a paragraph on the left;
+     * plain prose, rich runs and inline math share the same line layout. */
+    testJustifiedText() {
+        const styles = Document.defaultTextStyles();
+        const mathStyles = Document.defaultMathStyles();
+        this.Eq(Document.textAlign("justify"), "justify");
+        this.Eq(Document.textAlign("nonsense"), "left");
+        const plain = {
+            type: "text", style: "body", align: "justify",
+            source: "This is a paragraph long enough to wrap over several " +
+                    "lines when the column is narrow, and it keeps going " +
+                    "a little further so the last line is short."
+        };
+        const layout = Pdf.textLayout(plain, 200, styles, null, null,
+                                      mathStyles);
+        const block = layout.blocks[0];
+        this.Check(!!block.mixed, "a justified plain paragraph is mixed");
+        this.Check(block.mixed.lines.length > 2,
+                   "the paragraph wraps into lines");
+        const first = block.mixed.lines[0];
+        this.Check(first.justified, "the first wrapped line is justified");
+        this.Eq(first.width, block.options.Width,
+               "the justified line fills the column");
+        const last = block.mixed.lines[block.mixed.lines.length - 1];
+        this.Check(!last.justified, "the last line is not stretched");
+        this.Check(last.width < block.options.Width,
+                   "the last line keeps its natural width");
+        const right = first.segments[first.segments.length - 1];
+        this.Check(Math.abs(right.x + right.width - block.options.Width) < 1,
+                   "the justified line reaches the right edge: " +
+                   JSON.stringify(right));
+        const started = Pdf.textCaret(layout, 0);
+        this.Eq(started.x, 0);
+        const boxes = Pdf.textSelection(layout, 0, 24);
+        this.Check(boxes.length >= 1 && boxes[0].width > 0,
+                   "a justified selection has boxes");
+        const probe = Pdf.textIndexAt(layout,
+                                      first.segments[1].x + 1,
+                                      layout.top + block.y + first.top +
+                                      first.height / 2);
+        this.Check(probe >= first.start && probe <= first.end,
+                   "a hit in a justified line lands in it: " + probe);
+
+        const rich = {
+            type: "text", rich: true, align: "justify", style: "body",
+            source: "La fórmula $x^2 + y^2$ aparece en **un párrafo** " +
+                    "justificado bastante largo para que se parta en varias " +
+                    "líneas y se estiren los espacios entre las palabras."
+        };
+        const richLayout = Pdf.textLayout(rich, 210, styles, null, null,
+                                          mathStyles);
+        const richBlock = richLayout.blocks[0];
+        this.Check(!!richBlock.mixed && richBlock.mixed.lines.length > 1,
+                   "the rich justified paragraph wraps");
+        this.Check(richBlock.mixed.lines[0].justified,
+                   "its first line is justified");
+        this.Check(!richBlock.mixed.lines[richBlock.mixed.lines.length - 1]
+                       .justified,
+                   "its last line is not");
+        let mathSegments = 0;
+        for (const line of richBlock.mixed.lines)
+            for (const segment of line.segments)
+                if (segment.kind === "math")
+                    mathSegments++;
+        this.Check(mathSegments >= 1, "the inline formula survives the layout");
+
+        const path = Path.Join(Application.CacheDirectory,
+                               "justified-text.png");
+        Drawing.Save(path, 240, 220, (p, width, height) => {
+            Pdf.drawText(p, richLayout, 10, 10);
+        });
+        this.Check(File.Info(path).Size > 0, "the justified text draws a PNG");
+        File.Delete(path);
+    }
+
     testTextEdit() {
         const edit = new TextEdit("hello", false);
         this.Eq(edit.caret, 5);

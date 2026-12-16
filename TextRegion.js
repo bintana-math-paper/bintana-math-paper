@@ -27,7 +27,7 @@ class TextRegion extends Component {
             this.styleName = "body";
             TextStyle.Index = Math.max(0, names.indexOf("body"));
         }
-        TextAlign.Index = ["left", "center", "right"].indexOf(this.align);
+        TextAlign.Index = ["left", "center", "right", "justify"].indexOf(this.align);
         if (TextAlign.Index < 0)
             TextAlign.Index = 0;
         this.syncingStyle = false;
@@ -675,7 +675,7 @@ class TextRegion extends Component {
     TextAlign_Select() {
         if (this.syncingStyle || !this.data)
             return;
-        this.align = ["left", "center", "right"][TextAlign.Index || 0] || "left";
+        this.align = ["left", "center", "right", "justify"][TextAlign.Index || 0] || "left";
         this.data.align = this.align;
         this.applyAlign();
         if (this.onChange)

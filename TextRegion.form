@@ -50,7 +50,8 @@
             "Items": [
               "Left",
               "Center",
-              "Right"
+              "Right",
+              "Justify"
             ],
             "Index": 0,
             "Width": 100,

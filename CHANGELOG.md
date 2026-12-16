@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Justified text.**  A text region's alignment now includes `justify`:
+  **Justify** in the format bar, **Format > Align text**, the context menu's
+  Align submenu and the sidebar's TextAlign combo.  The mixed line layout
+  (`Pdf.layoutMixedBlock`) stretches the word-space segments of each
+  soft-wrapped line to the column, leaving each paragraph's last line and
+  lines ended by `\n` on the left; plain prose, rich runs and inline math all
+  use it, and the caret, hit test and selection account for the stretched
+  spaces.  `testJustifiedText` and the `justify` UI phase pin it.
 - **The 2D editor's Space grows through an outer call or wrapper.**  Selecting
   `sqrt(x^2 + y^2)` now reaches the whole `sqrt` call (not only its radicand)
   and outlines the whole root, sign and bar included (`outer` bounds on its

@@ -321,6 +321,16 @@ coordinates, and the caret, hit test and selection read those lines through
 no formula keeps Pango's own wrapping and line splitting, so nothing changes
 for ordinary prose.
 
+A **justified** block (plain, rich or with inline math) uses the same mixed
+line layout with Pango as its measurer: on each soft-wrapped line the extra
+width (`available - line width`) is shared equally among the space tokens,
+each space becomes its own segment stretched to that width, and the words and
+math boxes after it move right; a paragraph's last line and a line ended by
+`\n` keep their natural width on the left.  The caret, hit test and selection
+understand those stretched space segments, so editing a justified paragraph is
+the same as editing any other.  Pango has no Justify alignment; this is
+`Pdf.layoutMixedBlock`'s own.
+
 ### `Rich.js`
 
 The source of a rich region is the file's: `**bold**`, `*italic*`,

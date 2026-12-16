@@ -112,7 +112,8 @@ export class PaperContext {
                 items.push({ name: "MnuCtxAlign", text: "Align", children: [
                     { name: "MnuCtxAlignLeft", text: "Left" },
                     { name: "MnuCtxAlignCenter", text: "Center" },
-                    { name: "MnuCtxAlignRight", text: "Right" }
+                    { name: "MnuCtxAlignRight", text: "Right" },
+                    { name: "MnuCtxAlignJustify", text: "Justify" }
                 ] });
             }
             items.push({ separator: true });
@@ -847,6 +848,7 @@ export class PaperContext {
     static MnuCtxAlignLeft_Click(form) { form.setTextAlign("left"); }
     static MnuCtxAlignCenter_Click(form) { form.setTextAlign("center"); }
     static MnuCtxAlignRight_Click(form) { form.setTextAlign("right"); }
+    static MnuCtxAlignJustify_Click(form) { form.setTextAlign("justify"); }
     static MnuCtxCopy_Click(form) {
         if (form.pageSelection >= 0 &&
             form.pageSelection < form.views.count)

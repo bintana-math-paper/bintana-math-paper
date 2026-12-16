@@ -548,10 +548,10 @@
               "name": "FormatBar",
               "properties": {
                 "Arrangement": "Horizontal",
-                "Spacing": 2,
+                "Spacing": 1,
                 "HAlign": "Fill",
                 "Height": 44,
-                "Margin": 2
+                "Margin": 1
               },
               "children": [
                 {
@@ -702,7 +702,7 @@
                   "type": "Separator",
                   "properties": {
                     "Orientation": "Vertical",
-                    "Width": 12,
+                    "Width": 10,
                     "Height": 24
                   }
                 },
@@ -743,10 +743,22 @@
                   }
                 },
                 {
+                  "type": "Button",
+                  "name": "FmtAlignJustify",
+                  "properties": {
+                    "Tooltip": "Justify",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 30,
+                    "Height": 32,
+                    "Icon": "format-justify-fill-symbolic"
+                  }
+                },
+                {
                   "type": "Separator",
                   "properties": {
                     "Orientation": "Vertical",
-                    "Width": 12,
+                    "Width": 10,
                     "Height": 24
                   }
                 },
@@ -1478,6 +1490,10 @@
             {
               "name": "MnuFormatAlignRight",
               "text": "Right"
+            },
+            {
+              "name": "MnuFormatAlignJustify",
+              "text": "Justify"
             }
           ]
         },

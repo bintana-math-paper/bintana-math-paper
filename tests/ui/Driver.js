@@ -1000,6 +1000,56 @@ function* phaseInlineRoot(form) {
     yield* until(() => !form.session.edit);
 }
 
+/* Format > Align text > Justify and the format bar's justify button set a
+ * paragraph's alignment and it is saved as `justify`. */
+function* phaseJustify(form) {
+    const path = scratchPath("justify.mpaper");
+    form.newDocument(makeDocument("Justify test", [
+        { type: "text", style: "title", source: "Justify test", page: 1,
+          x: 48, y: 48, width: 499, height: 30 },
+        { type: "text", style: "body",
+          source: "A paragraph long enough to wrap over several lines when " +
+                  "the column is narrow, and keep going so its last line is " +
+                  "short.",
+          page: 1, x: 48, y: 84, width: 180, height: 80 }
+    ]), path);
+    yield;
+    let index = -1;
+    for (let i = 0; i < form.file.document.regions.length; i++)
+        if (form.file.document.regions[i].type === "text" &&
+            form.file.document.regions[i].style === "body")
+            index = i;
+    check("the paragraph exists", index >= 0, String(index));
+    if (index < 0) return;
+    yield* clickRegion(form, index, 1);
+    check("the format bar offers Justify",
+          !!form.FmtAlignJustify && form.FmtAlignJustify.Enabled,
+          form.Status.Text);
+    if (form.MnuFormatAlignJustify)
+        form.MnuFormatAlignJustify.Click();
+    else if (form.FmtAlignJustify)
+        form.FmtAlignJustify.Click();
+    yield;
+    eq("the paragraph is justified",
+       form.file.document.regions[index].align, "justify");
+    if (form.FmtAlignJustify) {
+        form.FmtAlignJustify.Click();
+        yield;
+        eq("the format bar keeps it justified",
+           form.file.document.regions[index].align, "justify");
+    }
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    let savedBody = null;
+    for (const item of saved.regions)
+        if (item.type === "text" && item.style === "body")
+            savedBody = item;
+    check("the saved paper keeps Justify",
+          !!savedBody && savedBody.align === "justify",
+          JSON.stringify(savedBody));
+}
+
 function canvasPoint(form, page, x, y) {
     const zoom = form.sheetZoom();
     const size = form.sheetSize();
@@ -1470,6 +1520,7 @@ const phases = [
     ["tags", phaseTags],
     ["inline", phaseInlineMath],
     ["inlineRoot", phaseInlineRoot],
+    ["justify", phaseJustify],
     ["palette", phasePalette],
     ["undo", phaseUndo],
     ["untitled", phaseUntitled],

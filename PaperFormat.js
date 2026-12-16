@@ -53,6 +53,7 @@ export class PaperFormat {
     static FmtAlignLeft_Click(form) { form.alignFromBar("left"); }
     static FmtAlignCenter_Click(form) { form.alignFromBar("center"); }
     static FmtAlignRight_Click(form) { form.alignFromBar("right"); }
+    static FmtAlignJustify_Click(form) { form.alignFromBar("justify"); }
 
     static FmtLink_Click(form) { form.openLinkDialog(); }
 

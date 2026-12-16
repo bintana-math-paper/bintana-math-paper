@@ -180,7 +180,7 @@ or numbered lists.
 |---|---|---|---|
 | `source` | string | `""` | the prose; `\n` separates paragraphs |
 | `style` | string | `"body"` | a name from `textStyles`, normally `body`, `heading` or `title` |
-| `align` | string | `"left"` | `left`, `center` or `right` |
+| `align` | string | `"left"` | `left`, `center`, `right` or `justify` |
 | `rich` | boolean | `false` | read the inline markers in `source` |
 | `toc` | boolean | `false` | this text region is a table of contents; its `source` is generated |
 | `tocTitle` | string | `"Contents"` | the contents' own heading; `""` hides it.  Only read with `toc: true` |
@@ -192,7 +192,11 @@ heading.  Its `source` is refreshed when the paper opens, after a rebuild and
 before a PDF or PNG, and a region tag does not add an entry.  It is not part
 of the outline itself, even if its style is changed to `heading`.
 
-With `rich: false` the source is literal text.  With `rich: true`:
+`justify` stretches the word spaces of every wrapped line so it reaches the
+column's right edge, except each paragraph's last line (and a line ended by
+`\n`), which stays left-aligned; it applies equally to plain prose, rich runs
+and inline math.  With `rich: false` the source is literal text.  With
+`rich: true`:
 
 - `**bold**`, `*italic*`, `__underline__`, `~~strikethrough~~`,
   `^superscript^` and `~subscript~` toggle; superscript and subscript replace
