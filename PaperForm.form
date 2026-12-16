@@ -1812,10 +1812,6 @@
           ]
         },
         {
-          "name": "MnuHelpFunctions",
-          "text": "Function reference…"
-        },
-        {
           "name": "MnuHelpNotation",
           "text": "Notation sheet"
         },

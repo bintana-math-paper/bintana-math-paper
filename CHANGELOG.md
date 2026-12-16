@@ -7,6 +7,8 @@
   distribute, separate, group/ungroup, stacking) to a new **Region** menu;
   **Format** now holds only borders and shading plus the result, plot and
   equation format dialogs.  Every command and item name is unchanged.
+  The duplicate **Help > Function reference…** entry was also removed;
+  **Insert > Function…** remains the function catalogue and inserter.
 - **Region formatting tools.**  Borders and shading now previews live on the
   sheet (Cancel restores, OK is one undo step), adds a **padding** field
   (`frame.padding`, 0–24 pt around the content), preset buttons (Highlighted

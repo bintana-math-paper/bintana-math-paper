@@ -1261,7 +1261,6 @@ export class PaperMenus {
     static BtnFunction_Click(form) { form.insertFunction(); }
     static BtnUnit_Click(form) { form.insertUnit(); }
     static MnuInsertGreek_Click(form, index) { form.paletteInsert(form.greekLetters[index]); }
-    static MnuHelpFunctions_Click(form) { form.insertFunction(); }
 
     /* Insert > Function: the dialog answers a template, which goes where a
      * palette button's would. */

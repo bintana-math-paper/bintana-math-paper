@@ -1758,9 +1758,6 @@ class PaperForm extends Form {
     MnuInsertGreek_Click(index) {
         return PaperMenus.MnuInsertGreek_Click(this, index);
     }
-    MnuHelpFunctions_Click() {
-        return PaperMenus.MnuHelpFunctions_Click(this);
-    }
     insertFunction() {
         return PaperMenus.insertFunction(this);
     }

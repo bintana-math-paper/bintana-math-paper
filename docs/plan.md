@@ -690,7 +690,7 @@ selected, like an inserted derivation.
   slots, a Greek letter), Format (bold/italic/underline/strike, superscript
   and subscript, bullet and numbered lists, colour and highlight, Align and distribute
   regions, Separate regions), Math (Calculate now, Automatic calculation) and
-  Help (keyboard shortcuts, function reference, About); a format bar that
+  Help (keyboard shortcuts, notation sheet, About); a format bar that
   follows the selection; a sidebar of two tabs (palette, page thumbnails);
   the selection's details and a redefinition warning in the status and
   View > Problems; Insert Function and Insert Unit dialogs

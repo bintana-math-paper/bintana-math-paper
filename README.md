@@ -58,7 +58,7 @@ the giacflow library and starts the application.
   crop, tag, *Align and distribute regions*, separate, group/ungroup and stacking), **Format** (borders and
   shading, result, plot and equation formats), **Math** (Calculate now, Automatic
   calculation, Simplify, Expand, Factor) and
-  **Help** (keyboard shortcuts, function reference, notation sheet, About).
+  **Help** (keyboard shortcuts, notation sheet, About).
   **File > New paper** starts a blank sheet; a window with no paper is the
   welcome page, which offers New, Open, the papers opened recently and the
   example, and **Close paper** goes back to it.  The window title names the
