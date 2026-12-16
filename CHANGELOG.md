@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Align and distribute regions is complete.**  The Format submenu offers
+  left edges, horizontal centers and right edges, then top edges, vertical
+  centers and bottom edges, all to the primary region; with one region
+  selected the nearby regions in its column or row line up with it.
+  `Document.alignSelected` keeps the region sizes and page bounds, and
+  `Document.distributeSelected` distributes each page's own selection of
+  three or more with equal gaps.  `testAlignAndDistribute` covers all six
+  edges, both axes, multi-page distribution, and the `align` UI phase drives
+  the menu with three Shift+clicked paragraphs.
 - **The format bar drops its page-size and margins label**, and the sheet
   drops its zoom-percentage overlay: the toolbar's zoom menu already shows
   the zoom, and File > Document properties shows the page and margins.

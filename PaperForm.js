@@ -259,7 +259,9 @@ class PaperForm extends Form {
             "MnuFormatBold", "MnuFormatItalic", "MnuFormatList",
             "MnuFormatAlignLeft", "MnuFormatAlignCenter",
             "MnuFormatAlignRight", "MnuFormatAlignJustify",
-            "MnuFormatRegionsLeft", "MnuFormatRegionsTop",
+            "MnuFormatRegionsLeft", "MnuFormatRegionsCenter",
+            "MnuFormatRegionsRight", "MnuFormatRegionsTop",
+            "MnuFormatRegionsMiddle", "MnuFormatRegionsBottom",
             "MnuFormatDistributeH", "MnuFormatDistributeV",
             "MnuFormatSeparate",
             "MnuFormatGroup", "MnuFormatUngroup", "MnuFormatFront",
@@ -1747,8 +1749,20 @@ class PaperForm extends Form {
     MnuFormatRegionsLeft_Click() {
         return PaperMenus.MnuFormatRegionsLeft_Click(this);
     }
+    MnuFormatRegionsCenter_Click() {
+        return PaperMenus.MnuFormatRegionsCenter_Click(this);
+    }
+    MnuFormatRegionsRight_Click() {
+        return PaperMenus.MnuFormatRegionsRight_Click(this);
+    }
     MnuFormatRegionsTop_Click() {
         return PaperMenus.MnuFormatRegionsTop_Click(this);
+    }
+    MnuFormatRegionsMiddle_Click() {
+        return PaperMenus.MnuFormatRegionsMiddle_Click(this);
+    }
+    MnuFormatRegionsBottom_Click() {
+        return PaperMenus.MnuFormatRegionsBottom_Click(this);
     }
     MnuFormatDistributeH_Click() {
         return PaperMenus.MnuFormatDistributeH_Click(this);

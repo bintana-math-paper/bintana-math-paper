@@ -1509,8 +1509,27 @@
               "text": "Left edges, to the primary region"
             },
             {
+              "name": "MnuFormatRegionsCenter",
+              "text": "Horizontal centers, to the primary region"
+            },
+            {
+              "name": "MnuFormatRegionsRight",
+              "text": "Right edges, to the primary region"
+            },
+            {
+              "separator": true
+            },
+            {
               "name": "MnuFormatRegionsTop",
               "text": "Top edges, to the primary region"
+            },
+            {
+              "name": "MnuFormatRegionsMiddle",
+              "text": "Vertical centers, to the primary region"
+            },
+            {
+              "name": "MnuFormatRegionsBottom",
+              "text": "Bottom edges, to the primary region"
             },
             {
               "separator": true

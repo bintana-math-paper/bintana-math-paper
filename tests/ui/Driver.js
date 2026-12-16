@@ -724,6 +724,96 @@ function* phaseGroup(form) {
     }
 }
 
+/* Align and distribute regions: three Shift+clicked paragraphs align to
+ * their primary by every horizontal and vertical edge or center, and
+ * distribute their gaps. */
+function* phaseAlign(form) {
+    const path = scratchPath("align.mpaper");
+    form.newDocument(makeDocument("Align test", [
+        { type: "text", style: "body", source: "Alpha", page: 1,
+          x: 80, y: 100, width: 120, height: 30 },
+        { type: "text", style: "body", source: "Beta", page: 1,
+          x: 200, y: 180, width: 80, height: 20 },
+        { type: "text", style: "body", source: "Gamma", page: 1,
+          x: 380, y: 280, width: 60, height: 40 }
+    ]), path);
+    yield;
+    const alpha = regionIndex(form, "text", "Alpha");
+    const beta = regionIndex(form, "text", "Beta");
+    const gamma = regionIndex(form, "text", "Gamma");
+    check("the three regions exist", alpha >= 0 && beta >= 0 && gamma >= 0,
+          alpha + "/" + beta + "/" + gamma);
+    if (alpha < 0 || beta < 0 || gamma < 0) return;
+    yield* until(() => !form.timer && !form.runner.passJob);
+    const a = form.file.document.regions[alpha];
+    const b = form.file.document.regions[beta];
+    const c = form.file.document.regions[gamma];
+    /* Text regions take their natural height on the first pass; give the
+     * test three different heights so the vertical edges and centers differ. */
+    a.height = 30;
+    b.height = 20;
+    c.height = 40;
+    form.renderPageView();
+    yield;
+    yield* clickRegion(form, alpha, 1);
+    yield* clickRegion(form, beta, 1, true);
+    yield* clickRegion(form, gamma, 1, true);
+    eq("Shift+click selected all three", form.selectedIndices().length, 3);
+
+    check("the menu offers every alignment",
+          !!form.MnuFormatRegionsLeft && !!form.MnuFormatRegionsCenter &&
+          !!form.MnuFormatRegionsRight && !!form.MnuFormatRegionsTop &&
+          !!form.MnuFormatRegionsMiddle && !!form.MnuFormatRegionsBottom,
+          "missing an alignment item");
+    if (!form.MnuFormatRegionsLeft || !form.MnuFormatRegionsCenter ||
+        !form.MnuFormatRegionsRight || !form.MnuFormatRegionsTop ||
+        !form.MnuFormatRegionsMiddle || !form.MnuFormatRegionsBottom)
+        return;
+
+    form.MnuFormatDistributeV.Click();
+    yield;
+    eq("vertical distribute centers the middle gap", b.y, 195);
+    form.MnuFormatDistributeH.Click();
+    yield;
+    eq("horizontal distribute centers the middle gap", b.x, 250);
+    form.MnuFormatRegionsRight.Click();
+    yield;
+    eq("right edges align to the primary", b.x, 360);
+    eq("and the first follows", a.x, 320);
+    form.MnuFormatRegionsCenter.Click();
+    yield;
+    eq("horizontal centers align", b.x, 370);
+    eq("and the first follows", a.x, 350);
+    form.MnuFormatRegionsTop.Click();
+    yield;
+    eq("top edges align", a.y, 280);
+    eq("and the middle follows", b.y, 280);
+    form.MnuFormatRegionsMiddle.Click();
+    yield;
+    eq("vertical centers align", a.y, 285);
+    eq("and the other follows", b.y, 290);
+    form.MnuFormatRegionsBottom.Click();
+    yield;
+    eq("bottom edges align", a.y, 290);
+    eq("and the other follows", b.y, 300);
+    form.MnuFormatRegionsLeft.Click();
+    yield;
+    eq("left edges align to the primary", a.x, 380);
+    eq("and the middle follows", b.x, 380);
+
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    let bySource = {};
+    for (const item of saved.regions)
+        if (item.type === "text") bySource[item.source] = item;
+    check("the saved aligned positions match",
+          !!bySource.Alpha && !!bySource.Beta && !!bySource.Gamma &&
+          bySource.Alpha.x === 380 && bySource.Beta.x === 380 &&
+          bySource.Alpha.y === 290 && bySource.Beta.y === 300 &&
+          bySource.Gamma.y === 280, JSON.stringify(bySource));
+}
+
 /* A region is tagged from its context menu, prose is linked to the tag and
  * to a web page through the Link dialog, and Ctrl+click on the tag link
  * selects the tagged region so Delete takes it away. */
@@ -1522,6 +1612,7 @@ const phases = [
     ["facts", phaseFacts],
     ["steps", phaseSteps],
     ["group", phaseGroup],
+    ["align", phaseAlign],
     ["tags", phaseTags],
     ["inline", phaseInlineMath],
     ["inlineRoot", phaseInlineRoot],

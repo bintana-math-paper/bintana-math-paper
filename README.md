@@ -237,9 +237,14 @@ the giacflow library and starts the application.
   column, and to the squared paper's lines; a dashed guide shows the line it
   met, and **Shift** moves freely.  **Shift+click** adds a region to the
   selection, so a drag, the arrows and *Align and distribute regions* act on
-  the whole set.  **Ctrl+G** groups the selection and **Ctrl+Shift+U**
-  ungroups it; a click on a member then selects the group.  *Format > Bring
-  to front* and *Send to back* change the stacking order.  A resized region's right edge meets the margin the same
+  the whole set.  That menu aligns the selected regions' **left edges,
+  horizontal centers or right edges**, and their **top edges, vertical
+  centers or bottom edges**, to the primary region, or with one region
+  selected lines up the nearby regions in its column or row; **Distribute
+  horizontally** and **Distribute vertically** equalize the gaps between
+  three or more regions on each page.  **Ctrl+G** groups the selection and
+  **Ctrl+Shift+U** ungroups it; a click on a member then selects the group.
+  *Format > Bring to front* and *Send to back* change the stacking order.  A resized region's right edge meets the margin the same
   way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
   **Region settings…** button does the same.  The dialog's **Cancel** puts

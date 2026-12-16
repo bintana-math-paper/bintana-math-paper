@@ -1341,8 +1341,10 @@ export class PaperMenus {
     static MnuFormatAlignRight_Click(form) { form.alignFromBar("right"); }
     static MnuFormatAlignJustify_Click(form) { form.alignFromBar("justify"); }
 
-    /* Align regions: every region on the selection's page that overlaps it
-     * vertically (left edges) or horizontally (top edges) takes its edge. */
+    /* Align regions: with several selected, the primary is the edge and
+     * the rest of the selection on its page follows.  With one selected,
+     * the regions around it that are near the same column (left, horizontal
+     * centers, right) or row (top, vertical centers, bottom) line up. */
     static alignRegions(form, edge) {
         if (!form.canEdit()) return;
         const index = form.pageSelection;
@@ -1351,6 +1353,12 @@ export class PaperMenus {
             form.Status.Text = "Select the region the others line up with";
             return;
         }
+        const horizontal = edge === "left" || edge === "hcenter" ||
+                           edge === "right";
+        const labels = { left: "left edges", hcenter: "horizontal centers",
+                         right: "right edges", top: "top edges",
+                         vcenter: "vertical centers", bottom: "bottom edges" };
+        const label = labels[edge] || "edges";
         form.flushEdits();
         const indices = form.selectedIndices();
         let moved = 0;
@@ -1359,6 +1367,18 @@ export class PaperMenus {
             moved = Document.alignSelected(form.file.document, indices, index, edge);
         } else {
             /* One region selected: the regions around it line up with it. */
+            const value = (geometry) => {
+                if (edge === "left") return geometry.x;
+                if (edge === "right") return geometry.x + geometry.width;
+                if (edge === "hcenter")
+                    return geometry.x + geometry.width / 2;
+                if (edge === "top") return geometry.y;
+                if (edge === "bottom") return geometry.y + geometry.height;
+                return geometry.y + geometry.height / 2;
+            };
+            const anchorAt = value(anchor);
+            const reach = horizontal ? 60 : 30;
+            const page = form.pageSize();
             for (let i = 0; i < form.file.document.regions.length; i++) {
                 if (i === index)
                     continue;
@@ -1366,27 +1386,29 @@ export class PaperMenus {
                 const geometry = Document.geometryOf(region);
                 if (!geometry || geometry.page !== anchor.page)
                     continue;
-                if (edge === "left") {
-                    const below = geometry.y >= anchor.y + anchor.height ||
+                if (horizontal) {
+                    const apart = geometry.y >= anchor.y + anchor.height ||
                                   geometry.y + geometry.height <= anchor.y;
-                    if (below && Math.abs(geometry.x - anchor.x) < 60 &&
-                        geometry.x !== anchor.x) {
-                        region.x = anchor.x;
-                        moved++;
-                    }
-                } else {
-                    const beside = Math.abs(geometry.y - anchor.y) < 30;
-                    if (beside && geometry.y !== anchor.y) {
-                        region.y = anchor.y;
-                        moved++;
-                    }
+                    if (!apart || Math.abs(value(geometry) - anchorAt) >= reach)
+                        continue;
+                } else if (Math.abs(value(geometry) - anchorAt) >= reach) {
+                    continue;
                 }
+                const delta = anchorAt - value(geometry);
+                if (Math.abs(delta) < 1e-9)
+                    continue;
+                Document.moveRegion(region, geometry,
+                                    horizontal ? delta : 0,
+                                    horizontal ? 0 : delta, page,
+                                    geometry.width);
+                moved++;
             }
         }
         form.file.dirty = true;
         form.renderPageView();
-        form.commit(edge === "left" ? "Align left edges" : "Align top edges");
-        form.Status.Text = moved + " region" + (moved === 1 ? "" : "s") + " aligned";
+        form.commit("Align " + label);
+        form.Status.Text = moved + " region" + (moved === 1 ? "" : "s") +
+                           " aligned to " + label;
     }
 
     /* Distribute: the first and last selected stay, the gaps between the
@@ -1411,7 +1433,11 @@ export class PaperMenus {
 
     static MnuFormatCrop_Click(form) { form.MnuCtxCrop_Click(); }
     static MnuFormatRegionsLeft_Click(form) { form.alignRegions("left"); }
+    static MnuFormatRegionsCenter_Click(form) { form.alignRegions("hcenter"); }
+    static MnuFormatRegionsRight_Click(form) { form.alignRegions("right"); }
     static MnuFormatRegionsTop_Click(form) { form.alignRegions("top"); }
+    static MnuFormatRegionsMiddle_Click(form) { form.alignRegions("vcenter"); }
+    static MnuFormatRegionsBottom_Click(form) { form.alignRegions("bottom"); }
     static MnuFormatDistributeH_Click(form) { form.distributeRegions("x"); }
     static MnuFormatDistributeV_Click(form) { form.distributeRegions("y"); }
     static MnuFormatGroup_Click(form) { form.groupSelected(); }

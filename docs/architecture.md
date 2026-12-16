@@ -1315,7 +1315,13 @@ is centred.
 
 The document's array order is the stacking order: **Bring to front** and
 **Send to back** move the selected regions to its end or its start
-(`Document.reorderRegions`).  Regions may also share a `group` name: a click
+(`Document.reorderRegions`).  **Format > Align and distribute regions**
+calls `Document.alignSelected` for left edges, horizontal centers, right
+edges, top edges, vertical centers or bottom edges to the primary selected
+region, and `Document.distributeSelected` for equal gaps between the first
+and last selected regions on each page; with one region selected,
+`PaperMenus.alignRegions` lines up the nearby regions in its column or row.
+Regions may also share a `group` name: a click
 on one selects the whole group and a drag moves it together; the field is
 display-only and stays out of the result cache.
 

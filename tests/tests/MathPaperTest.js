@@ -3314,32 +3314,95 @@ class MathPaperTest extends Test {
         this.Eq(document.regions.map((r) => r.source).join(""), "acbd");
     }
 
-    /* A multi-selection aligns to its primary region and distributes its
-     * gaps without moving the first or the last. */
+    /* A multi-selection aligns every horizontal and vertical edge or
+     * center to its primary region, and distributes its gaps per page
+     * without moving the first or the last on each page. */
     testAlignAndDistribute() {
         const document = this.doc();
-        document.regions.push({ type: "text", source: "a", x: 10, y: 10,
-                                width: 50, height: 20, page: 1 });
-        document.regions.push({ type: "text", source: "b", x: 100, y: 40,
-                                width: 60, height: 20, page: 1 });
-        document.regions.push({ type: "text", source: "c", x: 200, y: 80,
-                                width: 40, height: 20, page: 1 });
+        document.regions.push({ type: "text", source: "a", page: 1,
+                                x: 100, y: 100, width: 100, height: 40 });
+        document.regions.push({ type: "text", source: "b", page: 1,
+                                x: 200, y: 200, width: 60, height: 20 });
+        document.regions.push({ type: "text", source: "c", page: 1,
+                                x: 400, y: 300, width: 40, height: 30 });
+        const place = () => {
+            document.regions[0].x = 100;
+            document.regions[0].y = 100;
+            document.regions[1].x = 200;
+            document.regions[1].y = 200;
+            document.regions[2].x = 400;
+            document.regions[2].y = 300;
+        };
         this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "left"), 2);
-        this.Eq(document.regions[1].x, 10);
-        this.Eq(document.regions[2].x, 10);
+        this.Eq(document.regions[1].x, 100);
+        this.Eq(document.regions[2].x, 100);
+
+        place();
+        this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "hcenter"), 2);
+        this.Eq(document.regions[1].x, 120);
+        this.Eq(document.regions[2].x, 130);
+
+        place();
+        this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "right"), 2);
+        this.Eq(document.regions[1].x, 140);
+        this.Eq(document.regions[2].x, 160);
+
+        place();
         this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "top"), 2);
-        this.Eq(document.regions[1].y, 10);
-        this.Eq(document.regions[2].y, 10);
+        this.Eq(document.regions[1].y, 100);
+        this.Eq(document.regions[2].y, 100);
+
+        place();
+        this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "vcenter"), 2);
+        this.Eq(document.regions[1].y, 110);
+        this.Eq(document.regions[2].y, 105);
+
+        place();
+        this.Eq(Document.alignSelected(document, [0, 1, 2], 0, "bottom"), 2);
+        this.Eq(document.regions[1].y, 120);
+        this.Eq(document.regions[2].y, 110);
 
         document.regions[0].x = 10;
         document.regions[1].x = 30;
         document.regions[2].x = 200;
+        document.regions[0].width = 50;
+        document.regions[1].width = 60;
+        document.regions[2].width = 40;
         this.Eq(Document.distributeSelected(document, [0, 1, 2], "x"), 1);
         /* span 230, widths 50 + 60 + 40, so the gap is 40 and the middle
          * starts at 10 + 50 + 40. */
         this.Eq(document.regions[0].x, 10);
         this.Eq(document.regions[1].x, 100);
         this.Eq(document.regions[2].x, 200);
+
+        document.regions[0].y = 10;
+        document.regions[1].y = 30;
+        document.regions[2].y = 80;
+        document.regions[0].height = 20;
+        document.regions[1].height = 20;
+        document.regions[2].height = 20;
+        this.Eq(Document.distributeSelected(document, [0, 1, 2], "y"), 1);
+        this.Eq(document.regions[1].y, 45);
+
+        /* Pages distribute on their own: three per page, each first and
+         * last fixed; a page with two stays untouched. */
+        const multi = this.doc();
+        const add = (page, x, width) =>
+            multi.regions.push({ type: "text", source: "x", page: page,
+                                 x: x, y: 100, width: width, height: 20 });
+        add(1, 10, 50);
+        add(1, 30, 60);
+        add(1, 200, 40);
+        add(2, 10, 50);
+        add(2, 30, 60);
+        add(2, 200, 40);
+        add(3, 10, 50);
+        add(3, 30, 60);
+        this.Eq(Document.distributeSelected(multi, [0, 1, 2, 3, 4, 5, 6, 7],
+                                            "x"), 2);
+        this.Eq(multi.regions[1].x, 100);
+        this.Eq(multi.regions[4].x, 100);
+        this.Eq(multi.regions[7].x, 30);
     }
 
     /* Convert to replaces an earlier target, keeps a trailing `=`, and

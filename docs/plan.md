@@ -218,6 +218,12 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   `1. ` + Space), in the PDF through Pango markup and in LaTeX with
   `\textbf`/`\textit`/`\underline`/`\sout`/`\textsuperscript`/
   `\textsubscript`/`\textcolor`/`\colorbox` and `itemize`/`enumerate`.
+- Done: **Align and distribute regions**: left, horizontal center and right
+  edges; top, vertical center and bottom edges to the primary selected
+  region; per-page horizontal and vertical distribution with equal gaps for
+  three or more selected regions; the analogous single-region heuristic for
+  nearby regions in a column or row.  `testAlignAndDistribute` and the `align`
+  UI phase cover it.
 - Done: **justified text**: alignment `justify` stretches the word spaces of
   each soft-wrapped line to the column in plain, rich and inline-math
   paragraphs, leaving each paragraph's last line left-aligned; the format bar,
