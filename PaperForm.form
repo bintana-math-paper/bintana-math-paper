@@ -548,7 +548,7 @@
               "name": "FormatBar",
               "properties": {
                 "Arrangement": "Horizontal",
-                "Spacing": 1,
+                "Spacing": 0,
                 "HAlign": "Fill",
                 "Height": 44,
                 "Margin": 1
@@ -577,7 +577,7 @@
                     "Tooltip": "Bold (Ctrl+B)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Icon": "format-text-bold-symbolic"
                   }
@@ -589,7 +589,7 @@
                     "Tooltip": "Italic (Ctrl+I)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Icon": "format-text-italic-symbolic"
                   }
@@ -601,7 +601,7 @@
                     "Tooltip": "Underline (Ctrl+Shift+D)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Icon": "format-text-underline-symbolic"
                   }
@@ -613,7 +613,7 @@
                     "Tooltip": "Strikethrough (Ctrl+Shift+X)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Icon": "format-text-strikethrough-symbolic"
                   }
@@ -625,7 +625,7 @@
                     "Tooltip": "Superscript (Ctrl+Shift+Up)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Text": "x²"
                   }
@@ -637,7 +637,7 @@
                     "Tooltip": "Subscript (Ctrl+Shift+Down)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Text": "x₂"
                   }
@@ -649,7 +649,7 @@
                     "Tooltip": "Bullet list (Ctrl+Shift+L)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Text": "•≡"
                   }
@@ -661,9 +661,21 @@
                     "Tooltip": "Numbered list (Ctrl+Shift+O)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Text": "1≡"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtMath",
+                  "properties": {
+                    "Tooltip": "Inline math (Ctrl+Shift+M)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "accessories-calculator-symbolic"
                   }
                 },
                 {
@@ -672,7 +684,7 @@
                   "properties": {
                     "Tooltip": "Text color",
                     "Focusable": false,
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32
                   }
                 },
@@ -682,7 +694,7 @@
                   "properties": {
                     "Tooltip": "Highlight",
                     "Focusable": false,
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32
                   }
                 },
@@ -693,7 +705,7 @@
                     "Tooltip": "Link the selected words (Ctrl+K)",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Icon": "insert-link-symbolic"
                   }
@@ -702,7 +714,7 @@
                   "type": "Separator",
                   "properties": {
                     "Orientation": "Vertical",
-                    "Width": 10,
+                    "Width": 5,
                     "Height": 24
                   }
                 },
@@ -713,7 +725,7 @@
                     "Tooltip": "Align left",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Icon": "format-justify-left-symbolic"
                   }
@@ -725,7 +737,7 @@
                     "Tooltip": "Center",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Icon": "format-justify-center-symbolic"
                   }
@@ -737,7 +749,7 @@
                     "Tooltip": "Align right",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Icon": "format-justify-right-symbolic"
                   }
@@ -749,7 +761,7 @@
                     "Tooltip": "Justify",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32,
                     "Icon": "format-justify-fill-symbolic"
                   }
@@ -758,7 +770,7 @@
                   "type": "Separator",
                   "properties": {
                     "Orientation": "Vertical",
-                    "Width": 10,
+                    "Width": 5,
                     "Height": 24
                   }
                 },
@@ -832,7 +844,7 @@
                     "AccessibleName": "Document properties",
                     "Focusable": false,
                     "Style": "flat",
-                    "Width": 30,
+                    "Width": 28,
                     "Height": 32
                   }
                 }

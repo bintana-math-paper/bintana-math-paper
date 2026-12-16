@@ -381,7 +381,8 @@ the offset under a point and a selection's rectangles on that same layout
 LaTeX writes an `itemize` or `enumerate` list, `\underline`, `\sout`,
 `\textsuperscript`, `\textsubscript`, `\textcolor` and `\colorbox` for the
 runs, and `$…$` for inline math; MathML writes an inline `<math>` for it.
-**Format > Inline math…** (**Ctrl+Shift+M**) opens a popover anchored to the
+**Format > Inline math…**, the format bar's inline-math button or
+**Ctrl+Shift+M** opens a popover anchored to the
 prose selection (or an existing formula selected by double-clicking it) with
 a `MathRegion` in its 2D view: `PaperFormat.buildInlineMath` creates the
 reusable popover (`form.session.inlineMath`), `PaperPalette.paletteInsert`

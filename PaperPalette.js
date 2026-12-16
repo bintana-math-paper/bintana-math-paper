@@ -243,8 +243,8 @@ export class PaperPalette {
         form.FmtStyle.Enabled = text;
         for (const button of [form.FmtBold, form.FmtItalic, form.FmtUnderline, form.FmtStrike,
                               form.FmtSuperscript, form.FmtSubscript,
-                              form.FmtList, form.FmtNumbers, form.FmtColor, form.FmtHighlight,
-                              form.FmtLink, form.FmtAlignLeft, form.FmtAlignCenter,
+                              form.FmtList, form.FmtNumbers, form.FmtMath, form.FmtColor,
+                              form.FmtHighlight, form.FmtLink, form.FmtAlignLeft, form.FmtAlignCenter,
                               form.FmtAlignRight, form.FmtAlignJustify])
             button.Enabled = text;
         if (text) {

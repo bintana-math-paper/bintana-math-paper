@@ -935,6 +935,9 @@ class PaperForm extends Form {
     FmtNumbers_Click() {
         return PaperFormat.FmtNumbers_Click(this);
     }
+    FmtMath_Click() {
+        return PaperFormat.FmtMath_Click(this);
+    }
     FmtAlignLeft_Click() {
         return PaperFormat.FmtAlignLeft_Click(this);
     }

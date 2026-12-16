@@ -50,6 +50,7 @@ export class PaperFormat {
     static FmtSubscript_Click(form) { form.textFormat("subscript"); }
     static FmtList_Click(form) { form.textFormat("list"); }
     static FmtNumbers_Click(form) { form.textFormat("numbers"); }
+    static FmtMath_Click(form) { form.openInlineMathDialog(); }
     static FmtAlignLeft_Click(form) { form.alignFromBar("left"); }
     static FmtAlignCenter_Click(form) { form.alignFromBar("center"); }
     static FmtAlignRight_Click(form) { form.alignFromBar("right"); }

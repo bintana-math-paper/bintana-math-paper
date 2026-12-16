@@ -26,9 +26,12 @@
   wrapping the words and formulas together in the sheet, the PDF, LaTeX
   (`$…$`) and MathML (inline `<math>`).  `Rich` carries `maths` in its model,
   `TextEdit` treats a formula as one atom (arrow keys step over it, a double
-  click selects it, Backspace removes it), and **Format > Inline math…** or
-  **Ctrl+Shift+M** opens a popover with the 2D WYSIWYG editor (`MathRegion`)
+  click selects it, Backspace removes it), and **Format > Inline math…**,
+  the format bar's inline-math button or **Ctrl+Shift+M** opens a popover with
+  the 2D WYSIWYG editor (`MathRegion`)
   for the words selected (or the formula selected again to change it).  The
+  format-bar buttons are 28 pixels wide so the new button still fits the
+  1440-pixel window.  The
   sidebar palette stays live while the popover is open and inserts its
   templates, functions and symbols into the inline formula; Enter/Apply
   writes `$…$`, Esc/Cancel leaves the paragraph.  The in-process window

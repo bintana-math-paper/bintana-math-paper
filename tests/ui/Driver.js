@@ -901,8 +901,13 @@ function* phaseInlineMath(form) {
        "Area is $" + withPi + "$ and more.");
     check("the paragraph lays out a mixed block",
           !!view.layout().blocks[0].mixed, view.edit.source);
+    check("the format bar offers inline math",
+          !!form.FmtMath && form.FmtMath.Enabled, form.Status.Text);
     view.edit.selectWord(view.edit.maths[0].start);
-    view.TextCanvas_KeyPress("m", true, true, false);
+    if (form.FmtMath)
+        form.FmtMath.Click();
+    else
+        view.TextCanvas_KeyPress("m", true, true, false);
     yield;
     pop = form.session.inlineMath;
     check("selecting the formula opens the popover again", !!pop,
