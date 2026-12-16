@@ -242,7 +242,8 @@ the giacflow library and starts the application.
   centers or bottom edges**, to the primary region, or with one region
   selected lines up the nearby regions in its column or row; **Distribute
   horizontally** and **Distribute vertically** equalize the gaps between
-  three or more regions on each page.  **Ctrl+G** groups the selection and
+  three or more regions on each page.  It uses the boxes shown on the sheet:
+  a math region is its small ink box, while a text region spans its column.  **Ctrl+G** groups the selection and
   **Ctrl+Shift+U** ungroups it; a click on a member then selects the group.
   The same alignment and distribution actions are in the region's right-click
   menu while the multi-selection is kept, and the format bar's text-alignment

@@ -838,6 +838,83 @@ function* phaseAlign(form) {
           bySource.Gamma.align === "center", JSON.stringify(bySource));
 }
 
+/* A title text region spans the column, while two math regions show only
+ * their ink boxes.  Aligning right, center and back left uses those visible
+ * boxes, so the small formulas move inside the title's width. */
+function* phaseAlignMath(form) {
+    const path = scratchPath("align-math.mpaper");
+    form.newDocument(makeDocument("Align math", [
+        { type: "text", style: "title", source: "Clipboard test", page: 1,
+          x: 48, y: 48, width: 499.28, height: 25 },
+        { type: "math", source: "a := 1 + 2", page: 1,
+          x: 48, y: 79, width: 499.28, height: 22 },
+        { type: "math", source: "0", page: 1,
+          x: 48, y: 129, width: 499.28, height: 22 }
+    ]), path);
+    yield;
+    yield* until(() => !form.timer && !form.runner.passJob);
+    const title = regionIndex(form, "text", "Clipboard test");
+    const first = regionIndex(form, "math", "a := 1 + 2");
+    const second = regionIndex(form, "math", "0");
+    check("the title and two formulas exist",
+          title >= 0 && first >= 0 && second >= 0,
+          title + "/" + first + "/" + second);
+    if (title < 0 || first < 0 || second < 0) return;
+    const titleRect = form.regionRect(title);
+    const firstRect = form.regionRect(first);
+    const secondRect = form.regionRect(second);
+    check("the title spans the column while the formulas are small",
+          titleRect.width > 450 && firstRect.width < 200 &&
+          secondRect.width < 100,
+          JSON.stringify([titleRect, firstRect, secondRect]));
+    yield* clickRegion(form, first, 1);
+    yield* clickRegion(form, second, 1, true);
+    yield* clickRegion(form, title, 1, true);
+    eq("the title is the primary and all three are selected",
+       form.selectedIndices().length + ":" + form.pageSelection,
+       "3:" + title);
+
+    form.MnuFormatRegionsRight.Click();
+    yield;
+    let right = [title, first, second].map((i) => {
+        const rect = form.regionRect(i);
+        return rect.x + rect.width;
+    });
+    check("the small formulas align their right edges to the title",
+          Math.abs(right[0] - right[1]) < 0.5 &&
+          Math.abs(right[0] - right[2]) < 0.5 &&
+          form.file.document.regions[second].x > 400,
+          JSON.stringify(right));
+
+    form.MnuFormatRegionsCenter.Click();
+    yield;
+    let centers = [title, first, second].map((i) => {
+        const rect = form.regionRect(i);
+        return rect.x + rect.width / 2;
+    });
+    check("the small formulas align their centers to the title",
+          Math.abs(centers[0] - centers[1]) < 0.5 &&
+          Math.abs(centers[0] - centers[2]) < 0.5,
+          JSON.stringify(centers));
+
+    form.MnuFormatRegionsLeft.Click();
+    yield;
+    check("aligning left returns the formulas to the margin",
+          form.file.document.regions[first].x === 48 &&
+          form.file.document.regions[second].x === 48 &&
+          form.regionRect(first).x === form.regionRect(title).x,
+          form.file.document.regions[first].x + " / " +
+          form.file.document.regions[second].x);
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path));
+    const saved = JSON.parse(File.Load(path));
+    check("the saved formulas moved and returned",
+          saved.regions.some((r) => r.type === "math" &&
+              r.source === "a := 1 + 2" && r.x === 48) &&
+          saved.regions.some((r) => r.type === "math" &&
+              r.source === "0" && r.x === 48), path);
+}
+
 /* A region is tagged from its context menu, prose is linked to the tag and
  * to a web page through the Link dialog, and Ctrl+click on the tag link
  * selects the tagged region so Delete takes it away. */
@@ -1637,6 +1714,7 @@ const phases = [
     ["steps", phaseSteps],
     ["group", phaseGroup],
     ["align", phaseAlign],
+    ["alignMath", phaseAlignMath],
     ["tags", phaseTags],
     ["inline", phaseInlineMath],
     ["inlineRoot", phaseInlineRoot],

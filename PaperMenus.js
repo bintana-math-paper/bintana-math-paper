@@ -1348,11 +1348,17 @@ export class PaperMenus {
     static alignRegions(form, edge) {
         if (!form.canEdit()) return;
         const index = form.pageSelection;
-        const anchor = index >= 0 ? Document.geometryOf(form.file.document.regions[index]) : null;
-        if (!anchor) {
+        const anchorRegion = index >= 0 ? form.file.document.regions[index] : null;
+        const anchorGeometry = anchorRegion ? Document.geometryOf(anchorRegion)
+                                             : null;
+        const anchor = index >= 0 ? form.regionRect(index) : null;
+        if (!anchor || !anchorGeometry) {
             form.Status.Text = "Select the region the others line up with";
             return;
         }
+        const rectAt = (i) => form.regionRect(i);
+        const leastAt = (region, geometry) =>
+            form.regionLeastWidth(region, geometry.width);
         const horizontal = edge === "left" || edge === "hcenter" ||
                            edge === "right";
         const labels = { left: "left edges", hcenter: "horizontal centers",
@@ -1364,17 +1370,18 @@ export class PaperMenus {
         let moved = 0;
         if (indices.length > 1) {
             /* The primary is the edge; the rest of the selection follows. */
-            moved = Document.alignSelected(form.file.document, indices, index, edge);
+            moved = Document.alignSelected(form.file.document, indices, index,
+                                           edge, rectAt, leastAt);
         } else {
             /* One region selected: the regions around it line up with it. */
-            const value = (geometry) => {
-                if (edge === "left") return geometry.x;
-                if (edge === "right") return geometry.x + geometry.width;
+            const value = (rect) => {
+                if (edge === "left") return rect.x;
+                if (edge === "right") return rect.x + rect.width;
                 if (edge === "hcenter")
-                    return geometry.x + geometry.width / 2;
-                if (edge === "top") return geometry.y;
-                if (edge === "bottom") return geometry.y + geometry.height;
-                return geometry.y + geometry.height / 2;
+                    return rect.x + rect.width / 2;
+                if (edge === "top") return rect.y;
+                if (edge === "bottom") return rect.y + rect.height;
+                return rect.y + rect.height / 2;
             };
             const anchorAt = value(anchor);
             const reach = horizontal ? 60 : 30;
@@ -1384,23 +1391,25 @@ export class PaperMenus {
                     continue;
                 const region = form.file.document.regions[i];
                 const geometry = Document.geometryOf(region);
-                if (!geometry || geometry.page !== anchor.page)
+                const rect = geometry ? rectAt(i) : null;
+                if (!geometry || !rect ||
+                    geometry.page !== anchorGeometry.page)
                     continue;
                 if (horizontal) {
-                    const apart = geometry.y >= anchor.y + anchor.height ||
-                                  geometry.y + geometry.height <= anchor.y;
-                    if (!apart || Math.abs(value(geometry) - anchorAt) >= reach)
+                    const apart = rect.y >= anchor.y + anchor.height ||
+                                  rect.y + rect.height <= anchor.y;
+                    if (!apart || Math.abs(value(rect) - anchorAt) >= reach)
                         continue;
-                } else if (Math.abs(value(geometry) - anchorAt) >= reach) {
+                } else if (Math.abs(value(rect) - anchorAt) >= reach) {
                     continue;
                 }
-                const delta = anchorAt - value(geometry);
+                const delta = anchorAt - value(rect);
                 if (Math.abs(delta) < 1e-9)
                     continue;
                 Document.moveRegion(region, geometry,
                                     horizontal ? delta : 0,
                                     horizontal ? 0 : delta, page,
-                                    geometry.width);
+                                    leastAt(region, geometry));
                 moved++;
             }
         }
@@ -1428,7 +1437,11 @@ export class PaperMenus {
             return;
         }
         form.flushEdits();
-        const moved = Document.distributeSelected(form.file.document, indices, axis);
+        const moved = Document.distributeSelected(
+            form.file.document, indices, axis,
+            (i) => form.regionRect(i),
+            (region, geometry) =>
+                form.regionLeastWidth(region, geometry.width));
         if (!moved) {
             form.Status.Text = "The selected regions are already distributed";
             return;

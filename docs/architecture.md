@@ -1321,6 +1321,10 @@ edges, top edges, vertical centers or bottom edges to the primary selected
 region, and `Document.distributeSelected` for equal gaps between the first
 and last selected regions on each page; with one region selected,
 `PaperMenus.alignRegions` lines up the nearby regions in its column or row.
+Both use `form.regionRect` (the rectangle shown on the sheet, so a math
+region is its ink box rather than its stored full-column width) and move
+with `form.regionLeastWidth`, so a small formula can move right or to the
+center beside a title without leaving the page.
 Regions may also share a `group` name: a click
 on one selects the whole group and a drag moves it together; the field is
 display-only and stays out of the result cache.

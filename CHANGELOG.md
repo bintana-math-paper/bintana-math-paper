@@ -8,8 +8,11 @@
   selected the nearby regions in its column or row line up with it.
   `Document.alignSelected` keeps the region sizes and page bounds, and
   `Document.distributeSelected` distributes each page's own selection of
-  three or more with equal gaps.  Regions already aligned or distributed
-  are left untouched and reported as such instead of adding an undo step.  Right-clicking a selected region keeps the
+  three or more with equal gaps.  Both use each region's **shown rectangle**
+  (`SheetGeometry.regionRect`): a math region is its ink box, not the full
+  column width stored in the file, so the small formulas align inside or
+  beside a full-column title.  Regions already aligned or distributed are
+  left untouched and reported as such instead of adding an undo step.  Right-clicking a selected region keeps the
   multi-selection and offers the same alignment/distribution submenu; the
   format bar's text-alignment buttons apply to every selected text region.
   `testAlignAndDistribute` covers all six
