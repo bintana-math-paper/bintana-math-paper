@@ -5540,7 +5540,7 @@ class MathPaperTest extends Test {
         }
         this.Check(templates > 40, String(templates));
         const names = groups.map((group) => group.name);
-        for (const name of ["Boolean", "Programming", "Symbolic", "Calculus 3"])
+        for (const name of ["Boolean", "Programming", "Symbolic", "Multivariable"])
             this.Check(names.indexOf(name) >= 0, "palette group " + name);
         const group = (name) => groups[names.indexOf(name)].buttons
             .map((button) => button.insert).join(",");
@@ -5548,10 +5548,10 @@ class MathPaperTest extends Test {
         this.Check(group("Programming").indexOf("if(■, ■, ■)") === 0,
                    group("Programming"));
         this.Eq(group("Symbolic"), "factor(■),simplify(■),expand(■),normal(■)");
-        this.Check(group("Calculus 3").indexOf("dirderiv(■, [x, y], [a, b], [u, v])") === 0,
-                   group("Calculus 3"));
-        this.Check(group("Calculus 3").indexOf("tangentplane(■ = ■, [x, y, z], [a, b, c])") >= 0,
-                   group("Calculus 3"));
+        this.Check(group("Multivariable").indexOf("dirderiv(■, [x, y], [a, b], [u, v])") === 0,
+                   group("Multivariable"));
+        this.Check(group("Multivariable").indexOf("tangentplane(■ = ■, [x, y, z], [a, b, c])") >= 0,
+                   group("Multivariable"));
 
         /* An editing action starts a new formula in its own shape. */
         let shapes = 0;

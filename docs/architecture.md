@@ -366,7 +366,7 @@ filled, a selection goes into the first slot (`x` and `sin(■)` is `sin(x)`),
 and a template with no slot multiplies it (`3` and `kg` is `3 kg`).
 `testCatalog` evaluates every function's example and every unit, and fails on
 an error, on an answer that is not the example's, or on a quoted name.  The
-palette's **Calculus 3** group offers `dirderiv` and the explicit and implicit
+palette's **Multivariable** group offers `dirderiv` and the explicit and implicit
 `tangentplane` templates, with literal variable and point slots so the
 signature is visible when it is inserted.
 
@@ -1207,7 +1207,7 @@ The form carries a real menu bar: the top-level `menus` in `PaperForm.form`
 are built by the runtime as a `GtkPopoverMenuBar`, and each item names a
 `Mnu…_Click` method on the form.  `tests/menus.sh` checks that every item has
 one.  **File > Templates** opens a `templates/*.mpaper` as an untitled paper
-(including `calculus3.mpaper`, a worked sheet for `dirderiv` and
+(including `multivariable.mpaper`, a worked sheet for `dirderiv` and
 `tangentplane`);
 **File > Examples** opens the shipped papers read-only (`readOnly`), a bar
 between the toolbars and the paper says so, and its **Edit a copy** button
