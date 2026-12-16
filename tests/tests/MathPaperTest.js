@@ -6083,6 +6083,28 @@ class MathPaperTest extends Test {
         const boxes = Pdf.textSelection(layout, spans[0].start, spans[0].end);
         this.Check(boxes.length >= 1 && boxes[0].width > 5,
                    "the formula has a selection box");
+        const mixedLines = Pdf.textLayout(
+            { type: "text", rich: true, source: "before $x^2$ after" },
+            300, styles, null, null, mathStyles);
+        const drawn = [];
+        const painter = {
+            Font: "", Color: "", LineWidth: 1,
+            Push() {}, Pop() {}, Translate() {}, Scale() {}, Rotate() {},
+            Text(text, x, y, options) {
+                drawn.push({ font: this.Font, text: text,
+                             markup: !!(options && options.Markup) });
+            },
+            MoveTo() {}, LineTo() {}, CurveTo() {}, ClosePath() {},
+            Fill() {}, Stroke() {}, Rectangle() {}, Clip() {},
+            ClipRectangle() {}, Image() {}, Polygon() {}, Polyline() {},
+            Arc() {}, ArcNegative() {}
+        };
+        Pdf.drawText(painter, mixedLines, 0, 0);
+        const afterMath = drawn.filter((item) => item.text.indexOf("after") >= 0);
+        this.Check(afterMath.length >= 1, "the text after a formula was drawn");
+        for (const item of afterMath)
+            this.Eq(item.font, mixedLines.font,
+                    "the formula's font did not leak into the text after it");
         const narrow = Pdf.textLayout(region, 140, styles, null, null,
                                       mathStyles);
         this.Check(narrow.blocks[0].mixed.lines.length > 1,
