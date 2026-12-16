@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Menu bar reorganized.**  Text formatting and alignment moved to a new
+  **Text** menu, and region layout (copy/paste format, crop, tag, align and
+  distribute, separate, group/ungroup, stacking) to a new **Region** menu;
+  **Format** now holds only borders and shading plus the result, plot and
+  equation format dialogs.  Every command and item name is unchanged.
 - **Region formatting tools.**  Borders and shading now previews live on the
   sheet (Cancel restores, OK is one undo step), adds a **padding** field
   (`frame.padding`, 0–24 pt around the content), preset buttons (Highlighted

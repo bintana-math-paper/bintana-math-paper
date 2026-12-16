@@ -264,7 +264,7 @@ Bold, italic, underline, strike, superscript, subscript, inline math, colour,
 a highlight and a list also make a region rich when edited in the
 application, so `rich` is an input, not a decoration.  A paragraph that only
 looks like a list marker is escaped: `\- not an item` and `2026\. was a year`.
-Inline math is edited through **Format > Inline math…** (**Ctrl+Shift+M**),
+Inline math is edited through **Text > Inline math…** (**Ctrl+Shift+M**),
 which opens the 2D editor in a popover: the sidebar's math palette inserts
 its templates, functions and symbols into the formula, Enter/Apply replaces
 the selected words (or the formula already selected) with `$…$`, and
@@ -275,7 +275,7 @@ the formulas as `$…$` and inline `<math>`.
 ### Links and tags
 
 A link is `[label](target)` in either mode; the format bar's link button,
-**Format > Link…** or **Ctrl+K** over a selection writes it.  It draws the
+**Text > Link…** or **Ctrl+K** over a selection writes it.  It draws the
 label blue and underlined, turns the pointer into a link pointer with the
 target in the status bar, follows a **Ctrl+click** in the window and becomes a
 PDF annotation.  `target` is a full `https:` or `mailto:` URI, `#name` for a

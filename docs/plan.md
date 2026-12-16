@@ -245,7 +245,7 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
 - Done: **inline math in prose**: `$…$` in a rich text region is one line of
   math source drawn typeset on the paragraph's baseline at the text style's
   size (`Pdf.layoutMixedBlock`), with `Rich`'s `maths` model, the text editor
-  treating it as one atom, Format > Inline math… / the format bar's
+  treating it as one atom, Text > Inline math… / the format bar's
   inline-math button (Ctrl+Shift+M) opening the 2D WYSIWYG `MathRegion` in a
   popover that the sidebar palette acts on, and `$…$` / inline `<math>` in
   the LaTeX and MathML exports.
@@ -673,7 +673,7 @@ selected, like an inserted derivation.
   watermark, saves and checks the JSON;
   `testDocumentProperties` pins the round trip and `Pdf.pageMap`.
 - Done: **text styles** are a table of named fonts.  Body, Heading and Title
-  are the defaults; **Format > Text styles…** edits them and creates any
+  are the defaults; **Text > Text styles…** edits them and creates any
   number of styles derived from an existing one (with its own base and font).
   A text region picks its style in the sidebar or in the context menu;
   deleting a style sends its regions back to its base.  Text regions also

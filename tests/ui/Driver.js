@@ -1114,6 +1114,15 @@ function* phaseRegionTools(form) {
     yield* clickRegion(form, alpha, 1);
     yield* clickRegion(form, beta, 1, true);
     yield* clickRegion(form, gamma, 1, true);
+    check("menu items are available after the menu reorganization",
+          !!form.MnuFormatBold && !!form.MnuFormatCopyFormat &&
+          !!form.MnuFormatFrame && !!form.MnuFormatCrop &&
+          !!form.MnuFormatText && !!form.MnuFormatRegionsRight &&
+          !!form.MnuFormatAlignLeft,
+          [!!form.MnuFormatBold, !!form.MnuFormatCopyFormat,
+           !!form.MnuFormatFrame, !!form.MnuFormatCrop,
+           !!form.MnuFormatText, !!form.MnuFormatRegionsRight,
+           !!form.MnuFormatAlignLeft].join("/"));
     check("the format bar shows region alignment for a multi-selection",
           form.FmtRegionLeft.Visible === true &&
           form.FmtRegionLeft.Enabled === true &&

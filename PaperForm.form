@@ -1522,43 +1522,12 @@
       ]
     },
     {
-      "name": "MnuFormat",
-      "text": "F_ormat",
+      "name": "MnuText",
+      "text": "_Text",
       "children": [
-        {
-          "name": "MnuFormatResult",
-          "text": "Result format…"
-        },
-        {
-          "name": "MnuFormatPlot",
-          "text": "Plot format…"
-        },
-        {
-          "name": "MnuFormatCrop",
-          "text": "Crop image…"
-        },
-        {
-          "separator": true
-        },
-        {
-          "name": "MnuFormatEquation",
-          "text": "Equation format…"
-        },
         {
           "name": "MnuFormatText",
           "text": "Text styles…"
-        },
-        {
-          "name": "MnuFormatFrame",
-          "text": "Borders and shading… (Ctrl+Shift+B)"
-        },
-        {
-          "name": "MnuFormatCopyFormat",
-          "text": "Copy region format (Ctrl+Shift+C)"
-        },
-        {
-          "name": "MnuFormatPasteFormat",
-          "text": "Paste region format (Ctrl+Shift+V)"
         },
         {
           "separator": true
@@ -1580,6 +1549,9 @@
           "text": "Strikethrough (Ctrl+Shift+X)"
         },
         {
+          "separator": true
+        },
+        {
           "name": "MnuFormatSuperscript",
           "text": "Superscript (Ctrl+Shift+Up)"
         },
@@ -1588,12 +1560,18 @@
           "text": "Subscript (Ctrl+Shift+Down)"
         },
         {
+          "separator": true
+        },
+        {
           "name": "MnuFormatList",
           "text": "Bullet list (Ctrl+Shift+L)"
         },
         {
           "name": "MnuFormatNumbers",
           "text": "Numbered list (Ctrl+Shift+O)"
+        },
+        {
+          "separator": true
         },
         {
           "name": "MnuFormatColor",
@@ -1627,8 +1605,7 @@
           "text": "Remove link (Ctrl+Shift+K)"
         },
         {
-          "name": "MnuFormatTag",
-          "text": "Tag this region… (Ctrl+Shift+T)"
+          "separator": true
         },
         {
           "name": "MnuFormatAlign",
@@ -1651,6 +1628,31 @@
               "text": "Justify"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "MnuRegion",
+      "text": "_Region",
+      "children": [
+        {
+          "name": "MnuFormatCopyFormat",
+          "text": "Copy region format (Ctrl+Shift+C)"
+        },
+        {
+          "name": "MnuFormatPasteFormat",
+          "text": "Paste region format (Ctrl+Shift+V)"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuFormatCrop",
+          "text": "Crop image…"
+        },
+        {
+          "name": "MnuFormatTag",
+          "text": "Tag this region… (Ctrl+Shift+T)"
         },
         {
           "separator": true
@@ -1715,12 +1717,40 @@
           "text": "Ungroup regions"
         },
         {
+          "separator": true
+        },
+        {
           "name": "MnuFormatFront",
           "text": "Bring to front"
         },
         {
           "name": "MnuFormatBack",
           "text": "Send to back"
+        }
+      ]
+    },
+    {
+      "name": "MnuFormat",
+      "text": "F_ormat",
+      "children": [
+        {
+          "name": "MnuFormatFrame",
+          "text": "Borders and shading… (Ctrl+Shift+B)"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuFormatResult",
+          "text": "Result format…"
+        },
+        {
+          "name": "MnuFormatPlot",
+          "text": "Plot format…"
+        },
+        {
+          "name": "MnuFormatEquation",
+          "text": "Equation format…"
         }
       ]
     },

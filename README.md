@@ -53,11 +53,10 @@ the giacflow library and starts the application.
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
-  matrix of slots in a formula, a Greek letter, page break, table of contents), **Format** (result, plot, equation and
-  text styles, borders and shading, region styles and copy/paste region format, bold/italic/underline/strikethrough/superscript/subscript, bullet and numbered
-  lists, text colour and highlight, links, inline math and region tags,
-  text alignment, *Align and distribute
-  regions*, group/ungroup and *Separate overlapping regions*), **Math** (Calculate now, Automatic
+  matrix of slots in a formula, a Greek letter, page break, table of contents), **Text** (text styles, character
+  formatting, lists, colours, links, inline math and text alignment), **Region** (copy/paste region format,
+  crop, tag, *Align and distribute regions*, separate, group/ungroup and stacking), **Format** (borders and
+  shading, result, plot and equation formats), **Math** (Calculate now, Automatic
   calculation, Simplify, Expand, Factor) and
   **Help** (keyboard shortcuts, function reference, notation sheet, About).
   **File > New paper** starts a blank sheet; a window with no paper is the
@@ -79,7 +78,7 @@ the giacflow library and starts the application.
   formula's result format; the selected region's saved **region style**; the
   paper's significant digits.  With two or more regions selected it also
   shows compact buttons for the six region alignments and both distributions
-  (also **Ctrl+Alt+L/C/R/T/M/B**, **Ctrl+Alt+H/V**).  **Format >
+  (also **Ctrl+Alt+L/C/R/T/M/B**, **Ctrl+Alt+H/V**).  **Text >
   Inline math…**, its calculator button in the format bar or **Ctrl+Shift+M**
   opens the 2D math editor in a popover over the paragraph; the sidebar's palette acts
   on that formula, and Enter writes it as `$…$` in the source.
@@ -187,7 +186,7 @@ the giacflow library and starts the application.
   curve and whose x and y
   range ends take a number or a formula (`2*pi`, `-π/2`) and whose x axis can be
   marked in multiples of π; **Format >
-  Equation format…** and **Format > Text styles…** open the style dialogs.  **File >
+  Equation format…** and **Text > Text styles…** open the style dialogs.  **File >
   Document properties…** (or the page-setup button) edits the page size and
   orientation, the four margins (in millimetres), the header and footer with
   `{title}`, `{page}` and `{pages}`, squared paper, the watermark and the
@@ -271,7 +270,7 @@ the giacflow library and starts the application.
   formula's ink box, a title's column).  **Copy region format**
   (**Ctrl+Shift+C**) and **Paste region format** (**Ctrl+Shift+V**) repeat a
   region's frame, text style and alignment on other selected regions.
-  *Format > Bring to front* and *Send to back* change the stacking order.  A resized region's right edge meets the margin the same
+  *Region > Bring to front* and *Region > Send to back* change the stacking order.  A resized region's right edge meets the margin the same
   way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
   **Region settings…** button does the same.  The dialog's **Cancel** puts
@@ -280,7 +279,7 @@ the giacflow library and starts the application.
   A text region wears a **text style** chosen in the sidebar or the context
   menu: **Body**, **Heading**, **Title**, **Subtitle**, **Subheading**,
   **Caption**, **Quote**, **Note** and **Code**, or any style made in
-  **Format > Text styles…**; its **alignment** (Left, Center, Right, Justify) is in the sidebar
+  **Text > Text styles…**; its **alignment** (Left, Center, Right, Justify) is in the sidebar
   and in the context menu's Align submenu.  That dialog edits the built-in styles (the last six derive from Body or
   Heading, so they follow a change to those) and creates styles
   derived from an existing one (change the base or the font); deleting a style
@@ -297,7 +296,7 @@ the giacflow library and starts the application.
   a **highlight**; `- ` at the start of a paragraph or **Ctrl+Shift+L** makes
   a bullet item, and `1. ` or **Ctrl+Shift+O** a numbered one, that Return
   continues and a second Return ends.  Math sits inside the prose too:
-  select the words, or put the caret where the formula goes, and **Format >
+  select the words, or put the caret where the formula goes, and **Text >
   Inline math…** (**Ctrl+Shift+M**) turns them into `$x^2$`; the formula is
   drawn typeset on the line at the paragraph's size in the sheet, the PDF
   and the LaTeX and MathML exports, and double-clicking it with the paragraph
@@ -1264,7 +1263,7 @@ base64 in the `.mpaper`, and opens the image dialog.  The crop and display
 size are separate: the crop is in source pixels and the rectangle is the
 region's geometry.  A selected image shows eight handles, on its four edges
 and four corners; drag one to resize, or use the dialog.  Select an image
-and use **Format > Crop image…** (or press **C**), or
+and use **Region > Crop image…** (or press **C**), or
 right-click it and choose **Crop…**.  A crop box appears with handles on its
 four edges and four corners; drag a handle (or the box itself) and press
 **Enter** to apply; Esc cancels.  The box becomes the region's rectangle:

@@ -394,7 +394,7 @@ the offset under a point and a selection's rectangles on that same layout
 LaTeX writes an `itemize` or `enumerate` list, `\underline`, `\sout`,
 `\textsuperscript`, `\textsubscript`, `\textcolor` and `\colorbox` for the
 runs, and `$…$` for inline math; MathML writes an inline `<math>` for it.
-**Format > Inline math…**, the format bar's inline-math button or
+**Text > Inline math…**, the format bar's inline-math button or
 **Ctrl+Shift+M** opens a popover anchored to the
 prose selection (or an existing formula selected by double-clicking it) with
 a `MathRegion` in its 2D view: `PaperFormat.buildInlineMath` creates the
@@ -1328,7 +1328,7 @@ is centred.
 
 The document's array order is the stacking order: **Bring to front** and
 **Send to back** move the selected regions to its end or its start
-(`Document.reorderRegions`).  **Format > Align and distribute regions**
+(`Document.reorderRegions`).  **Region > Align and distribute regions**
 calls `Document.alignSelected` for left edges, horizontal centers, right
 edges, top edges, vertical centers or bottom edges to the primary selected
 region, and `Document.distributeSelected` for equal gaps between the first
@@ -2096,7 +2096,7 @@ the result, the recorded-event lines and a curve canvas.  `TextRegion` and `Plot
 grid with `Tabular`, and the cells are written in the region's `rows`.
 `ImageRegion` is the same kind of hidden view for `Raster`; `ImageForm` edits
 the crop, display rectangle and alternative text, and **Insert > Image…**
-stores the file as base64 and opens it.  The image context menu's **Crop…**, **Format > Crop image…** or the `C`
+stores the file as base64 and opens it.  The image context menu's **Crop…**, **Region > Crop image…** or the `C`
 key sets `PaperForm.sheetCrop`; `PageCanvas` draws the box with eight handles and
 `PageCanvas_MouseMove` resizes or moves it.  **Enter** maps it into the current
 source crop and makes the box the region's rectangle, so the picture keeps
@@ -2153,7 +2153,7 @@ defaults, and any other name is a style the person made.  A style may name a
 derives from another.  A text region stores only the style name;
 `Document.textStylesResolved` turns the raw table into concrete fonts for the
 editor, the PDF and both dialogs.  The sidebar and the sheet's context menu
-list every name, and `Format > Text styles…` edits the defaults, creates
+list every name, and `Text > Text styles…` edits the defaults, creates
 styles and reassigns regions when a style is deleted.
 
 The app's undo has two layers:
