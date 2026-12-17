@@ -597,7 +597,8 @@ class MathPaperTest extends Test {
                    "intersectlineplane,unit,proj,angle",
                    "the worked topic lists its operations");
         this.Check(Worked.topics.linearalgebra.operations.join(",") ===
-                   "rref,rank,trace,nullspace,eigenvalues,characteristicpoly",
+                   "rref,rank,trace,nullspace,eigenvalues,eigenvectors," +
+                   "characteristicpoly,gramschmidt,columnspace,rowspace",
                    "the linear algebra topic lists its operations");
         this.Check(Worked.topics.precalculus.operations.join(",") ===
                    "midpoint,slope,distance,completesquare",
@@ -12262,7 +12263,11 @@ class MathPaperTest extends Test {
             ["characteristicpoly([1, 2; 3, 4], lambda) =", "lambda² − 5lambda − 2", ""],
             ["unit([3, 4]) =", "3 ∕ 5", ""],
             ["proj([1, 2], [3, 4]) =", "33 ∕ 25", ""],
-            ["angle([1, 0], [0, 1]) =", "1.570796327", ""]
+            ["angle([1, 0], [0, 1]) =", "1.570796327", ""],
+            ["eigenvectors([2, 1; 0, 3]) =", "1  1", ""],
+            ["gramschmidt([1, 0; 1, 1]) =", "1  0", ""],
+            ["columnspace([1, 2; 2, 4]) =", "1  2", ""],
+            ["rowspace([1, 2; 2, 4]) =", "1  2", ""]
         ];
         for (const entry of sources)
             this.math(document, entry[0]);
@@ -12288,7 +12293,8 @@ class MathPaperTest extends Test {
                             "intersectlineplane", "midpoint", "slope", "distance",
                             "completesquare", "partialfractions", "trigexpand",
                             "rref", "rank", "trace", "nullspace", "eigenvalues",
-                            "characteristicpoly", "unit", "proj", "angle"]) {
+                            "characteristicpoly", "eigenvectors", "gramschmidt",
+                            "columnspace", "rowspace", "unit", "proj", "angle"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);
