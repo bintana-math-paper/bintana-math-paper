@@ -2129,6 +2129,62 @@ function* phaseGuides(form) {
     check("View > Guides > Clear guides removes them",
           form.file.document.guides.length === 0,
           JSON.stringify(form.file.document.guides));
+
+    /* Double-clicking a guide line opens a dialog to move or duplicate it,
+     * absolutely or relatively. */
+    Document.addGuide(form.file.document, "x", 200);
+    form.renderPageView();
+    yield;
+    const guidePoint = canvasPoint(form, 1, 200, 150);
+    form.PageCanvas_DblClick(guidePoint.x, guidePoint.y, 1, false, false);
+    yield;
+    const guideDlg = yield* nextForm(form);
+    check("double-clicking a vertical guide opens its dialog",
+          !!guideDlg && guideDlg.Text === "Guide" &&
+          guideDlg.LblGuide.Text.indexOf("Vertical") >= 0,
+          guideDlg ? guideDlg.LblGuide.Text : "no dialog");
+    if (!guideDlg)
+        return;
+    guideDlg.GuideAction.Index = 0;
+    guideDlg.GuideMode.Index = 0;
+    guideDlg.GuidePosition.Value = 150;
+    guideDlg.BtnOk.Click();
+    yield* backTo(form);
+    yield;
+    const movedAt = Document.pointsFromMillimeters(150);
+    check("Guide > Move absolute moves the line to 150 mm",
+          form.file.document.guides.length === 1 &&
+          form.file.document.guides[0].axis === "x" &&
+          Math.abs(form.file.document.guides[0].at - movedAt) < 0.05 &&
+          form.Status.Text.indexOf("Moved vertical guide") >= 0,
+          JSON.stringify(form.file.document.guides) + " / " +
+          form.Status.Text);
+
+    const movedPoint = canvasPoint(form, 1, movedAt, 150);
+    form.PageCanvas_DblClick(movedPoint.x, movedPoint.y, 1, false, false);
+    yield;
+    const duplicateDlg = yield* nextForm(form);
+    check("double-clicking the moved guide opens its dialog again",
+          !!duplicateDlg && duplicateDlg.Text === "Guide",
+          duplicateDlg ? duplicateDlg.Text : "no dialog");
+    if (!duplicateDlg)
+        return;
+    duplicateDlg.GuideAction.Index = 1;
+    duplicateDlg.GuideMode.Index = 1;
+    duplicateDlg.GuidePosition.Value = 10;
+    duplicateDlg.BtnOk.Click();
+    yield* backTo(form);
+    yield;
+    const offset = Document.pointsFromMillimeters(10);
+    check("Guide > Duplicate relative adds a line 10 mm away",
+          form.file.document.guides.length === 2 &&
+          form.file.document.guides.some((g) =>
+              g.axis === "x" && Math.abs(g.at - movedAt) < 0.05) &&
+          form.file.document.guides.some((g) =>
+              g.axis === "x" && Math.abs(g.at - (movedAt + offset)) < 0.05) &&
+          form.Status.Text.indexOf("Duplicated vertical guide") >= 0,
+          JSON.stringify(form.file.document.guides) + " / " +
+          form.Status.Text);
 }
 
 /* An .xlsx dropped on the sheet becomes a data region: its first sheet is

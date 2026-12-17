@@ -247,8 +247,15 @@ export class SheetInput {
             return;
         }
         const hit = form.pageHit(x, y);
-        if (!hit)
+        if (!hit) {
+            const guide = form.guideAt(x, y);
+            if (guide >= 0) {
+                form.session.insert = null;
+                form.openGuideDialog(guide);
+                form.PageCanvas.Redraw();
+            }
             return;
+        }
         const region = form.file.document.regions[hit.index];
         if (region.locked === true) {
             form.pageSelection = hit.index;

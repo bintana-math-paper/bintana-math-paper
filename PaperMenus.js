@@ -193,6 +193,55 @@ export class PaperMenus {
              Initial: String(half) });
     }
 
+    /* Double-clicking a guide line: move or duplicate it, absolute (from the
+     * page edge) or relative (an offset from its current position). */
+    static openGuideDialog(form, index) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        const document = form.file.document;
+        const guides = Document.guidesOf(document);
+        if (!guides[index])
+            return;
+        form.flushEdits();
+        GuideForm.edit(document, index, (result) => {
+            if (!result)
+                return;
+            const current = Document.guidesOf(document);
+            if (!current[index])
+                return;
+            const axis = current[index].axis;
+            if (result.action === "move" &&
+                Math.abs(current[index].at - result.at) < 0.01) {
+                form.Status.Text = "The guide is already at that position";
+                return;
+            }
+            if (result.action === "duplicate") {
+                const before = current.length;
+                Document.addGuide(document, axis, result.at);
+                if (Document.guidesOf(document).length === before) {
+                    form.Status.Text = "There is already a guide there";
+                    return;
+                }
+            } else {
+                const next = [];
+                for (let i = 0; i < current.length; i++)
+                    next.push(i === index
+                              ? { axis: axis, at: result.at }
+                              : current[i]);
+                document.guides = Document.guidesValue(next);
+            }
+            form.file.dirty = true;
+            form.renderPageView();
+            form.commit(result.action === "duplicate"
+                        ? "Duplicate guide" : "Move guide");
+            form.Status.Text = (result.action === "duplicate"
+                                ? "Duplicated " : "Moved ") +
+                (axis === "x" ? "vertical" : "horizontal") +
+                " guide to " +
+                Document.millimetersFromPoints(result.at) + " mm";
+        });
+    }
+
     static MnuViewGuideClear_Click(form) {
         if (!form.file.document)
             return;

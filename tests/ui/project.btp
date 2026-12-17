@@ -19,6 +19,7 @@
     "PaperPalette.js",
     "PaperProperties.js",
     "GuidesForm.js",
+    "GuideForm.js",
     "SheetInput.js",
     "SheetSession.js",
     "SheetEditor.js",

@@ -912,6 +912,12 @@ class PaperForm extends Form {
     pageHit(x, y) {
         return SheetView.pageHit(this, x, y);
     }
+    guideAt(x, y) {
+        return SheetGeometry.guideAt(this, x, y);
+    }
+    openGuideDialog(index) {
+        return PaperMenus.openGuideDialog(this, index);
+    }
     /* The math palette lives in PaperPalette.js. */
     buildPalette() {
         return PaperPalette.buildPalette(this);

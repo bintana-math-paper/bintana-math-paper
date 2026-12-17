@@ -298,6 +298,32 @@ export class SheetGeometry {
         ];
     }
 
+    /* The custom guide under a sheet point, or -1: the nearest visible line
+     * within six screen pixels of the pointer. */
+    static guideAt(form, x, y) {
+        if (!form || !form.file.document ||
+            !Document.guidesVisibleOf(form.file.document))
+            return -1;
+        const point = SheetGeometry.sheetPoint(form, x, y);
+        if (!point)
+            return -1;
+        const guides = Document.guidesOf(form.file.document);
+        const tolerance = 6 / form.sheetZoom();
+        let found = -1;
+        let best = Infinity;
+        for (let i = 0; i < guides.length; i++) {
+            const guide = guides[i];
+            const distance = guide.axis === "x"
+                ? Math.abs(point.x - guide.at)
+                : Math.abs(point.y - guide.at);
+            if (distance <= tolerance && distance < best) {
+                best = distance;
+                found = i;
+            }
+        }
+        return found;
+    }
+
     static sheetPoint(form, x, y) {
         if (!form.file.document)
             return null;

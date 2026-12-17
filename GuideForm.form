@@ -1,0 +1,156 @@
+{
+  "format": "bintana-form/1",
+  "class": "GuideForm",
+  "properties": {
+    "Text": "Guide",
+    "Width": 420,
+    "Height": 330,
+    "Resizable": false,
+    "Arrangement": "Vertical",
+    "Spacing": 10,
+    "Padding": 16
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "LblGuide",
+      "properties": {
+        "Text": "Vertical guide at 100 mm",
+        "Style": "heading",
+        "HAlign": "Start",
+        "Wrap": true
+      }
+    },
+    {
+      "type": "Grid",
+      "name": "GuideGrid",
+      "properties": {
+        "Columns": 2,
+        "ColumnSpacing": 10,
+        "RowSpacing": 8,
+        "HAlign": "Fill",
+        "HExpand": true
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblAction",
+          "properties": {
+            "Text": "Action",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "GuideAction"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "GuideAction",
+          "properties": {
+            "Items": [
+              "Move",
+              "Duplicate"
+            ],
+            "Index": 0,
+            "HExpand": true,
+            "HAlign": "Fill",
+            "AccessibleName": "Guide action"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblMode",
+          "properties": {
+            "Text": "Mode",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "GuideMode"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "GuideMode",
+          "properties": {
+            "Items": [
+              "Absolute",
+              "Relative"
+            ],
+            "Index": 0,
+            "HExpand": true,
+            "HAlign": "Fill",
+            "AccessibleName": "Guide position mode"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblPosition",
+          "properties": {
+            "Text": "Position (mm)",
+            "VAlign": "Center",
+            "HAlign": "Start",
+            "For": "GuidePosition"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "GuidePosition",
+          "properties": {
+            "Min": -5000,
+            "Max": 5000,
+            "Step": 0.1,
+            "Decimals": 2,
+            "Value": 100,
+            "HExpand": true,
+            "HAlign": "Fill",
+            "AccessibleName": "Guide position or offset in millimetres"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "LblHint",
+      "properties": {
+        "Text": "Move the guide to this position in mm from the page's left edge.",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Spacer",
+      "properties": {
+        "Text": "",
+        "VExpand": true
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnCancel",
+          "properties": {
+            "Text": "Cancel",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnOk",
+          "properties": {
+            "Text": "OK",
+            "Style": "suggested-action",
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}
