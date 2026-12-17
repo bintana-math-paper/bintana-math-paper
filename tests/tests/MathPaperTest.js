@@ -12275,7 +12275,16 @@ class MathPaperTest extends Test {
             "normalcdf(1.96)",
             "binomialpdf(2, 5, 0.3)",
             "trapezoid(x^2, 0, 1, 2)",
-            "simpson(x^2, 0, 1, 2)"
+            "simpson(x^2, 0, 1, 2)",
+            "separable(diff(y, x) = x*y)",
+            "firstorderlinear(diff(y, x) + y = e^x)",
+            "secondorder(diff(y, x, 2) + y = 0)",
+            "byundeterminedcoefficients(diff(y, x, 2) - 3diff(y, x) + 2y = x)",
+            "byvariationofparameters(diff(y, x, 2) + y = x^2)",
+            "cauchyEuler(x^2*diff(y, x, 2) + x*diff(y, x) - y = 0)",
+            "bylaplacetransform(diff(y, x, 2) + y = 0, [1, 0])",
+            "byseries(diff(y, x) = y, 1, 4)",
+            "reduceorder(diff(y, x, 2) - y = 0, e^x)"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -12365,7 +12374,30 @@ class MathPaperTest extends Test {
             ["binomialpdf(2, 5, 0.3) =", "0.3087", ""],
             ["trapezoid(x^2, 0, 1, 2) =", "0.375", ""],
             ["simpson(x^2, 0, 1, 2) =", "0.3333333333", ""],
-            ["simpson(x^2, 0, 1, 3) =", null, "n must be an even"]
+            ["simpson(x^2, 0, 1, 3) =", null, "n must be an even"],
+            ["separable(diff(y, x) = x*y) =", "C1 ⋅ e^(x² ∕ 2)", ""],
+            ["separable(diff(y, x) = x*y, 1, 0) =", "e^(x² ∕ 2)", ""],
+            ["separable(diff(y, x) = y^2) =", "1 ∕ (C1 − x)", ""],
+            ["separable(diff(y, x) = x*y + 1) =", null, "not separable"],
+            ["firstorderlinear(diff(y, x) + y = e^x) =", "e^(−x)", ""],
+            ["secondorder(diff(y, x, 2) + y = 0) =", "C1 ⋅ cos(x) + C2 ⋅ sin(x)", ""],
+            ["secondorder(diff(y, x, 2) + y = x) =", null, "homogeneous"],
+            ["byundeterminedcoefficients(diff(y, x, 2) - 3diff(y, x) + 2y = x) =",
+             "(2x + 3) ∕ 4", ""],
+            ["byundeterminedcoefficients(diff(y, x, 2) + y = x^2, [1, 0], 0) =",
+             "3cos(x) + x² − 2", ""],
+            ["byvariationofparameters(diff(y, x, 2) + y = x^2) =", "x² − 2", ""],
+            ["cauchyEuler(x^2*diff(y, x, 2) + x*diff(y, x) - y = 0) =",
+             "C1 ⋅ x + C2 ∕ x", ""],
+            ["cauchyEuler(diff(y, x, 2) + y = 0) =", null, "cauchyEuler needs"],
+            ["bylaplacetransform(diff(y, x, 2) + y = 0, [1, 0]) =", "cos(x)", ""],
+            ["bylaplacetransform(diff(y, x) + y = 1, 0) =", "−e^(−x) + 1", ""],
+            ["bylaplacetransform(diff(y, x, 2) + y = 0, [1, 0], 1) =", null,
+             "starts at 0"],
+            ["byseries(diff(y, x) = y, 1, 4) =", "(x⁴ + 4x³ + 12x² + 24x + 24) ∕ 24", ""],
+            ["byseries(diff(y, x, 2) + y = 0, [1, 0], 4) =", "(x⁴ − 12x² + 24) ∕ 24", ""],
+            ["reduceorder(diff(y, x, 2) - y = 0, e^x) =", "C1 ⋅ e^x + C2 ⋅ e^(−x)", ""],
+            ["reduceorder(diff(y, x, 2) - y = 0, x) =", null, "not a solution"]
         ];
         for (const entry of sources)
             this.math(document, entry[0]);
@@ -12394,7 +12426,10 @@ class MathPaperTest extends Test {
                             "characteristicpoly", "eigenvectors", "gramschmidt",
                             "columnspace", "rowspace", "unit", "proj", "angle",
                             "correlation", "normalpdf", "normalcdf", "binomialpdf",
-                            "trapezoid", "simpson"]) {
+                            "trapezoid", "simpson", "separable", "firstorderlinear",
+                            "secondorder", "byundeterminedcoefficients",
+                            "byvariationofparameters", "cauchyEuler",
+                            "bylaplacetransform", "byseries", "reduceorder"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

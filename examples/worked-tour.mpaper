@@ -298,6 +298,53 @@
       "type": "text",
       "style": "heading",
       "rich": true,
+      "source": "Differential equations"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "The ODE operations solve with a named method and show its steps: separation of variables, the integrating factor, the characteristic equation, undetermined coefficients, variation of parameters, Cauchy-Euler, the Laplace transform, a truncated power series and reduction of order.  Initial values follow the equation as in `dsolve`; the Laplace transform takes the values at 0."
+    },
+    {
+      "type": "math",
+      "source": "separable(diff(y, x) = x*y) ="
+    },
+    {
+      "type": "math",
+      "source": "firstorderlinear(diff(y, x) + y = e^x) ="
+    },
+    {
+      "type": "math",
+      "source": "secondorder(diff(y, x, 2) + y = 0) ="
+    },
+    {
+      "type": "math",
+      "source": "byundeterminedcoefficients(diff(y, x, 2) - 3diff(y, x) + 2y = x) ="
+    },
+    {
+      "type": "math",
+      "source": "byvariationofparameters(diff(y, x, 2) + y = x^2) ="
+    },
+    {
+      "type": "math",
+      "source": "cauchyEuler(x^2*diff(y, x, 2) + x*diff(y, x) - y = 0) ="
+    },
+    {
+      "type": "math",
+      "source": "bylaplacetransform(diff(y, x, 2) + y = 0, [1, 0]) ="
+    },
+    {
+      "type": "math",
+      "source": "byseries(diff(y, x) = y, 1, 4) ="
+    },
+    {
+      "type": "math",
+      "source": "reduceorder(diff(y, x, 2) - y = 0, e^x) ="
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "rich": true,
       "source": "The core and Show steps"
     },
     {

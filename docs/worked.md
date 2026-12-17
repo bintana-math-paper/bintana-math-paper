@@ -74,7 +74,10 @@ The other Basics operations (`factor`, `expand`, `simplify`, `solve`, `gcd`,
 giac-flow's Show steps where the engine has them.  The Linear algebra topic
 adds `rref`, `rank`, `trace`, `nullspace`, `eigenvalues`, `eigenvectors`,
 `characteristicpoly`, `gramschmidt`, `columnspace` and `rowspace`; the vector topic adds `unit`, `proj` and `angle` on top
-of the core `dot`, `cross` and `norm`.  The Statistics topic adds
+of the core `dot`, `cross` and `norm`.  The Differential equations topic adds
+`separable`, `firstorderlinear`, `secondorder`, `byundeterminedcoefficients`,
+`byvariationofparameters`, `cauchyEuler`, `bylaplacetransform`, `byseries`
+and `reduceorder`, over `dsolve`/`OdeSolve`.  The Statistics topic adds
 `correlation`, `normalpdf`, `normalcdf` and `binomialpdf`; the Numerical
 analysis topic adds `trapezoid` and `simpson`.  New operations are added here with
 their answer checks, formula cards, Catalog entries and tests, not as
@@ -113,6 +116,15 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Vector calculus | `projectpointline`, `projectpointplane` | yes | yes |
 | Vector calculus | `intersectlineplane` | yes | yes |
 | Vector calculus | `unit`, `proj`, `angle` | yes | yes |
+| Differential equations | `separable` | yes | yes |
+| Differential equations | `firstorderlinear` | yes | yes |
+| Differential equations | `secondorder` | yes | yes |
+| Differential equations | `byundeterminedcoefficients` | yes | yes |
+| Differential equations | `byvariationofparameters` | yes | yes |
+| Differential equations | `cauchyEuler` | yes | yes |
+| Differential equations | `bylaplacetransform` | yes | yes |
+| Differential equations | `byseries` | yes | yes |
+| Differential equations | `reduceorder` | yes | yes |
 | Linear algebra | `rref`, `rank`, `trace` | yes | yes |
 | Linear algebra | `nullspace`, `eigenvalues` | yes | yes |
 | Linear algebra | `characteristicpoly` | yes | yes |
@@ -127,6 +139,13 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Statistics | `normalpdf`, `normalcdf` | yes | yes |
 | Statistics | `binomialpdf` | yes | yes |
 | Numerical | `trapezoid`, `simpson` | yes | yes |
+
+The ODE operations cover first-order separable and linear equations,
+constant-coefficient second-order equations (homogeneous, undetermined
+coefficients and variation of parameters), Cauchy-Euler equations, Laplace
+initial value problems at 0, truncated power series and reduction of order.
+Every solution is checked in the equation and, when given, at its initial
+values.
 
 The core keeps the native GiAC operations: `diff`, `integrate`, `limit`,
 `sum`, `product`, `taylor`, `solve`, `factor`, `expand`, `simplify`, `normal`,
@@ -143,7 +162,6 @@ the notation and Show steps.
 
 | Topic | Planned | Notes / dependency |
 |---|---|---|
-| ODEs | `separable`, `firstorderlinear`, `secondorder`, `byundeterminedcoefficients`, `byvariationofparameters`, `cauchyEuler`, `bylaplacetransform`, `byseries`, `reduceorder` | over `dsolve`/`OdeSolve`; check each solution numerically |
 | Linear algebra | `lu`, `qr` | decide the representation of a pair of matrices in one result; then linear systems with steps, diagonalization, more factorizations |
 | Calculus1 | session API for one step at a time (`hint`, `rule`, `undo`) | separate from the complete chains; visualization as data for the UI, not in the engine |
 | Statistics | `covariance` (sample or population decision), `quartile`, `percentile`, `mode`, `skewness`, `kurtosis`, `binomialcdf`, distributions (CDF/PDF/quantiles), hypothesis tests, tables | descriptive first; tests and tables later |
