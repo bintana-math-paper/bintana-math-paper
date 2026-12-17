@@ -292,7 +292,12 @@ the giacflow library and starts the application.
   adds vertical/horizontal guides (in mm from the page edge), clears them and
   toggles the baseline grid, and **Show guides** hides or shows the custom
   guides (hidden guides also stop snapping); **Guides settings…** edits the
-  baseline step and removes individual guides.  **View > Snap** switches margins, regions,
+  baseline step and removes individual guides.  A **double click on a visible
+  guide line** opens its **Guide** dialog to **Move** or **Duplicate** it,
+  **Absolute** (mm from the page's left/top edge) or **Relative** (an offset
+  in mm from its current position); negative relative values move left/up.
+  The dialog previews the guide's current position and keeps it on the page,
+  and OK is one undo step.  **View > Snap** switches margins, regions,
   grid-and-baseline and guides independently.  **Shift+click** adds a region to the
   selection, so a drag, the arrows and *Align and distribute regions* act on
   the whole set.  That menu aligns the selected regions' **left edges,

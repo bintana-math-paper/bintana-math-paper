@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Move or duplicate guides from the sheet.**  Double-clicking a visible
+  guide line opens `GuideForm`: choose **Move** or **Duplicate** and
+  **Absolute** (mm from the left/top edge) or **Relative** (offset in mm,
+  negative left/up), with the value live and the guide kept on the page.
+  OK is one undo step; hidden guides are not hit.  `SheetGeometry.guideAt`/
+  `PaperMenus.openGuideDialog` implement it, covered by the extended `guides`
+  UI phase.
 - **Borders and text style are independent.**  **Borders and shading** now
   edits and saves only the frame (borders, fill, padding); its reusable
   region styles are **frame styles** only, with no `textStyle` or `align`.

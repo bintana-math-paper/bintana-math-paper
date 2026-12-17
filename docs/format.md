@@ -59,7 +59,7 @@ bintana-gui /path/to/bintana-math-papper paper.mpaper
 | `pageNumberFrom` | number | `1` | first page that is numbered, 1–9999; earlier pages are unnumbered and skip page-number placeholders |
 | `pageNumberStart` | number | `1` | number printed on `pageNumberFrom`'s page, 0–9999 |
 | `grid` | object | hidden, 5 mm | `{ show, size }`, `size` in millimetres 2–25 |
-| `guides` | array | `[]` | custom page guides: `{ "axis": "x"\|"y", "at": points }`, screen-only |
+| `guides` | array | `[]` | custom page guides: `{ "axis": "x"\|"y", "at": points }`, screen-only; double-click one on the sheet to move or duplicate it absolutely or relatively |
 | `guidesVisible` | boolean | `true` | show the custom guides (hidden guides do not snap) |
 | `baselineGrid` | object | hidden, 12 pt | `{ show, step }`; screen-only lines every `step` points inside the margins |
 | `snap` | object | all on | `{ margins, objects, grid, guides }` booleans; `grid` covers squared paper and baseline |

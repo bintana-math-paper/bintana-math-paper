@@ -528,6 +528,13 @@ visibility and step plus a Remove button per custom guide; `GuidesForm.edit`
 works on copies and hands one result back to `PaperMenus`.
 `PaperMenus.MnuViewGuideSettings_Click` applies it.  **Show guides**
 (`guidesVisible`) hides them from the sheet and from `snapContext`.
+`SheetGeometry.guideAt` finds the nearest visible guide line within six
+screen pixels of a sheet point; `SheetInput.PageCanvas_DblClick` calls
+`PaperMenus.openGuideDialog` for it when no region is under the pointer.
+`GuideForm` edits one guide with **Move/Duplicate** and **Absolute/Relative**
+choices in millimetres, validates that the result stays on the page, and OK
+moves or adds the guide as one undo step (`form.guides`, deduplicated by
+`Document.guidesValue`).
 `PaperRegions.copyRegion` and `duplicateRegion` copy a text frame's whole
 story from the chain head as an independent standalone story, so editing the
 copy never changes the original.
