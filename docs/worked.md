@@ -50,11 +50,16 @@ is extended or reused instead of adding a near-duplicate:
 | `rates3` | `relatedrates` |
 | `err3` | `errorprop` |
 
-Implemented in this layer: `dirderiv`, `tangentplane`, `linearize`,
-`chainrule`, `changevars`, `secondderivtest`, `tripleproduct`,
-`multiintegrate`, `averagevalue`, `centerofmass`, `surfacearea`, `errorprop`,
-`lagrange` and `relatedrates`.  The remaining planned extensions are
-`implicitdiff` (point/partials), `dirderivto`/angles and the extra information
-of `grad`; the existing `implicitdiff`, `grad`, `jacobian` and `taylor` stay
-core operations.  New operations are added here with their answer checks,
-formula cards, Catalog entries and tests, not as giac-flow student commands.
+Implemented in this layer: `dirderiv` (a vector or an angle in radians),
+`dirderivto` (from P toward Q), `tangentplane`, `implicitdiff` (the core form
+plus a point and the partials: `implicitdiff(eq, x, y, P)` or
+`implicitdiff(eq, y, P)`), `linearize`, `chainrule`, `changevars`,
+`secondderivtest`, `tripleproduct`, `multiintegrate`, `averagevalue`,
+`centerofmass`, `surfacearea`, `errorprop`, `lagrange` and `relatedrates`.
+`grad`, `jacobian` and `taylor` stay core operations; the extra steepest
+direction information of `grad` is `grad` plus `norm` and the direction
+`grad ∕ norm(grad)`.  The lines and planes block of Maple's
+`MultivariateCalculus` is still to come, as pure functions over points and
+vectors (no stateful `Line`/`Plane` objects).  New operations are added here
+with their answer checks, formula cards, Catalog entries and tests, not as
+giac-flow student commands.

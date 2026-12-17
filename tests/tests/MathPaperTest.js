@@ -588,9 +588,10 @@ class MathPaperTest extends Test {
         this.Check(StepSource.formulaCard("diff(x^2, x)") === null,
                    "a derivative has no operation card of its own");
         this.Check(Worked.topics.vectorcalculus.operations.join(",") ===
-                   "dirderiv,tangentplane,linearize,chainrule,changevars," +
-                   "secondderivtest,tripleproduct,multiintegrate,averagevalue," +
-                   "centerofmass,surfacearea,errorprop,lagrange,relatedrates",
+                   "dirderiv,dirderivto,tangentplane,implicitdiff,linearize," +
+                   "chainrule,changevars,secondderivtest,tripleproduct," +
+                   "multiintegrate,averagevalue,centerofmass,surfacearea," +
+                   "errorprop,lagrange,relatedrates",
                    "the worked topic lists its operations");
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
@@ -12193,6 +12194,12 @@ class MathPaperTest extends Test {
         }
         const document = this.doc();
         const sources = [
+            ["dirderivto(x^2 + y^2, [x, y], [1, 2], [4, 6]) =", "4.4", ""],
+            ["dirderiv(x^2 + y^2, [x, y], [1, 2], pi/3) =", "4.464101615", ""],
+            ["implicitdiff(x^2 + y^2 = 25, x, y, [3, 4]) =", "−0.75", ""],
+            ["implicitdiff(x^2 + y^2 + z^2 = 14, z, [1, 2, 3]) =", "−0.3333333333", ""],
+            ["implicitdiff(x^2 + y^2 = 25, x, y, [1, 2]) =", null,
+             "this point is not on the relation"],
             ["linearize(x^2 + y^2, [x, y], [1, 2]) =", "2x + 4y − 5", ""],
             ["chainrule(x*y, [x = t, y = t], t) =", "2t", ""],
             ["changevars(x*y, [x = u + v, y = u - v], [u, v]) =", "2u² − 2v²", ""],
@@ -12225,7 +12232,7 @@ class MathPaperTest extends Test {
                 this.Check(String(region.result).indexOf(entry[1]) >= 0,
                            entry[0] + ": " + region.result);
         });
-        for (const name of ["linearize", "chainrule", "changevars",
+        for (const name of ["dirderivto", "linearize", "chainrule", "changevars",
                             "secondderivtest", "tripleproduct", "multiintegrate",
                             "averagevalue", "centerofmass", "surfacearea",
                             "errorprop", "lagrange", "relatedrates"]) {
