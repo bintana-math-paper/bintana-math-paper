@@ -164,6 +164,25 @@ function* phaseDocument(form) {
         }
         eq("Document properties keeps the selected region",
            form.pageSelection, selIndex);
+
+        /* PDF export runs in a core child process, so the window gets its
+         * turn back and the file still carries the paper. */
+        const pdfPath = scratchPath("document-export.pdf");
+        if (File.Exists(pdfPath))
+            File.Delete(pdfPath);
+        form.pdf(pdfPath);
+        yield* until(() => File.Exists(pdfPath) &&
+                           File.Info(pdfPath).Size > 0 &&
+                           (!form.exportJobs || form.exportJobs.length === 0),
+                       400);
+        check("PDF export writes a file in the background",
+              File.Exists(pdfPath) && File.Info(pdfPath).Size > 0,
+              form.Status.Text);
+        check("and reports how many pages it wrote",
+              form.Status.Text.indexOf("Wrote ") === 0 &&
+              form.Status.Text.indexOf(" page") > 0, form.Status.Text);
+        if (File.Exists(pdfPath))
+            File.Delete(pdfPath);
     }
 }
 

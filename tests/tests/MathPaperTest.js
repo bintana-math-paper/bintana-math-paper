@@ -2576,6 +2576,24 @@ class MathPaperTest extends Test {
 
         const quadraticDiagnostics = Data.diagnostics(quadratic);
         this.Check(quadraticDiagnostics !== null, "the quadratic has diagnostics");
+        const chartA = Data.chartModel(quadraticSource, "", "", 2, "polynomial");
+        const chartB = Data.chartModel(quadraticSource, "", "", 2, "polynomial");
+        this.Check(chartA === chartB, "a chart model is reused across repaints");
+        let inverseCalls = 0;
+        const realInverse = LinearAlgebra.inverse;
+        LinearAlgebra.inverse = function (matrix) {
+            inverseCalls++;
+            return realInverse(matrix);
+        };
+        try {
+            Data.band(chartA.fit, 0);
+            Data.band(chartA.fit, 1);
+            Data.band(chartA.fit, 2);
+        } finally {
+            LinearAlgebra.inverse = realInverse;
+        }
+        this.Eq(inverseCalls, 1,
+                "a fit's covariance is inverted once for every band point");
         this.Check(Math.abs(quadraticDiagnostics.residualSd) < 1e-9,
                    String(quadraticDiagnostics.residualSd));
         for (let i = 0; i < quadraticDiagnostics.standardErrors.length; i++) {

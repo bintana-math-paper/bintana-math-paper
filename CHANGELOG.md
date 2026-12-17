@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **PDF export runs outside the window, and data charts cache their fit.**
+  `PaperFiles.pdf` writes the document JSON to the cache and starts the sibling
+  core `bintana` with a small `main` helper project (`mathpaper`, `giacflow?`)
+  through `Exec.Run`; the child evaluates and writes the PDF, reports pages or
+  errors on exit, and the window stays responsive while it works (falling back
+  to `Pdf.write` on the window's thread when no sibling core is available).
+  `Data.chartModel`, `Data.series` and `Data.diagnostics` keep parsed columns,
+  fits and the covariance inverse across repaints, so confidence/prediction
+  bands invert the fit once instead of once per sample.  Covered by the
+  `document` UI phase and `testData`.
 - **One SI prefix table, and comma lists that respect expressions.**  `MathAst`,
   `MathLayout`, `Latex` and `Units` now share `Units.isUnit` for every SI
   prefix, so `hPa`, `fPa`, `fm` and `zPa` typeset and export as units.

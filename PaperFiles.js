@@ -231,9 +231,133 @@ export class PaperFiles {
         });
     }
 
+    /* A separate core process writes the PDF: cairo's PDF surface and the
+     * 3D plots' vector paths take seconds on a large paper and would freeze
+     * the window if they ran here.  The paper travels as the document JSON
+     * and the helper evaluates it afresh, so the file is the same and the
+     * window stays alive.  A build without the sibling core, or a failure to
+     * start one, falls back to the window's own thread. */
+    static pdfWorker() {
+        const helper = Path.Join(Application.CacheDirectory, "pdf-export");
+        try {
+            Directory.Make(helper);
+            File.Save(Path.Join(helper, "project.btp"), JSON.stringify({
+                id: "io.github.getbintana.MathPapper.Export",
+                name: "mathpapper-export",
+                main: "Main",
+                uses: ["mathpaper", "giacflow?"],
+                version: "0.1",
+                sources: ["Main.js"]
+            }, null, 2));
+            File.Save(Path.Join(helper, "Main.js"),
+                "function Main() {\n" +
+                "    try {\n" +
+                "        const args = Application.Arguments;\n" +
+                "        const document = Document.parse(File.Load(args[0]));\n" +
+                "        const engine = new Engine();\n" +
+                "        engine.evaluateDocument(document);\n" +
+                "        const pages = Pdf.write(args[1], document, engine);\n" +
+                "        Console.WriteLine(\"ok \" + pages);\n" +
+                "    } catch (error) {\n" +
+                "        Console.WriteLine(\"error \" + error.message);\n" +
+                "        Application.Quit(1);\n" +
+                "    }\n" +
+                "}\n");
+        } catch (error) {
+            return null;
+        }
+        const exe = String(Application.Executable || "");
+        if (!exe)
+            return null;
+        const name = Path.Name(exe), dir = Path.Parent(exe);
+        const candidates = [];
+        if (name.indexOf("gui") < 0)
+            candidates.push(exe);
+        if (name.toLowerCase().endsWith(".exe")) {
+            candidates.push(Path.Join(dir, "bintana.exe"));
+        } else {
+            candidates.push(Path.Join(dir, "bintana"));
+            candidates.push(Path.Join(dir, "bintana.exe"));
+        }
+        let core = "";
+        for (let i = 0; i < candidates.length; i++)
+            if (File.Exists(candidates[i])) {
+                core = candidates[i];
+                break;
+            }
+        if (!core)
+            return null;
+        const separator = Environment.Platform === "windows" ? ";" : ":";
+        const paths = [];
+        const add = (path) => {
+            if (path && paths.indexOf(path) < 0)
+                paths.push(path);
+        };
+        add(Path.Join(Application.Directory, "lib"));
+        for (const library of ["mathpaper", "giacflow"]) {
+            try {
+                const found = Runtime.LibraryPath(library, Application.Directory);
+                if (found)
+                    add(Path.Parent(found));
+            } catch (error) {
+                /* a library the project does not use */
+            }
+        }
+        const existing = Environment.Get("BINTANA_LIB_PATH");
+        if (existing)
+            for (const piece of existing.split(separator))
+                add(piece);
+        return { core: core, helper: helper,
+                 environment: { BINTANA_LIB_PATH: paths.join(separator) } };
+    }
+
     static pdf(form, path) {
+        form.flushEdits();
         form.recalculate();
         form.whenCalculated(() => {
+            const worker = typeof Exec !== "undefined" &&
+                           typeof Exec.Run === "function"
+                         ? PaperFiles.pdfWorker() : null;
+            if (worker) {
+                const input = Path.Join(Application.CacheDirectory,
+                    "pdf-export-" + Date.now().toString(36) + "-" +
+                    String((PaperFiles.exportSeq = (PaperFiles.exportSeq || 0) + 1)) +
+                    ".mpaper");
+                try {
+                    File.Save(input, form.file.document.toJSON());
+                    form.Status.Text = "Exporting the PDF to " + path + "…";
+                    let output = "";
+                    const job = Exec.Run(
+                        [worker.core, worker.helper, input, path],
+                        { Environment: worker.environment, Timeout: 300000 },
+                        (line) => { output = String(line || ""); },
+                        (code) => {
+                            try { File.Delete(input); } catch (error) { /* gone */ }
+                            const at = (form.exportJobs || []).indexOf(job);
+                            if (at >= 0)
+                                form.exportJobs.splice(at, 1);
+                            if (code === 0) {
+                                const match = new Regex(/^ok ([0-9]+)$/).Match(output.trim());
+                                const pages = match ? Number(match.Group(1)) : 0;
+                                form.Status.Text = pages > 0
+                                    ? "Wrote " + pages + " page" + (pages === 1 ? "" : "s") +
+                                      " to " + path
+                                    : "Wrote the PDF to " + path;
+                            } else {
+                                const match = new Regex(/^error\s+(.*)$/).Match(output.trim());
+                                Message.Error("Could not write the PDF {0}: {1}", path,
+                                               match ? match.Group(1)
+                                                     : (output || "the exporter failed"));
+                            }
+                        });
+                    if (job)
+                        (form.exportJobs = form.exportJobs || []).push(job);
+                    return;
+                } catch (error) {
+                    try { File.Delete(input); } catch (ignored) { /* gone */ }
+                    Logger.Warning("math-papper PDF export: " + error.message);
+                }
+            }
             try {
                 const pages = Pdf.write(path, form.file.document, form.engine);
                 form.Status.Text = "Wrote " + pages + " page" + (pages === 1 ? "" : "s") +
