@@ -1600,7 +1600,12 @@ regions, the squared paper, the baseline grid and the custom page guides
 within six screen pixels (twice that for a margin, half for the grid), unless
 Shift is held, and `snapGuides` draws the lines met; `snapContext` is computed
 once per drag and carries the paper's `snap` switches, `guides` and
-`baselineGrid`).  `SheetView.drawGuides`/`drawBaselineGrid` draw the custom
+`baselineGrid`, with other regions measured by `SheetGeometry.outerRect` so a
+framed region's outer border is what they align to.  A dragged or right-edge
+resized region's own box is expanded by `Document.frameOutsets` (frame
+padding plus half each present border's stroke width) before snapping and
+contracted back after, so a frame's visible border, not its content box,
+meets the guide.)  `SheetView.drawGuides`/`drawBaselineGrid` draw the custom
 guides and baseline grid on the sheet only; they never print.  **View >
 Guides** adds/clears guides and toggles the baseline grid; **View > Snap**
 toggles each snap source.  The handles resize the

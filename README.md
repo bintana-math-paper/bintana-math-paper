@@ -286,7 +286,10 @@ the giacflow library and starts the application.
   regions' left and right edges, to the tops of those beside it and to the
   places just above or below those in its column, to the squared paper's
   lines, to custom page guides and to the baseline grid when shown; a dashed
-  guide shows the line it met, and **Shift** moves freely.  A region repeated
+  guide shows the line it met, and **Shift** moves freely.  A framed region
+  snaps by its visible outer edge (frame padding plus half the border's
+  stroke width), so the border meets the guide instead of protruding past
+  it; the same applies to the right-edge resize snap.  A region repeated
   on every page is a snap target on every page, and the status bar marks a
   selected repeated region.  **View > Guides**
   adds vertical/horizontal guides (in mm from the page edge), clears them and

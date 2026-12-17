@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Frames snap by their visible outer border.**  A region with a frame now
+  expands its snap box by `Document.frameOutsets` (padding plus half each
+  present side's stroke width) and other regions are measured by
+  `SheetGeometry.outerRect`, both when dragging and when snapping the right
+  edge during resize.  The border now meets guides, margins and other frames
+  instead of protruding past them by the padding.  Covered by
+  `Document.frameOutsets` in `testRegionStyles` and all three built-in frame
+  styles plus right-edge resize in the `guides` UI phase.
 - **Paste at the clicked sheet point.**  Pasting a region or a page now
   lands where the pointer last clicked on the sheet — a left click on a
   blank spot (the insertion crosshair) or the right-click point that opened
