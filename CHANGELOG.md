@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Paste at the clicked sheet point.**  Pasting a region or a page now
+  lands where the pointer last clicked on the sheet — a left click on a
+  blank spot (the insertion crosshair) or the right-click point that opened
+  the context menu — instead of always appearing below the original.
+  Multi-region pastes keep their relative layout, stay on the clicked page
+  and are clamped to the page; without a click the old offset fallback
+  remains.  `SheetSession.pointer` records the sheet click,
+  `PaperRegions.pasteTarget`/`placePasted` do the placement, covered by the
+  `regions` UI phase.
 - **Move or duplicate guides from the sheet.**  Double-clicking a visible
   guide line opens `GuideForm`: choose **Move** or **Duplicate** and
   **Absolute** (mm from the left/top edge) or **Relative** (offset in mm,

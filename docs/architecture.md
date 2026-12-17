@@ -2379,7 +2379,14 @@ the region history.  A clipboard payload is versioned JSON:
 ```
 
 The `⎘` button in a region header copies that region through the system
-clipboard; the toolbar `Paste` reads either a region or a page.  The **Pick**
+clipboard; the toolbar `Paste` reads either a region or a page.
+`PaperRegions.pasteTarget` takes the last sheet click kept in
+`SheetSession` — the insertion crosshair from a left click on a blank spot,
+or `session.pointer` recorded by `SheetInput.PageCanvas_MouseDown` for a
+right click that opened the menu.  `PaperRegions.placePasted` places the
+pasted region(s) there, preserving their relative offsets and keeping each
+inside its page; with no click, `pasteTextPayload` keeps the small
+`Document.nudgeGeometry` offset and the page-shift fallback.  The **Pick**
 checkbox is runtime selection only (never saved); while any region is picked
 the toolbar button becomes **Copy picked** and writes just those regions,
 otherwise **Copy all** writes the page.

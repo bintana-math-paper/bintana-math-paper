@@ -696,7 +696,10 @@ the giacflow library and starts the application.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; with a region selected, **Ctrl+C**, **Ctrl+X**,
   **Ctrl+V** and **Ctrl+D** do the same and **Ctrl+Z**/**Ctrl+Shift+Z** undo
-  and redo the sheet.  The toolbar's copy button copies the selected region,
+  and redo the sheet.  A pasted region (or page) lands at the sheet point
+  last clicked — a left click on a blank spot or a right click for the
+  context menu — keeping the relative layout of a multi-region paste and
+  staying inside the page.  The toolbar's copy button copies the selected region,
   or every region when nothing is selected.  A region's right-click menu also
   copies its **result** (and the result's LaTeX when the calculator supplies
   it), moves it to another page, and for a formula offers its **linear
