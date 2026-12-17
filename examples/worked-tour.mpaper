@@ -51,7 +51,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "Show steps has chains for `dirderiv`, `dirderivto`, `tangentplane` and `linearize`."
+      "source": "Every worked operation has its Show steps chain; for example `dirderiv`, `dirderivto`, `tangentplane` and `linearize` here."
     },
     {
       "type": "text",
@@ -303,7 +303,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "The native calculus commands stay in the core: `diff`, `integrate`, `limit`, `taylor`, `solve`, `dsolve` and the vector calculus `grad`, `div`, `curl`, `jacobian`, `hessian`, `laplacian`.  Show steps uses giac-flow's chains for them.  Worked operations answer and carry their own formula card; Show steps has chains for the basic ones and the rest will be added."
+      "source": "The native calculus commands stay in the core: `diff`, `integrate`, `limit`, `taylor`, `solve`, `dsolve` and the vector calculus `grad`, `div`, `curl`, `jacobian`, `hessian`, `laplacian`.  Show steps uses giac-flow's chains for them.  Worked operations answer, carry their own formula card and have their own Show steps chains; the core keeps giac-flow's chains."
     },
     {
       "type": "math",

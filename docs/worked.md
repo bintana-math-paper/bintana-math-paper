@@ -85,8 +85,8 @@ giac-flow student commands.
 
 All of them have a `Catalog.functions` entry with an example and checked
 answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
-`implicitdiff`), and an answer checked with numbers.  "Steps" is whether
-`Worked.steps` gives a Show steps chain.
+`implicitdiff`), an answer checked with numbers and a Show steps chain
+(`Worked.steps`).  "Steps" is whether `Worked.steps` gives that chain.
 
 | Topic | Operation | Answer | Steps |
 |---|---|:---:|:---:|
@@ -99,34 +99,34 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Vector calculus | `changevars` | yes | yes |
 | Vector calculus | `secondderivtest` | yes | yes |
 | Vector calculus | `tripleproduct` | yes | yes |
-| Vector calculus | `multiintegrate` | yes | — |
-| Vector calculus | `averagevalue` | yes | — |
-| Vector calculus | `centerofmass` | yes | — |
-| Vector calculus | `surfacearea` | yes | — |
-| Vector calculus | `errorprop` | yes | — |
-| Vector calculus | `lagrange` | yes | — |
-| Vector calculus | `relatedrates` | yes | — |
-| Vector calculus | `line`, `linedir` | yes | — |
-| Vector calculus | `plane`, `planen` | yes | — |
-| Vector calculus | `lineeq`, `lineeqd`, `planeeq` | yes | — |
-| Vector calculus | `distpointline`, `distpointplane`, `distlines` | yes | — |
-| Vector calculus | `projectpointline`, `projectpointplane` | yes | — |
-| Vector calculus | `intersectlineplane` | yes | — |
+| Vector calculus | `multiintegrate` | yes | yes |
+| Vector calculus | `averagevalue` | yes | yes |
+| Vector calculus | `centerofmass` | yes | yes |
+| Vector calculus | `surfacearea` | yes | yes |
+| Vector calculus | `errorprop` | yes | yes |
+| Vector calculus | `lagrange` | yes | yes |
+| Vector calculus | `relatedrates` | yes | yes |
+| Vector calculus | `line`, `linedir` | yes | yes |
+| Vector calculus | `plane`, `planen` | yes | yes |
+| Vector calculus | `lineeq`, `lineeqd`, `planeeq` | yes | yes |
+| Vector calculus | `distpointline`, `distpointplane`, `distlines` | yes | yes |
+| Vector calculus | `projectpointline`, `projectpointplane` | yes | yes |
+| Vector calculus | `intersectlineplane` | yes | yes |
 | Vector calculus | `unit`, `proj`, `angle` | yes | yes |
 | Linear algebra | `rref`, `rank`, `trace` | yes | yes |
 | Linear algebra | `nullspace`, `eigenvalues` | yes | yes |
 | Linear algebra | `characteristicpoly` | yes | yes |
-| Linear algebra | `eigenvectors` | yes | — |
-| Linear algebra | `gramschmidt` | yes | — |
-| Linear algebra | `columnspace`, `rowspace` | yes | — |
+| Linear algebra | `eigenvectors` | yes | yes |
+| Linear algebra | `gramschmidt` | yes | yes |
+| Linear algebra | `columnspace`, `rowspace` | yes | yes |
 | Precalculus | `midpoint`, `slope`, `distance` | yes | yes |
 | Precalculus | `completesquare` | yes | yes |
-| Algebra | `partialfractions` | yes | — |
-| Algebra | `trigexpand` | yes | — |
-| Statistics | `correlation` | yes | — |
-| Statistics | `normalpdf`, `normalcdf` | yes | — |
-| Statistics | `binomialpdf` | yes | — |
-| Numerical | `trapezoid`, `simpson` | yes | — |
+| Algebra | `partialfractions` | yes | yes |
+| Algebra | `trigexpand` | yes | yes |
+| Statistics | `correlation` | yes | yes |
+| Statistics | `normalpdf`, `normalcdf` | yes | yes |
+| Statistics | `binomialpdf` | yes | yes |
+| Numerical | `trapezoid`, `simpson` | yes | yes |
 
 The core keeps the native GiAC operations: `diff`, `integrate`, `limit`,
 `sum`, `product`, `taylor`, `solve`, `factor`, `expand`, `simplify`, `normal`,
@@ -143,7 +143,6 @@ the notation and Show steps.
 
 | Topic | Planned | Notes / dependency |
 |---|---|---|
-| Show steps | chains for the 32 operations above marked `—` | first the basic ones: lines/planes, `partialfractions`, `trigexpand`, statistics, numerical, `eigenvectors`, `gramschmidt`, `columnspace`, `rowspace`, `multiintegrate`, `averagevalue`, `centerofmass`, `surfacearea`, `errorprop`, `lagrange`, `relatedrates` |
 | ODEs | `separable`, `firstorderlinear`, `secondorder`, `byundeterminedcoefficients`, `byvariationofparameters`, `cauchyEuler`, `bylaplacetransform`, `byseries`, `reduceorder` | over `dsolve`/`OdeSolve`; check each solution numerically |
 | Linear algebra | `lu`, `qr` | decide the representation of a pair of matrices in one result; then linear systems with steps, diagonalization, more factorizations |
 | Calculus1 | session API for one step at a time (`hint`, `rule`, `undo`) | separate from the complete chains; visualization as data for the UI, not in the engine |
