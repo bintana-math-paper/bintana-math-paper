@@ -77,58 +77,57 @@ their answer checks, formula cards, Catalog entries and tests, not as
 giac-flow student commands.
 
 
-## Estado actual (corte)
+## Current state (cut)
 
-- **Temas y operaciones**: `vectorcalculus` (derivadas direccionales, plano
-  tangente, `implicitdiff` con punto/parciales, linealización, regla de la
-  cadena, cambio de variables, test de segunda derivada, producto triple,
-  integrales múltiples, promedio, centro de masa, área de superficie, error,
-  Lagrange, razones relacionadas, rectas y planos, `unit`, `proj`, `angle`);
-  `linearalgebra` (`rref`, `rank`, `trace`, `nullspace`, `eigenvalues`,
-  `eigenvectors`, `characteristicpoly`, `gramschmidt`, `columnspace`,
-  `rowspace`); `precalculus` (`midpoint`, `slope`, `distance`,
+- **Topics and operations**: `vectorcalculus` (directional derivatives,
+  tangent plane, `implicitdiff` with a point/partials, linearization, chain
+  rule, change of variables, second derivative test, triple product, multiple
+  integrals, average value, center of mass, surface area, error propagation,
+  Lagrange multipliers, related rates, lines and planes, `unit`, `proj`,
+  `angle`); `linearalgebra` (`rref`, `rank`, `trace`, `nullspace`,
+  `eigenvalues`, `eigenvectors`, `characteristicpoly`, `gramschmidt`,
+  `columnspace`, `rowspace`); `precalculus` (`midpoint`, `slope`, `distance`,
   `completesquare`); `algebra` (`partialfractions`, `trigexpand`);
   `statistics` (`correlation`, `normalpdf`, `normalcdf`, `binomialpdf`);
   `numerical` (`trapezoid`, `simpson`).
-- **Respuestas**: todas las operaciones `Worked` calculan con GiAC o en la capa
-  JS y se comprueban con números antes de mostrarse; las que ya existían en el
-  core (`implicitdiff` clásico, `grad`, `jacobian`, `taylor`, `dsolve`, …)
-  siguen siendo del core.
-- **Catálogo y paleta**: cada operación tiene `Catalog.functions` con ejemplo y
-  respuesta comprobada, tarjeta de fórmula (`Worked.formulaCard`) y, por tema,
-  botones en la paleta.
-- **Show steps**: cadenas propias para `dirderiv`, `tangentplane` y una parte
-  básica del resto (`implicitdiff` con punto, `linearize`, `chainrule`,
+- **Answers**: every `Worked` operation computes with GiAC or in the JS layer
+  and is checked with numbers before it is shown; the operations that already
+  existed in the core (the classic `implicitdiff`, `grad`, `jacobian`,
+  `taylor`, `dsolve`, …) stay in the core.
+- **Catalog and palette**: every operation has a `Catalog.functions` entry
+  with an example and checked answer, a formula card (`Worked.formulaCard`)
+  and, per topic, palette buttons.
+- **Show steps**: chains of its own for `dirderiv`, `tangentplane` and a basic
+  part of the rest (`implicitdiff` with a point, `linearize`, `chainrule`,
   `changevars`, `secondderivtest`, `tripleproduct`, `distance`, `midpoint`,
-  `slope`, `completesquare`, `unit`, `proj`, `angle`, `rref`, `rank`, `trace`,
-  `nullspace`, `eigenvalues`, `characteristicpoly`).  Las demás operaciones
-  muestran respuesta y tarjeta de fórmula, pero todavía no cadena en Show
-  steps.
-- **Pruebas**: `tests/tests/MathPaperTest.js` cubre respuestas, errores,
-  catálogo, paleta y las cadenas básicas; `tests/parity.sh` sigue en 437 casos
-  iguales; `tests/ui.sh` cubre la ventana.
+  `slope`, `completesquare`, `unit`, `proj`, `angle`, `rref`, `rank`,
+  `trace`, `nullspace`, `eigenvalues`, `characteristicpoly`).  The other
+  operations show the answer and formula card, but no Show steps chain yet.
+- **Tests**: `tests/tests/MathPaperTest.js` covers answers, errors, the
+  catalog, the palette and the basic chains; `tests/parity.sh` stays at 437
+  same cases; `tests/ui.sh` covers the window.
 
-## Plan a largo plazo
+## Long-term plan
 
-1. **Completar Show steps** de las operaciones `Worked` que faltan
+1. **Finish Show steps** for the remaining `Worked` operations
    (`multiintegrate`, `averagevalue`, `centerofmass`, `surfacearea`,
-   `errorprop`, `lagrange`, `relatedrates`, rectas/planos, `eigenvectors`,
-   `gramschmidt`, `columnspace`, `rowspace`, estadística y numéricos).
-2. **ODEs**: métodos de `Student[ODEs]` sobre `dsolve`/`OdeSolve`
-   (separables, primer orden lineal, segundo orden, coeficientes
-   indeterminados, variación de parámetros, Laplace, series), con
-   comprobación numérica de la solución.
-3. **Linear algebra**: `LU` y `QR` cuando se decida cómo representar el par de
-   matrices; sistemas lineales con pasos; diagonalización; más factorizaciones.
-4. **Calculus1**: API de sesión para un paso a la vez (`Hint`, `Rule`, `Undo`),
-   separada de las cadenas completas; visualización como datos para la UI, no
-   en el motor.
-5. **Statistics**: estadística descriptiva (con decisión explícita sobre
-   muestra/población), distribuciones (CDF/PDF/cuantiles), pruebas de hipótesis
-   y tablas.
-6. **Numerical analysis**: búsqueda de raíces (bisección, Newton, secante),
-   interpolación, métodos de EDO (Euler, Runge-Kutta), tablas de iteraciones.
-7. **Core giac-flow**: mantenerlo puro (sin operaciones de alumno); mejorar
-   cadenas nativas que falten (`gcd`, `lcm`, `mod`, etc.) y el corpus.
-8. **Internacionalización**: traducir al español las descripciones nuevas de
-   `Catalog` y `Worked` (`po/es.po`).
+   `errorprop`, `lagrange`, `relatedrates`, lines and planes, `eigenvectors`,
+   `gramschmidt`, `columnspace`, `rowspace`, statistics and numerical).
+2. **ODEs**: `Student[ODEs]` methods over `dsolve`/`OdeSolve` (separable,
+   first-order linear, second order, undetermined coefficients, variation of
+   parameters, Laplace, series), with numerical checks of the solution.
+3. **Linear algebra**: `LU` and `QR` once the representation of the pair of
+   matrices is decided; linear systems with steps; diagonalization; more
+   factorizations.
+4. **Calculus1**: a session API for one step at a time (`Hint`, `Rule`,
+   `Undo`), separate from the complete chains; visualization as data for the
+   UI, not in the engine.
+5. **Statistics**: descriptive statistics (with an explicit choice of sample
+   or population), distributions (CDF/PDF/quantiles), hypothesis tests and
+   tables.
+6. **Numerical analysis**: root finding (bisection, Newton, secant),
+   interpolation, ODE methods (Euler, Runge-Kutta), iteration tables.
+7. **Core giac-flow**: keep it pure (no student operations); improve missing
+   native chains (`gcd`, `lcm`, `mod`, etc.) and the corpus.
+8. **Internationalization**: translate the new `Catalog` and `Worked`
+   descriptions into Spanish (`po/es.po`).
