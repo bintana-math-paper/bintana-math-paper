@@ -26,7 +26,7 @@ export class RegionFormatForm extends Form {
         dlg.selectedStyleName = "";
         dlg.accepted = false;
         dlg.syncing = true;
-        dlg.Text = "Borders and shading";
+        dlg.Text = Locale.Text("Borders and shading");
         dlg.Modal = true;
         dlg.fill();
         dlg.syncing = false;
@@ -66,8 +66,9 @@ export class RegionFormatForm extends Form {
             Document.builtinRegionStyleNames().indexOf(matched) < 0)
             this.StyleName.Text = matched;
         if (this.selectedCount > 1)
-            this.LblHint.Text = "Applies to the " + this.selectedCount +
-                                " selected regions.  Check their sides, width, color and padding; the fill sits behind them.";
+            this.LblHint.Text = Locale.Text(
+                "Applies to the {0} selected regions.  Check their sides, width, color and padding; the fill sits behind them.",
+                this.selectedCount);
         this.updateStyleInfo();
         this.updateDeleteButton();
         this.Preview.Redraw();
@@ -195,8 +196,8 @@ export class RegionFormatForm extends Form {
     BtnSaveStyle_Click() {
         const name = Document.customRegionStyleName(this.StyleName.Text);
         if (!name) {
-            this.LblStyleInfo.Text =
-                "Write a custom style name; the built-in names are reserved.";
+            this.LblStyleInfo.Text = Locale.Text(
+                "Write a custom style name; the built-in names are reserved.");
             return;
         }
         const frame = this.frameFromFields();
@@ -205,8 +206,8 @@ export class RegionFormatForm extends Form {
             spec.frame = frame;
         const value = Document.regionStyleValue(spec);
         if (!value) {
-            this.LblStyleInfo.Text =
-                "Set a border or background fill before saving.";
+            this.LblStyleInfo.Text = Locale.Text(
+                "Set a border or background fill before saving.");
             return;
         }
         const styles = Document.regionStylesValue(this.document.regionStyles);

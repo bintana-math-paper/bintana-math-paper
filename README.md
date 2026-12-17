@@ -46,6 +46,12 @@ force =
 `F1` lists every key.  [Requirements and run](#requirements-and-run) builds
 the giacflow library and starts the application.
 
+On a Spanish desktop the main window, menus, formula and text editor forms,
+Preferences, Document properties, Borders and shading and the shortcut sheet
+speak Spanish from `po/es.po`; the remaining region dialogs and dynamic
+status messages are still being translated.  The `.mpaper` format itself
+stays English.
+
 ## What works
 
 - A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, templates, examples, Open…, Import spreadsheet…, Save

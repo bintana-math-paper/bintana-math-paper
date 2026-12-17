@@ -2428,6 +2428,22 @@ checkbox is runtime selection only (never saved); while any region is picked
 the toolbar button becomes **Copy picked** and writes just those regions,
 otherwise **Copy all** writes the page.
 
+### `po/es.po`
+
+The Spanish catalogue is read by the runtime from the project's `po/`
+directory and chosen from the desktop's language (`g_get_language_names`, so
+`es_AR` finds `es.po`).  The first slice covers the prose declared in
+`PaperForm.form` (menus, toolbar, format bar and welcome page),
+`MathRegion.form`, `TextRegion.form`, `PreferencesForm.form`,
+`DocumentForm.form`, `RegionFormatForm.form` and `ShortcutsForm.form`, the
+shortcut descriptions wrapped in `Locale.Text` in `ShortcutsForm.sections`,
+and the messages already using `Locale.Text` or `Message.*`.  Other region
+forms and dynamic status strings still fall back to English; the catalogue
+is meant to be completed as those move behind `Locale.Text`.  The tests set
+`LANGUAGE=C` so their English assertions stay stable; the `language` UI phase
+switches `Locale.Current` to `es` and checks both `Locale.Text` and a form
+loaded from the catalogue.
+
 ## Rendering and evaluation details
 
 - The source is linear; the 2D tree is a view.  A source that `MathAst` cannot

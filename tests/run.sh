@@ -8,6 +8,9 @@
 # the person's desktop even with DISPLAY pointed at Xvfb.
 set -euo pipefail
 
+# The suite asserts English UI text; the app ships a Spanish catalogue.
+export LANGUAGE=C
+
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BINTANA=${BINTANA:-$(dirname "$ROOT")/bintana/build/bintana}
 

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Spanish catalogue, first part.**  `po/es.po` now translates the main
+  window and its menus, toolbar, format bar and welcome page, the formula and
+  text editor forms, Preferences, Document properties, Borders and shading
+  and the Help > Keyboard shortcuts sheet (with its section prose wrapped in
+  `Locale.Text`), plus the messages already using `Locale.Text` or
+  `Message.*`.  Other region forms and dynamic status messages still fall
+  back to English.  The suite forces `LANGUAGE=C` for its English assertions,
+  and the `language` UI phase switches `Locale.Current` to `es` to check both
+  `Locale.Text` and a form built from the catalogue.
 - **Accessibility and shortcut-sheet follow-up.**  The formula canvas and the
   palette filter carry accessible names, a focused Pages thumbnail draws an
   inner focus ring, and Help > Keyboard shortcuts now lists `Ctrl+3`, image

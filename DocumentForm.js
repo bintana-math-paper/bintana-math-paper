@@ -22,7 +22,7 @@ export class DocumentForm extends Form {
         dlg.onAccept = onAccept;
         dlg.closed = false;
         dlg.syncing = true;
-        dlg.Text = "Document properties";
+        dlg.Text = Locale.Text("Document properties");
         dlg.Modal = true;
 
         const page = Document.pageOf(document);

@@ -15,7 +15,7 @@ set -euo pipefail
 
 if [[ ${BINTANA_CONVERSION_CHILD:-} != 1 ]]; then
     exec xvfb-run -a -s "-screen 0 1440x900x24" \
-        env -u WAYLAND_DISPLAY GDK_BACKEND=x11 BINTANA_CONVERSION_CHILD=1 "$0" "$@"
+        env -u WAYLAND_DISPLAY GDK_BACKEND=x11 LANGUAGE=C BINTANA_CONVERSION_CHILD=1 "$0" "$@"
 fi
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

@@ -4195,8 +4195,29 @@ const phases = [
     ["zoomScroll", phaseZoomScroll],
     ["badFormula", phaseBadFormula],
     ["snippets", phaseSnippets],
-    ["syntax", phaseSyntax]
+    ["syntax", phaseSyntax],
+    ["language", phaseLanguage]
 ];
+
+/* The Spanish catalogue: a form built under it gets its declared prose
+ * translated, and the shortcut sheet's own prose follows the locale. */
+function* phaseLanguage(form) {
+    const previous = Locale.Current;
+    Locale.Current = "es";
+    eq("the Spanish catalogue is in use", Locale.Current, "es");
+    eq("Locale.Text reads the catalogue",
+       Locale.Text("Math formula editor"), "Editor de fórmulas matemáticas");
+    const sheet = new ShortcutsForm();
+    eq("a form built under Spanish translates its title",
+       sheet.Text, "Atajos de teclado");
+    eq("its buttons translate too", sheet.BtnClose.Text, "Cerrar");
+    const sections = ShortcutsForm.sections;
+    eq("the shortcut section heading is translated", sections[0][0], "Papel");
+    eq("the shortcut prose is translated",
+       sections[0][1][0][1], "Nuevo papel");
+    Locale.Current = previous;
+    eq("the previous catalogue is restored", Locale.Current, previous);
+}
 
 function report() {
     for (const line of failures) Console.WriteLine("FAIL " + line);

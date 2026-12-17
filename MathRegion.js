@@ -86,7 +86,7 @@ class MathRegion extends Component {
             this.inlineResult = "";
             ResultView.Visible = false;
             Output.Visible = true;
-            Output.Text = "Error: " + data.error;
+            Output.Text = Locale.Text("Error: {0}", data.error);
             this.resizeEditor();
             MathCanvas.Redraw();
             return;
@@ -201,8 +201,8 @@ class MathRegion extends Component {
                 Input.Visible = false;
             Preview.Visible = false;
             MathCanvas.Visible = true;
-            Btn2D.Text = "Text";
-            Btn2D.Tooltip = "Switch to the linear source editor";
+            Btn2D.Text = Locale.Text("Text");
+            Btn2D.Tooltip = Locale.Text("Switch to the linear source editor");
             BtnFraction.Visible = true;
             BtnPower.Visible = true;
             BtnRoot.Visible = true;
@@ -237,7 +237,7 @@ class MathRegion extends Component {
         MathCanvas.Visible = false;
         Preview.Visible = true;
         Btn2D.Text = "2D";
-        Btn2D.Tooltip = "Edit this formula as 2D math";
+        Btn2D.Tooltip = Locale.Text("Edit this formula as 2D math");
         BtnFraction.Visible = false;
         BtnPower.Visible = false;
         BtnRoot.Visible = false;

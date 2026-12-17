@@ -345,8 +345,7 @@ export class PaperMenus {
                 form.importXlsx(path, point);
                 continue;
             }
-            Message.Warning("This file is not a paper, a table, " +
-                            "a spreadsheet or an image: {0}",
+            Message.Warning("This file is not a paper, a table, a spreadsheet or an image: {0}",
                             Path.Name(path));
         }
     }
@@ -1810,8 +1809,7 @@ export class PaperMenus {
     static MnuHelpAbout_Click(form) {
         AboutBox.Show({
             Name: "Math Papper",
-            Summary: Locale.Text("A calculation paper: text, live math with units, " +
-                                   "plots, solve blocks and ODEs."),
+            Summary: Locale.Text("A calculation paper: text, live math with units, plots, solve blocks and ODEs."),
             Copyright: "GPL-2.0-or-later",
             Website: "https://github.com/bintana-math-paper/bintana-math-paper",
             Icon: "accessories-calculator"
