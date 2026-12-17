@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Accessibility and shortcut-sheet follow-up.**  The formula canvas and the
+  palette filter carry accessible names, a focused Pages thumbnail draws an
+  inner focus ring, and Help > Keyboard shortcuts now lists `Ctrl+3`, image
+  crop, formula selection/drag/subscript keys and all undo/redo spellings.
+  The README stays text-first with no screenshot; the `commands` UI phase
+  checks the shortcut sheet.
 - **The formula editor takes composed text, and Pages/Properties work from
   the keyboard and a reader.**  The 2D canvas has `InputMethod` on:
   `TextInput` delivers dead-key accents and composed characters as one

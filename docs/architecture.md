@@ -327,8 +327,9 @@ region page, `Document.addPage`/`removePage`/`movePage` shift or remap the later
 **Insert > New page** appends a page with the insertion crosshair on it
 instead of adding a hidden anchor.  In the **Pages** tab,
 thumbnails are focusable DrawingAreas named *Page n* (Return or Space goes to
-the page) and each page's Before/After, arrow, duplicate and remove buttons
-carry an accessible name and stay in the tab order.
+the page, and a focused thumbnail draws an inner blue focus ring on
+GotFocus/LostFocus) and each page's Before/After, arrow, duplicate and remove
+buttons carry an accessible name and stay in the tab order.
 `PaperRegions.insertPage` inserts a blank page before/after a thumbnail,
 `duplicatePage` clones that page's regions onto a new page (text copies its
 visible slice as a standalone story; tags and locks do not travel),
@@ -1454,7 +1455,8 @@ for each slot) or an editing action (`@fraction`, `@sum`, `@plot`,
 `MathEdit.placeTemplate`), to open prose (a letter or a symbol), or starts a
 new formula at the crosshair with `Catalog.templateOf(insert)`.  A filter
 at the top of the palette (`filterPalette`) hides the buttons whose label and
-description do not match and opens the group that does.
+description do not match and opens the group that does; its filter box is
+named *Filter the palette* for a screen reader.
 `MathRegion.hoverHelpAt` asks the paper's `definitionOf` for a name the paper
 defines, and a Ctrl+click on it (a press that does not become a drag) calls
 `goToDefinition`, which selects and reveals the defining region.
@@ -1603,7 +1605,7 @@ with dead-key accents and compositions as one character and punctuation
 mapped back to the key names the editor's `KeyPress` reads; `Preedit` is
 drawn underlined at the caret until committed, and `SetCaret` gives the input
 method the caret's position.  `MathCanvas_LostFocus` drops a half-composed
-preedit.
+preedit, and the canvas is named *Math formula editor* for a screen reader.
 
 Inside a formula, the signs are editable too: a fraction bar and a binary
 operator are slots of their own, so clicking one highlights it and typing

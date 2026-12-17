@@ -15,6 +15,7 @@ export class PaperPalette {
         const search = new TextBox();
         search.Placeholder = "Filter the palette";
         search.Tooltip = "Show the buttons whose label or description matches";
+        search.AccessibleName = "Filter the palette";
         search.On("Change", () => form.filterPalette(search.Text));
         form.PaletteHost.Add(search);
         form.paletteSearch = search;

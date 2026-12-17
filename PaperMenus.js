@@ -1194,6 +1194,8 @@ export class PaperMenus {
             area.AccessibleName = "Page " + n;
             area.Focusable = true;
             const at = n;
+            area.On("GotFocus", () => area.Redraw());
+            area.On("LostFocus", () => area.Redraw());
             area.On("KeyPress", (key) => {
                 if (key === "Return" || key === "KP_Enter" ||
                     key === "space" || key === "KP_Space") {
@@ -1219,6 +1221,12 @@ export class PaperMenus {
                     p.Color = "#3584e4";
                     p.LineWidth = 2;
                     p.Rectangle(1, 1, width - 2, height - 2);
+                    p.Stroke();
+                }
+                if (area.Focused) {
+                    p.Color = "#1c71d8";
+                    p.LineWidth = 2;
+                    p.Rectangle(3, 3, width - 6, height - 6);
                     p.Stroke();
                 }
             });

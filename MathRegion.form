@@ -292,6 +292,7 @@
       "properties": {
         "Visible": false,
         "Focusable": true,
+        "AccessibleName": "Math formula editor",
         "Height": 60,
         "HExpand": true,
         "Tooltip": "Click a term and type. Ctrl+drag moves it, Ctrl+Shift+drag copies it. Ctrl+C/X/V copy, cut, paste. Shift+arrow or drag a handle selects. / fraction, ^ power, + - * operator."

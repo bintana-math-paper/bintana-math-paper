@@ -267,6 +267,35 @@ function* phaseCommands(form) {
     ]), path);
     yield;
 
+    /* Help > Keyboard shortcuts: the sheet opens, and its text names the
+     * menu tabs, crop and the formula selection/drag/subscript keys. */
+    const shortcutLines = [];
+    for (const section of ShortcutsForm.sections)
+        for (const entry of section[1])
+            shortcutLines.push(entry[0] + ": " + entry[1]);
+    const shortcutText = shortcutLines.join("\n");
+    check("the shortcut sheet names all three sidebar tabs",
+          shortcutText.indexOf("Ctrl+1 / 2 / 3: Palette, pages, properties") >= 0,
+          shortcutText);
+    check("the shortcut sheet lists crop and formula selection keys",
+          shortcutText.indexOf("C: Crop the selected image") >= 0 &&
+          shortcutText.indexOf("Shift+arrow / drag a handle") >= 0 &&
+          shortcutText.indexOf("Ctrl+drag / Ctrl+Shift+drag") >= 0 &&
+          shortcutText.indexOf(". or _") >= 0 &&
+          shortcutText.indexOf("Ctrl+Shift+Z") >= 0,
+          shortcutText);
+    check("the shortcut sheet says any edge or corner handle resizes",
+          shortcutText.indexOf("edge or corner") >= 0, shortcutText);
+    form.MnuHelpShortcuts.Click();
+    const shortcutDlg = yield* nextForm(form);
+    check("Help > Keyboard shortcuts opens its sheet",
+          !!shortcutDlg && shortcutDlg.Text === "Keyboard shortcuts",
+          shortcutDlg ? shortcutDlg.Text : "no active form");
+    if (shortcutDlg) {
+        shortcutDlg.BtnClose.Click();
+        yield* backTo(form);
+    }
+
     form.setPageZoom(1);
     form.PageCanvas_KeyPress("plus", false, false, false);
     yield;
@@ -1717,6 +1746,8 @@ function* phaseInlineMath(form) {
           String(pop.view.Input.Text).indexOf("é") >= 0 &&
           pop.view.preedit === null,
           String(pop.view.Input.Text));
+    eq("the formula canvas names itself for a screen reader",
+       pop.view.MathCanvas.AccessibleName, "Math formula editor");
     pop.view.applySource("c^2");
     pop.view.MathCanvas_KeyPress("Return", false, false, false);
     yield;
@@ -1883,6 +1914,8 @@ function* phasePalette(form) {
     yield;
     check("the sidebar palette is visible", form.sidebarVisible === true,
           String(form.sidebarVisible));
+    eq("the palette filter names itself for a screen reader",
+       form.paletteSearch.AccessibleName, "Filter the palette");
 
     function* crosshair(x, y) {
         const point = canvasPoint(form, 1, x, y);

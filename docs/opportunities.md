@@ -91,8 +91,8 @@ the rest are ordered by what they cost against what they return.
 |---|---|---|
 | D1 | The test count in `plan.md` said 128; the suite has 163. | **Done** |
 | D2 | The module map called the matrix eigenvalues symmetric, while non-symmetric and complex spectra are implemented. | **Done** |
-| D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | **Partial**: the contents list and “Getting started” are there; a screenshot remains. |
-| D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys and says any edge or corner handle resizes. | Started |
+| D3 | The README is 940 lines long; a short “Getting started” would help the first ten minutes. | **Done**: contents list and “Getting started” are there; the README stays text-first with no screenshot. |
+| D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys. | **Done**: the dialog adds the three sidebar tabs (`Ctrl+1 / 2 / 3`), image crop, formula selection/drag/subscript and undo/redo spellings, and says any edge or corner handle resizes; `commands` checks the sheet. |
 | D5 | A release note (version, date, what changed) is missing; `project.btp` says `0.1`. | **Done**: `CHANGELOG.md` has the 0.1 entry, linked from the README. |
 
 ## E. Correctness of the calculation layer
@@ -165,16 +165,17 @@ opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
 | F32 | **A resize could leave the page, and `snapEdge` ignored the squared paper and baseline grid**. | `SheetInput.js`, `Document.snapEdge` | XS | **Done**: each resized box stays within its page and edges meet the grid/baseline under the same Snap switches as dragging, without a guide line for a grid snap; `testGuidesAndSnap`, `guides` UI phase |
 | F33 | **Plot exports dropped saved settings, and new tables started with Spanish headers**: LaTeX and MathML wrote only the expression and x range, while the y range, equal scale, pi marks, labels, axis names, curve styles and legend were lost. | `Latex.js`, `Mathml.js`, `Plot.js`, `PaperForm.js` | S | **Done**: `Plot.description` writes every saved plot setting in both exports, and new tables use `Locale.Text` for their *Column 1* / *Column 2* headers; `testPlotFormat`, `regions` UI phase |
 | F34 | **The formula editor ignored the desktop input method** and the Pages/Properties panel was not keyboard- and reader-accessible. | `MathRegion.js`, `MathCanvasUI.js`, `PaperMenus.js`, `PaperProperties.js` | S | **Done**: 2D text arrives through `InputMethod` (`TextInput`, underlined `Preedit`, `SetCaret` for candidates), Pages thumbnails take focus and open with Return/Space, page tool buttons stay focusable and named, Properties captions use `Label.For` and `AccessibleName`; `tests/typing.sh`, `inline`/`pagesOps`/`framePanel` UI phases |
+| F35 | **The formula canvas and palette filter had no accessible name**, and a keyboard-focused Pages thumbnail had no visible focus ring. | `MathRegion.form`, `PaperPalette.js`, `PaperMenus.js` | XS | **Done**: both controls carry an accessible name, and a focused thumbnail draws an inner blue ring on GotFocus/LostFocus; `inline`/`palette`/`pagesOps` UI phases |
 
 ## Suggested order
 
-1. **UI polish and docs**: D3's screenshot, D4's remaining shortcut audit and
-   A18/B4's Spanish catalogue.
+1. **Spanish catalogue**: A18/B4's UI translation, now the largest visible
+   gap; table headers already use `Locale.Text`.
 2. **Structure**: C2's remaining large modules (`Scene3D`, `Document`, `Pdf`,
    `Numeric`, `Plot3D`, `Engine`) and a UI region-capability descriptor.
 3. **Scale**: C8's CI breadth/cache and B12's packaging of the step engine.
-4. **Deferred**: the Spanish catalogue's full translation is the largest
-   single task; the symbolic menu is done (B7).
+4. **Done**: accessibility, shortcut-sheet and README polish (F32–F35,
+   D3/D4); the symbolic menu is done (B7).
 
 Every item that changes what a person sees should land with its README line,
 its documentation line and the test that pins it, as the repository rules ask.

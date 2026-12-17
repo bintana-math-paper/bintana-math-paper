@@ -16,7 +16,7 @@ export class ShortcutsForm extends Form {
                 ["Ctrl+P", "Print"], ["Ctrl+W", "Close the paper"], ["Ctrl+Q", "Quit"],
                 ["Ctrl+F", "Find"], ["F3 / Ctrl+Shift+G", "Find next"], ["F9 / Ctrl+R", "Calculate now"],
                 ["Ctrl+Plus / Ctrl+Minus / Ctrl+0", "Zoom in, out, actual size"],
-                ["Ctrl+1 / 2", "Palette, pages"],
+                ["Ctrl+1 / 2 / 3", "Palette, pages, properties"],
                 ["Ctrl+,", "Preferences"], ["F1 / Ctrl+?", "This list"]]],
             ["On the sheet", [
                 ["Click", "Select a region, or put the crosshair on blank paper"],
@@ -27,9 +27,11 @@ export class ShortcutsForm extends Form {
                 ["Drag", "Move a region; a handle on an edge or corner resizes it"],
                 ["Shift+drag", "Move without being drawn to margins and regions"],
                 ["Shift+click", "Add a region to the selection"],
+                ["C", "Crop the selected image"],
                 ["Ctrl+G / Ctrl+Shift+U", "Group / ungroup the selection"],
                 ["Ctrl+Shift+B", "Borders and shading of the selected region(s)"],
                 ["Ctrl+Shift+C / Ctrl+Shift+V", "Copy / paste the region format"],
+                ["Ctrl+Shift+T", "Tag the selected region"],
                 ["Ctrl+Alt+L / C / R", "Align left edges / horizontal centers / right edges"],
                 ["Ctrl+Alt+T / M / B", "Align top edges / vertical centers / bottom edges"],
                 ["Ctrl+Alt+H / V", "Distribute horizontally / vertically"],
@@ -55,10 +57,15 @@ export class ShortcutsForm extends Form {
                 ["Insert", "Swap the caret to the other side"],
                 ["Ctrl+G", "Greek letter of the Roman one before the caret"],
                 ["Ctrl+Shift+P", "π"], ["Ctrl+Space", "Complete a name"],
+                ["Shift+arrow / drag a handle", "Extend the selection"],
+                ["Ctrl+drag / Ctrl+Shift+drag", "Move / copy the selected expression"],
+                ["Backspace / Delete", "Remove the selection, or go to an operator"],
+                [". or _", "Start a literal subscript in a name"],
                 ["Hover a name", "Its value and the region that defines it"],
                 ["Ctrl+click a name", "Go to its definition"],
                 ["Ctrl+C / X / V", "Copy, cut, paste"],
-                ["Ctrl+Z / Ctrl+Y", "Undo, redo"], ["Enter", "Done; crosshair on the next line"],
+                ["Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y", "Undo, redo"],
+                ["Enter", "Done; crosshair on the next line"],
                 ["Esc", "Done"]]],
             ["In text", [
                 ["Ctrl+B / Ctrl+I", "Bold / italic"],
@@ -76,7 +83,8 @@ export class ShortcutsForm extends Form {
                 ["Ctrl+Home / Ctrl+End", "Start / end of the text"],
                 ["Shift+move", "Select"], ["Double / triple click", "Select a word / paragraph"],
                 ["Ctrl+A", "Select all"], ["Ctrl+C / X / V", "Copy, cut, paste"],
-                ["Ctrl+Z / Ctrl+Y", "Undo, redo"], ["Ctrl+G", "Greek letter"],
+                ["Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y", "Undo, redo"],
+                ["Ctrl+G", "Greek letter"],
                 ["Esc", "Done"]]]
         ];
     }

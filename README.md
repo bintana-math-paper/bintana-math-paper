@@ -1281,9 +1281,11 @@ formula that still does not parse warns and keeps the editor open; the paper
 keeps its last valid source and Save refuses until the formula is fixed.
 Click a token (or inside a number for a character caret), type, and use:
 
-- `/`, `^`, `+`, `-`, `*`, `=` to wrap the selected term;
+- `/`, `^`, `+`, `-`, `*`, `=`, `\` and `'` wrap the selected term;
 - `a/b`, `x²`, `√`, `∫`, `∑`, matrix in the header for templates;
 - `BackSpace` and arrows for editing; `Tab` to walk slots;
+- dead keys and composed characters arrive as one symbol through the input
+  method; `.` or `_` starts a literal subscript in a name;
 - `Shift`+arrow or drag a selection handle to select a range;
 - `Ctrl`+drag to move, `Ctrl+Shift`+drag to copy, with a ghost;
 - `Ctrl+C`, `Ctrl+X`, `Ctrl+V` for expressions;
