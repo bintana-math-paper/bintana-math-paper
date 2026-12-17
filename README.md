@@ -279,9 +279,11 @@ the giacflow library and starts the application.
   sheet.  The sheet is the editor: click selects, drag moves (anywhere on the
   page: a formula or a paragraph laid out to the margin gives up the width
   it does not draw in as it nears the right edge), a formula is boxed by its
-  ink (its source and the result drawn after the `=`, not the page width), the
-  handle resizes a plot
-  or a text block, and `Delete` removes.  A moved region is **drawn to the
+  ink (its source and the result drawn after the `=`, not the page width),
+  text, plots, separators, 3D plots and images show eight resize handles on
+  their edges and corners (auto-height text shows the four corners and the
+  left/right edges, since its height follows its text; fixed-height text also
+  shows the top and bottom ones), and `Delete` removes.  A moved region is **drawn to the
   margins** (which hold it twice as far as anything else), to the other
   regions' left and right edges, to the tops of those beside it and to the
   places just above or below those in its column, to the squared paper's
@@ -289,7 +291,8 @@ the giacflow library and starts the application.
   guide shows the line it met, and **Shift** moves freely.  A framed region
   snaps by its visible outer edge (frame padding plus half the border's
   stroke width), so the border meets the guide instead of protruding past
-  it; the same applies to the right-edge resize snap.  A region repeated
+  it; resizing any edge snaps it the same way to its margin, the other
+  regions' matching edges and the guides, and **Shift** resizes freely.  A region repeated
   on every page is a snap target on every page, and the status bar marks a
   selected repeated region.  **View > Guides**
   adds vertical/horizontal guides (in mm from the page edge), clears them and
@@ -338,8 +341,7 @@ the giacflow library and starts the application.
   the Text menu, never from Borders and shading.  **Copy region format**
   (**Ctrl+Shift+C**) and **Paste region format** (**Ctrl+Shift+V**) repeat a
   region's borders and shading on other selected regions.
-  *Region > Bring to front* and *Region > Send to back* change the stacking order.  A resized region's right edge meets the margin the same
-  way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
+  *Region > Bring to front* and *Region > Send to back* change the stacking order.  Any resized edge meets its margin, the other regions' matching edges and the guides the same way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
   **Region settings…** button does the same.  The dialog's **Cancel** puts
   the region back as it was; **Close** keeps the changes.  **Insert > New

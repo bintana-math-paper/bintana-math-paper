@@ -2,14 +2,26 @@
 
 ## Unreleased
 
+- **Every resizable region gets eight resize handles.**  Text, plots,
+  separators, 3D plots and images now show handles on all four edges and
+  corners (`SheetGeometry.sheetHandlePoints`), not only images; auto-height
+  text keeps the four corners and left/right edges because its height follows
+  the wrapped text, while fixed-height text and linked frames before the last
+  show all eight.  Resizing any side or corner snaps through
+  `Document.snapEdge` to that side's margin, the other regions' matching
+  edges and guides on its axis (`snapRight` remains the right-edge wrapper),
+  including top/bottom snapping for fixed-height text.  Fixed-height
+  standalone text now accepts vertical resizing too.  Covered by `snapEdge`
+  in `testGuidesAndSnap`, eight plot handles in `commands`, and corner/edge
+  handles, left snap and fixed-height bottom snap in `guides`.
 - **Frames snap by their visible outer border.**  A region with a frame now
   expands its snap box by `Document.frameOutsets` (padding plus half each
   present side's stroke width) and other regions are measured by
-  `SheetGeometry.outerRect`, both when dragging and when snapping the right
-  edge during resize.  The border now meets guides, margins and other frames
-  instead of protruding past them by the padding.  Covered by
-  `Document.frameOutsets` in `testRegionStyles` and all three built-in frame
-  styles plus right-edge resize in the `guides` UI phase.
+  `SheetGeometry.outerRect`, both when dragging and when snapping resized
+  edges.  The border now meets guides, margins and other frames instead of
+  protruding past them by the padding.  Covered by `Document.frameOutsets` in
+  `testRegionStyles` and all three built-in frame styles plus right-edge
+  resize in the `guides` UI phase.
 - **Paste at the clicked sheet point.**  Pasting a region or a page now
   lands where the pointer last clicked on the sheet — a left click on a
   blank spot (the insertion crosshair) or the right-click point that opened

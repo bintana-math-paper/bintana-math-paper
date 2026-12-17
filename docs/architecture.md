@@ -1601,18 +1601,23 @@ within six screen pixels (twice that for a margin, half for the grid), unless
 Shift is held, and `snapGuides` draws the lines met; `snapContext` is computed
 once per drag and carries the paper's `snap` switches, `guides` and
 `baselineGrid`, with other regions measured by `SheetGeometry.outerRect` so a
-framed region's outer border is what they align to.  A dragged or right-edge
-resized region's own box is expanded by `Document.frameOutsets` (frame
-padding plus half each present border's stroke width) before snapping and
-contracted back after, so a frame's visible border, not its content box,
-meets the guide.)  `SheetView.drawGuides`/`drawBaselineGrid` draw the custom
-guides and baseline grid on the sheet only; they never print.  **View >
-Guides** adds/clears guides and toggles the baseline grid; **View > Snap**
-toggles each snap source.  The handles resize the
-selection: a plot or a text block keeps the bottom-right one (its right edge
-meets the margin and the other right edges, `Document.snapRight`), while an
-image shows eight, on its edges and corners, and either side or corner
-moves (`sheetHandleAt` returns which), the arrows nudge it
+framed region's outer border is what they align to.  A dragged or resized
+region's own box is expanded by `Document.frameOutsets` (frame padding plus
+half each present border's stroke width) before snapping and contracted back
+after, so a frame's visible border, not its content box, meets the guide;
+both dragging (`Document.snapMove`) and each resized edge
+(`Document.snapEdge`, with `snapRight` the right-edge wrapper) snap to the
+matching margin, objects and guides.)  `SheetView.drawGuides`/
+`drawBaselineGrid` draw the custom guides and baseline grid on the sheet
+only; they never print.  **View > Guides** adds/clears guides and toggles
+the baseline grid; **View > Snap** toggles each snap source.  The handles
+resize the selection: every resizable region (text, plot, separator, 3D plot
+and image) shows the eight around its box from `SheetGeometry.sheetHandlePoints`
+(edge and corner drags, `sheetHandleAt` returns which), except that
+auto-height text leaves out the top and bottom middle handles because its
+height follows the wrapped text — fixed-height text and linked frames before
+the last keep all eight.  Any side or corner drag resizes, and its moved
+edges snap by `snapEdge`; the arrows nudge it
 (`nudgeSelected`, one undo step per run of presses), Ctrl+arrows turn a 3D
 plot (`turnSelected`: its `view` from `Plot3D.chooseView`, 5° or 15°, the
 figure drawn as a draft straight to the sheet while `_plot3dTurning` is set
