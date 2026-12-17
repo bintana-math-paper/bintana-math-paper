@@ -4222,6 +4222,13 @@ function* phaseLanguage(form) {
        Catalog.units.find((unit) => unit.symbol === "km").name, "kilómetro");
     eq("unit hover help is translated", Catalog.help("m"), "metro · Longitud");
     eq("a data summary is translated", Data.summary("", "", ""), "Sin datos");
+    let division = "";
+    try {
+        Numeric.evaluate(MathAst.parse("1/0"));
+    } catch (error) {
+        division = error.message;
+    }
+    eq("a numeric diagnostic is translated", division, "división por cero");
     const sheet = new ShortcutsForm();
     eq("a form built under Spanish translates its title",
        sheet.Text, "Atajos de teclado");

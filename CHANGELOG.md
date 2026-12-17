@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Spanish catalogue: Engine, Numeric and Units diagnostic sentences.**
+  Their error templates go through `Locale.Text` with `{0}` placeholders, so
+  region errors such as division by zero, unknown names, unit mismatches and
+  numeric domain errors follow the desktop language.  `po/es.po` grows to
+  1,835 entries and 26 plural forms; the `language` UI phase checks a numeric
+  diagnostic too.  Lower-level parser, ODE, solve-block and symbolic
+  diagnostics remain as the final optional layer.
 - **Spanish catalogue: unit names and calculation summaries.**  Every unit
   name and quantity from `UnitCatalog` (including prefixed and compound
   forms) and `Catalog.help`'s unit line now follow the locale, and the

@@ -5228,3 +5228,420 @@ msgstr "{0}: n = {1}, media = {2}, desv. = {3}, mediana = {4}, mín = {5}, máx 
 
 msgid "{0}: no numeric values"
 msgstr "{0}: sin valores numéricos"
+
+msgid "\"{0}\" has no expression after :="
+msgstr "\"{0}\" no tiene expresión después de :="
+
+msgid "\"{0}\" is not a variable or function name"
+msgstr "\"{0}\" no es un nombre de variable o función"
+
+msgid "'{0}' is not a number"
+msgstr "'{0}' no es un número"
+
+msgid "'{0}' is not a unit"
+msgstr "'{0}' no es una unidad"
+
+msgid "Calculating…"
+msgstr "Calculando…"
+
+msgid "UnitCatalog: cannot read the definition '{0}'"
+msgstr "UnitCatalog: no se puede leer la definición '{0}'"
+
+msgid "UnitCatalog: {0} is defined twice"
+msgstr "UnitCatalog: {0} está definido dos veces"
+
+msgid "a base that may be negative"
+msgstr "una base que puede ser negativa"
+
+msgid "a base that may be zero"
+msgstr "una base que puede ser cero"
+
+msgid "a compiled expression does not read {0} yet"
+msgstr "una expresión compilada todavía no lee {0}"
+
+msgid "a complex value in two units"
+msgstr "un valor complejo en dos unidades"
+
+msgid "a complex value's digits"
+msgstr "los dígitos de un valor complejo"
+
+msgid "a condition too close to call"
+msgstr "una condición demasiado cercana para decidir"
+
+msgid "a conversion needs a unit after `to`"
+msgstr "una conversión necesita una unidad después de `to`"
+
+msgid "a cross product of vectors that are not 3D"
+msgstr "un producto vectorial de vectores que no son 3D"
+
+msgid "a division by a value that may be 0"
+msgstr "una división por un valor que puede ser 0"
+
+msgid "a divisor that may be zero"
+msgstr "un divisor que puede ser cero"
+
+msgid "a double factorial past 100000"
+msgstr "un doble factorial mayor que 100000"
+
+msgid "a double factorial takes a whole number from 0"
+msgstr "un doble factorial toma un número entero desde 0"
+
+msgid "a factorial past 100000"
+msgstr "un factorial mayor que 100000"
+
+msgid "a factorial takes a whole number from 0"
+msgstr "un factorial toma un número entero desde 0"
+
+msgid "a fractional part at its jump"
+msgstr "una parte fraccionaria en su salto"
+
+msgid "a function defined with cases needs a final else row, such as `; 0])`"
+msgstr "una función definida con cases necesita una fila else final, como `; 0])`"
+
+msgid "a logarithm of a value that may be zero"
+msgstr "un logaritmo de un valor que puede ser cero"
+
+msgid "a matrix inside a matrix"
+msgstr "una matriz dentro de otra matriz"
+
+msgid "a matrix or a complex value converted"
+msgstr "una matriz o un valor complejo convertido"
+
+msgid "a matrix that is not square"
+msgstr "una matriz que no es cuadrada"
+
+msgid "a matrix to a power that is not whole"
+msgstr "una matriz elevada a una potencia no entera"
+
+msgid "a matrix with units"
+msgstr "una matriz con unidades"
+
+msgid "a matrix's digits"
+msgstr "los dígitos de una matriz"
+
+msgid "a matrix's size is two whole numbers"
+msgstr "el tamaño de una matriz son dos números enteros"
+
+msgid "a modulus that may be zero"
+msgstr "un módulo que puede ser cero"
+
+msgid "a negative number to a power that is not whole is not real"
+msgstr "un número negativo elevado a una potencia no entera no es real"
+
+msgid "a pivot too close to zero"
+msgstr "un pivote demasiado cerca de cero"
+
+msgid "a postfix on a matrix or a complex value"
+msgstr "un operador postfijo sobre una matriz o un valor complejo"
+
+msgid "a power of a matrix that is not square"
+msgstr "una potencia de una matriz no cuadrada"
+
+msgid "a power of a value that may be 0"
+msgstr "una potencia de un valor que puede ser 0"
+
+msgid "a quantity with a unit takes a fixed power"
+msgstr "una magnitud con unidad admite una potencia fija"
+
+msgid "a quantity with a unit takes an exact power"
+msgstr "una magnitud con unidad admite una potencia exacta"
+
+msgid "a remainder at its jump"
+msgstr "un resto en su salto"
+
+msgid "a root of a quantity takes a fixed index"
+msgstr "una raíz de una magnitud admite un índice fijo"
+
+msgid "a root of a quantity takes an exact index"
+msgstr "una raíz de una magnitud admite un índice exacto"
+
+msgid "a root of a value that may be negative"
+msgstr "una raíz de un valor que puede ser negativo"
+
+msgid "a root's index is a positive whole number"
+msgstr "el índice de una raíz es un número entero positivo"
+
+msgid "a sign too close to zero"
+msgstr "un signo demasiado cerca de cero"
+
+msgid "a sinc of a value that may be 0"
+msgstr "un sinc de un valor que puede ser 0"
+
+msgid "a singular matrix"
+msgstr "una matriz singular"
+
+msgid "a square root near its cut"
+msgstr "una raíz cuadrada cerca de su corte"
+
+msgid "a square root of a value that may be negative"
+msgstr "una raíz cuadrada de un valor que puede ser negativo"
+
+msgid "a tangent across one of its poles"
+msgstr "una tangente que atraviesa uno de sus polos"
+
+msgid "a temperature in {0} is not multiplied; write a product in K"
+msgstr "una temperatura en {0} no se multiplica; escriba un producto en K"
+
+msgid "a temperature in °C or °F is not subtracted from a difference"
+msgstr "a una diferencia no se le resta una temperatura en °C o °F"
+
+msgid "a temperature in °C or °F only takes a difference or a conversion with to; write a product in K"
+msgstr "una temperatura en °C o °F solo admite una diferencia o una conversión con to; escriba un producto en K"
+
+msgid "a variance of fewer than two values"
+msgstr "una varianza de menos de dos valores"
+
+msgid "acosh at the edge of its domain"
+msgstr "acosh en el borde de su dominio"
+
+msgid "acosh of a value below 1 is not real"
+msgstr "acosh de un valor menor que 1 no es real"
+
+msgid "an absolute value across 0"
+msgstr "un valor absoluto a través de 0"
+
+msgid "an angle across its cut"
+msgstr "un ángulo que cruza su corte"
+
+msgid "an angle near its cut"
+msgstr "un ángulo cerca de su corte"
+
+msgid "an angle of a point that may be the origin"
+msgstr "un ángulo de un punto que puede ser el origen"
+
+msgid "an arcsine or arccosine at the edge of its domain"
+msgstr "un arcoseno o arcocoseno en el borde de su dominio"
+
+msgid "an empty expression"
+msgstr "una expresión vacía"
+
+msgid "an even root of a negative number is not real"
+msgstr "una raíz par de un número negativo no es real"
+
+msgid "an exponent has no unit"
+msgstr "un exponente no tiene unidad"
+
+msgid "an identity of that size"
+msgstr "una identidad de ese tamaño"
+
+msgid "an integral to infinity, numerically"
+msgstr "una integral hasta infinito, numéricamente"
+
+msgid "an integral's variable is a name"
+msgstr "la variable de una integral es un nombre"
+
+msgid "an integrand that is not a real number"
+msgstr "un integrando que no es un número real"
+
+msgid "an integrand the quadrature does not read"
+msgstr "un integrando que la cuadratura no sabe leer"
+
+msgid "atan2 takes two values of one unit"
+msgstr "atan2 toma dos valores de una misma unidad"
+
+msgid "atanh at the edge of its domain"
+msgstr "atanh en el borde de su dominio"
+
+msgid "atanh of a value past 1 is not real"
+msgstr "atanh de un valor mayor que 1 no es real"
+
+msgid "besselj of an order that is not whole"
+msgstr "besselj de un orden que no es entero"
+
+msgid "bessely of an order that is not whole"
+msgstr "bessely de un orden que no es entero"
+
+msgid "binomial of numbers this large is the calculator's"
+msgstr "binomial de números tan grandes es cosa de la calculadora"
+
+msgid "cannot convert {0} to {1}"
+msgstr "no se puede convertir {0} a {1}"
+
+msgid "cannot read the unit '{0}'"
+msgstr "no se puede leer la unidad '{0}'"
+
+msgid "circular definition: {0}"
+msgstr "definición circular: {0}"
+
+msgid "complex numbers have no order"
+msgstr "los números complejos no tienen orden"
+
+msgid "division by zero"
+msgstr "división por cero"
+
+msgid "identity takes a size"
+msgstr "identity toma un tamaño"
+
+msgid "lambertw's branches other than 0 and −1"
+msgstr "las ramas de lambertw distintas de 0 y −1"
+
+msgid "matrices of different sizes"
+msgstr "matrices de tamaños diferentes"
+
+msgid "matrices whose sizes do not multiply"
+msgstr "matrices cuyos tamaños no se pueden multiplicar"
+
+msgid "matrix({0}, {1}, …) takes {2} cells"
+msgstr "matrix({0}, {1}, …) toma {2} celdas"
+
+msgid "no unit"
+msgstr "sin unidad"
+
+msgid "the factor '{0}' is not a number"
+msgstr "el factor '{0}' no es un número"
+
+msgid "the integral needs too many pieces"
+msgstr "la integral necesita demasiados tramos"
+
+msgid "the integrand is not bounded near {0} = {1}"
+msgstr "el integrando no está acotado cerca de {0} = {1}"
+
+msgid "the integrand's logarithm of a number not above 0"
+msgstr "el logaritmo del integrando de un número no mayor que 0"
+
+msgid "the integrand's power of a number not above 0"
+msgstr "la potencia del integrando de un número no mayor que 0"
+
+msgid "the integrand's {0}"
+msgstr "el {0} del integrando"
+
+msgid "the linear solution is outside the solve bounds"
+msgstr "la solución lineal queda fuera de los límites de la resolución"
+
+msgid "the logarithm of zero is not defined"
+msgstr "el logaritmo de cero no está definido"
+
+msgid "the logarithm of {0} is not defined"
+msgstr "el logaritmo de {0} no está definido"
+
+msgid "the numeric evaluator does not read {0} yet"
+msgstr "el evaluador numérico todavía no lee {0}"
+
+msgid "the operator {0} is not numeric"
+msgstr "el operador {0} no es numérico"
+
+msgid "the operator {0} on a complex value"
+msgstr "el operador {0} sobre un valor complejo"
+
+msgid "the operator {0} on a matrix"
+msgstr "el operador {0} sobre una matriz"
+
+msgid "the paper did not reach the worker whole"
+msgstr "el papel no llegó completo al proceso de trabajo"
+
+msgid "the plot needs a finite range"
+msgstr "la gráfica necesita un rango finito"
+
+msgid "the quadrature has no series for {0}"
+msgstr "la cuadratura no tiene serie para {0}"
+
+msgid "the solve block does not know {0}"
+msgstr "el bloque de resolución no conoce {0}"
+
+msgid "the solve block needs scalar numbers, not {0}"
+msgstr "el bloque de resolución necesita números escalares, no {0}"
+
+msgid "the square root of a negative number is not real"
+msgstr "la raíz cuadrada de un número negativo no es real"
+
+msgid "the two branches of if have different units"
+msgstr "las dos ramas de if tienen unidades diferentes"
+
+msgid "the units do not match"
+msgstr "las unidades no coinciden"
+
+msgid "there is nothing to calculate"
+msgstr "no hay nada que calcular"
+
+msgid "to needs a unit"
+msgstr "to necesita una unidad"
+
+msgid "too many variables in one formula"
+msgstr "demasiadas variables en una fórmula"
+
+msgid "two temperatures in °C or °F do not add"
+msgstr "dos temperaturas en °C o °F no se suman"
+
+msgid "two temperatures in °C or °F do not add; subtract them for a difference"
+msgstr "dos temperaturas en °C o °F no se suman; réstelas para obtener una diferencia"
+
+msgid "two values too close to compare"
+msgstr "dos valores demasiado cercanos para compararlos"
+
+msgid "values too close to order"
+msgstr "valores demasiado cercanos para ordenarlos"
+
+msgid "zero to a power that is not positive"
+msgstr "cero elevado a una potencia no positiva"
+
+msgid "{0} calls itself too deep"
+msgstr "{0} se llama a sí misma demasiado profundo"
+
+msgid "{0} is not a numeric function{1}"
+msgstr "{0} no es una función numérica{1}"
+
+msgid "{0} is not defined"
+msgstr "{0} no está definido"
+
+msgid "{0} needs a single quantity, got {1}{2}"
+msgstr "{0} necesita una sola magnitud, se obtuvo {1}{2}"
+
+msgid "{0} needs a single quantity{1}"
+msgstr "{0} necesita una sola magnitud{1}"
+
+msgid "{0} of a complex value"
+msgstr "{0} de un valor complejo"
+
+msgid "{0} of a matrix"
+msgstr "{0} de una matriz"
+
+msgid "{0} of a value past 1 is not real"
+msgstr "{0} de un valor mayor que 1 no es real"
+
+msgid "{0} of numbers this large is the calculator's"
+msgstr "{0} de números tan grandes es cosa de la calculadora"
+
+msgid "{0} of something that is not a vector"
+msgstr "{0} de algo que no es un vector"
+
+msgid "{0} of vectors of different lengths"
+msgstr "{0} de vectores de longitudes diferentes"
+
+msgid "{0} stands after a number"
+msgstr "{0} va después de un número"
+
+msgid "{0} stands after a number: write 20 {1}"
+msgstr "{0} va después de un número: escriba 20 {1}"
+
+msgid "{0} takes a matrix"
+msgstr "{0} toma una matriz"
+
+msgid "{0} takes a number, not a quantity with a unit"
+msgstr "{0} toma un número, no una magnitud con unidad"
+
+msgid "{0} takes two values of one unit"
+msgstr "{0} toma dos valores de una misma unidad"
+
+msgid "{0} takes two vectors"
+msgstr "{0} toma dos vectores"
+
+msgid "{0} takes values of one unit"
+msgstr "{0} toma valores de una misma unidad"
+
+msgid "{0} takes whole numbers"
+msgstr "{0} toma números enteros"
+
+msgid "{0} takes {1} arguments"
+msgstr "{0} toma {1} argumentos"
+
+msgid "{0} takes {1} argument{2}"
+msgstr "{0} toma {1} argumento{2}"
+
+msgid "°C and °F stand alone in a unit; write a product or a power in K"
+msgstr "°C y °F van solas en una unidad; escriba un producto o una potencia en K"
+
+msgid "→ works a formula out, at its end; a conversion is written `to`"
+msgstr "→ resuelve una fórmula al final de ella; una conversión se escribe `to`"
+
+msgid "→ works a formula out; a definition is written with := alone"
+msgstr "→ resuelve una fórmula; una definición se escribe solo con :="

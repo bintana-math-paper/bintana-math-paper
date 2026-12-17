@@ -49,9 +49,10 @@ the giacflow library and starts the application.
 On a Spanish desktop the whole application UI speaks Spanish from
 `po/es.po`: main window, menus, region editors and settings dialogs,
 shortcut sheet, context menus, status messages, dynamic labels, the function
-catalog, unit names and quantities, the palette and data/plot/matrix
-summaries.  Engine/Numeric diagnostic sentences are still being translated.
-The `.mpaper` format itself stays English.
+catalog, unit names and quantities, the palette, data/plot/matrix summaries
+and the main Engine/Numeric/Units error messages.  Lower-level parser, ODE,
+solve-block and symbolic diagnostics are still being translated.  The
+`.mpaper` format itself stays English.
 
 ## What works
 
