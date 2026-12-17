@@ -617,7 +617,8 @@ class MathPaperTest extends Test {
                    "binomialpdf,binomialcdf",
                    "the statistics topic lists its operations");
         this.Check(Worked.topics.numerical.operations.join(",") ===
-                   "trapezoid,simpson",
+                   "trapezoid,simpson,bisection,newton,secant,interpolate," +
+                   "euler,rungekutta",
                    "the numerical topic lists its operations");
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
@@ -12299,7 +12300,13 @@ class MathPaperTest extends Test {
             "percentile([1, 2, 3, 4], 25)",
             "mode([1, 2, 2, 3])",
             "binomialcdf(2, 5, 0.3)",
-            "normalquantile(0.975)"
+            "normalquantile(0.975)",
+            "bisection(x^2 - 2, 1, 2, 10)",
+            "newton(x^2 - 2, 2, 5)",
+            "secant(x^2 - 2, 1, 2, 6)",
+            "interpolate([0, 1; 1, 3; 2, 7], 3)",
+            "euler(y, 0, 1, 1, 2)",
+            "rungekutta(y, 0, 1, 1, 1)"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -12408,6 +12415,20 @@ class MathPaperTest extends Test {
             ["normalquantile(0.975) =", "1.959963985", ""],
             ["normalquantile(0.5, 10, 2) =", "10", ""],
             ["normalquantile(0) =", null, "0 to 1"],
+            ["bisection(x^2 - 2, 1, 2, 10) =", "1.414550781", ""],
+            ["bisection(x^2 - 2, 1, 2, 10, x) =", "1.414550781", ""],
+            ["bisection(x^2 - 2, 2, 3, 5) =", null, "opposite signs"],
+            ["newton(x^2 - 2, 2, 5) =", "1.414213562", ""],
+            ["newton(x^2 - 2, 0, 3) =", null, "derivative is 0"],
+            ["secant(x^2 - 2, 1, 2, 6) =", "1.414213562", ""],
+            ["interpolate([0, 1; 1, 3; 2, 7], 3) =", "13", ""],
+            ["interpolate([0, 1; 1, 3; 2, 7], t) =", "t² + t + 1", ""],
+            ["interpolate([0, 1; 0, 2], 1) =", null, "distinct"],
+            ["euler(y, 0, 1, 1, 2) =", "2.25", ""],
+            ["euler(x + y, 0, 1, 1, 4) =", "2.8828125", ""],
+            ["euler(x + y, 0, 1, 1, 2, t, y) =", null, "must depend on t and y"],
+            ["rungekutta(y, 0, 1, 1, 1) =", "2.708333333", ""],
+            ["rungekutta(x + y, 0, 1, 1, 4) =", "3.436419878", ""],
             ["separable(diff(y, x) = x*y) =", "C1 ⋅ e^(x² ∕ 2)", ""],
             ["separable(diff(y, x) = x*y, 1, 0) =", "e^(x² ∕ 2)", ""],
             ["separable(diff(y, x) = y^2) =", "1 ∕ (C1 − x)", ""],
@@ -12464,7 +12485,9 @@ class MathPaperTest extends Test {
                             "byvariationofparameters", "cauchyEuler",
                             "bylaplacetransform", "byseries", "reduceorder",
                             "covariance", "skewness", "kurtosis", "quartile",
-                            "percentile", "mode", "binomialcdf", "normalquantile"]) {
+                            "percentile", "mode", "binomialcdf", "normalquantile",
+                            "bisection", "newton", "secant", "interpolate",
+                            "euler", "rungekutta"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

@@ -80,7 +80,8 @@ of the core `dot`, `cross` and `norm`.  The Differential equations topic adds
 and `reduceorder`, over `dsolve`/`OdeSolve`.  The Statistics topic adds
 `correlation`, `covariance`, `skewness`, `kurtosis`, `quartile`, `percentile`,
 `mode`, `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf` and
-`binomialcdf`; the Numerical analysis topic adds `trapezoid` and `simpson`.
+`binomialcdf`; the Numerical analysis topic adds `trapezoid`, `simpson`,
+`bisection`, `newton`, `secant`, `interpolate`, `euler` and `rungekutta`.
 New operations are added here with
 their answer checks, formula cards, Catalog entries and tests, not as
 giac-flow student commands.
@@ -143,8 +144,15 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Statistics | `normalpdf`, `normalcdf`, `normalquantile` | yes | yes |
 | Statistics | `binomialpdf`, `binomialcdf` | yes | yes |
 | Numerical | `trapezoid`, `simpson` | yes | yes |
+| Numerical | `bisection`, `newton`, `secant` | yes | yes |
+| Numerical | `interpolate` | yes | yes |
+| Numerical | `euler`, `rungekutta` | yes | yes |
 
-The ODE operations cover first-order separable and linear equations,
+The numerical operations return their final number and include the iteration
+table in Show steps: `bisection`, `newton` and `secant` for roots,
+`interpolate` for Lagrange interpolation (a value or a polynomial in a
+symbol), and `euler` and `rungekutta` for `y' = f(x, y)`.  The ODE operations
+cover first-order separable and linear equations,
 constant-coefficient second-order equations (homogeneous, undetermined
 coefficients and variation of parameters), Cauchy-Euler equations, Laplace
 initial value problems at 0, truncated power series and reduction of order.
@@ -169,6 +177,6 @@ the notation and Show steps.
 | Linear algebra | `lu`, `qr` | decide the representation of a pair of matrices in one result; then linear systems with steps, diagonalization, more factorizations |
 | Calculus1 | session API for one step at a time (`hint`, `rule`, `undo`) | separate from the complete chains; visualization as data for the UI, not in the engine |
 | Statistics | hypothesis tests and tables, more distributions (binomial quantiles, Student t, chi-square) | descriptive statistics, normal/binomial distributions and quantiles are done |
-| Numerical analysis | `bisection`, `newton`, `secant`, interpolation, `euler`, `rungekutta`, iteration tables | numeric answers with error bounds or iteration counts |
+| Numerical analysis | adaptive quadrature, cubic splines, Richardson extrapolation, higher-order ODE methods | root finding, interpolation and Euler/RK4 with iteration tables are done |
 | Core giac-flow | native chains still missing (`gcd`, `lcm`, `mod`, …) and corpus coverage | keep giac-flow pure: no student operations |
 | Internationalization | Spanish descriptions for the new `Catalog` and `Worked` entries | `po/es.po` |
