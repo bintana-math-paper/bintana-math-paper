@@ -587,6 +587,11 @@ class MathPaperTest extends Test {
         }
         this.Check(StepSource.formulaCard("diff(x^2, x)") === null,
                    "a derivative has no operation card of its own");
+        this.Check(Worked.topics.vectorcalculus.operations.join(",") ===
+                   "dirderiv,tangentplane,linearize,chainrule,changevars," +
+                   "secondderivtest,tripleproduct,multiintegrate,averagevalue," +
+                   "centerofmass,surfacearea,errorprop,lagrange,relatedrates",
+                   "the worked topic lists its operations");
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
             return;
@@ -12143,44 +12148,93 @@ class MathPaperTest extends Test {
                 "an implicit tangent plane's relation");
     }
 
-    /* Show steps' engine chains for dirderiv and tangentplane: the engine
-     * passes them through, every line is the paper's source, the chain
-     * verifies and the answer agrees with the paper's own result. */
+    /* Show steps for the worked operations dirderiv and tangentplane: the
+     * paper's Worked layer writes the chain, every line is the paper's
+     * source, and the answer agrees with the paper's own result. */
     testStudentSteps() {
         const dir = "dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4])";
         const plane = "tangentplane(x^2 + y^2, [x, y], [1, 2])";
         const implicit = "tangentplane(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3])";
-        this.Check(StepSource.engine(dir) !== null, "the step engine keeps dirderiv");
-        this.Check(StepSource.engine(plane) !== null, "the step engine keeps tangentplane");
+        this.Check(Worked.handles(dir), "the worked layer has dirderiv");
+        this.Check(Worked.handles(plane), "the worked layer has tangentplane");
+        this.Check(StepSource.engine(dir) !== null, "the step engine keeps dirderiv syntax");
+        this.Check(StepSource.engine(plane) !== null, "the step engine keeps tangentplane syntax");
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
             return;
         }
-        const r = GiacFlow.Steps(StepSource.engine(dir));
-        this.Check(r.ok && r.steps.length >= 4, "dirderiv has steps");
+        const r = Worked.steps(dir);
+        this.Check(r && r.ok && r.steps.length >= 4, "dirderiv has steps");
         this.Eq(r.steps[0].title, "Gradient at the point");
         this.Check(StepSource.agrees("4.4", r.answer, null) === true,
-                   "the engine's dirderiv answer agrees: " + r.answer);
-        this.Eq(GiacFlow.Verify(StepSource.engine(dir), r).length, 0,
-                "the dirderiv chain verifies");
+                   "the worked dirderiv answer agrees: " + r.answer);
         for (const step of r.steps)
             this.Check(StepSource.source(step.math) !== null,
                        "readable step: " + step.math);
-        const p = GiacFlow.Steps(StepSource.engine(plane));
-        this.Check(p.ok && p.steps.length >= 3, "the explicit plane has steps");
+        const p = Worked.steps(plane);
+        this.Check(p && p.ok && p.steps.length >= 3, "the explicit plane has steps");
         this.Check(StepSource.agrees("z = 2x + 4y − 5", p.answer, null) === true,
                    "the explicit plane's answer agrees: " + p.answer);
-        this.Eq(GiacFlow.Verify(StepSource.engine(plane), p).length, 0,
-                "the explicit plane chain verifies");
-        const i = GiacFlow.Steps(StepSource.engine(implicit));
-        this.Check(i.ok && i.steps.length >= 3, "the implicit plane has steps");
+        const i = Worked.steps(implicit);
+        this.Check(i && i.ok && i.steps.length >= 3, "the implicit plane has steps");
         this.Check(StepSource.agrees("2x + 4y + 6z = 28", i.answer, null) === true,
                    "the implicit plane's answer agrees: " + i.answer);
-        this.Eq(GiacFlow.Verify(StepSource.engine(implicit), i).length, 0,
-                "the implicit plane chain verifies");
         for (const step of p.steps.concat(i.steps))
             this.Check(StepSource.source(step.math) !== null,
                        "readable plane step: " + step.math);
+    }
+
+    /* The rest of the worked operations: their values are checked with
+     * numbers and shown in the paper's notation. */
+    testWorkedOperations() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const document = this.doc();
+        const sources = [
+            ["linearize(x^2 + y^2, [x, y], [1, 2]) =", "2x + 4y − 5", ""],
+            ["chainrule(x*y, [x = t, y = t], t) =", "2t", ""],
+            ["changevars(x*y, [x = u + v, y = u - v], [u, v]) =", "2u² − 2v²", ""],
+            ["secondderivtest(x^2 + y^2, [0, 0]) =", "local minimum", ""],
+            ["secondderivtest(x*y, [0, 0]) =", "saddle point", ""],
+            ["secondderivtest(x*y, [1, 1]) =", null,
+             "not a critical point"],
+            ["tripleproduct([1, 2, 3], [4, 5, 6], [7, 8, 9]) =", "0", ""],
+            ["tripleproduct([1, 0, 0], [0, 1, 0], [0, 0, 1]) =", "1", ""],
+            ["multiintegrate(x*y, [x, 0, 1], [y, 0, x]) =", "0.125", ""],
+            ["averagevalue(x*y, [x, 0, 1], [y, 0, 2]) =", "0.5", ""],
+            ["centerofmass(1, [x, 0, 1], [y, 0, 1]) =", "0.5", ""],
+            ["surfacearea(1, [x, 0, 1], [y, 0, 1]) =", "1", ""],
+            ["errorprop(x*y, [x, y], [10, 20], [0.1, 0.2]) =", "4", ""],
+            ["lagrange(x*y, x + y = 4) =", "2", ""],
+            ["relatedrates(A = b*h, [b = 2, h = 3], [diff(b, t) = 1, diff(h, t) = 0], A) =",
+             "3", ""]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            const region = document.regions[k];
+            if (entry[2])
+                this.Check(region.error.indexOf(entry[2]) >= 0,
+                           entry[0] + ": " + region.error);
+            else
+                this.Eq(region.error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Check(String(region.result).indexOf(entry[1]) >= 0,
+                           entry[0] + ": " + region.result);
+        });
+        for (const name of ["linearize", "chainrule", "changevars",
+                            "secondderivtest", "tripleproduct", "multiintegrate",
+                            "averagevalue", "centerofmass", "surfacearea",
+                            "errorprop", "lagrange", "relatedrates"]) {
+            const ast = MathAst.parse(name + "(x, y)");
+            const top = ast.type === "eval" ? ast.value : ast;
+            const card = Worked.formulaCard(top);
+            this.Check(!!(card && card.title && card.formula),
+                       "formula card " + name);
+        }
     }
 
     testStepEngine() {

@@ -27,6 +27,7 @@ export class StepsForm extends Form {
         let units = { names: [], error: "" };
         let renamed = null;
         let engine = null;
+        let worked = false;
         let unitNote = "";
         let refusal = wrapped.error ? wrapped.error : null;
         if (!refusal) {
@@ -42,10 +43,11 @@ export class StepsForm extends Form {
                     units.names.join(", "));
             } else {
                 engine = StepSource.engine(expanded);
+                worked = typeof Worked !== "undefined" && Worked.handles(expanded);
             }
         }
         let conditions = [];
-        if (!refusal && engine !== null) {
+        if (!refusal && engine !== null && !worked) {
             let known = defined;
             if (renamed) {
                 known = new Set(defined || []);
@@ -64,7 +66,7 @@ export class StepsForm extends Form {
             refusal = Locale.Text("GiacFlow is not available: build or install the giacflow library");
         const assumes = assumptions.map((text) => StepSource.conditionEngine(text));
         return { source: formula, available: available, engine: engine,
-                 renamed: renamed, unitNote: unitNote, refusal: refusal,
+                 worked: worked, renamed: renamed, unitNote: unitNote, refusal: refusal,
                  assumptions: assumptions, assumes: assumes,
                  formulaCard: StepSource.formulaCard(formula),
                  selected: selectedFormula };
@@ -107,40 +109,52 @@ export class StepsForm extends Form {
                 }
             }
         } else if (!refusal) {
-            const assumes = state.assumes || [];
             let problems = [];
-            try {
-                if (assumes.length)
-                    GiacFlow.Begin();
+            if (state.worked) {
                 try {
-                    for (const condition of assumes)
-                        GiacFlow.Eval("assume(" + condition + ")");
-                    result = GiacFlow.Steps(state.engine);
-                    if (result && result.ok && !result.timeout &&
-                        result.steps && result.steps.length)
-                        problems = GiacFlow.Verify(state.engine, result);
-                } finally {
-                    if (assumes.length)
-                        GiacFlow.End();
+                    result = Worked.steps(state.source) ||
+                             { ok: false, steps: [], answer: "" };
+                } catch (error) {
+                    result = { ok: false, steps: [],
+                               answer: String(error.message || error) };
                 }
-            } catch (error) {
-                result = { ok: false, steps: [],
-                           answer: String(error.message || error) };
-                problems = [];
-            }
-            if (result.timeout) {
-                refusal = Locale.Text("The engine did not finish in time: the steps are not shown.");
-            } else if (StepsForm.broken(result)) {
-                refusal = Locale.Text("The engine could not explain this one.");
+                if (StepsForm.broken(result))
+                    refusal = Locale.Text("The engine could not explain this one.");
             } else {
-                if (problems.length) {
-                    problem = problems[0];
-                } else if (state.renamed) {
-                    result.answer = StepSource.restoreUnits(result.answer,
-                                                            state.renamed.safe);
-                    for (const step of result.steps || [])
-                        step.math = StepSource.restoreUnits(step.math,
-                                                            state.renamed.safe);
+                const assumes = state.assumes || [];
+                try {
+                    if (assumes.length)
+                        GiacFlow.Begin();
+                    try {
+                        for (const condition of assumes)
+                            GiacFlow.Eval("assume(" + condition + ")");
+                        result = GiacFlow.Steps(state.engine);
+                        if (result && result.ok && !result.timeout &&
+                            result.steps && result.steps.length)
+                            problems = GiacFlow.Verify(state.engine, result);
+                    } finally {
+                        if (assumes.length)
+                            GiacFlow.End();
+                    }
+                } catch (error) {
+                    result = { ok: false, steps: [],
+                               answer: String(error.message || error) };
+                    problems = [];
+                }
+                if (result.timeout) {
+                    refusal = Locale.Text("The engine did not finish in time: the steps are not shown.");
+                } else if (StepsForm.broken(result)) {
+                    refusal = Locale.Text("The engine could not explain this one.");
+                } else {
+                    if (problems.length) {
+                        problem = problems[0];
+                    } else if (state.renamed) {
+                        result.answer = StepSource.restoreUnits(result.answer,
+                                                                state.renamed.safe);
+                        for (const step of result.steps || [])
+                            step.math = StepSource.restoreUnits(step.math,
+                                                                state.renamed.safe);
+                    }
                 }
             }
         }

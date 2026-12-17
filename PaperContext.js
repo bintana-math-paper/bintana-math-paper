@@ -453,7 +453,7 @@ export class PaperContext {
         } catch (error) {
             state = null;
         }
-        if (!state || state.refusal || state.engine === null) {
+        if (!state || state.refusal || state.engine === null || state.worked) {
             StepsForm.show(region, actions, styles, defined, null, selected);
             return;
         }

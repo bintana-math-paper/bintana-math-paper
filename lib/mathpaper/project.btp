@@ -48,6 +48,7 @@
     "UnitCatalog.js",
     "Numeric.js",
     "Special.js",
+    "Worked.js",
     "Symbolic.js",
     "Formatter.js",
     "StepSource.js",

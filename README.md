@@ -186,11 +186,11 @@ solve-block and symbolic diagnostics are still being translated.  The
   formula's context-menu
   action is absent, and the dialog says the library is not available.
   Above the chain, a formula card gives the reference rule for
-  `implicitdiff`, `dirderiv` and `tangentplane`; the last two are the
-  student operations on top of `grad`, `diff`, `dot` and `norm`, and the
-  engine gives their chains too (the gradient at the point, the unit
-  direction and dot product; the value and partial derivatives, the plane
-  equation and its simplified form).
+  `implicitdiff`, `dirderiv` and `tangentplane`; the last two are worked
+  operations (`lib/mathpaper/Worked.js`) on top of `grad`, `diff`, `dot`
+  and `norm`, and the paper builds their chains too (the gradient at the
+  point, the unit direction and dot product; the value and partial
+  derivatives, the plane equation and its simplified form).
 - **What is this?** (a region's context menu): the region's kind, source and
   result, the quantity of a result, and, with the optional `giacflow` library, a
   function's analysis: domain, intercepts, symmetry, asymptotes and holes,

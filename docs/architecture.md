@@ -36,6 +36,7 @@ lib/mathpaper
       │
       ├── Numeric ── Formatter, Special (`=` on BigFloat intervals)
       ├── Units ── UnitCatalog (quantities, conversions, unit systems)
+      ├── Worked (worked operations by topic; student-facing aids)
       ├── Symbolic ── SymbolicCheck (calculus by GiAC, the optional giacflow library)
       ├── Compiled (closures of doubles for plots and solvers)
       ├── MathAst ── MathLatex
@@ -190,8 +191,7 @@ function the paper defines) is GiAC's exact answer, checked as `→`'s is
 (a letter, then `_` or digits): a longer word is no variable.  A name the
 paper does not define keeps the warning `not defined, kept as a symbol`.
 
-The student-facing operations (`Symbolic.calculus3`) sit on the paper's
-GiAC-complementary core (`grad`, `diff`, `dot`, `norm`, ...):
+The worked operations (`Worked.js`) are the paper's student-facing layer:
 `dirderiv(f, [x, y], [a, b], [u1, u2])` is `∇f(P) · u/|u|`, and
 `tangentplane(f, [x, y], [a, b])` answers the explicit plane
 `z = f(P) + ∇f(P) · (X − P)`, while `tangentplane(F = c, [x, y, z], [a, b, c])`
@@ -202,11 +202,12 @@ may be positional `[1, 2]` or named `[x=1, y=2]`.  GiAC computes the partial
 derivatives at the point; the answer is checked here with numbers: a
 difference quotient for the gradient in the directional derivative, and the
 value, normal and linearity of the plane at the point (the implicit form
-also requires the point on the surface).  Each has its formula card and its
-step chain in Show steps: the engine writes the gradient at the point, the
-length and unit direction, and the dot product for `dirderiv`; the value and
-derivatives at the point, the plane formula, and the simplified equation
-for `tangentplane`.
+also requires the point on the surface).  Each has its formula card
+(`Worked.formulaCard`) and its chain (`Worked.steps`): the gradient at the
+point, the length and unit direction, and the dot product for `dirderiv`; the
+value and derivatives at the point, the plane formula, and the simplified
+equation for `tangentplane`.  The layer is Math Papper's, not giac-flow's:
+giac-flow only steps native GiAC expressions.
 
 A source that is a `dsolve` call is GiAC's `desolve` first
 (`Symbolic.dsolve`), then solved by `OdeSolve`, whose algebra is GiAC's too, which
@@ -561,9 +562,12 @@ filled, a selection goes into the first slot (`x` and `sin(■)` is `sin(x)`),
 and a template with no slot multiplies it (`3` and `kg` is `3 kg`).
 `testCatalog` evaluates every function's example and every unit, and fails on
 an error, on an answer that is not the example's, or on a quoted name.  The
-palette's **Multivariable** group offers `dirderiv` and the explicit and implicit
-`tangentplane` templates, with literal variable and point slots so the
-signature is visible when it is inserted.
+palette's **Multivariable** group offers `dirderiv`, the explicit and implicit
+`tangentplane`, and the other worked operations (`linearize`, `chainrule`,
+`changevars`, `secondderivtest`, `tripleproduct`, `multiintegrate`,
+`averagevalue`, `centerofmass`, `surfacearea`, `errorprop`, `lagrange`,
+`relatedrates`), with literal variable and point slots so the signature is
+visible when it is inserted.
 
 ### `Units.js`
 
