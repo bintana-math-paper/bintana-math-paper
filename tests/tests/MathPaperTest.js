@@ -12177,6 +12177,10 @@ class MathPaperTest extends Test {
         const implicit = "tangentplane(x^2 + y^2 + z^2 = 14, [x, y, z], [1, 2, 3])";
         this.Check(Worked.handles(dir), "the worked layer has dirderiv");
         this.Check(Worked.handles(plane), "the worked layer has tangentplane");
+        this.Check(!Worked.handles("implicitdiff(x^2 + y^2 = 25, x, y)"),
+                   "the core implicitdiff keeps its own steps");
+        this.Check(Worked.handles("implicitdiff(x^2 + y^2 = 25, x, y, [3, 4])"),
+                   "the point form of implicitdiff is worked here");
         this.Check(StepSource.engine(dir) !== null, "the step engine keeps dirderiv syntax");
         this.Check(StepSource.engine(plane) !== null, "the step engine keeps tangentplane syntax");
         if (!Symbolic.Available) {
