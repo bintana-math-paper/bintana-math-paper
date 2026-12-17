@@ -1,7 +1,7 @@
 # LU and QR: representation research
 
-Status: **open design decision**.  `lu` and `qr` are not implemented until a
-representation is chosen that fits the paper from the start.
+Status: **decided and implemented**.  The paper uses nested vectors for both
+factors and supports multiple assignment to bind them.
 
 ## What other tools do
 
@@ -43,18 +43,23 @@ not foreign.  The real gap in Math Papper is not drawing the result, but
    expression sequences and multiple assignment is a deeper change to the
    parser, definitions and result model.
 
-## Proposed path (not decided)
+## Decided representation
 
-1. Decide whether Math Papper wants **indexing/extraction** (`m[0]` or
-   `element`/`submatrix`) or **multiple assignment**.  This is a general
-   feature, useful beyond `LU`/`QR`.
-2. Once parts can be extracted, follow Mathcad's model:
-   - `lu(M)` returns the nested vector `[P, L, U]`, with `P·M = L·U`;
-   - `qr(M)` returns the block matrix `[Q | R]` (or a nested `[Q, R]` if
-     uniformity with `lu` is preferred).
-3. Show steps displays `P`, `L`, `U` or `Q`, `R` separately and names the
-   factorization; formula cards state the relation.
+- `lu(M)` returns the nested vector `[P, L, U]`, with `P·M = L·U`.  `P` is
+  the pivoting matrix (identity when no row exchange is needed), `L` is unit
+  lower triangular and `U` is upper triangular.  It uses partial pivoting and
+  supports rectangular matrices with `m` rows and `n` columns.
+- `qr(M)` returns the nested vector `[Q, R]` with `A = Q R`.  It is a thin QR
+  factorization for `m >= n` with independent columns: `Q` is `m x n` with
+  orthonormal columns, `R` is `n x n` upper triangular.  Dependent columns
+  are refused with a clear error.
+- Both results are nested matrices, which the AST, layout and PDF already
+  render; Show steps displays the factors separately and names the relation.
+- Math Papper supports **multiple assignment** for these results:
+  `P, L, U := lu(A)` and `Q, R := qr(B)` define each matrix as a normal paper
+  name, usable in later formulas (`P * A`, `L * U`, `Q * R`,
+  `transpose(Q) * Q`).  The right side must evaluate to a row of matrices
+  with the same number of parts as names on the left.
 
-Packing LU into one matrix or returning only `Q` would avoid the extraction
-question, but would lose a factor or depart from the tools above; keep that
-only as a fallback, not as the first choice.
+Packing LU into one matrix or returning only `Q` was rejected because it
+loses a factor or departs from the tools above.

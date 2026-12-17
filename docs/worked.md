@@ -73,7 +73,8 @@ The other Basics operations (`factor`, `expand`, `simplify`, `solve`, `gcd`,
 `lcm`, `mod`, `normal`) are core operations already; their chains come from
 giac-flow's Show steps where the engine has them.  The Linear algebra topic
 adds `rref`, `rank`, `trace`, `nullspace`, `eigenvalues`, `eigenvectors`,
-`characteristicpoly`, `gramschmidt`, `columnspace` and `rowspace`; the vector topic adds `unit`, `proj` and `angle` on top
+`characteristicpoly`, `gramschmidt`, `columnspace`, `rowspace`, `lu` and
+`qr`; the vector topic adds `unit`, `proj` and `angle` on top
 of the core `dot`, `cross` and `norm`.  The Differential equations topic adds
 `separable`, `firstorderlinear`, `secondorder`, `byundeterminedcoefficients`,
 `byvariationofparameters`, `cauchyEuler`, `bylaplacetransform`, `byseries`
@@ -134,6 +135,7 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Linear algebra | `eigenvectors` | yes | yes |
 | Linear algebra | `gramschmidt` | yes | yes |
 | Linear algebra | `columnspace`, `rowspace` | yes | yes |
+| Linear algebra | `lu`, `qr` | yes | yes |
 | Precalculus | `midpoint`, `slope`, `distance` | yes | yes |
 | Precalculus | `completesquare` | yes | yes |
 | Algebra | `partialfractions` | yes | yes |
@@ -147,6 +149,11 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Numerical | `bisection`, `newton`, `secant` | yes | yes |
 | Numerical | `interpolate` | yes | yes |
 | Numerical | `euler`, `rungekutta` | yes | yes |
+
+`lu(M)` returns the nested vector `[P, L, U]` with `P A = L U`, and `qr(M)`
+returns `[Q, R]` with `A = Q R` (thin QR, `m >= n` and independent columns).
+Multiple assignment `P, L, U := lu(A)` and `Q, R := qr(B)` binds each matrix
+to a name for later formulas.
 
 The numerical operations return their final number and include the iteration
 table in Show steps: `bisection`, `newton` and `secant` for roots,
@@ -174,7 +181,7 @@ the notation and Show steps.
 
 | Topic | Planned | Notes / dependency |
 |---|---|---|
-| Linear algebra | `lu`, `qr` | open representation decision; research in `docs/lu-qr.md`.  Then linear systems with steps, diagonalization, more factorizations |
+| Linear algebra | linear systems with steps, diagonalization, more factorizations | `lu` and `qr` are done; see `docs/lu-qr.md` |
 | Calculus1 | session API for one step at a time (`hint`, `rule`, `undo`) | separate from the complete chains; visualization as data for the UI, not in the engine |
 | Statistics | hypothesis tests and tables, more distributions (binomial quantiles, Student t, chi-square) | descriptive statistics, normal/binomial distributions and quantiles are done |
 | Numerical analysis | adaptive quadrature, cubic splines, Richardson extrapolation, higher-order ODE methods | root finding, interpolation and Euler/RK4 with iteration tables are done |

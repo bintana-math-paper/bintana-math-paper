@@ -598,7 +598,7 @@ class MathPaperTest extends Test {
                    "the worked topic lists its operations");
         this.Check(Worked.topics.linearalgebra.operations.join(",") ===
                    "rref,rank,trace,nullspace,eigenvalues,eigenvectors," +
-                   "characteristicpoly,gramschmidt,columnspace,rowspace",
+                   "characteristicpoly,gramschmidt,columnspace,rowspace,lu,qr",
                    "the linear algebra topic lists its operations");
         this.Check(Worked.topics.precalculus.operations.join(",") ===
                    "midpoint,slope,distance,completesquare",
@@ -12306,7 +12306,9 @@ class MathPaperTest extends Test {
             "secant(x^2 - 2, 1, 2, 6)",
             "interpolate([0, 1; 1, 3; 2, 7], 3)",
             "euler(y, 0, 1, 1, 2)",
-            "rungekutta(y, 0, 1, 1, 1)"
+            "rungekutta(y, 0, 1, 1, 1)",
+            "lu([2, 1; 4, 3])",
+            "qr([1, 1; 1, 0])"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -12389,6 +12391,10 @@ class MathPaperTest extends Test {
             ["gramschmidt([1, 0; 1, 1]) =", "1  0", ""],
             ["columnspace([1, 2; 2, 4]) =", "1  2", ""],
             ["rowspace([1, 2; 2, 4]) =", "1  2", ""],
+            ["lu([2, 1; 4, 3]) =", "1 ∕ 2", ""],
+            ["lu([1, 2; 2, 4]) =", null, "singular"],
+            ["qr([1, 1; 1, 0]) =", "√(2)", ""],
+            ["qr([1, 2; 2, 4]) =", null, "linearly dependent"],
             ["correlation([1, 2, 3], [2, 4, 6]) =", "1", ""],
             ["correlation([1, 2, 3, 4], [1, 3, 2, 4]) =", "0.8", ""],
             ["normalpdf(0) =", "0.3989422804", ""],
@@ -12487,13 +12493,47 @@ class MathPaperTest extends Test {
                             "covariance", "skewness", "kurtosis", "quartile",
                             "percentile", "mode", "binomialcdf", "normalquantile",
                             "bisection", "newton", "secant", "interpolate",
-                            "euler", "rungekutta"]) {
+                            "euler", "rungekutta", "lu", "qr"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);
             this.Check(!!(card && card.title && card.formula),
                        "formula card " + name);
         }
+    }
+
+    /* Multiple assignment from a nested result: P, L, U := lu(A) and
+     * Q, R := qr(B) define the factors for later formulas. */
+    testMultipleAssignment() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const definition = Engine.definition("P, L, U := lu(A)");
+        this.Check(definition && definition.names && definition.names.join(",") === "P,L,U",
+                   "a multiple assignment names its parts");
+        const layout = MathLayout.build(MathAst.parse("P, L, U := lu(A)"), 0, true);
+        this.Check(layout.w > 0 && layout.h > 0, "the multiple assignment is laid out");
+        const document = this.doc();
+        for (const source of [
+            "A := [2, 1; 4, 3]",
+            "P, L, U := lu(A)",
+            "P * A =",
+            "L * U =",
+            "B := [1, 1; 1, 0]",
+            "Q, R := qr(B)",
+            "Q * R =",
+            "transpose(Q) * Q ="
+        ])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        for (let k = 0; k < r.length; k++)
+            this.Eq(r[k].error, "", r[k].source);
+        this.Eq(r[2].result, "[4  3; 2  1]", "P A");
+        this.Eq(r[3].result, "[4  3; 2  1]", "L U");
+        this.Eq(r[6].result, "[1  1; 1  0]", "Q R");
+        this.Eq(r[7].result, "[1  0; 0  1]", "Q is orthonormal");
     }
 
     testStepEngine() {
