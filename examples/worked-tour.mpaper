@@ -276,7 +276,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`correlation` measures the linear relation of two data lists; `covariance` takes `sample` or `population`; `skewness`, `kurtosis`, `quartile`, `percentile`, `mode` and `frequencytable` describe a list.  `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf`, `binomialcdf`, `binomialquantile`, `studenttpdf`, `studenttcdf`, `studenttquantile`, `chisquarepdf`, `chisquarecdf` and `chisquarequantile` evaluate probabilities and quantiles.  `ztest`, `ttest` and `chi2test` return `[statistic, p-value]`.  `trapezoid` and `simpson` approximate a definite integral with `n` subintervals (`n` even for Simpson).  `bisection`, `newton` and `secant` find roots and show their iteration tables; `interpolate` evaluates the Lagrange polynomial; `euler` and `rungekutta` integrate `y' = f(x, y)` numerically."
+      "source": "`correlation` measures the linear relation of two data lists; `covariance` takes `sample` or `population`; `skewness`, `kurtosis`, `quartile`, `percentile`, `mode` and `frequencytable` describe a list.  `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf`, `binomialcdf`, `binomialquantile`, `studenttpdf`, `studenttcdf`, `studenttquantile`, `chisquarepdf`, `chisquarecdf`, `chisquarequantile`, `poissonpdf`, `poissoncdf` and `poissonquantile` evaluate probabilities and quantiles.  `ztest`, `ttest`, `ttest2`, `chi2test` and `chi2independence` return `[statistic, p-value]`.  `trapezoid` and `simpson` approximate a definite integral with `n` subintervals (`n` even for Simpson).  `bisection`, `newton` and `secant` find roots and show their iteration tables; `interpolate` evaluates the Lagrange polynomial; `euler` and `rungekutta` integrate `y' = f(x, y)` numerically."
     },
     {
       "type": "math",
@@ -373,6 +373,26 @@
     {
       "type": "math",
       "source": "chi2test([10, 20], [15, 15]) ="
+    },
+    {
+      "type": "math",
+      "source": "poissonpdf(2, 3) ="
+    },
+    {
+      "type": "math",
+      "source": "poissoncdf(2, 3) ="
+    },
+    {
+      "type": "math",
+      "source": "poissonquantile(0.5, 3) ="
+    },
+    {
+      "type": "math",
+      "source": "ttest2([1, 2, 3], [2, 3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "chi2independence([10, 20; 30, 40]) ="
     },
     {
       "type": "math",

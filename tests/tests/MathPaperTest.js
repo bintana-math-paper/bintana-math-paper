@@ -616,7 +616,9 @@ class MathPaperTest extends Test {
                    "percentile,mode,frequencytable,normalpdf,normalcdf," +
                    "normalquantile,binomialpdf,binomialcdf,binomialquantile," +
                    "studenttpdf,studenttcdf,studenttquantile,chisquarepdf," +
-                   "chisquarecdf,chisquarequantile,ztest,ttest,chi2test",
+                   "chisquarecdf,chisquarequantile,poissonpdf,poissoncdf," +
+                   "poissonquantile,ztest,ttest,ttest2,chi2test," +
+                   "chi2independence",
                    "the statistics topic lists its operations");
         this.Check(Worked.topics.numerical.operations.join(",") ===
                    "trapezoid,simpson,bisection,newton,secant,interpolate," +
@@ -12321,7 +12323,12 @@ class MathPaperTest extends Test {
             "frequencytable([1, 2, 2, 3])",
             "ztest([1, 2, 3], 2, 1)",
             "ttest([1, 2, 3], 2)",
-            "chi2test([10, 20], [15, 15])"
+            "chi2test([10, 20], [15, 15])",
+            "poissonpdf(2, 3)",
+            "poissoncdf(2, 3)",
+            "poissonquantile(0.5, 3)",
+            "ttest2([1, 2, 3], [2, 3, 4])",
+            "chi2independence([10, 20; 30, 40])"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -12451,6 +12458,14 @@ class MathPaperTest extends Test {
             ["ttest([1, 1], 1) =", null, "variance is 0"],
             ["chi2test([10, 20], [15, 15]) =", "0.06788915486", ""],
             ["chi2test([1, 2], [1, 0]) =", null, "positive"],
+            ["poissonpdf(2, 3) =", "0.2240418077", ""],
+            ["poissoncdf(2, 3) =", "0.4231900811", ""],
+            ["poissonquantile(0.5, 3) =", "3", ""],
+            ["poissonpdf(-1, 3) =", null, "nonnegative whole"],
+            ["ttest2([1, 2, 3], [2, 3, 4]) =", "−1.22474487139", ""],
+            ["ttest2([1, 1], [2, 2]) =", null, "standard error is 0"],
+            ["chi2independence([10, 20; 30, 40]) =", "0.372998483613", ""],
+            ["chi2independence([1, 2]) =", null, "at least 2 rows"],
             ["bisection(x^2 - 2, 1, 2, 10) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 1, 2, 10, x) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 2, 3, 5) =", null, "opposite signs"],
@@ -12527,7 +12542,8 @@ class MathPaperTest extends Test {
                             "binomialquantile", "studenttpdf", "studenttcdf",
                             "studenttquantile", "chisquarepdf", "chisquarecdf",
                             "chisquarequantile", "frequencytable", "ztest",
-                            "ttest", "chi2test"]) {
+                            "ttest", "chi2test", "poissonpdf", "poissoncdf",
+                            "poissonquantile", "ttest2", "chi2independence"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

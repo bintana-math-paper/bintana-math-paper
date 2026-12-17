@@ -6647,3 +6647,48 @@ msgstr "z = (x̄ − μ₀) ∕ (σ ∕ √n); la respuesta es [z, p]"
 
 msgid "χ² = Σ (O − E)² ∕ E, df = k − 1; the answer is [χ², p]"
 msgstr "χ² = Σ (O − E)² ∕ E, df = k − 1; la respuesta es [χ², p]"
+
+msgid "Chi-square independence test"
+msgstr "Prueba chi-cuadrado de independencia"
+
+msgid "Chi-square independence test for a table; the answer is [chi-square, p-value]"
+msgstr "Prueba chi-cuadrado de independencia para una tabla; la respuesta es [chi-cuadrado, valor p]"
+
+msgid "Expected counts"
+msgstr "Frecuencias esperadas"
+
+msgid "P(X = k) = e^(−λ) λ^k ∕ k!"
+msgstr "P(X = k) = e^(−λ) λ^k ∕ k!"
+
+msgid "P(X ≤ k) = Σ_{j=0}^k e^(−λ) λ^j ∕ j!"
+msgstr "P(X ≤ k) = Σ_{j=0}^k e^(−λ) λ^j ∕ j!"
+
+msgid "Poisson cumulative probability"
+msgstr "Probabilidad acumulada de Poisson"
+
+msgid "Poisson cumulative probability P(X <= k)"
+msgstr "Probabilidad acumulada de Poisson P(X <= k)"
+
+msgid "Poisson probability"
+msgstr "Probabilidad de Poisson"
+
+msgid "Poisson probability of exactly k events"
+msgstr "Probabilidad de Poisson de exactamente k eventos"
+
+msgid "Poisson quantile"
+msgstr "Cuantil de Poisson"
+
+msgid "Smallest k with Poisson cumulative probability at least prob"
+msgstr "Menor k con probabilidad acumulada de Poisson al menos prob"
+
+msgid "Two-sample Welch t-test; the answer is [t, p-value]"
+msgstr "Prueba t de Welch de dos muestras; la respuesta es [t, valor p]"
+
+msgid "Two-sample t-test"
+msgstr "Prueba t de dos muestras"
+
+msgid "t = (x̄₁ − x̄₂) ∕ √(s₁² ∕ n₁ + s₂² ∕ n₂); the answer is [t, p]"
+msgstr "t = (x̄₁ − x̄₂) ∕ √(s₁² ∕ n₁ + s₂² ∕ n₂); la respuesta es [t, p]"
+
+msgid "χ² = Σ (O − E)² ∕ E, E = row total · column total ∕ total; the answer is [χ², p]"
+msgstr "χ² = Σ (O − E)² ∕ E, E = total de fila · total de columna ∕ total; la respuesta es [χ², p]"
