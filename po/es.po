@@ -4115,3 +4115,519 @@ msgstr "superior"
 
 msgid "{0} is already defined in region {1}; this definition replaces it"
 msgstr "{0} ya está definido en la región {1}; esta definición lo reemplaza"
+
+msgid "Absolute value"
+msgstr "Valor absoluto"
+
+msgid "Add"
+msgstr "Sumar"
+
+msgid "Add an X-Y plot"
+msgstr "Agregar una gráfica X-Y"
+
+msgid "And"
+msgstr "Y"
+
+msgid "Angle of the point (x, y), in radians"
+msgstr "Ángulo del punto (x, y), en radianes"
+
+msgid "Antiderivative, with its constant C"
+msgstr "Primitiva, con su constante C"
+
+msgid "Argument, in radians"
+msgstr "Argumento, en radianes"
+
+msgid "Arithmetic mean of a vector"
+msgstr "Media aritmética de un vector"
+
+msgid "Bessel function of the first kind, whole order n"
+msgstr "Función de Bessel de primera especie, orden n entero"
+
+msgid "Beta function, Γ(a)Γ(b)/Γ(a + b)"
+msgstr "Función beta, Γ(a)Γ(b)/Γ(a + b)"
+
+msgid "Binary logarithm"
+msgstr "Logaritmo binario"
+
+msgid "Binomial coefficient"
+msgstr "Coeficiente binomial"
+
+msgid "Boolean"
+msgstr "Booleano"
+
+msgid "Calculator"
+msgstr "Calculadora"
+
+msgid "Calculus"
+msgstr "Cálculo"
+
+msgid "Common logarithm"
+msgstr "Logaritmo común"
+
+msgid "Comparison"
+msgstr "Comparación"
+
+msgid "Complementary error function, 1 − erf(x)"
+msgstr "Función error complementaria, 1 − erf(x)"
+
+msgid "Complex"
+msgstr "Complejos"
+
+msgid "Complex conjugate"
+msgstr "Conjugado complejo"
+
+msgid "Convert: a value to a unit (2 m to ft)"
+msgstr "Convertir: un valor a una unidad (2 m a ft)"
+
+msgid "Cosecant, 1/sin(x)"
+msgstr "Cosecante, 1/sin(x)"
+
+msgid "Cosine"
+msgstr "Coseno"
+
+msgid "Cosine of an angle"
+msgstr "Coseno de un ángulo"
+
+msgid "Cotangent"
+msgstr "Cotangente"
+
+msgid "Cross product"
+msgstr "Producto vectorial"
+
+msgid "Cross product of 3-vectors"
+msgstr "Producto vectorial de 3 vectores"
+
+msgid "Cube root"
+msgstr "Raíz cúbica"
+
+msgid "Curl (rotor); of [P, Q] in [x, y], Q'x − P'y"
+msgstr "Rotacional; de [P, Q] en [x, y], Q'x − P'y"
+
+msgid "Definite integral"
+msgstr "Integral definida"
+
+msgid "Definition (:)"
+msgstr "Definición (:)"
+
+msgid "Determinant"
+msgstr "Determinante"
+
+msgid "Directional derivative of f at P along v"
+msgstr "Derivada direccional de f en P a lo largo de v"
+
+msgid "Directional derivative: f, variables, point, direction"
+msgstr "Derivada direccional: f, variables, punto, dirección"
+
+msgid "Divergence"
+msgstr "Divergencia"
+
+msgid "Divide"
+msgstr "Dividir"
+
+msgid "Dot product"
+msgstr "Producto escalar"
+
+msgid "Equal (in an equation)"
+msgstr "Igual (en una ecuación)"
+
+msgid "Error function"
+msgstr "Función error"
+
+msgid "Euclidean length"
+msgstr "Longitud euclídea"
+
+msgid "Euler's number"
+msgstr "Número de Euler"
+
+msgid "Evaluate (=)"
+msgstr "Evaluar (=)"
+
+msgid "Evaluation"
+msgstr "Evaluación"
+
+msgid "Expand a product or a power"
+msgstr "Desarrollar un producto o una potencia"
+
+msgid "Expands a product or a power"
+msgstr "Desarrolla un producto o una potencia"
+
+msgid "Factor a polynomial or an integer"
+msgstr "Factorizar un polinomio o un entero"
+
+msgid "Factorial"
+msgstr "Factorial"
+
+msgid "Factors a polynomial or an integer"
+msgstr "Factoriza un polinomio o un entero"
+
+msgid "Fraction (/)"
+msgstr "Fracción (/)"
+
+msgid "Fractional part"
+msgstr "Parte fraccionaria"
+
+msgid "Functions"
+msgstr "Funciones"
+
+msgid "Gamma function"
+msgstr "Función gamma"
+
+msgid "Gradient"
+msgstr "Gradiente"
+
+msgid "Graph"
+msgstr "Gráfica"
+
+msgid "Greater than"
+msgstr "Mayor que"
+
+msgid "Greater than or equal"
+msgstr "Mayor o igual que"
+
+msgid "Greatest common divisor"
+msgstr "Máximo común divisor"
+
+msgid "Greek letter {0}"
+msgstr "Letra griega {0}"
+
+msgid "Hessian matrix"
+msgstr "Matriz hessiana"
+
+msgid "Hyperbolic"
+msgstr "Hiperbólicas"
+
+msgid "Hyperbolic cosine"
+msgstr "Coseno hiperbólico"
+
+msgid "Hyperbolic sine"
+msgstr "Seno hiperbólico"
+
+msgid "Hyperbolic tangent"
+msgstr "Tangente hiperbólica"
+
+msgid "Imaginary part"
+msgstr "Parte imaginaria"
+
+msgid "Imaginary unit"
+msgstr "Unidad imaginaria"
+
+msgid "Infinity"
+msgstr "Infinito"
+
+msgid "Insert function… (F2, Ctrl+Shift+F)"
+msgstr "Insertar función… (F2, Ctrl+Shift+F)"
+
+msgid "Insert unit… (F4, Ctrl+U)"
+msgstr "Insertar unidad… (F4, Ctrl+U)"
+
+msgid "Integer part, toward zero"
+msgstr "Parte entera, hacia cero"
+
+msgid "Inverse"
+msgstr "Inversa"
+
+msgid "Inverse cosine, in radians"
+msgstr "Arcocoseno, en radianes"
+
+msgid "Inverse hyperbolic cosine"
+msgstr "Coseno hiperbólico inverso"
+
+msgid "Inverse hyperbolic sine"
+msgstr "Seno hiperbólico inverso"
+
+msgid "Inverse hyperbolic tangent"
+msgstr "Tangente hiperbólica inversa"
+
+msgid "Inverse matrix"
+msgstr "Matriz inversa"
+
+msgid "Inverse sine, in radians"
+msgstr "Arcoseno, en radianes"
+
+msgid "Inverse tangent, in radians"
+msgstr "Arcotangente, en radianes"
+
+msgid "Jacobian matrix"
+msgstr "Matriz jacobiana"
+
+msgid "Lambert W, the w with w e^w = x; lambertw(x, −1) the other real branch"
+msgstr "Lambert W, la w con w e^w = x; lambertw(x, −1) es la otra rama real"
+
+msgid "Laplacian"
+msgstr "Laplaciano"
+
+msgid "Largest integer not above x"
+msgstr "Mayor entero que no supera a x"
+
+msgid "Largest value"
+msgstr "Valor máximo"
+
+msgid "Least common multiple"
+msgstr "Mínimo común múltiplo"
+
+msgid "Length of a vector"
+msgstr "Longitud de un vector"
+
+msgid "Less than"
+msgstr "Menor que"
+
+msgid "Less than or equal"
+msgstr "Menor o igual que"
+
+msgid "Limit"
+msgstr "Límite"
+
+msgid "Limit of f as x → a"
+msgstr "Límite de f cuando x → a"
+
+msgid "Linear first-order ODE system with constant coefficients; the answer is a column, in the order the derivatives first appear"
+msgstr "Sistema lineal de EDO de primer orden con coeficientes constantes; la respuesta es una columna, en el orden en que aparecen primero las derivadas"
+
+msgid "Logarithm in a base"
+msgstr "Logaritmo en una base"
+
+msgid "Logarithms"
+msgstr "Logaritmos"
+
+msgid "Logic"
+msgstr "Lógica"
+
+msgid "Matrix…"
+msgstr "Matriz…"
+
+msgid "Median of a vector"
+msgstr "Mediana de un vector"
+
+msgid "Multiply"
+msgstr "Multiplicar"
+
+msgid "Multivariable"
+msgstr "Multivariable"
+
+msgid "Natural logarithm"
+msgstr "Logaritmo natural"
+
+msgid "Nearest integer"
+msgstr "Entero más cercano"
+
+msgid "Not"
+msgstr "No"
+
+msgid "Not equal"
+msgstr "Distinto"
+
+msgid "Number of columns"
+msgstr "Número de columnas"
+
+msgid "Number of elements of a vector"
+msgstr "Número de elementos de un vector"
+
+msgid "Number of rows"
+msgstr "Número de filas"
+
+msgid "Number theory"
+msgstr "Teoría de números"
+
+msgid "ODE solved in closed form, with y(x0) = y0 (the value first); order n takes [y(x0), y'(x0), …]; without values, the general solution in C1, C2, …"
+msgstr "EDO resuelta en forma cerrada, con y(x0) = y0 (el valor primero); el orden n toma [y(x0), y'(x0), …]; sin valores, la solución general en C1, C2, …"
+
+msgid "One value or the other"
+msgstr "Un valor o el otro"
+
+msgid "Or"
+msgstr "O"
+
+msgid "Parentheses (')"
+msgstr "Paréntesis (')"
+
+msgid "Pi (Ctrl+Shift+P)"
+msgstr "Pi (Ctrl+Shift+P)"
+
+msgid "Power (^)"
+msgstr "Potencia (^)"
+
+msgid "Product"
+msgstr "Producto"
+
+msgid "Product of f for n = a…b"
+msgstr "Producto de f para n = a…b"
+
+msgid "Programming"
+msgstr "Programación"
+
+msgid "Real part"
+msgstr "Parte real"
+
+msgid "Remainder, with the sign of a"
+msgstr "Resto, con el signo de a"
+
+msgid "Remainder, with the sign of n"
+msgstr "Resto, con el signo de n"
+
+msgid "Remainder, with the sign of the dividend"
+msgstr "Resto, con el signo del dividendo"
+
+msgid "Remainder, with the sign of the divisor"
+msgstr "Resto, con el signo del divisor"
+
+msgid "Riemann zeta function"
+msgstr "Función zeta de Riemann"
+
+msgid "Roots and powers"
+msgstr "Raíces y potencias"
+
+msgid "Roots of an equation"
+msgstr "Raíces de una ecuación"
+
+msgid "Rounding"
+msgstr "Redondeo"
+
+msgid "Sample standard deviation"
+msgstr "Desviación estándar muestral"
+
+msgid "Sample variance"
+msgstr "Varianza muestral"
+
+msgid "Secant, 1/cos(x)"
+msgstr "Secante, 1/cos(x)"
+
+msgid "Sign: −1, 0 or 1"
+msgstr "Signo: −1, 0 o 1"
+
+msgid "Simplifies an expression"
+msgstr "Simplifica una expresión"
+
+msgid "Simplify an expression"
+msgstr "Simplificar una expresión"
+
+msgid "Sine"
+msgstr "Seno"
+
+msgid "Sine of an angle"
+msgstr "Seno de un ángulo"
+
+msgid "Smallest integer not below x"
+msgstr "Menor entero que no queda por debajo de x"
+
+msgid "Smallest value"
+msgstr "Valor mínimo"
+
+msgid "Special"
+msgstr "Especiales"
+
+msgid "Square root (\\)"
+msgstr "Raíz cuadrada (\\)"
+
+msgid "Standard gravity, 9.80665 m/s² (g alone is the gram)"
+msgstr "Gravedad estándar, 9.80665 m/s² (g sola es el gramo)"
+
+msgid "Statistics"
+msgstr "Estadística"
+
+msgid "Subtract or negate"
+msgstr "Restar o negar"
+
+msgid "Sum"
+msgstr "Suma"
+
+msgid "Sum of f for n = a…b"
+msgstr "Suma de f para n = a…b"
+
+msgid "Symbolic"
+msgstr "Simbólicas"
+
+msgid "Tangent"
+msgstr "Tangente"
+
+msgid "Tangent of an angle"
+msgstr "Tangente de un ángulo"
+
+msgid "Tangent plane at a point: z = f(x, y), or F(x, y, z) = c"
+msgstr "Plano tangente en un punto: z = f(x, y), o F(x, y, z) = c"
+
+msgid "Tangent plane to F = c at a point on it"
+msgstr "Plano tangente a F = c en un punto de él"
+
+msgid "Tangent plane z = f(x, y) at a point"
+msgstr "Plano tangente z = f(x, y) en un punto"
+
+msgid "Taylor polynomial of degree n at the point; one variable: taylor(f, x, a, n)"
+msgstr "Polinomio de Taylor de grado n en el punto; una variable: taylor(f, x, a, n)"
+
+msgid "The differential equation of a family of curves in x and y, its constant eliminated"
+msgstr "La ecuación diferencial de una familia de curvas en x e y, eliminada su constante"
+
+msgid "The orthogonal trajectories of a family of curves, solved"
+msgstr "Las trayectorias ortogonales de una familia de curvas, resueltas"
+
+msgid "Transpose"
+msgstr "Transpuesta"
+
+msgid "Trigonometric"
+msgstr "Trigonometría"
+
+msgid "Vector calculus"
+msgstr "Cálculo vectorial"
+
+msgid "Vectors and matrices"
+msgstr "Vectores y matrices"
+
+msgid "Work out symbolically, exact (Ctrl+.)"
+msgstr "Resolver simbólicamente, exacto (Ctrl+.)"
+
+msgid "Write a sum of fractions over one denominator"
+msgstr "Escribir una suma de fracciones sobre un denominador común"
+
+msgid "Writes a sum of fractions over one denominator"
+msgstr "Escribe una suma de fracciones sobre un denominador común"
+
+msgid "ampere"
+msgstr "amperio"
+
+msgid "degree"
+msgstr "grado"
+
+msgid "dy/dx of an implicit equation, with y a function of x"
+msgstr "dy/dx de una ecuación implícita, con y función de x"
+
+msgid "e to the power x"
+msgstr "e elevado a x"
+
+msgid "if(condition, then, else)"
+msgstr "if(condición, entonces, si no)"
+
+msgid "joule"
+msgstr "joule"
+
+msgid "kelvin"
+msgstr "kelvin"
+
+msgid "kilogram"
+msgstr "kilogramo"
+
+msgid "metre"
+msgstr "metro"
+
+msgid "n-th derivative of f at x = a"
+msgstr "Derivada n-ésima de f en x = a"
+
+msgid "n-th root"
+msgstr "Raíz n-ésima"
+
+msgid "newton"
+msgstr "newton"
+
+msgid "n×n identity matrix"
+msgstr "Matriz identidad n×n"
+
+msgid "pascal"
+msgstr "pascal"
+
+msgid "second"
+msgstr "segundo"
+
+msgid "volt"
+msgstr "voltio"
+
+msgid "watt"
+msgstr "vatio"

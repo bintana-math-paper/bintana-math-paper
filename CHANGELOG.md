@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Spanish catalogue: function descriptions and the math palette.**  The
+  `Catalog` function categories and descriptions and the palette group names
+  and button tips now use `Locale.Text`, so Insert > Function, the sidebar
+  palette and hover help follow the desktop language.  `po/es.po` grows to
+  1,497 entries and 26 plural forms; the `language` UI phase checks a catalog
+  description and a palette group too.  Unit names and quantities from
+  `UnitCatalog`, and analysis/result summaries from the calculation library,
+  are the remaining English prose.
 - **Spanish catalogue, third part: dynamic status, menus and plurals.**  All
   remaining status-bar messages, context menus, tooltips, history labels and
   dialogs built in JavaScript now go through `Locale.Text` or

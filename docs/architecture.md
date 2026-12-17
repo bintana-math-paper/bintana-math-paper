@@ -2435,10 +2435,11 @@ directory and chosen from the desktop's language (`g_get_language_names`, so
 `es_AR` finds `es.po`).  It covers the prose declared in every `.form` file
 — the main window, region editors, all settings dialogs and the shortcut
 sheet — plus every code-built title, label, hint, context menu and dynamic
-status line, wrapped in `Locale.Text` or `Locale.Plural` (1,325 entries and
-26 plural forms).  Library-provided prose (palette descriptions, analysis
-and result summaries, catalog names) remains English and can be wrapped as
-`lib/mathpaper` moves behind `Locale.Text`.  The tests set `LANGUAGE=C` so
+status line, wrapped in `Locale.Text` or `Locale.Plural` (1,497 entries and 26 plural forms).  The
+function catalog's categories/descriptions and the palette's group names and
+tips are translated too.  Unit names and quantities from `UnitCatalog`, and
+analysis and result summaries from the calculation library, remain English
+and can be wrapped as the library moves behind `Locale.Text`.  The tests set `LANGUAGE=C` so
 their English assertions stay stable; the `language` UI phase switches
 `Locale.Current` to `es` and checks `Locale.Text`, a dynamic message and a
 plural form, plus a form loaded from the catalogue.

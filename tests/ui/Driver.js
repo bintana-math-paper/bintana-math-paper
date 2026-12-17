@@ -4212,6 +4212,10 @@ function* phaseLanguage(form) {
        "El papel cuadriculado está activado");
     eq("a plural entry picks the plural form",
        Locale.Plural("{0} region", "{0} regions", 3), "3 regiones");
+    eq("the function catalog is translated",
+       Catalog.functions[0].description, "Seno de un ángulo");
+    eq("the palette groups are translated",
+       Catalog.palette[0].name, "Calculadora");
     const sheet = new ShortcutsForm();
     eq("a form built under Spanish translates its title",
        sheet.Text, "Atajos de teclado");
