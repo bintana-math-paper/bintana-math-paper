@@ -386,12 +386,18 @@ export class SheetInput {
              * member takes the same step. */
             form.snapGuides = null;
             if (!shift) {
+                /* Snap by the frame's visible outer edges: its padding and
+                 * half border width stick out past the content box. */
+                const out = Document.frameOutsets(
+                    form.file.document.regions[drag.index]);
                 const snap = Document.snapMove(
-                    { x: drag.x + dx, y: drag.y + dy,
-                      width: drag.width, height: drag.height },
+                    { x: drag.x + dx - out.left,
+                      y: drag.y + dy - out.top,
+                      width: drag.width + out.left + out.right,
+                      height: drag.height + out.top + out.bottom },
                     drag.snap || (drag.snap = form.snapContext(drag.index)));
-                stepX = snap.x - drag.x;
-                stepY = snap.y - drag.y;
+                stepX = snap.x + out.left - drag.x;
+                stepY = snap.y + out.top - drag.y;
                 form.snapGuides = { page: drag.page,
                                     guides: snap.guides };
             }
@@ -444,9 +450,10 @@ export class SheetInput {
         if (!shift && handle.indexOf("e") >= 0) {
             if (!resize.snap)
                 resize.snap = form.snapContext(resize.index);
-            const snap = Document.snapRight(right, resize.snap);
+            const out = Document.frameOutsets(region);
+            const snap = Document.snapRight(right + out.right, resize.snap);
             if (snap.guide !== null) {
-                right = Math.max(left + 80, snap.right);
+                right = Math.max(left + 80, snap.right - out.right);
                 form.snapGuides = { page: resize.page,
                                     guides: [{ axis: "x", at: snap.guide }] };
             }

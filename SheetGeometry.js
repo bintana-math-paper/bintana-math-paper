@@ -105,6 +105,18 @@ export class SheetGeometry {
      * margins and first line, the other regions on the page as they are
      * shown, the squared paper when it is on, and six screen pixels of
      * reach at the present zoom. */
+    /* A region's shown rectangle including how far its frame reaches past
+     * the content box: the edge the sheet draws and snapping aims at. */
+    static outerRect(form, index) {
+        const rect = SheetGeometry.regionRect(form, index);
+        if (!rect)
+            return null;
+        const out = Document.frameOutsets(form.file.document.regions[index]);
+        return { page: rect.page, x: rect.x - out.left, y: rect.y - out.top,
+                 width: rect.width + out.left + out.right,
+                 height: rect.height + out.top + out.bottom };
+    }
+
     static snapContext(form, index) {
         const region = form.file.document.regions[index];
         const page = Document.geometryOf(region).page;
@@ -112,7 +124,7 @@ export class SheetGeometry {
         for (let i = 0; i < form.file.document.regions.length; i++) {
             if (i === index || form.file.document.regions[i].type === "pagebreak")
                 continue;
-            const rect = form.regionRect(i);
+            const rect = SheetGeometry.outerRect(form, i);
             if (!rect)
                 continue;
             if (rect.page === page)

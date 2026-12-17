@@ -2075,6 +2075,47 @@ function* phaseGuides(form) {
     yield* drag(98, 0);
     check("a region dragged near a guide snaps to it",
           Math.abs(region.x - 200) < 0.6, String(region.x));
+
+    /* A frame's padding and half its border width count as part of the
+     * region when snapping: the visible border meets the guide, not the
+     * content box. */
+    const styles = Document.defaultRegionStyles();
+    for (const name of ["Title highlight", "Note highlight", "Code block"]) {
+        region.frame = JSON.parse(JSON.stringify(styles[name].frame));
+        region.x = 100;
+        form.renderPageView();
+        yield;
+        yield* drag(104, 0);
+        const out = Document.frameOutsets(region);
+        check(name + " drags its outer border onto the guide",
+              Math.abs(region.x - out.left - 200) < 0.6,
+              JSON.stringify([region.x, out.left]));
+    }
+    /* Resizing the right edge snaps the outer border too. */
+    region.frame = JSON.parse(JSON.stringify(styles["Note highlight"].frame));
+    region.x = 100;
+    region.width = 50;
+    region.y = 200;
+    form.renderPageView();
+    yield;
+    const resizeRect = form.sheetRect(index);
+    const gripX = resizeRect.x + resizeRect.width - 1;
+    const gripY = resizeRect.y + resizeRect.height - 1;
+    form.PageCanvas_MouseDown(gripX, gripY, 1, false, false);
+    form.PageCanvas_MouseMove(gripX + 46 * zoom, gripY, 1, false, false);
+    form.PageCanvas_MouseUp(gripX + 46 * zoom, gripY, 1, false, false);
+    yield;
+    const resizeOut = Document.frameOutsets(region);
+    check("a framed region's right resize snaps its outer border to the guide",
+          Math.abs(region.x + region.width + resizeOut.right - 200) < 0.6,
+          JSON.stringify([region.x, region.width, resizeOut.right]));
+    delete region.frame;
+    region.x = 100;
+    region.width = 200;
+    region.y = 200;
+    form.renderPageView();
+    yield;
+
     form.MnuViewSnapGuides.Click();
     yield;
     check("View > Snap > Guides toggles the guide snapping off",

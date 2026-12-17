@@ -3545,6 +3545,22 @@ class MathPaperTest extends Test {
                    title.textStyle === undefined &&
                    title.align === undefined,
                    JSON.stringify(title));
+        const titleOut = Document.frameOutsets({ frame: title.frame });
+        this.Check(titleOut.top === 5 && titleOut.right === 5 &&
+                   titleOut.bottom === 5 && titleOut.left === 5,
+                   "a framed region's outer edge includes padding and half its line: " +
+                   JSON.stringify(titleOut));
+        const noteOut = Document.frameOutsets({
+            frame: Document.defaultRegionStyles()["Note highlight"].frame
+        });
+        this.Check(noteOut.left === 7.5 && noteOut.top === 6 &&
+                   noteOut.right === 6 && noteOut.bottom === 6,
+                   "only the side with a border adds half its width: " +
+                   JSON.stringify(noteOut));
+        const bareOut = Document.frameOutsets({});
+        this.Check(bareOut.top === 0 && bareOut.right === 0 &&
+                   bareOut.bottom === 0 && bareOut.left === 0,
+                   "a region without a frame has no outsets");
         this.Eq(Document.customRegionStyleName("Title highlight"), "",
                 "built-in style names are reserved");
         this.Eq(Document.customRegionStyleName("  My style  "), "My style",
