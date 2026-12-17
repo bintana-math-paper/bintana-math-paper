@@ -31,6 +31,9 @@ export class PaperProperties {
         label.Width = 78;
         label.HAlign = "Start";
         label.VAlign = "Center";
+        label.For = control;
+        if (!control.AccessibleName)
+            control.AccessibleName = labelText;
         row.Add(label);
         row.Add(control);
         if (extra)

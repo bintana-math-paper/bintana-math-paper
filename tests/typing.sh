@@ -122,6 +122,14 @@ type '.0:3'; enter
 xdotool key 2; sleep 0.7
 type ' kg='; enter
 
+# a dead-key accent reaches the 2D formula as one character: start a
+# formula with a digit so the 2D editor has the focus, erase it, then type
+xdotool key 1; sleep 0.7
+xdotool key BackSpace; sleep 0.3
+xdotool key dead_acute; sleep 0.1
+xdotool type --delay 80 'e'; sleep 0.5
+enter
+
 xdotool key --window "$WID" --clearmodifiers ctrl+s
 sleep 1.5
 
@@ -145,6 +153,7 @@ check '"source": "2 kg ="' "a lone number, a space and its unit"
 check '"source": "k := 2e5"' "scientific notation"
 check '"source": "v_0 := 3"' "a literal subscript typed with a period"
 check '"source": "n := 3e-2 m"' "a negative exponent before a unit"
+check '"source": "é"' "a dead-key accent in a 2D formula"
 
 if [[ $fail -ne 0 ]]; then
     cat "$TMP/typing.mpaper" >&2

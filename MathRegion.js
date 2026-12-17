@@ -56,6 +56,15 @@ class MathRegion extends Component {
         this.editBefore = null;
         this.zoom = this.zoom || 1;
         this.baseHeight = null;
+        this.preedit = null;
+        /* Compose letters (dead keys, input methods) before they become a
+         * formula character; a runtime without an input method leaves the
+         * canvas reading printable key names as it always did. */
+        try {
+            MathCanvas.InputMethod = true;
+        } catch (error) {
+            /* older runtime: KeyPress carries the letters */
+        }
 
         this.syncing = true;
         Input.Text = data.source || "";
@@ -649,6 +658,18 @@ class MathRegion extends Component {
     }
     MathCanvas_KeyPress(key, ctrl, shift, alt) {
         return MathCanvasUI.MathCanvas_KeyPress(this, key, ctrl, shift, alt);
+    }
+    MathCanvas_TextInput(text) {
+        return MathCanvasUI.MathCanvas_TextInput(this, text);
+    }
+    MathCanvas_Preedit(text, cursor) {
+        return MathCanvasUI.MathCanvas_Preedit(this, text, cursor);
+    }
+    MathCanvas_LostFocus() {
+        if (this.preedit) {
+            this.preedit = null;
+            MathCanvas.Redraw();
+        }
     }
     currentWord() {
         const target = this.selectionTarget();

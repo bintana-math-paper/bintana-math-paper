@@ -1706,6 +1706,17 @@ function* phaseInlineMath(form) {
     if (!pop) return;
     eq("the editor shows the existing formula",
        String(pop.view.Input.Text), withPi);
+    pop.view.MathCanvas_Preedit("´", 1);
+    yield;
+    check("a composition stays in preedit until committed",
+          !!pop.view.preedit && pop.view.preedit.text === "´",
+          JSON.stringify(pop.view.preedit));
+    pop.view.MathCanvas_TextInput("é");
+    yield;
+    check("a composed character reaches the 2D formula",
+          String(pop.view.Input.Text).indexOf("é") >= 0 &&
+          pop.view.preedit === null,
+          String(pop.view.Input.Text));
     pop.view.applySource("c^2");
     pop.view.MathCanvas_KeyPress("Return", false, false, false);
     yield;
@@ -3077,6 +3088,25 @@ function* phasePagesOps(form) {
     const prose = form.file.document.regions[textIndex];
     eq("the paper starts with two pages", form.sheetPages(), 2);
 
+    /* The Pages tab thumbnails take keyboard focus, carry the page as their
+     * accessible name and activate Return/Space. */
+    form.refreshPages();
+    const thumb = form.pageState.thumbs[1];
+    check("page thumbnails take focus and name their page",
+          form.pageState.thumbs.length === 2 && !!thumb &&
+          thumb.Focusable === true && thumb.AccessibleName === "Page 2",
+          thumb ? thumb.AccessibleName + " focusable=" + thumb.Focusable
+                : "no second thumbnail");
+    if (thumb) {
+        thumb.Emit("KeyPress", "Return");
+        yield;
+        check("Return on a thumbnail goes to that page",
+              form.currentPageNumber() === 2,
+              String(form.currentPageNumber()));
+        form.goToPage(1);
+        yield;
+    }
+
     form.duplicatePage(1);
     yield;
     eq("duplicating page 1 adds a page after it",
@@ -3151,6 +3181,13 @@ function* phaseFramePanel(form) {
           Math.abs(form.fpW.Value - 105.83) < 0.05,
           JSON.stringify([form.fpPage.Value, form.fpX.Value,
                           form.fpW.Value]));
+    check("Properties labels caption and name their controls",
+          form.fpPageRow.Children.length >= 2 &&
+          form.fpPage.AccessibleName === "Page" &&
+          form.fpX.AccessibleName === "X (mm)" &&
+          form.fpW.AccessibleName === "Width (mm)",
+          String(form.fpPage.AccessibleName) + " / " +
+          String(form.fpX.AccessibleName));
     check("the Properties panel offers Repeat on following pages",
           form.fpRepeat.Visible && form.fpRepeat.Enabled &&
           form.fpRepeat.Active === false,

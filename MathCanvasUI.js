@@ -85,6 +85,7 @@ export class MathCanvasUI {
             p.Stroke();
         }
 
+        let caretX = 0, caretY = 0, caretH = 12;
         if (focus.kind === "binary.op" || focus.kind === "fraction.op" ||
             focus.kind === "eval.op") {
             p.Color = "rgba(53,132,228,0.20)";
@@ -100,6 +101,9 @@ export class MathCanvasUI {
                         Math.max(4, focus.w * at.scale),
                         Math.max(8, focus.h * at.scale));
             p.Stroke();
+            caretX = at.x + focus.x * at.scale;
+            caretY = at.y + focus.y * at.scale;
+            caretH = Math.max(8, focus.h * at.scale);
         } else {
             const y = at.y + focus.y * at.scale;
             const h = Math.max(12, focus.h * at.scale);
@@ -112,7 +116,37 @@ export class MathCanvasUI {
             p.MoveTo(cx, y + 1);
             p.LineTo(cx, y + h - 1);
             p.Stroke();
+            caretX = cx;
+            caretY = y;
+            caretH = h;
+            /* What the input method is still composing is drawn at the
+             * caret, underlined, and is not part of the formula yet. */
+            const preedit = view.preedit && view.preedit.text
+                          ? String(view.preedit.text) : "";
+            if (preedit) {
+                const style = view.mathStyle();
+                const chosen = MathLayout.fontName(style.variables,
+                                                   "variables");
+                p.Font = chosen ? MathLayout.fontFor(chosen) : "STIX Two Math 11";
+                const pw = p.TextWidth(preedit);
+                const ph = Math.max(12, p.TextHeight(preedit));
+                const px = cx + 4, py = y - 2;
+                p.Color = "rgba(53,132,228,0.10)";
+                p.Rectangle(px - 1, py - 1, pw + 6, ph + 2);
+                p.Fill();
+                p.Color = "#1c1c1c";
+                p.Text(preedit, px + 2, py);
+                p.Color = "#3574e2";
+                p.LineWidth = 1;
+                p.MoveTo(px, py + ph + 1);
+                p.LineTo(px + pw + 4, py + ph + 1);
+                p.Stroke();
+            }
         }
+        if (view.MathCanvas.SetCaret)
+            view.MathCanvas.SetCaret(Math.round(caretX * zoom),
+                                     Math.round(caretY * zoom), 1,
+                                     Math.max(1, Math.round(caretH * zoom)));
 
         view.selectionHandles = [];
         if (selected.length > 1) {
@@ -401,6 +435,39 @@ export class MathCanvasUI {
                            : null;
         view.anchor = view.cursor;
         view.syncFromAst();
+    }
+
+    /* An input method's committed text: one character, an accented letter
+     * after a dead key, or a composition's answer.  Single characters take
+     * the same road as KeyPress (a printable key no longer reaches KeyPress
+     * while InputMethod is on), mapping operators back to their key names. */
+    static MathCanvas_TextInput(view, text) {
+        if (view.mode !== "2d" || !text)
+            return false;
+        const named = {
+            " ": "space", "+": "plus", "-": "minus", "*": "asterisk",
+            "/": "slash", "\\": "backslash", "^": "asciicircum",
+            ".": "period", "=": "equal", ":": "colon",
+            "(": "parenleft", ")": "parenright", "[": "bracketleft",
+            "]": "bracketright", ",": "comma", ";": "semicolon",
+            "'": "apostrophe", "_": "underscore", "\"": "quotedbl",
+            "!": "exclam", "?": "question", "@": "at", "#": "numbersign",
+            "$": "dollar", "%": "percent", "&": "ampersand",
+            "{": "braceleft", "}": "braceright", "<": "less", ">": "greater",
+            "|": "bar", "~": "asciitilde", "`": "grave"
+        };
+        view.preedit = null;
+        for (const character of String(text)) {
+            const key = Dictionary.Has(named, character)
+                      ? Dictionary.Get(named, character) : character;
+            MathCanvasUI.MathCanvas_KeyPress(view, key, false, false, false);
+        }
+        return true;
+    }
+
+    static MathCanvas_Preedit(view, text, cursor) {
+        view.preedit = text ? { text: String(text), cursor: cursor } : null;
+        view.MathCanvas.Redraw();
     }
 
     static MathCanvas_KeyPress(view, key, ctrl, shift, alt) {

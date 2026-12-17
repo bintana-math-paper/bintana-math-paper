@@ -54,7 +54,7 @@ the rest are ordered by what they cost against what they return.
 | A21 | **The Paper tab was a second sidebar tab with an outline and a variables list**: useful for a long paper, but it competed with the palette, had no window test, and Mathcad's model is Find plus redefinition warnings, not a document tab. | `PaperForm.form`, `PaperForm.js`, `Engine.redefinitions` | S | **Done**: two tabs (Math, Pages); the selection is in the status; a redefinition is a warning in View > Problems; `testRedefinitions` |
 | A20 | **The Properties tab was a fourth sidebar tab with two editors for what the format bar and the region dialogs already edit**: 51 controls, a whole tab, and a second source of truth for the text style, the result format and a plot. | `PaperForm.form`, `PaperForm.js` | S | **Done**: three tabs; the selection is a line under the Paper lists; `ResultFormatForm` is the detailed result format dialog; plot and per-type settings keep their dialogs |
 | A19 | **A window with no paper was the whole workspace with nothing in it**: a toolbar whose every button needs a document, a sheet of no regions and a status line that had to say “No paper”. A start with nothing named opened the example nobody asked for, and Close paper opened a blank one. | `PaperForm.form`, `PaperForm.js`, `Form_Open()` | S | **Done**: a welcome page (New, Open, the recents and the example) with the document commands greyed; Close paper returns there; `tests/welcome.sh` |
-| A18 | **The window title is translated but the rest of the UI is not**, and the default table headers are Spanish (`Columna 1`). | `PaperForm.js`, `addRegion()` | L | Planned |
+| A18 | **The window title is translated but the rest of the UI is not** (the default table headers now use `Locale.Text`, and all other prose is still English). | `PaperForm.js`, `addRegion()` | L | **Planned**: table headers done; full UI translation remains |
 
 ## B. Features
 
@@ -78,7 +78,7 @@ the rest are ordered by what they cost against what they return.
 | ID | Opportunity | Evidence | Effort |
 |---|---|---|---|
 | C1 | **A region registry**: `parse`/`toData`, the window, `Pdf` and `Latex` all switch on the type; a new kind is complete only if every switch is edited. | **Done**: `Document.kinds` (normalizers), `Pdf.kinds`/`Pdf.heights` (writer and measure), `Latex.kinds`, `Mathml.kinds` and the window's editor/label/default table; a test checks every table has every kind. | M |
-| C2 | **Split the window**: `PaperForm.js` is ~4 800 lines, `Engine.js` ~5 800 and `MathRegion.js` ~1 900. A sheet controller, an undo manager and a region registry would lower the cost of every change above. | file sizes | M |
+| C2 | **Split the window and the large library modules**: `PaperForm` is already split into the `Paper*` modules and `MathRegion` is internal, while `Scene3D.js`, `Document.js`, `Pdf.js`, `Numeric.js`, `Plot3D.js` and `Engine.js` remain the large files. A region-capability descriptor and smaller modules would lower the cost of every change above. | file sizes | M |
 | C3 | **The undo stack stores two full JSON snapshots per step**, and stops at 100; with base64 images that is twice the memory it needs. Now each state is one object shared with the step beside it. | `PaperForm.js`, `commit()`/`snapshot()` | S, **done** |
 | C5 | **The status error count omits data and matrix errors.** Now a matrix's summary is probed once per input and counted; a data summary too if it throws. | `PaperForm.js`, `regionError()`; `LinearAlgebra.errorOf()` | XS, **done** |
 | C6 | **Tests that click pixels**: the UI scripts use `xdotool mousemove x y`; a test hook to invoke a command by name would make refactors safe. | **Done**: `tests/ui` is an in-process Bintana project whose `Driver.js` wraps the real `PaperForm.Form_Open` and drives the real widgets with `Click()`, `Emit()`, `Bounds()` and the real pointer/key handlers (no screen coordinates for menus or dialogs); its `document`, `resultformat`, `textstyle`, `commands`, `example`, `toc`, `unsaved`, `equation`, `facts`, `group`, `tags`, `palette`, `undo`, `untitled`, `snap`, `xlsx` and `plot3d` phases replaced seventeen xdotool scripts, and `tests/ui.sh` runs it from `tests/run.sh`. The `--invoke`/`--save` hooks are gone. The remaining xdotool scripts (`typing`, `editing`, `textedit`, `complete`, `conversion`, `definition`, `clipboard`, `paste`, `drop`, `multiselect`) are deliberately real keyboard/pointer gesture tests. | M |
@@ -92,7 +92,7 @@ the rest are ordered by what they cost against what they return.
 | D1 | The test count in `plan.md` said 128; the suite has 163. | **Done** |
 | D2 | The module map called the matrix eigenvalues symmetric, while non-symmetric and complex spectra are implemented. | **Done** |
 | D3 | The README is 940 lines and has no table of contents; a short “Getting started” and a screenshot would help the first ten minutes. | **Partial**: the contents list and “Getting started” are there; a screenshot remains. |
-| D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys. | Started |
+| D4 | The README, the shortcut dialog and `tests/` should name the same keys; the shortcut dialog now lists the sheet's edit keys and says any edge or corner handle resizes. | Started |
 | D5 | A release note (version, date, what changed) is missing; `project.btp` says `0.1`. | **Done**: `CHANGELOG.md` has the 0.1 entry, linked from the README. |
 
 ## E. Correctness of the calculation layer
@@ -162,16 +162,19 @@ opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
 | F29 | **A 3D surface was cut at a removable singularity**: `z = sin(x)/x` sampled at `x = 0` gave NaN, and the two columns of quads around it were dropped, a slot in the cylindrical surface of guide exercise 5. | `Scene3D.explicitMesh` | S | **Done**: a sample the expression leaves undefined is filled from the two sides when they agree, so the limit is the point; a pole or a jump keeps its hole (`testPlot3DRemovableSingularity`) |
 | F31 | **The Math palette was cut when the sidebar narrowed**, and a `Flow` per group brought its own Scroller: one scroll per section and only one line of each group. | `PaperForm.js`, `buildPalette()` | S | **Done**: a `Flow` whose width follows the sidebar (`fitPalette`, a timer after a drag, the height measured after the wrap) and the one `PaletteScroller` for the tab; `tests/palette.sh` |
 | F30 | **The sidebar could not be resized**: the sheet's canvas was as wide as the view, and a `Scroller` hands its child its minimum, so the `Split` had no room to give; the divider was frozen. The fixed `Width: 270` on the tabs also pinned the other side, and every `View > Math palette` reset the position. | `PaperForm.form`, `PaperForm.js`, `renderPageView()`, `setSidebar()` | S | **Done**: the sheet's own width is the scroller's minimum, the surface is centred and the scroller wears the desk's grey, and `sidebarWidth` is remembered; `tests/split.sh` |
+| F32 | **A resize could leave the page, and `snapEdge` ignored the squared paper and baseline grid**. | `SheetInput.js`, `Document.snapEdge` | XS | **Done**: each resized box stays within its page and edges meet the grid/baseline under the same Snap switches as dragging, without a guide line for a grid snap; `testGuidesAndSnap`, `guides` UI phase |
+| F33 | **Plot exports dropped saved settings, and new tables started with Spanish headers**: LaTeX and MathML wrote only the expression and x range, while the y range, equal scale, pi marks, labels, axis names, curve styles and legend were lost. | `Latex.js`, `Mathml.js`, `Plot.js`, `PaperForm.js` | S | **Done**: `Plot.description` writes every saved plot setting in both exports, and new tables use `Locale.Text` for their *Column 1* / *Column 2* headers; `testPlotFormat`, `regions` UI phase |
+| F34 | **The formula editor ignored the desktop input method** and the Pages/Properties panel was not keyboard- and reader-accessible. | `MathRegion.js`, `MathCanvasUI.js`, `PaperMenus.js`, `PaperProperties.js` | S | **Done**: 2D text arrives through `InputMethod` (`TextInput`, underlined `Preedit`, `SetCaret` for candidates), Pages thumbnails take focus and open with Return/Space, page tool buttons stay focusable and named, Properties captions use `Label.For` and `AccessibleName`; `tests/typing.sh`, `inline`/`pagesOps`/`framePanel` UI phases |
 
 ## Suggested order
 
-1. **Structure and tests**: C2 (split `PaperForm`/`Engine`/`MathRegion`); the
-   command hook (C6) is in place.
-2. **Scale**: C8 (CI) and B12 (packaging).
-3. **Calculation**: E11 (samples outside the window's thread).
-4. **Small docs**: D3's screenshot and D4's remaining shortcut audit.
-5. **Deferred**: the Spanish catalogue (A18/B4); the symbolic menu is done
-   (B7).
+1. **UI polish and docs**: D3's screenshot, D4's remaining shortcut audit and
+   A18/B4's Spanish catalogue.
+2. **Structure**: C2's remaining large modules (`Scene3D`, `Document`, `Pdf`,
+   `Numeric`, `Plot3D`, `Engine`) and a UI region-capability descriptor.
+3. **Scale**: C8's CI breadth/cache and B12's packaging of the step engine.
+4. **Deferred**: the Spanish catalogue's full translation is the largest
+   single task; the symbolic menu is done (B7).
 
 Every item that changes what a person sees should land with its README line,
 its documentation line and the test that pins it, as the repository rules ask.

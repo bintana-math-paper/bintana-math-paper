@@ -649,11 +649,10 @@ selected, like an inserted derivation.
   editor over the formula with no panel, the sidebar palette acts on it,
   and Esc/click-away returns to the sheet.  A fraction bar and a binary
   operator are clickable slots, so the sign itself can be corrected; an empty
-  side of a binary and the trailing `=` can be deleted with Backspace/Delete.  Text is edited in place on the
-  page's own drawing of it (`TextRegion` + `TextEdit`), at any zoom, with
-  accents through the input method; `tests/textedit.sh` types one.  Click selects,
-  drag moves, the handle resizes a plot or text block, `Delete` removes; all
-  are undoable.  Every sheet edit is in the undo history: a dialog, text typed
+  side of a binary and the trailing `=` can be deleted with Backspace/Delete.  Both prose and the 2D formula editor take text through the input
+  method, so dead-key accents and compositions arrive as one character (`tests/textedit.sh` and `tests/typing.sh` type one).  Click selects,
+  drag moves, a handle on any edge or corner resizes a plot, text or other resizable region, `Delete` removes; all
+  are undoable.  The Pages thumbnails take keyboard focus and open their page on Return/Space, and Properties captions label their fields for a reader.  Every sheet edit is in the undo history: a dialog, text typed
   in place or a sidebar change is a step, or folds into the next one, and a
   move is undone even after a snapshot restore.  `tests/ui.sh` (the `undo`
   phase) pins both.  `+`/`-`/`0` zoom for reading.

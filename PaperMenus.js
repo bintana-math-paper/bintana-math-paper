@@ -1191,7 +1191,17 @@ export class PaperMenus {
             area.Width = width;
             area.Height = height;
             area.Tooltip = "Page " + n;
+            area.AccessibleName = "Page " + n;
+            area.Focusable = true;
             const at = n;
+            area.On("KeyPress", (key) => {
+                if (key === "Return" || key === "KP_Enter" ||
+                    key === "space" || key === "KP_Space") {
+                    form.goToPage(at);
+                    return true;
+                }
+                return false;
+            });
             area.On("Draw", (p) => {
                 p.Color = "#ffffff";
                 p.Rectangle(0, 0, width, height);
@@ -1239,8 +1249,8 @@ export class PaperMenus {
                 const button = new Button();
                 button.Text = text;
                 button.Tooltip = tip;
+                button.AccessibleName = tip;
                 button.Style = "flat";
-                button.Focusable = false;
                 button.Height = 26;
                 button.Enabled = enabled;
                 button.On("Click", fn);

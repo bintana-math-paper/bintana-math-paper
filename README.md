@@ -104,11 +104,13 @@ the giacflow library and starts the application.
   types a letter into open prose, or **starts a new formula at the
   crosshair** with empty slots, as in Mathcad.  *Pages* shows a thumbnail of
   every page, each with a hairline edge and the one in view in blue; click one
-  to go there.  Under each thumbnail, **Before** / **After** insert a page
+  or press Return/Space on its focused thumbnail to go there.  Under each
+  thumbnail, **Before** / **After** insert a page
   there, **↑** / **↓** move the page, **⧉** duplicates the page with its
   regions, and an empty page offers **×** to remove it.  *Properties*
   (**View > Properties**, `Ctrl+3`) edits the selected frame's page and its
-  X, Y, width and height in millimetres; for a text frame it also names the
+  X, Y, width and height in millimetres; its captions label their controls
+  for a screen reader.  For a text frame it also names the
   story and frame position, and offers **Separate from previous region** and
   **Stop continuation**; pressing **Ctrl+Enter** while editing text splits the
   story into a new frame.  For text frames the panel also edits the inner
@@ -722,8 +724,10 @@ the giacflow library and starts the application.
 - **Save/open** `.mpaper` (JSON, no hidden state), with each region's page and
   rectangle saved beside its source; **PDF export** draws those same
   coordinates, with wrapped text, 2D source, solve blocks, ODE curves and
-  plots; **LaTeX export** with prose, math source/results, data, matrices,
-  solves and ODE results; and a **sheet** where double-click edits a formula
+  plots (a plan plot's y range, equal scale, labels, axis names, curve
+  styles and legend are written beside it); **LaTeX export** with prose, math
+  source/results, data, matrices, solves and ODE results; and a **sheet**
+  where double-click edits a formula
   in place (no panel), with a global math palette and `+`/`-`/`0` zoom,
   **MathML HTML export** that shows each formula's source beside its MathML,
   and **MML→** in a math region converts pasted MathML back to linear source,
@@ -1589,8 +1593,10 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
   over a text or formula region.  The region's selection box stays while the
   editor has the focus, drawn green instead of blue, and the region is still
   selected when the editor closes.  A formula is edited at the sheet's zoom,
-  so it is as large as it prints.  The formula editor still reads keys by
-  name, so a dead-key accent does not reach a formula.  A paragraph that is
+  so it is as large as it prints.  Both the prose and the 2D formula editor
+  take text through the desktop input method, so a dead key and its letter
+  arrive as one character (the formula canvas shows a composition underlined
+  at the caret until it is committed).  A paragraph that is
   not a list item but starts with `- ` is saved as `\- `, and one that starts
   like a number (`2026. was a year`) as `2026\. was a year`.
   The block types with settings (data, matrix, solve, ODE, plot, 3D plot)

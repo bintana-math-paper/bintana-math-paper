@@ -295,6 +295,8 @@ style's line height, and `Tabular.draw` paints the grid lines and the cells in
 page points or canvas units.  A header row is bold, the alignment is the
 region's, and column widths grow to the region's width or shrink to fit it.
 The `table` region keeps only `rows`, `header`, `align`, `border` and `style`;
+a table added from the menu starts with localized *Column 1* / *Column 2*
+headers.
 the sheet and the PDF call the same draw.
 
 The File menu's **Save as…** asks for a path and calls the same `save`;
@@ -324,6 +326,9 @@ region page, `Document.addPage`/`removePage`/`movePage` shift or remap the later
 `page` (and `movePage` reorders the `pages` list with its regions), and
 **Insert > New page** appends a page with the insertion crosshair on it
 instead of adding a hidden anchor.  In the **Pages** tab,
+thumbnails are focusable DrawingAreas named *Page n* (Return or Space goes to
+the page) and each page's Before/After, arrow, duplicate and remove buttons
+carry an accessible name and stay in the tab order.
 `PaperRegions.insertPage` inserts a blank page before/after a thumbnail,
 `duplicatePage` clones that page's regions onto a new page (text copies its
 visible slice as a standalone story; tags and locks do not travel),
@@ -507,7 +512,10 @@ page** (`PaperProperties.applyRepeat`/`applyRepeatUntil`) and the selected
 region's controls,
 editing the selected region through
 `PaperProperties.applyField`/`applyPage` (display changes do not echo back
-into the paper while the panel fills).  For a text frame it resolves
+into the paper while the panel fills).  Every row's caption is bound with
+`Label.For` to its control and fills `AccessibleName` when the control has
+none (an explicit name such as the repeat-until spin box's is kept), so a
+screen reader names the field.  For a text frame it resolves
 `TextFlow`, reports the story id, `frame N of M` and character count, and
 offers **Separate from previous region** and **Stop continuation** (with a
 hint that **Ctrl+Enter** splits the text into a new frame).
@@ -961,7 +969,10 @@ right, center and left column; the importer detects the class and rebuilds the
 two-column source.  `Mathml.document`
 wraps the paper in an HTML file that shows each formula's source beside its
 MathML, so a browser with MathML support (Firefox or Safari) renders it
-independently of this application.  `Mathml.source` reads the same subset back: a small XML walker decodes
+independently of this application.  A planar plot is written as its
+expression and x range followed by `Plot.description`: saved y range, equal
+scale, pi marks, labels, axis names, curve colours/styles/widths and legend,
+the same lines `Latex.kinds.plot` writes.  `Mathml.source` reads the same subset back: a small XML walker decodes
 numeric and common named entities (Greek letters, operators, `DifferentialD`,
 the invisible application and operators) and turns `mfrac`, `msup`, `msqrt`, `mtable`, integrals, sums,
 products and limits into linear source, and the math region's `MML→` button
@@ -979,7 +990,10 @@ importer, not a full MathML engine.
 as its source and its result's LaTeX (`Latex.result`); data as a verbatim
 block and its summary; matrices as `bmatrix`; solves and ODEs as
 their source and result.  Curves are not reproduced, so a plot and an ODE name
-themselves and leave the drawing to the PDF; a 3D plot is written as
+themselves and leave the drawing to the PDF: a planar plot writes its source
+and x range followed by `Plot.description`'s lines for its y range, equal
+scale, pi marks, labels, axis names, curve colours/styles/widths and legend;
+a 3D plot is written as
 `Plot3D.describe` has it: its surfaces, curve, range and the points it marks.  `Latex.escape` is the one place
 special characters are quoted.
 
@@ -1583,7 +1597,13 @@ parses, while autosave skips the draft.  The sidebar's palette acts on it throug
 `rebuild` recreates the region views from the document.  The formula editor
 draws at the sheet's zoom, and the canvas and its hit tests are scaled with
 it, so the formula is as large as it prints and a click lands on the glyph
-it points at.
+it points at.  The canvas turns `InputMethod` on (`MathCanvas_TextInput`/
+`MathCanvas_Preedit` in `MathCanvasUI`): committed text arrives as `TextInput`
+with dead-key accents and compositions as one character and punctuation
+mapped back to the key names the editor's `KeyPress` reads; `Preedit` is
+drawn underlined at the caret until committed, and `SetCaret` gives the input
+method the caret's position.  `MathCanvas_LostFocus` drops a half-composed
+preedit.
 
 Inside a formula, the signs are editable too: a fraction bar and a binary
 operator are slots of their own, so clicking one highlights it and typing
@@ -1607,7 +1627,11 @@ half each present border's stroke width) before snapping and contracted back
 after, so a frame's visible border, not its content box, meets the guide;
 both dragging (`Document.snapMove`) and each resized edge
 (`Document.snapEdge`, with `snapRight` the right-edge wrapper) snap to the
-matching margin, objects and guides.)  `SheetView.drawGuides`/
+matching margin, objects and guides, and `snapEdge` also considers the
+squared paper and baseline grid under the same Snap switches as dragging
+(without drawing a guide line for a grid snap).  A resize keeps its box on
+the page: left/top stop at zero and right/bottom at the sheet edge after
+snapping.  `SheetView.drawGuides`/
 `drawBaselineGrid` draw the custom guides and baseline grid on the sheet
 only; they never print.  **View > Guides** adds/clears guides and toggles
 the baseline grid; **View > Snap** toggles each snap source.  The handles

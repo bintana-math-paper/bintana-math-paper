@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- **The formula editor takes composed text, and Pages/Properties work from
+  the keyboard and a reader.**  The 2D canvas has `InputMethod` on:
+  `TextInput` delivers dead-key accents and composed characters as one
+  symbol (operators and `\` are mapped back to the keys their editor
+  expects), `Preedit` is drawn underlined at the caret while a composition is
+  open, and `SetCaret` places the input method's candidate window.  Pages
+  thumbnails take keyboard focus with an accessible page name and go to the
+  page on Return or Space; the page tool buttons are tabbable and named.
+  Properties captions use `Label.For` and give their controls an accessible
+  name (an existing explicit name is kept).  The shortcut sheet now says any
+  edge or corner handle resizes.  Covered by `typing.sh`'s dead-key formula
+  and the `inline`, `pagesOps` and `framePanel` UI phases.
+- **Resize edges stay on the page, meet the grid, and plot exports name their
+  settings.**  A sheet resize clamps its left/top to zero and its right/bottom
+  to the page, and `Document.snapEdge` now considers the squared paper and
+  baseline grid under the same `Snap` switch as dragging (without drawing a
+  guide line for a grid snap).  New tables start with localized *Column 1 /
+  Column 2* headers, and `Plot.description` feeds LaTeX and MathML with the
+  saved y range, equal scale, pi marks, labels, axis names, curve colours/
+  styles/widths and legend.  Covered by `testGuidesAndSnap`, `testPlotFormat`
+  and the `guides`/`regions` UI phases.
 - **PDF export runs outside the window, and data charts cache their fit.**
   `PaperFiles.pdf` writes the document JSON to the cache and starts the sibling
   core `bintana` with a small `main` helper project (`mathpaper`, `giacflow?`)

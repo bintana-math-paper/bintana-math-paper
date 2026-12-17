@@ -24,7 +24,7 @@ export class ShortcutsForm extends Form {
                 ["\"", "Start a text region at the crosshair"],
                 ["Double-click", "Edit a region where it is"],
                 ["Right-click", "The region's menu: source, LaTeX, MathML, page, result"],
-                ["Drag", "Move a region; the corner handle resizes a plot or text"],
+                ["Drag", "Move a region; a handle on an edge or corner resizes it"],
                 ["Shift+drag", "Move without being drawn to margins and regions"],
                 ["Shift+click", "Add a region to the selection"],
                 ["Ctrl+G / Ctrl+Shift+U", "Group / ungroup the selection"],
