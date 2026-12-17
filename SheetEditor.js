@@ -67,7 +67,7 @@ export class SheetEditor {
         form.file.dirty = true;
         form.pageSelection = index;
         form.startSheetEdit(index, true);
-        form.Status.Text = "The math region is text now";
+        form.Status.Text = Locale.Text("The math region is text now");
     }
 
     static commitSheetEdit(form) {
@@ -98,7 +98,8 @@ export class SheetEditor {
         const viewHeight = form.Scroll.Bounds().Height || 560;
         if (sy < form.Scroll.ScrollY || sy > form.Scroll.ScrollY + viewHeight)
             form.Scroll.ScrollY = Math.max(0, sy - 80);
-        form.Status.Text = "Ready for the next region · page " + page;
+        form.Status.Text = Locale.Text(
+            "Ready for the next region · page {0}", page);
     }
 
     /* The table of contents' own heading.  The entries are not edited here:
@@ -121,7 +122,7 @@ export class SheetEditor {
             form.updateSelectionInfo();
             form.renderPageView();
             form.commit("Table of contents");
-            form.Status.Text = "Table of contents updated";
+            form.Status.Text = Locale.Text("Table of contents updated");
         });
     }
 
@@ -138,7 +139,7 @@ export class SheetEditor {
         form.renderPageView();
         form.revealRegion(index);
         form.commit("Update the table of contents");
-        form.Status.Text = "Table of contents updated";
+        form.Status.Text = Locale.Text("Table of contents updated");
     }
 
     /* Edit a math region on its own sheet, with no panel: the live editor is
@@ -287,11 +288,14 @@ export class SheetEditor {
         else if (text && point && point.page === geometry.page)
             view.caretAtPoint(point.x - geometry.x, point.y - geometry.y);
         const linear = !text && view.mode === "text";
-        form.Status.Text = "Editing " + (text ? "text" : "math") +
-                           " region " + (index + 1) + " on the sheet · " +
-                           (linear
-                                ? "linear source, Enter or click away when done"
-                                : "Esc or click away when done");
+        const hint = linear
+            ? Locale.Text("linear source, Enter or click away when done")
+            : Locale.Text("Esc or click away when done");
+        form.Status.Text = text
+            ? Locale.Text("Editing text region {0} on the sheet · {1}",
+                          index + 1, hint)
+            : Locale.Text("Editing math region {0} on the sheet · {1}",
+                          index + 1, hint);
     }
 
     /* Ctrl+Enter while editing prose splits the story at the caret: the
@@ -711,7 +715,8 @@ export class SheetEditor {
         form.PageCanvas.Redraw();
         form.commit(edit.view.data && edit.view.data.type === "text"
                     ? "Edit text" : "Edit a region");
-        form.Status.Text = "Region " + (edit.index + 1) + " back on the sheet";
+        form.Status.Text = Locale.Text("Region {0} back on the sheet",
+                                       edit.index + 1);
         form.PageCanvas.SetFocus();
         return true;
     }

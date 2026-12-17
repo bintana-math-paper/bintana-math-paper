@@ -13,22 +13,26 @@ class DataRegion extends Component {
         Input.Text = data.source || "";
         XColumn.Text = data.xcolumn || "";
         YColumn.Text = data.ycolumn || "";
-        ChartMode.Items = ["Scatter", "Histogram", "Box", "Residuals"];
+        ChartMode.Items = [Locale.Text("Scatter"), Locale.Text("Histogram"),
+                           Locale.Text("Box"), Locale.Text("Residuals")];
         ChartMode.Index = data.chart === "histogram" ? 1
                         : data.chart === "box" ? 2
                         : data.chart === "residuals" ? 3 : 0;
-        Model.Items = ["Polynomial", "Exponential", "Power", "Logistic"];
+        Model.Items = [Locale.Text("Polynomial"), Locale.Text("Exponential"),
+                       Locale.Text("Power"), Locale.Text("Logistic")];
         Model.Index = data.model === "exponential" ? 1
                     : data.model === "power" ? 2
                     : data.model === "logistic" ? 3 : 0;
         FitDegree.Value = data.degree === undefined ? 1 : data.degree;
         Bins.Value = data.bins === undefined ? 0 : data.bins;
-        BandMode.Items = ["None", "Confidence", "Prediction", "Both"];
+        BandMode.Items = [Locale.Text("None"), Locale.Text("Confidence"),
+                          Locale.Text("Prediction"), Locale.Text("Both")];
         BandMode.Index = data.band === "prediction" ? 2
                        : data.band === "both" ? 3
                        : (data.band === "confidence" || data.band === true)
                          ? 1 : 0;
-        Palette.Items = ["Default", "Warm", "Cool", "Mono"];
+        Palette.Items = [Locale.Text("Default"), Locale.Text("Warm"),
+                         Locale.Text("Cool"), Locale.Text("Mono")];
         Palette.Index = data.palette === "warm" ? 1
                       : data.palette === "cool" ? 2
                       : data.palette === "mono" ? 3 : 0;

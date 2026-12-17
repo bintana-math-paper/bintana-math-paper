@@ -11,11 +11,62 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid " (primary)"
+msgstr " (principal)"
+
+msgid " (read-only)"
+msgstr " (solo lectura)"
+
+msgid " on page {0}"
+msgstr " en la página {0}"
+
+msgid " · Delete removes the empty page"
+msgstr " · Suprimir quita la página vacía"
+
+msgid " · calculating…"
+msgstr " · calculando…"
+
+msgid " · click or type to insert"
+msgstr " · haga clic o escriba para insertar"
+
+msgid " · double-click to edit"
+msgstr " · doble clic para editar"
+
+msgid " · modified"
+msgstr " · modificado"
+
+msgid " · opening settings"
+msgstr " · abriendo ajustes"
+
+msgid " · protected"
+msgstr " · protegida"
+
+msgid " · p{0} · {1} × {2} at {3}, {4}"
+msgstr " · p{0} · {1} × {2} en {3}, {4}"
+
+msgid " · read-only"
+msgstr " · solo lectura"
+
+msgid " · read-only example"
+msgstr " · ejemplo de solo lectura"
+
+msgid " · repeats on following pages"
+msgstr " · se repite en las páginas siguientes"
+
+msgid " · repeats through page {0}"
+msgstr " · se repite hasta la página {0}"
+
+msgid " · {0} regions selected"
+msgstr " · {0} regiones seleccionadas"
+
 msgid "(none yet)"
 msgstr "(ninguno todavía)"
 
 msgid "(type an address)"
 msgstr "(escriba una dirección)"
+
+msgid ", Ctrl+click for settings"
+msgstr ", Ctrl+clic para ajustes"
 
 msgid "1 region could not be read and was left out: {0}. The file is unchanged until you save this paper."
 msgstr "1 región no se pudo leer y quedó fuera: {0}. El archivo no cambia hasta que guarde este papel."
@@ -32,11 +83,20 @@ msgstr "Vista previa de la gráfica 3D"
 msgid "3D plot settings"
 msgstr "Ajustes de gráfica 3D"
 
+msgid "3D plot {0} · view {1}°, {2}°"
+msgstr "Gráfica 3D {0} · vista {1}°, {2}°"
+
+msgid "3D plot {0} · {1}"
+msgstr "Gráfica 3D {0} · {1}"
+
 msgid "95% band around the fit"
 msgstr "Banda del 95 % alrededor del ajuste"
 
 msgid "A calculation paper: text, live math with units, plots, solve blocks and ODEs."
 msgstr "Un papel de cálculo: texto, matemática en vivo con unidades, gráficas, bloques de resolución y EDO."
+
+msgid "A frame that continues in another keeps its fixed height"
+msgstr "Un marco que continúa en otro mantiene su alto fijo"
 
 msgid "A free view turns; the cavalier (caballera) view draws one of the three faces true and the third axis at 45°, chosen below"
 msgstr "Una vista libre gira; la vista caballera dibuja una de las tres caras en verdadera forma y el tercer eje a 45°, según se elija abajo"
@@ -50,6 +110,9 @@ msgstr "Un enlace escribe #etiqueta. El nombre puede tener espacios, letras, dí
 msgid "A mark across every page, on the sheet and in the exported PDF, under the writing. {title}, {page} and {pages} are replaced as in the header."
 msgstr "Una marca en cada página, en la hoja y en el PDF exportado, debajo de la escritura. {title}, {page} y {pages} se reemplazan como en el encabezado."
 
+msgid "A new paper"
+msgstr "Un papel nuevo"
+
 msgid "A number or a formula (2*pi), with a unit if x has one"
 msgstr "Un número o una fórmula (2*pi), con unidad si x la tiene"
 
@@ -58,6 +121,12 @@ msgstr "Un número o una fórmula (2*pi); deje ambos vacíos para un rango que s
 
 msgid "A number or a formula: 2*pi, pi/2, sqrt(3)"
 msgstr "Un número o una fórmula: 2*pi, pi/2, sqrt(3)"
+
+msgid "A paper keeps at least one page"
+msgstr "Un papel conserva al menos una página"
+
+msgid "A paper replaces the sheet; only {0} is opened"
+msgstr "Un papel reemplaza la hoja; solo se abre {0}"
 
 msgid "A plane tangent to a surface at a point: write x, y for z = f(x, y), x, y, z on an implicit surface, or u, v on a parametric surface."
 msgstr "Un plano tangente a una superficie en un punto: escriba x, y para z = f(x, y), x, y, z en una superficie implícita, o u, v en una superficie paramétrica."
@@ -76,6 +145,9 @@ msgstr "Una muestra de los lados marcados, el relleno y el relleno interno"
 
 msgid "A sample of the selected style"
 msgstr "Una muestra del estilo seleccionado"
+
+msgid "A table of {0} rows"
+msgstr "Una tabla de {0} filas"
 
 msgid "A3"
 msgstr "A3"
@@ -98,6 +170,12 @@ msgstr "Acción"
 msgid "Actual size"
 msgstr "Tamaño real"
 
+msgid "Add a column"
+msgstr "Agregar una columna"
+
+msgid "Add a curve"
+msgstr "Agregar una curva"
+
 msgid "Add a data table"
 msgstr "Agregar una tabla de datos"
 
@@ -116,11 +194,17 @@ msgstr "Agregar una columna a la matriz"
 msgid "Add a matrix row"
 msgstr "Agregar una fila a la matriz"
 
+msgid "Add a parameter"
+msgstr "Agregar un parámetro"
+
 msgid "Add a plot"
 msgstr "Agregar una gráfica"
 
 msgid "Add a region to the selection"
 msgstr "Agregar una región a la selección"
+
+msgid "Add a row"
+msgstr "Agregar una fila"
 
 msgid "Add a solve block: equations and their unknowns"
 msgstr "Agregar un bloque de resolución: ecuaciones y sus incógnitas"
@@ -131,11 +215,20 @@ msgstr "Agregar una región de texto (Ctrl+T)"
 msgid "Add an ODE: a differential equation and its initial values"
 msgstr "Agregar una EDO: ecuación diferencial y valores iniciales"
 
+msgid "Add horizontal guide"
+msgstr "Agregar guía horizontal"
+
 msgid "Add horizontal guide…"
 msgstr "Agregar guía horizontal…"
 
+msgid "Add vertical guide"
+msgstr "Agregar guía vertical"
+
 msgid "Add vertical guide…"
 msgstr "Agregar guía vertical…"
+
+msgid "Added {0} guide at {1} mm"
+msgstr "Se agregó una guía {0} en {1} mm"
 
 msgid "Address: a web page, or #tag for a tagged region"
 msgstr "Dirección: una página web, o #etiqueta para una región etiquetada"
@@ -158,6 +251,9 @@ msgstr "Alinear bordes izquierdos / centros horizontales / bordes derechos"
 msgid "Align left edges to the primary region (Ctrl+Alt+L)"
 msgstr "Alinear bordes izquierdos a la región principal (Ctrl+Alt+L)"
 
+msgid "Align nearby regions"
+msgstr "Alinear regiones cercanas"
+
 msgid "Align right edges to the primary region (Ctrl+Alt+R)"
 msgstr "Alinear bordes derechos a la región principal (Ctrl+Alt+R)"
 
@@ -179,6 +275,9 @@ msgstr "Alinear bordes superiores a la región principal (Ctrl+Alt+T)"
 msgid "Align vertical centers to the primary region (Ctrl+Alt+M)"
 msgstr "Alinear centros verticales a la región principal (Ctrl+Alt+M)"
 
+msgid "Align {0}"
+msgstr "Alinear {0}"
+
 msgid "All"
 msgstr "Todas"
 
@@ -187,6 +286,9 @@ msgstr "Texto alternativo"
 
 msgid "Alternative text"
 msgstr "Texto alternativo"
+
+msgid "An empty page has no region to tag; link to a page"
+msgstr "Una página vacía no tiene región para etiquetar; enlace a una página"
 
 msgid "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
 msgstr "Una ecuación (x + y + z = 5), una superficie paramétrica con sus rangos (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) o las desigualdades de un cuerpo (x^2 + y^2 <= 1, 0 <= z <= 2), cuyo borde se dibuja; una superficie paramétrica puede agregar `; G = x^2 + y^2 - 1` después de sus rangos, la ecuación que corta las superficies que atraviesa"
@@ -209,8 +311,14 @@ msgstr "Se aplica a cada región de matemática nueva; el formato propio de una 
 msgid "Applies to the {0} selected regions.  Check their sides, width, color and padding; the fill sits behind them."
 msgstr "Se aplica a las {0} regiones seleccionadas. Revise sus lados, ancho, color y relleno interno; el relleno queda detrás de ellas."
 
+msgid "Apply"
+msgstr "Aplicar"
+
 msgid "Apply a saved frame style, or start from manual settings"
 msgstr "Aplicar un estilo de marco guardado o empezar con ajustes manuales"
+
+msgid "Apply frame style"
+msgstr "Aplicar estilo de marco"
 
 msgid "Argument separator"
 msgstr "Separador de argumentos"
@@ -230,11 +338,20 @@ msgstr "Autor"
 msgid "Auto"
 msgstr "Auto"
 
+msgid "Auto height"
+msgstr "Alto automático"
+
 msgid "Automatic"
 msgstr "Automático"
 
 msgid "Automatic calculation"
 msgstr "Cálculo automático"
+
+msgid "Automatic calculation is off · F9 calculates"
+msgstr "El cálculo automático está desactivado · F9 calcula"
+
+msgid "Automatic calculation is on"
+msgstr "El cálculo automático está activado"
 
 msgid "Automatic calculation: recalculate after every edit"
 msgstr "Cálculo automático: recalcular después de cada edición"
@@ -272,6 +389,12 @@ msgstr "Basado en"
 msgid "Baseline grid"
 msgstr "Cuadrícula de línea base"
 
+msgid "Baseline grid is hidden"
+msgstr "La cuadrícula de línea base está oculta"
+
+msgid "Baseline grid is shown"
+msgstr "La cuadrícula de línea base se muestra"
+
 msgid "Baseline grid step in points"
 msgstr "Paso de la cuadrícula de línea base en puntos"
 
@@ -290,6 +413,9 @@ msgstr "Contorno azul, relleno claro y un poco de relleno interno"
 msgid "Body"
 msgstr "Cuerpo"
 
+msgid "Bold"
+msgstr "Negrita"
+
 msgid "Bold (Ctrl+B)"
 msgstr "Negrita (Ctrl+B)"
 
@@ -305,11 +431,23 @@ msgstr "Bordes"
 msgid "Borders and shading"
 msgstr "Bordes y sombreado"
 
+msgid "Borders and shading changed"
+msgstr "Bordes y sombreado cambiados"
+
 msgid "Borders and shading of the selected region(s)"
 msgstr "Bordes y sombreado de la región o regiones seleccionadas"
 
+msgid "Borders and shading of {0} regions changed"
+msgstr "Bordes y sombreado de {0} regiones cambiados"
+
+msgid "Borders and shading…"
+msgstr "Bordes y sombreado…"
+
 msgid "Borders and shading… (Ctrl+Shift+B)"
 msgstr "Bordes y sombreado… (Ctrl+Shift+B)"
+
+msgid "Both"
+msgstr "Ambas"
 
 msgid "Bottom"
 msgstr "Inferior"
@@ -322,6 +460,9 @@ msgstr "Color del borde inferior"
 
 msgid "Bottom border width in points"
 msgstr "Ancho del borde inferior en puntos"
+
+msgid "Bottom edges"
+msgstr "Bordes inferiores"
 
 msgid "Bottom edges, to the primary region"
 msgstr "Bordes inferiores, a la región principal"
@@ -341,17 +482,26 @@ msgstr "Abajo a la derecha"
 msgid "Boundary points"
 msgstr "Puntos de borde"
 
+msgid "Box"
+msgstr "Cajas"
+
 msgid "Bring to front"
 msgstr "Traer al frente"
 
 msgid "Bullet / numbered list"
 msgstr "Lista con viñetas / numerada"
 
+msgid "Bullet list"
+msgstr "Lista con viñetas"
+
 msgid "Bullet list (Ctrl+Shift+L)"
 msgstr "Lista con viñetas (Ctrl+Shift+L)"
 
 msgid "CSV data"
 msgstr "Datos CSV"
+
+msgid "CSV table"
+msgstr "Tabla CSV"
 
 msgid "Caballera face"
 msgstr "Cara de la caballera"
@@ -367,6 +517,12 @@ msgstr "Calcular ahora"
 
 msgid "Calculate now (F9, Ctrl+R)"
 msgstr "Calcular ahora (F9, Ctrl+R)"
+
+msgid "Calculated"
+msgstr "Calculado"
+
+msgid "Calculating the steps…"
+msgstr "Calculando los pasos…"
 
 msgid "Calculation"
 msgstr "Cálculo"
@@ -395,14 +551,23 @@ msgstr "Marque los lados del rectángulo de la región y elija el ancho y color 
 msgid "Clear"
 msgstr "Limpiar"
 
+msgid "Clear borders and shading"
+msgstr "Quitar bordes y sombreado"
+
 msgid "Clear guides"
 msgstr "Borrar guías"
+
+msgid "Cleared the guides"
+msgstr "Se borraron las guías"
 
 msgid "Click a name or number first: choosing a style assigns it.  Variables, Constants and Math Text Font are permanent; Units styles every unit and Delete puts it back; user styles can be renamed or deleted."
 msgstr "Haga clic primero en un nombre o número: elegir un estilo se lo asigna. Variables, Constantes y Fuente de texto matemático son permanentes; Unidades da estilo a cada unidad y Eliminar lo restaura; los estilos de usuario se pueden renombrar o eliminar."
 
 msgid "Click a term and type. Ctrl+drag moves it, Ctrl+Shift+drag copies it. Ctrl+C/X/V copy, cut, paste. Shift+arrow or drag a handle selects. / fraction, ^ power, + - * operator."
 msgstr "Haga clic en un término y escriba. Ctrl+arrastrar lo mueve, Ctrl+Shift+arrastrar lo copia. Ctrl+C/X/V copia, corta y pega. Shift+flecha o arrastrar un tirador selecciona. / fracción, ^ potencia, + - * operador."
+
+msgid "Click to see the problems"
+msgstr "Haga clic para ver los problemas"
 
 msgid "Clockwise seen from +z"
 msgstr "Sentido horario visto desde +z"
@@ -437,8 +602,14 @@ msgstr "Separadas por comas"
 msgid "Complete a name"
 msgstr "Completar un nombre"
 
+msgid "Confidence"
+msgstr "Confianza"
+
 msgid "Constants"
 msgstr "Constantes"
+
+msgid "Continue text in another region"
+msgstr "Continuar texto en otra región"
 
 msgid "Convert the LaTeX in the source to linear math"
 msgstr "Convertir el LaTeX de la fuente a matemática lineal"
@@ -446,20 +617,59 @@ msgstr "Convertir el LaTeX de la fuente a matemática lineal"
 msgid "Convert the MathML in the source to linear math"
 msgstr "Convertir el MathML de la fuente a matemática lineal"
 
+msgid "Convert to…"
+msgstr "Convertir a…"
+
+msgid "Cool"
+msgstr "Fría"
+
 msgid "Coordinate planes"
 msgstr "Planos coordenados"
 
 msgid "Coordinate planes through O"
 msgstr "Planos coordenados por O"
 
+msgid "Copied a region"
+msgstr "Se copió una región"
+
+msgid "Copied the formula and the engine failure for an agent"
+msgstr "Se copiaron la fórmula y el fallo del motor para un agente"
+
+msgid "Copied the region as an image"
+msgstr "Se copió la región como imagen"
+
+msgid "Copied the region's borders and shading · Ctrl+Shift+V pastes it"
+msgstr "Se copiaron los bordes y el sombreado de la región · Ctrl+Shift+V los pega"
+
+msgid "Copied the result"
+msgstr "Se copió el resultado"
+
+msgid "Copied the result as LaTeX"
+msgstr "Se copió el resultado como LaTeX"
+
 msgid "Copy / paste the region format"
 msgstr "Copiar / pegar el formato de región"
+
+msgid "Copy a region's format first (Ctrl+Shift+C)"
+msgstr "Copie primero el formato de una región (Ctrl+Shift+C)"
 
 msgid "Copy every region to the clipboard"
 msgstr "Copiar todas las regiones al portapapeles"
 
+msgid "Copy for an agent"
+msgstr "Copiar para un agente"
+
+msgid "Copy region format"
+msgstr "Copiar formato de región"
+
 msgid "Copy region format (Ctrl+Shift+C)"
 msgstr "Copiar formato de región (Ctrl+Shift+C)"
+
+msgid "Copy result"
+msgstr "Copiar resultado"
+
+msgid "Copy result as LaTeX"
+msgstr "Copiar resultado como LaTeX"
 
 msgid "Copy the page"
 msgstr "Copiar la página"
@@ -469,6 +679,9 @@ msgstr "Copiar la región"
 
 msgid "Copy the region as an image"
 msgstr "Copiar la región como imagen"
+
+msgid "Copy the selected region"
+msgstr "Copiar la región seleccionada"
 
 msgid "Copy this region"
 msgstr "Copiar esta región"
@@ -484,6 +697,9 @@ msgstr "No se pudo copiar la región: {0}"
 
 msgid "Could not insert {0}: {1}"
 msgstr "No se pudo insertar {0}: {1}"
+
+msgid "Could not open the inline math editor: {0}"
+msgstr "No se pudo abrir el editor de matemática en línea: {0}"
 
 msgid "Could not open the template {0}: {1}"
 msgstr "No se pudo abrir la plantilla {0}: {1}"
@@ -563,6 +779,21 @@ msgstr "Recorte superior"
 msgid "Crop width"
 msgstr "Ancho del recorte"
 
+msgid "Crop {0} × {1}"
+msgstr "Recorte {0} × {1}"
+
+msgid "Crop…"
+msgstr "Recortar…"
+
+msgid "Ctrl+Enter in the text editor splits the text into a new frame."
+msgstr "Ctrl+Enter en el editor de texto divide el texto en un marco nuevo."
+
+msgid "Ctrl+click to go to {0}"
+msgstr "Ctrl+clic para ir a {0}"
+
+msgid "Ctrl+click to open {0}"
+msgstr "Ctrl+clic para abrir {0}"
+
 msgid "Curve"
 msgstr "Curva"
 
@@ -583,6 +814,9 @@ msgstr "Ancho de línea de la curva"
 
 msgid "Curve name"
 msgstr "Nombre de la curva"
+
+msgid "Curve {0}"
+msgstr "Curva {0}"
 
 msgid "Curve: the intersection of"
 msgstr "Curva: la intersección de"
@@ -647,6 +881,9 @@ msgstr "Decimales"
 msgid "Decimal symbol"
 msgstr "Símbolo decimal"
 
+msgid "Default"
+msgstr "Predeterminada"
+
 msgid "Default color"
 msgstr "Color predeterminado"
 
@@ -695,6 +932,9 @@ msgstr "Derivada"
 msgid "Description (optional)"
 msgstr "Descripción (opcional)"
 
+msgid "Differential equation"
+msgstr "Ecuación diferencial"
+
 msgid "Differentiate the algebraic constraints once or twice"
 msgstr "Derivar las restricciones algebraicas una o dos veces"
 
@@ -704,11 +944,20 @@ msgstr "Dígitos para un papel nuevo"
 msgid "Disc"
 msgstr "Disco"
 
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Discard without saving"
+msgstr "Descartar sin guardar"
+
 msgid "Display"
 msgstr "Visualización"
 
 msgid "Display height"
 msgstr "Alto de visualización"
+
+msgid "Display only"
+msgstr "Solo mostrar"
 
 msgid "Display width"
 msgstr "Ancho de visualización"
@@ -728,8 +977,14 @@ msgstr "Distribuir verticalmente"
 msgid "Distribute vertically with equal gaps (Ctrl+Alt+V)"
 msgstr "Distribuir verticalmente con espacios iguales (Ctrl+Alt+V)"
 
+msgid "Do not pick for copy"
+msgstr "No elegir para copiar"
+
 msgid "Document properties"
 msgstr "Propiedades del documento"
+
+msgid "Document properties changed"
+msgstr "Se cambiaron las propiedades del documento"
 
 msgid "Document properties…"
 msgstr "Propiedades del documento…"
@@ -745,6 +1000,9 @@ msgstr "Punto"
 
 msgid "Dotted"
 msgstr "Punteada"
+
+msgid "Drag a crop edge or corner; Enter crops; Esc cancels"
+msgstr "Arrastre un borde o esquina del recorte; Enter recorta; Esc cancela"
 
 msgid "Drag to pan; scroll to zoom"
 msgstr "Arrastre para desplazar; rueda para acercar"
@@ -776,8 +1034,14 @@ msgstr "Dibujar la recta normal en el punto de tangencia"
 msgid "Draw the plane tangent to the chosen surface at the point below"
 msgstr "Dibujar el plano tangente a la superficie elegida en el punto de abajo"
 
+msgid "Draw this region at the same place on its page and the pages after it"
+msgstr "Dibujar esta región en el mismo lugar de su página y de las páginas siguientes"
+
 msgid "Drawn at the top left (optional)"
 msgstr "Dibujado en la parte superior izquierda (opcional)"
+
+msgid "Dropped {0}"
+msgstr "Se soltó {0}"
 
 msgid "Duplicate"
 msgstr "Duplicar"
@@ -791,17 +1055,53 @@ msgstr "Duplicar la región seleccionada"
 msgid "Duplicate this region"
 msgstr "Duplicar esta región"
 
+msgid "Duplicated page {0} onto page {1}"
+msgstr "Página {0} duplicada en la página {1}"
+
+msgid "Duplicated {0} guide to {1} mm"
+msgstr "Guía {0} duplicada a {1} mm"
+
 msgid "Edit a copy"
 msgstr "Editar una copia"
 
 msgid "Edit a copy of this example"
 msgstr "Editar una copia de este ejemplo"
 
+msgid "Edit a paragraph and select the linked words"
+msgstr "Edite un párrafo y seleccione las palabras enlazadas"
+
+msgid "Edit a paragraph and select the words to link"
+msgstr "Edite un párrafo y seleccione las palabras para enlazar"
+
+msgid "Edit a paragraph to put math inside it"
+msgstr "Edite un párrafo para poner matemática dentro"
+
 msgid "Edit a region where it is"
 msgstr "Editar una región en su lugar"
 
+msgid "Edit in place"
+msgstr "Editar en su lugar"
+
+msgid "Edit inline math"
+msgstr "Editar matemática en línea"
+
+msgid "Edit region…"
+msgstr "Editar región…"
+
 msgid "Edit this formula as 2D math"
 msgstr "Editar esta fórmula como matemática 2D"
+
+msgid "Editing a copy of the example"
+msgstr "Editando una copia del ejemplo"
+
+msgid "Editing inline math · the palette acts on the formula · Enter applies, Esc cancels"
+msgstr "Editando matemática en línea · la paleta actúa sobre la fórmula · Enter aplica, Esc cancela"
+
+msgid "Editing math region {0} on the sheet · {1}"
+msgstr "Editando la región de matemática {0} en la hoja · {1}"
+
+msgid "Editing text region {0} on the sheet · {1}"
+msgstr "Editando la región de texto {0} en la hoja · {1}"
 
 msgid "Elevation"
 msgstr "Elevación"
@@ -809,8 +1109,14 @@ msgstr "Elevación"
 msgid "Elevation in degrees"
 msgstr "Elevación en grados"
 
+msgid "End this story's continuation into the next frame"
+msgstr "Terminar la continuación de esta historia en el marco siguiente"
+
 msgid "Engineering"
 msgstr "Ingeniería"
+
+msgid "Enter crops; Esc cancels"
+msgstr "Enter recorta; Esc cancela"
 
 msgid "Equation"
 msgstr "Ecuación"
@@ -821,14 +1127,29 @@ msgstr "Color de la ecuación"
 msgid "Equation format"
 msgstr "Formato de ecuación"
 
+msgid "Equation format for the selection"
+msgstr "Formato de ecuación para la selección"
+
+msgid "Equation format for the whole paper"
+msgstr "Formato de ecuación para todo el papel"
+
 msgid "Equation format…"
 msgstr "Formato de ecuación…"
 
 msgid "Error: {0}"
 msgstr "Error: {0}"
 
+msgid "Esc or click away when done"
+msgstr "Esc o clic fuera al terminar"
+
 msgid "Evaluate"
 msgstr "Evaluar"
+
+msgid "Evaluate again"
+msgstr "Evaluar de nuevo"
+
+msgid "Example: {0}{1}"
+msgstr "Ejemplo: {0}{1}"
 
 msgid "Examples"
 msgstr "Ejemplos"
@@ -845,6 +1166,9 @@ msgstr "Exponente desde"
 msgid "Exponent threshold"
 msgstr "Umbral de exponente"
 
+msgid "Exponential"
+msgstr "Exponencial"
+
 msgid "Export"
 msgstr "Exportar"
 
@@ -856,6 +1180,9 @@ msgstr "Exportar PDF…"
 
 msgid "Export as PDF (Ctrl+E)"
 msgstr "Exportar como PDF (Ctrl+E)"
+
+msgid "Exporting the PDF to {0}…"
+msgstr "Exportando el PDF a {0}…"
 
 msgid "Extend the selection"
 msgstr "Extender la selección"
@@ -872,11 +1199,17 @@ msgstr "Familia, tamaño, negrita y cursiva de este estilo matemático"
 msgid "Fill only"
 msgstr "Solo relleno"
 
+msgid "Filter the palette"
+msgstr "Filtrar la paleta"
+
 msgid "Find"
 msgstr "Buscar"
 
 msgid "Find an exact solution, or minimize the residuals"
 msgstr "Buscar una solución exacta o minimizar los residuos"
+
+msgid "Find in formulas and text"
+msgstr "Buscar en fórmulas y texto"
 
 msgid "Find in the paper (Ctrl+F)"
 msgstr "Buscar en el papel (Ctrl+F)"
@@ -929,8 +1262,14 @@ msgstr "Pie desde la página"
 msgid "Footer text"
 msgstr "Texto del pie"
 
+msgid "Format"
+msgstr "Formato"
+
 msgid "Format bar"
 msgstr "Barra de formato"
+
+msgid "Formula"
+msgstr "Fórmula"
 
 msgid "Fraction"
 msgstr "Fracción"
@@ -950,11 +1289,20 @@ msgstr "Estilo de marco"
 msgid "Frame style: borders, shading and padding"
 msgstr "Estilo de marco: bordes, sombreado y relleno"
 
+msgid "Frame style: {0}"
+msgstr "Estilo de marco: {0}"
+
 msgid "Free view"
 msgstr "Vista libre"
 
 msgid "From"
 msgstr "Desde"
+
+msgid "From LaTeX…"
+msgstr "Desde LaTeX…"
+
+msgid "From MathML…"
+msgstr "Desde MathML…"
 
 msgid "From a corner…"
 msgstr "Desde una esquina…"
@@ -982,6 +1330,9 @@ msgstr "Escriba un nombre para el fragmento."
 
 msgid "Go to its definition"
 msgstr "Ir a su definición"
+
+msgid "Go to page"
+msgstr "Ir a la página"
 
 msgid "Go to page…"
 msgstr "Ir a la página…"
@@ -1034,11 +1385,20 @@ msgstr "Modo de posición de la guía"
 msgid "Guide position or offset in millimetres"
 msgstr "Posición o desplazamiento de la guía en milímetros"
 
+msgid "Guide settings updated"
+msgstr "Se actualizaron los ajustes de guías"
+
 msgid "Guides"
 msgstr "Guías"
 
+msgid "Guides are hidden"
+msgstr "Las guías están ocultas"
+
 msgid "Guides are screen-only helpers: the baseline grid and the custom lines are never printed."
 msgstr "Las guías son ayudas solo de pantalla: la cuadrícula de línea base y las líneas personalizadas nunca se imprimen."
+
+msgid "Guides are shown"
+msgstr "Las guías se muestran"
 
 msgid "Guides settings"
 msgstr "Ajustes de guías"
@@ -1073,6 +1433,9 @@ msgstr "Alto (mm)"
 msgid "Hide the sidebar"
 msgstr "Ocultar la barra lateral"
 
+msgid "Highlight"
+msgstr "Resaltado"
+
 msgid "Highlight the selected text"
 msgstr "Resaltar el texto seleccionado"
 
@@ -1082,20 +1445,32 @@ msgstr "Caja resaltada"
 msgid "Highlight…"
 msgstr "Resaltado…"
 
+msgid "Histogram"
+msgstr "Histograma"
+
 msgid "Histogram bins"
 msgstr "Intervalos del histograma"
 
 msgid "Histogram bins; 0 chooses automatically"
 msgstr "Intervalos del histograma; 0 elige automáticamente"
 
+msgid "Horizontal centers"
+msgstr "Centros horizontales"
+
 msgid "Horizontal centers, to the primary region"
 msgstr "Centros horizontales, a la región principal"
+
+msgid "Horizontal guide (mm from the top edge)"
+msgstr "Guía horizontal (mm desde el borde superior)"
 
 msgid "How much of the depth's length is drawn: 50 % is the book's caballera, 100 % the cavalier"
 msgstr "Cuánto de la longitud de la profundidad se dibuja: 50 % es la caballera del libro, 100 % la militar"
 
 msgid "Image"
 msgstr "Imagen"
+
+msgid "Image cropped"
+msgstr "Imagen recortada"
 
 msgid "Image settings"
 msgstr "Ajustes de imagen"
@@ -1109,6 +1484,9 @@ msgstr "Implícita"
 msgid "Import"
 msgstr "Importar"
 
+msgid "Import a spreadsheet"
+msgstr "Importar una hoja de cálculo"
+
 msgid "Import spreadsheet…"
 msgstr "Importar hoja de cálculo…"
 
@@ -1121,8 +1499,14 @@ msgstr "En texto"
 msgid "Include this region in Copy picked"
 msgstr "Incluir esta región en Copiar elegidas"
 
+msgid "Inline math"
+msgstr "Matemática en línea"
+
 msgid "Inline math in the paragraph"
 msgstr "Matemática en línea dentro del párrafo"
+
+msgid "Inline math: {0}"
+msgstr "Matemática en línea: {0}"
 
 msgid "Inline math… (Ctrl+Shift+M)"
 msgstr "Matemática en línea… (Ctrl+Shift+M)"
@@ -1157,8 +1541,23 @@ msgstr "Insertar matemática / texto"
 msgid "Insert unit"
 msgstr "Insertar unidad"
 
+msgid "Inserted page {0} · click or type to insert"
+msgstr "Página {0} insertada · haga clic o escriba para insertar"
+
+msgid "Inserted the iterated integral"
+msgstr "Se insertó la integral iterada"
+
 msgid "Integral"
 msgstr "Integral"
+
+msgid "Integrate in x first (dx dy)"
+msgstr "Integrar primero en x (dx dy)"
+
+msgid "Integrate in y first (dy dx)"
+msgstr "Integrar primero en y (dy dx)"
+
+msgid "Italic"
+msgstr "Cursiva"
 
 msgid "Italic (Ctrl+I)"
 msgstr "Cursiva (Ctrl+I)"
@@ -1166,8 +1565,14 @@ msgstr "Cursiva (Ctrl+I)"
 msgid "Italicize the selected text (Ctrl+I)"
 msgstr "Poner en cursiva el texto seleccionado (Ctrl+I)"
 
+msgid "Iterated integral"
+msgstr "Integral iterada"
+
 msgid "Its value and the region that defines it"
 msgstr "Su valor y la región que lo define"
+
+msgid "Join frames"
+msgstr "Unir marcos"
 
 msgid "Justify"
 msgstr "Justificar"
@@ -1199,6 +1604,12 @@ msgstr "LaTeX…"
 msgid "Landscape"
 msgstr "Horizontal"
 
+msgid "Last page that repeats the region"
+msgstr "Última página que repite la región"
+
+msgid "Last page that shows the repeated region (0 = last page)"
+msgstr "Última página que muestra la región repetida (0 = última página)"
+
 msgid "Leave the address empty to remove the link."
 msgstr "Deje la dirección vacía para quitar el enlace."
 
@@ -1217,6 +1628,9 @@ msgstr "Color del borde izquierdo"
 msgid "Left border width in points"
 msgstr "Ancho del borde izquierdo en puntos"
 
+msgid "Left edges"
+msgstr "Bordes izquierdos"
+
 msgid "Left edges, to the primary region"
 msgstr "Bordes izquierdos, a la región principal"
 
@@ -1225,6 +1639,9 @@ msgstr "Margen izquierdo en milímetros"
 
 msgid "Legal"
 msgstr "Legal"
+
+msgid "Let the frame grow with its text"
+msgstr "Dejar que el marco crezca con su texto"
 
 msgid "Letter"
 msgstr "Carta"
@@ -1241,6 +1658,9 @@ msgstr "Curvas de nivel en el plano xy"
 msgid "Level values"
 msgstr "Valores de nivel"
 
+msgid "Linear source…"
+msgstr "Fuente lineal…"
+
 msgid "Link"
 msgstr "Enlace"
 
@@ -1256,11 +1676,17 @@ msgstr "Enlazar las palabras seleccionadas (Ctrl+K)"
 msgid "Link the selection / remove its link"
 msgstr "Enlazar la selección / quitar su enlace"
 
+msgid "Linked the selection to {0}"
+msgstr "Se enlazó la selección a {0}"
+
 msgid "Link… (Ctrl+K)"
 msgstr "Enlace… (Ctrl+K)"
 
 msgid "Load a CSV file into this table"
 msgstr "Cargar un archivo CSV en esta tabla"
+
+msgid "Logistic"
+msgstr "Logístico"
 
 msgid "Make an editable copy of this read-only example"
 msgstr "Crear una copia editable de este ejemplo de solo lectura"
@@ -1270,6 +1696,9 @@ msgstr "Convertir los párrafos seleccionados en lista con viñetas (Ctrl+Shift+
 
 msgid "Make the selected paragraphs a numbered list (Ctrl+Shift+O)"
 msgstr "Convertir los párrafos seleccionados en lista numerada (Ctrl+Shift+O)"
+
+msgid "Manual frame: borders, fill and padding only. Text style and alignment are set from the toolbar."
+msgstr "Marco manual: solo bordes, relleno y relleno interno. El estilo y la alineación del texto se ajustan desde la barra de herramientas."
 
 msgid "Margins"
 msgstr "Márgenes"
@@ -1309,6 +1738,9 @@ msgstr "Marcar el eje x como 0, π/2, π, 3π/2, 2π… para ángulos en radiane
 
 msgid "Marks"
 msgstr "Marcas"
+
+msgid "Match case"
+msgstr "Distinguir mayúsculas"
 
 msgid "Math"
 msgstr "Matemática"
@@ -1355,11 +1787,20 @@ msgstr "Lado derecho de la matriz"
 msgid "Matrix rows"
 msgstr "Filas de la matriz"
 
+msgid "Matrix size"
+msgstr "Tamaño de la matriz"
+
 msgid "Metadata"
 msgstr "Metadatos"
 
+msgid "Minimise the error"
+msgstr "Minimizar el error"
+
 msgid "Mode"
 msgstr "Modo"
+
+msgid "Mono"
+msgstr "Monocromática"
 
 msgid "Move"
 msgstr "Mover"
@@ -1373,11 +1814,26 @@ msgstr "Mover una región; un tirador en un borde o esquina la redimensiona"
 msgid "Move the guide to this position in mm from the page's left edge."
 msgstr "Mover la guía a esta posición en mm desde el borde izquierdo de la página."
 
+msgid "Move the region to a page (1–{0})"
+msgstr "Mover la región a una página (1–{0})"
+
 msgid "Move the selection 1 / 10 points"
 msgstr "Mover la selección 1 / 10 puntos"
 
+msgid "Move to page"
+msgstr "Mover a la página"
+
+msgid "Move to page…"
+msgstr "Mover a la página…"
+
 msgid "Move without being drawn to margins and regions"
 msgstr "Mover sin ajustarse a márgenes ni regiones"
+
+msgid "Moved page {0} to position {1}"
+msgstr "Página {0} movida a la posición {1}"
+
+msgid "Moved {0} guide to {1} mm"
+msgstr "Guía {0} movida a {1} mm"
 
 msgid "Multiplication"
 msgstr "Multiplicación"
@@ -1409,6 +1865,9 @@ msgstr "Nuevo papel"
 msgid "New paper (Ctrl+N)"
 msgstr "Nuevo papel (Ctrl+N)"
 
+msgid "New paper from {0}"
+msgstr "Nuevo papel desde {0}"
+
 msgid "New paper…"
 msgstr "Nuevo papel…"
 
@@ -1418,17 +1877,68 @@ msgstr "Nuevo párrafo; termina un elemento vacío"
 msgid "New style"
 msgstr "Nuevo estilo"
 
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "Next match (F3)"
+msgstr "Coincidencia siguiente (F3)"
+
+msgid "No analysis for this one."
+msgstr "No hay análisis para esto."
+
 msgid "No coordinate planes"
 msgstr "Sin planos coordenados"
 
 msgid "No custom guides. Add vertical or horizontal guides from View > Guides."
 msgstr "No hay guías personalizadas. Agregue guías verticales u horizontales desde Ver > Guías."
 
+msgid "No errors"
+msgstr "No hay errores"
+
+msgid "No function matches"
+msgstr "Ninguna función coincide"
+
+msgid "No iterated integral: {0}"
+msgstr "No hay integral iterada: {0}"
+
+msgid "No match"
+msgstr "Sin coincidencias"
+
+msgid "No nearby region needed aligning to the {0}"
+msgstr "Ninguna región cercana necesitaba alinearse a los {0}"
+
 msgid "No panel"
 msgstr "Sin panel"
 
+msgid "No paper"
+msgstr "Sin papel"
+
+msgid "No paper open"
+msgstr "No hay ningún papel abierto"
+
+msgid "No paper open."
+msgstr "No hay ningún papel abierto."
+
+msgid "No region overlaps another"
+msgstr "Ninguna región se superpone a otra"
+
+msgid "No regions picked; Copy copies the page"
+msgstr "No hay regiones elegidas; Copiar copia la página"
+
+msgid "No snippet matches"
+msgstr "Ningún fragmento coincide"
+
+msgid "No snippets saved yet. Select a region in a paper and choose Save selection as snippet…"
+msgstr "Todavía no hay fragmentos guardados. Seleccione una región en un papel y elija Guardar selección como fragmento…"
+
 msgid "No unit matches"
 msgstr "Ninguna unidad coincide"
+
+msgid "No “{0}” in region {1}"
+msgstr "No hay “{0}” en la región {1}"
+
+msgid "No “{0}” to replace"
+msgstr "No hay “{0}” para reemplazar"
 
 msgid "None"
 msgstr "Ninguna"
@@ -1439,11 +1949,20 @@ msgstr "Recta normal"
 msgid "Normals"
 msgstr "Normales"
 
+msgid "Not a web address: {0}"
+msgstr "No es una dirección web: {0}"
+
 msgid "Notation sheet"
 msgstr "Hoja de notación"
 
+msgid "Notation sheet; edit any region to see its linear source"
+msgstr "Hoja de notación; edite cualquier región para ver su fuente lineal"
+
 msgid "Number printed on the first numbered page"
 msgstr "Número impreso en la primera página numerada"
+
+msgid "Numbered list"
+msgstr "Lista numerada"
 
 msgid "Numbered list (Ctrl+Shift+O)"
 msgstr "Lista numerada (Ctrl+Shift+O)"
@@ -1471,6 +1990,9 @@ msgstr "Octante"
 
 msgid "On the sheet"
 msgstr "En la hoja"
+
+msgid "Once"
+msgstr "Una vez"
 
 msgid "One column, or several separated by commas for a multi-series chart"
 msgstr "Una columna, o varias separadas por comas para una gráfica de varias series"
@@ -1520,6 +2042,12 @@ msgstr "Abrir el papel de ejemplo"
 msgid "Open the last paper at start"
 msgstr "Abrir el último papel al iniciar"
 
+msgid "Opened {0}"
+msgstr "Se abrió {0}"
+
+msgid "Opening {0}"
+msgstr "Abriendo {0}"
+
 msgid "Open…"
 msgstr "Abrir…"
 
@@ -1553,6 +2081,9 @@ msgstr "Relleno interno"
 msgid "Page"
 msgstr "Página"
 
+msgid "Page (1–{0})"
+msgstr "Página (1–{0})"
+
 msgid "Page height in millimetres"
 msgstr "Alto de página en milímetros"
 
@@ -1564,6 +2095,21 @@ msgstr "Tamaño de página"
 
 msgid "Page width in millimetres"
 msgstr "Ancho de página en milímetros"
+
+msgid "Page {0}"
+msgstr "Página {0}"
+
+msgid "Page {0} added · click or type to insert"
+msgstr "Página {0} agregada · haga clic o escriba para insertar"
+
+msgid "Page {0} has regions; move or delete them before removing it"
+msgstr "La página {0} tiene regiones; muévalas o elimínelas antes de quitarla"
+
+msgid "Page {0} of {1} · {2}"
+msgstr "Página {0} de {1} · {2}"
+
+msgid "Page {0} started · click or type to add a region"
+msgstr "Página {0} iniciada · haga clic o escriba para agregar una región"
 
 msgid "Page {page} of {pages}"
 msgstr "Página {page} de {pages}"
@@ -1586,11 +2132,26 @@ msgstr "Pegar una región o página copiada"
 msgid "Paste a region"
 msgstr "Pegar una región"
 
+msgid "Paste region format"
+msgstr "Pegar formato de región"
+
 msgid "Paste region format (Ctrl+Shift+V)"
 msgstr "Pegar formato de región (Ctrl+Shift+V)"
 
+msgid "Pasted a region"
+msgstr "Se pegó una región"
+
+msgid "Pasted a table"
+msgstr "Se pegó una tabla"
+
+msgid "Pasted an image"
+msgstr "Se pegó una imagen"
+
 msgid "Pick"
 msgstr "Elegir"
+
+msgid "Pick for copy"
+msgstr "Elegir para copiar"
 
 msgid "Places"
 msgstr "Decimales"
@@ -1607,6 +2168,9 @@ msgstr "Formato de la gráfica…"
 msgid "Plot legend position"
 msgstr "Posición de la leyenda de la gráfica"
 
+msgid "Plot settings…"
+msgstr "Ajustes de gráfica…"
+
 msgid "Plot x label"
 msgstr "Etiqueta x de la gráfica"
 
@@ -1618,6 +2182,9 @@ msgstr "Puntos y curvas"
 
 msgid "Points and curves, one per line: label: x, y, z or label: (x(t), y(t), z(t)), a <= t <= b"
 msgstr "Puntos y curvas, uno por línea: etiqueta: x, y, z o etiqueta: (x(t), y(t), z(t)), a <= t <= b"
+
+msgid "Polynomial"
+msgstr "Polinomial"
 
 msgid "Portrait"
 msgstr "Vertical"
@@ -1631,8 +2198,14 @@ msgstr "Potencia"
 msgid "Precision…"
 msgstr "Precisión…"
 
+msgid "Prediction"
+msgstr "Predicción"
+
 msgid "Preferences"
 msgstr "Preferencias"
+
+msgid "Preferences saved"
+msgstr "Preferencias guardadas"
 
 msgid "Preferences…"
 msgstr "Preferencias…"
@@ -1646,17 +2219,35 @@ msgstr "Vista previa"
 msgid "Preview: drag to turn the view"
 msgstr "Vista previa: arrastre para girar la vista"
 
+msgid "Previous"
+msgstr "Anterior"
+
 msgid "Previous / next page"
 msgstr "Página anterior / siguiente"
 
+msgid "Previous match"
+msgstr "Coincidencia anterior"
+
 msgid "Print"
 msgstr "Imprimir"
+
+msgid "Printing"
+msgstr "Imprimiendo"
+
+msgid "Printing the calculation paper"
+msgstr "Imprimiendo el papel de cálculo"
+
+msgid "Printing to {0}"
+msgstr "Imprimiendo en {0}"
 
 msgid "Print…"
 msgstr "Imprimir…"
 
 msgid "Problem"
 msgstr "Problema"
+
+msgid "Problems"
+msgstr "Problemas"
 
 msgid "Problems…"
 msgstr "Problemas…"
@@ -1679,6 +2270,9 @@ msgstr "Propiedades"
 msgid "Prose, live math with units, plots, solve blocks and ODEs. Open a calculation paper, or start a new one."
 msgstr "Texto, matemática en vivo con unidades, gráficas, bloques de resolución y EDO. Abra un papel de cálculo o cree uno nuevo."
 
+msgid "Protect region"
+msgstr "Proteger región"
+
 msgid "Purple"
 msgstr "Violeta"
 
@@ -1691,6 +2285,9 @@ msgstr "Poner el término seleccionado bajo una raíz cuadrada"
 msgid "Quantity"
 msgstr "Magnitud"
 
+msgid "Quantity: {0}"
+msgstr "Magnitud: {0}"
+
 msgid "Quit"
 msgstr "Salir"
 
@@ -1699,6 +2296,9 @@ msgstr "Elevar el término seleccionado a una potencia"
 
 msgid "Range"
 msgstr "Rango"
+
+msgid "Ready for the next region · page {0}"
+msgstr "Listo para la región siguiente · página {0}"
 
 msgid "Recent"
 msgstr "Recientes"
@@ -1709,6 +2309,21 @@ msgstr "Papeles recientes"
 msgid "Recent papers in the File menu"
 msgstr "Papeles recientes en el menú Archivo"
 
+msgid "Recover"
+msgstr "Recuperar"
+
+msgid "Recover an unsaved paper"
+msgstr "Recuperar un papel sin guardar"
+
+msgid "Recover autosaved changes"
+msgstr "Recuperar cambios guardados automáticamente"
+
+msgid "Recovered an unsaved paper"
+msgstr "Se recuperó un papel sin guardar"
+
+msgid "Recovered {0}"
+msgstr "Se recuperó {0}"
+
 msgid "Red"
 msgstr "Rojo"
 
@@ -1717,6 +2332,45 @@ msgstr "Rehacer"
 
 msgid "Redo the last 2D edit"
 msgstr "Rehacer la última edición 2D"
+
+msgid "Region"
+msgstr "Región"
+
+msgid "Region {0} back on the sheet"
+msgstr "Región {0} de vuelta en la hoja"
+
+msgid "Region {0} is on its page only"
+msgstr "La región {0} está solo en su página"
+
+msgid "Region {0} on page {1}"
+msgstr "Región {0} en la página {1}"
+
+msgid "Region {0} protected"
+msgstr "Región {0} protegida"
+
+msgid "Region {0} repeats on following pages"
+msgstr "La región {0} se repite en las páginas siguientes"
+
+msgid "Region {0} repeats through page {1}"
+msgstr "La región {0} se repite hasta la página {1}"
+
+msgid "Region {0} unprotected"
+msgstr "Región {0} desprotegida"
+
+msgid "Region {0} · #{1}"
+msgstr "Región {0} · #{1}"
+
+msgid "Region {0} · {1} of {2} for “{3}”"
+msgstr "Región {0} · {1} de {2} para “{3}”"
+
+msgid "Region {0} · {1} × {2}"
+msgstr "Región {0} · {1} × {2}"
+
+msgid "Region {0} · {1} — {2}"
+msgstr "Región {0} · {1} — {2}"
+
+msgid "Region {0} · {1}, {2}"
+msgstr "Región {0} · {1}, {2}"
 
 msgid "Regions"
 msgstr "Regiones"
@@ -1736,6 +2390,9 @@ msgstr "Quitar un estilo de usuario; sus regiones vuelven a su base"
 msgid "Remove borders, fill and padding"
 msgstr "Quitar bordes, relleno y relleno interno"
 
+msgid "Remove empty page"
+msgstr "Quitar página vacía"
+
 msgid "Remove highlight"
 msgstr "Quitar resaltado"
 
@@ -1754,8 +2411,20 @@ msgstr "Quitar la columna actual de la matriz"
 msgid "Remove the current matrix row"
 msgstr "Quitar la fila actual de la matriz"
 
+msgid "Remove the last column"
+msgstr "Quitar la última columna"
+
+msgid "Remove the last parameter"
+msgstr "Quitar el último parámetro"
+
+msgid "Remove the last row"
+msgstr "Quitar la última fila"
+
 msgid "Remove the selection, or go to an operator"
 msgstr "Quitar la selección o ir a un operador"
+
+msgid "Remove this curve"
+msgstr "Quitar esta curva"
 
 msgid "Remove this guide"
 msgstr "Quitar esta guía"
@@ -1763,11 +2432,53 @@ msgstr "Quitar esta guía"
 msgid "Remove this region"
 msgstr "Eliminar esta región"
 
+msgid "Removed a region"
+msgstr "Se eliminó una región"
+
+msgid "Removed page {0}"
+msgstr "Página {0} eliminada"
+
+msgid "Removed the link"
+msgstr "Se quitó el enlace"
+
+msgid "Removed {0} regions"
+msgstr "Se eliminaron {0} regiones"
+
 msgid "Repeat it across the page"
 msgstr "Repetirla en toda la página"
 
+msgid "Repeat on following pages"
+msgstr "Repetir en las páginas siguientes"
+
+msgid "Repeat region on following pages"
+msgstr "Repetir región en las páginas siguientes"
+
+msgid "Repeat region through page {0}"
+msgstr "Repetir región hasta la página {0}"
+
+msgid "Repeat region to the last page"
+msgstr "Repetir región hasta la última página"
+
 msgid "Repeat the watermark across the page"
 msgstr "Repetir la marca de agua en toda la página"
+
+msgid "Replace"
+msgstr "Reemplazar"
+
+msgid "Replace every match in the paper"
+msgstr "Reemplazar todas las coincidencias en el papel"
+
+msgid "Replace the match in the selected region"
+msgstr "Reemplazar la coincidencia en la región seleccionada"
+
+msgid "Replace with"
+msgstr "Reemplazar por"
+
+msgid "Replaced {0} in region {1}"
+msgstr "Se reemplazaron {0} en la región {1}"
+
+msgid "Residuals"
+msgstr "Residuos"
 
 msgid "Result"
 msgstr "Resultado"
@@ -1775,11 +2486,17 @@ msgstr "Resultado"
 msgid "Result format"
 msgstr "Formato del resultado"
 
+msgid "Result format for region {0}"
+msgstr "Formato del resultado para la región {0}"
+
 msgid "Result format of the selected formula"
 msgstr "Formato del resultado de la fórmula seleccionada"
 
 msgid "Result format…"
 msgstr "Formato del resultado…"
+
+msgid "Result: {0}"
+msgstr "Resultado: {0}"
 
 msgid "Reusable blocks saved from a paper.  Insert one at the crosshair, or under the last region."
 msgstr "Bloques reutilizables guardados de un papel. Inserte uno en la mira o debajo de la última región."
@@ -1798,6 +2515,9 @@ msgstr "Color del borde derecho"
 
 msgid "Right border width in points"
 msgstr "Ancho del borde derecho en puntos"
+
+msgid "Right edges"
+msgstr "Bordes derechos"
 
 msgid "Right edges, to the primary region"
 msgstr "Bordes derechos, a la región principal"
@@ -1841,6 +2561,12 @@ msgstr "Guardar esta tabla como archivo CSV"
 msgid "Save this table as an Excel workbook"
 msgstr "Guardar esta tabla como libro de Excel"
 
+msgid "Saved {0}"
+msgstr "Se guardó {0}"
+
+msgid "Scatter"
+msgstr "Dispersión"
+
 msgid "Scientific"
 msgstr "Científico"
 
@@ -1871,8 +2597,47 @@ msgstr "Ver a través de S3: translúcida; opaca, lo que cubre se muestra discon
 msgid "Select"
 msgstr "Seleccionar"
 
+msgid "Select a math region to format its result"
+msgstr "Seleccione una región de matemática para dar formato a su resultado"
+
+msgid "Select a plot to format it"
+msgstr "Seleccione una gráfica para darle formato"
+
+msgid "Select a region first"
+msgstr "Seleccione primero una región"
+
+msgid "Select a region on the sheet to format its borders"
+msgstr "Seleccione una región en la hoja para dar formato a sus bordes"
+
+msgid "Select a region to copy its format"
+msgstr "Seleccione una región para copiar su formato"
+
+msgid "Select a region to edit its frame."
+msgstr "Seleccione una región para editar su marco."
+
+msgid "Select a region to format"
+msgstr "Seleccione una región para dar formato"
+
+msgid "Select a region to format its borders"
+msgstr "Seleccione una región para dar formato a sus bordes"
+
+msgid "Select a region to tag"
+msgstr "Seleccione una región para etiquetar"
+
+msgid "Select a region with a place on the page"
+msgstr "Seleccione una región con una posición en la página"
+
 msgid "Select a region, or put the crosshair on blank paper"
 msgstr "Seleccionar una región o colocar la mira en un espacio en blanco"
+
+msgid "Select a text region to align its text"
+msgstr "Seleccione una región de texto para alinear su texto"
+
+msgid "Select a text region, or edit one to colour it"
+msgstr "Seleccione una región de texto, o edite una, para colorearla"
+
+msgid "Select a text region, or edit one, to format it"
+msgstr "Seleccione una región de texto, o edite una, para darle formato"
 
 msgid "Select a word / paragraph"
 msgstr "Seleccionar una palabra / párrafo"
@@ -1880,17 +2645,59 @@ msgstr "Seleccionar una palabra / párrafo"
 msgid "Select all"
 msgstr "Seleccionar todo"
 
+msgid "Select an expression to {0}"
+msgstr "Seleccione una expresión para {0}"
+
+msgid "Select an image to crop"
+msgstr "Seleccione una imagen para recortar"
+
+msgid "Select one or more regions to save as a snippet"
+msgstr "Seleccione una o más regiones para guardar como fragmento"
+
+msgid "Select regions to paste the format"
+msgstr "Seleccione regiones para pegar el formato"
+
+msgid "Select the linked words"
+msgstr "Seleccione las palabras enlazadas"
+
+msgid "Select the region the others line up with"
+msgstr "Seleccione la región con la que se alinean las demás"
+
+msgid "Select the words to link"
+msgstr "Seleccione las palabras para enlazar"
+
+msgid "Select three regions to distribute"
+msgstr "Seleccione tres regiones para distribuir"
+
+msgid "Select two regions to group"
+msgstr "Seleccione dos regiones para agrupar"
+
+msgid "Select two text regions to join"
+msgstr "Seleccione dos regiones de texto para unir"
+
 msgid "Send to back"
 msgstr "Enviar al fondo"
 
+msgid "Separate from previous region"
+msgstr "Separar de la región anterior"
+
 msgid "Separate overlapping regions"
 msgstr "Separar regiones superpuestas"
+
+msgid "Separate text region"
+msgstr "Separar región de texto"
 
 msgid "Separator"
 msgstr "Separador"
 
 msgid "Set a border or background fill before saving."
 msgstr "Establezca un borde o un relleno de fondo antes de guardar."
+
+msgid "Settings…"
+msgstr "Ajustes…"
+
+msgid "Sheet from {0}"
+msgstr "Hoja de {0}"
 
 msgid "Show"
 msgstr "Mostrar"
@@ -1907,8 +2714,14 @@ msgstr "Mostrar pasos"
 msgid "Show steps…"
 msgstr "Mostrar pasos…"
 
+msgid "Show the buttons whose label or description matches"
+msgstr "Mostrar los botones cuyo nombre o descripción coincida"
+
 msgid "Show the margins on the sheet (not printed)"
 msgstr "Mostrar los márgenes en la hoja (no se imprimen)"
+
+msgid "Show the sidebar"
+msgstr "Mostrar la barra lateral"
 
 msgid "Show the sidebar at start"
 msgstr "Mostrar la barra lateral al iniciar"
@@ -1943,11 +2756,17 @@ msgstr "Tamaño (pt)"
 msgid "Snap"
 msgstr "Ajuste"
 
+msgid "Snap to {0} is {1}"
+msgstr "El ajuste a {0} está {1}"
+
 msgid "Snippet description"
 msgstr "Descripción del fragmento"
 
 msgid "Snippet name"
 msgstr "Nombre del fragmento"
+
+msgid "Snippet {0}"
+msgstr "Fragmento {0}"
 
 msgid "Snippets"
 msgstr "Fragmentos"
@@ -2006,6 +2825,12 @@ msgstr "Raíz cuadrada"
 msgid "Squared paper"
 msgstr "Papel cuadriculado"
 
+msgid "Squared paper is off"
+msgstr "El papel cuadriculado está desactivado"
+
+msgid "Squared paper is on"
+msgstr "El papel cuadriculado está activado"
+
 msgid "Start / end of the line"
 msgstr "Inicio / final de la línea"
 
@@ -2023,6 +2848,9 @@ msgstr "Iniciar una región de matemática en la mira"
 
 msgid "Start a new page"
 msgstr "Iniciar una nueva página"
+
+msgid "Start a new story with this frame's text"
+msgstr "Iniciar una historia nueva con el texto de este marco"
 
 msgid "Start a numbered item"
 msgstr "Iniciar un elemento numerado"
@@ -2045,6 +2873,27 @@ msgstr "Barra de estado"
 msgid "Steps"
 msgstr "Pasos"
 
+msgid "Stop continuation"
+msgstr "Detener la continuación"
+
+msgid "Stop continuation in region {0}"
+msgstr "Detener la continuación en la región {0}"
+
+msgid "Stop repeating"
+msgstr "Dejar de repetir"
+
+msgid "Stop repeating the region"
+msgstr "Dejar de repetir la región"
+
+msgid "Story"
+msgstr "Historia"
+
+msgid "Story {0} · frame {1} of {2} · {3} characters"
+msgstr "Historia {0} · marco {1} de {2} · {3} caracteres"
+
+msgid "Strikethrough"
+msgstr "Tachado"
+
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Tachado (Ctrl+Shift+X)"
 
@@ -2057,11 +2906,17 @@ msgstr "Estilo"
 msgid "Subject"
 msgstr "Asunto"
 
+msgid "Subscript"
+msgstr "Subíndice"
+
 msgid "Subscript (Ctrl+Shift+Down)"
 msgstr "Subíndice (Ctrl+Shift+Abajo)"
 
 msgid "Subscript the selected text (Ctrl+Shift+Down)"
 msgstr "Poner en subíndice el texto seleccionado (Ctrl+Shift+Abajo)"
+
+msgid "Superscript"
+msgstr "Superíndice"
 
 msgid "Superscript (Ctrl+Shift+Up)"
 msgstr "Superíndice (Ctrl+Shift+Arriba)"
@@ -2150,6 +3005,15 @@ msgstr "Índice"
 msgid "Table of contents heading"
 msgstr "Encabezado del índice"
 
+msgid "Table of contents inserted; it follows the headings and tags"
+msgstr "Índice insertado; sigue los encabezados y las etiquetas"
+
+msgid "Table of contents updated"
+msgstr "Índice actualizado"
+
+msgid "Table of contents…"
+msgstr "Índice…"
+
 msgid "Table rows"
 msgstr "Filas de la tabla"
 
@@ -2170,6 +3034,12 @@ msgstr "Etiquetar esta región"
 
 msgid "Tag this region… (Ctrl+Shift+T)"
 msgstr "Etiquetar esta región… (Ctrl+Shift+T)"
+
+msgid "Tag…"
+msgstr "Etiqueta…"
+
+msgid "Tag… (#{0})"
+msgstr "Etiqueta… (#{0})"
 
 msgid "Tangent plane"
 msgstr "Plano tangente"
@@ -2192,8 +3062,17 @@ msgstr "Texto"
 msgid "Text alignment"
 msgstr "Alineación del texto"
 
+msgid "Text color"
+msgstr "Color del texto"
+
 msgid "Text color…"
 msgstr "Color del texto…"
+
+msgid "Text continues in region {0}{1}"
+msgstr "El texto continúa en la región {0}{1}"
+
+msgid "Text region separated from the previous one"
+msgstr "Región de texto separada de la anterior"
 
 msgid "Text style"
 msgstr "Estilo de texto"
@@ -2210,11 +3089,26 @@ msgstr "Estilo de texto: cuerpo, encabezado o título"
 msgid "Text styles"
 msgstr "Estilos de texto"
 
+msgid "Text styles changed"
+msgstr "Se cambiaron los estilos de texto"
+
 msgid "Text styles…"
 msgstr "Estilos de texto…"
 
+msgid "That frame style is no longer available"
+msgstr "Ese estilo de marco ya no está disponible"
+
+msgid "That goes in a formula, not in prose"
+msgstr "Eso va en una fórmula, no en texto"
+
+msgid "The clipboard does not hold a Math Papper region"
+msgstr "El portapapeles no contiene una región de Math Papper"
+
 msgid "The entries follow the title and every heading.  Leave the heading empty to hide it."
 msgstr "Las entradas siguen al título y a cada encabezado. Deje el encabezado vacío para ocultarlo."
+
+msgid "The example paper"
+msgstr "El papel de ejemplo"
 
 msgid "The face drawn in true shape; the third axis is the oblique depth, at the angle and scale below"
 msgstr "La cara dibujada en verdadera forma; el tercer eje es la profundidad oblicua, con el ángulo y escala de abajo"
@@ -2222,14 +3116,53 @@ msgstr "La cara dibujada en verdadera forma; el tercer eje es la profundidad obl
 msgid "The font this style sets; unset fields follow its base"
 msgstr "La fuente que ajusta este estilo; los campos vacíos siguen a su base"
 
+msgid "The giacflow library is not available."
+msgstr "La biblioteca giacflow no está disponible."
+
+msgid "The guide is already at that position"
+msgstr "La guía ya está en esa posición"
+
+msgid "The guide must stay inside the page (0 to {0} mm)."
+msgstr "La guía debe quedar dentro de la página (0 a {0} mm)."
+
+msgid "The guide position is not on the page"
+msgstr "La posición de la guía no está en la página"
+
+msgid "The margins are hidden"
+msgstr "Los márgenes están ocultos"
+
+msgid "The margins are shown (they do not print)"
+msgstr "Los márgenes se muestran (no se imprimen)"
+
+msgid "The math region is text now"
+msgstr "La región de matemática ahora es texto"
+
 msgid "The order: the highest derivative the equation gives"
 msgstr "El orden: la derivada más alta que da la ecuación"
+
+msgid "The page is already at the end"
+msgstr "La página ya está al final"
+
+msgid "The page is already at the start"
+msgstr "La página ya está al principio"
+
+msgid "The paper solves this one: the engine has no analysis for it."
+msgstr "El papel resuelve esto: el motor no tiene análisis para ello."
 
 msgid "The point of tangency: x, y for an explicit surface, x, y, z on an implicit surface, or u, v on a parametric surface"
 msgstr "El punto de tangencia: x, y para una superficie explícita, x, y, z en una superficie implícita, o u, v en una superficie paramétrica"
 
+msgid "The region format did not change"
+msgstr "El formato de la región no cambió"
+
+msgid "The region is on the clipboard"
+msgstr "La región está en el portapapeles"
+
 msgid "The region's menu: source, LaTeX, MathML, page, result"
 msgstr "Menú de la región: fuente, LaTeX, MathML, página, resultado"
+
+msgid "The result has no unit to convert"
+msgstr "El resultado no tiene una unidad para convertir"
 
 msgid "The same scale on both axes, so a circle is round"
 msgstr "La misma escala en ambos ejes, para que un círculo sea redondo"
@@ -2237,8 +3170,32 @@ msgstr "La misma escala en ambos ejes, para que un círculo sea redondo"
 msgid "The selected 3D plot back to its automatic view"
 msgstr "Volver la gráfica 3D seleccionada a su vista automática"
 
+msgid "The selected region already has no frame"
+msgstr "La región seleccionada ya no tiene marco"
+
+msgid "The selected region already has that format"
+msgstr "La región seleccionada ya tiene ese formato"
+
+msgid "The selected region already uses the frame {0}"
+msgstr "La región seleccionada ya usa el marco {0}"
+
+msgid "The selected regions are already aligned on their {0}"
+msgstr "Las regiones seleccionadas ya están alineadas por sus {0}"
+
+msgid "The selected regions are already distributed"
+msgstr "Las regiones seleccionadas ya están distribuidas"
+
 msgid "The selected regions are kept as a named block for later papers."
 msgstr "Las regiones seleccionadas se guardan como un bloque con nombre para papeles posteriores."
+
+msgid "The selected text is already aligned {0}"
+msgstr "El texto seleccionado ya tiene la alineación {0}"
+
+msgid "The selection is not grouped"
+msgstr "La selección no está agrupada"
+
+msgid "The sheet is empty"
+msgstr "La hoja está vacía"
 
 msgid "The signs of the axes drawn towards the viewer, the right and the up; a mirrored axis keeps its name and its negative values are on the other side"
 msgstr "Los signos de los ejes dibujados hacia el observador, la derecha y el arriba; un eje reflejado conserva su nombre y sus valores negativos quedan del otro lado"
@@ -2246,11 +3203,32 @@ msgstr "Los signos de los ejes dibujados hacia el observador, la derecha y el ar
 msgid "The starting value of y at x0"
 msgstr "El valor inicial de y en x0"
 
+msgid "The step engine has no units: no analysis for this one."
+msgstr "El motor de pasos no tiene unidades: no hay análisis para esto."
+
 msgid "The surface the tangent plane touches"
 msgstr "La superficie a la que toca el plano tangente"
 
+msgid "The tag was removed"
+msgstr "Se quitó la etiqueta"
+
+msgid "The workbook has no sheets"
+msgstr "El libro no tiene hojas"
+
+msgid "The y range needs both ends, the lower first; until then it fits the curves."
+msgstr "El rango y necesita ambos extremos, el menor primero; hasta entonces se ajusta a las curvas."
+
+msgid "The {0} regions are on the clipboard"
+msgstr "Las {0} regiones están en el portapapeles"
+
 msgid "Their positive halves"
 msgstr "Sus mitades positivas"
+
+msgid "There are no guides"
+msgstr "No hay guías"
+
+msgid "There is already a guide there"
+msgstr "Ya hay una guía allí"
 
 msgid "There is an autosaved copy of a paper that was never saved. Recover it?"
 msgstr "Hay una copia guardada automáticamente de un papel que nunca se guardó. ¿Recuperarla?"
@@ -2258,8 +3236,17 @@ msgstr "Hay una copia guardada automáticamente de un papel que nunca se guardó
 msgid "There is an autosaved copy of {0} with changes that were not saved. Recover them?"
 msgstr "Hay una copia guardada automáticamente de {0} con cambios sin guardar. ¿Recuperarlos?"
 
+msgid "There is no page {0}"
+msgstr "No existe la página {0}"
+
 msgid "There is no region tagged {0}."
 msgstr "No hay ninguna región etiquetada con {0}."
+
+msgid "These regions are protected; unprotect them before cutting"
+msgstr "Estas regiones están protegidas; despruégelas antes de cortarlas"
+
+msgid "These regions are protected; unprotect them before deleting"
+msgstr "Estas regiones están protegidas; despruégelas antes de eliminarlas"
 
 msgid "These values are written into the exported PDF as its title, author, subject and keywords."
 msgstr "Estos valores se escriben en el PDF exportado como título, autor, asunto y palabras clave."
@@ -2267,11 +3254,41 @@ msgstr "Estos valores se escriben en el PDF exportado como título, autor, asunt
 msgid "This example is read-only. Make a copy to change the page, its regions or its settings."
 msgstr "Este ejemplo es de solo lectura. Haga una copia para cambiar la página, sus regiones o sus ajustes."
 
+msgid "This example is read-only; use Edit a copy"
+msgstr "Este ejemplo es de solo lectura; use Editar una copia"
+
+msgid "This example is read-only; use Edit a copy to change it"
+msgstr "Este ejemplo es de solo lectura; use Editar una copia para cambiarlo"
+
 msgid "This file is not a paper, a table, a spreadsheet or an image: {0}"
 msgstr "Este archivo no es un papel, una tabla, una hoja de cálculo ni una imagen: {0}"
 
 msgid "This list"
 msgstr "Esta lista"
+
+msgid "This region has no result"
+msgstr "Esta región no tiene resultado"
+
+msgid "This region is protected; right-click it and choose Unprotect region"
+msgstr "Esta región está protegida; haga clic derecho en ella y elija Desproteger región"
+
+msgid "This region is protected; unprotect it before cutting"
+msgstr "Esta región está protegida; despruégela antes de cortarla"
+
+msgid "This region is protected; unprotect it before deleting"
+msgstr "Esta región está protegida; despruégela antes de eliminarla"
+
+msgid "This text does not continue a previous region"
+msgstr "Este texto no continúa una región anterior"
+
+msgid "This text does not continue anywhere"
+msgstr "Este texto no continúa en ninguna parte"
+
+msgid "Those text regions are already joined or cannot be joined"
+msgstr "Esas regiones de texto ya están unidas o no se pueden unir"
+
+msgid "Those text regions cannot be joined"
+msgstr "Esas regiones de texto no se pueden unir"
 
 msgid "Tile the mark over the whole page, a gap apart"
 msgstr "Repetir la marca en toda la página, con un espacio entre copias"
@@ -2299,6 +3316,9 @@ msgstr "Color del borde superior"
 
 msgid "Top border width in points"
 msgstr "Ancho del borde superior en puntos"
+
+msgid "Top edges"
+msgstr "Bordes superiores"
 
 msgid "Top edges, to the primary region"
 msgstr "Bordes superiores, a la región principal"
@@ -2330,8 +3350,14 @@ msgstr "Girar la gráfica 3D seleccionada 5° / 15°"
 msgid "Turn the selected words into inline math (Ctrl+Shift+M)"
 msgstr "Convertir las palabras seleccionadas en matemática en línea (Ctrl+Shift+M)"
 
+msgid "Twice"
+msgstr "Dos veces"
+
 msgid "Type where it prints. Ctrl+B bold, Ctrl+I italic, Ctrl+Shift+L list, \"- \" starts a list item. Esc or click away when done."
 msgstr "Escriba donde se imprime. Ctrl+B negrita, Ctrl+I cursiva, Ctrl+Shift+L lista, \"- \" inicia un elemento. Esc o clic fuera al terminar."
+
+msgid "Underline"
+msgstr "Subrayado"
 
 msgid "Underline (Ctrl+Shift+D)"
 msgstr "Subrayado (Ctrl+Shift+D)"
@@ -2369,6 +3395,18 @@ msgstr "Unidades"
 msgid "Unit…"
 msgstr "Unidad…"
 
+msgid "Unprotect region"
+msgstr "Desproteger región"
+
+msgid "Unsaved changes"
+msgstr "Cambios sin guardar"
+
+msgid "Untitled"
+msgstr "Sin título"
+
+msgid "Update table of contents"
+msgstr "Actualizar índice"
+
 msgid "Use a result format for new formulas"
 msgstr "Usar un formato de resultado para las fórmulas nuevas"
 
@@ -2387,8 +3425,14 @@ msgstr "Valores separados por comas; vacío para cinco a once valores redondos"
 msgid "Variables"
 msgstr "Variables"
 
+msgid "Vertical centers"
+msgstr "Centros verticales"
+
 msgid "Vertical centers, to the primary region"
 msgstr "Centros verticales, a la región principal"
+
+msgid "Vertical guide (mm from the left edge)"
+msgstr "Guía vertical (mm desde el borde izquierdo)"
 
 msgid "Vertical guide at 100 mm"
 msgstr "Guía vertical en 100 mm"
@@ -2407,6 +3451,12 @@ msgstr "Espera después de escribir (ms)"
 
 msgid "Waiting for the paper's calculation to finish…"
 msgstr "Esperando a que termine el cálculo del papel…"
+
+msgid "Warm"
+msgstr "Cálida"
+
+msgid "Warning: {0}"
+msgstr "Advertencia: {0}"
 
 msgid "Watermark"
 msgstr "Marca de agua"
@@ -2438,6 +3488,9 @@ msgstr "Donde el gradiente es cero, como máximo, mínimo o punto de silla segú
 msgid "Who wrote the paper"
 msgstr "Quién escribió el papel"
 
+msgid "Whole word"
+msgstr "Palabra completa"
+
 msgid "Width (mm)"
 msgstr "Ancho (mm)"
 
@@ -2456,14 +3509,29 @@ msgstr "Resolver simbólicamente (→)"
 msgid "Write a custom style name; the built-in names are reserved."
 msgstr "Escriba un nombre de estilo personalizado; los nombres integrados están reservados."
 
+msgid "Write a formula, or Cancel to leave it"
+msgstr "Escriba una fórmula o use Cancelar para salir"
+
 msgid "Write a number in millimetres."
 msgstr "Escriba un número en milímetros."
+
+msgid "Write a one-line formula"
+msgstr "Escriba una fórmula de una línea"
 
 msgid "Write https://…, mailto:…, #tag or #page:3."
 msgstr "Escriba https://…, mailto:…, #etiqueta o #página:3."
 
 msgid "Write letters, digits, spaces, - and _ only."
 msgstr "Escriba solo letras, dígitos, espacios, - y _."
+
+msgid "Wrote page {0} to {1}"
+msgstr "Se escribió la página {0} en {1}"
+
+msgid "Wrote the PDF to {0}"
+msgstr "Se escribió el PDF en {0}"
+
+msgid "Wrote {0} to {1}"
+msgstr "Se escribió {0} en {1}"
 
 msgid "X-Y plot"
 msgstr "Gráfica X-Y"
@@ -2525,6 +3593,9 @@ msgstr "automático"
 msgid "automatic"
 msgstr "automático"
 
+msgid "automatic view"
+msgstr "vista automática"
+
 msgid "bins"
 msgstr "intervalos"
 
@@ -2548,6 +3619,9 @@ msgstr "separados por comas, p. ej. 0, 1"
 
 msgid "constraints"
 msgstr "restricciones"
+
+msgid "derivatives"
+msgstr "derivadas"
 
 msgid "digits"
 msgstr "dígitos"
@@ -2579,6 +3653,9 @@ msgstr "grado del ajuste"
 msgid "guess"
 msgstr "aproximación"
 
+msgid "horizontal"
+msgstr "horizontal"
+
 msgid "implicit Euler; steps is the step count"
 msgstr "Euler implícito; pasos es la cantidad de pasos"
 
@@ -2600,6 +3677,9 @@ msgstr "nombre en la leyenda"
 msgid "line"
 msgstr "línea"
 
+msgid "linear source, Enter or click away when done"
+msgstr "fuente lineal, Enter o clic fuera al terminar"
+
 msgid "minerr only; e.g. x <= 5, x + y >= 2"
 msgstr "solo minerr; p. ej. x <= 5, x + y >= 2"
 
@@ -2612,6 +3692,12 @@ msgstr "modelo"
 msgid "name"
 msgstr "nombre"
 
+msgid "off"
+msgstr "desactivado"
+
+msgid "on"
+msgstr "activado"
+
 msgid "operation"
 msgstr "operación"
 
@@ -2623,6 +3709,9 @@ msgstr "opcional, p. ej. fuerza [N]"
 
 msgid "optional, e.g. time [s]"
 msgstr "opcional, p. ej. tiempo [s]"
+
+msgid "optional, e.g. {0}"
+msgstr "opcional, p. ej. {0}"
 
 msgid "optional; adaptive steps, e.g. 1e-8"
 msgstr "opcional; pasos adaptativos, p. ej. 1e-8"
@@ -2648,6 +3737,9 @@ msgstr "orden"
 msgid "palette"
 msgstr "paleta"
 
+msgid "region {0}{1}"
+msgstr "región {0}{1}"
+
 msgid "right side"
 msgstr "lado derecho"
 
@@ -2669,6 +3761,12 @@ msgstr "pasos"
 msgid "stiff"
 msgstr "rígida"
 
+msgid "the exporter failed"
+msgstr "falló el exportador"
+
+msgid "time [s]"
+msgstr "tiempo [s]"
+
 msgid "to"
 msgstr "hasta"
 
@@ -2677,6 +3775,12 @@ msgstr "tolerancia"
 
 msgid "variables"
 msgstr "variables"
+
+msgid "vertical"
+msgstr "vertical"
+
+msgid "view {0}°, {1}°"
+msgstr "vista {0}°, {1}°"
 
 msgid "weights"
 msgstr "pesos"
@@ -2732,14 +3836,282 @@ msgstr "z mín"
 msgid "z to"
 msgstr "z hasta"
 
+msgid "{0} (the first 5000)"
+msgstr "{0} (las primeras 5000)"
+
 msgid "{0} has changes that are not saved. What should be done with them?"
 msgstr "{0} tiene cambios sin guardar. ¿Qué desea hacer con ellos?"
+
+msgid "{0} is defined in region {1}"
+msgstr "{0} se define en la región {1}"
 
 msgid "{0} is not there any more"
 msgstr "{0} ya no está"
 
+msgid "{0} is tagged #{1}"
+msgstr "{0} está etiquetada #{1}"
+
+msgid "{0} of {1}"
+msgstr "{0} de {1}"
+
+msgid "{0} range"
+msgstr "rango {0}"
+
 msgid "{0} regions could not be read and were left out: {1}. The file is unchanged until you save this paper."
 msgstr "{0} regiones no se pudieron leer y quedaron fuera: {1}. El archivo no cambia hasta que guarde este papel."
 
+msgid "{0} regions · {1}, {2}"
+msgstr "{0} regiones · {1}, {2}"
+
+msgid "{0} settings"
+msgstr "Ajustes de {0}"
+
+msgid "{0} · page {1}{2}{3}{4}"
+msgstr "{0} · página {1}{2}{3}{4}"
+
+msgid "{0} · region {1}"
+msgstr "{0} · región {1}"
+
+msgid "{0}{1} · page {2}"
+msgstr "{0}{1} · página {2}"
+
 msgid "{title}, {page}, {pages}"
 msgstr "{title}, {page}, {pages}"
+
+msgid " · {0} error"
+msgid_plural " · {0} errors"
+msgstr[0] " · {0} error"
+msgstr[1] " · {0} errores"
+
+msgid " · {0} result needs Calculate"
+msgid_plural " · {0} results need Calculate"
+msgstr[0] " · {0} resultado necesita Calcular"
+msgstr[1] " · {0} resultados necesitan Calcular"
+
+msgid " · {0} warning"
+msgid_plural " · {0} warnings"
+msgstr[0] " · {0} advertencia"
+msgstr[1] " · {0} advertencias"
+
+msgid "Aligned {0} region to {1}"
+msgid_plural "Aligned {0} regions to {1}"
+msgstr[0] "Se alineó {0} región a {1}"
+msgstr[1] "Se alinearon {0} regiones a {1}"
+
+msgid "Aligned {0} text region {1}"
+msgid_plural "Aligned {0} text regions {1}"
+msgstr[0] "Se alineó {0} región de texto {1}"
+msgstr[1] "Se alinearon {0} regiones de texto {1}"
+
+msgid "Copied {0} region"
+msgid_plural "Copied {0} regions"
+msgstr[0] "Se copió {0} región"
+msgstr[1] "Se copiaron {0} regiones"
+
+msgid "Copy the {0} picked region"
+msgid_plural "Copy the {0} picked regions"
+msgstr[0] "Copiar la {0} región elegida"
+msgstr[1] "Copiar las {0} regiones elegidas"
+
+msgid "Frame cleared from {0} region"
+msgid_plural "Frame cleared from {0} regions"
+msgstr[0] "Marco quitado de {0} región"
+msgstr[1] "Marco quitado de {0} regiones"
+
+msgid "Frame style {1} applied to {0} region"
+msgid_plural "Frame style {1} applied to {0} regions"
+msgstr[0] "Estilo de marco {1} aplicado a {0} región"
+msgstr[1] "Estilo de marco {1} aplicado a {0} regiones"
+
+msgid "Imported {1} · {0} row"
+msgid_plural "Imported {1} · {0} rows"
+msgstr[0] "Importado {1} · {0} fila"
+msgstr[1] "Importado {1} · {0} filas"
+
+msgid "Inserted snippet {1} · {0} region"
+msgid_plural "Inserted snippet {1} · {0} regions"
+msgstr[0] "Fragmento {1} insertado · {0} región"
+msgstr[1] "Fragmento {1} insertado · {0} regiones"
+
+msgid "Pasted the format to {0} region"
+msgid_plural "Pasted the format to {0} regions"
+msgstr[0] "Formato pegado a {0} región"
+msgstr[1] "Formato pegado a {0} regiones"
+
+msgid "Pasted {0} region"
+msgid_plural "Pasted {0} regions"
+msgstr[0] "Se pegó {0} región"
+msgstr[1] "Se pegaron {0} regiones"
+
+msgid "Picked {0} region"
+msgid_plural "Picked {0} regions"
+msgstr[0] "Se eligió {0} región"
+msgstr[1] "Se eligieron {0} regiones"
+
+msgid "Replaced {0} match"
+msgid_plural "Replaced {0} matches"
+msgstr[0] "Se reemplazó {0} coincidencia"
+msgstr[1] "Se reemplazaron {0} coincidencias"
+
+msgid "Saved snippet {1} · {0} region"
+msgid_plural "Saved snippet {1} · {0} regions"
+msgstr[0] "Fragmento {1} guardado · {0} región"
+msgstr[1] "Fragmento {1} guardado · {0} regiones"
+
+msgid "Wrote {0} page to {1}"
+msgid_plural "Wrote {0} pages to {1}"
+msgstr[0] "Se escribió {0} página en {1}"
+msgstr[1] "Se escribieron {0} páginas en {1}"
+
+msgid "{0} protected region left"
+msgid_plural "{0} protected regions left"
+msgstr[0] "Queda {0} región protegida"
+msgstr[1] "Quedan {0} regiones protegidas"
+
+msgid "{0} region"
+msgid_plural "{0} regions"
+msgstr[0] "{0} región"
+msgstr[1] "{0} regiones"
+
+msgid "{0} region brought to front"
+msgid_plural "{0} regions brought to front"
+msgstr[0] "{0} región al frente"
+msgstr[1] "{0} regiones al frente"
+
+msgid "{0} region distributed"
+msgid_plural "{0} regions distributed"
+msgstr[0] "{0} región distribuida"
+msgstr[1] "{0} regiones distribuidas"
+
+msgid "{0} region grouped"
+msgid_plural "{0} regions grouped"
+msgstr[0] "{0} región agrupada"
+msgstr[1] "{0} regiones agrupadas"
+
+msgid "{0} region moved"
+msgid_plural "{0} regions moved"
+msgstr[0] "{0} región movida"
+msgstr[1] "{0} regiones movidas"
+
+msgid "{0} region sent to back"
+msgid_plural "{0} regions sent to back"
+msgstr[0] "{0} región al fondo"
+msgstr[1] "{0} regiones al fondo"
+
+msgid "{0} region ungrouped"
+msgid_plural "{0} regions ungrouped"
+msgstr[0] "{0} región desagrupada"
+msgstr[1] "{0} regiones desagrupadas"
+
+msgid "{0} text frame joined into one story"
+msgid_plural "{0} text frames joined into one story"
+msgstr[0] "{0} marco de texto unido en una historia"
+msgstr[1] "{0} marcos de texto unidos en una historia"
+
+msgid "Assuming {0}."
+msgstr "Suponiendo {0}."
+
+msgid "Convert to unit"
+msgstr "Convertir a unidad"
+
+msgid "Convert to {0}"
+msgstr "Convertir a {0}"
+
+msgid "Duplicate the guide by this offset in mm (positive down, negative up)."
+msgstr "Duplicar la guía con este desplazamiento en mm (positivo abajo, negativo arriba)."
+
+msgid "Duplicate the guide by this offset in mm (positive right, negative left)."
+msgstr "Duplicar la guía con este desplazamiento en mm (positivo derecha, negativo izquierda)."
+
+msgid "Duplicate the guide to this position in mm from the page's {0} edge."
+msgstr "Duplicar la guía en esta posición en mm desde el borde {0} de la página."
+
+msgid "Formula card: {0}"
+msgstr "Ficha de fórmula: {0}"
+
+msgid "Formula: {0}"
+msgstr "Fórmula: {0}"
+
+msgid "GiacFlow is not available: build or install the giacflow library"
+msgstr "GiacFlow no está disponible: compile o instale la biblioteca giacflow"
+
+msgid "Horizontal guide at {0} mm"
+msgstr "Guía horizontal en {0} mm"
+
+msgid "Move the guide by this offset in mm (positive down, negative up)."
+msgstr "Mover la guía con este desplazamiento en mm (positivo abajo, negativo arriba)."
+
+msgid "Move the guide by this offset in mm (positive right, negative left)."
+msgstr "Mover la guía con este desplazamiento en mm (positivo derecha, negativo izquierda)."
+
+msgid "Move the guide to this position in mm from the page's {0} edge."
+msgstr "Mover la guía a esta posición en mm desde el borde {0} de la página."
+
+msgid "No steps for this one."
+msgstr "No hay pasos para esto."
+
+msgid "Offset (mm)"
+msgstr "Desplazamiento (mm)"
+
+msgid "Remove a matrix column"
+msgstr "Quitar una columna de la matriz"
+
+msgid "Remove a matrix row"
+msgstr "Quitar una fila de la matriz"
+
+msgid "Remove a parameter"
+msgstr "Quitar un parámetro"
+
+msgid "Steps of the selected subexpression."
+msgstr "Pasos de la subexpresión seleccionada."
+
+msgid "The engine could not explain this one."
+msgstr "El motor no pudo explicar esto."
+
+msgid "The engine did not finish in time: the steps are not shown."
+msgstr "El motor no terminó a tiempo: no se muestran los pasos."
+
+msgid "The engine's answer is not the one the paper computed: the steps are not shown."
+msgstr "La respuesta del motor no es la que calculó el papel: no se muestran los pasos."
+
+msgid "The paper solves this one: the step engine has no derivation for it."
+msgstr "El papel resuelve esto: el motor de pasos no tiene derivación para ello."
+
+msgid "The step engine has no units, and a solve with units is not shown."
+msgstr "El motor de pasos no tiene unidades y no se muestra una resolución con unidades."
+
+msgid "The step engine has no units, and these are in an exponent: the steps are not shown."
+msgstr "El motor de pasos no tiene unidades y estas están en un exponente: no se muestran los pasos."
+
+msgid "The step engine has no units, and these are in the {0}: the steps are not shown."
+msgstr "El motor de pasos no tiene unidades y estas están en {0}: no se muestran los pasos."
+
+msgid "The step engine has no units, and these are inside {0}: the steps are not shown."
+msgstr "El motor de pasos no tiene unidades y estas están dentro de {0}: no se muestran los pasos."
+
+msgid "The steps depend on {0}, and the engine does not state the conditions it assumes: they are not shown."
+msgstr "Los pasos dependen de {0} y el motor no indica las condiciones que supone: no se muestran."
+
+msgid "This formula has no operation for the step engine to explain."
+msgstr "Esta fórmula no tiene ninguna operación que el motor de pasos pueda explicar."
+
+msgid "Units ({0}) are taken as nonzero constant factors."
+msgstr "Las unidades ({0}) se toman como factores constantes no nulos."
+
+msgid "Vertical guide at {0} mm"
+msgstr "Guía vertical en {0} mm"
+
+msgid "a function"
+msgstr "una función"
+
+msgid "left"
+msgstr "izquierdo"
+
+msgid "limits"
+msgstr "límites"
+
+msgid "top"
+msgstr "superior"
+
+msgid "{0} is already defined in region {1}; this definition replaces it"
+msgstr "{0} ya está definido en la región {1}; esta definición lo reemplaza"

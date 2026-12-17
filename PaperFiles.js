@@ -16,7 +16,7 @@ export class PaperFiles {
             form.newDocument(document, path);
             form.setReadOnly(form.exampleFiles &&
                              form.exampleFiles.indexOf(path) >= 0, path);
-            form.Status.Text = "Opened " + path;
+            form.Status.Text = Locale.Text("Opened {0}", path);
             form.rememberRecent(path);
             if (document.dropped && document.dropped.length)
                 form.warnDropped(document.dropped);
@@ -59,14 +59,14 @@ export class PaperFiles {
         form.showReadOnlyBar(false);
         form.updateTitle();
         form.updateStatus();
-        form.Status.Text = "Editing a copy of the example";
+        form.Status.Text = Locale.Text("Editing a copy of the example");
     }
 
     /* Whether an action may change the paper; a read-only example says why. */
     static canEdit(form) {
         if (!form.file.readOnly)
             return true;
-        form.Status.Text = "This example is read-only; use Edit a copy to change it";
+        form.Status.Text = Locale.Text("This example is read-only; use Edit a copy to change it");
         return false;
     }
 
@@ -76,8 +76,8 @@ export class PaperFiles {
         const parts = [];
         for (let i = 0; i < dropped.length; i++) {
             const item = dropped[i];
-            parts.push("region " + (item.index + 1) +
-                       (item.type ? " (" + item.type + ")" : ""));
+            parts.push(Locale.Text("region {0}{1}", item.index + 1,
+                                   item.type ? " (" + item.type + ")" : ""));
         }
         const left = parts.join(", ");
         Message.Warning(dropped.length === 1
@@ -87,7 +87,7 @@ export class PaperFiles {
 
     static save(form, path) {
         if (form.file.readOnly && path === form.file.examplePath) {
-            form.Status.Text = "This example is read-only; use Edit a copy";
+            form.Status.Text = Locale.Text("This example is read-only; use Edit a copy");
             return;
         }
         const problem = SheetEditor.editingProblem(form);
@@ -115,7 +115,7 @@ export class PaperFiles {
                 Recovery.clearUntitled(form.untitledName);
             form.history.markClean();
             form.updateUndo();
-            form.Status.Text = "Saved " + path;
+            form.Status.Text = Locale.Text("Saved {0}", path);
             form.rememberRecent(path);
         } catch (error) {
             Message.Error("Could not save {0}: {1}", path, error.message);
@@ -173,9 +173,10 @@ export class PaperFiles {
                 form.file.dirty = true;
                 Recovery.writeUntitled(form.file.document, form.untitledName);
                 form.updateTitle();
-                form.Status.Text = "Recovered an unsaved paper";
-            }, { Title: "Recover an unsaved paper", Accept: "Recover",
-                 Cancel: "Discard" });
+                form.Status.Text = Locale.Text("Recovered an unsaved paper");
+            }, { Title: Locale.Text("Recover an unsaved paper"),
+                 Accept: Locale.Text("Recover"),
+                 Cancel: Locale.Text("Discard") });
             return;
         }
     }
@@ -201,10 +202,11 @@ export class PaperFiles {
             form.newDocument(document, path);
             form.file.dirty = true;
             Recovery.write(form.file.document, path);
-            form.Status.Text = "Recovered " + Path.Name(path);
+            form.Status.Text = Locale.Text("Recovered {0}", Path.Name(path));
             form.updateStatus();
-        }, { Title: "Recover autosaved changes", Accept: "Recover",
-             Cancel: "Discard" });
+        }, { Title: Locale.Text("Recover autosaved changes"),
+             Accept: Locale.Text("Recover"),
+             Cancel: Locale.Text("Discard") });
     }
 
     /* File > Export as LaTeX and as MathML: the paper with its results, so
@@ -222,7 +224,7 @@ export class PaperFiles {
         form.whenCalculated(() => {
             try {
                 File.Save(path, write());
-                form.Status.Text = "Wrote " + kind + " to " + path;
+                form.Status.Text = Locale.Text("Wrote {0} to {1}", kind, path);
             } catch (error) {
                 Message.Error("Could not write the {0} file {1}: {2}", kind, path,
                               error.message);
@@ -324,7 +326,8 @@ export class PaperFiles {
                     ".mpaper");
                 try {
                     File.Save(input, form.file.document.toJSON());
-                    form.Status.Text = "Exporting the PDF to " + path + "…";
+                    form.Status.Text = Locale.Text("Exporting the PDF to {0}…",
+                                                   path);
                     let output = "";
                     const job = Exec.Run(
                         [worker.core, worker.helper, input, path],
@@ -339,14 +342,16 @@ export class PaperFiles {
                                 const match = new Regex(/^ok ([0-9]+)$/).Match(output.trim());
                                 const pages = match ? Number(match.Group(1)) : 0;
                                 form.Status.Text = pages > 0
-                                    ? "Wrote " + pages + " page" + (pages === 1 ? "" : "s") +
-                                      " to " + path
-                                    : "Wrote the PDF to " + path;
+                                    ? Locale.Plural(
+                                          "Wrote {0} page to {1}",
+                                          "Wrote {0} pages to {1}",
+                                          pages, path)
+                                    : Locale.Text("Wrote the PDF to {0}", path);
                             } else {
                                 const match = new Regex(/^error\s+(.*)$/).Match(output.trim());
                                 Message.Error("Could not write the PDF {0}: {1}", path,
                                                match ? match.Group(1)
-                                                     : (output || "the exporter failed"));
+                                                     : (output || Locale.Text("the exporter failed")));
                             }
                         });
                     if (job)
@@ -359,8 +364,9 @@ export class PaperFiles {
             }
             try {
                 const pages = Pdf.write(path, form.file.document, form.engine);
-                form.Status.Text = "Wrote " + pages + " page" + (pages === 1 ? "" : "s") +
-                                   " to " + path;
+                form.Status.Text = Locale.Plural(
+                    "Wrote {0} page to {1}", "Wrote {0} pages to {1}",
+                    pages, path);
             } catch (error) {
                 Message.Error("Could not write the PDF {0}: {1}", path, error.message);
             }
@@ -375,7 +381,8 @@ export class PaperFiles {
             try {
                 const bitmap = Pdf.pageBitmap(form.file.document, page, 2, form.engine);
                 bitmap.Save(path);
-                form.Status.Text = "Wrote page " + page + " to " + path;
+                form.Status.Text = Locale.Text("Wrote page {0} to {1}",
+                                               page, path);
             } catch (error) {
                 Message.Error("Could not write the PNG {0}: {1}", path, error.message);
             }
@@ -384,6 +391,6 @@ export class PaperFiles {
 
     static openNotation(form) {
         form.newDocument(Document.notation(), "");
-        form.Status.Text = "Notation sheet; edit any region to see its linear source";
+        form.Status.Text = Locale.Text("Notation sheet; edit any region to see its linear source");
     }
 }

@@ -52,7 +52,7 @@ export class PaperProperties {
         const host = form.FrameHost;
 
         const hint = new Label();
-        hint.Text = "Select a region to edit its frame.";
+        hint.Text = Locale.Text("Select a region to edit its frame.");
         hint.Style = "dim-label";
         hint.Wrap = true;
         hint.HAlign = "Start";
@@ -65,14 +65,14 @@ export class PaperProperties {
         host.Add(form.fpPageRow);
 
         form.fpRepeat = new CheckButton();
-        form.fpRepeat.Text = "Repeat on following pages";
-        form.fpRepeat.Tooltip = "Draw this region at the same place on its page and the pages after it";
+        form.fpRepeat.Text = Locale.Text("Repeat on following pages");
+        form.fpRepeat.Tooltip = Locale.Text("Draw this region at the same place on its page and the pages after it");
         form.fpRepeat.On("Click", () => form.applyFrameRepeat());
         host.Add(form.fpRepeat);
 
         form.fpRepeatUntil = PaperProperties.spin(0, 9999, 1, 0, 0);
-        form.fpRepeatUntil.Tooltip = "Last page that shows the repeated region (0 = last page)";
-        form.fpRepeatUntil.AccessibleName = "Last page that repeats the region";
+        form.fpRepeatUntil.Tooltip = Locale.Text("Last page that shows the repeated region (0 = last page)");
+        form.fpRepeatUntil.AccessibleName = Locale.Text("Last page that repeats the region");
         form.fpRepeatUntil.On("Change", () => form.applyFrameRepeatUntil());
         form.fpRepeatUntilRow = PaperProperties.row("Until page", form.fpRepeatUntil);
         host.Add(form.fpRepeatUntilRow);
@@ -107,7 +107,7 @@ export class PaperProperties {
             form.fpTextRows.push(row);
         }
         form.fpAutoHeight = new CheckButton();
-        form.fpAutoHeight.Text = "Auto height";
+        form.fpAutoHeight.Text = Locale.Text("Auto height");
         form.fpAutoHeight.On("Click", () => form.applyFrameAutoHeight());
         form.fpAutoHeightRow = PaperProperties.row("Height", form.fpAutoHeight);
         host.Add(form.fpAutoHeightRow);
@@ -124,7 +124,7 @@ export class PaperProperties {
         form.fpTextRows.push(form.fpValignRow);
 
         form.fpStoryTitle = new Label();
-        form.fpStoryTitle.Text = "Story";
+        form.fpStoryTitle.Text = Locale.Text("Story");
         form.fpStoryTitle.Style = "heading";
         form.fpStoryTitle.HAlign = "Start";
         host.Add(form.fpStoryTitle);
@@ -137,8 +137,8 @@ export class PaperProperties {
         host.Add(form.fpStory);
 
         form.fpSeparate = new Button();
-        form.fpSeparate.Text = "Separate from previous region";
-        form.fpSeparate.Tooltip = "Start a new story with this frame's text";
+        form.fpSeparate.Text = Locale.Text("Separate from previous region");
+        form.fpSeparate.Tooltip = Locale.Text("Start a new story with this frame's text");
         form.fpSeparate.On("Click", () => {
             PaperContext.MnuCtxTextSeparate_Click(form);
             PaperProperties.update(form);
@@ -146,8 +146,8 @@ export class PaperProperties {
         host.Add(form.fpSeparate);
 
         form.fpUnlink = new Button();
-        form.fpUnlink.Text = "Stop continuation";
-        form.fpUnlink.Tooltip = "End this story's continuation into the next frame";
+        form.fpUnlink.Text = Locale.Text("Stop continuation");
+        form.fpUnlink.Tooltip = Locale.Text("End this story's continuation into the next frame");
         form.fpUnlink.On("Click", () => {
             PaperContext.MnuCtxTextUnlink_Click(form);
             PaperProperties.update(form);
@@ -155,14 +155,14 @@ export class PaperProperties {
         host.Add(form.fpUnlink);
 
         form.fpStoryHint = new Label();
-        form.fpStoryHint.Text = "Ctrl+Enter in the text editor splits the text into a new frame.";
+        form.fpStoryHint.Text = Locale.Text("Ctrl+Enter in the text editor splits the text into a new frame.");
         form.fpStoryHint.Style = "dim-label";
         form.fpStoryHint.Wrap = true;
         form.fpStoryHint.HAlign = "Start";
         host.Add(form.fpStoryHint);
 
         form.fpEdit = new Button();
-        form.fpEdit.Text = "Edit region…";
+        form.fpEdit.Text = Locale.Text("Edit region…");
         form.fpEdit.On("Click", () => {
             if (form.pageSelection >= 0)
                 PaperContext.MnuCtxEdit_Click(form);
@@ -195,8 +195,8 @@ export class PaperProperties {
 
         if (!region || !geometry) {
             form.fpHint.Text = document
-                ? "Select a region to edit its frame."
-                : "No paper open.";
+                ? Locale.Text("Select a region to edit its frame.")
+                : Locale.Text("No paper open.");
             form.fpPage.Enabled = false;
             form.fpRepeat.Visible = false;
             form.fpRepeat.Enabled = false;
@@ -219,10 +219,12 @@ export class PaperProperties {
             TextFlow.resolve(document);
 
         const editable = !form.file.readOnly && region.locked !== true;
-        form.fpHint.Text = form.regionLabel(region) +
-            (region.locked === true ? " · protected" :
-             form.file.readOnly ? " · read-only" : "") +
-            " · page " + geometry.page;
+        const frameState = region.locked === true
+            ? Locale.Text(" · protected")
+            : form.file.readOnly ? Locale.Text(" · read-only") : "";
+        form.fpHint.Text = Locale.Text("{0}{1} · page {2}",
+                                       form.regionLabel(region),
+                                       frameState, geometry.page);
         form.fpPage.Enabled = editable;
         PaperProperties.setField(form.fpPage, geometry.page);
         form.fpShownPage = geometry.page;
@@ -264,8 +266,8 @@ export class PaperProperties {
             : region.type !== "math" && region.type !== "table" &&
               region.type !== "pagebreak";
         form.fpH.Enabled = editable && fixedHeight;
-        form.fpH.Tooltip = fixedHeight ? "Height of the frame"
-            : "Height follows the content";
+        form.fpH.Tooltip = Locale.Text(fixedHeight ? "Height of the frame"
+                                                   : "Height follows the content");
 
         for (const row of form.fpTextRows)
             row.Visible = text;
@@ -285,8 +287,8 @@ export class PaperProperties {
         form.fpAutoHeight.Active = auto;
         form.fpAutoHeight.Enabled = editable && text && !nonLast;
         form.fpAutoHeight.Tooltip = nonLast
-            ? "A frame that continues in another keeps its fixed height"
-            : "Let the frame grow with its text";
+            ? Locale.Text("A frame that continues in another keeps its fixed height")
+            : Locale.Text("Let the frame grow with its text");
         const valigns = ["top", "middle", "bottom"];
         const valign = Math.max(0, valigns.indexOf(region.valign || "top"));
         if (form.fpValign.Index !== valign)
@@ -302,9 +304,9 @@ export class PaperProperties {
         }
         const story = Document.storyOf(document, region);
         const source = story ? (story.source || "") : (region.source || "");
-        form.fpStory.Text = "Story " + (region.story || "—") +
-            " · frame " + (position + 1) + " of " + chain.length +
-            " · " + source.length + " characters";
+        form.fpStory.Text = Locale.Text(
+            "Story {0} · frame {1} of {2} · {3} characters",
+            region.story || "—", position + 1, chain.length, source.length);
         form.fpSeparate.Visible = previous >= 0 && editable;
         form.fpUnlink.Visible = next >= 0 && editable;
         form.fpSync = false;
@@ -461,11 +463,11 @@ export class PaperProperties {
         form.fpSync = true;
         form.renderPageView();
         form.updateSelectionInfo();
-        form.commit(repeating ? "Repeat region on following pages"
-                              : "Stop repeating the region");
+        form.commit(repeating ? Locale.Text("Repeat region on following pages")
+                              : Locale.Text("Stop repeating the region"));
         form.Status.Text = repeating
-            ? "Region " + (index + 1) + " repeats on following pages"
-            : "Region " + (index + 1) + " is on its page only";
+            ? Locale.Text("Region {0} repeats on following pages", index + 1)
+            : Locale.Text("Region {0} is on its page only", index + 1);
         form.fpSync = false;
         PaperProperties.update(form);
     }
@@ -497,11 +499,12 @@ export class PaperProperties {
         form.renderPageView();
         form.updateSelectionInfo();
         form.commit(value > 0
-            ? "Repeat region through page " + value
-            : "Repeat region to the last page");
+            ? Locale.Text("Repeat region through page {0}", value)
+            : Locale.Text("Repeat region to the last page"));
         form.Status.Text = value > 0
-            ? "Region " + (index + 1) + " repeats through page " + value
-            : "Region " + (index + 1) + " repeats on following pages";
+            ? Locale.Text("Region {0} repeats through page {1}",
+                          index + 1, value)
+            : Locale.Text("Region {0} repeats on following pages", index + 1);
         form.fpSync = false;
         PaperProperties.update(form);
     }

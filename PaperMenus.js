@@ -38,7 +38,7 @@ export class PaperMenus {
             form.renderPageView();
             form.updateSelectionInfo();
             form.commit("Document properties");
-            form.Status.Text = "Document properties changed";
+            form.Status.Text = Locale.Text("Document properties changed");
         });
     }
     static MnuFileSaveAs_Click(form) { form.saveAs(); }
@@ -60,10 +60,11 @@ export class PaperMenus {
         form.whenCalculated(() => {
             try {
                 Printer.Send(form.PrintArea, null, (info) => {
-                    const pages = info && info.To ? " to " + info.To : "";
-                    form.Status.Text = "Printing" + pages;
+                    form.Status.Text = info && info.To
+                        ? Locale.Text("Printing to {0}", info.To)
+                        : Locale.Text("Printing");
                 });
-                form.Status.Text = "Printing the calculation paper";
+                form.Status.Text = Locale.Text("Printing the calculation paper");
             } catch (error) {
                 Message.Error("Could not print: {0}", error.message);
             }
@@ -101,8 +102,8 @@ export class PaperMenus {
         form.renderPageView();
         form.updatePageInfo();
         form.commit(grid.show ? "Show squared paper" : "Hide squared paper");
-        form.Status.Text = grid.show ? "Squared paper is on"
-                                     : "Squared paper is off";
+        form.Status.Text = grid.show ? Locale.Text("Squared paper is on")
+                                     : Locale.Text("Squared paper is off");
     }
 
     static MnuViewMargins_Click(form, on) {
@@ -116,8 +117,9 @@ export class PaperMenus {
         form.renderPageView();
         form.updatePageInfo();
         form.commit(show ? "Show the margins" : "Hide the margins");
-        form.Status.Text = show ? "The margins are shown (they do not print)"
-                                : "The margins are hidden";
+        form.Status.Text = show
+            ? Locale.Text("The margins are shown (they do not print)")
+            : Locale.Text("The margins are hidden");
     }
 
     static MnuViewGuidesShow_Click(form, on) {
@@ -131,7 +133,8 @@ export class PaperMenus {
         form.renderPageView();
         form.updatePageInfo();
         form.commit(show ? "Show guides" : "Hide guides");
-        form.Status.Text = show ? "Guides are shown" : "Guides are hidden";
+        form.Status.Text = show ? Locale.Text("Guides are shown")
+                                : Locale.Text("Guides are hidden");
     }
 
     static MnuViewBaseline_Click(form, on) {
@@ -145,8 +148,8 @@ export class PaperMenus {
         form.renderPageView();
         form.updatePageInfo();
         form.commit(baseline.show ? "Show baseline grid" : "Hide baseline grid");
-        form.Status.Text = baseline.show ? "Baseline grid is shown"
-                                        : "Baseline grid is hidden";
+        form.Status.Text = baseline.show ? Locale.Text("Baseline grid is shown")
+                                        : Locale.Text("Baseline grid is hidden");
     }
 
     static MnuViewGuideSettings_Click(form) {
@@ -159,7 +162,7 @@ export class PaperMenus {
             form.renderPageView();
             form.updatePageInfo();
             form.commit("Guides settings");
-            form.Status.Text = "Guide settings updated";
+            form.Status.Text = Locale.Text("Guide settings updated");
         });
     }
 
@@ -173,13 +176,13 @@ export class PaperMenus {
         const max = axis === "x" ? page.width : page.height;
         const half = Math.round(Document.millimetersFromPoints(max / 2) * 10) / 10;
         AskText.Prompt(axis === "x"
-                       ? "Vertical guide (mm from the left edge)"
-                       : "Horizontal guide (mm from the top edge)",
+                       ? Locale.Text("Vertical guide (mm from the left edge)")
+                       : Locale.Text("Horizontal guide (mm from the top edge)"),
                        (text) => {
             const value = Number(String(text || "").replace(",", "."));
             if (!Document.finite(value) || value < 0 ||
                 Document.pointsFromMillimeters(value) > max + 0.01) {
-                form.Status.Text = "The guide position is not on the page";
+                form.Status.Text = Locale.Text("The guide position is not on the page");
                 return;
             }
             const at = Document.pointsFromMillimeters(value);
@@ -190,11 +193,12 @@ export class PaperMenus {
             form.renderPageView();
             form.commit(axis === "x" ? "Add vertical guide"
                                      : "Add horizontal guide");
-            form.Status.Text = "Added " + (axis === "x" ? "vertical"
-                                                       : "horizontal") +
-                               " guide at " + value + " mm";
-        }, { Title: axis === "x" ? "Add vertical guide"
-                                 : "Add horizontal guide",
+            form.Status.Text = Locale.Text(
+                axis === "x" ? "Added vertical guide at {0} mm"
+                             : "Added horizontal guide at {0} mm",
+                value);
+        }, { Title: axis === "x" ? Locale.Text("Add vertical guide")
+                                 : Locale.Text("Add horizontal guide"),
              Initial: String(half) });
     }
 
@@ -217,14 +221,14 @@ export class PaperMenus {
             const axis = current[index].axis;
             if (result.action === "move" &&
                 Math.abs(current[index].at - result.at) < 0.01) {
-                form.Status.Text = "The guide is already at that position";
+                form.Status.Text = Locale.Text("The guide is already at that position");
                 return;
             }
             if (result.action === "duplicate") {
                 const before = current.length;
                 Document.addGuide(document, axis, result.at);
                 if (Document.guidesOf(document).length === before) {
-                    form.Status.Text = "There is already a guide there";
+                    form.Status.Text = Locale.Text("There is already a guide there");
                     return;
                 }
             } else {
@@ -239,11 +243,12 @@ export class PaperMenus {
             form.renderPageView();
             form.commit(result.action === "duplicate"
                         ? "Duplicate guide" : "Move guide");
-            form.Status.Text = (result.action === "duplicate"
-                                ? "Duplicated " : "Moved ") +
-                (axis === "x" ? "vertical" : "horizontal") +
-                " guide to " +
-                Document.millimetersFromPoints(result.at) + " mm";
+            const axisWord = axis === "x" ? Locale.Text("vertical")
+                                          : Locale.Text("horizontal");
+            const mm = Document.millimetersFromPoints(result.at);
+            form.Status.Text = result.action === "duplicate"
+                ? Locale.Text("Duplicated {0} guide to {1} mm", axisWord, mm)
+                : Locale.Text("Moved {0} guide to {1} mm", axisWord, mm);
         });
     }
 
@@ -252,7 +257,7 @@ export class PaperMenus {
             return;
         const guides = Document.guidesOf(form.file.document);
         if (!guides.length) {
-            form.Status.Text = "There are no guides";
+            form.Status.Text = Locale.Text("There are no guides");
             return;
         }
         form.flushEdits();
@@ -260,7 +265,7 @@ export class PaperMenus {
         form.file.dirty = true;
         form.renderPageView();
         form.commit("Clear guides");
-        form.Status.Text = "Cleared the guides";
+        form.Status.Text = Locale.Text("Cleared the guides");
     }
 
     static MnuViewSnapMargins_Click(form, on) { PaperMenus.setSnap(form, "margins", on, "margins"); }
@@ -283,8 +288,9 @@ export class PaperMenus {
         form.file.dirty = true;
         form.updatePageInfo();
         form.commit("Snap settings");
-        form.Status.Text = "Snap to " + label + " is " +
-                           (next ? "on" : "off");
+        form.Status.Text = Locale.Text(
+            "Snap to {0} is {1}", Locale.Text(label),
+            next ? Locale.Text("on") : Locale.Text("off"));
     }
 
     static MnuInsertMath_Click(form) { form.addRegion("math"); }
@@ -327,8 +333,9 @@ export class PaperMenus {
             const ext = Path.Extension(path).toLowerCase();
             if (ext === "mpaper") {
                 if (paths.length > 1)
-                    form.Status.Text = "A paper replaces the sheet; only " +
-                                       Path.Name(path) + " is opened";
+                    form.Status.Text = Locale.Text(
+                        "A paper replaces the sheet; only {0} is opened",
+                        Path.Name(path));
                 form.whenSaved(() => form.open(path));
                 return;
             }
@@ -362,7 +369,7 @@ export class PaperMenus {
                                 "which reading a workbook needs");
             const names = Xlsx.Sheets(path);
             if (!names.length) {
-                form.Status.Text = "The workbook has no sheets";
+                form.Status.Text = Locale.Text("The workbook has no sheets");
                 return;
             }
             if (names.length === 1)
@@ -384,13 +391,16 @@ export class PaperMenus {
             });
             const text = Data.sheetCsv(sheet);
             if (!text) {
-                form.Status.Text = "The sheet is empty";
+                form.Status.Text = Locale.Text("The sheet is empty");
                 return;
             }
             form.insertDataSource(text, point, "Import a spreadsheet");
-            form.Status.Text = "Imported " + sheet.Name + " · " +
-                               sheet.Rows.length + " rows" +
-                               (sheet.Truncated ? " (the first 5000)" : "");
+            let done = Locale.Plural(
+                "Imported {1} · {0} row", "Imported {1} · {0} rows",
+                sheet.Rows.length, sheet.Name);
+            if (sheet.Truncated)
+                done = Locale.Text("{0} (the first 5000)", done);
+            form.Status.Text = done;
         } catch (error) {
             Message.Error("Could not read the sheet: {0}", error.message);
         }
@@ -398,7 +408,7 @@ export class PaperMenus {
 
     static chooseXlsxSheet(form, path, names, point) {
         const dlg = new Form();
-        dlg.Text = "Import a spreadsheet";
+        dlg.Text = Locale.Text("Import a spreadsheet");
         dlg.Modal = true;
         dlg.Width = 440;
         dlg.Height = 200;
@@ -412,7 +422,7 @@ export class PaperMenus {
         panel.Margin = 12;
         panel.HAlign = "Fill";
         const label = new Label();
-        label.Text = "Sheet from " + Path.Name(path);
+        label.Text = Locale.Text("Sheet from {0}", Path.Name(path));
         label.Wrap = true;
         label.HAlign = "Fill";
         panel.Add(label);
@@ -426,14 +436,14 @@ export class PaperMenus {
         row.Spacing = 8;
         row.HAlign = "End";
         const cancel = new Button();
-        cancel.Text = "Cancel";
+        cancel.Text = Locale.Text("Cancel");
         cancel.Width = 100;
         cancel.Height = 32;
         cancel.Cancel = true;
         cancel.On("Click", () => dlg.Close());
         row.Add(cancel);
         const ok = new Button();
-        ok.Text = "Import";
+        ok.Text = Locale.Text("Import");
         ok.Width = 100;
         ok.Height = 32;
         ok.On("Click", () => {
@@ -454,7 +464,7 @@ export class PaperMenus {
             if (Path.Extension(path).toLowerCase() === "tsv")
                 text = text.split("\t").join(",");
             form.insertDataSource(text, point, "Drop a data file");
-            form.Status.Text = "Dropped " + Path.Name(path);
+            form.Status.Text = Locale.Text("Dropped {0}", Path.Name(path));
         } catch (error) {
             Message.Error("Could not insert {0}: {1}", path, error.message);
         }
@@ -744,8 +754,9 @@ export class PaperMenus {
                 form.file.dirty = true;
                 form.updateTitle();
                 form.updateStatus();
-                form.Status.Text = "New paper from " +
-                                   Path.Stem(Path.Name(path)).split("-").join(" ");
+                form.Status.Text = Locale.Text(
+                    "New paper from {0}",
+                    Path.Stem(Path.Name(path)).split("-").join(" "));
             } catch (error) {
                 Message.Error("Could not open the template {0}: {1}",
                               Path.Name(path), error.message);
@@ -777,7 +788,7 @@ export class PaperMenus {
         }
         const name = form.file.path ? Path.Name(form.file.path) : "This paper";
         const dlg = new Form();
-        dlg.Text = "Unsaved changes";
+        dlg.Text = Locale.Text("Unsaved changes");
         dlg.Modal = true;
         dlg.Resizable = false;
         dlg.Width = 470;
@@ -803,7 +814,7 @@ export class PaperMenus {
         row.HAlign = "End";
 
         const discard = new Button();
-        discard.Text = "Discard without saving";
+        discard.Text = Locale.Text("Discard without saving");
         discard.On("Click", () => {
             dlg.Close();
             Timer.After(0, () => {
@@ -813,11 +824,11 @@ export class PaperMenus {
             });
         });
         const cancel = new Button();
-        cancel.Text = "Cancel";
+        cancel.Text = Locale.Text("Cancel");
         cancel.Cancel = true;
         cancel.On("Click", () => dlg.Close());
         const save = new Button();
-        save.Text = "Save";
+        save.Text = Locale.Text("Save");
         save.Default = true;
         save.Style = "suggested-action";
         save.On("Click", () => {
@@ -887,7 +898,7 @@ export class PaperMenus {
         const region = index >= 0 && form.file.document
                      ? form.file.document.regions[index] : null;
         if (!region || region.type === "pagebreak") {
-            form.Status.Text = "Select a region first";
+            form.Status.Text = Locale.Text("Select a region first");
             return;
         }
         form.copyRegionImage(region);
@@ -926,7 +937,7 @@ export class PaperMenus {
                 form.session.edit.view.MathCanvas)
                 form.session.edit.view.MathCanvas.Redraw();
             form.updateSelectionInfo();
-            form.Status.Text = "Preferences saved";
+            form.Status.Text = Locale.Text("Preferences saved");
         });
     }
 
@@ -948,16 +959,16 @@ export class PaperMenus {
             findRow.Spacing = 4;
             const box = new TextBox();
             box.Width = 220;
-            box.Placeholder = "Find in formulas and text";
+            box.Placeholder = Locale.Text("Find in formulas and text");
             box.On("Activate", () => form.findNext(1));
             box.On("Change", () => form.findNext(0));
             const previous = new Button();
             previous.Icon = "go-up-symbolic";
-            previous.Tooltip = "Previous match";
+            previous.Tooltip = Locale.Text("Previous match");
             previous.On("Click", () => form.findNext(-1));
             const next = new Button();
             next.Icon = "go-down-symbolic";
-            next.Tooltip = "Next match (F3)";
+            next.Tooltip = Locale.Text("Next match (F3)");
             next.On("Click", () => form.findNext(1));
             const count = new Label();
             count.Width = 70;
@@ -972,15 +983,15 @@ export class PaperMenus {
             replaceRow.Spacing = 4;
             const replacement = new TextBox();
             replacement.Width = 220;
-            replacement.Placeholder = "Replace with";
+            replacement.Placeholder = Locale.Text("Replace with");
             replacement.On("Activate", () => form.replaceCurrent());
             const replace = new Button();
-            replace.Text = "Replace";
-            replace.Tooltip = "Replace the match in the selected region";
+            replace.Text = Locale.Text("Replace");
+            replace.Tooltip = Locale.Text("Replace the match in the selected region");
             replace.On("Click", () => form.replaceCurrent());
             const all = new Button();
-            all.Text = "All";
-            all.Tooltip = "Replace every match in the paper";
+            all.Text = Locale.Text("All");
+            all.Tooltip = Locale.Text("Replace every match in the paper");
             all.On("Click", () => form.replaceAll());
             replaceRow.Add(replacement);
             replaceRow.Add(replace);
@@ -990,13 +1001,13 @@ export class PaperMenus {
             optionRow.Arrangement = "Horizontal";
             optionRow.Spacing = 12;
             const matchCase = new CheckButton();
-            matchCase.Text = "Match case";
+            matchCase.Text = Locale.Text("Match case");
             matchCase.On("Click", () => {
                 form.findState.matchCase = matchCase.Active === true;
                 form.findNext(0);
             });
             const wholeWord = new CheckButton();
-            wholeWord.Text = "Whole word";
+            wholeWord.Text = Locale.Text("Whole word");
             wholeWord.On("Click", () => {
                 form.findState.wholeWord = wholeWord.Active === true;
                 form.findNext(0);
@@ -1039,7 +1050,7 @@ export class PaperMenus {
         const matches = form.findMatches(query);
         form.findState.note(query);
         if (form.findCount)
-            form.findCount.Text = query ? (matches.length ? "" : "No match") : "";
+            form.findCount.Text = query ? (matches.length ? "" : Locale.Text("No match")) : "";
         if (!matches.length) {
             form.findState.hit = null;
             form.findState.at = -1;
@@ -1070,9 +1081,11 @@ export class PaperMenus {
         form.renderPageView();
         form.revealRegion(hit.index);
         if (form.findCount)
-            form.findCount.Text = (at + 1) + " of " + matches.length;
-        form.Status.Text = "Region " + (hit.index + 1) + " · " + (at + 1) +
-                           " of " + matches.length + " for “" + query + "”";
+            form.findCount.Text = Locale.Text("{0} of {1}", at + 1,
+                                              matches.length);
+        form.Status.Text = Locale.Text(
+            "Region {0} · {1} of {2} for “{3}”",
+            hit.index + 1, at + 1, matches.length, query);
     }
 
     /* Replace in the selected region, or the next match when that one holds
@@ -1094,7 +1107,8 @@ export class PaperMenus {
         const count = Document.replaceIn(region, query, replacement,
                                          form.findOptions());
         if (!count) {
-            form.Status.Text = "No “" + query + "” in region " + (at + 1);
+            form.Status.Text = Locale.Text("No “{0}” in region {1}",
+                                           query, at + 1);
             form.findNext(1);
             return;
         }
@@ -1102,7 +1116,8 @@ export class PaperMenus {
         form.recalculate();
         form.file.dirty = true;
         form.commit("Replace");
-        form.Status.Text = "Replaced " + count + " in region " + (at + 1);
+        form.Status.Text = Locale.Text("Replaced {0} in region {1}",
+                                       count, at + 1);
         form.findNext(0);
     }
 
@@ -1118,14 +1133,16 @@ export class PaperMenus {
                                            form.replaceBox.Text, undefined,
                                            form.findOptions());
         if (!count) {
-            form.Status.Text = "No “" + form.findBox.Text + "” to replace";
+            form.Status.Text = Locale.Text("No “{0}” to replace",
+                                           form.findBox.Text);
             return;
         }
         form.rebuild();
         form.recalculate();
         form.file.dirty = true;
         form.commit("Replace all");
-        form.Status.Text = "Replaced " + count + " match" + (count === 1 ? "" : "es");
+        form.Status.Text = Locale.Plural(
+            "Replaced {0} match", "Replaced {0} matches", count);
         form.findNext(0);
     }
 
@@ -1189,8 +1206,8 @@ export class PaperMenus {
             const area = new DrawingArea();
             area.Width = width;
             area.Height = height;
-            area.Tooltip = "Page " + n;
-            area.AccessibleName = "Page " + n;
+            area.Tooltip = Locale.Text("Page {0}", n);
+            area.AccessibleName = Locale.Text("Page {0}", n);
             area.Focusable = true;
             const at = n;
             area.On("GotFocus", () => area.Redraw());
@@ -1235,7 +1252,7 @@ export class PaperMenus {
             });
             row.Add(area);
             const label = new Label();
-            label.Text = "Page " + n;
+            label.Text = Locale.Text("Page {0}", n);
             label.HAlign = "Center";
             label.Style = "dim-label";
             row.Add(label);
@@ -1331,13 +1348,13 @@ export class PaperMenus {
         if (!form.file.document)
             return;
         const pages = Math.max(1, Pdf.pageCount(form.file.document));
-        AskText.Prompt("Page (1–" + pages + ")", (text) => {
+        AskText.Prompt(Locale.Text("Page (1–{0})", pages), (text) => {
             const page = Math.floor(Number(text));
             if (page >= 1 && page <= pages)
                 form.goToPage(page);
             else
-                form.Status.Text = "There is no page " + text;
-        }, { Title: "Go to page", Initial: String(form.currentPageNumber()) });
+                form.Status.Text = Locale.Text("There is no page {0}", text);
+        }, { Title: Locale.Text("Go to page"), Initial: String(form.currentPageNumber()) });
     }
 
     static goToPage(form, page) {
@@ -1396,7 +1413,7 @@ export class PaperMenus {
             panel.Margin = 6;
             panel.Width = 420;
             const title = new Label();
-            title.Text = "Problems";
+            title.Text = Locale.Text("Problems");
             title.Style = "heading";
             title.HAlign = "Start";
             panel.Add(title);
@@ -1419,13 +1436,13 @@ export class PaperMenus {
             nav.Spacing = 6;
             nav.HAlign = "End";
             const previous = new Button();
-            previous.Text = "Previous";
+            previous.Text = Locale.Text("Previous");
             previous.Width = 110;
             previous.Height = 32;
             previous.On("Click", () => form.stepProblem(-1));
             nav.Add(previous);
             const next = new Button();
-            next.Text = "Next";
+            next.Text = Locale.Text("Next");
             next.Width = 110;
             next.Height = 32;
             next.On("Click", () => form.stepProblem(1));
@@ -1443,11 +1460,12 @@ export class PaperMenus {
             if (error)
                 problems.push({ index: i, error: error });
             else if (warning)
-                problems.push({ index: i, error: "Warning: " + warning });
+                problems.push({ index: i,
+                                error: Locale.Text("Warning: {0}", warning) });
         }
         if (!problems.length) {
             const none = new Label();
-            none.Text = "No errors";
+            none.Text = Locale.Text("No errors");
             none.HAlign = "Start";
             list.Add(none);
         }
@@ -1455,8 +1473,10 @@ export class PaperMenus {
             const problem = problems[p];
             const region = form.file.document.regions[problem.index];
             const button = new Button();
-            button.Text = "Region " + (problem.index + 1) + " · " +
-                          form.regionLabel(region) + " — " + problem.error;
+            button.Text = Locale.Text("Region {0} · {1} — {2}",
+                                      problem.index + 1,
+                                      form.regionLabel(region),
+                                      problem.error);
             button.Tooltip = problem.error;
             button.Style = "flat";
             button.HAlign = "Fill";
@@ -1486,7 +1506,7 @@ export class PaperMenus {
             for (let i = 0; i < presets.length; i++) {
                 const zoom = presets[i];
                 const button = new Button();
-                button.Text = zoom === "width" ? "Fit the page width"
+                button.Text = zoom === "width" ? Locale.Text("Fit the page width")
                                                : Math.round(zoom * 100) + "%";
                 button.Style = "flat";
                 button.On("Click", () => {
@@ -1540,7 +1560,7 @@ export class PaperMenus {
             panel.Spacing = 6;
             panel.Margin = 10;
             const caption = new Label();
-            caption.Text = "Matrix size";
+            caption.Text = Locale.Text("Matrix size");
             caption.Style = "heading";
             const row = new Panel();
             row.Arrangement = "Horizontal";
@@ -1561,7 +1581,7 @@ export class PaperMenus {
             row.Add(times);
             row.Add(columns);
             const insert = new Button();
-            insert.Text = "Insert";
+            insert.Text = Locale.Text("Insert");
             insert.Style = "suggested-action";
             insert.On("Click", () => {
                 Popover.Close(panel);
@@ -1599,7 +1619,7 @@ export class PaperMenus {
                                              : null;
         const anchor = index >= 0 ? form.regionRect(index) : null;
         if (!anchor || !anchorGeometry) {
-            form.Status.Text = "Select the region the others line up with";
+            form.Status.Text = Locale.Text("Select the region the others line up with");
             return;
         }
         if (form.refuseLocked(anchorRegion))
@@ -1612,7 +1632,7 @@ export class PaperMenus {
         const labels = { left: "left edges", hcenter: "horizontal centers",
                          right: "right edges", top: "top edges",
                          vcenter: "vertical centers", bottom: "bottom edges" };
-        const label = labels[edge] || "edges";
+        const label = Locale.Text(labels[edge] || "edges");
         form.flushEdits();
         const indices = form.selectedIndices().filter((i) => {
             const region = form.file.document.regions[i];
@@ -1666,16 +1686,20 @@ export class PaperMenus {
         }
         if (!moved) {
             form.Status.Text = indices.length > 1
-                ? "The selected regions are already aligned on their " + label
-                : "No nearby region needed aligning to the " + label;
+                ? Locale.Text(
+                    "The selected regions are already aligned on their {0}",
+                    label)
+                : Locale.Text("No nearby region needed aligning to the {0}",
+                              label);
             return;
         }
         form.file.dirty = true;
         form.renderPageView();
         form.updateSelectionInfo();
-        form.commit("Align " + label);
-        form.Status.Text = moved + " region" + (moved === 1 ? "" : "s") +
-                           " aligned to " + label;
+        form.commit(Locale.Text("Align {0}", label));
+        form.Status.Text = Locale.Plural(
+            "Aligned {0} region to {1}", "Aligned {0} regions to {1}",
+            moved, label);
     }
 
     /* Distribute: the first and last selected stay, the gaps between the
@@ -1687,7 +1711,7 @@ export class PaperMenus {
             return region && region.locked !== true;
         });
         if (indices.length < 3) {
-            form.Status.Text = "Select three regions to distribute";
+            form.Status.Text = Locale.Text("Select three regions to distribute");
             return;
         }
         form.flushEdits();
@@ -1697,7 +1721,7 @@ export class PaperMenus {
             (region, geometry) =>
                 form.regionLeastWidth(region, geometry.width));
         if (!moved) {
-            form.Status.Text = "The selected regions are already distributed";
+            form.Status.Text = Locale.Text("The selected regions are already distributed");
             return;
         }
         form.file.dirty = true;
@@ -1705,8 +1729,8 @@ export class PaperMenus {
         form.updateSelectionInfo();
         form.commit(axis === "x" ? "Distribute horizontally"
                                  : "Distribute vertically");
-        form.Status.Text = moved + " region" + (moved === 1 ? "" : "s") +
-                           " distributed";
+        form.Status.Text = Locale.Plural(
+            "{0} region distributed", "{0} regions distributed", moved);
     }
 
     static MnuFormatCrop_Click(form) { form.MnuCtxCrop_Click(); }
@@ -1732,18 +1756,22 @@ export class PaperMenus {
         form.flushEdits();
         const moved = Document.separateRegions(form.file.document, 6);
         if (!moved) {
-            form.Status.Text = "No region overlaps another";
+            form.Status.Text = Locale.Text("No region overlaps another");
             return;
         }
         form.file.dirty = true;
         form.renderPageView();
         form.commit("Separate regions");
-        form.Status.Text = moved + " region" + (moved === 1 ? "" : "s") + " moved";
+        form.Status.Text = Locale.Plural(
+            "{0} region moved", "{0} regions moved", moved);
     }
 
     /* ----------------------------------------------------------- Math menu */
 
-    static MnuMathCalculate_Click(form) { form.recalculate(); form.Status.Text = "Calculated"; }
+    static MnuMathCalculate_Click(form) {
+        form.recalculate();
+        form.Status.Text = Locale.Text("Calculated");
+    }
     static MnuMathAuto_Click(form, on) { form.setAutoCalc(on !== false); }
     static AutoCalc_Click(form) { form.setAutoCalc(form.AutoCalc.Active === true); }
 
@@ -1760,8 +1788,9 @@ export class PaperMenus {
         form.savePreference("autoCalculate", on);
         if (on)
             form.recalculate();
-        form.Status.Text = on ? "Automatic calculation is on"
-                              : "Automatic calculation is off · F9 calculates";
+        form.Status.Text = on
+            ? Locale.Text("Automatic calculation is on")
+            : Locale.Text("Automatic calculation is off · F9 calculates");
     }
 
     static MnuMathPrecision_Click(form) {
@@ -1791,7 +1820,8 @@ export class PaperMenus {
         }
         const source = Engine.symbolicSource(region.source, operation);
         if (!source) {
-            form.Status.Text = "Select an expression to " + operation;
+            form.Status.Text = Locale.Text("Select an expression to {0}",
+                                           operation);
             return;
         }
         form.setMathSource(index, source, label);

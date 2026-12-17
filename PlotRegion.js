@@ -40,9 +40,10 @@ class PlotRegion extends Component {
         if (LegendPos.Index < 0)
             LegendPos.Index = 4;
         const variable = data.xname || "x";
-        FromLabel.Text = variable + " range";
-        XLabel.Placeholder = "optional, e.g. " +
-                             (variable === "x" ? "time [s]" : variable);
+        FromLabel.Text = Locale.Text("{0} range", variable);
+        XLabel.Placeholder = Locale.Text(
+            "optional, e.g. {0}",
+            variable === "x" ? Locale.Text("time [s]") : variable);
         this.data = data;
         this.showProblems();
     }
@@ -77,14 +78,14 @@ class PlotRegion extends Component {
             const add = new Button();
             add.Text = "+";
             add.Style = "flat";
-            add.Tooltip = "Add a curve";
+            add.Tooltip = Locale.Text("Add a curve");
             add.Focusable = false;
             add.On("Click", () => this.addCurve("", "", true));
             actions.Add(add);
             const del = new Button();
             del.Text = "×";
             del.Style = "flat";
-            del.Tooltip = "Remove this curve";
+            del.Tooltip = Locale.Text("Remove this curve");
             del.Focusable = false;
             del.On("Click", () => this.removeCurve());
             actions.Add(del);
@@ -124,7 +125,8 @@ class PlotRegion extends Component {
     caption(curve) {
         const named = curve.name.Text.trim();
         const text = named || curve.editor.Text.trim();
-        const short = !text ? "Curve " + (this.curves.indexOf(curve) + 1)
+        const short = !text ? Locale.Text("Curve {0}",
+                                          this.curves.indexOf(curve) + 1)
                     : text.length > 16 ? text.slice(0, 15) + "…" : text;
         return curve.problem ? "⚠ " + short : short;
     }
@@ -340,8 +342,8 @@ class PlotRegion extends Component {
             /* one end alone, or a reversed pair, is not a range: say why the
              * graph still fits the curves */
             if (!note && (YMin.Text.trim() || YMax.Text.trim()))
-                note = "The y range needs both ends, the lower first; "
-                     + "until then it fits the curves.";
+                note = Locale.Text(
+                    "The y range needs both ends, the lower first; until then it fits the curves.");
         }
         RangeNote.Text = note;
         RangeNote.Visible = note !== "";

@@ -13,9 +13,9 @@ export class PaperPalette {
     static buildPalette(form) {
         form.paletteFlows = [];
         const search = new TextBox();
-        search.Placeholder = "Filter the palette";
-        search.Tooltip = "Show the buttons whose label or description matches";
-        search.AccessibleName = "Filter the palette";
+        search.Placeholder = Locale.Text("Filter the palette");
+        search.Tooltip = Locale.Text("Show the buttons whose label or description matches");
+        search.AccessibleName = Locale.Text("Filter the palette");
         search.On("Change", () => form.filterPalette(search.Text));
         form.PaletteHost.Add(search);
         form.paletteSearch = search;
@@ -185,7 +185,7 @@ export class PaperPalette {
             if (view.paletteAction && view.paletteAction(insert))
                 return;
             if (form.session.edit.text) {
-                form.Status.Text = "That goes in a formula, not in prose";
+                form.Status.Text = Locale.Text("That goes in a formula, not in prose");
                 return;
             }
         }
@@ -294,7 +294,7 @@ export class PaperPalette {
             styleItems.push(styleNames[i]);
         form.FmtRegionStyle.Items = styleItems;
         form.FmtRegionStyle.Tooltip =
-            "Frame style: borders, shading and padding";
+            Locale.Text("Frame style: borders, shading and padding");
         form.FmtRegionStyle.Enabled = selectable;
         if (!selectable)
             form.FmtRegionStyle.Index = 0;

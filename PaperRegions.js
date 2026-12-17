@@ -59,8 +59,8 @@ export class PaperRegions {
             form.renderPageView();
             form.revealPoint(data.page, data.y);
             form.updateSelectionInfo();
-            form.Status.Text = "Page " + data.page +
-                               " started · click or type to add a region";
+            form.Status.Text = Locale.Text(
+                "Page {0} started · click or type to add a region", data.page);
             form.PageCanvas.SetFocus();
             return;
         }
@@ -93,8 +93,8 @@ export class PaperRegions {
         form.renderPageView();
         form.revealPoint(page, y);
         form.updateSelectionInfo();
-        form.Status.Text = "Page " + page +
-                           " added · click or type to insert";
+        form.Status.Text = Locale.Text(
+            "Page {0} added · click or type to insert", page);
         form.PageCanvas.SetFocus();
     }
 
@@ -116,8 +116,8 @@ export class PaperRegions {
         form.renderPageView();
         form.revealPoint(added, y);
         form.updateSelectionInfo();
-        form.Status.Text = "Inserted page " + added +
-                           " · click or type to insert";
+        form.Status.Text = Locale.Text(
+            "Inserted page {0} · click or type to insert", added);
         form.PageCanvas.SetFocus();
     }
 
@@ -180,7 +180,8 @@ export class PaperRegions {
         form.renderPageView();
         form.revealPoint(newPage, y);
         form.updateSelectionInfo();
-        form.Status.Text = "Duplicated page " + target + " onto page " + newPage;
+        form.Status.Text = Locale.Text("Duplicated page {0} onto page {1}",
+                                       target, newPage);
         form.PageCanvas.SetFocus();
     }
 
@@ -195,8 +196,9 @@ export class PaperRegions {
             return;
         const to = at + (direction < 0 ? -1 : 1);
         if (to < 1 || to > count) {
-            form.Status.Text = "The page is already at the " +
-                (to < 1 ? "start" : "end");
+            form.Status.Text = to < 1
+                ? Locale.Text("The page is already at the start")
+                : Locale.Text("The page is already at the end");
             return;
         }
         if (!Document.movePage(document, at, to))
@@ -207,7 +209,8 @@ export class PaperRegions {
         form.updateSelectionInfo();
         form.commit("Move page");
         form.revealPoint(to, Document.contentTop(document));
-        form.Status.Text = "Moved page " + at + " to position " + to;
+        form.Status.Text = Locale.Text("Moved page {0} to position {1}",
+                                       at, to);
         form.PageCanvas.SetFocus();
     }
 
@@ -223,15 +226,16 @@ export class PaperRegions {
         if (!Document.finite(at) || at < 1 || at > count)
             return;
         if (count < 2) {
-            form.Status.Text = "A paper keeps at least one page";
+            form.Status.Text = Locale.Text("A paper keeps at least one page");
             return;
         }
         for (const region of document.regions) {
             const geometry = Document.geometryOf(region);
             if (geometry && geometry.page === at &&
                 region.type !== "pagebreak") {
-                form.Status.Text = "Page " + at +
-                    " has regions; move or delete them before removing it";
+                form.Status.Text = Locale.Text(
+                    "Page {0} has regions; move or delete them before removing it",
+                    at);
                 return;
             }
         }
@@ -243,7 +247,7 @@ export class PaperRegions {
         form.renderPageView();
         form.updateSelectionInfo();
         form.commit("Remove page");
-        form.Status.Text = "Removed page " + at;
+        form.Status.Text = Locale.Text("Removed page {0}", at);
     }
 
     /* Insert a table of contents: an ordinary text region whose source is
@@ -281,7 +285,7 @@ export class PaperRegions {
         form.pageSelection = index;
         form.renderPageView();
         form.revealRegion(index);
-        form.Status.Text = "Table of contents inserted; it follows the headings and tags";
+        form.Status.Text = Locale.Text("Table of contents inserted; it follows the headings and tags");
     }
 
     static MnuInsertToc_Click(form) { form.insertToc(); }
@@ -324,7 +328,7 @@ export class PaperRegions {
         if (!text)
             return;
         Clipboard.Copy(text);
-        form.Status.Text = "Copied a region";
+        form.Status.Text = Locale.Text("Copied a region");
     }
 
     /* Edit > Cut: copy every unlocked selected region (one region keeps the
@@ -353,8 +357,8 @@ export class PaperRegions {
         if (!copies.length) {
             if (protectedCount)
                 form.Status.Text = protectedCount === 1
-                    ? "This region is protected; unprotect it before cutting"
-                    : "These regions are protected; unprotect them before cutting";
+                    ? Locale.Text("This region is protected; unprotect it before cutting")
+                    : Locale.Text("These regions are protected; unprotect them before cutting");
             return "";
         }
         const text = copies.length === 1
@@ -363,8 +367,9 @@ export class PaperRegions {
         Clipboard.Copy(text);
         form.deleteSelected();
         form.Status.Text = copies.length === 1
-            ? "The region is on the clipboard"
-            : "The " + copies.length + " regions are on the clipboard";
+            ? Locale.Text("The region is on the clipboard")
+            : Locale.Text("The {0} regions are on the clipboard",
+                          copies.length);
         return text;
     }
 
@@ -390,7 +395,7 @@ export class PaperRegions {
                 const bitmap = Pdf.regionBitmap(form.file.document, region, width,
                                                 height, 2, form.engine);
                 Clipboard.CopyImage(bitmap.ToPng());
-                form.Status.Text = "Copied the region as an image";
+                form.Status.Text = Locale.Text("Copied the region as an image");
             } catch (error) {
                 Message.Error("Could not copy the region: {0}", error.message);
             }
@@ -402,8 +407,8 @@ export class PaperRegions {
         form.updatePickButton();
         const count = form.pickedCount();
         form.Status.Text = count
-                         ? count + " region" + (count === 1 ? "" : "s") + " picked"
-                         : "No regions picked; Copy copies the page";
+            ? Locale.Plural("Picked {0} region", "Picked {0} regions", count)
+            : Locale.Text("No regions picked; Copy copies the page");
     }
 
     static pickedCount(form) {
@@ -417,13 +422,14 @@ export class PaperRegions {
     static updatePickButton(form) {
         const selected = form.selectedView();
         if (selected) {
-            form.BtnCopyPage.Tooltip = "Copy the selected region";
+            form.BtnCopyPage.Tooltip = Locale.Text("Copy the selected region");
             return;
         }
         const count = form.pickedCount();
         form.BtnCopyPage.Tooltip = count
-            ? "Copy the " + count + " picked region" + (count === 1 ? "" : "s")
-            : "Copy every region to the clipboard";
+            ? Locale.Plural("Copy the {0} picked region",
+                            "Copy the {0} picked regions", count)
+            : Locale.Text("Copy every region to the clipboard");
     }
 
     static copyPage(form) {
@@ -434,8 +440,8 @@ export class PaperRegions {
         if (!regions.length)
             regions.push.apply(regions, form.file.document.regions);
         Clipboard.Copy(Document.pagePayload(regions));
-        form.Status.Text = "Copied " + regions.length + " region" +
-                           (regions.length === 1 ? "" : "s");
+        form.Status.Text = Locale.Plural(
+            "Copied {0} region", "Copied {0} regions", regions.length);
     }
 
     static currentPageNumber(form) {
@@ -531,7 +537,7 @@ export class PaperRegions {
         try {
             form.insertImageBytes(bytes, "Pasted image", form.pastePoint(),
                                   "Paste an image", false);
-            form.Status.Text = "Pasted an image";
+            form.Status.Text = Locale.Text("Pasted an image");
         } catch (error) {
             Message.Error("Could not paste the image: {0}", error.message);
         }
@@ -557,10 +563,10 @@ export class PaperRegions {
             if (form.looksLikeTable(text)) {
                 form.insertDataSource(text.split("\t").join(","),
                                       form.pastePoint(), "Paste a table");
-                form.Status.Text = "Pasted a table";
+                form.Status.Text = Locale.Text("Pasted a table");
                 return;
             }
-            form.Status.Text = "The clipboard does not hold a Math Papper region";
+            form.Status.Text = Locale.Text("The clipboard does not hold a Math Papper region");
             return;
         }
 
@@ -611,7 +617,9 @@ export class PaperRegions {
         form.pageSelection = form.file.document.regions.length - 1;
         form.renderPageView();
         form.Status.Text = regions.length === 1
-                         ? "Pasted a region" : "Pasted " + regions.length + " regions";
+            ? Locale.Text("Pasted a region")
+            : Locale.Plural("Pasted {0} region", "Pasted {0} regions",
+                            regions.length);
     }
 
     static duplicateRegion(form, view) {
@@ -687,7 +695,7 @@ export class PaperRegions {
         if (!form.canEdit()) return;
         const indices = form.selectedIndices();
         if (indices.length < 2) {
-            form.Status.Text = "Select two regions to group";
+            form.Status.Text = Locale.Text("Select two regions to group");
             return;
         }
         form.flushEdits();
@@ -702,7 +710,8 @@ export class PaperRegions {
         form.renderPageView();
         form.updateSelectionInfo();
         form.commit("Group regions");
-        form.Status.Text = indices.length + " regions grouped";
+        form.Status.Text = Locale.Plural(
+            "{0} region grouped", "{0} regions grouped", indices.length);
     }
 
     static ungroupSelected(form) {
@@ -717,7 +726,7 @@ export class PaperRegions {
             }
         }
         if (!changed) {
-            form.Status.Text = "The selection is not grouped";
+            form.Status.Text = Locale.Text("The selection is not grouped");
             return;
         }
         form.file.dirty = true;
@@ -727,7 +736,8 @@ export class PaperRegions {
         form.renderPageView();
         form.updateSelectionInfo();
         form.commit("Ungroup regions");
-        form.Status.Text = changed + " regions ungrouped";
+        form.Status.Text = Locale.Plural(
+            "{0} region ungrouped", "{0} regions ungrouped", changed);
     }
 
     static stackSelected(form, front) {
@@ -744,9 +754,11 @@ export class PaperRegions {
         form.renderPageView();
         form.updateSelectionInfo();
         form.commit(front ? "Bring to front" : "Send to back");
-        form.Status.Text = moved.length + " region" +
-                           (moved.length === 1 ? "" : "s") +
-                           (front ? " brought to front" : " sent to back");
+        form.Status.Text = front
+            ? Locale.Plural("{0} region brought to front",
+                            "{0} regions brought to front", moved.length)
+            : Locale.Plural("{0} region sent to back",
+                            "{0} regions sent to back", moved.length);
     }
 
 }

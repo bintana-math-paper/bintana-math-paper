@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Spanish catalogue, third part: dynamic status, menus and plurals.**  All
+  remaining status-bar messages, context menus, tooltips, history labels and
+  dialogs built in JavaScript now go through `Locale.Text` or
+  `Locale.Plural` with placeholders and 26 plural entries in `po/es.po`
+  (1,325 entries).  That includes layout, format, page, guide, find/replace,
+  region, snippet, plot, steps and facts messages, the context menus and
+  their dynamic labels, the title/status bar composition, and the code-built
+  options and hints around the dialogs.  Library-provided prose (palette
+  descriptions, analysis/result summaries and unit/catalog descriptions)
+  stays English for now.  The `language` UI phase checks a dynamic status and
+  a plural form too.
 - **Spanish catalogue, second part.**  `po/es.po` now covers every declared
   form and its menus and dialogs: the region editors and settings
   (Data, Matrix, Solve, ODE, Plot, Plot3D, Image, Table, Link, Tag, styles,

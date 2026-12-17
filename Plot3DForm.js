@@ -212,8 +212,8 @@ export class Plot3DForm extends Form {
         this.ViewRow1.Visible = !cavalier;
         this.ViewRow2.Visible = !cavalier;
         this.LblDepth.Text = Locale.Text("Depth");
-        this.DepthScale.Tooltip =
-            "How much of the depth's length is drawn: 50 % is the book's caballera, 100 % the cavalier";
+        this.DepthScale.Tooltip = Locale.Text(
+            "How much of the depth's length is drawn: 50 % is the book's caballera, 100 % the cavalier");
     }
 
     /* A new scene from the fields, then a redraw.  An error is the

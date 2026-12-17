@@ -118,8 +118,8 @@ export class RegionFormatForm extends Form {
 
     updateStyleInfo() {
         this.LblStyleInfo.Text = this.selectedStyleName
-            ? "Frame style: " + this.selectedStyleName
-            : "Manual frame: borders, fill and padding only. Text style and alignment are set from the toolbar.";
+            ? Locale.Text("Frame style: {0}", this.selectedStyleName)
+            : Locale.Text("Manual frame: borders, fill and padding only. Text style and alignment are set from the toolbar.");
     }
 
     frameFromFields() {
@@ -292,7 +292,7 @@ export class RegionFormatForm extends Form {
                              Math.min(outer.width / 4, outer.height / 4));
         p.Font = "Cantarell Bold 14";
         p.Color = "#222222";
-        p.Text("Title", outer.x + pad + 8, outer.y + pad + 4);
+        p.Text(Locale.Text("Title"), outer.x + pad + 8, outer.y + pad + 4);
         if (frame.top || frame.bottom || frame.left || frame.right)
             Pdf.drawFrameLines(p, frame, outer.x, outer.y,
                                outer.width, outer.height);

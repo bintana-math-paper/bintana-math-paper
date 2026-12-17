@@ -25,8 +25,9 @@ export class SnippetForm extends Form {
     refresh() {
         this.shown = Snippets.search(this.all, this.Search.Text);
         this.List.Items = this.shown.map((snippet) =>
-            snippet.title + "  (" + snippet.regions.length +
-            (snippet.regions.length === 1 ? " region" : " regions") + ")");
+            snippet.title + "  (" +
+            Locale.Plural("{0} region", "{0} regions",
+                          snippet.regions.length) + ")");
         this.List.Index = this.shown.length ? 0 : -1;
         this.details();
     }
@@ -40,8 +41,9 @@ export class SnippetForm extends Form {
     details() {
         const snippet = this.selected();
         if (!snippet) {
-            this.Preview.Text = this.all.length ? "No snippet matches"
-                                                : "No snippets saved yet. Select a region in a paper and choose Save selection as snippet…";
+            this.Preview.Text = this.all.length
+                ? Locale.Text("No snippet matches")
+                : Locale.Text("No snippets saved yet. Select a region in a paper and choose Save selection as snippet…");
         } else {
             const kinds = snippet.regions.map((region) => region.type).join(", ");
             this.Preview.Text = snippet.title + " · " + kinds +

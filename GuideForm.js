@@ -46,19 +46,27 @@ export class GuideForm extends Form {
 
     updateLabels() {
         const vertical = this.axis === "x";
-        const edge = vertical ? "left" : "top";
         const action = (this.GuideAction.Index || 0) === 1 ? "Duplicate" : "Move";
         const relative = (this.GuideMode.Index || 0) === 1;
-        this.LblGuide.Text = (vertical ? "Vertical" : "Horizontal") +
-            " guide at " + this.formatMillimeters(this.currentMm) + " mm";
-        this.LblPosition.Text = relative ? "Offset (mm)" : "Position (mm)";
+        const mm = this.formatMillimeters(this.currentMm);
+        this.LblGuide.Text = vertical
+            ? Locale.Text("Vertical guide at {0} mm", mm)
+            : Locale.Text("Horizontal guide at {0} mm", mm);
+        this.LblPosition.Text = relative ? Locale.Text("Offset (mm)")
+                                         : Locale.Text("Position (mm)");
         if (relative) {
-            this.LblHint.Text = action + " the guide by this offset in mm " +
-                "(positive " + (vertical ? "right" : "down") +
-                ", negative " + (vertical ? "left" : "up") + ").";
+            this.LblHint.Text = action === "Duplicate"
+                ? (vertical
+                   ? Locale.Text("Duplicate the guide by this offset in mm (positive right, negative left).")
+                   : Locale.Text("Duplicate the guide by this offset in mm (positive down, negative up)."))
+                : (vertical
+                   ? Locale.Text("Move the guide by this offset in mm (positive right, negative left).")
+                   : Locale.Text("Move the guide by this offset in mm (positive down, negative up)."));
         } else {
-            this.LblHint.Text = action + " the guide to this position in mm " +
-                "from the page's " + edge + " edge.";
+            const legend = vertical ? Locale.Text("left") : Locale.Text("top");
+            this.LblHint.Text = action === "Duplicate"
+                ? Locale.Text("Duplicate the guide to this position in mm from the page's {0} edge.", legend)
+                : Locale.Text("Move the guide to this position in mm from the page's {0} edge.", legend);
         }
     }
 
@@ -88,9 +96,9 @@ export class GuideForm extends Form {
                : Document.pointsFromMillimeters(mm);
         at = Document.roundPoints(at);
         if (!Document.finite(at) || at < 0 || at > this.max + 0.01) {
-            this.LblHint.Text = "The guide must stay inside the page (0 to " +
-                this.formatMillimeters(Document.millimetersFromPoints(this.max)) +
-                " mm).";
+            this.LblHint.Text = Locale.Text(
+                "The guide must stay inside the page (0 to {0} mm).",
+                this.formatMillimeters(Document.millimetersFromPoints(this.max)));
             return;
         }
         at = Math.max(0, Math.min(this.max, at));

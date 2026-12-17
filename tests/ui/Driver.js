@@ -4207,6 +4207,11 @@ function* phaseLanguage(form) {
     eq("the Spanish catalogue is in use", Locale.Current, "es");
     eq("Locale.Text reads the catalogue",
        Locale.Text("Math formula editor"), "Editor de fórmulas matemáticas");
+    eq("a dynamic status line is translated",
+       Locale.Text("Squared paper is on"),
+       "El papel cuadriculado está activado");
+    eq("a plural entry picks the plural form",
+       Locale.Plural("{0} region", "{0} regions", 3), "3 regiones");
     const sheet = new ShortcutsForm();
     eq("a form built under Spanish translates its title",
        sheet.Text, "Atajos de teclado");

@@ -236,7 +236,7 @@ class MathRegion extends Component {
         Input.Visible = true;
         MathCanvas.Visible = false;
         Preview.Visible = true;
-        Btn2D.Text = "2D";
+        Btn2D.Text = Locale.Text("2D");
         Btn2D.Tooltip = Locale.Text("Edit this formula as 2D math");
         BtnFraction.Visible = false;
         BtnPower.Visible = false;

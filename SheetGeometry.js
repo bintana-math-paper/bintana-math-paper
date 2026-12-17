@@ -178,11 +178,13 @@ export class SheetGeometry {
         form.renderPageView();
         form.updateSelectionInfo();
         const primary = form.file.document.regions[form.pageSelection];
-        form.Status.Text = (moved > 1 ? moved + " regions"
-                                      : "Region " + (form.pageSelection + 1)) +
-                           " · " +
-                           Math.round(primary.x * 10) / 10 + ", " +
-                           Math.round(primary.y * 10) / 10;
+        form.Status.Text = moved > 1
+            ? Locale.Text("{0} regions · {1}, {2}", moved,
+                          Math.round(primary.x * 10) / 10,
+                          Math.round(primary.y * 10) / 10)
+            : Locale.Text("Region {0} · {1}, {2}", form.pageSelection + 1,
+                          Math.round(primary.x * 10) / 10,
+                          Math.round(primary.y * 10) / 10);
         if (form.nudgeTimer)
             form.nudgeTimer.Stop();
         form.nudgeTimer = Timer.After(700, () => {
@@ -219,9 +221,10 @@ export class SheetGeometry {
         form.file.dirty = true;
         form.PageCanvas.Redraw();
         const shown = Plot3D.chooseView(region.scene, region);
-        form.Status.Text = "3D plot " + (index + 1) + " · " +
-                           (region.view ? "view " + shown[0] + "°, " + shown[1] + "°"
-                                        : "automatic view");
+        form.Status.Text = Locale.Text(
+            "3D plot {0} · {1}", index + 1,
+            region.view ? Locale.Text("view {0}°, {1}°", shown[0], shown[1])
+                        : Locale.Text("automatic view"));
         if (form.turnTimer)
             form.turnTimer.Stop();
         form.turnTimer = Timer.After(automatic ? 1 : 500, () => {
@@ -380,21 +383,23 @@ export class SheetGeometry {
         if (!removed) {
             if (protectedCount)
                 form.Status.Text = protectedCount === 1
-                    ? "This region is protected; unprotect it before deleting"
-                    : "These regions are protected; unprotect them before deleting";
+                    ? Locale.Text("This region is protected; unprotect it before deleting")
+                    : Locale.Text("These regions are protected; unprotect them before deleting");
             return;
         }
         if (protectedCount)
-            form.Status.Text = protectedCount + " protected region" +
-                               (protectedCount === 1 ? "" : "s") + " left";
+            form.Status.Text = Locale.Plural(
+                "{0} protected region left",
+                "{0} protected regions left", protectedCount);
         form.pageSelection = -1;
         form.rebuild();
         form.recalculate();
         form.file.dirty = true;
         form.commit(removed === 1 ? "Remove a region" : "Remove regions");
         if (!protectedCount)
-            form.Status.Text = removed === 1 ? "Removed a region"
-                                             : "Removed " + removed + " regions";
+            form.Status.Text = removed === 1
+                ? Locale.Text("Removed a region")
+                : Locale.Text("Removed {0} regions", removed);
     }
 
     static sheetResizable(form, region) {
@@ -543,7 +548,7 @@ export class SheetGeometry {
         form.recalculate();
         form.file.dirty = true;
         form.commit("Crop image");
-        form.Status.Text = "Image cropped";
+        form.Status.Text = Locale.Text("Image cropped");
         form.PageCanvas.Redraw();
     }
 }

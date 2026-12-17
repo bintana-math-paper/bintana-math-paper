@@ -37,8 +37,9 @@ export class StepsForm extends Form {
             } else if (units.names.length) {
                 renamed = StepSource.renameUnits(expanded, units.names);
                 engine = StepSource.engine(renamed.text);
-                unitNote = "Units (" + units.names.join(", ") +
-                           ") are taken as nonzero constant factors.";
+                unitNote = Locale.Text(
+                    "Units ({0}) are taken as nonzero constant factors.",
+                    units.names.join(", "));
             } else {
                 engine = StepSource.engine(expanded);
             }
@@ -54,13 +55,13 @@ export class StepsForm extends Form {
         }
         const missing = StepSource.missingConditions(conditions, assumptions);
         if (!refusal && engine === null)
-            refusal = "The paper solves this one: the step engine has no derivation for it.";
+            refusal = Locale.Text("The paper solves this one: the step engine has no derivation for it.");
         else if (!refusal && missing.length)
-            refusal = "The steps depend on " + missing.join(", ") +
-                      ", and the engine does not state the conditions it " +
-                      "assumes: they are not shown.";
+            refusal = Locale.Text(
+                "The steps depend on {0}, and the engine does not state the conditions it assumes: they are not shown.",
+                missing.join(", "));
         else if (!refusal && !available)
-            refusal = "GiacFlow is not available: build or install the giacflow library";
+            refusal = Locale.Text("GiacFlow is not available: build or install the giacflow library");
         const assumes = assumptions.map((text) => StepSource.conditionEngine(text));
         return { source: formula, available: available, engine: engine,
                  renamed: renamed, unitNote: unitNote, refusal: refusal,
@@ -90,9 +91,9 @@ export class StepsForm extends Form {
             refusal = computed.error;
         } else if (!refusal && computed) {
             if (result.timeout) {
-                refusal = "The engine did not finish in time: the steps are not shown.";
+                refusal = Locale.Text("The engine did not finish in time: the steps are not shown.");
             } else if (StepsForm.broken(result)) {
-                refusal = "The engine could not explain this one.";
+                refusal = Locale.Text("The engine could not explain this one.");
             } else {
                 const problems = computed.problems || [];
                 if (problems.length) {
@@ -128,9 +129,9 @@ export class StepsForm extends Form {
                 problems = [];
             }
             if (result.timeout) {
-                refusal = "The engine did not finish in time: the steps are not shown.";
+                refusal = Locale.Text("The engine did not finish in time: the steps are not shown.");
             } else if (StepsForm.broken(result)) {
-                refusal = "The engine could not explain this one.";
+                refusal = Locale.Text("The engine could not explain this one.");
             } else {
                 if (problems.length) {
                     problem = problems[0];
@@ -156,25 +157,27 @@ export class StepsForm extends Form {
             !(Engine.passing || Engine.sceneTasks > 0))
             agreed = StepSource.agrees(region.result, result.answer, defined);
         if (!refusal && !problem && agreed === false)
-            refusal = "The engine's answer is not the one the paper computed: " +
-                      "the steps are not shown.";
+            refusal = Locale.Text(
+                "The engine's answer is not the one the paper computed: the steps are not shown.");
         else if (!refusal && !problem && rests.unproved && agreed !== true)
             refusal = rests.unproved;
         dlg.result = result;
         if (refusal) {
             dlg.note = refusal;
             dlg.items = [{ title: "", number: 0, depth: 0,
-                           text: "No steps for this one." }];
+                           text: Locale.Text("No steps for this one.") }];
             if (state.formulaCard)
-                dlg.items.unshift({ title: "Formula card: " + state.formulaCard.title,
+                dlg.items.unshift({ title: Locale.Text("Formula card: {0}",
+                                                       state.formulaCard.title),
                                     number: 0, depth: 0,
                                     text: state.formulaCard.formula });
         } else if (problem) {
             dlg.note = StepsForm.problemText(problem);
             dlg.items = [{ title: "", number: 0, depth: 0,
-                           text: "No steps for this one." }];
+                           text: Locale.Text("No steps for this one.") }];
             if (state.formulaCard)
-                dlg.items.unshift({ title: "Formula card: " + state.formulaCard.title,
+                dlg.items.unshift({ title: Locale.Text("Formula card: {0}",
+                                                       state.formulaCard.title),
                                     number: 0, depth: 0,
                                     text: state.formulaCard.formula });
         } else {
@@ -182,9 +185,10 @@ export class StepsForm extends Form {
             dlg.items = dlg.build(result);
             const notes = [];
             if (state.selected)
-                notes.push("Steps of the selected subexpression.");
+                notes.push(Locale.Text("Steps of the selected subexpression."));
             if (state.assumptions && state.assumptions.length)
-                notes.push("Assuming " + state.assumptions.join(", ") + ".");
+                notes.push(Locale.Text("Assuming {0}.",
+                                       state.assumptions.join(", ")));
             if (state.unitNote)
                 notes.push(state.unitNote);
             for (const note of rests.notes)
@@ -193,7 +197,8 @@ export class StepsForm extends Form {
                 dlg.items.unshift({ title: "", number: 0, depth: 0,
                                     text: notes[i] });
             if (state.formulaCard)
-                dlg.items.unshift({ title: "Formula card: " + state.formulaCard.title,
+                dlg.items.unshift({ title: Locale.Text("Formula card: {0}",
+                                                       state.formulaCard.title),
                                     number: 0, depth: 0,
                                     text: state.formulaCard.formula });
         }
@@ -212,16 +217,18 @@ export class StepsForm extends Form {
     /* Why a formula with units is not sent to the unitless engine. */
     static unitText(reason, place) {
         if (reason === "limits")
-            return "The step engine has no units, and these are in the " +
-                   (place || "limits") + ": the steps are not shown.";
+            return Locale.Text(
+                "The step engine has no units, and these are in the {0}: the steps are not shown.",
+                place || Locale.Text("limits"));
         if (reason === "function")
-            return "The step engine has no units, and these are inside " +
-                   (place || "a function") + ": the steps are not shown.";
+            return Locale.Text(
+                "The step engine has no units, and these are inside {0}: the steps are not shown.",
+                place || Locale.Text("a function"));
         if (reason === "exponent")
-            return "The step engine has no units, and these are in an exponent: the steps are not shown.";
+            return Locale.Text("The step engine has no units, and these are in an exponent: the steps are not shown.");
         if (reason === "solve")
-            return "The step engine has no units, and a solve with units is not shown.";
-        return "This formula has no operation for the step engine to explain.";
+            return Locale.Text("The step engine has no units, and a solve with units is not shown.");
+        return Locale.Text("This formula has no operation for the step engine to explain.");
     }
 
     /* One row per step: its number and rule, then its math as the paper's
@@ -230,7 +237,8 @@ export class StepsForm extends Form {
         const items = [];
         const steps = result && result.steps ? result.steps : [];
         if (!steps.length) {
-            items.push({ title: "", number: 0, depth: 0, text: "No steps for this one." });
+            items.push({ title: "", number: 0, depth: 0,
+                         text: Locale.Text("No steps for this one.") });
             return items;
         }
         let number = 0;
@@ -387,7 +395,7 @@ export class StepsForm extends Form {
                     }
                 } else {
                     p.Font = "Sans 8";
-                    p.Text("Formula: " + item.formula, x, y);
+                    p.Text(Locale.Text("Formula: {0}", item.formula), x, y);
                     y += 16;
                 }
             }

@@ -21,11 +21,13 @@ export class FactsForm extends Form {
         dlg.defined = defined || null;
         dlg.Kind.Text = FactsForm.kindOf(region.type);
         dlg.RegionSource.Text = FactsForm.sourceOf(region);
-        dlg.Result.Text = region.result ? "Result: " + region.result : "";
+        dlg.Result.Text = region.result
+            ? Locale.Text("Result: {0}", region.result) : "";
         const unit = typeof Engine !== "undefined" && region.result
                    ? Engine.resultUnit(region.result) : "";
         const quantity = unit ? Engine.resultQuantity(region.result) : "";
-        dlg.QuantityLabel.Text = quantity ? "Quantity: " + quantity : "";
+        dlg.QuantityLabel.Text = quantity
+            ? Locale.Text("Quantity: {0}", quantity) : "";
         dlg.analysisItems = FactsForm.analysisItems(region, quantity);
         dlg.AnalysisView.Height = Math.max(80, dlg.measure(dlg.analysisItems) + 8);
         const math = region.type === "math";
@@ -41,21 +43,24 @@ export class FactsForm extends Form {
 
     static kindOf(type) {
         const names = {
-            math: "Math", text: "Text", data: "Data table",
-            matrix: "Matrix", table: "Table", image: "Image",
-            plot: "Plot", plot3d: "3D plot", solve: "Solve block",
-            ode: "Differential equation"
+            math: Locale.Text("Math"), text: Locale.Text("Text"),
+            data: Locale.Text("Data table"), matrix: Locale.Text("Matrix"),
+            table: Locale.Text("Table"), image: Locale.Text("Image"),
+            plot: Locale.Text("Plot"), plot3d: Locale.Text("3D plot"),
+            solve: Locale.Text("Solve block"),
+            ode: Locale.Text("Differential equation")
         };
-        return names[type] || type || "Region";
+        return names[type] || type || Locale.Text("Region");
     }
 
     static sourceOf(region) {
         if (region.type === "data")
-            return "CSV table";
+            return Locale.Text("CSV table");
         if (region.type === "image")
-            return region.alt || "Image";
+            return region.alt || Locale.Text("Image");
         if (region.type === "table")
-            return "A table of " + (region.rows ? region.rows.length : 0) + " rows";
+            return Locale.Text("A table of {0} rows",
+                               region.rows ? region.rows.length : 0);
         return (region.source || "").trim();
     }
 
@@ -66,13 +71,13 @@ export class FactsForm extends Form {
         if (region.type !== "math")
             return [];
         if (typeof GiacFlow === "undefined" || !GiacFlow.Available)
-            return [{ text: "The giacflow library is not available." }];
+            return [{ text: Locale.Text("The giacflow library is not available.") }];
         if (quantity)
-            return [{ text: "The step engine has no units: no analysis for this one." }];
+            return [{ text: Locale.Text("The step engine has no units: no analysis for this one.") }];
         const source = StepSource.engine(StepSource.expanded(
             new Regex(/=\s*$/).Replace(region.source || "", "").trim()));
         if (source === null)
-            return [{ text: "The paper solves this one: the engine has no analysis for it." }];
+            return [{ text: Locale.Text("The paper solves this one: the engine has no analysis for it.") }];
         let result;
         try {
             result = GiacFlow.Analyze(source);
@@ -80,7 +85,7 @@ export class FactsForm extends Form {
             return [{ text: String(error.message || error) }];
         }
         if (!result.ok)
-            return [{ text: "No analysis for this one." },
+            return [{ text: Locale.Text("No analysis for this one.") },
                     { text: result.error || "" }];
         const items = [];
         for (const line of result.lines) {

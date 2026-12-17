@@ -34,7 +34,8 @@ class OdeRegion extends Component {
         OrderBox.Items = ["y′", "y″", "y‴", "y⁽⁴⁾", "y⁽⁵⁾", "y⁽⁶⁾"];
         OrderBox.Index = Math.max(0, Math.min(5, (data.order || 1) - 1));
         Dae.Active = data.dae === true;
-        Reduce.Items = ["None", "Once", "Twice"];
+        Reduce.Items = [Locale.Text("None"), Locale.Text("Once"),
+                        Locale.Text("Twice")];
         Reduce.Index = data.reduce === "twice" ? 2
                      : (data.reduce === true || data.reduce === "once") ? 1 : 0;
         DY0.Text = data.dy0 || "";
@@ -47,7 +48,8 @@ class OdeRegion extends Component {
     }
 
     Present(data) {
-        let text = data.error ? "Error: " + data.error : (data.result || "");
+        let text = data.error ? Locale.Text("Error: {0}", data.error)
+                              : (data.result || "");
         if (data.initialNote)
             text += (text ? "\n" : "") + data.initialNote;
         Result.Text = text;
@@ -87,7 +89,7 @@ class OdeRegion extends Component {
         ToleranceRow.Visible = true;
         EventRow.Visible = true;
         DerivativeRow.Visible = !dae && order > 1;
-        DY0Label.Text = order > 1 ? "derivatives" : "y′0";
+        DY0Label.Text = order > 1 ? Locale.Text("derivatives") : "y′0";
     }
 
     changed() {

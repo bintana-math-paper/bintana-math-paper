@@ -46,10 +46,12 @@ force =
 `F1` lists every key.  [Requirements and run](#requirements-and-run) builds
 the giacflow library and starts the application.
 
-On a Spanish desktop the main window, menus, all region editors and their
-settings dialogs, and the shortcut sheet speak Spanish from `po/es.po`; the
-dynamic status messages and a few JS-built labels are still being translated.
-The `.mpaper` format itself stays English.
+On a Spanish desktop the whole application UI speaks Spanish from
+`po/es.po`: main window, menus, region editors and settings dialogs,
+shortcut sheet, context menus, status messages and dynamic labels.  A few
+library-provided descriptions (palette tooltips, analysis/result summaries
+and catalog names) are still being translated.  The `.mpaper` format itself
+stays English.
 
 ## What works
 

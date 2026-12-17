@@ -38,14 +38,14 @@ export class PaperSnippets {
             if (first)
                 return first.slice(0, 80);
         }
-        return "Snippet " + (PaperSnippets.load().length + 1);
+        return Locale.Text("Snippet {0}", PaperSnippets.load().length + 1);
     }
 
     static saveSelection(form) {
         if (!form.canEdit() || !form.file.document) return;
         const indices = form.selectedIndices();
         if (!indices.length) {
-            form.Status.Text = "Select one or more regions to save as a snippet";
+            form.Status.Text = Locale.Text("Select one or more regions to save as a snippet");
             return;
         }
         form.flushEdits();
@@ -67,9 +67,10 @@ export class PaperSnippets {
                     list.push(snippet);
                 if (!PaperSnippets.save(list))
                     return;
-                form.Status.Text = "Saved snippet " + snippet.title + " · " +
-                                   snippet.regions.length + " region" +
-                                   (snippet.regions.length === 1 ? "" : "s");
+                form.Status.Text = Locale.Plural(
+                    "Saved snippet {1} · {0} region",
+                    "Saved snippet {1} · {0} regions",
+                    snippet.regions.length, snippet.title);
             });
     }
 
@@ -136,9 +137,9 @@ export class PaperSnippets {
         form.pageSelection = at;
         form.renderPageView();
         form.revealRegion(at);
-        form.Status.Text = "Inserted snippet " + snippet.title + " · " +
-                           list.length + " region" +
-                           (list.length === 1 ? "" : "s");
+        form.Status.Text = Locale.Plural(
+            "Inserted snippet {1} · {0} region",
+            "Inserted snippet {1} · {0} regions", list.length, snippet.title);
     }
 }
 

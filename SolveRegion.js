@@ -20,7 +20,7 @@ class SolveRegion extends Component {
         this.data = null;
         Equations.Text = data.equations || "";
         Variables.Text = data.variables || "";
-        Mode.Items = ["Find", "Minimise the error"];
+        Mode.Items = [Locale.Text("Find"), Locale.Text("Minimise the error")];
         Mode.Index = data.mode === "minerr" ? 1 : 0;
         Constraints.Text = data.constraints || "";
         this.updateMode();
@@ -36,7 +36,8 @@ class SolveRegion extends Component {
     }
 
     Present(data) {
-        Result.Text = data.error ? "Error: " + data.error : (data.result || "");
+        Result.Text = data.error ? Locale.Text("Error: {0}", data.error)
+                                 : (data.result || "");
         Residual.Text = data.residual || "";
         Residual.Visible = Residual.Text !== "";
         Diagnostics.Text = data.diagnostics || "";

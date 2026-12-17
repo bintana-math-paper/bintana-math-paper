@@ -2434,14 +2434,14 @@ The Spanish catalogue is read by the runtime from the project's `po/`
 directory and chosen from the desktop's language (`g_get_language_names`, so
 `es_AR` finds `es.po`).  It covers the prose declared in every `.form` file
 — the main window, region editors, all settings dialogs and the shortcut
-sheet — plus the shortcut descriptions wrapped in `Locale.Text` in
-`ShortcutsForm.sections`, the code-built titles, labels and hints around
-those dialogs and the messages already using `Locale.Text` or `Message.*`.
-Remaining English is dynamic status messages and labels built directly in JS;
-the catalogue is meant to be completed as those move behind `Locale.Text`.
-The tests set `LANGUAGE=C` so their English assertions stay stable; the
-`language` UI phase switches `Locale.Current` to `es` and checks both
-`Locale.Text` and a form loaded from the catalogue.
+sheet — plus every code-built title, label, hint, context menu and dynamic
+status line, wrapped in `Locale.Text` or `Locale.Plural` (1,325 entries and
+26 plural forms).  Library-provided prose (palette descriptions, analysis
+and result summaries, catalog names) remains English and can be wrapped as
+`lib/mathpaper` moves behind `Locale.Text`.  The tests set `LANGUAGE=C` so
+their English assertions stay stable; the `language` UI phase switches
+`Locale.Current` to `es` and checks `Locale.Text`, a dynamic message and a
+plural form, plus a form loaded from the catalogue.
 
 ## Rendering and evaluation details
 

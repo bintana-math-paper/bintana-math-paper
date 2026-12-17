@@ -14,7 +14,7 @@ export class InsertFunctionForm extends Form {
         dlg.onPick = onPick;
         dlg.Modal = true;
         dlg.categories = Catalog.functionCategories();
-        dlg.Categories.Items = ["All"].concat(dlg.categories);
+        dlg.Categories.Items = [Locale.Text("All")].concat(dlg.categories);
         dlg.Categories.Index = 0;
         dlg.refresh();
         dlg.Show();
@@ -42,9 +42,11 @@ export class InsertFunctionForm extends Form {
     details() {
         const fn = this.selected();
         Signature.Text = fn ? fn.signature : "";
-        Description.Text = fn ? fn.description + " · " + fn.category : "No function matches";
-        Example.Text = fn ? "Example: " + fn.example +
-                            (fn.answer !== null ? " = " + fn.answer : "") : "";
+        Description.Text = fn ? fn.description + " · " + fn.category
+                              : Locale.Text("No function matches");
+        Example.Text = fn ? Locale.Text("Example: {0}{1}", fn.example,
+                                        fn.answer !== null
+                                            ? " = " + fn.answer : "") : "";
         BtnInsert.Enabled = !!fn;
     }
 

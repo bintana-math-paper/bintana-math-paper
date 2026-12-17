@@ -90,7 +90,7 @@ export class SheetInput {
                 form.updateSelectionInfo();
                 form.PageCanvas.Redraw();
             }
-            form.Status.Text = "This example is read-only; use Edit a copy to change it";
+            form.Status.Text = Locale.Text("This example is read-only; use Edit a copy to change it");
             return;
         }
 
@@ -155,22 +155,23 @@ export class SheetInput {
         const pickedTag = Document.tagValue(picked && picked.tag);
         const pickedRepeat = Document.repeatsOnFollowingPages(picked)
             ? (Document.repeatUntilPageOf(picked) > 0
-               ? " · repeats through page " + Document.repeatUntilPageOf(picked)
-               : " · repeats on following pages")
+               ? Locale.Text(" · repeats through page {0}",
+                             Document.repeatUntilPageOf(picked))
+               : Locale.Text(" · repeats on following pages"))
             : "";
-        form.Status.Text = form.regionLabel(picked) + " · page " +
-                           hit.geometry.page +
-                           (pickedTag ? " · #" + pickedTag : "") +
-                           pickedRepeat +
-                           (picked && picked.locked === true
-                               ? " · protected"
-                               : ctrl ? " · opening settings"
-                                 : problem ? " · " + problem
-                                 : separator ? ""
-                                 : pagebreak ? " · Delete removes the empty page"
-                                 : " · double-click to edit" +
-                                   (settings ? ", Ctrl+click for settings"
-                                             : ""));
+        const suffix = picked && picked.locked === true
+            ? Locale.Text(" · protected")
+            : ctrl ? Locale.Text(" · opening settings")
+              : problem ? " · " + problem
+              : separator ? ""
+              : pagebreak ? Locale.Text(" · Delete removes the empty page")
+              : Locale.Text(" · double-click to edit") +
+                (settings ? Locale.Text(", Ctrl+click for settings") : "");
+        form.Status.Text = Locale.Text("{0} · page {1}{2}{3}{4}",
+                                       form.regionLabel(picked),
+                                       hit.geometry.page,
+                                       pickedTag ? " · #" + pickedTag : "",
+                                       pickedRepeat, suffix);
         if (picked && (picked.locked === true || pagebreak))
             return;
 
@@ -251,7 +252,7 @@ export class SheetInput {
             return;
         }
         if (form.file.readOnly) {
-            form.Status.Text = "This example is read-only; use Edit a copy to change it";
+            form.Status.Text = Locale.Text("This example is read-only; use Edit a copy to change it");
             return;
         }
         const hit = form.pageHit(x, y);
@@ -341,9 +342,10 @@ export class SheetInput {
                 crop.box = box;
             }
             form.PageCanvas.Redraw();
-            form.Status.Text = "Crop " +
-                Math.round(crop.box.x1 - crop.box.x0) + " × " +
-                Math.round(crop.box.y1 - crop.box.y0);
+            form.Status.Text = Locale.Text(
+                "Crop {0} × {1}",
+                Math.round(crop.box.x1 - crop.box.x0),
+                Math.round(crop.box.y1 - crop.box.y0));
             return;
         }
 
@@ -363,9 +365,9 @@ export class SheetInput {
                     form.pageSelection = drag.index;
                     form.PageCanvas.Redraw();
                     const shown = Plot3D.chooseView(region.scene, region);
-                    form.Status.Text = "3D plot " + (drag.index + 1) +
-                                       " · view " + shown[0] + "°, " +
-                                       shown[1] + "°";
+                    form.Status.Text = Locale.Text(
+                        "3D plot {0} · view {1}°, {2}°",
+                        drag.index + 1, shown[0], shown[1]);
                 }
             }
             return;
@@ -421,10 +423,11 @@ export class SheetInput {
             drag.moved = true;
             form.renderPageView();
             const primary = form.file.document.regions[drag.index];
-            form.Status.Text = (items.length > 1 ? items.length + " regions"
-                                                 : "Region " + (drag.index + 1)) +
-                               " · " + Math.round(primary.x) + ", " +
-                               Math.round(primary.y);
+            form.Status.Text = items.length > 1
+                ? Locale.Text("{0} regions · {1}, {2}", items.length,
+                              Math.round(primary.x), Math.round(primary.y))
+                : Locale.Text("Region {0} · {1}, {2}", drag.index + 1,
+                              Math.round(primary.x), Math.round(primary.y));
             return;
         }
         if (!form.session.resize)
@@ -523,8 +526,9 @@ export class SheetInput {
             region.height = Math.max(1, nextBottom - nextTop);
         }
         form.renderPageView();
-        form.Status.Text = "Region " + (resize.index + 1) + " · " +
-                           region.width + " × " + region.height;
+        form.Status.Text = Locale.Text("Region {0} · {1} × {2}",
+                                       resize.index + 1, region.width,
+                                       region.height);
     }
 
     /* The regions edited in place take an I-beam pointer; the rest of the
@@ -553,8 +557,8 @@ export class SheetInput {
     static linkHint(form, target) {
         const text = String(target || "");
         if (text[0] === "#")
-            return "Ctrl+click to go to " + text;
-        return "Ctrl+click to open " + text;
+            return Locale.Text("Ctrl+click to go to {0}", text);
+        return Locale.Text("Ctrl+click to open {0}", text);
     }
 
     /* A press that never reached its MouseUp (a second finger, a drag that
@@ -577,7 +581,7 @@ export class SheetInput {
         if (form.session.crop && form.session.crop.drag) {
             form.session.crop.drag = null;
             form.PageCanvas.Redraw();
-            form.Status.Text = "Enter crops; Esc cancels";
+            form.Status.Text = Locale.Text("Enter crops; Esc cancels");
             return;
         }
 
@@ -738,7 +742,7 @@ export class SheetInput {
                 if (form.pageSelection >= 0)
                     form.openTagDialog(form.pageSelection);
                 else
-                    form.Status.Text = "Select a region to tag";
+                    form.Status.Text = Locale.Text("Select a region to tag");
                 return true;
             }
         }

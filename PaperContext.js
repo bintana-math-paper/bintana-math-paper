@@ -19,25 +19,25 @@ export class PaperContext {
                      ? form.file.document.regions[index] : null;
         const items = [];
         if (!region) {
-            items.push({ name: "MnuCtxPaste", text: "Paste a region" });
+            items.push({ name: "MnuCtxPaste", text: Locale.Text("Paste a region") });
             items.push({ separator: true });
             items.push({ name: "MnuCtxDoc",
-                         text: "Document properties…" });
+                         text: Locale.Text("Document properties…") });
         } else if (region.locked === true) {
-            items.push({ name: "MnuCtxUnprotect", text: "Unprotect region" });
+            items.push({ name: "MnuCtxUnprotect", text: Locale.Text("Unprotect region") });
             items.push({ separator: true });
             if (region.result || region.latex)
-                items.push({ name: "MnuCtxCopyResult", text: "Copy result" });
-            items.push({ name: "MnuCtxCopy", text: "Copy this region" });
+                items.push({ name: "MnuCtxCopyResult", text: Locale.Text("Copy result") });
+            items.push({ name: "MnuCtxCopy", text: Locale.Text("Copy this region") });
         } else {
             const text = region.type === "text";
             const math = region.type === "math";
             const geometry = Document.geometryOf(region);
 
             if (region.type === "pagebreak") {
-                items.push({ name: "MnuCtxFacts", text: "What is this?" });
+                items.push({ name: "MnuCtxFacts", text: Locale.Text("What is this?") });
                 items.push({ separator: true });
-                items.push({ name: "MnuCtxDelete", text: "Remove empty page" });
+                items.push({ name: "MnuCtxDelete", text: Locale.Text("Remove empty page") });
                 form.PageCanvas.Menu = items;
                 return;
             }
@@ -48,82 +48,83 @@ export class PaperContext {
              * grow into a column taller than the sheet. */
             if (text && region.toc === true) {
                 items.push({ name: "MnuCtxToc",
-                             text: "Table of contents…" });
+                             text: Locale.Text("Table of contents…") });
                 items.push({ name: "MnuCtxTocUpdate",
-                             text: "Update table of contents" });
+                             text: Locale.Text("Update table of contents") });
             } else if (math || text)
-                items.push({ name: "MnuCtxEdit", text: "Edit in place" });
+                items.push({ name: "MnuCtxEdit", text: Locale.Text("Edit in place") });
             else if (region.type === "plot") {
-                items.push({ name: "MnuCtxPlot", text: "Plot settings…" });
+                items.push({ name: "MnuCtxPlot", text: Locale.Text("Plot settings…") });
                 if (RegionBounds.hasRegion(region.expression)) {
                     items.push({ name: "MnuCtxRegionIntegral",
-                                 text: "Iterated integral", children: [
-                        { name: "MnuCtxIntegralY", text: "Integrate in y first (dy dx)" },
-                        { name: "MnuCtxIntegralX", text: "Integrate in x first (dx dy)" }
+                                 text: Locale.Text("Iterated integral"), children: [
+                        { name: "MnuCtxIntegralY", text: Locale.Text("Integrate in y first (dy dx)") },
+                        { name: "MnuCtxIntegralX", text: Locale.Text("Integrate in x first (dx dy)") }
                     ] });
                 }
             }
             else if (region.type !== "separator")
-                items.push({ name: "MnuCtxSettings", text: "Settings…" });
+                items.push({ name: "MnuCtxSettings", text: Locale.Text("Settings…") });
             if (math && typeof GiacFlow !== "undefined" && GiacFlow.Available)
-                items.push({ name: "MnuCtxSteps", text: "Show steps" });
+                items.push({ name: "MnuCtxSteps", text: Locale.Text("Show steps") });
             if (math && region.failure === "crash")
-                items.push({ name: "MnuCtxAgent", text: "Copy for an agent" });
+                items.push({ name: "MnuCtxAgent", text: Locale.Text("Copy for an agent") });
             if (region.type === "image")
-                items.push({ name: "MnuCtxCrop", text: "Crop…" });
+                items.push({ name: "MnuCtxCrop", text: Locale.Text("Crop…") });
             if (region.type !== "separator")
-                items.push({ name: "MnuCtxFacts", text: "What is this?" });
+                items.push({ name: "MnuCtxFacts", text: Locale.Text("What is this?") });
             if (region.result || region.latex)
-                items.push({ name: "MnuCtxCopyResult", text: "Copy result" });
+                items.push({ name: "MnuCtxCopyResult", text: Locale.Text("Copy result") });
             if (Latex.result(region) && Latex.result(region) !== region.result)
                 items.push({ name: "MnuCtxCopyLatex",
-                             text: "Copy result as LaTeX" });
+                             text: Locale.Text("Copy result as LaTeX") });
 
             items.push({ separator: true });
 
             if (math) {
                 const formula = [
-                    { name: "MnuCtxResult", text: "Result format…" },
+                    { name: "MnuCtxResult", text: Locale.Text("Result format…") },
                     { name: "MnuCtxDisplay",
                       text: region.evaluate === false
-                          ? "Evaluate again" : "Display only" },
+                          ? Locale.Text("Evaluate again")
+                          : Locale.Text("Display only") },
                     { separator: true },
-                    { name: "MnuCtxSource", text: "Linear source…" },
-                    { name: "MnuCtxFromLatex", text: "From LaTeX…" },
-                    { name: "MnuCtxFromMathml", text: "From MathML…" }
+                    { name: "MnuCtxSource", text: Locale.Text("Linear source…") },
+                    { name: "MnuCtxFromLatex", text: Locale.Text("From LaTeX…") },
+                    { name: "MnuCtxFromMathml", text: Locale.Text("From MathML…") }
                 ];
                 if (Engine.resultUnit(region.result) &&
                     Engine.resultQuantity(region.result))
-                    formula.push({ name: "MnuCtxConvert", text: "Convert to…" });
+                    formula.push({ name: "MnuCtxConvert", text: Locale.Text("Convert to…") });
                 const view = form.views.at(index);
                 formula.push({ name: "MnuCtxPick",
                                text: view && view.picked
-                                   ? "Do not pick for copy"
-                                   : "Pick for copy" });
+                                   ? Locale.Text("Do not pick for copy")
+                                   : Locale.Text("Pick for copy") });
                 const tools = form.mathTools(region);
                 if (tools.matrix) {
-                    formula.push({ name: "MnuCtxMatrixTools", text: "Matrix",
+                    formula.push({ name: "MnuCtxMatrixTools", text: Locale.Text("Matrix"),
                                    children: [
-                        { name: "MnuCtxRowAdd", text: "Add a row" },
-                        { name: "MnuCtxRowDel", text: "Remove the last row" },
-                        { name: "MnuCtxColAdd", text: "Add a column" },
-                        { name: "MnuCtxColDel", text: "Remove the last column" }
+                        { name: "MnuCtxRowAdd", text: Locale.Text("Add a row") },
+                        { name: "MnuCtxRowDel", text: Locale.Text("Remove the last row") },
+                        { name: "MnuCtxColAdd", text: Locale.Text("Add a column") },
+                        { name: "MnuCtxColDel", text: Locale.Text("Remove the last column") }
                     ] });
                 }
                 if (tools.function) {
-                    formula.push({ name: "MnuCtxFunctionTools", text: "Function",
+                    formula.push({ name: "MnuCtxFunctionTools", text: Locale.Text("Function"),
                                    children: [
-                        { name: "MnuCtxArgAdd", text: "Add a parameter" },
-                        { name: "MnuCtxArgDel", text: "Remove the last parameter" }
+                        { name: "MnuCtxArgAdd", text: Locale.Text("Add a parameter") },
+                        { name: "MnuCtxArgDel", text: Locale.Text("Remove the last parameter") }
                     ] });
                 }
-                items.push({ name: "MnuCtxFormula", text: "Formula",
+                items.push({ name: "MnuCtxFormula", text: Locale.Text("Formula"),
                              children: formula });
             }
 
             if (text) {
                 const textMenu = [
-                    { name: "MnuCtxTextStyles", text: "Text styles…" }
+                    { name: "MnuCtxTextStyles", text: Locale.Text("Text styles…") }
                 ];
                 const continuation = [];
                 if (typeof TextFlow !== "undefined") {
@@ -133,12 +134,13 @@ export class PaperContext {
                     if (previous >= 0)
                         continuation.push({
                             name: "MnuCtxTextSeparate",
-                            text: "Separate from previous region"
+                            text: Locale.Text("Separate from previous region")
                         });
                     if (next >= 0)
                         continuation.push({
                             name: "MnuCtxTextUnlink",
-                            text: "Stop continuation in region " + (next + 1)
+                            text: Locale.Text("Stop continuation in region {0}",
+                                              next + 1)
                         });
                     const selectedText = form.selectedIndices().filter((i) => {
                         const region = form.file.document.regions[i];
@@ -149,7 +151,7 @@ export class PaperContext {
                     if (selectedText.length >= 2) {
                         textMenu.push({ separator: true });
                         textMenu.push({ name: "MnuCtxTextJoin",
-                                        text: "Join frames" });
+                                        text: Locale.Text("Join frames") });
                     }
                 }
                 if (continuation.length) {
@@ -158,42 +160,42 @@ export class PaperContext {
                 }
                 textMenu.push({ separator: true });
                 const formatting = [
-                    { name: "MnuCtxBold", text: "Bold" },
-                    { name: "MnuCtxItalic", text: "Italic" },
-                    { name: "MnuCtxUnderline", text: "Underline" },
-                    { name: "MnuCtxStrike", text: "Strikethrough" },
+                    { name: "MnuCtxBold", text: Locale.Text("Bold") },
+                    { name: "MnuCtxItalic", text: Locale.Text("Italic") },
+                    { name: "MnuCtxUnderline", text: Locale.Text("Underline") },
+                    { name: "MnuCtxStrike", text: Locale.Text("Strikethrough") },
                     { separator: true },
-                    { name: "MnuCtxSuperscript", text: "Superscript" },
-                    { name: "MnuCtxSubscript", text: "Subscript" },
+                    { name: "MnuCtxSuperscript", text: Locale.Text("Superscript") },
+                    { name: "MnuCtxSubscript", text: Locale.Text("Subscript") },
                     { separator: true },
-                    { name: "MnuCtxBullets", text: "Bullet list" },
-                    { name: "MnuCtxNumbers", text: "Numbered list" },
+                    { name: "MnuCtxBullets", text: Locale.Text("Bullet list") },
+                    { name: "MnuCtxNumbers", text: Locale.Text("Numbered list") },
                     { separator: true },
-                    { name: "MnuCtxColor", text: "Text color…" },
-                    { name: "MnuCtxHighlight", text: "Highlight…" },
-                    { name: "MnuCtxNoColor", text: "Remove text color" },
-                    { name: "MnuCtxNoHighlight", text: "Remove highlight" },
+                    { name: "MnuCtxColor", text: Locale.Text("Text color…") },
+                    { name: "MnuCtxHighlight", text: Locale.Text("Highlight…") },
+                    { name: "MnuCtxNoColor", text: Locale.Text("Remove text color") },
+                    { name: "MnuCtxNoHighlight", text: Locale.Text("Remove highlight") },
                     { separator: true },
-                    { name: "MnuCtxAlign", text: "Align text", children: [
-                        { name: "MnuCtxAlignLeft", text: "Left" },
-                        { name: "MnuCtxAlignCenter", text: "Center" },
-                        { name: "MnuCtxAlignRight", text: "Right" },
-                        { name: "MnuCtxAlignJustify", text: "Justify" }
+                    { name: "MnuCtxAlign", text: Locale.Text("Align text"), children: [
+                        { name: "MnuCtxAlignLeft", text: Locale.Text("Left") },
+                        { name: "MnuCtxAlignCenter", text: Locale.Text("Center") },
+                        { name: "MnuCtxAlignRight", text: Locale.Text("Right") },
+                        { name: "MnuCtxAlignJustify", text: Locale.Text("Justify") }
                     ] }
                 ];
                 textMenu.push.apply(textMenu, formatting);
-                items.push({ name: "MnuCtxText", text: "Text",
+                items.push({ name: "MnuCtxText", text: Locale.Text("Text"),
                              children: textMenu });
             }
 
             if (geometry && region.type !== "pagebreak") {
                 const format = [
                     { name: "MnuCtxFrame",
-                      text: "Borders and shading…" },
+                      text: Locale.Text("Borders and shading…") },
                     { name: "MnuCtxCopyFormat",
-                      text: "Copy region format" },
+                      text: Locale.Text("Copy region format") },
                     { name: "MnuCtxApplyFormat",
-                      text: "Paste region format" }
+                      text: Locale.Text("Paste region format") }
                 ];
                 const styleNames = Document.regionStyleNames(form.file.document);
                 if (styleNames.length) {
@@ -203,10 +205,10 @@ export class PaperContext {
                         children.push({ name: "MnuCtxRegionStyle" + (i + 1),
                                         text: styleNames[i] });
                     format.push({ name: "MnuCtxRegionStyles",
-                                  text: "Apply frame style",
+                                  text: Locale.Text("Apply frame style"),
                                   children: children });
                 }
-                items.push({ name: "MnuCtxRegionFormat", text: "Format",
+                items.push({ name: "MnuCtxRegionFormat", text: Locale.Text("Format"),
                              children: format });
             }
 
@@ -214,19 +216,19 @@ export class PaperContext {
                 const selected = form.selectedIndices();
                 items.push({ name: "MnuCtxRegions",
                              text: selected.length > 1
-                                 ? "Align and distribute regions"
-                                 : "Align nearby regions",
+                                 ? Locale.Text("Align and distribute regions")
+                                 : Locale.Text("Align nearby regions"),
                              children: [
-                    { name: "MnuCtxRegionsLeft", text: "Left edges" },
-                    { name: "MnuCtxRegionsCenter", text: "Horizontal centers" },
-                    { name: "MnuCtxRegionsRight", text: "Right edges" },
+                    { name: "MnuCtxRegionsLeft", text: Locale.Text("Left edges") },
+                    { name: "MnuCtxRegionsCenter", text: Locale.Text("Horizontal centers") },
+                    { name: "MnuCtxRegionsRight", text: Locale.Text("Right edges") },
                     { separator: true },
-                    { name: "MnuCtxRegionsTop", text: "Top edges" },
-                    { name: "MnuCtxRegionsMiddle", text: "Vertical centers" },
-                    { name: "MnuCtxRegionsBottom", text: "Bottom edges" },
+                    { name: "MnuCtxRegionsTop", text: Locale.Text("Top edges") },
+                    { name: "MnuCtxRegionsMiddle", text: Locale.Text("Vertical centers") },
+                    { name: "MnuCtxRegionsBottom", text: Locale.Text("Bottom edges") },
                     { separator: true },
-                    { name: "MnuCtxDistributeH", text: "Distribute horizontally" },
-                    { name: "MnuCtxDistributeV", text: "Distribute vertically" }
+                    { name: "MnuCtxDistributeH", text: Locale.Text("Distribute horizontally") },
+                    { name: "MnuCtxDistributeV", text: Locale.Text("Distribute vertically") }
                 ] });
             }
 
@@ -234,27 +236,28 @@ export class PaperContext {
             if (region.type !== "separator") {
                 const tag = Document.tagValue(region.tag);
                 regionMenu.push({ name: "MnuCtxTag",
-                                  text: tag ? "Tag… (#" + tag + ")" : "Tag…" });
+                                  text: tag ? Locale.Text("Tag… (#{0})", tag)
+                                            : Locale.Text("Tag…") });
             }
             if (geometry)
-                regionMenu.push({ name: "MnuCtxPage", text: "Move to page…" });
+                regionMenu.push({ name: "MnuCtxPage", text: Locale.Text("Move to page…") });
             if (geometry)
                 regionMenu.push({
                     name: "MnuCtxRepeat",
                     text: region.repeat === true
-                        ? "Stop repeating"
-                        : "Repeat on following pages"
+                        ? Locale.Text("Stop repeating")
+                        : Locale.Text("Repeat on following pages")
                 });
             regionMenu.push({ name: "MnuCtxSaveSnippet",
-                              text: "Save selection as snippet…" });
-            regionMenu.push({ name: "MnuCtxProtect", text: "Protect region" });
-            items.push({ name: "MnuCtxRegion", text: "Region",
+                              text: Locale.Text("Save selection as snippet…") });
+            regionMenu.push({ name: "MnuCtxProtect", text: Locale.Text("Protect region") });
+            items.push({ name: "MnuCtxRegion", text: Locale.Text("Region"),
                          children: regionMenu });
 
             items.push({ separator: true });
-            items.push({ name: "MnuCtxCopy", text: "Copy this region" });
-            items.push({ name: "MnuCtxDuplicate", text: "Duplicate" });
-            items.push({ name: "MnuCtxDelete", text: "Delete" });
+            items.push({ name: "MnuCtxCopy", text: Locale.Text("Copy this region") });
+            items.push({ name: "MnuCtxDuplicate", text: Locale.Text("Duplicate") });
+            items.push({ name: "MnuCtxDelete", text: Locale.Text("Delete") });
         }
         form.PageCanvas.Menu = items;
     }
@@ -292,9 +295,10 @@ export class PaperContext {
             const bounds = RegionBounds.integral(region.expression || "", inner,
                                                  form.engine);
             PaperContext.addMathFrom(form, bounds.source, "Iterated integral", region);
-            form.Status.Text = "Inserted the iterated integral";
+            form.Status.Text = Locale.Text("Inserted the iterated integral");
         } catch (error) {
-            form.Status.Text = "No iterated integral: " + error.message;
+            form.Status.Text = Locale.Text("No iterated integral: {0}",
+                                           error.message);
         }
     }
     static MnuCtxResult_Click(form) { form.MnuFormatResult_Click(); }
@@ -312,7 +316,7 @@ export class PaperContext {
         const region = form.file.document.regions[index];
         const geometry = region && Document.geometryOf(region);
         if (!geometry || region.type !== "image") {
-            form.Status.Text = "Select an image to crop";
+            form.Status.Text = Locale.Text("Select an image to crop");
             return;
         }
         form.session.drag = null;
@@ -323,7 +327,7 @@ export class PaperContext {
                    x1: geometry.x + geometry.width,
                    y1: geometry.y + geometry.height }
         };
-        form.Status.Text = "Drag a crop edge or corner; Enter crops; Esc cancels";
+        form.Status.Text = Locale.Text("Drag a crop edge or corner; Enter crops; Esc cancels");
         form.PageCanvas.Redraw();
     }
     static MnuCtxDisplay_Click(form) {
@@ -399,9 +403,9 @@ export class PaperContext {
              * moves would write to the paper, so there are none. */
             const actions = form.file.readOnly ? null : {
                 derivative: (expr) => form.addMathFrom(
-                    "diff(" + expr + ", x) =", "Derivative", region),
+                    "diff(" + expr + ", x) =", Locale.Text("Derivative"), region),
                 integral: (expr) => form.addMathFrom(
-                    "integrate(" + expr + ", x) =", "Integral", region),
+                    "integrate(" + expr + ", x) =", Locale.Text("Integral"), region),
                 plot: (expr) => form.addPlotFrom(expr, region),
                 insert: (result, card) => form.addSteps(region, result, card)
             };
@@ -497,7 +501,7 @@ export class PaperContext {
                 runner.finishSteps(task);
             show({ state: state, error: why });
         };
-        form.Status.Text = "Calculating the steps…";
+        form.Status.Text = Locale.Text("Calculating the steps…");
         try {
             task.Start({ engine: state.engine, timeout: 20000, server: GiacFlow.Server,
                          assumes: state.assumes || [] });
@@ -614,7 +618,9 @@ export class PaperContext {
                 if (formula !== null)
                     specs.push({ type: "math", source: formula, evaluate: false });
                 else
-                    specs.push({ type: "text", source: "Formula: " + step.formula,
+                    specs.push({ type: "text",
+                                 source: Locale.Text("Formula: {0}",
+                                                     step.formula),
                                  style: "body", align: "left" });
             }
             const clauses = StepSource.clauses(step.math);
@@ -748,14 +754,15 @@ export class PaperContext {
         const unit = Engine.resultUnit(region.result);
         const quantity = unit ? Engine.resultQuantity(region.result) : "";
         if (!quantity) {
-            form.Status.Text = "The result has no unit to convert";
+            form.Status.Text = Locale.Text("The result has no unit to convert");
             return;
         }
         InsertUnitForm.choose(form.engine, (unit) => {
             const source = Engine.convertSource(region.source, unit.symbol);
             if (source)
-                form.setMathSource(index, source, "Convert to " + unit.symbol);
-        }, { title: "Convert to unit", quantity: quantity });
+                form.setMathSource(index, source,
+                                   Locale.Text("Convert to {0}", unit.symbol));
+        }, { title: Locale.Text("Convert to unit"), quantity: quantity });
     }
 
     static MnuCtxPick_Click(form) {
@@ -766,12 +773,24 @@ export class PaperContext {
         if (view)
             form.pickRegion(view, !view.picked);
     }
-    static MnuCtxRowAdd_Click(form) { form.matrixTool("row+", "Add a matrix row"); }
-    static MnuCtxRowDel_Click(form) { form.matrixTool("row-", "Remove a matrix row"); }
-    static MnuCtxColAdd_Click(form) { form.matrixTool("col+", "Add a matrix column"); }
-    static MnuCtxColDel_Click(form) { form.matrixTool("col-", "Remove a matrix column"); }
-    static MnuCtxArgAdd_Click(form) { form.parameterTool("add", "Add a parameter"); }
-    static MnuCtxArgDel_Click(form) { form.parameterTool("remove", "Remove a parameter"); }
+    static MnuCtxRowAdd_Click(form) {
+        form.matrixTool("row+", Locale.Text("Add a matrix row"));
+    }
+    static MnuCtxRowDel_Click(form) {
+        form.matrixTool("row-", Locale.Text("Remove a matrix row"));
+    }
+    static MnuCtxColAdd_Click(form) {
+        form.matrixTool("col+", Locale.Text("Add a matrix column"));
+    }
+    static MnuCtxColDel_Click(form) {
+        form.matrixTool("col-", Locale.Text("Remove a matrix column"));
+    }
+    static MnuCtxArgAdd_Click(form) {
+        form.parameterTool("add", Locale.Text("Add a parameter"));
+    }
+    static MnuCtxArgDel_Click(form) {
+        form.parameterTool("remove", Locale.Text("Remove a parameter"));
+    }
 
     /* What a formula's context menu can do to it without its cursor: a
      * matrix anywhere in the tree, and a function signature. */
@@ -858,11 +877,11 @@ export class PaperContext {
         const region = form.selectedRegion();
         const text = region ? (region.result || region.latex || "") : "";
         if (!text) {
-            form.Status.Text = "This region has no result";
+            form.Status.Text = Locale.Text("This region has no result");
             return;
         }
         Clipboard.Copy(text);
-        form.Status.Text = "Copied the result";
+        form.Status.Text = Locale.Text("Copied the result");
     }
     static MnuCtxAgent_Click(form) {
         const region = form.selectedRegion();
@@ -875,7 +894,7 @@ export class PaperContext {
         if (!request)
             return;
         Clipboard.Copy(request);
-        form.Status.Text = "Copied the formula and the engine failure for an agent";
+        form.Status.Text = Locale.Text("Copied the formula and the engine failure for an agent");
     }
     static MnuCtxCopyLatex_Click(form) {
         const region = form.selectedRegion();
@@ -883,26 +902,26 @@ export class PaperContext {
         if (!latex)
             return;
         Clipboard.Copy(latex);
-        form.Status.Text = "Copied the result as LaTeX";
+        form.Status.Text = Locale.Text("Copied the result as LaTeX");
     }
     static MnuCtxPage_Click(form) {
         const index = form.pageSelection;
         const region = form.selectedRegion();
         const geometry = region ? Document.geometryOf(region) : null;
         if (!geometry) {
-            form.Status.Text = "Select a region with a place on the page";
+            form.Status.Text = Locale.Text("Select a region with a place on the page");
             return;
         }
         const pages = Math.max(1, Pdf.pageCount(form.file.document));
-        AskText.Prompt("Move the region to a page (1–" + pages + ")",
+        AskText.Prompt(Locale.Text("Move the region to a page (1–{0})", pages),
                        (text) => {
             const page = Math.floor(Number(text));
             if (!(page >= 1 && page <= pages)) {
-                form.Status.Text = "There is no page " + text;
+                form.Status.Text = Locale.Text("There is no page {0}", text);
                 return;
             }
             form.moveRegionToPage(index, page);
-        }, { Title: "Move to page", Initial: String(geometry.page) });
+        }, { Title: Locale.Text("Move to page"), Initial: String(geometry.page) });
     }
 
     static selectedRegion(form) {
@@ -953,7 +972,8 @@ export class PaperContext {
         form.updateSelectionInfo();
         form.commit("Move a region to another page");
         form.revealRegion(index);
-        form.Status.Text = "Region " + (index + 1) + " on page " + page;
+        form.Status.Text = Locale.Text("Region {0} on page {1}",
+                                       index + 1, page);
     }
 
     static MnuCtxTag_Click(form) {
@@ -994,7 +1014,7 @@ export class PaperContext {
         if (name)
             PaperFormat.applyRegionStyleName(form, name);
         else
-            form.Status.Text = "That frame style is no longer available";
+            form.Status.Text = Locale.Text("That frame style is no longer available");
     }
     static MnuCtxRegionsLeft_Click(form) { form.alignRegions("left"); }
     static MnuCtxRegionsCenter_Click(form) { form.alignRegions("hcenter"); }
@@ -1040,8 +1060,8 @@ export class PaperContext {
         form.commit(repeating ? "Repeat region on following pages"
                               : "Stop repeating the region");
         form.Status.Text = repeating
-            ? "Region " + (index + 1) + " repeats on following pages"
-            : "Region " + (index + 1) + " is on its page only";
+            ? Locale.Text("Region {0} repeats on following pages", index + 1)
+            : Locale.Text("Region {0} is on its page only", index + 1);
     }
 
     /* A text frame continued by another keeps the story; the chain is laid
@@ -1070,15 +1090,16 @@ export class PaperContext {
         const result = document && typeof TextFlow !== "undefined"
                      ? TextFlow.link(document, index, target) : null;
         if (!result) {
-            form.Status.Text = "Those text regions cannot be joined";
+            form.Status.Text = Locale.Text("Those text regions cannot be joined");
             return;
         }
         form.flushEdits();
         const geometry = Document.geometryOf(document.regions[target]);
         PaperContext.settleTextFlow(
-            form, index, "Continue text in another region",
-            "Text continues in region " + (target + 1) +
-            (geometry ? " on page " + geometry.page : ""));
+            form, index, Locale.Text("Continue text in another region"),
+            Locale.Text(
+                "Text continues in region {0}{1}", target + 1,
+                geometry ? Locale.Text(" on page {0}", geometry.page) : ""));
     }
 
     static MnuCtxTextUnlink_Click(form) {
@@ -1090,7 +1111,7 @@ export class PaperContext {
             return;
         form.flushEdits();
         if (!TextFlow.unlinkAfter(form.file.document, index)) {
-            form.Status.Text = "This text does not continue anywhere";
+            form.Status.Text = Locale.Text("This text does not continue anywhere");
             return;
         }
         PaperContext.settleTextFlow(form, index, "Stop text continuation",
@@ -1107,13 +1128,13 @@ export class PaperContext {
                    region.locked !== true;
         });
         if (indices.length < 2) {
-            form.Status.Text = "Select two text regions to join";
+            form.Status.Text = Locale.Text("Select two text regions to join");
             return;
         }
         form.flushEdits();
         const result = TextFlow.join(form.file.document, indices);
         if (!result) {
-            form.Status.Text = "Those text regions are already joined or cannot be joined";
+            form.Status.Text = Locale.Text("Those text regions are already joined or cannot be joined");
             return;
         }
         form.file.dirty = true;
@@ -1125,7 +1146,9 @@ export class PaperContext {
         form.updateSelectionInfo();
         form.updateStatus();
         form.commit("Join text frames");
-        form.Status.Text = result.count + " text frames joined into one story";
+        form.Status.Text = Locale.Plural(
+            "{0} text frame joined into one story",
+            "{0} text frames joined into one story", result.count);
     }
 
     static MnuCtxTextSeparate_Click(form) {
@@ -1137,11 +1160,12 @@ export class PaperContext {
             return;
         form.flushEdits();
         if (!TextFlow.unlinkBefore(form.file.document, index)) {
-            form.Status.Text = "This text does not continue a previous region";
+            form.Status.Text = Locale.Text("This text does not continue a previous region");
             return;
         }
-        PaperContext.settleTextFlow(form, index, "Separate text region",
-                                    "Text region separated from the previous one");
+        PaperContext.settleTextFlow(form, index,
+                                    Locale.Text("Separate text region"),
+                                    Locale.Text("Text region separated from the previous one"));
     }
 
     static setProtected(form, locked) {
@@ -1163,8 +1187,8 @@ export class PaperContext {
         form.updateSelectionInfo();
         form.commit(locked ? "Protect region" : "Unprotect region");
         form.Status.Text = locked
-            ? "Region " + (index + 1) + " protected"
-            : "Region " + (index + 1) + " unprotected";
+            ? Locale.Text("Region {0} protected", index + 1)
+            : Locale.Text("Region {0} unprotected", index + 1);
     }
     static MnuCtxProtect_Click(form) { PaperContext.setProtected(form, true); }
     static MnuCtxUnprotect_Click(form) { PaperContext.setProtected(form, false); }
@@ -1196,11 +1220,12 @@ export class PaperContext {
                 view.Load(region);
         }
         if (!aligned) {
-            form.Status.Text = "Select a text region to align its text";
+            form.Status.Text = Locale.Text("Select a text region to align its text");
             return;
         }
         if (!changed) {
-            form.Status.Text = "The selected text is already aligned " + value;
+            form.Status.Text = Locale.Text(
+                "The selected text is already aligned {0}", value);
             return;
         }
         form.file.dirty = true;
@@ -1208,8 +1233,9 @@ export class PaperContext {
         form.commit("Align text");
         form.updateSelectionInfo();
         form.updateStatus();
-        form.Status.Text = aligned + " text region" +
-                           (aligned === 1 ? "" : "s") + " aligned " + value;
+        form.Status.Text = Locale.Plural(
+            "Aligned {0} text region {1}", "Aligned {0} text regions {1}",
+            aligned, value);
     }
 
     /* Borders, background fill, padding and reusable frame styles of the
@@ -1221,7 +1247,7 @@ export class PaperContext {
             return;
         const selected = form.selectedIndices();
         if (!selected.length) {
-            form.Status.Text = "Select a region to format its borders";
+            form.Status.Text = Locale.Text("Select a region to format its borders");
             return;
         }
         const targets = [];
@@ -1232,7 +1258,7 @@ export class PaperContext {
                 targets.push(index);
         }
         if (!targets.length) {
-            form.Status.Text = "Select a region on the sheet to format its borders";
+            form.Status.Text = Locale.Text("Select a region on the sheet to format its borders");
             return;
         }
         const primary = targets.indexOf(form.pageSelection) >= 0
@@ -1314,16 +1340,17 @@ export class PaperContext {
             accept: (spec) => {
                 applySpec(spec);
                 const label = spec && spec.frame
-                            ? "Borders and shading"
+                            ? Locale.Text("Borders and shading")
                             : stylePending ? styleLabel
-                                           : "Clear borders and shading";
+                                           : Locale.Text("Clear borders and shading");
                 if (finish(label)) {
                     form.Status.Text = targets.length === 1
-                        ? "Borders and shading changed"
-                        : "Borders and shading of " + targets.length +
-                          " regions changed";
+                        ? Locale.Text("Borders and shading changed")
+                        : Locale.Text(
+                            "Borders and shading of {0} regions changed",
+                            targets.length);
                 } else {
-                    form.Status.Text = "The region format did not change";
+                    form.Status.Text = Locale.Text("The region format did not change");
                 }
             }
         });
@@ -1433,7 +1460,7 @@ export class PaperContext {
         form.presentView(view);
 
         const dlg = new Form();
-        dlg.Text = form.regionLabel(region) + " settings";
+        dlg.Text = Locale.Text("{0} settings", form.regionLabel(region));
         dlg.Modal = true;
         /* a plot and an ODE have a preview to see: the larger dialog */
         const wide = region.type === "plot" || region.type === "ode" ||
@@ -1468,7 +1495,7 @@ export class PaperContext {
         row.HAlign = "End";
         row.Spacing = 6;
         const cancel = new Button();
-        cancel.Text = "Cancel";
+        cancel.Text = Locale.Text("Cancel");
         cancel.Cancel = true;
         cancel.Width = 110;
         cancel.Height = 34;
@@ -1478,7 +1505,7 @@ export class PaperContext {
         });
         row.Add(cancel);
         const close = new Button();
-        close.Text = "OK";
+        close.Text = Locale.Text("OK");
         close.Default = true;
         close.Width = 110;
         close.Height = 34;

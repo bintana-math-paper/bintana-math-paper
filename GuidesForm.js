@@ -37,9 +37,10 @@ export class GuidesForm extends Form {
             row.Spacing = 6;
             row.HAlign = "Fill";
             const label = new Label();
-            label.Text = (guide.axis === "x" ? "Vertical" : "Horizontal") +
-                " guide at " +
-                Document.millimetersFromPoints(guide.at) + " mm";
+            const mm = Document.millimetersFromPoints(guide.at);
+            label.Text = guide.axis === "x"
+                ? Locale.Text("Vertical guide at {0} mm", mm)
+                : Locale.Text("Horizontal guide at {0} mm", mm);
             label.HExpand = true;
             label.HAlign = "Start";
             label.VAlign = "Center";

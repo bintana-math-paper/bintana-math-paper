@@ -218,7 +218,7 @@ class PaperForm extends Form {
         Pages.Current = PAGE_WELCOME;
         this.documentCommands(false);
         this.updateTitle();
-        Status.Text = "No paper open";
+        Status.Text = Locale.Text("No paper open");
         this.showRecent();
         Timer.After(0, () => {
             if (this.recentFiles && this.recentFiles.length)
@@ -441,12 +441,14 @@ class PaperForm extends Form {
      * this one is the window manager's. */
     updateTitle() {
         if (!this.file.document) {
-            this.Text = "Math Papper";
+            this.Text = Locale.Text("Math Papper");
             return;
         }
         const name = this.file.path ? Path.Name(this.file.path)
-                               : (this.file.document.title || "Untitled");
-        this.Text = name + (this.file.readOnly ? " (read-only)" : "") +
+                               : (this.file.document.title
+                                  || Locale.Text("Untitled"));
+        this.Text = name +
+                    (this.file.readOnly ? Locale.Text(" (read-only)") : "") +
                     (this.file.dirty ? " •" : "") + " — Math Papper";
     }
 
@@ -1147,8 +1149,8 @@ class PaperForm extends Form {
         else if (!visible)
             Workspace.Position = 0;
         this.MnuViewSidebar.Value = visible;
-        BtnSidebar.Tooltip = visible ? "Hide the sidebar"
-                                     : "Show the sidebar";
+        BtnSidebar.Tooltip = visible ? Locale.Text("Hide the sidebar")
+                                     : Locale.Text("Show the sidebar");
         if (visible && SideTabs.Current === 1)
             this.refreshPages();
         if (visible && SideTabs.Current === 2)
@@ -1216,10 +1218,10 @@ class PaperForm extends Form {
 
     regionLabel(region) {
         if (!region)
-            return "Region";
+            return Locale.Text("Region");
         if (region.type === "text" && region.toc === true)
-            return "Table of contents";
-        return PaperForm.regionLabels.get(region.type) || "Region";
+            return Locale.Text("Table of contents");
+        return Locale.Text(PaperForm.regionLabels.get(region.type) || "Region");
     }
 
     /* A name the paper defines twice: the later definition is the one that
@@ -1230,8 +1232,8 @@ class PaperForm extends Form {
             return;
         for (const item of Engine.redefinitions(this.file.document)) {
             this.redefinitions.set(item.region,
-                item.name + " is already defined in region " +
-                (item.first.index + 1) + "; this definition replaces it");
+                Locale.Text("{0} is already defined in region {1}; this definition replaces it",
+                            item.name, item.first.index + 1));
         }
     }
 
@@ -1267,8 +1269,9 @@ class PaperForm extends Form {
                     ? "⚠ " + found.region.error
                     : fn ? found.definition.rhs
                     : (found.region.result || found.definition.rhs);
-        return found.definition.name + (fn ? " := " : " = ") + value +
-               " · region " + (found.index + 1);
+        return Locale.Text("{0} · region {1}",
+                           found.definition.name + (fn ? " := " : " = ") +
+                           value, found.index + 1);
     }
 
     goToDefinition(name) {
@@ -1281,7 +1284,8 @@ class PaperForm extends Form {
         this.updateSelectionInfo();
         this.renderPageView();
         this.revealRegion(found.index);
-        this.Status.Text = name + " is defined in region " + (found.index + 1);
+        this.Status.Text = Locale.Text("{0} is defined in region {1}",
+                                       name, found.index + 1);
     }
 
     updateSelectionInfo() {
@@ -1340,7 +1344,7 @@ class PaperForm extends Form {
                 const page = Number(text.slice(6));
                 if (page >= 1) {
                     this.goToPage(page);
-                    this.Status.Text = "Page " + Math.floor(page);
+                    this.Status.Text = Locale.Text("Page {0}", Math.floor(page));
                     return true;
                 }
             }
@@ -1353,7 +1357,8 @@ class PaperForm extends Form {
                 this.updateSelectionInfo();
                 this.renderPageView();
                 this.revealRegion(tagged[0]);
-                this.Status.Text = "Region " + (tagged[0] + 1) + " · #" + tag;
+                this.Status.Text = Locale.Text("Region {0} · #{1}",
+                                               tagged[0] + 1, tag);
                 return true;
             }
             const anchors = Pdf.outlineOf(this.file.document).anchors;
@@ -1375,18 +1380,19 @@ class PaperForm extends Form {
                 this.updateSelectionInfo();
                 this.renderPageView();
                 this.revealPoint(anchor.page, anchor.y);
-                this.Status.Text = anchor.label + " · " + text;
+                this.Status.Text = Locale.Text("{0} · {1}",
+                                               anchor.label, text);
                 return true;
             }
-            this.Status.Text = "There is no region tagged " + text + ".";
+            this.Status.Text = Locale.Text("There is no region tagged {0}.", text);
             return false;
         }
         if (Pdf.externalLink(text)) {
             Desktop.OpenUri(text);
-            this.Status.Text = "Opening " + text;
+            this.Status.Text = Locale.Text("Opening {0}", text);
             return true;
         }
-        this.Status.Text = "Not a web address: " + text;
+        this.Status.Text = Locale.Text("Not a web address: {0}", text);
         return false;
     }
 
@@ -1704,7 +1710,7 @@ class PaperForm extends Form {
     refuseLocked(region) {
         if (!this.regionLocked(region))
             return false;
-        this.Status.Text = "This region is protected; right-click it and choose Unprotect region";
+        this.Status.Text = Locale.Text("This region is protected; right-click it and choose Unprotect region");
         return true;
     }
     loadPreferences() {
@@ -2393,7 +2399,7 @@ class PaperForm extends Form {
         if (!this.file.document) {
             this.problemsCount = 0;
             Status.Tooltip = "";
-            Status.Text = "No paper";
+            Status.Text = Locale.Text("No paper");
             return;
         }
 
@@ -2406,7 +2412,8 @@ class PaperForm extends Form {
         }
 
         this.problemsCount = errors + warnings;
-        Status.Tooltip = this.problemsCount ? "Click to see the problems" : "";
+        Status.Tooltip = this.problemsCount
+                       ? Locale.Text("Click to see the problems") : "";
         const page = this.currentPageNumber();
         const pages = Math.max(1, Pdf.pageCount(this.file.document));
         const top = this.pageAtTop();
@@ -2417,33 +2424,35 @@ class PaperForm extends Form {
         }
         if (this.pageState.count !== pages)
             this.schedulePages();
-        let text = "Page " + page + " of " + pages + " · " +
-                   this.file.document.regions.length + " region" +
-                   (this.file.document.regions.length === 1 ? "" : "s");
+        let text = Locale.Text(
+            "Page {0} of {1} · {2}", page, pages,
+            Locale.Plural("{0} region", "{0} regions",
+                          this.file.document.regions.length));
         const selected = this.pageSelection;
         const selectedAll = this.selectedIndices();
         if (selectedAll.length > 1)
-            text += " · " + selectedAll.length + " regions selected";
+            text += Locale.Text(" · {0} regions selected", selectedAll.length);
         if (selected >= 0 && selected < this.file.document.regions.length) {
             const region = this.file.document.regions[selected];
             const geometry = Document.geometryOf(region);
             text += " · " + this.regionLabel(region) +
-                    (selectedAll.length > 1 ? " (primary)" : "");
+                    (selectedAll.length > 1 ? Locale.Text(" (primary)") : "");
             const selectedTag = Document.tagValue(region.tag);
             if (selectedTag)
                 text += " · #" + selectedTag;
             if (Document.repeatsOnFollowingPages(region)) {
                 const until = Document.repeatUntilPageOf(region);
                 text += until > 0
-                    ? " · repeats through page " + until
-                    : " · repeats on following pages";
+                    ? Locale.Text(" · repeats through page {0}", until)
+                    : Locale.Text(" · repeats on following pages");
             }
             if (geometry)
-                text += " · p" + geometry.page + " · " +
-                        Math.round(geometry.width) + " × " +
-                        Math.round(geometry.height) + " at " +
-                        Math.round(geometry.x) + ", " +
-                        Math.round(geometry.y);
+                text += Locale.Text(" · p{0} · {1} × {2} at {3}, {4}",
+                                    geometry.page,
+                                    Math.round(geometry.width),
+                                    Math.round(geometry.height),
+                                    Math.round(geometry.x),
+                                    Math.round(geometry.y));
         }
         let stale = 0;
         for (let i = 0; i < this.file.document.regions.length; i++) {
@@ -2454,22 +2463,22 @@ class PaperForm extends Form {
                 stale++;
         }
         if (errors)
-            text += " · " + errors + " error" + (errors === 1 ? "" : "s");
+            text += Locale.Plural(" · {0} error", " · {0} errors", errors);
         if (warnings)
-            text += " · " + warnings + " warning" +
-                    (warnings === 1 ? "" : "s");
+            text += Locale.Plural(" · {0} warning", " · {0} warnings", warnings);
         if (stale && !this.runner.passJob && !this.runner.sceneWork.length)
-            text += " · " + stale + " result" + (stale === 1 ? "" : "s") +
-                    (stale === 1 ? " needs" : " need") + " Calculate";
+            text += Locale.Plural(
+                " · {0} result needs Calculate",
+                " · {0} results need Calculate", stale);
         if (this.runner.passJob || this.runner.sceneWork.length)
-            text += " · calculating…";
+            text += Locale.Text(" · calculating…");
         if (this.session && this.session.insert && !this.session.edit &&
             !this.file.readOnly)
-            text += " · click or type to insert";
+            text += Locale.Text(" · click or type to insert");
         if (this.file.readOnly)
-            text += " · read-only example";
+            text += Locale.Text(" · read-only example");
         if (this.file.dirty)
-            text += " · modified";
+            text += Locale.Text(" · modified");
         Status.Text = text;
     }
 
@@ -2497,7 +2506,7 @@ class PaperForm extends Form {
     BtnWelcomeExample_Click() {
         this.whenSaved(() => {
             this.newDocument(Document.example(), "");
-            this.Status.Text = "The example paper";
+            this.Status.Text = Locale.Text("The example paper");
         });
     }
 
@@ -2506,7 +2515,7 @@ class PaperForm extends Form {
             const blank = new Document("");
             blank.precision = this.prefs.precision;
             this.newDocument(blank, "");
-            this.Status.Text = "A new paper";
+            this.Status.Text = Locale.Text("A new paper");
         });
     }
 

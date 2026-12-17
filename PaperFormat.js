@@ -142,12 +142,13 @@ export class PaperFormat {
         const changed = PaperFormat.applyRegionSpec(form, selected, {},
                                                     "Clear frame");
         if (!changed) {
-            form.Status.Text = "The selected region already has no frame";
+            form.Status.Text = Locale.Text("The selected region already has no frame");
             form.updateSelectionInfo();
             return;
         }
-        form.Status.Text = "Frame cleared from " + changed + " region" +
-                           (changed === 1 ? "" : "s");
+        form.Status.Text = Locale.Plural(
+            "Frame cleared from {0} region",
+            "Frame cleared from {0} regions", changed);
     }
 
     /* Apply a frame style (borders, fill, padding) to the selected regions;
@@ -160,13 +161,14 @@ export class PaperFormat {
         const changed = PaperFormat.applyRegionSpec(form, selected, spec,
                                                      "Apply frame style");
         if (!changed) {
-            form.Status.Text = "The selected region already uses the frame " +
-                               name;
+            form.Status.Text = Locale.Text(
+                "The selected region already uses the frame {0}", name);
             form.updateSelectionInfo();
             return;
         }
-        form.Status.Text = "Frame style " + name + " applied to " +
-                           changed + " region" + (changed === 1 ? "" : "s");
+        form.Status.Text = Locale.Plural(
+            "Frame style {1} applied to {0} region",
+            "Frame style {1} applied to {0} regions", changed, name);
     }
 
     /* One persisted frame on one region.  Text style and alignment are never
@@ -197,7 +199,7 @@ export class PaperFormat {
                 targets.push(region);
         }
         if (!targets.length) {
-            form.Status.Text = "Select a region to format";
+            form.Status.Text = Locale.Text("Select a region to format");
             return 0;
         }
         form.flushEdits();
@@ -226,38 +228,39 @@ export class PaperFormat {
         const region = index >= 0
                      ? form.file.document.regions[index] : null;
         if (!region || region.type === "pagebreak") {
-            form.Status.Text = "Select a region to copy its format";
+            form.Status.Text = Locale.Text("Select a region to copy its format");
             return;
         }
         const spec = Document.regionStyleValue({ frame: region.frame });
         form.formatClipboard = { spec: spec };
-        form.Status.Text = "Copied the region's borders and shading" +
-                           " · Ctrl+Shift+V pastes it";
+        form.Status.Text = Locale.Text(
+            "Copied the region's borders and shading · Ctrl+Shift+V pastes it");
     }
 
     static applyRegionFormat(form) {
         if (!form.canEdit() || !form.file.document)
             return;
         if (!form.formatClipboard) {
-            form.Status.Text =
-                "Copy a region's format first (Ctrl+Shift+C)";
+            form.Status.Text = Locale.Text(
+                "Copy a region's format first (Ctrl+Shift+C)");
             return;
         }
         const indices = form.selectedIndices();
         if (!indices.length) {
-            form.Status.Text = "Select regions to paste the format";
+            form.Status.Text = Locale.Text("Select regions to paste the format");
             return;
         }
         const changed = PaperFormat.applyRegionSpec(
             form, indices, form.formatClipboard.spec, "Paste region format");
         if (!changed) {
-            form.Status.Text =
-                "The selected region already has that format";
+            form.Status.Text = Locale.Text(
+                "The selected region already has that format");
             form.updateSelectionInfo();
             return;
         }
-        form.Status.Text = "Pasted the format to " + changed + " region" +
-                           (changed === 1 ? "" : "s");
+        form.Status.Text = Locale.Plural(
+            "Pasted the format to {0} region",
+            "Pasted the format to {0} regions", changed);
     }
 
     static FmtResult_Select(form) {
@@ -326,8 +329,8 @@ export class PaperFormat {
                               form.commit("Format equations");
                           });
         form.Status.Text = region
-                         ? "Equation format for the selection"
-                         : "Equation format for the whole paper";
+                         ? Locale.Text("Equation format for the selection")
+                         : Locale.Text("Equation format for the whole paper");
     }
 
     static MnuFormatBold_Click(form) { form.textFormat("bold"); }
@@ -340,13 +343,14 @@ export class PaperFormat {
     static MnuFormatNumbers_Click(form) { form.textFormat("numbers"); }
 
     static textFormatLabel(form, kind) {
-        return kind === "bold" ? "Bold"
-             : kind === "italic" ? "Italic"
-             : kind === "underline" ? "Underline"
-             : kind === "strike" ? "Strikethrough"
-             : kind === "superscript" ? "Superscript"
-             : kind === "subscript" ? "Subscript"
-             : kind === "numbers" ? "Numbered list" : "Bullet list";
+        return kind === "bold" ? Locale.Text("Bold")
+             : kind === "italic" ? Locale.Text("Italic")
+             : kind === "underline" ? Locale.Text("Underline")
+             : kind === "strike" ? Locale.Text("Strikethrough")
+             : kind === "superscript" ? Locale.Text("Superscript")
+             : kind === "subscript" ? Locale.Text("Subscript")
+             : kind === "numbers" ? Locale.Text("Numbered list")
+             : Locale.Text("Bullet list");
     }
 
     /* Bold, italic, underline, strike or a list: on the selection of the text
@@ -362,7 +366,7 @@ export class PaperFormat {
         }
         const region = form.file.document.regions[form.pageSelection];
         if (!region || region.type !== "text") {
-            form.Status.Text = "Select a text region, or edit one, to format it";
+            form.Status.Text = Locale.Text("Select a text region, or edit one, to format it");
             return;
         }
         if (form.refuseLocked(region))
@@ -391,7 +395,7 @@ export class PaperFormat {
         }
         const region = form.file.document.regions[form.pageSelection];
         if (!region || region.type !== "text") {
-            form.Status.Text = "Select a text region, or edit one to colour it";
+            form.Status.Text = Locale.Text("Select a text region, or edit one to colour it");
             return;
         }
         if (form.refuseLocked(region))
@@ -415,13 +419,13 @@ export class PaperFormat {
         if (!form.canEdit() || !form.file.document)
             return;
         if (!(form.session.edit && form.session.edit.text)) {
-            form.Status.Text = "Edit a paragraph and select the words to link";
+            form.Status.Text = Locale.Text("Edit a paragraph and select the words to link");
             return;
         }
         const view = form.session.edit.view;
         const edit = view.edit;
         if (!edit.hasSelection) {
-            form.Status.Text = "Select the words to link";
+            form.Status.Text = Locale.Text("Select the words to link");
             return;
         }
         const tags = Document.documentTags(form.file.document, -1);
@@ -430,13 +434,14 @@ export class PaperFormat {
         LinkForm.edit(edit.selectedText, edit.linkAtSelection(), tags, known,
                       (target) => {
             if (!view.applyLink(target)) {
-                form.Status.Text = "Select the words to link";
+                form.Status.Text = Locale.Text("Select the words to link");
                 return;
             }
             view.SetFocusHere();
             form.file.dirty = true;
-            form.Status.Text = target ? "Linked the selection to " + target
-                                      : "Removed the link";
+            form.Status.Text = target
+                ? Locale.Text("Linked the selection to {0}", target)
+                : Locale.Text("Removed the link");
         });
     }
 
@@ -453,15 +458,15 @@ export class PaperFormat {
         top.Arrangement = "Horizontal";
         top.Spacing = 6;
         const title = new Label();
-        title.Text = "Inline math";
+        title.Text = Locale.Text("Inline math");
         title.Style = "heading";
         title.HAlign = "Start";
         title.HExpand = true;
         const cancel = new Button();
-        cancel.Text = "Cancel";
+        cancel.Text = Locale.Text("Cancel");
         cancel.On("Click", () => PaperFormat.closeInlineMath(form, false, true));
         const accept = new Button();
-        accept.Text = "Insert";
+        accept.Text = Locale.Text("Insert");
         accept.Style = "suggested-action";
         accept.On("Click", () => PaperFormat.closeInlineMath(form, true, true));
         top.Add(title);
@@ -524,7 +529,7 @@ export class PaperFormat {
         if (!form.canEdit() || !form.file.document)
             return;
         if (!(form.session.edit && form.session.edit.text)) {
-            form.Status.Text = "Edit a paragraph to put math inside it";
+            form.Status.Text = Locale.Text("Edit a paragraph to put math inside it");
             return;
         }
         if (form.session.inlineMath)
@@ -555,8 +560,10 @@ export class PaperFormat {
         view.onChange = () => {};
         if (view.mode === "2d" && view.caretToEnd)
             view.caretToEnd();
-        form.inlineMathTitle.Text = editing ? "Edit inline math" : "Inline math";
-        form.inlineMathAccept.Text = editing ? "Apply" : "Insert";
+        form.inlineMathTitle.Text = editing ? Locale.Text("Edit inline math")
+                                            : Locale.Text("Inline math");
+        form.inlineMathAccept.Text = editing ? Locale.Text("Apply")
+                                             : Locale.Text("Insert");
         const session = { host: host, view: view, textView: textView,
                           accept: form.inlineMathAccept,
                           cancel: form.inlineMathCancel,
@@ -578,8 +585,9 @@ export class PaperFormat {
             });
         } catch (error) {
             form.session.inlineMath = null;
-            form.Status.Text = "Could not open the inline math editor: " +
-                               Engine.message(error);
+            form.Status.Text = Locale.Text(
+                "Could not open the inline math editor: {0}",
+                Engine.message(error));
             return;
         }
         Timer.After(0, () => {
@@ -590,8 +598,8 @@ export class PaperFormat {
             if (view.MathCanvas && view.MathCanvas.Redraw)
                 view.MathCanvas.Redraw();
         });
-        form.Status.Text = "Editing inline math · the palette acts on the " +
-                           "formula · Enter applies, Esc cancels";
+        form.Status.Text = Locale.Text(
+            "Editing inline math · the palette acts on the formula · Enter applies, Esc cancels");
     }
 
     /* Close the inline-math popover: accept writes the formula into the
@@ -603,15 +611,15 @@ export class PaperFormat {
         if (accept) {
             const source = String(session.view.Input.Text || "").trim();
             if (!source) {
-                form.Status.Text = "Write a formula, or Cancel to leave it";
+                form.Status.Text = Locale.Text("Write a formula, or Cancel to leave it");
                 return false;
             }
             if (!session.textView.applyMath(source)) {
-                form.Status.Text = "Write a one-line formula";
+                form.Status.Text = Locale.Text("Write a one-line formula");
                 return false;
             }
             form.file.dirty = true;
-            form.Status.Text = "Inline math: " + source;
+            form.Status.Text = Locale.Text("Inline math: {0}", source);
         } else {
             form.updateStatus();
         }
@@ -637,7 +645,7 @@ export class PaperFormat {
         if (form.refuseLocked(region))
             return;
         if (!Document.geometryOf(region)) {
-            form.Status.Text = "An empty page has no region to tag; link to a page";
+            form.Status.Text = Locale.Text("An empty page has no region to tag; link to a page");
             return;
         }
         form.flushEdits();
@@ -655,8 +663,8 @@ export class PaperFormat {
             form.renderPageView();
             form.commit(tag ? "Tag a region" : "Remove a region's tag");
             form.Status.Text = tag
-                ? form.regionLabel(region) + " is tagged #" + tag
-                : "The tag was removed";
+                ? Locale.Text("{0} is tagged #{1}", form.regionLabel(region), tag)
+                : Locale.Text("The tag was removed");
         });
     }
 
@@ -690,7 +698,7 @@ export class PaperFormat {
         const current = form.session.edit && form.session.edit.text
                       ? form.session.edit.view.edit.activeColor("color")
                       : form.colorAtSelection("color");
-        Dialog.Color("Text color", { Current: current }, (value) => {
+        Dialog.Color(Locale.Text("Text color"), { Current: current }, (value) => {
             form.textColor("color", value);
         });
     }
@@ -701,7 +709,7 @@ export class PaperFormat {
         const current = form.session.edit && form.session.edit.text
                       ? form.session.edit.view.edit.activeColor("bg")
                       : form.colorAtSelection("bg");
-        Dialog.Color("Highlight", { Current: current }, (value) => {
+        Dialog.Color(Locale.Text("Highlight"), { Current: current }, (value) => {
             form.textColor("bg", value);
         });
     }
@@ -712,18 +720,18 @@ export class PaperFormat {
     static MnuFormatUnlink_Click(form) {
         if (form.session.edit && form.session.edit.text) {
             if (form.session.edit.view.applyLink(""))
-                form.Status.Text = "Removed the link";
+                form.Status.Text = Locale.Text("Removed the link");
             else
-                form.Status.Text = "Select the linked words";
+                form.Status.Text = Locale.Text("Select the linked words");
             return;
         }
-        form.Status.Text = "Edit a paragraph and select the linked words";
+        form.Status.Text = Locale.Text("Edit a paragraph and select the linked words");
     }
     static MnuFormatTag_Click(form) {
         if (form.pageSelection >= 0)
             form.openTagDialog(form.pageSelection);
         else
-            form.Status.Text = "Select a region to tag";
+            form.Status.Text = Locale.Text("Select a region to tag");
     }
 
     static MnuFormatText_Click(form) {
@@ -744,7 +752,7 @@ export class PaperFormat {
             form.renderPageView();
             form.updateSelectionInfo();
             form.commit("Text styles");
-            form.Status.Text = "Text styles changed";
+            form.Status.Text = Locale.Text("Text styles changed");
         });
     }
 
@@ -757,7 +765,7 @@ export class PaperFormat {
         if (!form.file.document || index < 0 ||
             index >= form.file.document.regions.length ||
             form.file.document.regions[index].type !== "plot") {
-            form.Status.Text = "Select a plot to format it";
+            form.Status.Text = Locale.Text("Select a plot to format it");
             return;
         }
         form.openRegionSettings(index);
@@ -784,7 +792,7 @@ export class PaperFormat {
         if (!form.file.document || index < 0 ||
             index >= form.file.document.regions.length ||
             form.file.document.regions[index].type !== "math") {
-            form.Status.Text = "Select a math region to format its result";
+            form.Status.Text = Locale.Text("Select a math region to format its result");
             return;
         }
         const region = form.file.document.regions[index];
@@ -794,7 +802,8 @@ export class PaperFormat {
         ResultFormatForm.edit(region,
             () => form.resultFormatChanged(region),
             () => form.commit("Result format"));
-        form.Status.Text = "Result format for region " + (index + 1);
+        form.Status.Text = Locale.Text("Result format for region {0}",
+                                       index + 1);
     }
 
     /* The dialog edits `region.format` itself; a change asks the pass for a
