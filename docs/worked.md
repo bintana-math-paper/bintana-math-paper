@@ -174,7 +174,7 @@ the notation and Show steps.
 
 | Topic | Planned | Notes / dependency |
 |---|---|---|
-| Linear algebra | `lu`, `qr` | decide the representation of a pair of matrices in one result; then linear systems with steps, diagonalization, more factorizations |
+| Linear algebra | `lu`, `qr` | open representation decision; research in `docs/lu-qr.md`.  Then linear systems with steps, diagonalization, more factorizations |
 | Calculus1 | session API for one step at a time (`hint`, `rule`, `undo`) | separate from the complete chains; visualization as data for the UI, not in the engine |
 | Statistics | hypothesis tests and tables, more distributions (binomial quantiles, Student t, chi-square) | descriptive statistics, normal/binomial distributions and quantiles are done |
 | Numerical analysis | adaptive quadrature, cubic splines, Richardson extrapolation, higher-order ODE methods | root finding, interpolation and Euler/RK4 with iteration tables are done |
