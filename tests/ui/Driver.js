@@ -4216,6 +4216,14 @@ function* phaseLanguage(form) {
        Catalog.functions[0].description, "Seno de un ángulo");
     eq("the palette groups are translated",
        Catalog.palette[0].name, "Calculadora");
+    eq("a new catalogue entry is translated",
+       Catalog.functions.find((fn) => fn.name === "separable").description,
+       "Resolver una ecuación separable de primer orden separando las variables");
+    eq("a new palette group is translated",
+       Catalog.palette.some((group) => group.name === "Ecuaciones diferenciales"), true);
+    const luCard = StepSource.formulaCard("lu([2, 1; 4, 3])");
+    eq("a worked formula card is translated", luCard && luCard.title,
+       "Factorización LU");
     eq("the unit catalog is translated",
        Catalog.units.find((unit) => unit.symbol === "m").name, "metro");
     eq("a prefixed unit name is translated",

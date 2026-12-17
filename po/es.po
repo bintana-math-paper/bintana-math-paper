@@ -5645,3 +5645,903 @@ msgstr "→ resuelve una fórmula al final de ella; una conversión se escribe `
 
 msgid "→ works a formula out; a definition is written with := alone"
 msgstr "→ resuelve una fórmula; una definición se escribe solo con :="
+
+msgid "A = Q R, Q^T Q = I, R upper triangular"
+msgstr "A = Q R, Q^T Q = I, R triangular superior"
+
+msgid "Algebra"
+msgstr "Álgebra"
+
+msgid "Angle between two vectors, in radians"
+msgstr "Ángulo entre dos vectores, en radianes"
+
+msgid "Angle between vectors"
+msgstr "Ángulo entre vectores"
+
+msgid "Approximation"
+msgstr "Aproximación"
+
+msgid "Area of the surface z = f(x, y) over a region"
+msgstr "Área de la superficie z = f(x, y) sobre una región"
+
+msgid "Average value"
+msgstr "Valor promedio"
+
+msgid "Average value of a function over a region"
+msgstr "Valor promedio de una función sobre una región"
+
+msgid "Average value over a region"
+msgstr "Valor promedio sobre una región"
+
+msgid "Basis of the column space of a matrix"
+msgstr "Base del espacio de columnas de una matriz"
+
+msgid "Basis of the null space of a matrix"
+msgstr "Base del espacio nulo de una matriz"
+
+msgid "Basis of the row space of a matrix"
+msgstr "Base del espacio de filas de una matriz"
+
+msgid "Binomial cumulative probability"
+msgstr "Probabilidad acumulada binomial"
+
+msgid "Binomial cumulative probability P(X <= k)"
+msgstr "Probabilidad acumulada binomial P(X <= k)"
+
+msgid "Binomial probability"
+msgstr "Probabilidad binomial"
+
+msgid "Binomial probability of exactly k successes"
+msgstr "Probabilidad binomial de exactamente k éxitos"
+
+msgid "Bisection"
+msgstr "Bisección"
+
+msgid "Bisection root finding"
+msgstr "Búsqueda de raíces por bisección"
+
+msgid "Bisection root finding with an iteration table"
+msgstr "Búsqueda de raíces por bisección con tabla de iteraciones"
+
+msgid "Candidate points"
+msgstr "Puntos candidatos"
+
+msgid "Cauchy-Euler equation"
+msgstr "Ecuación de Cauchy-Euler"
+
+msgid "Center of mass"
+msgstr "Centro de masas"
+
+msgid "Center of mass of a region"
+msgstr "Centro de masas de una región"
+
+msgid "Central moments"
+msgstr "Momentos centrales"
+
+msgid "Chain rule"
+msgstr "Regla de la cadena"
+
+msgid "Change of variables"
+msgstr "Cambio de variables"
+
+msgid "Change of variables: Jacobian and transformed integrand"
+msgstr "Cambio de variables: jacobiano e integrando transformado"
+
+msgid "Characteristic equation"
+msgstr "Ecuación característica"
+
+msgid "Characteristic polynomial"
+msgstr "Polinomio característico"
+
+msgid "Characteristic polynomial det(M − λ I)"
+msgstr "Polinomio característico det(M − λ I)"
+
+msgid "Coefficients"
+msgstr "Coeficientes"
+
+msgid "Column space"
+msgstr "Espacio de columnas"
+
+msgid "Column space basis"
+msgstr "Base del espacio de columnas"
+
+msgid "Complete the square"
+msgstr "Completar el cuadrado"
+
+msgid "Complete the square of a quadratic"
+msgstr "Completar el cuadrado de una cuadrática"
+
+msgid "Completed square"
+msgstr "Cuadrado completado"
+
+msgid "Constant-coefficient second order"
+msgstr "Segundo orden con coeficientes constantes"
+
+msgid "Constraint"
+msgstr "Restricción"
+
+msgid "Correlation"
+msgstr "Correlación"
+
+msgid "Correlation of two data lists"
+msgstr "Correlación de dos listas de datos"
+
+msgid "Cov(x, y) = Σ(x − x̄)(y − ȳ) ∕ (n − 1), or ∕ n for population"
+msgstr "Cov(x, y) = Σ(x − x̄)(y − ȳ) ∕ (n − 1), o ∕ n para la población"
+
+msgid "Covariance"
+msgstr "Covarianza"
+
+msgid "Covariance, sample or population"
+msgstr "Covarianza, muestral o poblacional"
+
+msgid "Cross product of directions"
+msgstr "Producto vectorial de direcciones"
+
+msgid "Cumulative probability"
+msgstr "Probabilidad acumulada"
+
+msgid "D = f_xx f_yy − f_xy²: D > 0 and f_xx > 0 minimum, D > 0 and f_xx < 0 maximum, D < 0 saddle"
+msgstr "D = f_xx f_yy − f_xy²: D > 0 y f_xx > 0 mínimo, D > 0 y f_xx < 0 máximo, D < 0 punto de silla"
+
+msgid "D_u f(P) = ∇f(P) · u, with u = v ∕ |v|"
+msgstr "D_u f(P) = ∇f(P) · u, con u = v ∕ |v|"
+
+msgid "Density"
+msgstr "Densidad"
+
+msgid "Difference vector"
+msgstr "Vector diferencia"
+
+msgid "Differential equations"
+msgstr "Ecuaciones diferenciales"
+
+msgid "Direction"
+msgstr "Dirección"
+
+msgid "Direction Q - P"
+msgstr "Dirección Q - P"
+
+msgid "Directional derivative"
+msgstr "Derivada direccional"
+
+msgid "Directional derivative from P toward Q"
+msgstr "Derivada direccional desde P hacia Q"
+
+msgid "Directional derivative of f at P toward Q"
+msgstr "Derivada direccional de f en P hacia Q"
+
+msgid "Distance"
+msgstr "Distancia"
+
+msgid "Distance between two lines"
+msgstr "Distancia entre dos rectas"
+
+msgid "Distance between two lines in space"
+msgstr "Distancia entre dos rectas en el espacio"
+
+msgid "Distance between two points"
+msgstr "Distancia entre dos puntos"
+
+msgid "Distance from a point to a line"
+msgstr "Distancia de un punto a una recta"
+
+msgid "Distance from a point to a plane"
+msgstr "Distancia de un punto a un plano"
+
+msgid "Eigenvalues"
+msgstr "Autovalores"
+
+msgid "Eigenvalues of a square matrix"
+msgstr "Autovalores de una matriz cuadrada"
+
+msgid "Eigenvectors"
+msgstr "Autovectores"
+
+msgid "Eigenvectors of a square matrix, one per row"
+msgstr "Autovectores de una matriz cuadrada, uno por fila"
+
+msgid "Error [absolute, relative, percent]"
+msgstr "Error [absoluto, relativo, porcentual]"
+
+msgid "Error propagation"
+msgstr "Propagación de errores"
+
+msgid "Euler's method"
+msgstr "Método de Euler"
+
+msgid "Euler's method for y' = f(x, y), with the iteration table"
+msgstr "Método de Euler para y' = f(x, y), con tabla de iteraciones"
+
+msgid "Excess kurtosis"
+msgstr "Curtosis en exceso"
+
+msgid "Excess population kurtosis of a data list"
+msgstr "Curtosis en exceso poblacional de una lista de datos"
+
+msgid "Expand trigonometric functions"
+msgstr "Expandir funciones trigonométricas"
+
+msgid "Expand trigonometric functions of sums and products"
+msgstr "Expandir funciones trigonométricas de sumas y productos"
+
+msgid "Expanded"
+msgstr "Expandido"
+
+msgid "Expression"
+msgstr "Expresión"
+
+msgid "Factorization A = Q R"
+msgstr "Factorización A = Q R"
+
+msgid "Factorization P A = L U"
+msgstr "Factorización P A = L U"
+
+msgid "First-order linear equation"
+msgstr "Ecuación lineal de primer orden"
+
+msgid "Fourth-order Runge-Kutta for y' = f(x, y)"
+msgstr "Runge-Kutta de cuarto orden para y' = f(x, y)"
+
+msgid "Gaussian elimination on the rows, pivots 1, zeros above and below"
+msgstr "eliminación gaussiana por filas, pivotes 1, ceros arriba y abajo"
+
+msgid "General solution"
+msgstr "Solución general"
+
+msgid "Gradient at the point"
+msgstr "Gradiente en el punto"
+
+msgid "Gram-Schmidt"
+msgstr "Gram-Schmidt"
+
+msgid "Homogeneous solution"
+msgstr "Solución homogénea"
+
+msgid "If F({0}, {1}) = 0, then d{1}/d{0} = −(∂F/∂{0}) ∕ (∂F/∂{1})"
+msgstr "Si F({0}, {1}) = 0, entonces d{1}/d{0} = −(∂F/∂{0}) ∕ (∂F/∂{1})"
+
+msgid "Implicit derivative"
+msgstr "Derivada implícita"
+
+msgid "Implicit differentiation"
+msgstr "Diferenciación implícita"
+
+msgid "Initial interval"
+msgstr "Intervalo inicial"
+
+msgid "Initial points"
+msgstr "Puntos iniciales"
+
+msgid "Integral of the function"
+msgstr "Integral de la función"
+
+msgid "Integrand"
+msgstr "Integrando"
+
+msgid "Integrate both sides"
+msgstr "Integrar ambos lados"
+
+msgid "Integrating factor"
+msgstr "Factor integrante"
+
+msgid "Interpolating polynomial"
+msgstr "Polinomio interpolador"
+
+msgid "Intersection"
+msgstr "Intersección"
+
+msgid "Intersection of a line and a plane"
+msgstr "Intersección de una recta y un plano"
+
+msgid "Inverse transform"
+msgstr "Transformada inversa"
+
+msgid "Iterated multiple integral"
+msgstr "Integral múltiple iterada"
+
+msgid "Iteration table"
+msgstr "Tabla de iteraciones"
+
+msgid "Jacobian determinant"
+msgstr "Determinante jacobiano"
+
+msgid "Known solution"
+msgstr "Solución conocida"
+
+msgid "LU factorization"
+msgstr "Factorización LU"
+
+msgid "LU factorization [P, L, U]"
+msgstr "Factorización LU [P, L, U]"
+
+msgid "LU factorization as the nested vector [P, L, U] with P A = L U"
+msgstr "Factorización LU como vector anidado [P, L, U] con P A = L U"
+
+msgid "Lagrange equations"
+msgstr "Ecuaciones de Lagrange"
+
+msgid "Lagrange interpolation"
+msgstr "Interpolación de Lagrange"
+
+msgid "Lagrange interpolation at a point or as a polynomial in a symbol"
+msgstr "Interpolación de Lagrange en un punto o como polinomio en un símbolo"
+
+msgid "Lagrange multipliers"
+msgstr "Multiplicadores de Lagrange"
+
+msgid "Lagrange multipliers: candidate points"
+msgstr "Multiplicadores de Lagrange: puntos candidatos"
+
+msgid "Lagrange polynomial"
+msgstr "Polinomio de Lagrange"
+
+msgid "Laplace transform"
+msgstr "Transformada de Laplace"
+
+msgid "Length of the direction"
+msgstr "Longitud de la dirección"
+
+msgid "Length squared"
+msgstr "Longitud al cuadrado"
+
+msgid "Lengths"
+msgstr "Longitudes"
+
+msgid "Line [point; direction]"
+msgstr "Recta [punto; dirección]"
+
+msgid "Line and plane intersection"
+msgstr "Intersección de recta y plano"
+
+msgid "Line equation"
+msgstr "Ecuación de la recta"
+
+msgid "Line equation through a point in the plane"
+msgstr "Ecuación de la recta por un punto en el plano"
+
+msgid "Line equation through two points in the plane"
+msgstr "Ecuación de la recta por dos puntos en el plano"
+
+msgid "Line through a point"
+msgstr "Recta por un punto"
+
+msgid "Line through a point with a direction: [point; direction]"
+msgstr "Recta por un punto con dirección: [punto; dirección]"
+
+msgid "Line through two points"
+msgstr "Recta por dos puntos"
+
+msgid "Line through two points: [point; direction]"
+msgstr "Recta por dos puntos: [punto; dirección]"
+
+msgid "Linear algebra"
+msgstr "Álgebra lineal"
+
+msgid "Linear approximation"
+msgstr "Aproximación lineal"
+
+msgid "Linear approximation at a point"
+msgstr "Aproximación lineal en un punto"
+
+msgid "Lower factor L"
+msgstr "Factor inferior L"
+
+msgid "L{y''} = s² Y − s y(0) − y'(0); solve for Y(s), then y = L⁻¹{Y}"
+msgstr "L{y''} = s² Y − s y(0) − y'(0); despejar Y(s), luego y = L⁻¹{Y}"
+
+msgid "Mean"
+msgstr "Media"
+
+msgid "Means"
+msgstr "Medias"
+
+msgid "Midpoint"
+msgstr "Punto medio"
+
+msgid "Midpoint of two points"
+msgstr "Punto medio de dos puntos"
+
+msgid "Moments"
+msgstr "Momentos"
+
+msgid "Most frequent value or values of a data list"
+msgstr "Valor o valores más frecuentes de una lista de datos"
+
+msgid "Move every term to one side"
+msgstr "Pasar todos los términos a un lado"
+
+msgid "Multiply by the factor and integrate"
+msgstr "Multiplicar por el factor e integrar"
+
+msgid "Multivariable chain rule"
+msgstr "Regla de la cadena multivariable"
+
+msgid "Nested integral"
+msgstr "Integral anidada"
+
+msgid "Newton's method"
+msgstr "Método de Newton"
+
+msgid "Newton's method root finding with an iteration table"
+msgstr "Búsqueda de raíces por el método de Newton con tabla de iteraciones"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Normal (Q - P) x (R - P)"
+msgstr "Normal (Q - P) x (R - P)"
+
+msgid "Normal cumulative probability"
+msgstr "Probabilidad acumulada normal"
+
+msgid "Normal density"
+msgstr "Densidad normal"
+
+msgid "Normal distribution"
+msgstr "Distribución normal"
+
+msgid "Normal dot direction"
+msgstr "Normal por dirección"
+
+msgid "Normal probability density"
+msgstr "Densidad de probabilidad normal"
+
+msgid "Normal quantile"
+msgstr "Cuantil normal"
+
+msgid "Normal quantile: x with P(X <= x) = p"
+msgstr "Cuantil normal: x con P(X <= x) = p"
+
+msgid "Null space"
+msgstr "Espacio nulo"
+
+msgid "Null space basis"
+msgstr "Base del espacio nulo"
+
+msgid "Numerical"
+msgstr "Numérico"
+
+msgid "Numerical analysis"
+msgstr "Análisis numérico"
+
+msgid "Ordered data"
+msgstr "Datos ordenados"
+
+msgid "Orthonormal basis"
+msgstr "Base ortonormal"
+
+msgid "Orthonormal basis from the rows of M"
+msgstr "Base ortonormal a partir de las filas de M"
+
+msgid "Orthonormal columns Q"
+msgstr "Columnas ortonormales Q"
+
+msgid "P A = L U; P is the pivoting matrix, L unit lower triangular, U upper triangular"
+msgstr "P A = L U; P es la matriz de pivoteo, L triangular inferior unitaria, U triangular superior"
+
+msgid "Parallel lines: direction"
+msgstr "Rectas paralelas: dirección"
+
+msgid "Parameter t"
+msgstr "Parámetro t"
+
+msgid "Partial fraction decomposition"
+msgstr "Descomposición en fracciones parciales"
+
+msgid "Partial fractions"
+msgstr "Fracciones parciales"
+
+msgid "Partials"
+msgstr "Derivadas parciales"
+
+msgid "Partials at the point"
+msgstr "Derivadas parciales en el punto"
+
+msgid "Particular solution"
+msgstr "Solución particular"
+
+msgid "Pearson correlation of two data lists"
+msgstr "Correlación de Pearson de dos listas de datos"
+
+msgid "Percentile"
+msgstr "Percentil"
+
+msgid "Percentile from 0 to 100 by linear interpolation"
+msgstr "Percentil de 0 a 100 por interpolación lineal"
+
+msgid "Pivoting matrix P"
+msgstr "Matriz de pivoteo P"
+
+msgid "Plane [point; normal]"
+msgstr "Plano [punto; normal]"
+
+msgid "Plane equation"
+msgstr "Ecuación del plano"
+
+msgid "Plane equation from points or point and normal"
+msgstr "Ecuación del plano por puntos o por punto y normal"
+
+msgid "Plane through a point"
+msgstr "Plano por un punto"
+
+msgid "Plane through a point with a normal: [point; normal]"
+msgstr "Plano por un punto con normal: [punto; normal]"
+
+msgid "Plane through three points"
+msgstr "Plano por tres puntos"
+
+msgid "Plane through three points: [point; normal]"
+msgstr "Plano por tres puntos: [punto; normal]"
+
+msgid "Point"
+msgstr "Punto"
+
+msgid "Points"
+msgstr "Puntos"
+
+msgid "Population skewness of a data list"
+msgstr "Asimetría poblacional de una lista de datos"
+
+msgid "Position (n - 1) p"
+msgstr "Posición (n - 1) p"
+
+msgid "Power series solution"
+msgstr "Solución por serie de potencias"
+
+msgid "Precalculus"
+msgstr "Precálculo"
+
+msgid "Probability"
+msgstr "Probabilidad"
+
+msgid "Projection of a point on a line"
+msgstr "Proyección de un punto sobre una recta"
+
+msgid "Projection of a point on a plane"
+msgstr "Proyección de un punto sobre un plano"
+
+msgid "QR factorization"
+msgstr "Factorización QR"
+
+msgid "QR factorization [Q, R]"
+msgstr "Factorización QR [Q, R]"
+
+msgid "Quantile"
+msgstr "Cuantil"
+
+msgid "Quartile"
+msgstr "Cuartil"
+
+msgid "Quartile Q1, Q2 or Q3 by linear interpolation"
+msgstr "Cuartil Q1, Q2 o Q3 por interpolación lineal"
+
+msgid "Rank"
+msgstr "Rango"
+
+msgid "Rank of a matrix"
+msgstr "Rango de una matriz"
+
+msgid "Rate"
+msgstr "Razón"
+
+msgid "Reduced row echelon form"
+msgstr "Forma escalonada reducida por filas"
+
+msgid "Reduction of order"
+msgstr "Reducción de orden"
+
+msgid "Related rates"
+msgstr "Razones relacionadas"
+
+msgid "Related rates: the unknown rate"
+msgstr "Razones relacionadas: la razón desconocida"
+
+msgid "Relation"
+msgstr "Relación"
+
+msgid "Result [P, L, U]"
+msgstr "Resultado [P, L, U]"
+
+msgid "Result [Q, R]"
+msgstr "Resultado [Q, R]"
+
+msgid "Rise"
+msgstr "Incremento vertical"
+
+msgid "Roots"
+msgstr "Raíces"
+
+msgid "Row space"
+msgstr "Espacio de filas"
+
+msgid "Row space basis"
+msgstr "Base del espacio de filas"
+
+msgid "Run"
+msgstr "Incremento horizontal"
+
+msgid "Runge-Kutta 4"
+msgstr "Runge-Kutta 4"
+
+msgid "Sample or population covariance of two data lists"
+msgstr "Covarianza muestral o poblacional de dos listas de datos"
+
+msgid "Secant method"
+msgstr "Método de la secante"
+
+msgid "Secant method root finding with an iteration table"
+msgstr "Búsqueda de raíces por el método de la secante con tabla de iteraciones"
+
+msgid "Second derivative test"
+msgstr "Criterio de la segunda derivada"
+
+msgid "Second derivative test at a critical point"
+msgstr "Criterio de la segunda derivada en un punto crítico"
+
+msgid "Second solution"
+msgstr "Segunda solución"
+
+msgid "Second solution from one known solution, by reduction of order"
+msgstr "Segunda solución a partir de una solución conocida, por reducción de orden"
+
+msgid "Separable first-order equation"
+msgstr "Ecuación separable de primer orden"
+
+msgid "Separate the variables"
+msgstr "Separar las variables"
+
+msgid "Separation of variables"
+msgstr "Separación de variables"
+
+msgid "Series solution"
+msgstr "Solución en serie"
+
+msgid "Simpson's rule"
+msgstr "Regla de Simpson"
+
+msgid "Simpson's rule for a definite integral, n even"
+msgstr "Regla de Simpson para una integral definida, n par"
+
+msgid "Skewness"
+msgstr "Asimetría"
+
+msgid "Slope"
+msgstr "Pendiente"
+
+msgid "Slope of the line through two points"
+msgstr "Pendiente de la recta por dos puntos"
+
+msgid "Slope through two points"
+msgstr "Pendiente por dos puntos"
+
+msgid "Solution"
+msgstr "Solución"
+
+msgid "Solve a Cauchy-Euler equation with x = e^t"
+msgstr "Resolver una ecuación de Cauchy-Euler con x = e^t"
+
+msgid "Solve a first-order linear equation with an integrating factor"
+msgstr "Resolver una ecuación lineal de primer orden con factor integrante"
+
+msgid "Solve a homogeneous constant-coefficient second-order equation"
+msgstr "Resolver una ecuación homogénea de segundo orden con coeficientes constantes"
+
+msgid "Solve a separable first-order equation by separating the variables"
+msgstr "Resolver una ecuación separable de primer orden separando las variables"
+
+msgid "Solve an initial value problem with the Laplace transform"
+msgstr "Resolver un problema de valor inicial con la transformada de Laplace"
+
+msgid "Solve by a power series and return the polynomial of degree n"
+msgstr "Resolver por serie de potencias y devolver el polinomio de grado n"
+
+msgid "Solve by undetermined coefficients: homogeneous part plus a trial particular solution"
+msgstr "Resolver por coeficientes indeterminados: parte homogénea más una solución particular de prueba"
+
+msgid "Solve by variation of parameters using the Wronskian"
+msgstr "Resolver por variación de parámetros usando el wronskiano"
+
+msgid "Solve for Y"
+msgstr "Despejar Y"
+
+msgid "Solve for the derivative"
+msgstr "Despejar la derivada"
+
+msgid "Standard form"
+msgstr "Forma estándar"
+
+msgid "Standard quantile"
+msgstr "Cuantil estándar"
+
+msgid "Standard score"
+msgstr "Puntuación estándar"
+
+msgid "Step size h"
+msgstr "Tamaño de paso h"
+
+msgid "Substitute x = e^t"
+msgstr "Sustituir x = e^t"
+
+msgid "Substituted expression"
+msgstr "Expresión sustituida"
+
+msgid "Sum of the points"
+msgstr "Suma de los puntos"
+
+msgid "Sums"
+msgstr "Sumas"
+
+msgid "Sums of squares and products"
+msgstr "Sumas de cuadrados y productos"
+
+msgid "Sums of x and y"
+msgstr "Sumas de x e y"
+
+msgid "Surface area"
+msgstr "Área de superficie"
+
+msgid "Surface element"
+msgstr "Elemento de superficie"
+
+msgid "The relation"
+msgstr "La relación"
+
+msgid "Thin QR factorization as the nested vector [Q, R] with A = Q R"
+msgstr "Factorización QR delgada como vector anidado [Q, R] con A = Q R"
+
+msgid "Trace"
+msgstr "Traza"
+
+msgid "Trace of a square matrix"
+msgstr "Traza de una matriz cuadrada"
+
+msgid "Transformed integrand"
+msgstr "Integrando transformado"
+
+msgid "Trapezoidal rule"
+msgstr "Regla del trapecio"
+
+msgid "Trapezoidal rule for a definite integral"
+msgstr "Regla del trapecio para una integral definida"
+
+msgid "Trigonometric expansion"
+msgstr "Expansión trigonométrica"
+
+msgid "Triple scalar product"
+msgstr "Producto escalar triple"
+
+msgid "Triple scalar product u.(v x w)"
+msgstr "Producto escalar triple u.(v x w)"
+
+msgid "Undetermined coefficients"
+msgstr "Coeficientes indeterminados"
+
+msgid "Unit direction"
+msgstr "Dirección unitaria"
+
+msgid "Unit vector"
+msgstr "Vector unitario"
+
+msgid "Unit vector in the direction of v"
+msgstr "Vector unitario en la dirección de v"
+
+msgid "Upper factor U"
+msgstr "Factor superior U"
+
+msgid "Upper triangular R"
+msgstr "Triangular superior R"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "Value at the point"
+msgstr "Valor en el punto"
+
+msgid "Variation of parameters"
+msgstr "Variación de parámetros"
+
+msgid "Vector between points"
+msgstr "Vector entre puntos"
+
+msgid "Vector from the line to the point"
+msgstr "Vector de la recta al punto"
+
+msgid "Vector from the plane to the point"
+msgstr "Vector del plano al punto"
+
+msgid "Vector projection"
+msgstr "Proyección vectorial"
+
+msgid "Vector projection of u on v"
+msgstr "Proyección vectorial de u sobre v"
+
+msgid "Vectors"
+msgstr "Vectores"
+
+msgid "Volume of the region"
+msgstr "Volumen de la región"
+
+msgid "Worst-case error propagation: absolute, relative and percent"
+msgstr "Propagación de errores en el peor caso: absoluta, relativa y porcentual"
+
+msgid "Wronskian"
+msgstr "Wronskiano"
+
+msgid "a basis of the columns of A"
+msgstr "una base de las columnas de A"
+
+msgid "a basis of the rows of A"
+msgstr "una base de las filas de A"
+
+msgid "a basis of the vectors x with A x = 0"
+msgstr "una base de los vectores x con A x = 0"
+
+msgid "a matrix whose rows are eigenvectors of A"
+msgstr "una matriz cuyas filas son autovectores de A"
+
+msgid "a rational function as a sum of simpler fractions"
+msgstr "una función racional como suma de fracciones más simples"
+
+msgid "a x + b y + c z = d, with (a, b, c) the normal"
+msgstr "a x + b y + c z = d, con (a, b, c) la normal"
+
+msgid "a x + b y = c, with (a, b) perpendicular to Q − P"
+msgstr "a x + b y = c, con (a, b) perpendicular a Q − P"
+
+msgid "a x + b y = c, with (a, b) perpendicular to v"
+msgstr "a x + b y = c, con (a, b) perpendicular a v"
+
+msgid "a x² y'' + b x y' + c y = 0; x = e^t gives a r(r − 1) + b r + c = 0"
+msgstr "a x² y'' + b x y' + c y = 0; x = e^t da a r(r − 1) + b r + c = 0"
+
+msgid "a y'' + b y' + c y = 0; characteristic a r² + b r + c = 0"
+msgstr "a y'' + b y' + c y = 0; característica a r² + b r + c = 0"
+
+msgid "an orthonormal basis from the rows of M"
+msgstr "una base ortonormal a partir de las filas de M"
+
+msgid "c = (a + b) ∕ 2; keep the half where f changes sign"
+msgstr "c = (a + b) ∕ 2; conservar la mitad donde f cambia de signo"
+
+msgid "dw ∕ dt = ∇w · dr ∕ dt, one term per inner function"
+msgstr "dw ∕ dt = ∇w · dr ∕ dt, un término por cada función interior"
+
+msgid "f_avg = (1 ∕ Volume) ∬ f dA"
+msgstr "f_avg = (1 ∕ Volumen) ∬ f dA"
+
+msgid "position (n − 1) p ∕ 100, linear interpolation between neighbours"
+msgstr "posición (n − 1) p ∕ 100, interpolación lineal entre vecinos"
+
+msgid "position (n − 1) p, linear interpolation, p = q ∕ 4"
+msgstr "posición (n − 1) p, interpolación lineal, p = q ∕ 4"
+
+msgid "sin(a ± b), cos(a ± b) and products as sums"
+msgstr "sin(a ± b), cos(a ± b) y productos como sumas"
+
+msgid "the number of pivots in the row echelon form"
+msgstr "el número de pivotes de la forma escalonada"
+
+msgid "the right side does not return {0} values"
+msgstr "el lado derecho no devuelve {0} valores"
+
+msgid "the roots of det(A − λ I) = 0"
+msgstr "las raíces de det(A − λ I) = 0"
+
+msgid "the value or values with the greatest frequency"
+msgstr "el valor o los valores con mayor frecuencia"
+
+msgid "y = y_h + y_p; the trial comes from the right-hand side, with x^s when a root repeats"
+msgstr "y = y_h + y_p; la prueba surge del lado derecho, con x^s cuando una raíz se repite"
+
+msgid "y = Σ c_k (x − x₀)^k; substitute in the equation and match coefficients"
+msgstr "y = Σ c_k (x − x₀)^k; sustituir en la ecuación e igualar coeficientes"
+
+msgid "|Δf| ≤ |f_x| |Δx| + |f_y| |Δy|; relative = |Δf| ∕ |f|"
+msgstr "|Δf| ≤ |f_x| |Δx| + |f_y| |Δy|; relativo = |Δf| ∕ |f|"
+
+msgid "∇f = λ ∇g and g = c"
+msgstr "∇f = λ ∇g y g = c"
+
+msgid "∬ f dA = ∫ (∫ f dy) dx, the inner integral first"
+msgstr "∬ f dA = ∫ (∫ f dy) dx, primero la integral interior"

@@ -186,4 +186,4 @@ the notation and Show steps.
 | Statistics | hypothesis tests and tables, more distributions (binomial quantiles, Student t, chi-square) | descriptive statistics, normal/binomial distributions and quantiles are done |
 | Numerical analysis | adaptive quadrature, cubic splines, Richardson extrapolation, higher-order ODE methods | root finding, interpolation and Euler/RK4 with iteration tables are done |
 | Core giac-flow | native chains still missing (`gcd`, `lcm`, `mod`, …) and corpus coverage | keep giac-flow pure: no student operations |
-| Internationalization | Spanish descriptions for the new `Catalog` and `Worked` entries | `po/es.po` |
+| Internationalization | Spanish for the remaining lower-level parser, ODE, solve-block and symbolic diagnostics | the new `Catalog`, palette, formula cards and Worked step titles are translated in `po/es.po` |
