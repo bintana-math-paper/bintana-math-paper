@@ -3538,11 +3538,12 @@ class MathPaperTest extends Test {
         for (const name of ["Title highlight", "Note highlight", "Code block"])
             this.Check(names.indexOf(name) >= 0, "built-in style " + name);
         const title = Document.regionStyleSpec(document, "Title highlight");
-        this.Check(title.textStyle === "title" && title.align === "left" &&
-                   title.frame.fill === "#fff2cc" &&
+        this.Check(title.frame.fill === "#fff2cc" &&
                    title.frame.padding === 4 &&
                    title.frame.top.width === 2 &&
-                   title.frame.top.color === "#1c71d8",
+                   title.frame.top.color === "#1c71d8" &&
+                   title.textStyle === undefined &&
+                   title.align === undefined,
                    JSON.stringify(title));
         this.Eq(Document.customRegionStyleName("Title highlight"), "",
                 "built-in style names are reserved");
@@ -3562,8 +3563,8 @@ class MathPaperTest extends Test {
         this.Check(!!parsed.regionStyles["My style"] &&
                    parsed.regionStyles["My style"].frame.fill === "#ff0000" &&
                    parsed.regionStyles["My style"].frame.top.width === 4 &&
-                   parsed.regionStyles["My style"].textStyle === "heading" &&
-                   parsed.regionStyles["My style"].align === "center",
+                   parsed.regionStyles["My style"].textStyle === undefined &&
+                   parsed.regionStyles["My style"].align === undefined,
                    JSON.stringify(parsed.regionStyles));
         this.Check(parsed.regionStyles[""] === undefined &&
                    parsed.regionStyles.Bad === undefined,
@@ -3575,10 +3576,16 @@ class MathPaperTest extends Test {
                          align: "left", width: 300, height: 25,
                          frame: title.frame };
         this.Eq(Document.regionStyleForRegion(parsed, region),
-                "Title highlight", "a region matches its frame and text style");
+                "Title highlight", "a region matches the frame alone");
+        region.style = "body";
         region.align = "center";
+        this.Eq(Document.regionStyleForRegion(parsed, region),
+                "Title highlight",
+                "text style and alignment do not affect the frame match");
+        region.frame = undefined;
         this.Eq(Document.regionStyleForRegion(parsed, region), "",
-                "changed alignment no longer matches");
+                "a region without a frame matches no frame style");
+        region.frame = title.frame;
         const rect = Pdf.frameRect(region, 40, 80, 300, parsed.mathStyles,
                                    parsed.textStyles, null,
                                    { fill: "#ffffff", padding: 6 });
@@ -5406,6 +5413,157 @@ class MathPaperTest extends Test {
         this.Eq(map.usable, 612 - 30 - 50);
     }
 
+    /* Header and footer start on their own pages; pages before are a cover
+     * or front matter while page numbers stay physical. */
+    testHeaderFooterPages() {
+        const document = this.doc();
+        Document.addPage(document);
+        Document.addPage(document);
+        Document.addPage(document);
+        document.header = { enabled: true, text: "{title} / {page}",
+                            align: "right" };
+        document.footer = { enabled: true, text: "Page {page} of {pages}",
+                            align: "center" };
+        document.headerFromPage = 4;
+        document.footerFromPage = 3;
+        document.regions.push({
+            type: "text", source: "Custom {page}", style: "body",
+            page: 1, x: 48, y: 30, width: 200, height: 20, repeat: true
+        });
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.headerFromPage, 4, "the header start round-trips");
+        this.Eq(parsed.footerFromPage, 3, "the footer start round-trips");
+        this.Eq(Document.headerFromPageValue(0), 1);
+        this.Eq(Document.headerFromPageValue("text"), 1);
+        this.Eq(Document.headerFromPageValue(99999), 9999);
+        this.Eq(Document.showsHeaderOn(parsed, 3), false);
+        this.Eq(Document.showsHeaderOn(parsed, 4), true);
+        this.Eq(Document.showsFooterOn(parsed, 2), false);
+        this.Eq(Document.showsFooterOn(parsed, 3), true);
+        this.Eq(Document.pageText("{title} p{page}/{pages}", parsed, 3, 4),
+                "Test p3/4", "page numbers are physical");
+
+        const texts = (page) => {
+            const out = [];
+            const p = {
+                set Color(value) { }, set LineWidth(value) { },
+                set Font(value) { },
+                Push() { }, Pop() { },
+                Translate() { }, Scale() { }, Rotate() { },
+                ClipRectangle() { }, MoveTo() { }, LineTo() { }, Stroke() { },
+                TextWidth(text) { return String(text).length * 10; },
+                TextHeight() { return 20; },
+                Text(text) { out.push(text); }
+            };
+            Pdf.drawPage(p, parsed, page, 600, 850, this.engine);
+            return out;
+        };
+        const cover = texts(1);
+        const blank = texts(2);
+        const index = texts(3);
+        const content = texts(4);
+        this.Check(cover.indexOf("Test / 1") < 0 &&
+                   cover.indexOf("Page 1 of 4") < 0 &&
+                   cover.indexOf("Custom 1") >= 0,
+                   "the cover drops header and footer but keeps the repeated text: " +
+                   cover.join(" | "));
+        this.Check(blank.indexOf("Test / 2") < 0 &&
+                   blank.indexOf("Page 2 of 4") < 0,
+                   "the blank page drops header and footer: " +
+                   blank.join(" | "));
+        this.Check(index.indexOf("Test / 3") < 0 &&
+                   index.indexOf("Page 3 of 4") >= 0 &&
+                   index.indexOf("Custom 3") >= 0,
+                   "the index has only its footer: " + index.join(" | "));
+        this.Check(content.indexOf("Test / 4") >= 0 &&
+                   content.indexOf("Page 4 of 4") >= 0,
+                   "page 4 has header and footer: " + content.join(" | "));
+    }
+
+    /* Numbering can start on a later page with a chosen first number;
+     * pages before it skip page-number placeholders while title-only
+     * header/footer text still shows. */
+    testPageNumberStart() {
+        const document = this.doc();
+        for (let i = 0; i < 4; i++)
+            Document.addPage(document);
+        document.header = { enabled: true, text: "{title} / {page}",
+                            align: "right" };
+        document.footer = { enabled: true, text: "Page {page} of {pages}",
+                            align: "center" };
+        document.pageNumberFrom = 3;
+        document.pageNumberStart = 1;
+        document.regions.push({
+            type: "text", source: "Custom {page}", style: "body",
+            page: 1, x: 48, y: 30, width: 200, height: 20, repeat: true
+        });
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.pageNumberFrom, 3, "the numbering start round-trips");
+        this.Eq(parsed.pageNumberStart, 1, "the first number round-trips");
+        this.Eq(Document.pageNumberFromValue(0), 1);
+        this.Eq(Document.pageNumberFromValue("text"), 1);
+        this.Eq(Document.pageNumberFromValue(99999), 9999);
+        this.Eq(Document.pageNumberStartValue(-1), 0);
+        this.Eq(Document.pageNumberStartValue("text"), 1);
+        this.Eq(Document.pageNumberStartValue(99999), 9999);
+        this.Eq(Document.pageText("{title} p{page}/{pages}", parsed, 3, 5),
+                "Test p1/3", "page 3 is number 1 of 3 numbered pages");
+        this.Eq(Document.pageText("{title} p{page}/{pages}", parsed, 5, 5),
+                "Test p3/3");
+        this.Eq(Document.showsPageNumberOn(parsed, 2), false);
+        this.Eq(Document.showsPageNumberOn(parsed, 3), true);
+        this.Check(Document.hasPageNumberPlaceholder("x {page}") &&
+                   Document.hasPageNumberPlaceholder("x {pages}") &&
+                   !Document.hasPageNumberPlaceholder("x {title}"));
+
+        const texts = (page) => {
+            const out = [];
+            const p = {
+                set Color(value) { }, set LineWidth(value) { },
+                set Font(value) { },
+                Push() { }, Pop() { },
+                Translate() { }, Scale() { }, Rotate() { },
+                ClipRectangle() { }, MoveTo() { }, LineTo() { }, Stroke() { },
+                TextWidth(text) { return String(text).length * 10; },
+                TextHeight() { return 20; },
+                Text(text) { out.push(text); }
+            };
+            Pdf.drawPage(p, parsed, page, 600, 850, this.engine);
+            return out;
+        };
+        const cover = texts(1);
+        const front = texts(2);
+        const index = texts(3);
+        const last = texts(5);
+        this.Check(cover.indexOf("Test / -1") < 0 &&
+                   cover.indexOf("Page -1 of 3") < 0 &&
+                   cover.indexOf("Custom -1") < 0,
+                   "before numbering, page-number text is skipped: " +
+                   cover.join(" | "));
+        this.Check(front.indexOf("Page 0 of 3") < 0 &&
+                   front.indexOf("Custom 0") < 0,
+                   "page 2 also skips page numbers: " + front.join(" | "));
+        this.Check(index.indexOf("Test / 1") >= 0 &&
+                   index.indexOf("Page 1 of 3") >= 0 &&
+                   index.indexOf("Custom 1") >= 0,
+                   "page 3 prints 1 of 3: " + index.join(" | "));
+        this.Check(last.indexOf("Test / 3") >= 0 &&
+                   last.indexOf("Page 3 of 3") >= 0 &&
+                   last.indexOf("Custom 3") >= 0,
+                   "page 5 prints 3 of 3: " + last.join(" | "));
+        this.Check(Pdf.repeatedRegion(parsed.regions[0], parsed, 2, 5) === null,
+                   "repeated page-number text is hidden before numbering");
+        this.Eq(Pdf.repeatedRegion(parsed.regions[0], parsed, 3, 5).source,
+                "Custom 1");
+        parsed.header.text = "{title}";
+        parsed.footer.text = "Footer";
+        const titled = texts(1);
+        this.Check(titled.indexOf("Test") >= 0 &&
+                   titled.indexOf("Footer") >= 0,
+                   "header/footer text without page placeholders still shows: " +
+                   titled.join(" | "));
+    }
+
     testTextStyles() {
         const document = this.doc();
         this.Eq(document.textStyles.body.size, 11);
@@ -5484,7 +5642,8 @@ class MathPaperTest extends Test {
          * the header and its rule. */
         const margins = Document.marginsOf(document);
         this.Eq(title.y, margins.top);
-        this.Eq(Document.contentTop(document), margins.top + 10);
+        this.Eq(Document.contentTop(document), margins.top,
+                "content starts at the top margin, with the title");
         this.Eq(Document.titleText(document), "A paper");
 
         /* A paper saved with the old title at y 10 moves it down, and what
@@ -5891,7 +6050,7 @@ class MathPaperTest extends Test {
         const context = {
             page: { width: 595.28, height: 841.89 },
             margins: { top: 48, right: 48, bottom: 48, left: 48 },
-            contentTop: 58, threshold: 6, gap: 8, grid: 0,
+            threshold: 6, gap: 8, grid: 0,
             others: [{ x: 120, y: 200, width: 100, height: 30 }]
         };
         const box = (x, y) => ({ x: x, y: y, width: 80, height: 20 });
@@ -5921,9 +6080,30 @@ class MathPaperTest extends Test {
         /* The right edges line up. */
         s = Document.snapMove(box(143, 400), context);
         this.Eq(s.x, 140);
-        /* The first line of content. */
+        /* The top margin's line is the one content line for every region;
+         * there is no hidden line ten points below it. */
+        s = Document.snapMove(box(300, 50), context);
+        this.Eq(s.y, 48, "the top margin's line");
+        s = Document.snapMove(box(300, 58), context);
+        this.Eq(s.y, 48, "the old content offset is not a guide");
         s = Document.snapMove(box(300, 64), context);
-        this.Eq(s.y, 58);
+        this.Eq(s.y, 64, "beyond the margin's reach the region is free");
+        /* A region dragged to the corner meets both margin lines. */
+        s = Document.snapMove(box(55, 50), context);
+        this.Eq(s.x, 48);
+        this.Eq(s.y, 48);
+        this.Check(s.guides.length === 2 && s.guides[1].at === 48,
+                   JSON.stringify(s.guides));
+        /* A gap above a region below never pulls a body region into the
+         * top margin: the top line wins instead. */
+        const nearTop = { ...context,
+                          others: [{ x: 48, y: 110, width: 200, height: 22 }] };
+        s = Document.snapMove({ x: 48, y: 50, width: 200, height: 56 },
+                              nearTop);
+        this.Eq(s.y, 48, "the top line, not the gap above the next region");
+        const topGuide = s.guides.find((guide) => guide.axis === "y");
+        this.Check(topGuide && topGuide.at === 48,
+                   JSON.stringify(s.guides));
         /* Nothing near: where the drag put it, no guide. */
         s = Document.snapMove(box(300, 500), context);
         this.Eq(s.x, 300);
@@ -6891,9 +7071,596 @@ class MathPaperTest extends Test {
         const tex = Latex.document(document);
         this.Check(tex.indexOf("\\newpage") > 0, tex);
 
+        const placed = this.doc();
+        placed.regions.push({ type: "text", source: "One", page: 1,
+                              x: 48, y: 60, width: 300, height: 20 });
+        placed.regions.push({ type: "text", source: "Two", page: 2,
+                              x: 48, y: 60, width: 300, height: 20 });
+        const placedTex = Latex.document(placed);
+        this.Check(placedTex.indexOf("Two") >
+                   placedTex.indexOf("\\newpage"), placedTex);
+
+        const anchored = this.doc();
+        anchored.regions.push({ type: "pagebreak", page: 2, x: 48, y: 58,
+                                width: 400, height: 0 });
+        anchored.regions.push({ type: "math", source: "1 + 1", page: 2,
+                                x: 48, y: 66, width: 300, height: 30 });
+        this.Eq(Document.prunePageAnchors(anchored), 1);
+        this.Eq(anchored.regions.length, 1);
+        this.Eq(anchored.regions[0].type, "math");
+        const empty = this.doc();
+        empty.regions.push({ type: "pagebreak", page: 2, x: 48, y: 58,
+                             width: 400, height: 0 });
+        this.Eq(Document.prunePageAnchors(empty), 0);
+        this.Eq(empty.regions.length, 1);
+
         const payload = Document.regionPayload(document.regions[1]);
         const copy = Document.regionFromPayload(payload);
         this.Eq(copy.type, "pagebreak");
+    }
+
+    testTextFlow() {
+        const document = this.doc();
+        const long = [];
+        for (let i = 0; i < 12; i++)
+            long.push("Line " + (i + 1) + " of a story that must flow across two frames.");
+        document.regions.push({
+            type: "text", source: long.join("\n"), style: "body",
+            align: "left", rich: false, page: 1, x: 48, y: 60,
+            width: 220, height: 48
+        });
+        document.regions.push({
+            type: "text", source: "", style: "body", align: "left",
+            rich: false, page: 2, x: 48, y: 60, width: 220, height: 20
+        });
+        const first = document.regions[0], second = document.regions[1];
+        const linked = TextFlow.link(document, 0, 1);
+        this.Check(linked !== null, "two text regions link");
+        this.Check(!!first.id && first.next === second.id && !!second.id,
+                   JSON.stringify([first.id, first.next, second.id]));
+        this.Eq(second.source, "", "the continuation keeps no second source");
+
+        TextFlow.resolve(document);
+        this.Check(first._flow && !first._flow.last &&
+                   first._flow.start === 0 && first._flow.end > 0,
+                   JSON.stringify(first._flow && {
+                       start: first._flow.start, end: first._flow.end }));
+        this.Check(second._flow && second._flow.last &&
+                   second._flow.start === first._flow.end &&
+                   second._flow.end === long.join("\n").length,
+                   JSON.stringify(second._flow && {
+                       start: second._flow.start, end: second._flow.end }));
+        this.Eq(first._flow.model.text + second._flow.model.text,
+                long.join("\n"), "the frames cover the story in order");
+
+        const height = Pdf.height(second, 220, document.mathStyles,
+                                  document.textStyles);
+        this.Check(height > 20, "the last frame measures its remainder");
+        const drawn = [];
+        const painter = {
+            set Color(value) { }, get Color() { return "#000000"; },
+            set Font(value) { }, get Font() { return "Cantarell 11"; },
+            Text(text) { drawn.push(String(text)); }
+        };
+        Pdf.draw(painter, second, 0, 220, null, 0, document.mathStyles,
+                 document.textStyles);
+        const shown = drawn.join(" ");
+        this.Check(shown.indexOf("Line 12") >= 0 &&
+                   shown.indexOf("Line 1 ") < 0,
+                   "the continuation draws its own part of the story: " +
+                   shown);
+        const sampleSource = "one\ntwo\nthree\nfour";
+        const sampleLayout = Pdf.textLayout(
+            { type: "text", style: "body", align: "left", rich: false },
+            200, document.textStyles, Rich.parse(sampleSource, false), null,
+            document.mathStyles);
+        this.Eq(Pdf.textFitOffset(sampleLayout, 13), 0,
+                "less than a line fits nothing");
+        this.Eq(Pdf.textFitOffset(sampleLayout, 14), 4,
+                "one line ends where the second starts");
+        this.Eq(Pdf.textFitOffset(sampleLayout, 27), 4,
+                "the cut stays on a line boundary");
+        this.Eq(Pdf.textFitOffset(sampleLayout, 28), 8,
+                "two whole lines fit");
+        this.Eq(Pdf.textFitOffset(sampleLayout, 42), 14,
+                "three whole lines fit");
+        this.Eq(Pdf.textFitOffset(sampleLayout, 56), 18,
+                "the whole block fits");
+
+        const richModel = Rich.parse("**ab** $x$ [cd](u)\nef", true);
+        const slice = Rich.slice(richModel, 3, 10);
+        this.Eq(slice.text, richModel.text.slice(3, 10),
+                "a rich slice keeps its text range");
+        this.Check(slice.maths.length === 1 && slice.links.length === 1,
+                   JSON.stringify(slice));
+
+        const before = first.source;
+        this.Check(TextFlow.unlinkBefore(document, 1),
+                   "the chain splits before the continuation");
+        this.Check(!first.next && second.source.length > 0 &&
+                   second._flow === undefined,
+                   JSON.stringify([first.next, second.source.length]));
+        TextFlow.resolve(document);
+        this.Eq(Rich.parse(first.source, false).text +
+               Rich.parse(second.source, false).text,
+               Rich.parse(before, false).text,
+               "separating keeps every word");
+
+        /* Removing the head hands the story to its successor. */
+        document.regions[0].source = before;
+        document.regions[1].source = "";
+        TextFlow.link(document, 0, 1);
+        TextFlow.detach(document, 0);
+        document.regions.splice(0, 1);
+        this.Eq(document.regions[0].source, before,
+                "detaching the head moves the story to the next frame");
+        TextFlow.resolve(document);
+        this.Check(!document.regions[0]._flow,
+                   "a single frame is a standalone text region");
+    }
+
+    /* Joining text frames puts their stories into one chain in reading
+     * order; the first keeps the concatenated story and each later frame
+     * becomes a continuation. */
+    testJoinTextFrames() {
+        const document = this.doc();
+        document.regions.push(
+            { type: "text", source: "Second", style: "body", align: "left",
+              page: 2, x: 48, y: 60, width: 200, height: 20 },
+            { type: "text", source: "Third", style: "body", align: "left",
+              page: 1, x: 48, y: 160, width: 200, height: 20 },
+            { type: "text", source: "First", style: "body", align: "left",
+              page: 1, x: 48, y: 60, width: 200, height: 20 }
+        );
+        const joined = TextFlow.join(document, [0, 1, 2]);
+        this.Check(!!joined, "three standalone frames join");
+        if (!joined)
+            return;
+        this.Eq(joined.head, 2, "the first frame in reading order is the head");
+        this.Eq(joined.count, 3);
+        const first = document.regions[2], third = document.regions[1],
+              second = document.regions[0];
+        this.Eq(first.source, "First\nThird\nSecond",
+                "the stories are concatenated in reading order");
+        this.Eq(third.source, "");
+        this.Eq(second.source, "");
+        this.Check(first.next === third.id && third.next === second.id &&
+                   !second.next,
+                   JSON.stringify([first.next, third.id, third.next,
+                                   second.id, second.next]));
+        this.Check(first.story === third.story &&
+                   third.story === second.story &&
+                   !!Document.storyOf(document, first),
+                   JSON.stringify([first.story, third.story, second.story]));
+        TextFlow.resolve(document);
+        this.Eq(first._flow.model.text + third._flow.model.text +
+                second._flow.model.text,
+                "First\nThird\nSecond",
+                "the joined chain slices the whole story");
+        this.Check(TextFlow.join(document, [2, 1]) === null,
+                   "frames already in one story are refused");
+
+        const lines = this.doc();
+        lines.regions.push(
+            { type: "text", source: "One\n", style: "body", align: "left",
+              page: 1, x: 48, y: 60, width: 200, height: 20 },
+            { type: "text", source: "Two", style: "body", align: "left",
+              page: 1, x: 48, y: 100, width: 200, height: 20 }
+        );
+        TextFlow.join(lines, [0, 1]);
+        this.Eq(lines.regions[0].source, "One\nTwo",
+                "an existing newline is not doubled between stories");
+    }
+
+    /* A text frame's style and alignment belong to its whole story: change
+     * one frame of a shared story and every frame follows. */
+    testStoryStyleShared() {
+        const document = this.doc();
+        document.regions.push(
+            { type: "text", source: "Shared story", style: "body",
+              align: "left", page: 1, x: 48, y: 60, width: 200, height: 30,
+              id: "a", next: "b" },
+            { type: "text", source: "", style: "body", align: "left",
+              page: 2, x: 48, y: 60, width: 200, height: 30, id: "b" },
+            { type: "text", source: "Alone", style: "body", align: "left",
+              page: 2, x: 48, y: 120, width: 200, height: 30 }
+        );
+        TextFlow.resolve(document);
+        this.Eq(TextFlow.setStoryStyle(document, 1, "heading"), true,
+                "changing the continuation's style changes the story");
+        this.Eq(document.regions[0].style, "heading");
+        this.Eq(document.regions[1].style, "heading");
+        this.Eq(document.regions[2].style, "body",
+                "a standalone frame is not touched");
+        this.Eq(TextFlow.setStoryStyle(document, 0, "heading"), false,
+                "setting the style already shared reports no change");
+        this.Eq(TextFlow.setStoryAlign(document, 0, "center"), true,
+                "alignment also travels through the story");
+        this.Eq(document.regions[0].align, "center");
+        this.Eq(document.regions[1].align, "center");
+        this.Eq(document.regions[2].align, "left");
+        this.Eq(TextFlow.setStoryAlign(document, 1, "center"), false);
+        this.Eq(TextFlow.setStoryStyle(document, 2, "heading"), true,
+                "a standalone frame changes only itself");
+        this.Eq(document.regions[0].align, "center");
+        this.Eq(document.regions[2].style, "heading");
+    }
+
+    testGuidesAndSnap() {
+        const document = this.doc();
+        document.guides = [{ axis: "x", at: 100 }, { axis: "y", at: 200 },
+                           { axis: "x", at: 100 }, { axis: "bad", at: 5 }];
+        document.guidesVisible = false;
+        document.baselineGrid = { show: true, step: 12 };
+        document.snap = { margins: false, objects: true, grid: false,
+                          guides: true };
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(Document.guidesVisibleOf(parsed), false,
+                "the guides visibility round-trips");
+        this.Eq(parsed.guides.length, 2, "guides normalize and deduplicate");
+        this.Eq(parsed.guides[0].axis, "x");
+        this.Eq(parsed.guides[0].at, 100);
+        this.Eq(Document.baselineGridOf(parsed).show, true);
+        this.Eq(Document.baselineGridOf(parsed).step, 12);
+        const snap = Document.snapOf(parsed);
+        this.Eq(snap.margins, false);
+        this.Eq(snap.objects, true);
+        this.Eq(snap.grid, false);
+        this.Eq(snap.guides, true);
+
+        const context = {
+            page: { width: 595.28, height: 841.89 },
+            margins: { top: 48, right: 48, bottom: 48, left: 48 },
+            threshold: 6, gap: 8, grid: 0,
+            guides: [{ axis: "x", at: 120 }, { axis: "y", at: 200 }],
+            snap: { margins: true, objects: true, grid: true, guides: true },
+            others: [{ x: 300, y: 300, width: 100, height: 30 }]
+        };
+        const box = (x, y, width, height) =>
+            ({ x: x, y: y, width: width === undefined ? 80 : width,
+               height: height === undefined ? 20 : height });
+        let result = Document.snapMove(box(118, 198), context);
+        this.Eq(result.x, 120, "a vertical guide takes the left edge");
+        this.Eq(result.y, 200, "a horizontal guide takes the top edge");
+        this.Check(result.guides.some((g) => g.axis === "x" && g.at === 120) &&
+                   result.guides.some((g) => g.axis === "y" && g.at === 200),
+                   JSON.stringify(result.guides));
+        result = Document.snapMove(box(120, 500), context);
+        this.Eq(result.x, 120, "the right edge can meet a vertical guide");
+        context.guides = [{ axis: "x", at: 200 }];
+        result = Document.snapMove(box(118, 500), context);
+        this.Eq(result.x, 120, "right edge at 200 keeps width 80");
+        context.snap.guides = false;
+        result = Document.snapMove(box(118, 500), context);
+        this.Eq(result.x, 118, "snap to guides off leaves the box free");
+        context.snap.guides = true;
+        context.snap.margins = false;
+        result = Document.snapMove(box(50, 500), context);
+        this.Eq(result.x, 50, "snap to margins off leaves the margin free");
+        context.snap.margins = true;
+        context.snap.objects = false;
+        result = Document.snapMove(box(298, 500), context);
+        this.Eq(result.x, 298, "snap to regions off ignores another region");
+        context.snap.objects = true;
+        result = Document.snapMove(box(298, 500), context);
+        this.Eq(result.x, 300, "snap to regions on meets another region");
+        context.guides = [];
+        context.others = [];
+        context.snap.grid = true;
+        context.grid = 14.17;
+        result = Document.snapMove(box(302, 500), context);
+        this.Check(Math.abs(result.x - (48 + 18 * 14.17)) < 1e-9,
+                   String(result.x));
+        context.snap.grid = false;
+        result = Document.snapMove(box(302, 500), context);
+        this.Eq(result.x, 302, "snap to grid off leaves the box free");
+        context.grid = 0;
+        context.baseline = 12;
+        context.snap.grid = true;
+        result = Document.snapMove(box(300, 70), context);
+        this.Eq(result.y, 72, "the baseline grid takes the top edge");
+        context.snap.grid = false;
+        result = Document.snapMove(box(300, 70), context);
+        this.Eq(result.y, 70, "baseline snap follows the grid switch");
+        context.snap.grid = true;
+        context.guides = [{ axis: "x", at: 140 }];
+        this.Eq(Document.snapRight(138, context).right, 140,
+                "a resized right edge meets a vertical guide");
+        context.snap.guides = false;
+        this.Eq(Document.snapRight(138, context).guide, null);
+    }
+
+    testTextFrameOptions() {
+        const document = this.doc();
+        const long = [];
+        for (let i = 0; i < 12; i++)
+            long.push("Line " + (i + 1) + " of a fixed text frame that overflows.");
+        document.regions.push({
+            type: "text", source: long.join("\n"), style: "body",
+            align: "left", rich: false, page: 1, x: 48, y: 48,
+            width: 150, height: 60,
+            inset: { top: 10, right: 8, bottom: 6, left: 12 },
+            heightMode: "fixed"
+        });
+        const parsed = Document.parse(document.toJSON());
+        const region = parsed.regions[0];
+        this.Eq(region.heightMode, "fixed");
+        this.Eq(region.inset.top, 10);
+        this.Eq(region.inset.right, 8);
+        this.Eq(region.inset.bottom, 6);
+        this.Eq(region.inset.left, 12);
+        const source = Rich.parse(region.source, false);
+        const layout = Pdf.textLayout(region, 150, parsed.textStyles,
+                                      source, null, parsed.mathStyles);
+        this.Eq(layout.left, 12, "the inset moves the text right");
+        this.Eq(layout.width, 130, "the inset narrows the measured column");
+        this.Check(layout.top >= 10, "the inset moves the text down");
+        TextFlow.resolve(parsed);
+        this.Check(region._flow && region._flow.fixed &&
+                   region._flow.overflow > 0 &&
+                   region._flow.model.text.length < region.source.length,
+                   JSON.stringify(region._flow && {
+                       overflow: region._flow.overflow,
+                       shown: region._flow.model.text.length,
+                       all: region.source.length }));
+        const measured = Pdf.height(region, 150, parsed.mathStyles,
+                                    parsed.textStyles);
+        this.Check(measured >= 10 + 6, String(measured));
+
+        const aligned = this.doc();
+        aligned.regions.push({
+            type: "text", source: "Short", style: "body", align: "left",
+            rich: false, page: 1, x: 48, y: 48, width: 200, height: 120,
+            valign: "bottom", heightMode: "fixed",
+            inset: { top: 10, right: 0, bottom: 6, left: 0 }
+        });
+        const alignedParsed = Document.parse(aligned.toJSON());
+        const alignedRegion = alignedParsed.regions[0];
+        this.Eq(alignedRegion.valign, "bottom");
+        const alignedLayout = Pdf.textLayout(
+            alignedRegion, 200, alignedParsed.textStyles,
+            Rich.parse("Short", false), null, alignedParsed.mathStyles);
+        this.Check(alignedLayout.valign > 0,
+                   "bottom alignment leaves the spare height above the text: " +
+                   alignedLayout.valign);
+
+        const key = Document.regionKey(region);
+        region.inset = { top: 20, right: 0, bottom: 0, left: 0 };
+        region.valign = "middle";
+        this.Eq(Document.regionKey(region), key,
+                "frame inset and alignment do not invalidate a calculation");
+    }
+
+    testPagesAndStories() {
+        const document = this.doc();
+        this.Eq(Document.pageCount(document), 1);
+        document.regions.push({ type: "text", source: "One", style: "body",
+                                page: 1, x: 48, y: 60, width: 200, height: 20 });
+        this.Eq(Document.addPage(document), 2);
+        this.Eq(Document.pageCount(document), 2);
+        this.Eq(document.pages.length, 2);
+        document.regions.push({ type: "text", source: "Two", style: "body",
+                                page: 2, x: 48, y: 60, width: 200, height: 20 });
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.pages.length, 2, "pages round-trip");
+        this.Eq(parsed.stories.length, 2, "one story per text frame");
+        this.Eq(parsed.regions[0].story, parsed.stories[0].id);
+        this.Eq(parsed.stories[0].source, "One");
+        this.Eq(parsed.stories[1].source, "Two");
+
+        this.Eq(Document.addPage(parsed, 1), 2, "a page inserted after page 1");
+        this.Eq(Document.pageCount(parsed), 3);
+        this.Eq(parsed.regions[1].page, 3, "later regions move down a page");
+        this.Check(Document.removePage(parsed, 2), "the empty page is removed");
+        this.Eq(Document.pageCount(parsed), 2);
+        this.Eq(parsed.regions[1].page, 2, "later regions move back up");
+        this.Check(Document.removePage(parsed, 2), "a page with a region goes");
+        this.Eq(parsed.regions.length, 1);
+        this.Eq(Document.pageCount(parsed), 1);
+
+        const chain = Document.parse(JSON.stringify({
+            format: "bintana-mathpaper/1",
+            regions: [
+                { type: "text", source: "Hello", rich: true, style: "body",
+                  page: 1, x: 48, y: 60, width: 100, height: 30,
+                  id: "a", next: "b" },
+                { type: "text", source: "", rich: false, style: "body",
+                  page: 2, x: 48, y: 60, width: 100, height: 30, id: "b" }
+            ]
+        }));
+        this.Eq(chain.stories.length, 1, "a linked chain is one story");
+        this.Eq(chain.regions[0].story, chain.regions[1].story);
+        this.Eq(chain.stories[0].source, "Hello");
+        this.Eq(chain.stories[0].rich, true);
+        const saved = JSON.parse(chain.toJSON());
+        this.Check(Array.isArray(saved.pages) && saved.pages.length === 2,
+                   JSON.stringify(saved.pages));
+        this.Check(saved.stories.some((s) => s.id === chain.stories[0].id &&
+                                            s.source === "Hello"),
+                   JSON.stringify(saved.stories));
+        const again = Document.parse(chain.toJSON());
+        this.Eq(again.regions[0].source, "Hello");
+        this.Eq(again.stories[0].source, "Hello");
+
+        const moved = this.doc();
+        moved.pages = [{ id: "a" }, { id: "b" }, { id: "c" }];
+        moved.regions.push({ type: "math", source: "1", page: 1,
+                             x: 48, y: 48, width: 100, height: 20 });
+        moved.regions.push({ type: "math", source: "2", page: 2,
+                             x: 48, y: 48, width: 100, height: 20 });
+        moved.regions.push({ type: "math", source: "3", page: 3,
+                             x: 48, y: 48, width: 100, height: 20 });
+        this.Check(Document.movePage(moved, 3, 1),
+                   "the third page moves to the front");
+        this.Eq(moved.pages.map((page) => page.id).join(","), "c,a,b");
+        this.Eq(moved.regions[0].page, 2, "old page 1 is now 2");
+        this.Eq(moved.regions[1].page, 3, "old page 2 is now 3");
+        this.Eq(moved.regions[2].page, 1, "old page 3 is now 1");
+    }
+
+    /* One region repeated on every page is drawn at its own place on each
+     * page without becoming a page master or a copy per page. */
+    testRepeatRegion() {
+        const document = this.doc();
+        Document.addPage(document);
+        const repeated = { type: "separator", page: 1, x: 48, y: 100,
+                           width: 200, height: 2, repeat: true };
+        const once = { type: "separator", page: 1, x: 48, y: 200,
+                       width: 200, height: 2 };
+        document.regions.push(repeated, once);
+        this.Check(Document.repeatsOnFollowingPages(repeated),
+                   "an ordinary region repeats");
+        this.Check(!Document.repeatsOnFollowingPages(once),
+                   "a plain region stays on its page");
+        this.Check(!Document.repeatsOnFollowingPages({ type: "pagebreak",
+                                                       repeat: true }),
+                   "a page break never repeats");
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions[0].repeat, true, "repeat round-trips");
+        this.Check(parsed.regions[1].repeat === undefined,
+                   "an ordinary region has no repeat flag");
+        this.Check(Document.repeatsOnFollowingPages(parsed.regions[0]));
+        const key = Document.regionKey(parsed.regions[1]);
+        const resultKey = Document.resultKey(parsed.regions[1]);
+        parsed.regions[1].repeat = true;
+        this.Eq(Document.regionKey(parsed.regions[1]), key,
+                "repeating does not invalidate a result");
+        this.Eq(Document.resultKey(parsed.regions[1]), resultKey,
+                "repeating leaves a result current");
+        delete parsed.regions[1].repeat;
+
+        parsed.header.enabled = false;
+        parsed.footer.enabled = false;
+        parsed.watermark.enabled = false;
+        parsed.grid.show = false;
+        const draw = (page) => {
+            const out = [];
+            let from = null;
+            const p = {
+                Push() { }, Pop() { },
+                Translate() { }, Scale() { },
+                MoveTo(x, y) { from = [x, y]; },
+                LineTo(x, y) {
+                    if (from)
+                        out.push({ x0: from[0], y0: from[1], x1: x, y1: y });
+                    from = null;
+                },
+                Stroke() { }
+            };
+            Pdf.drawPage(p, parsed, page, 600, 850, this.engine);
+            return out;
+        };
+        const onLine = (lines, y) => lines.some((line) =>
+            Math.abs(line.y0 - y) < 1e-9 && Math.abs(line.y1 - y) < 1e-9);
+        const first = draw(1);
+        const second = draw(2);
+        this.Check(onLine(first, 101) && onLine(first, 201),
+                   "page 1 draws the repeated and the ordinary rule");
+        this.Check(onLine(second, 101) && !onLine(second, 201),
+                   "page 2 draws only the repeated rule");
+
+        const templated = this.doc();
+        Document.addPage(templated);
+        templated.header.enabled = false;
+        templated.footer.enabled = false;
+        templated.watermark.enabled = false;
+        templated.grid.show = false;
+        templated.regions.push({
+            type: "text", source: "Page {page} of {pages}", style: "body",
+            page: 1, x: 48, y: 30, width: 200, height: 20, repeat: true
+        });
+        const header = templated.regions[0];
+        this.Eq(Pdf.repeatedRegion(header, templated, 2, 2).source,
+                "Page 2 of 2", "a repeated text fills in this page");
+        this.Eq(header.source, "Page {page} of {pages}",
+                "the saved region keeps its template");
+        const drawText = (page) => {
+            const texts = [];
+            const p = {
+                set Color(value) { }, set LineWidth(value) { },
+                set Font(value) { },
+                Push() { }, Pop() { },
+                Translate() { }, Scale() { },
+                MoveTo() { }, LineTo() { }, Stroke() { },
+                Text(text) { texts.push(text); }
+            };
+            Pdf.drawPage(p, templated, page, 600, 850, this.engine);
+            return texts;
+        };
+        this.Check(drawText(1).indexOf("Page 1 of 2") >= 0,
+                   "the repeated text prints the first page number");
+        this.Check(drawText(2).indexOf("Page 2 of 2") >= 0,
+                   "the repeated text prints the second page number");
+    }
+
+    /* A repeated region covers its own page and the pages after it, and an
+     * optional `repeatUntilPage` stops it on a later page. */
+    testRepeatFollowingPages() {
+        const document = this.doc();
+        Document.addPage(document);
+        Document.addPage(document);
+        Document.addPage(document);
+        document.header.enabled = false;
+        document.footer.enabled = false;
+        document.watermark.enabled = false;
+        document.grid.show = false;
+        document.regions.push({
+            type: "separator", page: 2, x: 48, y: 100, width: 200,
+            height: 2, repeat: true, repeatUntilPage: 3
+        });
+        const parsed = Document.parse(document.toJSON());
+        const region = parsed.regions[0];
+        this.Eq(region.repeatUntilPage, 3, "the repeat end round-trips");
+        this.Eq(region.page, 2, "the region keeps its own page");
+        this.Eq(Document.repeatUntilPageValue(0), 0);
+        this.Eq(Document.repeatUntilPageValue("text"), 0);
+        this.Eq(Document.repeatUntilPageValue(99999), 9999);
+        this.Eq(Document.repeatsOnPage(region, 1), false,
+                "a repeated region does not draw before its own page");
+        this.Eq(Document.repeatsOnPage(region, 2), true);
+        this.Eq(Document.repeatsOnPage(region, 3), true);
+        this.Eq(Document.repeatsOnPage(region, 4), false,
+                "until page 3 stops it afterwards");
+        const key = Document.regionKey(region);
+        region.repeatUntilPage = 4;
+        this.Eq(Document.regionKey(region), key,
+                "changing Until page does not invalidate a result");
+        region.repeatUntilPage = 3;
+        const draw = (page) => {
+            const out = [];
+            let from = null;
+            const p = {
+                Push() { }, Pop() { },
+                Translate() { }, Scale() { },
+                MoveTo(x, y) { from = [x, y]; },
+                LineTo(x, y) {
+                    if (from)
+                        out.push({ x0: from[0], y0: from[1], x1: x, y1: y });
+                    from = null;
+                },
+                Stroke() { }
+            };
+            Pdf.drawPage(p, parsed, page, 600, 850, this.engine);
+            return out;
+        };
+        const onLine = (lines, y) => lines.some((line) =>
+            Math.abs(line.y0 - y) < 1e-9 && Math.abs(line.y1 - y) < 1e-9);
+        this.Check(!onLine(draw(1), 101) && onLine(draw(2), 101) &&
+                   onLine(draw(3), 101) && !onLine(draw(4), 101),
+                   "only its own page through Until page draw the rule");
+        delete parsed.regions[0].repeatUntilPage;
+        this.Eq(Document.repeatsOnPage(parsed.regions[0], 4), true,
+                "without Until page it runs to the last page");
+
+        parsed.regions.push({
+            type: "text", source: "Desde {page}/{pages}", style: "body",
+            page: 3, x: 48, y: 30, width: 200, height: 20, repeat: true
+        });
+        const fromThree = Document.parse(parsed.toJSON());
+        this.Eq(fromThree.regions[1].page, 3);
+        this.Eq(Document.repeatsOnPage(fromThree.regions[1], 2), false);
+        this.Eq(Pdf.repeatedRegion(fromThree.regions[1], fromThree, 3, 4).source,
+                "Desde 3/4");
     }
 
     testPageMap() {

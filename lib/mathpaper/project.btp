@@ -22,6 +22,7 @@
     "Minerr.js",
     "SolveBlock.js",
     "Pdf.js",
+    "TextFlow.js",
     "Data.js",
     "Tabular.js",
     "RegionSelection.js",
