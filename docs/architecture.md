@@ -1617,7 +1617,8 @@ and image) shows the eight around its box from `SheetGeometry.sheetHandlePoints`
 auto-height text leaves out the top and bottom middle handles because its
 height follows the wrapped text — fixed-height text and linked frames before
 the last keep all eight.  Any side or corner drag resizes, and its moved
-edges snap by `snapEdge`; the arrows nudge it
+edges snap by `snapEdge`; the drag minimum is 80×60 points except a
+separator's height, which can shrink to 8 points.  The arrows nudge it
 (`nudgeSelected`, one undo step per run of presses), Ctrl+arrows turn a 3D
 plot (`turnSelected`: its `view` from `Plot3D.chooseView`, 5° or 15°, the
 figure drawn as a draft straight to the sheet while `_plot3dTurning` is set

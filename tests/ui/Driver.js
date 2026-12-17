@@ -2669,6 +2669,32 @@ function* phaseRegions(form) {
     eq("the separator has its label", form.regionLabel(separator), "Separator");
     eq("the separator measures 16 points in flow", Pdf.height({ type: "separator" }), 16);
 
+    /* A separator can be shortened vertically: its minimum height is meant
+     * for a rule, not the 60 points used for plots and frames. */
+    const sepIndex = form.file.document.regions.indexOf(separator);
+    form.pageSelection = sepIndex;
+    form.updateSelectionInfo();
+    separator.x = 48;
+    separator.y = 200;
+    separator.width = 200;
+    separator.height = 30;
+    form.renderPageView();
+    yield;
+    const sepBox = form.sheetRect(sepIndex);
+    const sepMidX = sepBox.x + sepBox.width / 2;
+    const sepBottom = sepBox.y + sepBox.height;
+    form.PageCanvas_MouseDown(sepMidX, sepBottom, 1, false, false);
+    form.PageCanvas_MouseMove(sepMidX,
+                              sepBottom - 20 * form.sheetZoom(), 1,
+                              false, false);
+    form.PageCanvas_MouseUp(sepMidX,
+                            sepBottom - 20 * form.sheetZoom(), 1,
+                            false, false);
+    yield;
+    check("a separator can be shortened vertically",
+          Math.abs(separator.height - 10) < 0.6,
+          String(separator.height));
+
     /* Pasting anchors at the clicked sheet point instead of below the
      * original: a left click arms the crosshair, a right click its menu. */
     const payload = Document.regionPayload(form.file.document.regions[index]);

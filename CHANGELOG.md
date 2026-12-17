@@ -13,7 +13,9 @@
   including top/bottom snapping for fixed-height text.  Fixed-height
   standalone text now accepts vertical resizing too.  Covered by `snapEdge`
   in `testGuidesAndSnap`, eight plot handles in `commands`, and corner/edge
-  handles, left snap and fixed-height bottom snap in `guides`.
+  handles, left snap and fixed-height bottom snap in `guides`.  A separator
+  can shrink vertically down to 8 points instead of stopping at the
+  60-point minimum used for plots and frames.
 - **Frames snap by their visible outer border.**  A region with a frame now
   expands its snap box by `Document.frameOutsets` (padding plus half each
   present side's stroke width) and other regions are measured by

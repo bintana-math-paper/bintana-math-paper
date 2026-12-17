@@ -438,15 +438,18 @@ export class SheetInput {
         let left = resize.x, top = resize.y;
         let right = resize.x + resize.width;
         let bottom = resize.y + resize.height;
+        /* A separator is a rule with air around it, so it can be made much
+         * shorter than a plot or a frame; its default height is 30 points. */
+        const minHeight = region.type === "separator" ? 8 : 60;
         form.snapGuides = null;
         if (handle.indexOf("w") >= 0)
             left = Math.min(right - 80, resize.x + dx);
         if (handle.indexOf("e") >= 0)
             right = Math.max(left + 80, resize.x + resize.width + dx);
         if (handle.indexOf("n") >= 0)
-            top = Math.min(bottom - 60, resize.y + dy);
+            top = Math.min(bottom - minHeight, resize.y + dy);
         if (handle.indexOf("s") >= 0)
-            bottom = Math.max(top + 60, resize.y + resize.height + dy);
+            bottom = Math.max(top + minHeight, resize.y + resize.height + dy);
         /* A linked text frame before the last has a fixed box the person
          * resizes to choose how many lines it takes, and a fixed-height
          * standalone does too; the last auto-height frame follows its text,
@@ -478,7 +481,7 @@ export class SheetInput {
                 const snap = Document.snapEdge("top", top - out.top,
                                                resize.snap);
                 if (snap.guide !== null) {
-                    top = Math.min(bottom - 60, snap.at + out.top);
+                    top = Math.min(bottom - minHeight, snap.at + out.top);
                     guides.push({ axis: "y", at: snap.guide });
                 }
             }
@@ -486,7 +489,7 @@ export class SheetInput {
                 const snap = Document.snapEdge("bottom", bottom + out.bottom,
                                                resize.snap);
                 if (snap.guide !== null) {
-                    bottom = Math.max(top + 60, snap.at - out.bottom);
+                    bottom = Math.max(top + minHeight, snap.at - out.bottom);
                     guides.push({ axis: "y", at: snap.guide });
                 }
             }
