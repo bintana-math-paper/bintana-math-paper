@@ -2302,6 +2302,49 @@ function* phaseGuides(form) {
     form.renderPageView();
     yield;
 
+    /* A resize cannot pull the box off the page: its right/bottom stops at
+     * the sheet and its left/top at zero. */
+    region.x = 450;
+    region.width = 100;
+    region.y = 300;
+    region.height = 80;
+    region.heightMode = "fixed";
+    form.renderPageView();
+    yield;
+    const edgeBox = form.sheetRect(index);
+    form.PageCanvas_MouseDown(edgeBox.x + edgeBox.width,
+                              edgeBox.y + edgeBox.height, 1, false, false);
+    form.PageCanvas_MouseMove(edgeBox.x + edgeBox.width + 500 * zoom,
+                              edgeBox.y + edgeBox.height + 500 * zoom,
+                              1, false, false);
+    form.PageCanvas_MouseUp(edgeBox.x + edgeBox.width + 500 * zoom,
+                            edgeBox.y + edgeBox.height + 500 * zoom,
+                            1, false, false);
+    yield;
+    const page = form.pageSize();
+    check("a resize stops at the right and bottom page edges",
+          region.x + region.width <= page.width + 0.6 &&
+          region.y + region.height <= page.height + 0.6,
+          JSON.stringify([region.x, region.width, region.y, region.height,
+                          page.width, page.height]));
+    const movedBox = form.sheetRect(index);
+    form.PageCanvas_MouseDown(movedBox.x, movedBox.y, 1, false, false);
+    form.PageCanvas_MouseMove(movedBox.x - 1000 * zoom, movedBox.y - 1000 * zoom,
+                              1, false, false);
+    form.PageCanvas_MouseUp(movedBox.x - 1000 * zoom, movedBox.y - 1000 * zoom,
+                            1, false, false);
+    yield;
+    check("a resize stops at the left and top page edges",
+          region.x === 0 && region.y === 0,
+          JSON.stringify([region.x, region.y]));
+    delete region.heightMode;
+    region.x = 100;
+    region.width = 200;
+    region.y = 200;
+    form.fitSheetGeometry();
+    form.renderPageView();
+    yield;
+
     form.MnuViewSnapGuides.Click();
     yield;
     check("View > Snap > Guides toggles the guide snapping off",
@@ -2912,6 +2955,11 @@ function* phaseRegions(form) {
     check("and only one dialog is left open",
           Application.ActiveForm() === form,
           Application.ActiveForm() ? Application.ActiveForm().Text : "none");
+    const newTable = form.file.document.regions.find((r) => r.type === "table");
+    check("a new table starts with English column headers",
+          !!newTable && newTable.rows[0][0] === "Column 1" &&
+          newTable.rows[0][1] === "Column 2",
+          newTable ? JSON.stringify(newTable.rows[0]) : "no table");
 
     /* Cut with two selected regions copies both and removes both. */
     const cutPath = scratchPath("cut-selection.mpaper");

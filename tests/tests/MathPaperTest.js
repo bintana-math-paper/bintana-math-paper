@@ -7548,6 +7548,24 @@ class MathPaperTest extends Test {
                 "a resized bottom edge meets another region's bottom");
         this.Eq(Document.snapEdge("bottom", 795, edgeContext).at, 841.89 - 48,
                 "a resized bottom edge meets the bottom margin");
+        const gridContext = {
+            page: { width: 595.28, height: 841.89 },
+            margins: { top: 48, right: 48, bottom: 48, left: 48 },
+            threshold: 6, grid: 14.17, baseline: 12,
+            snap: { margins: false, objects: false, grid: true, guides: false },
+            guides: [], others: []
+        };
+        const gridAt = 48 + 18 * 14.17;
+        const snappedGrid = Document.snapEdge("left", gridAt + 2, gridContext);
+        this.Check(Math.abs(snappedGrid.at - gridAt) < 1e-9 &&
+                   snappedGrid.guide === null,
+                   "a resized edge meets the grid without a guide line: " +
+                   JSON.stringify(snappedGrid));
+        const snappedBaseline = Document.snapEdge("top", 70, gridContext);
+        this.Check(Math.abs(snappedBaseline.at - 72) < 1e-9 &&
+                   snappedBaseline.guide === null,
+                   "a resized top edge meets the baseline grid: " +
+                   JSON.stringify(snappedBaseline));
     }
 
     testTextFrameOptions() {
@@ -11376,6 +11394,19 @@ class MathPaperTest extends Test {
         this.Check(look.color === "#c64600" && look.width === 3 && look.dash.length > 0,
                    JSON.stringify(look));
         this.Eq(plot.legend, "bottom-right");
+        const description = Plot.description(plot).join("\n");
+        this.Check(description.indexOf("y over [-1, 5]") >= 0 &&
+                   description.indexOf("equal units on both axes") >= 0 &&
+                   description.indexOf("labels: Squared") >= 0 &&
+                   description.indexOf("curve 1: #c64600 dashed 3 pt") >= 0 &&
+                   description.indexOf("legend: bottom-right") >= 0,
+                   description);
+        this.Check(Latex.region(plot).indexOf("y over [-1, 5]") >= 0 &&
+                   Latex.region(plot).indexOf("labels: Squared") >= 0,
+                   Latex.region(plot));
+        this.Check(Mathml.region(plot).indexOf("y over [-1, 5]") >= 0 &&
+                   Mathml.region(plot).indexOf("curve 1: #c64600") >= 0,
+                   Mathml.region(plot));
 
         const png = Path.Join(Application.CacheDirectory,
                               "math-plot-format-test.png");

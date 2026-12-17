@@ -496,6 +496,24 @@ export class SheetInput {
             if (guides.length)
                 form.snapGuides = { page: resize.page, guides: guides };
         }
+        /* A resize keeps the box on its page: the left/top never goes above
+         * zero and the right/bottom never past the sheet, whatever snap
+         * setting or pointer position pulled the other edge. */
+        const pageSize = form.pageSize();
+        left = Math.max(0, left);
+        right = Math.min(pageSize.width, right);
+        if (handle.indexOf("w") >= 0 && right - left < 80)
+            left = Math.max(0, right - 80);
+        if (handle.indexOf("e") >= 0 && right - left < 80)
+            right = Math.min(pageSize.width, left + 80);
+        if (resizeHeight) {
+            top = Math.max(0, top);
+            bottom = Math.min(pageSize.height, bottom);
+            if (handle.indexOf("n") >= 0 && bottom - top < minHeight)
+                top = Math.max(0, bottom - minHeight);
+            if (handle.indexOf("s") >= 0 && bottom - top < minHeight)
+                bottom = Math.min(pageSize.height, top + minHeight);
+        }
         const nextLeft = Math.round(left), nextRight = Math.round(right);
         const nextTop = Math.round(top), nextBottom = Math.round(bottom);
         region.x = nextLeft;
