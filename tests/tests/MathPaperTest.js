@@ -606,8 +606,15 @@ class MathPaperTest extends Test {
         this.Check(Worked.topics.algebra.operations.join(",") ===
                    "partialfractions,trigexpand",
                    "the algebra topic lists its operations");
+        this.Check(Worked.topics.odes.operations.join(",") ===
+                   "separable,firstorderlinear,secondorder," +
+                   "byundeterminedcoefficients,byvariationofparameters," +
+                   "cauchyEuler,bylaplacetransform,byseries,reduceorder",
+                   "the differential equations topic lists its operations");
         this.Check(Worked.topics.statistics.operations.join(",") ===
-                   "correlation,normalpdf,normalcdf,binomialpdf",
+                   "correlation,covariance,skewness,kurtosis,quartile," +
+                   "percentile,mode,normalpdf,normalcdf,normalquantile," +
+                   "binomialpdf,binomialcdf",
                    "the statistics topic lists its operations");
         this.Check(Worked.topics.numerical.operations.join(",") ===
                    "trapezoid,simpson",
@@ -12284,7 +12291,15 @@ class MathPaperTest extends Test {
             "cauchyEuler(x^2*diff(y, x, 2) + x*diff(y, x) - y = 0)",
             "bylaplacetransform(diff(y, x, 2) + y = 0, [1, 0])",
             "byseries(diff(y, x) = y, 1, 4)",
-            "reduceorder(diff(y, x, 2) - y = 0, e^x)"
+            "reduceorder(diff(y, x, 2) - y = 0, e^x)",
+            "covariance([1, 2, 3], [2, 4, 6])",
+            "skewness([1, 2, 3])",
+            "kurtosis([1, 2, 3])",
+            "quartile([1, 2, 3, 4], 1)",
+            "percentile([1, 2, 3, 4], 25)",
+            "mode([1, 2, 2, 3])",
+            "binomialcdf(2, 5, 0.3)",
+            "normalquantile(0.975)"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -12375,6 +12390,24 @@ class MathPaperTest extends Test {
             ["trapezoid(x^2, 0, 1, 2) =", "0.375", ""],
             ["simpson(x^2, 0, 1, 2) =", "0.3333333333", ""],
             ["simpson(x^2, 0, 1, 3) =", null, "n must be an even"],
+            ["covariance([1, 2, 3], [2, 4, 6]) =", "2", ""],
+            ["covariance([1, 2, 3], [2, 4, 6], population) =", "1.333333333", ""],
+            ["covariance([1, 2, 3], [2, 4, 6], median) =", null, "sample or population"],
+            ["skewness([1, 2, 3]) =", "0", ""],
+            ["kurtosis([1, 2, 3]) =", "−1.5", ""],
+            ["quartile([1, 2, 3, 4], 1) =", "1.75", ""],
+            ["quartile([1, 2, 3, 4], 2) =", "2.5", ""],
+            ["quartile([1, 2, 3, 4], 4) =", null, "1, 2 or 3"],
+            ["percentile([1, 2, 3, 4], 25) =", "1.75", ""],
+            ["percentile([1, 2, 3, 4], 90) =", "3.7", ""],
+            ["percentile([1, 2, 3, 4], 101) =", null, "0 to 100"],
+            ["mode([1, 2, 2, 3]) =", "2", ""],
+            ["mode([1, 2, 2, 3, 3]) =", "2  3", ""],
+            ["mode([1, 2, 3]) =", null, "no mode"],
+            ["binomialcdf(2, 5, 0.3) =", "0.83692", ""],
+            ["normalquantile(0.975) =", "1.959963985", ""],
+            ["normalquantile(0.5, 10, 2) =", "10", ""],
+            ["normalquantile(0) =", null, "0 to 1"],
             ["separable(diff(y, x) = x*y) =", "C1 ⋅ e^(x² ∕ 2)", ""],
             ["separable(diff(y, x) = x*y, 1, 0) =", "e^(x² ∕ 2)", ""],
             ["separable(diff(y, x) = y^2) =", "1 ∕ (C1 − x)", ""],
@@ -12429,7 +12462,9 @@ class MathPaperTest extends Test {
                             "trapezoid", "simpson", "separable", "firstorderlinear",
                             "secondorder", "byundeterminedcoefficients",
                             "byvariationofparameters", "cauchyEuler",
-                            "bylaplacetransform", "byseries", "reduceorder"]) {
+                            "bylaplacetransform", "byseries", "reduceorder",
+                            "covariance", "skewness", "kurtosis", "quartile",
+                            "percentile", "mode", "binomialcdf", "normalquantile"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

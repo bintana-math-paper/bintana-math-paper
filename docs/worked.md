@@ -78,8 +78,10 @@ of the core `dot`, `cross` and `norm`.  The Differential equations topic adds
 `separable`, `firstorderlinear`, `secondorder`, `byundeterminedcoefficients`,
 `byvariationofparameters`, `cauchyEuler`, `bylaplacetransform`, `byseries`
 and `reduceorder`, over `dsolve`/`OdeSolve`.  The Statistics topic adds
-`correlation`, `normalpdf`, `normalcdf` and `binomialpdf`; the Numerical
-analysis topic adds `trapezoid` and `simpson`.  New operations are added here with
+`correlation`, `covariance`, `skewness`, `kurtosis`, `quartile`, `percentile`,
+`mode`, `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf` and
+`binomialcdf`; the Numerical analysis topic adds `trapezoid` and `simpson`.
+New operations are added here with
 their answer checks, formula cards, Catalog entries and tests, not as
 giac-flow student commands.
 
@@ -135,9 +137,11 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Precalculus | `completesquare` | yes | yes |
 | Algebra | `partialfractions` | yes | yes |
 | Algebra | `trigexpand` | yes | yes |
-| Statistics | `correlation` | yes | yes |
-| Statistics | `normalpdf`, `normalcdf` | yes | yes |
-| Statistics | `binomialpdf` | yes | yes |
+| Statistics | `correlation`, `covariance` | yes | yes |
+| Statistics | `skewness`, `kurtosis` | yes | yes |
+| Statistics | `quartile`, `percentile`, `mode` | yes | yes |
+| Statistics | `normalpdf`, `normalcdf`, `normalquantile` | yes | yes |
+| Statistics | `binomialpdf`, `binomialcdf` | yes | yes |
 | Numerical | `trapezoid`, `simpson` | yes | yes |
 
 The ODE operations cover first-order separable and linear equations,
@@ -164,7 +168,7 @@ the notation and Show steps.
 |---|---|---|
 | Linear algebra | `lu`, `qr` | decide the representation of a pair of matrices in one result; then linear systems with steps, diagonalization, more factorizations |
 | Calculus1 | session API for one step at a time (`hint`, `rule`, `undo`) | separate from the complete chains; visualization as data for the UI, not in the engine |
-| Statistics | `covariance` (sample or population decision), `quartile`, `percentile`, `mode`, `skewness`, `kurtosis`, `binomialcdf`, distributions (CDF/PDF/quantiles), hypothesis tests, tables | descriptive first; tests and tables later |
+| Statistics | hypothesis tests and tables, more distributions (binomial quantiles, Student t, chi-square) | descriptive statistics, normal/binomial distributions and quantiles are done |
 | Numerical analysis | `bisection`, `newton`, `secant`, interpolation, `euler`, `rungekutta`, iteration tables | numeric answers with error bounds or iteration counts |
 | Core giac-flow | native chains still missing (`gcd`, `lcm`, `mod`, …) and corpus coverage | keep giac-flow pure: no student operations |
 | Internationalization | Spanish descriptions for the new `Catalog` and `Worked` entries | `po/es.po` |

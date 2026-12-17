@@ -268,7 +268,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`correlation` measures the linear relation of two data lists; `normalpdf`, `normalcdf` and `binomialpdf` evaluate probabilities.  `trapezoid` and `simpson` approximate a definite integral with `n` subintervals (`n` even for Simpson)."
+      "source": "`correlation` measures the linear relation of two data lists; `covariance` takes `sample` or `population`; `skewness`, `kurtosis`, `quartile`, `percentile` and `mode` describe a list.  `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf` and `binomialcdf` evaluate probabilities and quantiles.  `trapezoid` and `simpson` approximate a definite integral with `n` subintervals (`n` even for Simpson)."
     },
     {
       "type": "math",
@@ -285,6 +285,42 @@
     {
       "type": "math",
       "source": "binomialpdf(2, 5, 0.3) ="
+    },
+    {
+      "type": "math",
+      "source": "covariance([1, 2, 3], [2, 4, 6]) ="
+    },
+    {
+      "type": "math",
+      "source": "covariance([1, 2, 3], [2, 4, 6], population) ="
+    },
+    {
+      "type": "math",
+      "source": "skewness([1, 2, 3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "kurtosis([1, 2, 3]) ="
+    },
+    {
+      "type": "math",
+      "source": "quartile([1, 2, 3, 4], 1) ="
+    },
+    {
+      "type": "math",
+      "source": "percentile([1, 2, 3, 4], 90) ="
+    },
+    {
+      "type": "math",
+      "source": "mode([1, 2, 2, 3, 3]) ="
+    },
+    {
+      "type": "math",
+      "source": "normalquantile(0.975) ="
+    },
+    {
+      "type": "math",
+      "source": "binomialcdf(2, 5, 0.3) ="
     },
     {
       "type": "math",
