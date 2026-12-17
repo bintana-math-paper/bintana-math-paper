@@ -18,6 +18,10 @@ steps native GiAC expressions.
 - `Worked.handles(source)` tells the step dialog whether a formula belongs to
   this layer.
 
+`examples/worked-tour.mpaper` is a guided tour of the layer by topic: open it
+from **File > Open**, each formula evaluates in place and the text explains
+the notation and Show steps.
+
 Each operation returns a mathematical value (number, vector, relation, list),
 not a prose string; the steps and cards carry the didactic text.  Show steps
 asks `Worked.steps` directly and does not send the worked call to giac-flow.

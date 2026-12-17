@@ -1150,6 +1150,38 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* examples/worked-tour.mpaper: a guided tour of the worked operations;
+     * every formula evaluates without an error and the examples show the
+     * answers of each topic. */
+    testWorkedTourExample() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const path = Path.Join(Application.Directory, "..", "examples",
+                               "worked-tour.mpaper");
+        const document = Document.parse(File.Load(path));
+        this.engine.evaluateDocument(document);
+        const math = document.regions.filter((r) => r.type === "math");
+        this.Check(math.length >= 40, String(math.length));
+        for (const region of math)
+            this.Eq(region.error, "", region.source);
+        const resultOf = (source) => {
+            const region = math.find((r) => r.source === source);
+            return region ? String(region.result) : "";
+        };
+        this.Eq(resultOf("dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4]) ="), "4.4");
+        this.Eq(resultOf("implicitdiff(x^2 + y^2 = 25, x, y, [3, 4]) ="), "−0.75");
+        this.Eq(resultOf("multiintegrate(x*y, [x, 0, 1], [y, 0, x]) ="), "0.125");
+        this.Eq(resultOf("line([1, 2], [4, 6]) ="), "[1  2; 3  4]");
+        this.Eq(resultOf("rref([1, 2; 3, 4]) ="), "[1  0; 0  1]");
+        this.Eq(resultOf("completesquare(x^2 + 4*x + 1, x) ="), "(x + 2)² − 3");
+        this.Eq(resultOf("binomialpdf(2, 5, 0.3) ="), "0.3087");
+        this.Eq(resultOf("simpson(x^2, 0, 1, 2) ="), "0.3333333333");
+        this.Check(document.regions.some((r) => r.type === "text" &&
+                   r.source.indexOf("Show steps") >= 0), "the guide explains Show steps");
+    }
+
     /* examples/plane.mpaper: six exercises, each followed by what its
      * figure shows and a solution sketch; every line of every plot is read
      * and drawn without an error, and TP12 13a's field lines lie on the

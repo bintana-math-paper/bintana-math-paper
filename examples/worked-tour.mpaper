@@ -1,0 +1,329 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "A tour of the worked operations",
+  "author": "Bintana Math Papper",
+  "subject": "Worked operations by topic",
+  "keywords": "worked, calculus, linear algebra, statistics, numerical",
+  "precision": 10,
+  "regions": [
+    {
+      "type": "text",
+      "style": "title",
+      "source": "A tour of the worked operations"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "This paper is a guided tour of Math Papper's worked operations.  Each section shows the call, what it does and the result.  Type a formula in a math region and finish it with `=` to evaluate it; open **Show steps** from its context menu for the chain, and use **Insert > Function** or the palette to find every operation with its signature and an example."
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "Points and vectors are written as lists, `[1, 2]` or `[1, 2, 3]`; matrices as `[1, 2; 3, 4]`.  Most multivariable calls take their variables explicitly (`[x, y]`) or infer them from the function.  All answers are checked with numbers before they are shown."
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "rich": true,
+      "source": "Multivariable calculus: derivatives and planes"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "`dirderiv` is the directional derivative of a function at a point along a vector; `dirderivto` takes the direction from `P` toward `Q`.  `tangentplane` writes the tangent plane, explicit or implicit, and `linearize` the linear approximation at a point."
+    },
+    {
+      "type": "math",
+      "source": "dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "dirderivto(x^2 + y^2, [1, 2], [4, 6]) ="
+    },
+    {
+      "type": "math",
+      "source": "tangentplane(x^2 + y^2, [x, y], [1, 2]) ="
+    },
+    {
+      "type": "math",
+      "source": "linearize(x^2 + y^2, [1, 2]) ="
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "Show steps has chains for `dirderiv`, `dirderivto`, `tangentplane` and `linearize`."
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "rich": true,
+      "source": "Implicit derivatives, the chain rule and the second derivative test"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "`implicitdiff` works on `F(x, y) = 0` or `F(x, y, z) = 0`; give a point to evaluate the derivative there.  `chainrule` substitutes the inner functions and differentiates; `changevars` returns the transformed integrand with the Jacobian.  `secondderivtest` classifies a critical point and `tripleproduct` computes `u · (v × w)`."
+    },
+    {
+      "type": "math",
+      "source": "implicitdiff(x^2 + y^2 = 25, x, y, [3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "implicitdiff(x^2 + y^2 = 25, x, y) ="
+    },
+    {
+      "type": "math",
+      "source": "chainrule(x*y, [x = t, y = t], t) ="
+    },
+    {
+      "type": "math",
+      "source": "changevars(x*y, [x = u + v, y = u - v], [u, v]) ="
+    },
+    {
+      "type": "math",
+      "source": "secondderivtest(x^2 + y^2, [0, 0]) ="
+    },
+    {
+      "type": "math",
+      "source": "tripleproduct([1, 0, 0], [0, 1, 0], [0, 0, 1]) ="
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "rich": true,
+      "source": "Multiple integrals, mass and related rates"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "`multiintegrate` takes the bounds of each variable as `[x, a, b]`, outer first; inner bounds may use outer variables.  `averagevalue`, `centerofmass` and `surfacearea` build on the same integral.  `lagrange` solves the multiplier equations, `relatedrates` differentiates a relation in time, and `errorprop` gives the worst-case absolute, relative and percent error."
+    },
+    {
+      "type": "math",
+      "source": "multiintegrate(x*y, [x, 0, 1], [y, 0, x]) ="
+    },
+    {
+      "type": "math",
+      "source": "averagevalue(x*y, [x, 0, 1], [y, 0, 2]) ="
+    },
+    {
+      "type": "math",
+      "source": "centerofmass(1, [x, 0, 1], [y, 0, 1]) ="
+    },
+    {
+      "type": "math",
+      "source": "surfacearea(1, [x, 0, 1], [y, 0, 1]) ="
+    },
+    {
+      "type": "math",
+      "source": "lagrange(x*y, x + y = 4) ="
+    },
+    {
+      "type": "math",
+      "source": "relatedrates(A = b*h, [b = 2, h = 3], [diff(b, t) = 1, diff(h, t) = 0], A) ="
+    },
+    {
+      "type": "math",
+      "source": "errorprop(x*y, [x, y], [10, 20], [0.1, 0.2]) ="
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "rich": true,
+      "source": "Lines and planes"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "A line is `[point; direction]` and a plane `[point; normal]`.  Constructors such as `line(P, Q)`, `linedir(P, v)`, `plane(P, Q, R)` and `planen(P, n)` can be nested in the other operations."
+    },
+    {
+      "type": "math",
+      "source": "line([1, 2], [4, 6]) ="
+    },
+    {
+      "type": "math",
+      "source": "planeeq([1, 2, 3], [1, 1, 1]) ="
+    },
+    {
+      "type": "math",
+      "source": "distpointplane([1, 1, 1], planen([0, 0, 0], [1, 0, 0])) ="
+    },
+    {
+      "type": "math",
+      "source": "intersectlineplane(linedir([0, 0, 1], [0, 0, 1]), planen([0, 0, 0], [0, 0, 1])) ="
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "rich": true,
+      "source": "Vectors"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "`unit` normalizes a vector, `proj(u, v)` is the projection of `u` on `v`, and `angle` gives the angle between two vectors in radians.  `dot`, `cross` and `norm` are core operations."
+    },
+    {
+      "type": "math",
+      "source": "unit([3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "proj([1, 2], [3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "angle([1, 0], [0, 1]) ="
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "rich": true,
+      "source": "Linear algebra"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "`rref` reduces a matrix by rows; `rank`, `trace`, `nullspace`, `eigenvalues`, `eigenvectors`, `characteristicpoly`, `gramschmidt`, `columnspace` and `rowspace` cover the first linear algebra course.  Eigenvectors come one per row; Gram-Schmidt orthonormalizes the rows of the matrix."
+    },
+    {
+      "type": "math",
+      "source": "rref([1, 2; 3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "rank([1, 2; 3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "nullspace([1, 2; 2, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "eigenvalues([1, 2; 3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "eigenvectors([2, 1; 0, 3]) ="
+    },
+    {
+      "type": "math",
+      "source": "characteristicpoly([1, 2; 3, 4], lambda) ="
+    },
+    {
+      "type": "math",
+      "source": "gramschmidt([1, 0; 1, 1]) ="
+    },
+    {
+      "type": "math",
+      "source": "columnspace([1, 2; 2, 4]) ="
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "rich": true,
+      "source": "Precalculus and algebra"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "`midpoint`, `slope` and `distance` take two points; `completesquare` rewrites a quadratic.  `partialfractions` decomposes a rational function and `trigexpand` expands trigonometric functions of sums and products.  `factor`, `expand`, `simplify`, `solve`, `gcd` and `lcm` are core commands, with Show steps where the engine has a chain."
+    },
+    {
+      "type": "math",
+      "source": "midpoint([1, 2], [3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "slope([1, 2], [4, 6]) ="
+    },
+    {
+      "type": "math",
+      "source": "distance([0, 0], [3, 4]) ="
+    },
+    {
+      "type": "math",
+      "source": "completesquare(x^2 + 4*x + 1, x) ="
+    },
+    {
+      "type": "math",
+      "source": "partialfractions((x + 1)/(x^2 - 1), x) ="
+    },
+    {
+      "type": "math",
+      "source": "trigexpand(cos(x + y)) ="
+    },
+    {
+      "type": "math",
+      "source": "factor(x^2 - 5*x + 6) ="
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "rich": true,
+      "source": "Statistics and numerical analysis"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "`correlation` measures the linear relation of two data lists; `normalpdf`, `normalcdf` and `binomialpdf` evaluate probabilities.  `trapezoid` and `simpson` approximate a definite integral with `n` subintervals (`n` even for Simpson)."
+    },
+    {
+      "type": "math",
+      "source": "correlation([1, 2, 3], [2, 4, 6]) ="
+    },
+    {
+      "type": "math",
+      "source": "normalpdf(0) ="
+    },
+    {
+      "type": "math",
+      "source": "normalcdf(1.96) ="
+    },
+    {
+      "type": "math",
+      "source": "binomialpdf(2, 5, 0.3) ="
+    },
+    {
+      "type": "math",
+      "source": "trapezoid(x^2, 0, 1, 2) ="
+    },
+    {
+      "type": "math",
+      "source": "simpson(x^2, 0, 1, 2) ="
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "rich": true,
+      "source": "The core and Show steps"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "The native calculus commands stay in the core: `diff`, `integrate`, `limit`, `taylor`, `solve`, `dsolve` and the vector calculus `grad`, `div`, `curl`, `jacobian`, `hessian`, `laplacian`.  Show steps uses giac-flow's chains for them.  Worked operations answer and carry their own formula card; Show steps has chains for the basic ones and the rest will be added."
+    },
+    {
+      "type": "math",
+      "source": "diff(x^2*sin(x), x) ="
+    },
+    {
+      "type": "math",
+      "source": "integrate(x*sin(x), x) ="
+    },
+    {
+      "type": "math",
+      "source": "limit(sin(x)/x, 0, x) ="
+    },
+    {
+      "type": "math",
+      "source": "taylor(e^x, x, 0, 3) ="
+    },
+    {
+      "type": "math",
+      "source": "solve(x^2 = 4, x) ="
+    }
+  ]
+}
