@@ -6545,3 +6545,105 @@ msgstr "∇f = λ ∇g y g = c"
 
 msgid "∬ f dA = ∫ (∫ f dy) dx, the inner integral first"
 msgstr "∬ f dA = ∫ (∫ f dy) dx, primero la integral interior"
+
+msgid "Binomial quantile"
+msgstr "Cuantil binomial"
+
+msgid "Chi-square cumulative probability"
+msgstr "Probabilidad acumulada chi-cuadrado"
+
+msgid "Chi-square density"
+msgstr "Densidad chi-cuadrado"
+
+msgid "Chi-square distribution"
+msgstr "Distribución chi-cuadrado"
+
+msgid "Chi-square goodness of fit"
+msgstr "Bondad de ajuste chi-cuadrado"
+
+msgid "Chi-square goodness-of-fit test; the answer is [chi-square, p-value]"
+msgstr "Prueba chi-cuadrado de bondad de ajuste; la respuesta es [chi-cuadrado, valor p]"
+
+msgid "Chi-square probability density"
+msgstr "Densidad de probabilidad chi-cuadrado"
+
+msgid "Chi-square quantile"
+msgstr "Cuantil chi-cuadrado"
+
+msgid "Chi-square quantile: x with F(x) = p"
+msgstr "Cuantil chi-cuadrado: x con F(x) = p"
+
+msgid "Degrees of freedom"
+msgstr "Grados de libertad"
+
+msgid "F(x) = 1 − 1 ∕ 2 I_{ν ∕ (ν + x²)}(ν ∕ 2, 1 ∕ 2) for x ≥ 0"
+msgstr "F(x) = 1 − 1 ∕ 2 I_{ν ∕ (ν + x²)}(ν ∕ 2, 1 ∕ 2) para x ≥ 0"
+
+msgid "F(x) = P(ν ∕ 2, x ∕ 2), the regularized lower incomplete gamma"
+msgstr "F(x) = P(ν ∕ 2, x ∕ 2), la gamma incompleta inferior regularizada"
+
+msgid "Frequency table"
+msgstr "Tabla de frecuencias"
+
+msgid "Frequency table: value, count and relative frequency"
+msgstr "Tabla de frecuencias: valor, cuenta y frecuencia relativa"
+
+msgid "One-sample t-test"
+msgstr "Prueba t de una muestra"
+
+msgid "One-sample t-test; the answer is [t, p-value]"
+msgstr "Prueba t de una muestra; la respuesta es [t, valor p]"
+
+msgid "One-sample z-test"
+msgstr "Prueba z de una muestra"
+
+msgid "One-sample z-test; the answer is [z, p-value]"
+msgstr "Prueba z de una muestra; la respuesta es [z, valor p]"
+
+msgid "Parameters"
+msgstr "Parámetros"
+
+msgid "Smallest k with binomial cumulative probability at least prob"
+msgstr "Menor k con probabilidad acumulada binomial al menos prob"
+
+msgid "Student t cumulative probability"
+msgstr "Probabilidad acumulada de Student t"
+
+msgid "Student t density"
+msgstr "Densidad de Student t"
+
+msgid "Student t distribution"
+msgstr "Distribución t de Student"
+
+msgid "Student t probability density"
+msgstr "Densidad de probabilidad de Student t"
+
+msgid "Student t quantile"
+msgstr "Cuantil de Student t"
+
+msgid "Student t quantile: x with F(x) = p"
+msgstr "Cuantil de Student t: x con F(x) = p"
+
+msgid "Test statistic"
+msgstr "Estadístico de prueba"
+
+msgid "p-value"
+msgstr "valor p"
+
+msgid "rows of value, count and relative frequency"
+msgstr "filas de valor, cuenta y frecuencia relativa"
+
+msgid "t = (x̄ − μ₀) ∕ (s ∕ √n), df = n − 1; the answer is [t, p]"
+msgstr "t = (x̄ − μ₀) ∕ (s ∕ √n), df = n − 1; la respuesta es [t, p]"
+
+msgid "the smallest k with P(X ≤ k) ≥ p"
+msgstr "el menor k con P(X ≤ k) ≥ p"
+
+msgid "the x with F(x) = p"
+msgstr "el x con F(x) = p"
+
+msgid "z = (x̄ − μ₀) ∕ (σ ∕ √n); the answer is [z, p]"
+msgstr "z = (x̄ − μ₀) ∕ (σ ∕ √n); la respuesta es [z, p]"
+
+msgid "χ² = Σ (O − E)² ∕ E, df = k − 1; the answer is [χ², p]"
+msgstr "χ² = Σ (O − E)² ∕ E, df = k − 1; la respuesta es [χ², p]"

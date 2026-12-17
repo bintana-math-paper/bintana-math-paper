@@ -276,7 +276,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`correlation` measures the linear relation of two data lists; `covariance` takes `sample` or `population`; `skewness`, `kurtosis`, `quartile`, `percentile` and `mode` describe a list.  `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf` and `binomialcdf` evaluate probabilities and quantiles.  `trapezoid` and `simpson` approximate a definite integral with `n` subintervals (`n` even for Simpson).  `bisection`, `newton` and `secant` find roots and show their iteration tables; `interpolate` evaluates the Lagrange polynomial; `euler` and `rungekutta` integrate `y' = f(x, y)` numerically."
+      "source": "`correlation` measures the linear relation of two data lists; `covariance` takes `sample` or `population`; `skewness`, `kurtosis`, `quartile`, `percentile`, `mode` and `frequencytable` describe a list.  `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf`, `binomialcdf`, `binomialquantile`, `studenttpdf`, `studenttcdf`, `studenttquantile`, `chisquarepdf`, `chisquarecdf` and `chisquarequantile` evaluate probabilities and quantiles.  `ztest`, `ttest` and `chi2test` return `[statistic, p-value]`.  `trapezoid` and `simpson` approximate a definite integral with `n` subintervals (`n` even for Simpson).  `bisection`, `newton` and `secant` find roots and show their iteration tables; `interpolate` evaluates the Lagrange polynomial; `euler` and `rungekutta` integrate `y' = f(x, y)` numerically."
     },
     {
       "type": "math",
@@ -329,6 +329,50 @@
     {
       "type": "math",
       "source": "binomialcdf(2, 5, 0.3) ="
+    },
+    {
+      "type": "math",
+      "source": "binomialquantile(0.5, 5, 0.3) ="
+    },
+    {
+      "type": "math",
+      "source": "studenttpdf(0, 5) ="
+    },
+    {
+      "type": "math",
+      "source": "studenttcdf(2, 5) ="
+    },
+    {
+      "type": "math",
+      "source": "studenttquantile(0.975, 5) ="
+    },
+    {
+      "type": "math",
+      "source": "chisquarepdf(2, 4) ="
+    },
+    {
+      "type": "math",
+      "source": "chisquarecdf(2, 4) ="
+    },
+    {
+      "type": "math",
+      "source": "chisquarequantile(0.95, 4) ="
+    },
+    {
+      "type": "math",
+      "source": "frequencytable([1, 2, 2, 3]) ="
+    },
+    {
+      "type": "math",
+      "source": "ztest([1, 2, 3], 2, 1) ="
+    },
+    {
+      "type": "math",
+      "source": "ttest([1, 2, 3], 2) ="
+    },
+    {
+      "type": "math",
+      "source": "chi2test([10, 20], [15, 15]) ="
     },
     {
       "type": "math",

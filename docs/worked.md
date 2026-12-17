@@ -80,8 +80,10 @@ of the core `dot`, `cross` and `norm`.  The Differential equations topic adds
 `byvariationofparameters`, `cauchyEuler`, `bylaplacetransform`, `byseries`
 and `reduceorder`, over `dsolve`/`OdeSolve`.  The Statistics topic adds
 `correlation`, `covariance`, `skewness`, `kurtosis`, `quartile`, `percentile`,
-`mode`, `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf` and
-`binomialcdf`; the Numerical analysis topic adds `trapezoid`, `simpson`,
+`mode`, `frequencytable`, `normalpdf`, `normalcdf`, `normalquantile`,
+`binomialpdf`, `binomialcdf`, `binomialquantile`, `studenttpdf`,
+`studenttcdf`, `studenttquantile`, `chisquarepdf`, `chisquarecdf`,
+`chisquarequantile`, `ztest`, `ttest` and `chi2test`; the Numerical analysis topic adds `trapezoid`, `simpson`,
 `bisection`, `newton`, `secant`, `interpolate`, `euler` and `rungekutta`.
 New operations are added here with
 their answer checks, formula cards, Catalog entries and tests, not as
@@ -142,9 +144,12 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Algebra | `trigexpand` | yes | yes |
 | Statistics | `correlation`, `covariance` | yes | yes |
 | Statistics | `skewness`, `kurtosis` | yes | yes |
-| Statistics | `quartile`, `percentile`, `mode` | yes | yes |
+| Statistics | `quartile`, `percentile`, `mode`, `frequencytable` | yes | yes |
 | Statistics | `normalpdf`, `normalcdf`, `normalquantile` | yes | yes |
-| Statistics | `binomialpdf`, `binomialcdf` | yes | yes |
+| Statistics | `binomialpdf`, `binomialcdf`, `binomialquantile` | yes | yes |
+| Statistics | `studenttpdf`, `studenttcdf`, `studenttquantile` | yes | yes |
+| Statistics | `chisquarepdf`, `chisquarecdf`, `chisquarequantile` | yes | yes |
+| Statistics | `ztest`, `ttest`, `chi2test` | yes | yes |
 | Numerical | `trapezoid`, `simpson` | yes | yes |
 | Numerical | `bisection`, `newton`, `secant` | yes | yes |
 | Numerical | `interpolate` | yes | yes |
@@ -183,7 +188,7 @@ the notation and Show steps.
 |---|---|---|
 | Linear algebra | linear systems with steps, diagonalization, more factorizations | `lu` and `qr` are done; see `docs/lu-qr.md` |
 | Calculus1 | session API for one step at a time (`hint`, `rule`, `undo`) | separate from the complete chains; visualization as data for the UI, not in the engine |
-| Statistics | hypothesis tests and tables, more distributions (binomial quantiles, Student t, chi-square) | descriptive statistics, normal/binomial distributions and quantiles are done |
+| Statistics | more tests (two-sample, ANOVA, regression inference), contingency tables, more distributions | descriptive statistics, normal/binomial/Student t/chi-square distributions, one-sample tests and frequency tables are done |
 | Numerical analysis | adaptive quadrature, cubic splines, Richardson extrapolation, higher-order ODE methods | root finding, interpolation and Euler/RK4 with iteration tables are done |
 | Core giac-flow | native chains still missing (`gcd`, `lcm`, `mod`, …) and corpus coverage | keep giac-flow pure: no student operations |
 | Internationalization | Spanish for the remaining lower-level parser, ODE, solve-block and symbolic diagnostics | the new `Catalog`, palette, formula cards and Worked step titles are translated in `po/es.po` |

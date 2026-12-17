@@ -613,8 +613,10 @@ class MathPaperTest extends Test {
                    "the differential equations topic lists its operations");
         this.Check(Worked.topics.statistics.operations.join(",") ===
                    "correlation,covariance,skewness,kurtosis,quartile," +
-                   "percentile,mode,normalpdf,normalcdf,normalquantile," +
-                   "binomialpdf,binomialcdf",
+                   "percentile,mode,frequencytable,normalpdf,normalcdf," +
+                   "normalquantile,binomialpdf,binomialcdf,binomialquantile," +
+                   "studenttpdf,studenttcdf,studenttquantile,chisquarepdf," +
+                   "chisquarecdf,chisquarequantile,ztest,ttest,chi2test",
                    "the statistics topic lists its operations");
         this.Check(Worked.topics.numerical.operations.join(",") ===
                    "trapezoid,simpson,bisection,newton,secant,interpolate," +
@@ -12308,7 +12310,18 @@ class MathPaperTest extends Test {
             "euler(y, 0, 1, 1, 2)",
             "rungekutta(y, 0, 1, 1, 1)",
             "lu([2, 1; 4, 3])",
-            "qr([1, 1; 1, 0])"
+            "qr([1, 1; 1, 0])",
+            "studenttpdf(0, 5)",
+            "studenttcdf(2, 5)",
+            "studenttquantile(0.975, 5)",
+            "chisquarepdf(2, 4)",
+            "chisquarecdf(2, 4)",
+            "chisquarequantile(0.95, 4)",
+            "binomialquantile(0.5, 5, 0.3)",
+            "frequencytable([1, 2, 2, 3])",
+            "ztest([1, 2, 3], 2, 1)",
+            "ttest([1, 2, 3], 2)",
+            "chi2test([10, 20], [15, 15])"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -12421,6 +12434,23 @@ class MathPaperTest extends Test {
             ["normalquantile(0.975) =", "1.959963985", ""],
             ["normalquantile(0.5, 10, 2) =", "10", ""],
             ["normalquantile(0) =", null, "0 to 1"],
+            ["studenttpdf(0, 5) =", "0.3796066898", ""],
+            ["studenttcdf(2, 5) =", "0.9490302606", ""],
+            ["studenttquantile(0.975, 5) =", "2.570581836", ""],
+            ["studenttpdf(0, 0) =", null, "positive"],
+            ["chisquarepdf(2, 4) =", "0.1839397206", ""],
+            ["chisquarecdf(2, 4) =", "0.2642411177", ""],
+            ["chisquarequantile(0.95, 4) =", "9.487729037", ""],
+            ["chisquarecdf(-1, 2) =", null, "x >= 0"],
+            ["binomialquantile(0.5, 5, 0.3) =", "1", ""],
+            ["binomialquantile(0, 5, 0.3) =", null, "prob in"],
+            ["frequencytable([1, 2, 2, 3]) =", "1 ∕ 2", ""],
+            ["ztest([1, 2, 3], 2, 1) =", "0  1", ""],
+            ["ztest([1], 0, 1) =", null, "at least 2"],
+            ["ttest([1, 2, 3], 2) =", "0  1", ""],
+            ["ttest([1, 1], 1) =", null, "variance is 0"],
+            ["chi2test([10, 20], [15, 15]) =", "0.06788915486", ""],
+            ["chi2test([1, 2], [1, 0]) =", null, "positive"],
             ["bisection(x^2 - 2, 1, 2, 10) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 1, 2, 10, x) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 2, 3, 5) =", null, "opposite signs"],
@@ -12493,7 +12523,11 @@ class MathPaperTest extends Test {
                             "covariance", "skewness", "kurtosis", "quartile",
                             "percentile", "mode", "binomialcdf", "normalquantile",
                             "bisection", "newton", "secant", "interpolate",
-                            "euler", "rungekutta", "lu", "qr"]) {
+                            "euler", "rungekutta", "lu", "qr",
+                            "binomialquantile", "studenttpdf", "studenttcdf",
+                            "studenttquantile", "chisquarepdf", "chisquarecdf",
+                            "chisquarequantile", "frequencytable", "ztest",
+                            "ttest", "chi2test"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);
