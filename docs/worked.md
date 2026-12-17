@@ -69,6 +69,8 @@ The other Basics operations (`factor`, `expand`, `simplify`, `solve`, `gcd`,
 giac-flow's Show steps where the engine has them.  The Linear algebra topic
 adds `rref`, `rank`, `trace`, `nullspace`, `eigenvalues`, `eigenvectors`,
 `characteristicpoly`, `gramschmidt`, `columnspace` and `rowspace`; the vector topic adds `unit`, `proj` and `angle` on top
-of the core `dot`, `cross` and `norm`.  New operations are added here with
+of the core `dot`, `cross` and `norm`.  The Statistics topic adds
+`correlation`, `normalpdf`, `normalcdf` and `binomialpdf`; the Numerical
+analysis topic adds `trapezoid` and `simpson`.  New operations are added here with
 their answer checks, formula cards, Catalog entries and tests, not as
 giac-flow student commands.

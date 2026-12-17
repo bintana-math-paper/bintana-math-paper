@@ -606,6 +606,12 @@ class MathPaperTest extends Test {
         this.Check(Worked.topics.algebra.operations.join(",") ===
                    "partialfractions,trigexpand",
                    "the algebra topic lists its operations");
+        this.Check(Worked.topics.statistics.operations.join(",") ===
+                   "correlation,normalpdf,normalcdf,binomialpdf",
+                   "the statistics topic lists its operations");
+        this.Check(Worked.topics.numerical.operations.join(",") ===
+                   "trapezoid,simpson",
+                   "the numerical topic lists its operations");
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
             return;
@@ -12267,7 +12273,15 @@ class MathPaperTest extends Test {
             ["eigenvectors([2, 1; 0, 3]) =", "1  1", ""],
             ["gramschmidt([1, 0; 1, 1]) =", "1  0", ""],
             ["columnspace([1, 2; 2, 4]) =", "1  2", ""],
-            ["rowspace([1, 2; 2, 4]) =", "1  2", ""]
+            ["rowspace([1, 2; 2, 4]) =", "1  2", ""],
+            ["correlation([1, 2, 3], [2, 4, 6]) =", "1", ""],
+            ["correlation([1, 2, 3, 4], [1, 3, 2, 4]) =", "0.8", ""],
+            ["normalpdf(0) =", "0.3989422804", ""],
+            ["normalcdf(1.96) =", "0.9750021049", ""],
+            ["binomialpdf(2, 5, 0.3) =", "0.3087", ""],
+            ["trapezoid(x^2, 0, 1, 2) =", "0.375", ""],
+            ["simpson(x^2, 0, 1, 2) =", "0.3333333333", ""],
+            ["simpson(x^2, 0, 1, 3) =", null, "n must be an even"]
         ];
         for (const entry of sources)
             this.math(document, entry[0]);
@@ -12294,7 +12308,9 @@ class MathPaperTest extends Test {
                             "completesquare", "partialfractions", "trigexpand",
                             "rref", "rank", "trace", "nullspace", "eigenvalues",
                             "characteristicpoly", "eigenvectors", "gramschmidt",
-                            "columnspace", "rowspace", "unit", "proj", "angle"]) {
+                            "columnspace", "rowspace", "unit", "proj", "angle",
+                            "correlation", "normalpdf", "normalcdf", "binomialpdf",
+                            "trapezoid", "simpson"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);
