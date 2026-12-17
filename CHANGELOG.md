@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The format bar scrolls instead of widening the window.**  Its controls now
+  sit in a horizontal `Scroller` (`FormatBar`/`FormatRow`); showing the eight
+  multi-selection alignment and distribution buttons no longer grows the
+  window's minimum width past the screen, which used to shift the sheet
+  sideways and make clicks land elsewhere.  Covered by `regionTools` and the
+  `multiselect.sh` gestures.
 - **Paper and editor correctness fixes.**  `+`, `-`, `=` and keypad zoom keys
   reach the sheet by their keysym names; changing text style or alignment
   while prose is edited marks the paper dirty and updates the title;

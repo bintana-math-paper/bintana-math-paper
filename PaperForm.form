@@ -496,16 +496,26 @@
               ]
             },
             {
-              "type": "Panel",
+              "type": "Scroller",
               "name": "FormatBar",
               "properties": {
-                "Arrangement": "Horizontal",
-                "Spacing": 0,
+                "Scrollbars": "Horizontal",
+                "HExpand": true,
                 "HAlign": "Fill",
-                "Height": 44,
-                "Margin": 1
+                "Height": 44
               },
               "children": [
+                {
+                  "type": "Panel",
+                  "name": "FormatRow",
+                  "properties": {
+                    "Arrangement": "Horizontal",
+                    "Spacing": 0,
+                    "HAlign": "Start",
+                    "Height": 44,
+                    "Margin": 1
+                  },
+                  "children": [
                 {
                   "type": "ComboBox",
                   "name": "FmtStyle",
@@ -930,6 +940,8 @@
                     "Width": 28,
                     "Height": 32
                   }
+                }
+                  ]
                 }
               ]
             },

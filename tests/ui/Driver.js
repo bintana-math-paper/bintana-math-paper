@@ -1206,9 +1206,12 @@ function* phaseRegionTools(form) {
     form.renderPageView();
     yield;
 
+    const canvasX = form.PageCanvas.Bounds().X;
     yield* clickRegion(form, alpha, 1);
     yield* clickRegion(form, beta, 1, true);
     yield* clickRegion(form, gamma, 1, true);
+    eq("the format bar's multi-selection buttons do not shift the sheet",
+       form.PageCanvas.Bounds().X, canvasX);
     check("menu items are available after the menu reorganization",
           !!form.MnuFormatBold && !!form.MnuFormatCopyFormat &&
           !!form.MnuFormatFrame && !!form.MnuFormatCrop &&
@@ -1677,7 +1680,7 @@ function* phaseInlineMath(form) {
         form.FmtMath.Click();
     else
         view.TextCanvas_KeyPress("m", true, true, false);
-    yield;
+    yield* until(() => !!form.session.inlineMath, 120);
     pop = form.session.inlineMath;
     check("selecting the formula opens the popover again", !!pop,
           form.Status.Text);
