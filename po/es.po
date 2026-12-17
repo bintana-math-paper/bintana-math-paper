@@ -6692,3 +6692,57 @@ msgstr "t = (x̄₁ − x̄₂) ∕ √(s₁² ∕ n₁ + s₂² ∕ n₂); la r
 
 msgid "χ² = Σ (O − E)² ∕ E, E = row total · column total ∕ total; the answer is [χ², p]"
 msgstr "χ² = Σ (O − E)² ∕ E, E = total de fila · total de columna ∕ total; la respuesta es [χ², p]"
+
+msgid "Adaptive Simpson quadrature"
+msgstr "Cuadratura de Simpson adaptativa"
+
+msgid "Adaptive Simpson quadrature within a tolerance"
+msgstr "Cuadratura de Simpson adaptativa dentro de una tolerancia"
+
+msgid "Heun's method"
+msgstr "Método de Heun"
+
+msgid "Heun's method for y' = f(x, y), with the iteration table"
+msgstr "Método de Heun para y' = f(x, y), con tabla de iteraciones"
+
+msgid "Natural cubic spline"
+msgstr "Spline cúbico natural"
+
+msgid "Natural cubic spline through points, evaluated at x"
+msgstr "Spline cúbico natural por puntos, evaluado en x"
+
+msgid "R = (4 T(2n) − T(n)) ∕ 3 from the trapezoidal rule"
+msgstr "R = (4 T(2n) − T(n)) ∕ 3 a partir de la regla del trapecio"
+
+msgid "Richardson extrapolation"
+msgstr "Extrapolación de Richardson"
+
+msgid "Richardson extrapolation of the trapezoidal rule"
+msgstr "Extrapolación de Richardson de la regla del trapecio"
+
+msgid "Spline coefficients"
+msgstr "Coeficientes del spline"
+
+msgid "Spline value"
+msgstr "Valor del spline"
+
+msgid "Subintervals"
+msgstr "Subintervalos"
+
+msgid "Tolerance"
+msgstr "Tolerancia"
+
+msgid "Trapezoid T(2n)"
+msgstr "Trapecio T(2n)"
+
+msgid "Trapezoid T(n)"
+msgstr "Trapecio T(n)"
+
+msgid "piecewise cubic through the points with S'' = 0 at both ends"
+msgstr "cúbica por tramos por los puntos con S'' = 0 en ambos extremos"
+
+msgid "split the interval until the two Simpson estimates agree within the tolerance"
+msgstr "dividir el intervalo hasta que las dos estimaciones de Simpson coincidan dentro de la tolerancia"
+
+msgid "y_{k+1} = y_k + h ∕ 2 (f(x_k, y_k) + f(x_{k+1}, y_k + h f(x_k, y_k)))"
+msgstr "y_{k+1} = y_k + h ∕ 2 (f(x_k, y_k) + f(x_{k+1}, y_k + h f(x_k, y_k)))"

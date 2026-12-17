@@ -621,8 +621,8 @@ class MathPaperTest extends Test {
                    "chi2independence",
                    "the statistics topic lists its operations");
         this.Check(Worked.topics.numerical.operations.join(",") ===
-                   "trapezoid,simpson,bisection,newton,secant,interpolate," +
-                   "euler,rungekutta",
+                   "trapezoid,simpson,richardson,adaptive,bisection,newton," +
+                   "secant,interpolate,euler,heun,rungekutta,cubicspline",
                    "the numerical topic lists its operations");
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
@@ -12328,7 +12328,11 @@ class MathPaperTest extends Test {
             "poissoncdf(2, 3)",
             "poissonquantile(0.5, 3)",
             "ttest2([1, 2, 3], [2, 3, 4])",
-            "chi2independence([10, 20; 30, 40])"
+            "chi2independence([10, 20; 30, 40])",
+            "richardson(x^2, 0, 1, 2)",
+            "adaptive(x^2, 0, 1, 1e-6)",
+            "heun(y, 0, 1, 1, 2)",
+            "cubicspline([0, 0; 1, 1; 2, 4], 0.5)"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -12466,6 +12470,15 @@ class MathPaperTest extends Test {
             ["ttest2([1, 1], [2, 2]) =", null, "standard error is 0"],
             ["chi2independence([10, 20; 30, 40]) =", "0.372998483613", ""],
             ["chi2independence([1, 2]) =", null, "at least 2 rows"],
+            ["richardson(x^2, 0, 1, 2) =", "0.3333333333", ""],
+            ["richardson(x^2, 0, 1, 0) =", null, "whole number from 1"],
+            ["adaptive(x^2, 0, 1, 1e-6) =", "0.3333333333", ""],
+            ["adaptive(x^2, 0, 1, 0) =", null, "tol > 0"],
+            ["heun(y, 0, 1, 1, 2) =", "2.640625", ""],
+            ["heun(x + y, 0, 1, 1, 4) =", "3.38971138", ""],
+            ["cubicspline([0, 0; 1, 1; 2, 4], 0.5) =", "0.3125", ""],
+            ["cubicspline([0, 0; 0, 1], 0.5) =", null, "distinct"],
+            ["cubicspline([0, 0; 1, 1], 2) =", null, "between the first and last"],
             ["bisection(x^2 - 2, 1, 2, 10) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 1, 2, 10, x) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 2, 3, 5) =", null, "opposite signs"],
@@ -12543,7 +12556,8 @@ class MathPaperTest extends Test {
                             "studenttquantile", "chisquarepdf", "chisquarecdf",
                             "chisquarequantile", "frequencytable", "ztest",
                             "ttest", "chi2test", "poissonpdf", "poissoncdf",
-                            "poissonquantile", "ttest2", "chi2independence"]) {
+                            "poissonquantile", "ttest2", "chi2independence",
+                            "richardson", "adaptive", "heun", "cubicspline"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

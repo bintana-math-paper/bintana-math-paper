@@ -276,7 +276,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`correlation` measures the linear relation of two data lists; `covariance` takes `sample` or `population`; `skewness`, `kurtosis`, `quartile`, `percentile`, `mode` and `frequencytable` describe a list.  `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf`, `binomialcdf`, `binomialquantile`, `studenttpdf`, `studenttcdf`, `studenttquantile`, `chisquarepdf`, `chisquarecdf`, `chisquarequantile`, `poissonpdf`, `poissoncdf` and `poissonquantile` evaluate probabilities and quantiles.  `ztest`, `ttest`, `ttest2`, `chi2test` and `chi2independence` return `[statistic, p-value]`.  `trapezoid` and `simpson` approximate a definite integral with `n` subintervals (`n` even for Simpson).  `bisection`, `newton` and `secant` find roots and show their iteration tables; `interpolate` evaluates the Lagrange polynomial; `euler` and `rungekutta` integrate `y' = f(x, y)` numerically."
+      "source": "`correlation` measures the linear relation of two data lists; `covariance` takes `sample` or `population`; `skewness`, `kurtosis`, `quartile`, `percentile`, `mode` and `frequencytable` describe a list.  `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf`, `binomialcdf`, `binomialquantile`, `studenttpdf`, `studenttcdf`, `studenttquantile`, `chisquarepdf`, `chisquarecdf`, `chisquarequantile`, `poissonpdf`, `poissoncdf` and `poissonquantile` evaluate probabilities and quantiles.  `ztest`, `ttest`, `ttest2`, `chi2test` and `chi2independence` return `[statistic, p-value]`.  `trapezoid`, `simpson`, `richardson` and `adaptive` approximate a definite integral (`n` even for Simpson).  `bisection`, `newton` and `secant` find roots and show their iteration tables; `interpolate` and `cubicspline` interpolate points; `euler`, `heun` and `rungekutta` integrate `y' = f(x, y)` numerically."
     },
     {
       "type": "math",
@@ -425,6 +425,22 @@
     {
       "type": "math",
       "source": "rungekutta(y, 0, 1, 1, 1) ="
+    },
+    {
+      "type": "math",
+      "source": "richardson(x^2, 0, 1, 2) ="
+    },
+    {
+      "type": "math",
+      "source": "adaptive(x^2, 0, 1, 1e-6) ="
+    },
+    {
+      "type": "math",
+      "source": "heun(y, 0, 1, 1, 2) ="
+    },
+    {
+      "type": "math",
+      "source": "cubicspline([0, 0; 1, 1; 2, 4], 0.5) ="
     },
     {
       "type": "text",
