@@ -141,6 +141,30 @@ function* phaseDocument(form) {
     eq("the PDF keywords are saved", saved.keywords, "notes, engine");
     eq("the watermark is on", saved.watermark.enabled, true);
     eq("and keeps its text", saved.watermark.text, "DRAFT");
+
+    /* Selecting a region before opening Document properties keeps it after
+     * the dialog rebuilds the surface. */
+    const selPath = scratchPath("document-selection.mpaper");
+    form.newDocument(makeDocument("Document selection", [
+        { type: "text", source: "Keep me", style: "body", page: 1,
+          x: 48, y: 100, width: 220, height: 24 }
+    ]), selPath);
+    yield;
+    const selIndex = regionIndex(form, "text", "Keep me");
+    check("the test paragraph exists", selIndex >= 0, String(selIndex));
+    if (selIndex >= 0) {
+        yield* clickRegion(form, selIndex, 1);
+        eq("the paragraph is selected", form.pageSelection, selIndex);
+        form.MnuFileProperties.Click();
+        const docDlg = yield* nextForm(form);
+        if (docDlg) {
+            docDlg.GridOn.Active = true;
+            docDlg.BtnOk.Click();
+            yield* backTo(form);
+        }
+        eq("Document properties keeps the selected region",
+           form.pageSelection, selIndex);
+    }
 }
 
 /* Format > Result format: select the formula through the canvas, open the
@@ -224,6 +248,22 @@ function* phaseCommands(form) {
     ]), path);
     yield;
 
+    form.setPageZoom(1);
+    form.PageCanvas_KeyPress("plus", false, false, false);
+    yield;
+    check("the plus key zooms in", form.pageState.zoom > 1,
+          String(form.pageState.zoom));
+    form.PageCanvas_KeyPress("minus", false, false, false);
+    yield;
+    eq("the minus key zooms back out", form.pageState.zoom, 1);
+    form.PageCanvas_KeyPress("equal", false, false, false);
+    yield;
+    check("the equal key zooms in too", form.pageState.zoom > 1,
+          String(form.pageState.zoom));
+    form.PageCanvas_KeyPress("0", false, false, false);
+    yield;
+    eq("0 resets the zoom", form.pageState.zoom, 1);
+
     const expandIndex = regionIndex(form, "math", "(x + 1)^2 =");
     check("the first formula exists", expandIndex >= 0, String(expandIndex));
     if (expandIndex < 0) return;
@@ -271,6 +311,22 @@ function* phaseCommands(form) {
     check("the plot menu offers Iterated integral in both orders",
           !!form.MnuCtxIntegralY && !!form.MnuCtxIntegralX,
           "missing MnuCtxIntegralY/X");
+
+    /* Opening the plot's settings and pressing OK without editing anything
+     * leaves a clean paper clean. */
+    form.file.dirty = false;
+    form.updateTitle();
+    form.openRegionSettings(plotIndex);
+    let settings = yield* nextForm(form);
+    check("the plot settings dialog opens", !!settings,
+          settings ? settings.Text : "no active form");
+    if (settings) {
+        const ok = buttonWithText(settings, "OK");
+        if (ok) ok.Click();
+        yield* backTo(form);
+    }
+    eq("OK without changes does not mark the paper dirty",
+       form.file.dirty, false);
     if (!form.MnuCtxIntegralY || !form.MnuCtxIntegralX) return;
     form.MnuCtxIntegralY.Click();
     yield* until(() => {
@@ -336,6 +392,18 @@ function* phaseExample(form) {
           form.Text);
     eq("the read-only bar goes away", form.ReadOnlyBar.Visible, false);
     eq("the example file is unchanged", File.Load(example), before);
+
+    /* A View toggle is a document edit: a read-only example must not take it. */
+    form.open(example);
+    yield* until(() => !!form.file.document && form.file.readOnly);
+    const gridBefore = JSON.stringify(Document.gridOf(form.file.document));
+    form.MnuViewGrid.Click();
+    yield;
+    eq("View > Squared paper does not edit a read-only example",
+       JSON.stringify(Document.gridOf(form.file.document)), gridBefore);
+    eq("nor mark it dirty", form.file.dirty, false);
+    form.newDocument(makeDocument("After example", []), "");
+    yield;
 }
 
 /* A live table of contents: inserted from the menu, refreshed from the title
@@ -2566,6 +2634,15 @@ function* phasePreferences(form) {
     check("a new math region has no format when the default is off",
           !!second && second.format === undefined,
           JSON.stringify(second && second.format));
+
+    const autoWas = form.autoCalc;
+    form.setAutoCalc(!autoWas);
+    yield;
+    eq("the Auto calculation toggle is saved in Settings",
+       Settings.Get("autoCalculate", true), !autoWas);
+    eq("and in the window's preferences", form.prefs.auto, !autoWas);
+    form.setAutoCalc(autoWas);
+    yield;
 }
 
 /* Keyboard syntax preferences: decimal comma and semicolon arguments are
@@ -2794,6 +2871,53 @@ function* phaseRegions(form) {
     if (form.session.edit) {
         form.finishSheetEdit();
         yield;
+    }
+
+    /* Insert > Table owns its settings dialog once, not twice. */
+    const tablePath = scratchPath("table-dialog.mpaper");
+    form.newDocument(makeDocument("Table dialog test", []), tablePath);
+    yield;
+    form.MnuInsertTable.Click();
+    let tableDlg = yield* nextForm(form);
+    check("Insert > Table opens its settings dialog",
+          !!tableDlg && tableDlg.Text === "Table settings",
+          tableDlg ? tableDlg.Text : "no active form");
+    if (tableDlg) {
+        tableDlg.BtnCancel.Click();
+        yield* backTo(form);
+    }
+    yield;
+    check("and only one dialog is left open",
+          Application.ActiveForm() === form,
+          Application.ActiveForm() ? Application.ActiveForm().Text : "none");
+
+    /* Cut with two selected regions copies both and removes both. */
+    const cutPath = scratchPath("cut-selection.mpaper");
+    form.newDocument(makeDocument("Cut test", [
+        { type: "math", source: "a := 1", page: 1, x: 48, y: 100,
+          width: 300, height: 30 },
+        { type: "math", source: "b := 2", page: 1, x: 48, y: 160,
+          width: 300, height: 30 }
+    ]), cutPath);
+    yield;
+    const cutA = regionIndex(form, "math", "a := 1");
+    const cutB = regionIndex(form, "math", "b := 2");
+    check("both formulas exist before cutting", cutA >= 0 && cutB >= 0,
+          cutA + "/" + cutB);
+    if (cutA >= 0 && cutB >= 0) {
+        form.selected.set([cutA, cutB], cutB);
+        const cutText = form.MnuEditCut_Click();
+        yield;
+        const cutRegions = Document.pageFromPayload(cutText) || [];
+        check("Cut copies every selected region",
+              cutRegions.length === 2 &&
+              cutRegions[0].source === "a := 1" &&
+              cutRegions[1].source === "b := 2",
+              JSON.stringify(cutRegions.map((r) => r.source)));
+        check("and removes all of them",
+              regionIndex(form, "math", "a := 1") < 0 &&
+              regionIndex(form, "math", "b := 2") < 0,
+              JSON.stringify(form.file.document.regions.map((r) => r.source)));
     }
 }
 
@@ -3391,6 +3515,24 @@ function* phaseStoryStyle(form) {
           savedA.align === "right" && savedB.align === "right",
           JSON.stringify([savedA.style, savedB.style,
                           savedA.align, savedB.align]));
+
+    /* Changing alignment from the format bar while prose is edited is a
+     * change of the paper: it marks it dirty and the title says so. */
+    form.file.dirty = false;
+    form.updateTitle();
+    form.startSheetEdit(aIndex, false);
+    yield;
+    check("the text editor is open for the format bar test",
+          !!form.session.edit && form.session.edit.text, form.Status.Text);
+    if (form.session.edit) {
+        form.FmtAlignLeft.Click();
+        yield;
+        check("alignment during an in-place edit marks the paper dirty",
+              form.file.dirty === true && form.Text.indexOf("•") >= 0,
+              form.Text + " / " + form.Status.Text);
+        form.finishSheetEdit();
+        yield;
+    }
 }
 
 /* Duplicating a frame of a linked story copies the story as a new,

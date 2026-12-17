@@ -1210,8 +1210,8 @@ class PaperForm extends Form {
     fitSheetGeometry() {
         return SheetEditor.fitSheetGeometry(this);
     }
-    finishSheetEdit() {
-        return SheetEditor.finishSheetEdit(this);
+    finishSheetEdit(quiet) {
+        return SheetEditor.finishSheetEdit(this, quiet);
     }
 
     regionLabel(region) {

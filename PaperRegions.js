@@ -288,15 +288,16 @@ export class PaperRegions {
 
     /* A text region's copy carries a standalone copy of its whole story:
      * editing the copy never edits the original story. */
-    static copyRegion(form, view) {
-        let data = view.data;
-        if (data && data.type === "text") {
+    static regionCopy(form, data) {
+        if (!data)
+            return null;
+        if (data.type === "text") {
             if (typeof TextFlow !== "undefined")
                 TextFlow.resolve(form.file.document);
             Document.syncStories(form.file.document);
             const copy = Document.cloneRegion(data);
             if (!copy)
-                return;
+                return null;
             const headIndex = typeof TextFlow !== "undefined"
                             ? TextFlow.headIndex(form.file.document,
                                                  form.file.document.regions.indexOf(data))
@@ -310,13 +311,61 @@ export class PaperRegions {
             delete copy.toc;
             delete copy.tocTitle;
             delete copy.heightMode;
-            data = copy;
+            return copy;
         }
+        return Document.cloneRegion(data);
+    }
+
+    static copyRegion(form, view) {
+        const data = PaperRegions.regionCopy(form, view.data);
+        if (!data)
+            return;
         const text = Document.regionPayload(data);
         if (!text)
             return;
         Clipboard.Copy(text);
         form.Status.Text = "Copied a region";
+    }
+
+    /* Edit > Cut: copy every unlocked selected region (one region keeps the
+     * region payload; several travel as a page payload), then delete them. */
+    static cutSelected(form) {
+        if (!form.canEdit() || !form.file.document)
+            return "";
+        const indices = form.selectedIndices();
+        if (!indices.length)
+            return "";
+        form.flushEdits();
+        const copies = [];
+        let protectedCount = 0;
+        for (let i = 0; i < indices.length; i++) {
+            const region = form.file.document.regions[indices[i]];
+            if (!region)
+                continue;
+            if (region.locked === true) {
+                protectedCount++;
+                continue;
+            }
+            const copy = PaperRegions.regionCopy(form, region);
+            if (copy)
+                copies.push(copy);
+        }
+        if (!copies.length) {
+            if (protectedCount)
+                form.Status.Text = protectedCount === 1
+                    ? "This region is protected; unprotect it before cutting"
+                    : "These regions are protected; unprotect them before cutting";
+            return "";
+        }
+        const text = copies.length === 1
+                   ? Document.regionPayload(copies[0])
+                   : Document.pagePayload(copies);
+        Clipboard.Copy(text);
+        form.deleteSelected();
+        form.Status.Text = copies.length === 1
+            ? "The region is on the clipboard"
+            : "The " + copies.length + " regions are on the clipboard";
+        return text;
     }
 
     /* The selected region as a PNG on the clipboard, at twice its page size:

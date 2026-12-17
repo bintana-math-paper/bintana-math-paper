@@ -83,8 +83,9 @@ export class SheetEditor {
         }
         let page = geometry.page;
         const pageSize = form.pageSize();
+        const margins = form.pageMargins();
         let y = geometry.y + geometry.height + 8;
-        if (y > pageSize.height - 80) {
+        if (y > pageSize.height - margins.bottom) {
             page++;
             y = Document.contentTop(form.file.document);
         }
@@ -92,8 +93,10 @@ export class SheetEditor {
         form.pageSelection = -1;
         form.renderPageView();
         form.PageCanvas.SetFocus();
-        const sy = form.sheetPageY(page) + y;
-        if (sy < form.Scroll.ScrollY || sy > form.Scroll.ScrollY + 560)
+        const zoom = form.sheetZoom();
+        const sy = form.sheetPageY(page) + y * zoom;
+        const viewHeight = form.Scroll.Bounds().Height || 560;
+        if (sy < form.Scroll.ScrollY || sy > form.Scroll.ScrollY + viewHeight)
             form.Scroll.ScrollY = Math.max(0, sy - 80);
         form.Status.Text = "Ready for the next region · page " + page;
     }

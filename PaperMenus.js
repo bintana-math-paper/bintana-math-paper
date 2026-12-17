@@ -23,6 +23,8 @@ export class PaperMenus {
         if (!form.file.document)
             return;
         form.flushEdits();
+        const selected = form.selectedIndices();
+        const primary = form.pageSelection;
         DocumentForm.edit(form.file.document, () => {
             if (form.history.isClean()) {
                 form.renderPageView();
@@ -30,8 +32,11 @@ export class PaperMenus {
             }
             form.file.dirty = true;
             form.rebuild();
+            if (primary >= 0 && primary < form.file.document.regions.length)
+                form.selected.set(selected, primary);
             form.recalculate();
             form.renderPageView();
+            form.updateSelectionInfo();
             form.commit("Document properties");
             form.Status.Text = "Document properties changed";
         });
@@ -86,7 +91,7 @@ export class PaperMenus {
     static MnuViewZoomReset_Click(form) { form.setPageZoom(1); }
 
     static MnuViewGrid_Click(form, on) {
-        if (!form.file.document)
+        if (!form.file.document || !form.canEdit())
             return;
         form.flushEdits();
         const grid = Document.gridOf(form.file.document);
@@ -101,7 +106,7 @@ export class PaperMenus {
     }
 
     static MnuViewMargins_Click(form, on) {
-        if (!form.file.document)
+        if (!form.file.document || !form.canEdit())
             return;
         form.flushEdits();
         const show = on === undefined ? !Document.marginGuidesOf(form.file.document)
@@ -116,7 +121,7 @@ export class PaperMenus {
     }
 
     static MnuViewGuidesShow_Click(form, on) {
-        if (!form.file.document)
+        if (!form.file.document || !form.canEdit())
             return;
         form.flushEdits();
         const show = on === undefined ? !Document.guidesVisibleOf(form.file.document)
@@ -130,7 +135,7 @@ export class PaperMenus {
     }
 
     static MnuViewBaseline_Click(form, on) {
-        if (!form.file.document)
+        if (!form.file.document || !form.canEdit())
             return;
         form.flushEdits();
         const baseline = Document.baselineGridOf(form.file.document);
@@ -145,7 +150,7 @@ export class PaperMenus {
     }
 
     static MnuViewGuideSettings_Click(form) {
-        if (!form.file.document)
+        if (!form.file.document || !form.canEdit())
             return;
         GuidesForm.edit(form.file.document, (result) => {
             form.file.document.guides = result.guides;
@@ -264,7 +269,7 @@ export class PaperMenus {
     static MnuViewSnapGuides_Click(form, on) { PaperMenus.setSnap(form, "guides", on, "guides"); }
 
     static setSnap(form, key, on, label) {
-        if (!form.file.document)
+        if (!form.file.document || !form.canEdit())
             return;
         form.flushEdits();
         const snap = Document.snapOf(form.file.document);
@@ -289,8 +294,6 @@ export class PaperMenus {
     static MnuInsertData_Click(form) { form.addRegion("data"); }
     static MnuInsertTable_Click(form) {
         form.addRegion("table");
-        const at = form.file.document.regions.length - 1;
-        Timer.After(0, () => form.openRegionSettings(at));
     }
     static MnuInsertImage_Click(form) {
         Dialog.OpenFile("Insert an image",
@@ -871,15 +874,7 @@ export class PaperMenus {
     }
 
     static MnuEditCut_Click(form) {
-        if (!form.canEdit()) return;
-        const view = form.selectedView();
-        if (!view)
-            return;
-        if (form.refuseLocked(view.data))
-            return;
-        form.copyRegion(view);
-        form.deleteSelected();
-        form.Status.Text = "The region is on the clipboard";
+        return PaperRegions.cutSelected(form);
     }
 
     static MnuEditCopyRegion_Click(form) {
@@ -1719,11 +1714,14 @@ export class PaperMenus {
             return;
         form.flushEdits();
         const moved = Document.separateRegions(form.file.document, 6);
+        if (!moved) {
+            form.Status.Text = "No region overlaps another";
+            return;
+        }
         form.file.dirty = true;
         form.renderPageView();
         form.commit("Separate regions");
-        form.Status.Text = moved ? moved + " region" + (moved === 1 ? "" : "s") + " moved"
-                                 : "No region overlaps another";
+        form.Status.Text = moved + " region" + (moved === 1 ? "" : "s") + " moved";
     }
 
     /* ----------------------------------------------------------- Math menu */
@@ -1733,12 +1731,16 @@ export class PaperMenus {
     static AutoCalc_Click(form) { form.setAutoCalc(form.AutoCalc.Active === true); }
 
     static setAutoCalc(form, on) {
-        if (form.autoCalc === on && form.AutoCalc.Active === on && form.MnuMathAuto.Value === on)
+        if (form.autoCalc === on && form.AutoCalc.Active === on &&
+            form.MnuMathAuto.Value === on)
             return;
         form.autoCalc = on;
         form.MnuMathAuto.Value = on;
         if (form.AutoCalc.Active !== on)
             form.AutoCalc.Active = on;
+        if (form.prefs)
+            form.prefs.auto = on;
+        form.savePreference("autoCalculate", on);
         if (on)
             form.recalculate();
         form.Status.Text = on ? "Automatic calculation is on"

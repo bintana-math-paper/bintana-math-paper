@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+- **Paper and editor correctness fixes.**  `+`, `-`, `=` and keypad zoom keys
+  reach the sheet by their keysym names; changing text style or alignment
+  while prose is edited marks the paper dirty and updates the title;
+  `History.record()` keeps `currentState` in step with later commits, and
+  `finishSheetEdit(quiet)` forwards the quiet flag so Ctrl+Enter folds a typing
+  burst and its split into one Undo step.  Cut copies every unlocked selected
+  region before deleting the selection; Find & Replace skips protected
+  regions; View toggles and format-bar mutations refuse a read-only example;
+  settings dialogs leave a clean paper clean when OK changes nothing;
+  Auto calculation persists in Preferences; Document properties and Text
+  styles keep the selection across their rebuild; Insert > Table opens one
+  settings dialog; and moving past an edited region scrolls at the current
+  zoom using the view height and bottom margin.  Covered by the updated
+  `History`, `ReplaceText`, and `ui` tests (`document`, `commands`, `example`,
+  `preferences`, `regions`, `storyStyle` and `framePanel` phases).
+- **Calculation library fixes.**  Planar plots validate their range before the
+  plane draws; two-ended ODEs convert both `x1` ends to `x0`'s unit before
+  splitting steps and saving `xmin`/`xmax`; nonlinear diagnostics stop on a
+  singular normal matrix instead of crashing over a valid result; 3D plot
+  caches name definitions used by `G` cuts and tangent points; QR, SVD and
+  Gaussian solve scale their tolerances to the matrix (tiny matrices stay
+  solvable); nonlinear fit failures report point count, positivity or
+  convergence instead of always blaming positive data; typing a letter inside
+  a number makes an implicit product (`1 x 23`) and the duplicate `contains`
+  is gone; and LaTeX/MathML exports keep assignment left sides, `to`
+  conversions, rich titles/headings and `mode: minerr`.  Covered by the
+  `History`, `PlotRangeValidation`, `OdeUnits`, `SolveNonlinearDiagnostics`,
+  `GuidesAndSnap`, `Matrix`, `Data`, `MathEdit`, `LatexResult` and `Mathml`
+  tests.
 - **Every resizable region gets eight resize handles.**  Text, plots,
   separators, 3D plots and images now show handles on all four edges and
   corners (`SheetGeometry.sheetHandlePoints`), not only images; auto-height

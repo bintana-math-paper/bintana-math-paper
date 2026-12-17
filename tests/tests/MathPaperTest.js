@@ -235,6 +235,26 @@ class MathPaperTest extends Test {
         this.Eq(history.committed, "d");
         history.sync();
         this.Eq(history.committed, "d");
+
+        /* A recorded step followed by an ordinary commit: undoing the
+         * ordinary step lands on the state the recorded step left, not on
+         * the one before it. */
+        state = "a";
+        history.reset();
+        state = "b";
+        history.commit("One", false);
+        state = "c";
+        history.record("Formula", () => { state = "c"; },
+                       () => { state = "b"; });
+        state = "d";
+        history.commit("Two", false);
+        this.Check(history.undoStep(), "undo the edit after the formula");
+        this.Eq(state, "c", "undo restores the state the formula step left");
+        this.Check(history.undoStep(), "undo the formula step");
+        this.Eq(state, "b", "the formula step's own undo restores before it");
+        this.Check(history.redoStep() && history.redoStep(), "redo both steps");
+        this.Eq(state, "d", "both steps are redone");
+
         history.clear();
         this.Check(!history.canUndo && !history.canRedo && history.committed === "",
                    "clear forgets the steps");
@@ -1250,6 +1270,12 @@ class MathPaperTest extends Test {
         this.Check(box !== null && box.ast !== null, "the result LaTeX lays out");
         this.Check(Latex.document(document).indexOf("\\frac{\\sqrt{2}}{3}") >= 0,
                    "the export carries it");
+
+        this.Eq(Latex.tree(MathAst.parse("a := b + 1")), "a := b + 1",
+                "an assignment keeps its left-hand side");
+        const convert = Latex.tree(MathAst.parse("2 m to ft"));
+        this.Check(convert.indexOf("\\to") > 0 &&
+                   convert.indexOf("\\mathrm{ft}") > 0, convert);
     }
 
     testForwardDefinitions() {
@@ -2202,6 +2228,13 @@ class MathPaperTest extends Test {
         this.engine.evaluateDocument(unit);
         this.Eq(unit.regions[0].diagnostics, "");
 
+        /* A rank-deficient normal matrix has no inverse: the diagnostics
+         * are empty rather than a TypeError over a valid result. */
+        this.Eq(SolveBlock.nonlinearDiagnostics(
+                    "x + y = 1\nx + y = 2\nx + y = 3", "x, y",
+                    "x = 1, y = 1"), "",
+                "a rank-deficient Jacobian leaves the diagnostics empty");
+
         const path = Path.Join(Application.CacheDirectory,
                                "math-solve-nonlinear-test.pdf");
         const pages = Pdf.write(path, multi, this.engine);
@@ -2443,6 +2476,14 @@ class MathPaperTest extends Test {
         this.Check(Math.abs(powerFit.coefficients[1] - 2) < 1e-6,
                    String(powerFit.coefficients[1]));
         this.Check(Math.abs(powerFit.r2 - 1) < 1e-9, String(powerFit.r2));
+        const shortLogistic = Data.summary("x, y\n0, 1\n1, 2\n2, 3",
+                                           "", "", 1, "logistic");
+        this.Check(shortLogistic.indexOf("needs more than 3 points") > 0,
+                   shortLogistic);
+        const negativePower = Data.summary("x, y\n-1, 2\n1, 3\n2, 5\n3, 8",
+                                           "", "", 1, "power");
+        this.Check(negativePower.indexOf("needs positive x and y") > 0,
+                   negativePower);
 
         const logisticSource = "x, y\n0, 1.192029221\n1, 2.689414214\n" +
                                "2, 5\n3, 7.310585786\n4, 8.807970779";
@@ -2841,6 +2882,27 @@ class MathPaperTest extends Test {
                    Mathml.math("1 <= 2"));
         this.Check(Mathml.math("2 m to ft").indexOf("<mo>to</mo>") > 0,
                    Mathml.math("2 m to ft"));
+        const minerrHtml = Mathml.region({ type: "solve", equations: "x = 1",
+                                           variables: "x", mode: "minerr",
+                                           constraints: "x <= 2" });
+        this.Check(minerrHtml.indexOf("mode: minerr") > 0,
+                   "MathML names the minerr mode like LaTeX does");
+        const rich = this.doc();
+        rich.regions.push({ type: "text", style: "title",
+                            source: "A **bold** title", rich: true });
+        rich.regions.push({ type: "text", style: "heading",
+                            source: "An *italic* head", rich: true });
+        const richHtml = Mathml.document(rich);
+        this.Check(richHtml.indexOf("<h1>A <strong>bold</strong> title</h1>") >= 0,
+                   "a rich title is HTML, not escaped markup");
+        this.Check(richHtml.indexOf("<h2>An <em>italic</em> head</h2>") >= 0,
+                   "a rich heading is HTML, not escaped markup");
+        const richDoc = this.doc();
+        richDoc.regions.push({ type: "text", style: "title",
+                               source: "A **bold** title", rich: true });
+        this.Check(Latex.document(richDoc).indexOf(
+                    "\\title{A \\textbf{bold} title}") >= 0,
+                   "LaTeX exports a rich title's markup");
         this.Check(Mathml.math("sqrt(8) →").indexOf("<mo>→</mo></mrow>") > 0,
                    Mathml.math("sqrt(8) →"));
         const diff = Mathml.math("diff(x^3, x)");
@@ -4160,6 +4222,23 @@ class MathPaperTest extends Test {
         const tinyInverse = LinearAlgebra.inverse([[1e-13, 0], [0, 1e-13]]);
         this.Check(Math.abs(tinyInverse[0][0] - 1e13) < 1,
                    "a tiny matrix has its inverse");
+        const tinyQr = LinearAlgebra.qr([[1e-13, 2e-13], [3e-13, 4e-13]]);
+        this.Check(this.matrixClose(
+                       LinearAlgebra.multiply(tinyQr.Q, tinyQr.R),
+                       [[1e-13, 2e-13], [3e-13, 4e-13]], 1e-24),
+                   "QR keeps the scale of a tiny matrix");
+        const tinySvd = LinearAlgebra.svd([[1e-13, 2e-13], [3e-13, 4e-13]]);
+        this.Check(Math.abs(tinySvd.S[0] - 5.464985704e-13) < 1e-21 &&
+                   Math.abs(tinySvd.S[1] - 3.659661906e-14) < 1e-22,
+                   "SVD keeps the singular values of a tiny matrix: " +
+                   JSON.stringify(tinySvd.S));
+        const tinySolve = SolveBlock.solveGaussian(
+            [[2e-13, 1e-13], [1e-13, 3e-13]], [3e-13, 5e-13]);
+        this.Check(tinySolve !== null &&
+                   Math.abs(tinySolve[0] - 0.8) < 1e-9 &&
+                   Math.abs(tinySolve[1] - 1.4) < 1e-9,
+                   "Gaussian solve keeps a tiny matrix solvable: " +
+                   JSON.stringify(tinySolve));
 
         const symmetric = LinearAlgebra.spectrum([[2, 1], [1, 2]]);
         this.Check(Math.abs(symmetric[0].re - 1) < 1e-9 &&
@@ -4600,6 +4679,22 @@ class MathPaperTest extends Test {
         this.Eq(mixed.regions[0].error, "");
         this.Eq(mixed.regions[0].xUnit, "min");
         this.Eq(mixed.regions[0].xmax, 2);
+
+        const twoEnds = this.doc();
+        twoEnds.regions.push({
+            type: "ode", expression: "-y", x0: "0 min", y0: "1",
+            x1: "-60 s, 60 s", steps: "20"
+        });
+        this.engine.evaluateDocument(twoEnds);
+        this.Eq(twoEnds.regions[0].error, "");
+        this.Eq(twoEnds.regions[0].xUnit, "min");
+        this.Eq(twoEnds.regions[0].xmin, -1,
+                "the left end is converted to x0's unit");
+        this.Eq(twoEnds.regions[0].xmax, 1,
+                "and so is the right end");
+        this.Check(twoEnds.regions[0].result.indexOf("y(-1 min) = 2.7182") === 0 &&
+                   twoEnds.regions[0].result.indexOf("y(1 min) = 0.367879") > 0,
+                   twoEnds.regions[0].result);
 
         const explicit = this.doc();
         explicit.regions.push({
@@ -5180,6 +5275,15 @@ class MathPaperTest extends Test {
         for (const name of ["lim", "low", "high", "gx", "gy"])
             this.Check(names.indexOf(name) >= 0,
                        "a 3D plot names " + name);
+        const cutPlot = {
+            type: "plot3d", surfaces: [{ equation: "z = x", g: "cutG" }],
+            tangent: { at: "tanP" }
+        };
+        const cutNames = Engine.regionNames(cutPlot);
+        this.Check(cutNames.indexOf("cutG") >= 0,
+                   "a surface's G cut names a definition");
+        this.Check(cutNames.indexOf("tanP") >= 0,
+                   "a tangent point names a definition");
 
         const stale = { type: "math", source: "1 + 1 =", result: "2" };
         stale.evaluatedKey = Document.resultKey(stale);
@@ -8005,6 +8109,14 @@ class MathPaperTest extends Test {
                 "only the region asked for");
         this.Eq(document.regions[1].source, "mass := 2 kg");
         this.Eq(Document.replaceText(document, "", "x"), 0, "an empty query does nothing");
+        const locked = Document.parse(JSON.stringify({
+            format: "bintana-mathpaper/1",
+            regions: [{ type: "math", source: "mass := 2", locked: true }]
+        }));
+        this.Eq(Document.replaceText(locked, "mass", "weight"), 0,
+                "a protected region is never replaced");
+        this.Eq(locked.regions[0].source, "mass := 2",
+                "its source is unchanged");
 
         const caseDoc = this.doc();
         caseDoc.regions.push({ type: "text", source: "mass Mass mass",
@@ -8629,6 +8741,11 @@ class MathPaperTest extends Test {
         this.Eq(edited.index, 1);
         edited = MathEdit.typeAt(root, number, "0", 0);
         this.Eq(number.text, "0123");
+        root = MathAst.parse("123");
+        edited = MathEdit.typeAt(root, root, "x", 1);
+        this.Eq(MathAst.source(edited.root), "1 x 23");
+        this.Eq(edited.target.name, "x");
+        this.Eq(edited.index, 1);
 
         /* a letter after a number is a unit or a factor, never its
          * replacement: 3m, a := 12 kg / 2 */
@@ -10959,6 +11076,20 @@ class MathPaperTest extends Test {
                       "", "x", "y", {}));
         this.Check(File.Info(png).Size > 0, "a bad range draws a message");
         File.Delete(png);
+
+        /* A planar curve takes the same range check before the plane draws. */
+        const planar = Path.Join(Application.CacheDirectory,
+                                 "math-plot-planar-range.png");
+        let drew = false;
+        Drawing.Save(planar, 200, 120, (p, w, h) => {
+            Plot.draw(p, w, h, this.engine,
+                      "x = cos(t), y = sin(t), 0 <= t <= 6.28",
+                      NaN, 1, 20, "", "x", "y", {});
+            drew = true;
+        });
+        this.Check(drew && File.Info(planar).Size > 0,
+                   "a planar curve with a bad range draws a message");
+        File.Delete(planar);
     }
 
     /* A repaint reuses a plot's samples and a formula's box; the next pass

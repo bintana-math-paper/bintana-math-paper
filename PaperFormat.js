@@ -13,7 +13,7 @@
 export class PaperFormat {
 
     static FmtStyle_Select(form) {
-        if (form.syncingFormatBar || !form.file.document)
+        if (form.syncingFormatBar || !form.file.document || !form.canEdit())
             return;
         const index = form.session.edit ? form.session.edit.index : form.pageSelection;
         const region = form.file.document.regions[index];
@@ -30,7 +30,10 @@ export class PaperFormat {
             form.session.edit.view.applyStyle();
             Pdf.refreshToc(form.file.document);
             form.recalculate();
+            form.file.dirty = true;
             form.commit("Text style");
+            form.updateTitle();
+            form.updateStatus();
             form.session.edit.view.SetFocusHere();
             return;
         }
@@ -80,15 +83,22 @@ export class PaperFormat {
     }
 
     static alignFromBar(form, align) {
+        if (!form.canEdit())
+            return;
         if (form.session.edit && form.session.edit.text) {
             const index = form.session.edit.index;
             const region = form.file.document.regions[index];
+            if (!region || form.refuseLocked(region))
+                return;
             form.flushEdits();
             TextFlow.setStoryAlign(form.file.document, index, align);
             form.session.edit.view.align = align;
             form.session.edit.view.applyAlign();
             form.recalculate();
+            form.file.dirty = true;
             form.commit("Align text");
+            form.updateTitle();
+            form.updateStatus();
             form.session.edit.view.SetFocusHere();
             return;
         }
@@ -112,7 +122,7 @@ export class PaperFormat {
     /* A frame style from the format bar; "No frame" clears the frame,
      * "(custom)" is the current manual frame and does nothing. */
     static FmtRegionStyle_Select(form) {
-        if (form.syncingFormatBar || !form.file.document)
+        if (form.syncingFormatBar || !form.file.document || !form.canEdit())
             return;
         const items = form.FmtRegionStyle.Items || [];
         const chosen = String(items[form.FmtRegionStyle.Index || 0] || "");
@@ -251,7 +261,7 @@ export class PaperFormat {
     }
 
     static FmtResult_Select(form) {
-        if (form.syncingFormatBar || !form.file.document)
+        if (form.syncingFormatBar || !form.file.document || !form.canEdit())
             return;
         const index = form.pageSelection;
         const region = form.file.document.regions[index];
@@ -721,13 +731,18 @@ export class PaperFormat {
         if (!form.file.document)
             return;
         form.flushEdits();
+        const selected = form.selectedIndices();
+        const primary = form.pageSelection;
         TextStyleForm.edit(form.file.document, () => {
             if (form.history.isClean())
                 return;
             form.file.dirty = true;
             form.rebuild();
+            if (primary >= 0 && primary < form.file.document.regions.length)
+                form.selected.set(selected, primary);
             form.recalculate();
             form.renderPageView();
+            form.updateSelectionInfo();
             form.commit("Text styles");
             form.Status.Text = "Text styles changed";
         });

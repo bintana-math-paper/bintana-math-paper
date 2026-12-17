@@ -765,15 +765,17 @@ export class SheetInput {
                 return true;
             }
         }
-        if (key === "+" || key === "=") {
+        const zoomKey = MathEdit.normalizeKey(key);
+        if (zoomKey === "+" || zoomKey === "=" ||
+            key === "plus" || key === "equal") {
             form.setPageZoom(form.pageState.zoom + 0.1);
             return true;
         }
-        if (key === "-") {
+        if (zoomKey === "-" || key === "minus") {
             form.setPageZoom(form.pageState.zoom - 0.1);
             return true;
         }
-        if (key === "0") {
+        if (zoomKey === "0") {
             form.setPageZoom(1);
             return true;
         }

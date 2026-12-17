@@ -1339,6 +1339,11 @@ export class PaperContext {
             return;
         if (form.refuseLocked(region))
             return;
+        const before = Document.cloneRegion(region);
+        const wasDirty = form.file.dirty;
+        const changed = () => !!before &&
+            JSON.stringify(Document.regionData(region)) !==
+            JSON.stringify(Document.regionData(before));
         if (region.type === "math" || region.type === "text") {
             form.startSheetEdit(index);
             return;
@@ -1346,6 +1351,11 @@ export class PaperContext {
         if (region.type === "image") {
             form.flushEdits();
             ImageForm.edit(region, () => {
+                if (!changed()) {
+                    form.updateSelectionInfo();
+                    form.updateStatus();
+                    return;
+                }
                 form.recalculate();
                 form.file.dirty = true;
                 form.commit("Image settings");
@@ -1357,6 +1367,11 @@ export class PaperContext {
         if (region.type === "plot3d") {
             form.flushEdits();
             Plot3DForm.edit(region, () => {
+                if (!changed()) {
+                    form.updateSelectionInfo();
+                    form.updateStatus();
+                    return;
+                }
                 form.recalculate();
                 form.file.dirty = true;
                 form.commit("3D plot settings");
@@ -1368,6 +1383,11 @@ export class PaperContext {
         if (region.type === "table") {
             form.flushEdits();
             TableForm.edit(region, form.file.document.textStyles, () => {
+                if (!changed()) {
+                    form.updateSelectionInfo();
+                    form.updateStatus();
+                    return;
+                }
                 form.recalculate();
                 form.file.dirty = true;
                 form.commit("Table settings");
@@ -1395,8 +1415,6 @@ export class PaperContext {
             view.setCompletion(Catalog.completionWords(form.engine.defined));
         /* Cancel puts the region back as it was; the dialog edits it live,
          * so a copy is the only record of the inputs. */
-        const before = Document.cloneRegion(region);
-        const wasDirty = form.file.dirty;
         let cancelled = false;
         view.data = region;
         view.mathStyles = form.file.document.mathStyles;
@@ -1473,14 +1491,15 @@ export class PaperContext {
             form.settingsView = null;
             if (cancelled && before)
                 form.file.document.regions[index] = before;
-            form.file.dirty = cancelled ? wasDirty : true;
+            const didChange = !cancelled && changed();
+            form.file.dirty = didChange ? true : wasDirty;
             form.rebuild();
             form.recalculate();
             form.renderPageView();
             form.pageSelection = index;
             form.updateSelectionInfo();
             form.PageCanvas.Redraw();
-            if (!cancelled)
+            if (didChange)
                 form.commit(form.regionLabel(form.file.document.regions[index]) +
                             " settings");
         });
