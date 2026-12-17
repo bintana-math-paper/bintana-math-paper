@@ -187,8 +187,11 @@ the notation and Show steps.
 | Topic | Planned | Notes / dependency |
 |---|---|---|
 | Linear algebra | linear systems with steps, diagonalization, more factorizations | `lu` and `qr` are done; see `docs/lu-qr.md` |
-| Calculus1 | session API for one step at a time (`hint`, `rule`, `undo`) | separate from the complete chains; visualization as data for the UI, not in the engine |
 | Statistics | more tests (two-sample, ANOVA, regression inference), contingency tables, more distributions | descriptive statistics, normal/binomial/Student t/chi-square distributions, one-sample tests and frequency tables are done |
 | Numerical analysis | adaptive quadrature, cubic splines, Richardson extrapolation, higher-order ODE methods | root finding, interpolation and Euler/RK4 with iteration tables are done |
 | Core giac-flow | native chains still missing (`gcd`, `lcm`, `mod`, …) and corpus coverage | keep giac-flow pure: no student operations |
 | Internationalization | Spanish for the remaining lower-level parser, ODE, solve-block and symbolic diagnostics | the new `Catalog`, palette, formula cards and Worked step titles are translated in `po/es.po` |
+
+The Calculus1 interactive session API (`hint`, `rule`, `undo`) is intentionally
+deferred: a minimal version would add little, and a complete one would open a
+large area of unfinished UI and engine work.
