@@ -1413,6 +1413,20 @@ class MathPaperTest extends Test {
                    "" + SolveBlock.readNumber("pi"));
         this.Eq(SolveBlock.guessValues("3,5", 1)[0], 3.5);
         this.Eq(SolveBlock.guessValues("1, 2", 2)[1], 2);
+        this.Check(this.near(SolveBlock.guessValues("max(1, 2), 2", 2)[0], 2, 1e-9),
+                   "a comma inside a guess's expression is not a separator");
+        const decimalBounds = SolveBlock.parseBounds(
+            "x: 1,5..2,5, y: 0,5..1,5", ["x", "y"]);
+        this.Check(this.near(decimalBounds.x.lower, 1.5, 1e-9) &&
+                   this.near(decimalBounds.x.upper, 2.5, 1e-9) &&
+                   this.near(decimalBounds.y.lower, 0.5, 1e-9) &&
+                   this.near(decimalBounds.y.upper, 1.5, 1e-9),
+                   JSON.stringify(decimalBounds));
+        const expressionBound = SolveBlock.parseBounds("x: max(2, 3)..4",
+                                                       ["x"]);
+        this.Check(this.near(expressionBound.x.lower, 3, 1e-9) &&
+                   this.near(expressionBound.x.upper, 4, 1e-9),
+                   JSON.stringify(expressionBound));
 
         const badGuess = this.doc();
         badGuess.regions.push({
@@ -5438,6 +5452,12 @@ class MathPaperTest extends Test {
         this.Eq(marked("F := 3 kg m/s^2"), "kg m s");
         this.Eq(marked("v := 60 km/h to m/s ="), "km h m s");
         this.Eq(marked("x := 2 μm + 5 kV"), "μm kV");
+        this.Eq(marked("p := 3 hPa + 2 fPa"), "hPa fPa");
+        this.Check(MathAst.isUnitName("zPa") && MathAst.isUnitName("fm") &&
+                   MathAst.isUnitName("hPa"),
+                   "every SI prefix is a unit on the sheet");
+        this.Check(Latex.tree(MathAst.parse("3 hPa")).indexOf("\\mathrm{hPa}") > 0,
+                   Latex.tree(MathAst.parse("3 hPa")));
         this.Eq(marked("m * g + 3 x"), "", "a lone name or a factor is no unit");
 
         document.mathStyles.units = { family: "STIX Two Math", size: 11,
@@ -9273,6 +9293,17 @@ class MathPaperTest extends Test {
         this.Eq(arc[arc.length - 1].join(","), "1,1,0");
         const labels = scene.points.map((q) => q.label);
         this.Check(labels.indexOf("P_0 = (0, 2, −2)") >= 0, labels.join(" | "));
+
+        /* A comma inside an expression is not a point coordinate separator. */
+        const pointDoc = this.doc();
+        pointDoc.regions.push(this.plot3d([{ equation: "z = 0" }], {
+            points: [{ label: "Q", at: "root(8, 3), atan2(0, 1), 0" }]
+        }));
+        this.engine.evaluateDocument(pointDoc);
+        this.Eq(pointDoc.regions[0].error, "");
+        this.Check(pointDoc.regions[0].scene.points.some(
+                       (q) => q.label.indexOf("Q = (2, 0, 0)") === 0),
+                   pointDoc.regions[0].scene.points.map((q) => q.label).join(" | "));
     }
 
     /* An equation neither Qalculate can solve for z nor the compiler can

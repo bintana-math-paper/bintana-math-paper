@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **One SI prefix table, and comma lists that respect expressions.**  `MathAst`,
+  `MathLayout`, `Latex` and `Units` now share `Units.isUnit` for every SI
+  prefix, so `hPa`, `fPa`, `fm` and `zPa` typeset and export as units.
+  `Scene3D` points, level values and gradients use the bracket-aware splitter
+  (`atan2(1, 2)` or `root(8, 3)` is one value), and solve `guess`/`bounds`
+  split at top-level commas: parenthesized expressions keep their commas and
+  decimal-comma bounds (`x: 1,5..2,5, y: 0,5..1,5`) parse as two bounds while
+  plain decimal commas in `readNumber` are no longer mistaken inside calls.
+  Covered by `testUnitStyle`, `testSolveBlock` and `testPlot3DOpenStretch`.
 - **The format bar scrolls instead of widening the window.**  Its controls now
   sit in a horizontal `Scroller` (`FormatBar`/`FormatRow`); showing the eight
   multi-selection alignment and distribution buttons no longer grows the
