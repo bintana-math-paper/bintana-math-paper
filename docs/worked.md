@@ -58,8 +58,10 @@ plus a point and the partials: `implicitdiff(eq, x, y, P)` or
 `centerofmass`, `surfacearea`, `errorprop`, `lagrange` and `relatedrates`.
 `grad`, `jacobian` and `taylor` stay core operations; the extra steepest
 direction information of `grad` is `grad` plus `norm` and the direction
-`grad ∕ norm(grad)`.  The lines and planes block of Maple's
-`MultivariateCalculus` is still to come, as pure functions over points and
-vectors (no stateful `Line`/`Plane` objects).  New operations are added here
-with their answer checks, formula cards, Catalog entries and tests, not as
-giac-flow student commands.
+`grad ∕ norm(grad)`.  The lines and planes block is pure functions over points and vectors (no
+stateful `Line`/`Plane` objects): `line`, `linedir`, `plane`, `planen`,
+`lineeq`, `lineeqd`, `planeeq`, `distpointline`, `distpointplane`, `distlines`,
+`projectpointline`, `projectpointplane` and `intersectlineplane`; a line is
+`[point; direction]` and a plane `[point; normal]`.  New operations are added
+here with their answer checks, formula cards, Catalog entries and tests, not
+as giac-flow student commands.

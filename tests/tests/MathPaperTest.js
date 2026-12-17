@@ -591,7 +591,10 @@ class MathPaperTest extends Test {
                    "dirderiv,dirderivto,tangentplane,implicitdiff,linearize," +
                    "chainrule,changevars,secondderivtest,tripleproduct," +
                    "multiintegrate,averagevalue,centerofmass,surfacearea," +
-                   "errorprop,lagrange,relatedrates",
+                   "errorprop,lagrange,relatedrates,line,linedir,plane,planen," +
+                   "lineeq,lineeqd,planeeq,distpointline,distpointplane," +
+                   "distlines,projectpointline,projectpointplane," +
+                   "intersectlineplane",
                    "the worked topic lists its operations");
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
@@ -12216,7 +12219,22 @@ class MathPaperTest extends Test {
             ["errorprop(x*y, [x, y], [10, 20], [0.1, 0.2]) =", "4", ""],
             ["lagrange(x*y, x + y = 4) =", "2", ""],
             ["relatedrates(A = b*h, [b = 2, h = 3], [diff(b, t) = 1, diff(h, t) = 0], A) =",
-             "3", ""]
+             "3", ""],
+            ["line([1, 2], [4, 6]) =", "3  4", ""],
+            ["linedir([1, 2, 3], [1, 0, 0]) =", "1  0  0", ""],
+            ["plane([0, 0, 0], [1, 0, 0], [0, 1, 0]) =", "0  0  1", ""],
+            ["planen([1, 2, 3], [1, 1, 1]) =", "1  1  1", ""],
+            ["lineeq([1, 2], [4, 6]) =", "3y", ""],
+            ["lineeqd([1, 2], [1, 0]) =", "y = 2", ""],
+            ["planeeq([0, 0, 0], [1, 0, 0], [0, 1, 0]) =", "z = 0", ""],
+            ["planeeq([1, 2, 3], [1, 1, 1]) =", "x + y + z = 6", ""],
+            ["distpointline([0, 0], line([1, 0], [1, 1])) =", "1", ""],
+            ["distpointline([1, 1, 1], line([0, 0, 0], [1, 0, 0])) =", "1.414213562", ""],
+            ["distpointplane([1, 1, 1], planen([0, 0, 0], [1, 0, 0])) =", "1", ""],
+            ["distlines(linedir([0, 0, 0], [1, 0, 0]), linedir([0, 2, 0], [1, 0, 0])) =", "2", ""],
+            ["projectpointline([1, 2], line([0, 0], [1, 1])) =", "3 ∕ 2", ""],
+            ["projectpointplane([1, 1, 1], planen([0, 0, 0], [1, 0, 0])) =", "0  1  1", ""],
+            ["intersectlineplane(linedir([0, 0, 1], [0, 0, 1]), planen([0, 0, 0], [0, 0, 1])) =", "0  0  0", ""]
         ];
         for (const entry of sources)
             this.math(document, entry[0]);
@@ -12235,7 +12253,11 @@ class MathPaperTest extends Test {
         for (const name of ["dirderivto", "linearize", "chainrule", "changevars",
                             "secondderivtest", "tripleproduct", "multiintegrate",
                             "averagevalue", "centerofmass", "surfacearea",
-                            "errorprop", "lagrange", "relatedrates"]) {
+                            "errorprop", "lagrange", "relatedrates", "line",
+                            "linedir", "plane", "planen", "lineeq", "lineeqd",
+                            "planeeq", "distpointline", "distpointplane",
+                            "distlines", "projectpointline", "projectpointplane",
+                            "intersectlineplane"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);
