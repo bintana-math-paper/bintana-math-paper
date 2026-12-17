@@ -81,57 +81,73 @@ their answer checks, formula cards, Catalog entries and tests, not as
 giac-flow student commands.
 
 
-## Current state (cut)
+## Implemented operations (current cut)
 
-- **Topics and operations**: `vectorcalculus` (directional derivatives,
-  tangent plane, `implicitdiff` with a point/partials, linearization, chain
-  rule, change of variables, second derivative test, triple product, multiple
-  integrals, average value, center of mass, surface area, error propagation,
-  Lagrange multipliers, related rates, lines and planes, `unit`, `proj`,
-  `angle`); `linearalgebra` (`rref`, `rank`, `trace`, `nullspace`,
-  `eigenvalues`, `eigenvectors`, `characteristicpoly`, `gramschmidt`,
-  `columnspace`, `rowspace`); `precalculus` (`midpoint`, `slope`, `distance`,
-  `completesquare`); `algebra` (`partialfractions`, `trigexpand`);
-  `statistics` (`correlation`, `normalpdf`, `normalcdf`, `binomialpdf`);
-  `numerical` (`trapezoid`, `simpson`).
-- **Answers**: every `Worked` operation computes with GiAC or in the JS layer
-  and is checked with numbers before it is shown; the operations that already
-  existed in the core (the classic `implicitdiff`, `grad`, `jacobian`,
-  `taylor`, `dsolve`, …) stay in the core.
-- **Catalog and palette**: every operation has a `Catalog.functions` entry
-  with an example and checked answer, a formula card (`Worked.formulaCard`)
-  and, per topic, palette buttons.
-- **Show steps**: chains of its own for `dirderiv`, `tangentplane` and a basic
-  part of the rest (`implicitdiff` with a point, `linearize`, `chainrule`,
-  `changevars`, `secondderivtest`, `tripleproduct`, `distance`, `midpoint`,
-  `slope`, `completesquare`, `unit`, `proj`, `angle`, `rref`, `rank`,
-  `trace`, `nullspace`, `eigenvalues`, `characteristicpoly`).  The other
-  operations show the answer and formula card, but no Show steps chain yet.
-- **Tests**: `tests/tests/MathPaperTest.js` covers answers, errors, the
-  catalog, the palette and the basic chains; `tests/parity.sh` stays at 437
-  same cases; `tests/ui.sh` covers the window.
+All of them have a `Catalog.functions` entry with an example and checked
+answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
+`implicitdiff`), and an answer checked with numbers.  "Steps" is whether
+`Worked.steps` gives a Show steps chain.
 
-## Long-term plan
+| Topic | Operation | Answer | Steps |
+|---|---|:---:|:---:|
+| Vector calculus | `dirderiv` (vector or angle) | yes | yes |
+| Vector calculus | `dirderivto` | yes | yes |
+| Vector calculus | `tangentplane` | yes | yes |
+| Vector calculus | `implicitdiff` (point / partials) | yes | yes |
+| Vector calculus | `linearize` | yes | yes |
+| Vector calculus | `chainrule` | yes | yes |
+| Vector calculus | `changevars` | yes | yes |
+| Vector calculus | `secondderivtest` | yes | yes |
+| Vector calculus | `tripleproduct` | yes | yes |
+| Vector calculus | `multiintegrate` | yes | — |
+| Vector calculus | `averagevalue` | yes | — |
+| Vector calculus | `centerofmass` | yes | — |
+| Vector calculus | `surfacearea` | yes | — |
+| Vector calculus | `errorprop` | yes | — |
+| Vector calculus | `lagrange` | yes | — |
+| Vector calculus | `relatedrates` | yes | — |
+| Vector calculus | `line`, `linedir` | yes | — |
+| Vector calculus | `plane`, `planen` | yes | — |
+| Vector calculus | `lineeq`, `lineeqd`, `planeeq` | yes | — |
+| Vector calculus | `distpointline`, `distpointplane`, `distlines` | yes | — |
+| Vector calculus | `projectpointline`, `projectpointplane` | yes | — |
+| Vector calculus | `intersectlineplane` | yes | — |
+| Vector calculus | `unit`, `proj`, `angle` | yes | yes |
+| Linear algebra | `rref`, `rank`, `trace` | yes | yes |
+| Linear algebra | `nullspace`, `eigenvalues` | yes | yes |
+| Linear algebra | `characteristicpoly` | yes | yes |
+| Linear algebra | `eigenvectors` | yes | — |
+| Linear algebra | `gramschmidt` | yes | — |
+| Linear algebra | `columnspace`, `rowspace` | yes | — |
+| Precalculus | `midpoint`, `slope`, `distance` | yes | yes |
+| Precalculus | `completesquare` | yes | yes |
+| Algebra | `partialfractions` | yes | — |
+| Algebra | `trigexpand` | yes | — |
+| Statistics | `correlation` | yes | — |
+| Statistics | `normalpdf`, `normalcdf` | yes | — |
+| Statistics | `binomialpdf` | yes | — |
+| Numerical | `trapezoid`, `simpson` | yes | — |
 
-1. **Finish Show steps** for the remaining `Worked` operations
-   (`multiintegrate`, `averagevalue`, `centerofmass`, `surfacearea`,
-   `errorprop`, `lagrange`, `relatedrates`, lines and planes, `eigenvectors`,
-   `gramschmidt`, `columnspace`, `rowspace`, statistics and numerical).
-2. **ODEs**: `Student[ODEs]` methods over `dsolve`/`OdeSolve` (separable,
-   first-order linear, second order, undetermined coefficients, variation of
-   parameters, Laplace, series), with numerical checks of the solution.
-3. **Linear algebra**: `LU` and `QR` once the representation of the pair of
-   matrices is decided; linear systems with steps; diagonalization; more
-   factorizations.
-4. **Calculus1**: a session API for one step at a time (`Hint`, `Rule`,
-   `Undo`), separate from the complete chains; visualization as data for the
-   UI, not in the engine.
-5. **Statistics**: descriptive statistics (with an explicit choice of sample
-   or population), distributions (CDF/PDF/quantiles), hypothesis tests and
-   tables.
-6. **Numerical analysis**: root finding (bisection, Newton, secant),
-   interpolation, ODE methods (Euler, Runge-Kutta), iteration tables.
-7. **Core giac-flow**: keep it pure (no student operations); improve missing
-   native chains (`gcd`, `lcm`, `mod`, etc.) and the corpus.
-8. **Internationalization**: translate the new `Catalog` and `Worked`
-   descriptions into Spanish (`po/es.po`).
+The core keeps the native GiAC operations: `diff`, `integrate`, `limit`,
+`sum`, `product`, `taylor`, `solve`, `factor`, `expand`, `simplify`, `normal`,
+the classic `implicitdiff(eq, x, y)`, `grad`, `div`, `curl`, `jacobian`,
+`hessian` and `laplacian`.  Show steps uses giac-flow's chains for them where
+the engine has one; `dsolve`, `diffeq` and `orthogonal` are answered by
+Math Papper/OdeSolve and have no giac-flow chain.
+
+`examples/worked-tour.mpaper` is a guided tour of the layer by topic: open it
+from **File > Open**, each formula evaluates in place and the text explains
+the notation and Show steps.
+
+## Planned operations (long-term plan)
+
+| Topic | Planned | Notes / dependency |
+|---|---|---|
+| Show steps | chains for the 32 operations above marked `—` | first the basic ones: lines/planes, `partialfractions`, `trigexpand`, statistics, numerical, `eigenvectors`, `gramschmidt`, `columnspace`, `rowspace`, `multiintegrate`, `averagevalue`, `centerofmass`, `surfacearea`, `errorprop`, `lagrange`, `relatedrates` |
+| ODEs | `separable`, `firstorderlinear`, `secondorder`, `byundeterminedcoefficients`, `byvariationofparameters`, `cauchyEuler`, `bylaplacetransform`, `byseries`, `reduceorder` | over `dsolve`/`OdeSolve`; check each solution numerically |
+| Linear algebra | `lu`, `qr` | decide the representation of a pair of matrices in one result; then linear systems with steps, diagonalization, more factorizations |
+| Calculus1 | session API for one step at a time (`hint`, `rule`, `undo`) | separate from the complete chains; visualization as data for the UI, not in the engine |
+| Statistics | `covariance` (sample or population decision), `quartile`, `percentile`, `mode`, `skewness`, `kurtosis`, `binomialcdf`, distributions (CDF/PDF/quantiles), hypothesis tests, tables | descriptive first; tests and tables later |
+| Numerical analysis | `bisection`, `newton`, `secant`, interpolation, `euler`, `rungekutta`, iteration tables | numeric answers with error bounds or iteration counts |
+| Core giac-flow | native chains still missing (`gcd`, `lcm`, `mod`, …) and corpus coverage | keep giac-flow pure: no student operations |
+| Internationalization | Spanish descriptions for the new `Catalog` and `Worked` entries | `po/es.po` |
