@@ -4631,3 +4631,600 @@ msgstr "voltio"
 
 msgid "watt"
 msgstr "vatio"
+
+msgid "Amount"
+msgstr "Cantidad"
+
+msgid "Angle"
+msgstr "Ángulo"
+
+msgid "Area"
+msgstr "Área"
+
+msgid "British thermal unit"
+msgstr "unidad térmica británica"
+
+msgid "Electricity"
+msgstr "Electricidad"
+
+msgid "Energy"
+msgstr "Energía"
+
+msgid "Force"
+msgstr "Fuerza"
+
+msgid "Frequency"
+msgstr "Frecuencia"
+
+msgid "Julian year"
+msgstr "año juliano"
+
+msgid "Length"
+msgstr "Longitud"
+
+msgid "Light"
+msgstr "Luz"
+
+msgid "Magnetism"
+msgstr "Magnetismo"
+
+msgid "Mass"
+msgstr "Masa"
+
+msgid "Pressure"
+msgstr "Presión"
+
+msgid "Radiation"
+msgstr "Radiación"
+
+msgid "Speed"
+msgstr "Velocidad"
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid "Time"
+msgstr "Tiempo"
+
+msgid "US cup"
+msgstr "taza estadounidense"
+
+msgid "US fluid ounce"
+msgstr "onza líquida estadounidense"
+
+msgid "US gallon"
+msgstr "galón estadounidense"
+
+msgid "US pint"
+msgstr "pinta estadounidense"
+
+msgid "US quart"
+msgstr "cuarto estadounidense"
+
+msgid "US tablespoon"
+msgstr "cucharada estadounidense"
+
+msgid "US teaspoon"
+msgstr "cucharadita estadounidense"
+
+msgid "Viscosity"
+msgstr "Viscosidad"
+
+msgid "Volume"
+msgstr "Volumen"
+
+msgid "acre"
+msgstr "acre"
+
+msgid "ampere-hour"
+msgstr "amperio-hora"
+
+msgid "astronomical unit"
+msgstr "unidad astronómica"
+
+msgid "bar"
+msgstr "bar"
+
+msgid "barn"
+msgstr "barn"
+
+msgid "becquerel"
+msgstr "becquerel"
+
+msgid "calorie"
+msgstr "caloría"
+
+msgid "candela"
+msgstr "candela"
+
+msgid "carat"
+msgstr "quilate"
+
+msgid "centimetre"
+msgstr "centímetro"
+
+msgid "centipoise"
+msgstr "centipoise"
+
+msgid "centistokes"
+msgstr "centistokes"
+
+msgid "coulomb"
+msgstr "culombio"
+
+msgid "cubic centimetre"
+msgstr "centímetro cúbico"
+
+msgid "cubic metre"
+msgstr "metro cúbico"
+
+msgid "cubic metre per second"
+msgstr "metro cúbico por segundo"
+
+msgid "curie"
+msgstr "curio"
+
+msgid "dalton"
+msgstr "dalton"
+
+msgid "day"
+msgstr "día"
+
+msgid "degree Celsius"
+msgstr "grado Celsius"
+
+msgid "degree Fahrenheit"
+msgstr "grado Fahrenheit"
+
+msgid "degree Rankine"
+msgstr "grado Rankine"
+
+msgid "dyne"
+msgstr "dina"
+
+msgid "electronvolt"
+msgstr "electronvoltio"
+
+msgid "erg"
+msgstr "ergio"
+
+msgid "farad"
+msgstr "faradio"
+
+msgid "fathom"
+msgstr "braza"
+
+msgid "foot"
+msgstr "pie"
+
+msgid "foot per second squared"
+msgstr "pie por segundo cuadrado"
+
+msgid "gauss"
+msgstr "gauss"
+
+msgid "gigapascal"
+msgstr "gigapascal"
+
+msgid "gradian"
+msgstr "gradián"
+
+msgid "grain"
+msgstr "grano"
+
+msgid "gram"
+msgstr "gramo"
+
+msgid "gram per cubic centimetre"
+msgstr "gramo por centímetro cúbico"
+
+msgid "gray"
+msgstr "gray"
+
+msgid "hectare"
+msgstr "hectárea"
+
+msgid "henry"
+msgstr "henrio"
+
+msgid "hertz"
+msgstr "hercio"
+
+msgid "horsepower"
+msgstr "caballo de fuerza"
+
+msgid "hour"
+msgstr "hora"
+
+msgid "inch"
+msgstr "pulgada"
+
+msgid "inch of mercury"
+msgstr "pulgada de mercurio"
+
+msgid "katal"
+msgstr "katal"
+
+msgid "kilobecquerel"
+msgstr "kilobecquerel"
+
+msgid "kilocalorie"
+msgstr "kilocaloría"
+
+msgid "kilodalton"
+msgstr "kilodalton"
+
+msgid "kiloelectronvolt"
+msgstr "kiloelectronvoltio"
+
+msgid "kilogram per cubic metre"
+msgstr "kilogramo por metro cúbico"
+
+msgid "kilogram-force"
+msgstr "kilogramo-fuerza"
+
+msgid "kilohertz"
+msgstr "kilohercio"
+
+msgid "kilojoule"
+msgstr "kilojulio"
+
+msgid "kilometre"
+msgstr "kilómetro"
+
+msgid "kilometre per hour"
+msgstr "kilómetro por hora"
+
+msgid "kilonewton"
+msgstr "kilonewton"
+
+msgid "kiloohm"
+msgstr "kiloohmio"
+
+msgid "kiloparsec"
+msgstr "kilopársec"
+
+msgid "kilopascal"
+msgstr "kilopascal"
+
+msgid "kilopound per square inch"
+msgstr "kilolibra por pulgada cuadrada"
+
+msgid "kilovolt"
+msgstr "kilovoltio"
+
+msgid "kilovolt-ampere"
+msgstr "kilovoltiamperio"
+
+msgid "kilowatt"
+msgstr "kilovatio"
+
+msgid "kilowatt-hour"
+msgstr "kilovatio-hora"
+
+msgid "kip"
+msgstr "kip"
+
+msgid "knot"
+msgstr "nudo"
+
+msgid "light-year"
+msgstr "año luz"
+
+msgid "litre"
+msgstr "litro"
+
+msgid "litre per second"
+msgstr "litro por segundo"
+
+msgid "lumen"
+msgstr "lumen"
+
+msgid "lux"
+msgstr "lux"
+
+msgid "maxwell"
+msgstr "maxwell"
+
+msgid "megabecquerel"
+msgstr "megabecquerel"
+
+msgid "megaelectronvolt"
+msgstr "megaelectronvoltio"
+
+msgid "megahertz"
+msgstr "megahercio"
+
+msgid "megajoule"
+msgstr "megajulio"
+
+msgid "megaparsec"
+msgstr "megapársec"
+
+msgid "megapascal"
+msgstr "megapascal"
+
+msgid "megawatt"
+msgstr "megavatio"
+
+msgid "metre per second"
+msgstr "metro por segundo"
+
+msgid "metre per second squared"
+msgstr "metro por segundo cuadrado"
+
+msgid "metric horsepower"
+msgstr "caballo de vapor"
+
+msgid "microfarad"
+msgstr "microfaradio"
+
+msgid "microsievert"
+msgstr "microsievert"
+
+msgid "mil (thousandth of an inch)"
+msgstr "mil (milésima de pulgada)"
+
+msgid "mile"
+msgstr "milla"
+
+msgid "mile per hour"
+msgstr "milla por hora"
+
+msgid "milliampere"
+msgstr "miliamperio"
+
+msgid "milliampere-hour"
+msgstr "miliamperio-hora"
+
+msgid "millibar"
+msgstr "milibar"
+
+msgid "millicurie"
+msgstr "milicurio"
+
+msgid "milligram"
+msgstr "miligramo"
+
+msgid "milligray"
+msgstr "miligray"
+
+msgid "millihenry"
+msgstr "milihenrio"
+
+msgid "millilitre"
+msgstr "mililitro"
+
+msgid "millimetre"
+msgstr "milímetro"
+
+msgid "millimetre of mercury"
+msgstr "milímetro de mercurio"
+
+msgid "millisecond"
+msgstr "milisegundo"
+
+msgid "millisievert"
+msgstr "milisievert"
+
+msgid "millitesla"
+msgstr "militesla"
+
+msgid "minute"
+msgstr "minuto"
+
+msgid "minute of arc"
+msgstr "minuto de arco"
+
+msgid "mole"
+msgstr "mol"
+
+msgid "nautical mile"
+msgstr "milla náutica"
+
+msgid "oersted"
+msgstr "oersted"
+
+msgid "ohm"
+msgstr "ohmio"
+
+msgid "oil barrel"
+msgstr "barril de petróleo"
+
+msgid "ounce"
+msgstr "onza"
+
+msgid "parsec"
+msgstr "pársec"
+
+msgid "poise"
+msgstr "poise"
+
+msgid "pound"
+msgstr "libra"
+
+msgid "pound per cubic foot"
+msgstr "libra por pie cúbico"
+
+msgid "pound per square inch"
+msgstr "libra por pulgada cuadrada"
+
+msgid "pound-force"
+msgstr "libra-fuerza"
+
+msgid "poundal"
+msgstr "poundal"
+
+msgid "radian"
+msgstr "radián"
+
+msgid "revolution"
+msgstr "revolución"
+
+msgid "revolution per minute"
+msgstr "revolución por minuto"
+
+msgid "second of arc"
+msgstr "segundo de arco"
+
+msgid "short ton"
+msgstr "tonelada corta"
+
+msgid "siemens"
+msgstr "siemens"
+
+msgid "sievert"
+msgstr "sievert"
+
+msgid "slug"
+msgstr "slug"
+
+msgid "square metre"
+msgstr "metro cuadrado"
+
+msgid "standard atmosphere"
+msgstr "atmósfera estándar"
+
+msgid "standard gravity"
+msgstr "gravedad estándar"
+
+msgid "steradian"
+msgstr "estereorradián"
+
+msgid "stokes"
+msgstr "stokes"
+
+msgid "stone"
+msgstr "stone"
+
+msgid "tesla"
+msgstr "tesla"
+
+msgid "therm (100000 BTU)"
+msgstr "termia (100000 BTU)"
+
+msgid "tonne"
+msgstr "tonelada"
+
+msgid "torr"
+msgstr "torr"
+
+msgid "troy ounce"
+msgstr "onza troy"
+
+msgid "volt-ampere"
+msgstr "voltiamperio"
+
+msgid "watt-hour"
+msgstr "vatio-hora"
+
+msgid "weber"
+msgstr "weber"
+
+msgid "week"
+msgstr "semana"
+
+msgid "yard"
+msgstr "yarda"
+
+msgid "ångström"
+msgstr "ángström"
+
+msgid "L = {0}\nU = {1}\nP = {2}"
+msgstr "L = {0}\nU = {1}\nP = {2}"
+
+msgid "No data"
+msgstr "Sin datos"
+
+msgid "No fit residuals"
+msgstr "Sin residuos de ajuste"
+
+msgid "No numeric column"
+msgstr "No hay columna numérica"
+
+msgid "No numeric series"
+msgstr "Sin series numéricas"
+
+msgid "No numeric values"
+msgstr "Sin valores numéricos"
+
+msgid "No two numeric columns"
+msgstr "No hay dos columnas numéricas"
+
+msgid "Not enough points"
+msgstr "No hay suficientes puntos"
+
+msgid "Q = {0}\nR = {1}"
+msgstr "Q = {0}\nR = {1}"
+
+msgid "S = [{0}]\nU = {1}\nV = {2}"
+msgstr "S = [{0}]\nU = {1}\nV = {2}"
+
+msgid "det = {0}"
+msgstr "det = {0}"
+
+msgid "eigenvalues = {0}"
+msgstr "autovalores = {0}"
+
+msgid "exponential"
+msgstr "exponencial"
+
+msgid "fit y = {0}, r² = {1}"
+msgstr "ajuste y = {0}, r² = {1}"
+
+msgid "fit {0} = {1}, r² = {2}"
+msgstr "ajuste {0} = {1}, r² = {2}"
+
+msgid "fit: the power model needs positive x and y"
+msgstr "ajuste: el modelo de potencia necesita x e y positivos"
+
+msgid "fit: the {0} model could not find starting values"
+msgstr "ajuste: el modelo {0} no pudo encontrar valores iniciales"
+
+msgid "fit: the {0} model did not converge"
+msgstr "ajuste: el modelo {0} no convergió"
+
+msgid "fit: the {0} model is not known"
+msgstr "ajuste: el modelo {0} no se conoce"
+
+msgid "fit: the {0} model needs more than {1} points"
+msgstr "ajuste: el modelo {0} necesita más de {1} puntos"
+
+msgid "inverse = {0}"
+msgstr "inversa = {0}"
+
+msgid "logistic"
+msgstr "logística"
+
+msgid "power"
+msgstr "potencia"
+
+msgid "product = {0}"
+msgstr "producto = {0}"
+
+msgid "rank = {0}"
+msgstr "rango = {0}"
+
+msgid "residuals of {0}"
+msgstr "residuos de {0}"
+
+msgid "se = [{0}], 95% = [{1}], residual sd = {2}"
+msgstr "se = [{0}], 95 % = [{1}], sd residual = {2}"
+
+msgid "solution = [{0}]"
+msgstr "solución = [{0}]"
+
+msgid "solution = [{0}], residual = {1}"
+msgstr "solución = [{0}], residual = {1}"
+
+msgid "trace = {0}"
+msgstr "traza = {0}"
+
+msgid "transpose = {0}"
+msgstr "transpuesta = {0}"
+
+msgid "{0}: n = {1}, mean = {2}, sd = {3}, median = {4}, min = {5}, max = {6}"
+msgstr "{0}: n = {1}, media = {2}, desv. = {3}, mediana = {4}, mín = {5}, máx = {6}"
+
+msgid "{0}: no numeric values"
+msgstr "{0}: sin valores numéricos"

@@ -4216,6 +4216,12 @@ function* phaseLanguage(form) {
        Catalog.functions[0].description, "Seno de un ángulo");
     eq("the palette groups are translated",
        Catalog.palette[0].name, "Calculadora");
+    eq("the unit catalog is translated",
+       Catalog.units.find((unit) => unit.symbol === "m").name, "metro");
+    eq("a prefixed unit name is translated",
+       Catalog.units.find((unit) => unit.symbol === "km").name, "kilómetro");
+    eq("unit hover help is translated", Catalog.help("m"), "metro · Longitud");
+    eq("a data summary is translated", Data.summary("", "", ""), "Sin datos");
     const sheet = new ShortcutsForm();
     eq("a form built under Spanish translates its title",
        sheet.Text, "Atajos de teclado");

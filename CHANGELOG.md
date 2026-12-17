@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Spanish catalogue: unit names and calculation summaries.**  Every unit
+  name and quantity from `UnitCatalog` (including prefixed and compound
+  forms) and `Catalog.help`'s unit line now follow the locale, and the
+  data-chart labels, data summaries, plot empty states and matrix summaries
+  in `lib/mathpaper` use `Locale.Text`.  `po/es.po` grows to 1,696 entries
+  and 26 plural forms; the `language` UI phase checks a unit name, a
+  prefixed unit, unit hover help and a data summary.  Engine/Numeric
+  diagnostic sentences remain as the last optional layer.
 - **Spanish catalogue: function descriptions and the math palette.**  The
   `Catalog` function categories and descriptions and the palette group names
   and button tips now use `Locale.Text`, so Insert > Function, the sidebar
