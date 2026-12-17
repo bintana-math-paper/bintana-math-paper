@@ -31,7 +31,10 @@ class TextRegion extends Component {
         if (TextAlign.Index < 0)
             TextAlign.Index = 0;
         this.syncingStyle = false;
-        this.edit = new TextEdit(data.source || "", data.rich === true);
+        const story = this.flowHead || data;
+        this.edit = new TextEdit(story.source || "", story.rich === true);
+        this.flowStart = 0;
+        this.flowEnd = 0;
         this.zoom = this.zoom || 1;
         this.preedit = null;
         this.group = null;
@@ -67,8 +70,11 @@ class TextRegion extends Component {
      * composition is shown at the caret, underlined, and not yet in the
      * text. */
     layout() {
+        const source = this.data || {};
         const region = { type: "text", style: this.styleName,
-                         align: this.align, rich: this.edit.rich };
+                         align: this.align, rich: this.edit.rich,
+                         inset: source.inset, height: source.height,
+                         valign: source.valign };
         let model = this.edit.model;
         let underline = null;
         if (this.preedit && this.preedit.text) {
@@ -114,8 +120,61 @@ class TextRegion extends Component {
             model = next;
             underline = [at, at + text.length];
         }
-        return Pdf.textLayout(region, this.regionWidth(), this.textStyles,
+        let layoutRegion = region;
+        if (this.flowDocument && this.data) {
+            if (typeof TextFlow !== "undefined")
+                TextFlow.resolve(this.flowDocument);
+            const flow = this.data._flow;
+            if (flow) {
+                this.flowStart = flow.start;
+                this.flowEnd = flow.end;
+                /* Without a composition the edited model is the frame's
+                 * resolved slice, so the shared layout cache serves the
+                 * sheet, the height fit and this editor alike. */
+                if (!underline)
+                    return Pdf.textLayout(this.data, this.regionWidth(),
+                                          this.textStyles, null, null,
+                                          this.mathStyles);
+                let localUnderline = underline;
+                if (localUnderline) {
+                    const a = Math.max(localUnderline[0], flow.start) - flow.start;
+                    const b = Math.min(localUnderline[1], flow.end) - flow.start;
+                    localUnderline = b > a ? [a, b] : null;
+                }
+                model = Rich.slice(model, flow.start, flow.end);
+                layoutRegion = { type: "text", style: this.styleName,
+                                 align: this.align,
+                                 rich: flow.rich === true,
+                                 inset: source.inset,
+                                 height: source.height,
+                                 valign: source.valign };
+                underline = localUnderline;
+            } else {
+                this.flowStart = 0;
+                this.flowEnd = this.edit.model.text.length;
+            }
+        } else {
+            this.flowStart = 0;
+            this.flowEnd = this.edit.model.text.length;
+        }
+        return Pdf.textLayout(layoutRegion, this.regionWidth(), this.textStyles,
                               model, underline, this.mathStyles);
+    }
+
+    /* A linked frame lays out and edits one window of the story; the editor
+     * still holds the whole story, so offsets translate between the two. */
+    hasFlow() {
+        return !!(this.flowDocument && this.data && this.data._flow);
+    }
+
+    localOffset(global) {
+        const start = this.hasFlow() ? this.flowStart : 0;
+        const end = this.hasFlow() ? this.flowEnd : this.edit.text.length;
+        return Math.max(0, Math.min(end - start, global - start));
+    }
+
+    globalOffset(local) {
+        return (this.hasFlow() ? this.flowStart : 0) + local;
     }
 
     /* The height the paragraph takes on the page, in points. */
@@ -141,12 +200,19 @@ class TextRegion extends Component {
 
         if (this.edit.hasSelection) {
             p.Color = "rgba(53,132,228,0.25)";
-            const boxes = Pdf.textSelection(layout, this.edit.selectionStart,
-                                            this.edit.selectionEnd);
-            for (let i = 0; i < boxes.length; i++) {
-                p.Rectangle(boxes[i].x, boxes[i].y,
-                            Math.max(1, boxes[i].width), boxes[i].height);
-                p.Fill();
+            let from = this.edit.selectionStart;
+            let to = this.edit.selectionEnd;
+            if (this.hasFlow()) {
+                from = Math.max(from, this.flowStart) - this.flowStart;
+                to = Math.min(to, this.flowEnd) - this.flowStart;
+            }
+            if (to > from) {
+                const boxes = Pdf.textSelection(layout, from, to);
+                for (let i = 0; i < boxes.length; i++) {
+                    p.Rectangle(boxes[i].x, boxes[i].y,
+                                Math.max(1, boxes[i].width), boxes[i].height);
+                    p.Fill();
+                }
             }
         }
 
@@ -155,9 +221,15 @@ class TextRegion extends Component {
 
         const at = this.edit.caret +
                    (this.preedit && this.preedit.text ? this.preedit.cursor : 0);
-        const caret = Pdf.textCaret(layout, at);
+        let local = at;
+        let visible = true;
+        if (this.hasFlow()) {
+            visible = at >= this.flowStart && at <= this.flowEnd;
+            local = this.localOffset(at);
+        }
+        const caret = visible ? Pdf.textCaret(layout, local) : null;
         this.caretPoint = caret;
-        if (this.blink && TextCanvas.Focused) {
+        if (caret && this.blink && TextCanvas.Focused) {
             p.Color = "#1c1c1c";
             p.LineWidth = 1.2 / zoom;
             p.MoveTo(caret.x + 0.5 / zoom, caret.y);
@@ -165,7 +237,7 @@ class TextRegion extends Component {
             p.Stroke();
         }
         p.Pop();
-        if (!this.typedKeys)
+        if (!this.typedKeys && caret)
             TextCanvas.SetCaret(Math.round(caret.x * zoom), Math.round(caret.y * zoom),
                                 1, Math.max(1, Math.round(caret.height * zoom)));
     }
@@ -246,13 +318,20 @@ class TextRegion extends Component {
     changed() {
         this.goalX = null;
         if (this.data) {
-            this.data.source = this.edit.source;
-            this.data.rich = this.edit.rich;
+            const story = this.flowHead || this.data;
+            story.source = this.edit.source;
+            story.rich = this.edit.rich;
+            if (!this.flowHead) {
+                this.data.source = this.edit.source;
+                this.data.rich = this.edit.rich;
+            }
         }
         this.restartBlink();
         if (this.onChange)
             this.onChange();
-        if (this.onResize)
+        if (this.onFlowChange)
+            this.onFlowChange();
+        if (this.onResize && !this.onFlowChange)
             this.onResize();
     }
 
@@ -266,11 +345,18 @@ class TextRegion extends Component {
         }
         this.edit.load(state.source, state.rich, state.caret, state.anchor);
         if (this.data) {
-            this.data.source = this.edit.source;
-            this.data.rich = this.edit.rich;
+            const story = this.flowHead || this.data;
+            story.source = this.edit.source;
+            story.rich = this.edit.rich;
+            if (!this.flowHead) {
+                this.data.source = this.edit.source;
+                this.data.rich = this.edit.rich;
+            }
         }
         this.restartBlink();
-        if (this.onResize)
+        if (this.onFlowChange)
+            this.onFlowChange();
+        if (this.onResize && !this.onFlowChange)
             this.onResize();
     }
 
@@ -321,6 +407,13 @@ class TextRegion extends Component {
         }
         if (ctrl) {
             const k = key.length === 1 ? key.toLowerCase() : key;
+            if (k === "Return" || k === "KP_Enter" || k === "Enter" ||
+                k === "return" || k === "kp_enter" || k === "enter") {
+                if (this.onSplit) {
+                    this.onSplit(this.edit.caret);
+                    return true;
+                }
+            }
             if (k === "z" && !shift) { this.closeGroup(); if (this.onUndo) this.onUndo(); return true; }
             if ((k === "z" && shift) || k === "y") { this.closeGroup(); if (this.onRedo) this.onRedo(); return true; }
             if (k === "a") { edit.selectAll(); this.moved(); return true; }
@@ -479,12 +572,14 @@ class TextRegion extends Component {
      * paragraph has one. */
     vertical(direction, extend) {
         const layout = this.lastLayout || this.layout();
-        const caret = Pdf.textCaret(layout, this.edit.caret);
+        const local = this.localOffset(this.edit.caret);
+        const caret = Pdf.textCaret(layout, local);
         const goal = this.goalX === undefined || this.goalX === null
                    ? caret.x : this.goalX;
         const y = direction < 0 ? caret.y - caret.height / 2
                                 : caret.y + caret.height * 1.5;
-        this.edit.moveTo(Pdf.textIndexAt(layout, goal, y), extend);
+        this.edit.moveTo(this.globalOffset(Pdf.textIndexAt(layout, goal, y)),
+                         extend);
         this.moved();
         this.goalX = goal;
     }
@@ -494,12 +589,12 @@ class TextRegion extends Component {
      * stops before the break. */
     lineEdge(end, extend) {
         const layout = this.lastLayout || this.layout();
-        const caret = Pdf.textCaret(layout, this.edit.caret);
+        const caret = Pdf.textCaret(layout, this.localOffset(this.edit.caret));
         const y = caret.y + caret.height / 2;
         let at = Pdf.textIndexAt(layout, end ? 1e6 : -1e6, y);
         if (end && at > 0 && Pdf.textCaret(layout, at).y > caret.y + 1)
             at--;
-        this.edit.moveTo(at, extend);
+        this.edit.moveTo(this.globalOffset(at), extend);
     }
 
     /* ------------------------------------------------------------- mouse */
@@ -507,7 +602,8 @@ class TextRegion extends Component {
     pointAt(x, y) {
         const zoom = this.zoom || 1;
         const layout = this.lastLayout || this.layout();
-        return Pdf.textIndexAt(layout, x / zoom, y / zoom);
+        return this.globalOffset(
+            Pdf.textIndexAt(layout, x / zoom, y / zoom));
     }
 
     TextCanvas_MouseDown(x, y, button, ctrl, shift) {
@@ -649,7 +745,20 @@ class TextRegion extends Component {
     }
 
     caretToEnd() {
-        this.edit.moveTo(this.edit.text.length);
+        const layout = this.layout();
+        this.edit.moveTo(this.hasFlow() ? this.flowEnd
+                                        : this.edit.text.length);
+        TextCanvas.Redraw();
+    }
+
+    /* Put the caret at a story offset, when editing continues in another
+     * frame. */
+    caretAtOffset(offset) {
+        const layout = this.layout();
+        this.edit.moveTo(Math.max(0, Math.min(this.edit.text.length,
+                                             Number(offset) || 0)));
+        this.goalX = null;
+        this.restartBlink();
         TextCanvas.Redraw();
     }
 
@@ -657,7 +766,8 @@ class TextRegion extends Component {
      * points, as the double click that opened the editor did. */
     caretAtPoint(x, y) {
         const layout = this.layout();
-        this.edit.moveTo(Pdf.textIndexAt(layout, x, y));
+        this.edit.moveTo(this.globalOffset(
+            Pdf.textIndexAt(layout, x, y)));
         TextCanvas.Redraw();
     }
 
@@ -666,7 +776,17 @@ class TextRegion extends Component {
             return;
         const names = Document.textStyleNames(this.textStyles);
         this.styleName = names[TextStyle.Index || 0] || "body";
-        this.data.style = this.styleName;
+        if (this.flowDocument && typeof TextFlow !== "undefined" &&
+            this.data) {
+            const index = this.flowDocument.regions.indexOf(this.data);
+            if (index >= 0)
+                TextFlow.setStoryStyle(this.flowDocument, index,
+                                       this.styleName);
+            else
+                this.data.style = this.styleName;
+        } else {
+            this.data.style = this.styleName;
+        }
         this.applyStyle();
         if (this.onChange)
             this.onChange();
@@ -676,7 +796,16 @@ class TextRegion extends Component {
         if (this.syncingStyle || !this.data)
             return;
         this.align = ["left", "center", "right", "justify"][TextAlign.Index || 0] || "left";
-        this.data.align = this.align;
+        if (this.flowDocument && typeof TextFlow !== "undefined" &&
+            this.data) {
+            const index = this.flowDocument.regions.indexOf(this.data);
+            if (index >= 0)
+                TextFlow.setStoryAlign(this.flowDocument, index, this.align);
+            else
+                this.data.align = this.align;
+        } else {
+            this.data.align = this.align;
+        }
         this.applyAlign();
         if (this.onChange)
             this.onChange();

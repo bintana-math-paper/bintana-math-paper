@@ -91,6 +91,11 @@ export class PaperFiles {
             form.Status.Text = "This example is read-only; use Edit a copy";
             return;
         }
+        const problem = SheetEditor.editingProblem(form);
+        if (problem) {
+            SheetEditor.warnInvalidFormula(form, problem);
+            return false;
+        }
         try {
             const wasUntitled = !form.file.path;
             form.flushEdits();
@@ -123,6 +128,8 @@ export class PaperFiles {
      * retried on the next turn, and the next save or close removes it. */
     static autosave(form) {
         if (form.closing || !form.file.document || !form.file.dirty || form.file.readOnly)
+            return;
+        if (SheetEditor.editingProblem(form))
             return;
         if (form.file.path)
             Recovery.write(form.file.document, form.file.path);

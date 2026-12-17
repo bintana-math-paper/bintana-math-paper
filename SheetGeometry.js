@@ -11,13 +11,7 @@
 export class SheetGeometry {
 
     static sheetPages(form) {
-        let pages = 1;
-        for (let i = 0; i < form.file.document.regions.length; i++) {
-            const geometry = Document.geometryOf(form.file.document.regions[i]);
-            if (geometry && geometry.page > pages)
-                pages = geometry.page;
-        }
-        return pages;
+        return Document.pageCount(form.file.document);
     }
 
     static pageSize(form) {
@@ -31,8 +25,24 @@ export class SheetGeometry {
     static updatePageInfo(form) {
         if (!form.file.document)
             return;
-        form.MnuViewGrid.Value = Document.gridOf(form.file.document).show;
-        form.MnuViewMargins.Value = Document.marginGuidesOf(form.file.document);
+        const document = form.file.document;
+        form.MnuViewGrid.Value = Document.gridOf(document).show;
+        form.MnuViewMargins.Value = Document.marginGuidesOf(document);
+        if (form.MnuViewGuidesShow)
+            form.MnuViewGuidesShow.Value =
+                Document.guidesVisibleOf(document);
+        if (form.MnuViewBaseline)
+            form.MnuViewBaseline.Value =
+                Document.baselineGridOf(document).show;
+        const snap = Document.snapOf(document);
+        if (form.MnuViewSnapMargins)
+            form.MnuViewSnapMargins.Value = snap.margins;
+        if (form.MnuViewSnapObjects)
+            form.MnuViewSnapObjects.Value = snap.objects;
+        if (form.MnuViewSnapGrid)
+            form.MnuViewSnapGrid.Value = snap.grid;
+        if (form.MnuViewSnapGuides)
+            form.MnuViewSnapGuides.Value = snap.guides;
     }
 
     /* Screen pixels per page point: the page is in points and is shown at
@@ -103,17 +113,26 @@ export class SheetGeometry {
             if (i === index || form.file.document.regions[i].type === "pagebreak")
                 continue;
             const rect = form.regionRect(i);
-            if (rect && rect.page === page)
+            if (!rect)
+                continue;
+            if (rect.page === page)
                 others.push(rect);
+            else if (Document.repeatsOnPage(form.file.document.regions[i],
+                                             page))
+                others.push({ ...rect, page: page });
         }
         const grid = Document.gridOf(form.file.document);
+        const baseline = Document.baselineGridOf(form.file.document);
         return {
             page: form.pageSize(),
             margins: form.pageMargins(),
-            contentTop: Document.contentTop(form.file.document),
             threshold: 6 / form.sheetZoom(),
             gap: 8,
             grid: grid.show ? Document.pointsFromMillimeters(grid.size) : 0,
+            baseline: baseline.show ? baseline.step : 0,
+            guides: Document.guidesVisibleOf(form.file.document)
+                  ? Document.guidesOf(form.file.document) : [],
+            snap: Document.snapOf(form.file.document),
             others: others
         };
     }
@@ -315,6 +334,8 @@ export class SheetGeometry {
             }
             if (region.type === "text" && region.style === "title")
                 form.file.document.title = "";
+            if (typeof TextFlow !== "undefined")
+                TextFlow.detach(form.file.document, index);
             form.file.document.regions.splice(index, 1);
             removed++;
         }

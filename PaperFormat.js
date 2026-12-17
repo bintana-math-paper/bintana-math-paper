@@ -25,7 +25,7 @@ export class PaperFormat {
         const style = names[form.FmtStyle.Index || 0] || "body";
         if (form.session.edit && form.session.edit.text) {
             form.flushEdits();
-            region.style = style;
+            TextFlow.setStoryStyle(form.file.document, index, style);
             form.session.edit.view.styleName = style;
             form.session.edit.view.applyStyle();
             Pdf.refreshToc(form.file.document);
@@ -34,7 +34,7 @@ export class PaperFormat {
             form.session.edit.view.SetFocusHere();
             return;
         }
-        region.style = style;
+        TextFlow.setStoryStyle(form.file.document, index, style);
         const view = form.views.at(index);
         if (view && view.Load)
             view.Load(region);
@@ -84,7 +84,7 @@ export class PaperFormat {
             const index = form.session.edit.index;
             const region = form.file.document.regions[index];
             form.flushEdits();
-            region.align = align;
+            TextFlow.setStoryAlign(form.file.document, index, align);
             form.session.edit.view.align = align;
             form.session.edit.view.applyAlign();
             form.recalculate();
@@ -109,45 +109,61 @@ export class PaperFormat {
         PaperMenus.distributeRegions(form, "y");
     }
 
+    /* A frame style from the format bar; "No frame" clears the frame,
+     * "(custom)" is the current manual frame and does nothing. */
     static FmtRegionStyle_Select(form) {
         if (form.syncingFormatBar || !form.file.document)
             return;
-        const index = form.FmtRegionStyle.Index || 0;
-        if (index <= 0)
+        const items = form.FmtRegionStyle.Items || [];
+        const chosen = String(items[form.FmtRegionStyle.Index || 0] || "");
+        if (chosen === "No frame") {
+            PaperFormat.clearRegionFrame(form);
             return;
-        const names = Document.regionStyleNames(form.file.document);
-        const name = names[index - 1];
-        if (name)
-            PaperFormat.applyRegionStyleName(form, name);
+        }
+        if (!chosen || chosen === "(custom)")
+            return;
+        PaperFormat.applyRegionStyleName(form, chosen);
     }
 
-    /* Apply a region style (frame, and for prose its text style and
-     * alignment) to the selected regions. */
+    /* Remove the frame (borders, background and padding) from the selected
+     * regions; text style and alignment stay untouched. */
+    static clearRegionFrame(form) {
+        const selected = form.selectedIndices();
+        const changed = PaperFormat.applyRegionSpec(form, selected, {},
+                                                    "Clear frame");
+        if (!changed) {
+            form.Status.Text = "The selected region already has no frame";
+            form.updateSelectionInfo();
+            return;
+        }
+        form.Status.Text = "Frame cleared from " + changed + " region" +
+                           (changed === 1 ? "" : "s");
+    }
+
+    /* Apply a frame style (borders, fill, padding) to the selected regions;
+     * text style and alignment are independent and stay untouched. */
     static applyRegionStyleName(form, name) {
         const spec = Document.regionStyleSpec(form.file.document, name);
         if (!spec)
             return;
         const selected = form.selectedIndices();
         const changed = PaperFormat.applyRegionSpec(form, selected, spec,
-                                                     "Apply region style");
+                                                     "Apply frame style");
         if (!changed) {
-            form.Status.Text = "The selected region already uses the style " +
+            form.Status.Text = "The selected region already uses the frame " +
                                name;
             form.updateSelectionInfo();
             return;
         }
-        form.Status.Text = "Region style " + name + " applied to " +
+        form.Status.Text = "Frame style " + name + " applied to " +
                            changed + " region" + (changed === 1 ? "" : "s");
     }
 
-    /* One persisted frame/region style on one region.  `baseline` restores
-     * the prose style and alignment when `spec` does not carry them, which
-     * is how the frame dialog's live preview can return to the original
-     * after trying a preset. */
-    static applySpecToRegion(document, region, spec, baseline) {
+    /* One persisted frame on one region.  Text style and alignment are never
+     * touched: they belong to the text controls. */
+    static applySpecToRegion(document, region, spec) {
         if (!document || !region || region.type === "pagebreak")
             return false;
-        let changed = false;
         const frame = spec && spec.frame
                     ? Document.frameValue(spec.frame) : null;
         const beforeFrame = JSON.stringify(Document.frameValue(region.frame));
@@ -155,36 +171,11 @@ export class PaperFormat {
             region.frame = frame;
         else
             delete region.frame;
-        if (beforeFrame !== JSON.stringify(Document.frameValue(region.frame)))
-            changed = true;
-        if (region.type === "text") {
-            let style = region.style || "body";
-            let align = Document.textAlign(region.align);
-            if (spec && spec.textStyle) {
-                const wanted = Document.textStyleName(spec.textStyle);
-                const names = Document.textStyleNames(document.textStyles);
-                if (wanted && names.indexOf(wanted) >= 0)
-                    style = wanted;
-            } else if (baseline && baseline.style !== undefined) {
-                style = baseline.style;
-            }
-            if (spec && spec.align)
-                align = Document.textAlign(spec.align);
-            else if (baseline && baseline.align !== undefined)
-                align = baseline.align;
-            if ((region.style || "body") !== style) {
-                region.style = style;
-                changed = true;
-            }
-            if (Document.textAlign(region.align) !== align) {
-                region.align = align;
-                changed = true;
-            }
-        }
-        return changed;
+        return beforeFrame !==
+               JSON.stringify(Document.frameValue(region.frame));
     }
 
-    /* Apply a region style to the selected regions in one undo step. */
+    /* Apply a frame style to the selected regions in one undo step. */
     static applyRegionSpec(form, indices, spec, label) {
         if (!form.canEdit() || !form.file.document)
             return 0;
@@ -201,20 +192,13 @@ export class PaperFormat {
         }
         form.flushEdits();
         let changed = 0;
-        let textChanged = false;
         for (const region of targets) {
-            const wasText = region.type === "text";
             if (PaperFormat.applySpecToRegion(form.file.document, region,
-                                              spec)) {
+                                              spec))
                 changed++;
-                if (wasText)
-                    textChanged = true;
-            }
         }
         if (!changed)
             return 0;
-        if (textChanged)
-            form.fitSheetGeometry();
         form.file.dirty = true;
         form.renderPageView();
         form.updateSelectionInfo();
@@ -223,8 +207,8 @@ export class PaperFormat {
         return changed;
     }
 
-    /* Copy the selected region's visual format (frame and, for prose, text
-     * style and alignment) to paste it on other regions. */
+    /* Copy the selected region's frame (borders, fill, padding) to paste it
+     * on other regions; prose style and alignment are not part of it. */
     static copyRegionFormat(form) {
         if (!form.file.document)
             return;
@@ -235,18 +219,9 @@ export class PaperFormat {
             form.Status.Text = "Select a region to copy its format";
             return;
         }
-        const spec = Document.regionStyleValue({
-            frame: region.frame,
-            textStyle: region.type === "text" ? region.style : "",
-            align: region.type === "text"
-                 ? Document.textAlign(region.align) : ""
-        });
+        const spec = Document.regionStyleValue({ frame: region.frame });
         form.formatClipboard = { spec: spec };
-        const parts = spec && spec.frame
-                    ? "borders/shading" : "format";
-        form.Status.Text = "Copied the region's " + parts +
-                           (region.type === "text"
-                            ? ", text style and alignment" : "") +
+        form.Status.Text = "Copied the region's borders and shading" +
                            " · Ctrl+Shift+V pastes it";
     }
 
@@ -652,7 +627,7 @@ export class PaperFormat {
         if (form.refuseLocked(region))
             return;
         if (!Document.geometryOf(region)) {
-            form.Status.Text = "A page break has no region to tag; link to a page";
+            form.Status.Text = "An empty page has no region to tag; link to a page";
             return;
         }
         form.flushEdits();

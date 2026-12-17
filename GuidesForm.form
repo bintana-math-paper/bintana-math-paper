@@ -1,0 +1,130 @@
+{
+  "format": "bintana-form/1",
+  "class": "GuidesForm",
+  "properties": {
+    "Text": "Guides settings",
+    "Width": 460,
+    "Height": 400,
+    "Arrangement": "Vertical",
+    "Spacing": 8,
+    "Padding": 16,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "LblHint",
+      "properties": {
+        "Text": "Guides are screen-only helpers: the baseline grid and the custom lines are never printed.",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "BaselineOn",
+      "properties": {
+        "Text": "Show baseline grid",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "StepRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblStep",
+          "properties": {
+            "Text": "Baseline step (pt)",
+            "Width": 140,
+            "VAlign": "Center",
+            "HAlign": "Start"
+          }
+        },
+        {
+          "type": "SpinBox",
+          "name": "BaselineStep",
+          "properties": {
+            "Min": 4,
+            "Max": 96,
+            "Step": 1,
+            "Decimals": 1,
+            "Value": 12,
+            "HExpand": true,
+            "AccessibleName": "Baseline grid step in points"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "LblGuides",
+      "properties": {
+        "Text": "Custom guides",
+        "Style": "heading",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblEmpty",
+      "properties": {
+        "Text": "No custom guides. Add vertical or horizontal guides from View > Guides.",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "ItemList",
+      "properties": {
+        "Arrangement": "Vertical",
+        "Spacing": 4,
+        "HAlign": "Fill"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Spacer",
+      "properties": {
+        "Text": "",
+        "VExpand": true
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnCancel",
+          "properties": {
+            "Text": "Cancel",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnOk",
+          "properties": {
+            "Text": "OK",
+            "Style": "suggested-action"
+          }
+        }
+      ]
+    }
+  ]
+}

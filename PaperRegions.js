@@ -19,7 +19,10 @@ export class PaperRegions {
         const data = form.newMathData(make());
 
         form.file.document.regions.push(data);
-        if (form.session.insert) {
+        /* A page break always opens the page after the last one, whatever
+         * insertion crosshair the sheet was showing: it is not content to
+         * drop at the pointer. */
+        if (data.type !== "pagebreak" && form.session.insert) {
             const page = form.pageSize();
             const margins = form.pageMargins();
             const x = Math.min(form.session.insert.x,
@@ -43,6 +46,24 @@ export class PaperRegions {
         form.commit("Add a region");
 
         const index = form.file.document.regions.indexOf(data);
+        if (data.type === "pagebreak") {
+            /* A page break is not a thing to edit: it starts a new page, and
+             * the person continues on it with the insertion crosshair ready.
+             * The marker stays on the sheet, selectable and deletable. */
+            form.pageSelection = -1;
+            form.session.insert = {
+                page: data.page,
+                x: data.x,
+                y: data.y + 12
+            };
+            form.renderPageView();
+            form.revealPoint(data.page, data.y);
+            form.updateSelectionInfo();
+            form.Status.Text = "Page " + data.page +
+                               " started · click or type to add a region";
+            form.PageCanvas.SetFocus();
+            return;
+        }
         form.pageSelection = index;
         form.renderPageView();
         form.revealRegion(index);
@@ -52,6 +73,177 @@ export class PaperRegions {
             Timer.After(0, () => form.openRegionSettings(index));
         else if (index >= 0)
             Timer.After(0, () => form.openRegionSettings(index));
+    }
+
+    /* Insert > New page: an explicit page after the last one, with the
+     * insertion crosshair ready at its top margin.  No hidden region is
+     * needed to keep the page: the document's page list owns it. */
+    static addNewPage(form) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        form.flushEdits();
+        const document = form.file.document;
+        const page = Document.addPage(document);
+        form.file.dirty = true;
+        form.commit("New page");
+        form.pageSelection = -1;
+        const margins = Document.marginsOf(document);
+        const y = Document.contentTop(document);
+        form.session.insert = { page: page, x: margins.left, y: y };
+        form.renderPageView();
+        form.revealPoint(page, y);
+        form.updateSelectionInfo();
+        form.Status.Text = "Page " + page +
+                           " added · click or type to insert";
+        form.PageCanvas.SetFocus();
+    }
+
+    static insertPage(form, page, where) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        form.flushEdits();
+        const document = form.file.document;
+        const count = Document.pageCount(document);
+        const target = Math.max(1, Math.min(count, Math.floor(Number(page)) || 1));
+        const after = where === "before" ? target - 1 : target;
+        const added = Document.addPage(document, after);
+        form.file.dirty = true;
+        form.commit(where === "before" ? "Insert page before" : "Insert page after");
+        form.pageSelection = -1;
+        const margins = Document.marginsOf(document);
+        const y = Document.contentTop(document);
+        form.session.insert = { page: added, x: margins.left, y: y };
+        form.renderPageView();
+        form.revealPoint(added, y);
+        form.updateSelectionInfo();
+        form.Status.Text = "Inserted page " + added +
+                           " · click or type to insert";
+        form.PageCanvas.SetFocus();
+    }
+
+    /* A copy of a page's regions on a new page after it.  Text frames copy
+     * the text they show as standalone regions (no link or tag travels to
+     * a different page). */
+    static duplicatePage(form, page) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        form.flushEdits();
+        const document = form.file.document;
+        const count = Document.pageCount(document);
+        const target = Math.max(1, Math.min(count, Math.floor(Number(page)) || 1));
+        if (typeof TextFlow !== "undefined")
+            TextFlow.resolve(document);
+        const source = [];
+        for (const region of document.regions) {
+            const geometry = Document.geometryOf(region);
+            if (geometry && geometry.page === target &&
+                region.type !== "pagebreak")
+                source.push(region);
+        }
+        const newPage = Document.addPage(document, target);
+        const added = [];
+        let groupSeq = 0;
+        const groups = new Map();
+        for (const original of source) {
+            const copy = Document.cloneRegion(original);
+            if (!copy)
+                continue;
+            copy.page = newPage;
+            delete copy.tag;
+            delete copy.locked;
+            delete copy.group;
+            if (copy.type === "text") {
+                if (original._flow) {
+                    copy.source = Rich.serialize(original._flow.model,
+                                                 original._flow.rich);
+                    copy.rich = original._flow.rich === true;
+                }
+                delete copy.id;
+                delete copy.next;
+                delete copy.story;
+                delete copy.toc;
+            }
+            if (original.group && copy.group === undefined) {
+                if (!groups.has(original.group))
+                    groups.set(original.group,
+                               "g" + Date.now().toString(36) + "-" +
+                               (++groupSeq));
+                copy.group = groups.get(original.group);
+            }
+            document.regions.push(copy);
+            added.push(copy);
+        }
+        form.file.dirty = true;
+        form.commit("Duplicate page");
+        form.pageSelection = -1;
+        const y = Document.contentTop(document);
+        form.renderPageView();
+        form.revealPoint(newPage, y);
+        form.updateSelectionInfo();
+        form.Status.Text = "Duplicated page " + target + " onto page " + newPage;
+        form.PageCanvas.SetFocus();
+    }
+
+    static movePage(form, page, direction) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        form.flushEdits();
+        const document = form.file.document;
+        const count = Document.pageCount(document);
+        const at = Math.floor(Number(page));
+        if (!Document.finite(at) || at < 1 || at > count)
+            return;
+        const to = at + (direction < 0 ? -1 : 1);
+        if (to < 1 || to > count) {
+            form.Status.Text = "The page is already at the " +
+                (to < 1 ? "start" : "end");
+            return;
+        }
+        if (!Document.movePage(document, at, to))
+            return;
+        form.file.dirty = true;
+        form.pageSelection = -1;
+        form.renderPageView();
+        form.updateSelectionInfo();
+        form.commit("Move page");
+        form.revealPoint(to, Document.contentTop(document));
+        form.Status.Text = "Moved page " + at + " to position " + to;
+        form.PageCanvas.SetFocus();
+    }
+
+    /* Remove an empty page; one with content says which regions to move or
+     * delete first. */
+    static removePage(form, page) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        form.flushEdits();
+        const document = form.file.document;
+        const count = Document.pageCount(document);
+        const at = Math.floor(Number(page));
+        if (!Document.finite(at) || at < 1 || at > count)
+            return;
+        if (count < 2) {
+            form.Status.Text = "A paper keeps at least one page";
+            return;
+        }
+        for (const region of document.regions) {
+            const geometry = Document.geometryOf(region);
+            if (geometry && geometry.page === at &&
+                region.type !== "pagebreak") {
+                form.Status.Text = "Page " + at +
+                    " has regions; move or delete them before removing it";
+                return;
+            }
+        }
+        if (!Document.removePage(document, at))
+            return;
+        form.rebuild();
+        form.recalculate();
+        form.file.dirty = true;
+        form.renderPageView();
+        form.updateSelectionInfo();
+        form.commit("Remove page");
+        form.Status.Text = "Removed page " + at;
     }
 
     /* Insert a table of contents: an ordinary text region whose source is
@@ -94,8 +286,33 @@ export class PaperRegions {
 
     static MnuInsertToc_Click(form) { form.insertToc(); }
 
+    /* A text region's copy carries a standalone copy of its whole story:
+     * editing the copy never edits the original story. */
     static copyRegion(form, view) {
-        const text = Document.regionPayload(view.data);
+        let data = view.data;
+        if (data && data.type === "text") {
+            if (typeof TextFlow !== "undefined")
+                TextFlow.resolve(form.file.document);
+            Document.syncStories(form.file.document);
+            const copy = Document.cloneRegion(data);
+            if (!copy)
+                return;
+            const headIndex = typeof TextFlow !== "undefined"
+                            ? TextFlow.headIndex(form.file.document,
+                                                 form.file.document.regions.indexOf(data))
+                            : form.file.document.regions.indexOf(data);
+            const head = form.file.document.regions[headIndex] || data;
+            copy.source = head.source || "";
+            copy.rich = head.rich === true;
+            delete copy.id;
+            delete copy.next;
+            delete copy.story;
+            delete copy.toc;
+            delete copy.tocTitle;
+            delete copy.heightMode;
+            data = copy;
+        }
+        const text = Document.regionPayload(data);
         if (!text)
             return;
         Clipboard.Copy(text);
@@ -282,6 +499,11 @@ export class PaperRegions {
             if (geometry && shift)
                 regions[i].page = geometry.page + shift;
             delete regions[i].locked;
+            if (regions[i].type === "text") {
+                delete regions[i].id;
+                delete regions[i].next;
+                delete regions[i].story;
+            }
             Document.nudgeGeometry(regions[i], 12, 12,
                                    page.width, page.height);
             /* A tag names one region: a pasted copy that repeats one already
@@ -309,26 +531,42 @@ export class PaperRegions {
             return;
 
         form.flushEdits();
+        if (typeof TextFlow !== "undefined")
+            TextFlow.resolve(form.file.document);
         const copy = Document.cloneRegion(view.data);
         if (!copy)
             return;
         /* A tag names one region, and one table of contents is the paper's;
-         * the copy is ordinary prose.  A copy is never protected. */
+         * the copy is ordinary prose.  A copy is never protected, and a
+         * linked frame copies the whole story as an independent region. */
         delete copy.tag;
         delete copy.toc;
         delete copy.locked;
+        if (copy.type === "text") {
+            Document.syncStories(form.file.document);
+            const headIndex = typeof TextFlow !== "undefined"
+                            ? TextFlow.headIndex(form.file.document, at) : at;
+            const head = form.file.document.regions[headIndex] || view.data;
+            copy.source = head.source || "";
+            copy.rich = head.rich === true;
+            delete copy.id;
+            delete copy.next;
+            delete copy.story;
+            delete copy.heightMode;
+        }
         const page = form.pageSize();
         Document.nudgeGeometry(copy, 12, 12, page.width, page.height);
 
         form.file.document.regions.splice(at + 1, 0, copy);
-        form.rebuild();
-        form.recalculate();
         form.file.dirty = true;
-
+        form.rebuild();
+        form.fitSheetGeometry();
+        form.recalculate();
         form.commit("Duplicate a region");
 
         form.pageSelection = at + 1;
         form.renderPageView();
+        form.updateSelectionInfo();
     }
 
     static removeRegion(form, view) {
@@ -342,6 +580,8 @@ export class PaperRegions {
         const removed = form.file.document.regions[at];
         if (removed && removed.type === "text" && removed.style === "title")
             form.file.document.title = "";
+        if (typeof TextFlow !== "undefined")
+            TextFlow.detach(form.file.document, at);
         form.file.document.regions.splice(at, 1);
         form.rebuild();
         form.recalculate();

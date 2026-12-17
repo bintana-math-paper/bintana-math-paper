@@ -277,21 +277,32 @@ export class PaperPalette {
             form.FmtResult.Index = format ? Math.max(0, modes.indexOf(format.mode)) : 0;
         }
         const styleNames = Document.regionStyleNames(form.file.document);
-        const styleItems = ["(manual)"];
+        const selectable = !!region && region.type !== "pagebreak" &&
+                           !form.session.edit && form.canEdit();
+        const matched = selectable
+            ? Document.regionStyleForRegion(form.file.document, region) : "";
+        const hasFrame = selectable &&
+                         !!Document.frameValue(region.frame);
+        const styleItems = ["No frame"];
+        let customIndex = -1;
+        if (hasFrame && !matched) {
+            customIndex = styleItems.length;
+            styleItems.push("(custom)");
+        }
         for (let i = 0; i < styleNames.length; i++)
             styleItems.push(styleNames[i]);
         form.FmtRegionStyle.Items = styleItems;
-        const selectable = !!region && region.type !== "pagebreak" &&
-                           !form.session.edit && form.canEdit();
+        form.FmtRegionStyle.Tooltip =
+            "Frame style: borders, shading and padding";
         form.FmtRegionStyle.Enabled = selectable;
-        if (selectable) {
-            const matched = Document.regionStyleForRegion(form.file.document,
-                                                          region);
-            form.FmtRegionStyle.Index = matched
-                ? styleNames.indexOf(matched) + 1 : 0;
-        } else {
+        if (!selectable)
             form.FmtRegionStyle.Index = 0;
-        }
+        else if (matched)
+            form.FmtRegionStyle.Index = styleItems.indexOf(matched);
+        else if (hasFrame)
+            form.FmtRegionStyle.Index = customIndex;
+        else
+            form.FmtRegionStyle.Index = 0;
         const multi = !form.session.edit &&
                       form.selectedIndices().length > 1;
         for (const button of [form.FmtRegionLeft, form.FmtRegionCenter,

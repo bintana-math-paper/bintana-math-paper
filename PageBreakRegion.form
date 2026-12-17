@@ -13,7 +13,7 @@
       "type": "Label",
       "name": "Kind",
       "properties": {
-        "Text": "Page break",
+        "Text": "New page",
         "Style": "dim-label",
         "HExpand": true,
         "VAlign": "Center"

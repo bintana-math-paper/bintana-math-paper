@@ -238,7 +238,7 @@
                   "name": "BtnCopyPage",
                   "properties": {
                     "Icon": "edit-copy-symbolic",
-                    "Tooltip": "Copy the page",
+                    "Tooltip": "Copy every region to the clipboard",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 34,
@@ -250,20 +250,11 @@
                   "name": "BtnPasteRegion",
                   "properties": {
                     "Icon": "edit-paste-symbolic",
-                    "Tooltip": "Paste a copied region",
+                    "Tooltip": "Paste a copied region or page",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 34,
                     "Height": 32
-                  }
-                },
-                {
-                  "type": "Separator",
-                  "properties": {
-                    "Orientation": "Vertical",
-                    "Width": 12,
-                    "Height": 24,
-                    "VAlign": "Center"
                   }
                 },
                 {
@@ -291,11 +282,24 @@
                   }
                 },
                 {
+                  "type": "Button",
+                  "name": "BtnFind",
+                  "properties": {
+                    "Tooltip": "Find in the paper (Ctrl+F)",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 34,
+                    "Height": 32,
+                    "Icon": "edit-find-symbolic"
+                  }
+                },
+                {
                   "type": "Separator",
                   "properties": {
                     "Orientation": "Vertical",
                     "Width": 12,
-                    "Height": 24
+                    "Height": 24,
+                    "VAlign": "Center"
                   }
                 },
                 {
@@ -395,63 +399,11 @@
                   }
                 },
                 {
-                  "type": "Separator",
-                  "properties": {
-                    "Orientation": "Vertical",
-                    "Width": 12,
-                    "Height": 24
-                  }
-                },
-                {
-                  "type": "Button",
-                  "name": "BtnFunction",
-                  "properties": {
-                    "Tooltip": "Insert a function (F2, Ctrl+Shift+F)",
-                    "Focusable": false,
-                    "Style": "flat",
-                    "Width": 44,
-                    "Height": 32,
-                    "Text": "f(x)"
-                  }
-                },
-                {
-                  "type": "Button",
-                  "name": "BtnUnit",
-                  "properties": {
-                    "Tooltip": "Insert a unit (F4, Ctrl+U)",
-                    "Focusable": false,
-                    "Style": "flat",
-                    "Width": 40,
-                    "Height": 32,
-                    "Text": "kg"
-                  }
-                },
-                {
                   "type": "Label",
                   "name": "ToolbarSpacer",
                   "properties": {
                     "Text": "",
                     "HExpand": true
-                  }
-                },
-                {
-                  "type": "Button",
-                  "name": "BtnFind",
-                  "properties": {
-                    "Tooltip": "Find in the paper (Ctrl+F)",
-                    "Focusable": false,
-                    "Style": "flat",
-                    "Width": 34,
-                    "Height": 32,
-                    "Icon": "edit-find-symbolic"
-                  }
-                },
-                {
-                  "type": "Separator",
-                  "properties": {
-                    "Orientation": "Vertical",
-                    "Width": 12,
-                    "Height": 24
                   }
                 },
                 {
@@ -565,16 +517,72 @@
                     ],
                     "Index": 0,
                     "Width": 100,
-                    "Tooltip": "Text style of the selected or edited paragraph",
+                    "Tooltip": "Text style of the whole region and its story",
                     "AccessibleName": "Text style",
                     "Enabled": false
                   }
                 },
                 {
                   "type": "Button",
+                  "name": "FmtAlignLeft",
+                  "properties": {
+                    "Tooltip": "Align the whole region left",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "format-justify-left-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtAlignCenter",
+                  "properties": {
+                    "Tooltip": "Center the whole region",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "format-justify-center-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtAlignRight",
+                  "properties": {
+                    "Tooltip": "Align the whole region right",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "format-justify-right-symbolic"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "name": "FmtAlignJustify",
+                  "properties": {
+                    "Tooltip": "Justify the whole region",
+                    "Focusable": false,
+                    "Style": "flat",
+                    "Width": 28,
+                    "Height": 32,
+                    "Icon": "format-justify-fill-symbolic"
+                  }
+                },
+                {
+                  "type": "Separator",
+                  "properties": {
+                    "Orientation": "Vertical",
+                    "Width": 5,
+                    "Height": 24
+                  }
+                },
+                {
+                  "type": "Button",
                   "name": "FmtBold",
                   "properties": {
-                    "Tooltip": "Bold (Ctrl+B)",
+                    "Tooltip": "Bold the selected text (Ctrl+B)",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 28,
@@ -586,7 +594,7 @@
                   "type": "Button",
                   "name": "FmtItalic",
                   "properties": {
-                    "Tooltip": "Italic (Ctrl+I)",
+                    "Tooltip": "Italicize the selected text (Ctrl+I)",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 28,
@@ -598,7 +606,7 @@
                   "type": "Button",
                   "name": "FmtUnderline",
                   "properties": {
-                    "Tooltip": "Underline (Ctrl+Shift+D)",
+                    "Tooltip": "Underline the selected text (Ctrl+Shift+D)",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 28,
@@ -610,7 +618,7 @@
                   "type": "Button",
                   "name": "FmtStrike",
                   "properties": {
-                    "Tooltip": "Strikethrough (Ctrl+Shift+X)",
+                    "Tooltip": "Strikethrough the selected text (Ctrl+Shift+X)",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 28,
@@ -622,7 +630,7 @@
                   "type": "Button",
                   "name": "FmtSuperscript",
                   "properties": {
-                    "Tooltip": "Superscript (Ctrl+Shift+Up)",
+                    "Tooltip": "Superscript the selected text (Ctrl+Shift+Up)",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 28,
@@ -634,7 +642,7 @@
                   "type": "Button",
                   "name": "FmtSubscript",
                   "properties": {
-                    "Tooltip": "Subscript (Ctrl+Shift+Down)",
+                    "Tooltip": "Subscript the selected text (Ctrl+Shift+Down)",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 28,
@@ -646,7 +654,7 @@
                   "type": "Button",
                   "name": "FmtList",
                   "properties": {
-                    "Tooltip": "Bullet list (Ctrl+Shift+L)",
+                    "Tooltip": "Make the selected paragraphs a bullet list (Ctrl+Shift+L)",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 28,
@@ -658,7 +666,7 @@
                   "type": "Button",
                   "name": "FmtNumbers",
                   "properties": {
-                    "Tooltip": "Numbered list (Ctrl+Shift+O)",
+                    "Tooltip": "Make the selected paragraphs a numbered list (Ctrl+Shift+O)",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 28,
@@ -670,7 +678,7 @@
                   "type": "Button",
                   "name": "FmtMath",
                   "properties": {
-                    "Tooltip": "Inline math (Ctrl+Shift+M)",
+                    "Tooltip": "Turn the selected words into inline math (Ctrl+Shift+M)",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 28,
@@ -682,7 +690,7 @@
                   "type": "ColorButton",
                   "name": "FmtColor",
                   "properties": {
-                    "Tooltip": "Text color",
+                    "Tooltip": "Color of the selected text",
                     "Focusable": false,
                     "Width": 28,
                     "Height": 32
@@ -692,7 +700,7 @@
                   "type": "ColorButton",
                   "name": "FmtHighlight",
                   "properties": {
-                    "Tooltip": "Highlight",
+                    "Tooltip": "Highlight the selected text",
                     "Focusable": false,
                     "Width": 28,
                     "Height": 32
@@ -708,62 +716,6 @@
                     "Width": 28,
                     "Height": 32,
                     "Icon": "insert-link-symbolic"
-                  }
-                },
-                {
-                  "type": "Separator",
-                  "properties": {
-                    "Orientation": "Vertical",
-                    "Width": 5,
-                    "Height": 24
-                  }
-                },
-                {
-                  "type": "Button",
-                  "name": "FmtAlignLeft",
-                  "properties": {
-                    "Tooltip": "Align left",
-                    "Focusable": false,
-                    "Style": "flat",
-                    "Width": 28,
-                    "Height": 32,
-                    "Icon": "format-justify-left-symbolic"
-                  }
-                },
-                {
-                  "type": "Button",
-                  "name": "FmtAlignCenter",
-                  "properties": {
-                    "Tooltip": "Center",
-                    "Focusable": false,
-                    "Style": "flat",
-                    "Width": 28,
-                    "Height": 32,
-                    "Icon": "format-justify-center-symbolic"
-                  }
-                },
-                {
-                  "type": "Button",
-                  "name": "FmtAlignRight",
-                  "properties": {
-                    "Tooltip": "Align right",
-                    "Focusable": false,
-                    "Style": "flat",
-                    "Width": 28,
-                    "Height": 32,
-                    "Icon": "format-justify-right-symbolic"
-                  }
-                },
-                {
-                  "type": "Button",
-                  "name": "FmtAlignJustify",
-                  "properties": {
-                    "Tooltip": "Justify",
-                    "Focusable": false,
-                    "Style": "flat",
-                    "Width": 28,
-                    "Height": 32,
-                    "Icon": "format-justify-fill-symbolic"
                   }
                 },
                 {
@@ -835,7 +787,7 @@
                   "type": "Label",
                   "name": "LblRegionStyle",
                   "properties": {
-                    "Text": "Region",
+                    "Text": "Frame",
                     "Style": "dim-label",
                     "VAlign": "Center"
                   }
@@ -849,8 +801,8 @@
                     ],
                     "Index": 0,
                     "Width": 132,
-                    "Tooltip": "Region style: borders, shading and text style",
-                    "AccessibleName": "Region style",
+                    "Tooltip": "Frame style: borders, shading and padding",
+                    "AccessibleName": "Frame style",
                     "Enabled": false
                   }
                 },
@@ -1048,7 +1000,8 @@
                     "VExpand": true,
                     "Tabs": [
                       "Math",
-                      "Pages"
+                      "Pages",
+                      "Properties"
                     ]
                   },
                   "children": [
@@ -1092,6 +1045,27 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "Scroller",
+                      "name": "PropertiesScroller",
+                      "properties": {
+                        "VExpand": true,
+                        "HExpand": true,
+                        "Arrangement": "Vertical"
+                      },
+                      "children": [
+                        {
+                          "type": "Panel",
+                          "name": "FrameHost",
+                          "properties": {
+                            "Arrangement": "Vertical",
+                            "Spacing": 8,
+                            "Margin": 8,
+                            "HAlign": "Fill"
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -1103,7 +1077,7 @@
                     "Background": "#e8e8e8",
                     "HExpand": true,
                     "VExpand": true,
-                    "Scrollbars": "Vertical",
+                    "Scrollbars": "Both",
                     "FollowFocus": false,
                     "Style": "frame"
                   },
@@ -1381,6 +1355,13 @@
           ]
         },
         {
+          "name": "MnuViewFrame",
+          "text": "Properties",
+          "shortcut": [
+            "<Control>3"
+          ]
+        },
+        {
           "separator": true
         },
         {
@@ -1392,6 +1373,67 @@
           "name": "MnuViewMargins",
           "text": "Margins",
           "check": true
+        },
+        {
+          "name": "MnuViewGuides",
+          "text": "Guides",
+          "children": [
+            {
+              "name": "MnuViewGuidesShow",
+              "text": "Show guides",
+              "check": true
+            },
+            {
+              "name": "MnuViewBaseline",
+              "text": "Baseline grid",
+              "check": true
+            },
+            {
+              "name": "MnuViewGuideSettings",
+              "text": "Guides settings…"
+            },
+            {
+              "separator": true
+            },
+            {
+              "name": "MnuViewGuideX",
+              "text": "Add vertical guide…"
+            },
+            {
+              "name": "MnuViewGuideY",
+              "text": "Add horizontal guide…"
+            },
+            {
+              "name": "MnuViewGuideClear",
+              "text": "Clear guides"
+            }
+          ]
+        },
+        {
+          "name": "MnuViewSnap",
+          "text": "Snap",
+          "children": [
+            {
+              "name": "MnuViewSnapMargins",
+              "text": "Margins",
+              "check": true
+            },
+            {
+              "name": "MnuViewSnapObjects",
+              "text": "Regions",
+              "check": true
+            },
+            {
+              "name": "MnuViewSnapGrid",
+              "text": "Grid and baseline",
+              "check": true
+            },
+            {
+              "name": "MnuViewSnapGuides",
+              "text": "Guides",
+              "check": true
+            }
+          ]
         },
         {
           "separator": true
@@ -1513,7 +1555,7 @@
         },
         {
           "name": "MnuInsertPage",
-          "text": "Page break"
+          "text": "New page"
         },
         {
           "name": "MnuInsertSeparator",

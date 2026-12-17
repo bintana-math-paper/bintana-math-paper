@@ -45,8 +45,8 @@
           "(manual)"
         ],
         "Index": 0,
-        "Tooltip": "Apply a saved region style, or start from manual settings",
-        "AccessibleName": "Region style"
+        "Tooltip": "Apply a saved frame style, or start from manual settings",
+        "AccessibleName": "Frame style"
       }
     },
     {
@@ -58,8 +58,8 @@
         "Width": 164,
         "Height": 34,
         "Text": "My style",
-        "Tooltip": "Name to save the current settings as a region style",
-        "AccessibleName": "New region style name"
+        "Tooltip": "Name to save the current borders and fill as a frame style",
+        "AccessibleName": "New frame style name"
       }
     },
     {
@@ -71,7 +71,7 @@
         "Width": 88,
         "Height": 34,
         "Text": "Save style",
-        "Tooltip": "Save these settings as a reusable region style"
+        "Tooltip": "Save these borders and background as a reusable frame style"
       }
     },
     {
@@ -83,7 +83,7 @@
         "Width": 66,
         "Height": 34,
         "Text": "Delete",
-        "Tooltip": "Delete the selected custom region style",
+        "Tooltip": "Delete the selected custom frame style",
         "Enabled": false
       }
     },
@@ -95,7 +95,7 @@
         "Y": 84,
         "Width": 592,
         "Height": 24,
-        "Text": "Manual frame: the text style and alignment stay as they are.",
+        "Text": "Frame only: text style and alignment are set from the toolbar.",
         "Style": "dim-label",
         "VAlign": "Center"
       }

@@ -75,7 +75,8 @@ export class SheetEditor {
             return;
         const index = form.session.edit.index;
         const geometry = Document.geometryOf(form.file.document.regions[index]);
-        form.finishSheetEdit();
+        if (!form.finishSheetEdit())
+            return;
         if (!geometry) {
             form.PageCanvas.SetFocus();
             return;
@@ -139,7 +140,7 @@ export class SheetEditor {
 
     /* Edit a math region on its own sheet, with no panel: the live editor is
      * the formula, and the palette above the sheet acts on it. */
-    static startSheetEdit(form, index, atEnd, point) {
+    static startSheetEdit(form, index, atEnd, point, caretOffset) {
         if (!form.canEdit()) return;
         if (!form.file.document)
             return;
@@ -152,8 +153,8 @@ export class SheetEditor {
             form.openTocSettings(index);
             return;
         }
-        if (form.session.edit)
-            form.finishSheetEdit();
+        if (form.session.edit && !form.finishSheetEdit())
+            return;
         const region = form.file.document.regions[index];
         const view = form.viewAt(index);
         const geometry = Document.geometryOf(region);
@@ -165,8 +166,6 @@ export class SheetEditor {
             form.presentView(view);
         const text = region.type === "text";
         if (!text && region.type !== "math")
-            return;
-        if (!text && !view.parseSource(region.source))
             return;
 
         /* Text and formula editors draw at the sheet's zoom, so what is
@@ -192,12 +191,36 @@ export class SheetEditor {
              * or a paste may have changed the region since. */
             view.textStyles = form.file.document.textStyles;
             view.mathStyles = form.file.document.mathStyles;
+            let flowHead = null;
+            if (typeof TextFlow !== "undefined") {
+                TextFlow.resolve(form.file.document);
+                if (region._flow) {
+                    flowHead = form.file.document.regions[region._flow.head] ||
+                               region;
+                }
+            }
+            view.flowDocument = flowHead ? form.file.document : null;
+            view.flowHead = flowHead;
+            view.flowLeaving = false;
+            view.onFlowChange = flowHead
+                ? () => SheetEditor.textFlowChanged(form, index, view)
+                : null;
+            view.onSplit = (offset) =>
+                SheetEditor.splitTextAtCaret(form, index, offset);
             view.Load(region);
-        } else {
+        } else if (view.setMode("2d")) {
             /* Keep the result line under the formula: it is part of the
              * object's height, and hiding it leaves a silent gap. */
-            view.setMode("2d");
             view.MathCanvas.Visible = true;
+        } else {
+            /* A source MathAst cannot read (an unfinished operator, say)
+             * is exactly the formula the person has to correct: open its
+             * linear source instead of refusing to edit it.  The preview
+             * repeats what the source box shows, so it stays out of the
+             * small editor placed over the region. */
+            view.setMode("text");
+            view.Preview.Visible = false;
+            view.Input.On("Activate", () => form.commitSheetEdit());
         }
 
         const host = new Panel();
@@ -254,13 +277,203 @@ export class SheetEditor {
          * editing in place leaves the sheet where it is: no reveal, which
          * would take it to the top of the region's page. */
         view.SetFocusHere();
-        if (atEnd && view.caretToEnd)
+        if (text && caretOffset !== undefined && caretOffset !== null)
+            view.caretAtOffset(caretOffset);
+        else if (atEnd && view.caretToEnd)
             view.caretToEnd();
         else if (text && point && point.page === geometry.page)
             view.caretAtPoint(point.x - geometry.x, point.y - geometry.y);
+        const linear = !text && view.mode === "text";
         form.Status.Text = "Editing " + (text ? "text" : "math") +
-                           " region " + (index + 1) +
-                           " on the sheet · Esc or click away when done";
+                           " region " + (index + 1) + " on the sheet · " +
+                           (linear
+                                ? "linear source, Enter or click away when done"
+                                : "Esc or click away when done");
+    }
+
+    /* Ctrl+Enter while editing prose splits the story at the caret: the
+     * current frame keeps the text before it and is sized to those lines;
+     * a new frame after it continues the same story with the rest (with a
+     * newline inserted at the cut when the caret is mid-paragraph). */
+    static splitTextAtCaret(form, index, offset) {
+        if (!form.file.document || form.file.readOnly)
+            return false;
+        const document = form.file.document;
+        const beforeRegion = document.regions[index];
+        if (!beforeRegion || beforeRegion.type !== "text")
+            return false;
+        /* A pending typing burst is folded into this split's single undo
+         * step: stop the editor quietly and let the final commit capture
+         * both the typed text and the new frame. */
+        const quiet = !!(form.session.edit && form.session.edit.text);
+        if (!form.finishSheetEdit(quiet))
+            return false;
+        const current = document.regions[index];
+        if (typeof TextFlow !== "undefined")
+            TextFlow.resolve(document);
+        Document.syncStories(document);
+        const story = Document.storyOf(document, current);
+        if (!story)
+            return false;
+        const rich = story.rich === true;
+        const model = Rich.parse(story.source || "", rich);
+        const text = model.text;
+        const cut = Math.max(0, Math.min(text.length,
+                                        Math.floor(Number(offset) || 0)));
+        const flow = current._flow;
+        const start = flow ? flow.start : 0;
+        const oldEnd = flow ? flow.end : text.length;
+        const oldNext = typeof TextFlow !== "undefined"
+                      ? TextFlow.nextIndex(document, index) : -1;
+        const oldNextRegion = oldNext >= 0 ? document.regions[oldNext] : null;
+        let fullSource = story.source || "";
+        let splitCut = cut;
+        let heightEnd = cut;
+        let inserted = false;
+        if (cut > 0 && cut < text.length) {
+            if (text[cut] === "\n") {
+                splitCut = cut + 1;
+                heightEnd = cut;
+            } else if (text[cut - 1] === "\n") {
+                splitCut = cut;
+                heightEnd = cut - 1;
+            } else if (cut === oldEnd && oldNextRegion) {
+                splitCut = cut;
+                heightEnd = cut;
+            } else {
+                const before = Rich.serialize(Rich.slice(model, 0, cut), rich);
+                const after = Rich.serialize(Rich.slice(model, cut, text.length),
+                                             rich);
+                fullSource = before + "\n" + after;
+                splitCut = cut + 1;
+                heightEnd = cut;
+                inserted = true;
+            }
+        } else if (cut === 0) {
+            splitCut = start;
+            heightEnd = start;
+        }
+        if (heightEnd < start)
+            heightEnd = start;
+        const full = Rich.parse(fullSource, rich);
+        const fullTextLength = full.text.length;
+        splitCut = Math.max(0, Math.min(fullTextLength, splitCut));
+        heightEnd = Math.max(0, Math.min(fullTextLength, heightEnd));
+
+        const geometry = Document.geometryOf(current);
+        const pageSize = form.pageSize();
+        const margins = form.pageMargins();
+        const inset = Document.insetOf(current);
+        const measure = (from, to) => {
+            if (to <= from)
+                return 0;
+            const slice = Rich.slice(full, from, to);
+            const layout = Pdf.textLayout(
+                { type: "text", style: current.style, align: current.align,
+                  rich: rich, inset: current.inset },
+                geometry.width, document.textStyles, slice, null,
+                document.mathStyles);
+            return layout.top + layout.height + inset.bottom;
+        };
+        const prefixHeight = measure(start, heightEnd);
+        current.height = Math.max(1, Document.roundPoints(prefixHeight));
+
+        const suffixEnd = oldNextRegion
+                        ? Math.min(fullTextLength, oldEnd + (inserted ? 1 : 0))
+                        : fullTextLength;
+        const suffixHeight = Math.max(1, Document.roundPoints(
+            measure(splitCut, suffixEnd) ||
+            Pdf.height({ type: "text", source: "", style: current.style,
+                         align: current.align, rich: rich,
+                         inset: current.inset },
+                       geometry.width, document.mathStyles,
+                       document.textStyles)));
+        const newHeight = oldNextRegion && suffixEnd <= splitCut
+                        ? 1 : suffixHeight;
+        let newPage = geometry.page;
+        let newX = geometry.x;
+        let newY = Document.roundPoints(current.y + current.height + 8);
+        const bottom = pageSize.height - margins.bottom;
+        if (newY + newHeight > bottom) {
+            newPage = geometry.page + 1;
+            Document.ensurePages(document, newPage);
+            newY = Document.contentTop(document);
+            newX = Math.max(0, Math.min(geometry.x,
+                pageSize.width - margins.right - geometry.width));
+        }
+        if (!Document.linkIdValue(current.id))
+            current.id = TextFlow.newId(document);
+        if (oldNextRegion && !Document.linkIdValue(oldNextRegion.id))
+            oldNextRegion.id = TextFlow.newId(document);
+        const newRegion = {
+            type: "text", source: "", style: current.style,
+            align: current.align, rich: rich, story: story.id,
+            id: TextFlow.newId(document), page: newPage, x: newX, y: newY,
+            width: geometry.width, height: newHeight
+        };
+        if (current.inset)
+            newRegion.inset = Document.insetValue(current.inset);
+        if (current.valign === "middle" || current.valign === "bottom")
+            newRegion.valign = current.valign;
+        if (oldNextRegion)
+            newRegion.next = oldNextRegion.id;
+        current.next = newRegion.id;
+        const headIndex = typeof TextFlow !== "undefined"
+                        ? TextFlow.headIndex(document, index) : index;
+        const head = document.regions[headIndex] || current;
+        head.source = fullSource;
+        head.rich = rich;
+        story.source = fullSource;
+        story.rich = rich;
+        document.regions.splice(index + 1, 0, newRegion);
+
+        form.file.dirty = true;
+        form.rebuild();
+        form.fitSheetGeometry();
+        form.recalculate();
+        const newIndex = document.regions.indexOf(newRegion);
+        form.pageSelection = newIndex;
+        form.renderPageView();
+        form.updateSelectionInfo();
+        form.commit("Split text");
+        form.startSheetEdit(newIndex, false, null, splitCut);
+        return true;
+    }
+
+    /* A linked text frame changed the story: fit the last frame to the new
+     * remainder, redraw the other frames, and follow the caret into the next
+     * or previous frame when typing crossed its edge. */
+    static textFlowChanged(form, index, view) {
+        if (!form.file.document || !form.session.edit ||
+            form.session.edit.view !== view)
+            return;
+        SheetEditor.fitSheetGeometry(form);
+        form.renderPageView();
+        if (!form.session.edit || form.session.edit.view !== view ||
+            view.flowLeaving || !view.edit)
+            return;
+        const region = form.file.document.regions[index];
+        const flow = region && region._flow;
+        if (!flow)
+            return;
+        const caret = view.edit.caret;
+        let target = -1;
+        if (caret > flow.end && flow.next >= 0)
+            target = flow.next;
+        else if (caret < flow.start && flow.prev >= 0)
+            target = flow.prev;
+        if (target < 0)
+            return;
+        view.flowLeaving = true;
+        const offset = caret;
+        Timer.After(0, () => {
+            view.flowLeaving = false;
+            if (!form.session.edit || form.session.edit.view !== view)
+                return;
+            if (!form.finishSheetEdit())
+                return;
+            form.startSheetEdit(target, false, null, offset);
+        });
     }
 
     static placeSheetEditor(form) {
@@ -407,10 +620,18 @@ export class SheetEditor {
     static fitSheetGeometry(form) {
         if (!form.file.document)
             return;
+        if (typeof TextFlow !== "undefined")
+            TextFlow.resolve(form.file.document);
         for (let i = 0; i < form.file.document.regions.length; i++) {
             const region = form.file.document.regions[i];
             const geometry = Document.geometryOf(region);
             if (!geometry)
+                continue;
+            /* In a linked text chain only the last frame stretches; a frame
+             * with a fixed height keeps the box the person gave it. */
+            if (region.type === "text" &&
+                (region.heightMode === "fixed" ||
+                 (region._flow && !region._flow.last)))
                 continue;
             const fits = region.type === "math" || region.type === "text" ||
                          region.type === "table";
@@ -425,15 +646,48 @@ export class SheetEditor {
         }
     }
 
-    static finishSheetEdit(form) {
+    /* Why the open math editor's source cannot be committed, or "" when it
+     * can.  Text editors have no formula syntax to check. */
+    static editingProblem(form) {
+        const edit = form && form.session ? form.session.edit : null;
+        if (!edit || edit.text || !edit.view)
+            return "";
+        const view = edit.view;
+        if (!view.sourceProblem)
+            return "";
+        const source = view.Input ? String(view.Input.Text || "")
+                                  : String((view.data && view.data.source) || "");
+        return view.sourceProblem(source);
+    }
+
+    static warnInvalidFormula(form, problem) {
+        const text = "This formula is not valid: {0}. Fix it before closing the editor.";
+        form.Status.Text = Locale.Text(text, problem);
+        const edit = form.session && form.session.edit;
+        Message.Warning(text, problem, () => {
+            if (edit && form.session && form.session.edit === edit &&
+                edit.view && edit.view.SetFocusHere)
+                edit.view.SetFocusHere();
+        });
+    }
+
+    static finishSheetEdit(form, quiet) {
         if (!form.session.edit)
-            return;
+            return true;
+        const problem = SheetEditor.editingProblem(form);
+        if (problem) {
+            SheetEditor.warnInvalidFormula(form, problem);
+            return false;
+        }
         if (form.session.inlineMath &&
             !form.closeInlineMath(true, false))
             form.closeInlineMath(false, false);
         const edit = form.session.edit;
-        if (edit.text && edit.view.stopEditing)
+        if (edit.text && edit.view.stopEditing) {
+            if (quiet)
+                edit.view.onTextEdit = null;
             edit.view.stopEditing();
+        }
         form.session.edit = null;
         edit.view.onBareEscape = null;
         edit.view.Remove();
@@ -441,6 +695,10 @@ export class SheetEditor {
         if (edit.ring)
             for (let i = 0; i < edit.ring.length; i++)
                 edit.ring[i].Remove();
+        if (quiet) {
+            form.PageCanvas.Redraw();
+            return true;
+        }
         form.rebuild();
         form.recalculate();
         /* The region that was edited stays selected, so the sheet shows the
@@ -452,5 +710,6 @@ export class SheetEditor {
                     ? "Edit text" : "Edit a region");
         form.Status.Text = "Region " + (edit.index + 1) + " back on the sheet";
         form.PageCanvas.SetFocus();
+        return true;
     }
 }

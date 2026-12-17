@@ -2,7 +2,9 @@
  * Document properties: the sheet itself rather than a region.
  *
  * Page size and orientation, the four margins, the optional header and
- * footer (with {title}, {page} and {pages}), squared paper and the watermark.
+ * footer (with {title}, {page} and {pages}), the first page that shows each,
+ * the start of page numbering and its first number, squared paper and the
+ * watermark.
  * The title itself is a text region on the sheet, styled `title`, and is not
  * edited here.  OK writes the properties into the document; Cancel leaves it
  * untouched.
@@ -56,6 +58,10 @@ export class DocumentForm extends Form {
         if (dlg.FooterAlign.Index < 0)
             dlg.FooterAlign.Index = 1;
         dlg.FooterText.Text = footer.text;
+        dlg.HeaderFromPage.Value = Document.headerFromPageOf(document);
+        dlg.FooterFromPage.Value = Document.footerFromPageOf(document);
+        dlg.PageNumberFrom.Value = Document.pageNumberFromOf(document);
+        dlg.PageNumberStart.Value = Document.pageNumberStartOf(document);
 
         dlg.GridOn.Active = grid.show;
         dlg.MarginGuides.Active = Document.marginGuidesOf(document);
@@ -154,6 +160,14 @@ export class DocumentForm extends Form {
             text: FooterText.Text,
             align: ["left", "center", "right"][FooterAlign.Index || 0] || "center"
         };
+        this.document.headerFromPage =
+            Document.headerFromPageValue(HeaderFromPage.Value);
+        this.document.footerFromPage =
+            Document.footerFromPageValue(FooterFromPage.Value);
+        this.document.pageNumberFrom =
+            Document.pageNumberFromValue(PageNumberFrom.Value);
+        this.document.pageNumberStart =
+            Document.pageNumberStartValue(PageNumberStart.Value);
         this.document.grid = {
             show: GridOn.Active === true,
             size: Math.round(GridSize.Value * 10) / 10

@@ -14,8 +14,8 @@ export class SheetInput {
     static PageCanvas_MouseDown(form, x, y, button, ctrl, shift) {
         form.findState.hit = null;
         form.PageCanvas.SetFocus();
-        if (form.session.edit)
-            form.finishSheetEdit();
+        if (form.session.edit && !form.finishSheetEdit())
+            return;
 
         if (form.session.crop) {
             if (button === 3) {
@@ -140,22 +140,30 @@ export class SheetInput {
         const picked = form.file.document.regions[hit.index];
         const problem = form.regionError(picked) || form.regionWarning(picked);
         const separator = picked && picked.type === "separator";
+        const pagebreak = picked && picked.type === "pagebreak";
         const settings = picked && picked.type !== "math" &&
                          picked.type !== "text" && picked.type !== "pagebreak" &&
                          !separator;
         const pickedTag = Document.tagValue(picked && picked.tag);
+        const pickedRepeat = Document.repeatsOnFollowingPages(picked)
+            ? (Document.repeatUntilPageOf(picked) > 0
+               ? " · repeats through page " + Document.repeatUntilPageOf(picked)
+               : " · repeats on following pages")
+            : "";
         form.Status.Text = form.regionLabel(picked) + " · page " +
                            hit.geometry.page +
                            (pickedTag ? " · #" + pickedTag : "") +
+                           pickedRepeat +
                            (picked && picked.locked === true
                                ? " · protected"
                                : ctrl ? " · opening settings"
                                  : problem ? " · " + problem
                                  : separator ? ""
+                                 : pagebreak ? " · Delete removes the empty page"
                                  : " · double-click to edit" +
                                    (settings ? ", Ctrl+click for settings"
                                              : ""));
-        if (picked && picked.locked === true)
+        if (picked && (picked.locked === true || pagebreak))
             return;
 
         if (hit.geometry && form.file.document.regions[hit.index].type === "plot") {
@@ -249,7 +257,7 @@ export class SheetInput {
             form.refuseLocked(region);
             return;
         }
-        if (region.type === "separator")
+        if (region.type === "separator" || region.type === "pagebreak")
             return;
         if (region.type === "math" || region.type === "text") {
             form.startSheetEdit(hit.index, false, form.sheetPoint(x, y));
@@ -432,7 +440,14 @@ export class SheetInput {
         const nextTop = Math.round(top), nextBottom = Math.round(bottom);
         region.x = nextLeft;
         region.width = Math.max(1, nextRight - nextLeft);
-        if (region.type !== "text") {
+        /* A linked text frame before the last has a fixed box the person
+         * resizes to choose how many lines it takes; only the last frame
+         * follows its text height.  Standalone prose still fits its text. */
+        const frameHeight = region.type === "text" &&
+            ((region._flow && !region._flow.last) ||
+             (typeof TextFlow !== "undefined" &&
+              TextFlow.nextIndex(form.file.document, resize.index) >= 0));
+        if (region.type !== "text" || frameHeight) {
             region.y = nextTop;
             region.height = Math.max(1, nextBottom - nextTop);
         }

@@ -1,11 +1,12 @@
 /*
- * RegionFormatForm -- borders, background fill, padding and reusable region
- * styles of the selected regions.
+ * RegionFormatForm -- borders, background fill, padding and reusable frame
+ * styles of the selected regions.  Text style and alignment are independent
+ * controls and are never changed here.
  *
  * The dialog edits one region's values (the primary of a multi-selection)
  * and previews them live on the sheet.  Cancel restores what was there; OK
- * applies the frame (and any preset's text style and alignment) to every
- * selected region.  Custom region styles are saved in the document.
+ * applies the frame to every selected region.  Custom frame styles are saved
+ * in the document.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
@@ -23,8 +24,6 @@ export class RegionFormatForm extends Form {
         dlg.onCancel = handlers && handlers.cancel;
         dlg.onStyleChange = handlers && handlers.styleChange;
         dlg.selectedStyleName = "";
-        dlg.textStyle = "";
-        dlg.align = "";
         dlg.accepted = false;
         dlg.syncing = true;
         dlg.Text = "Borders and shading";
@@ -62,14 +61,6 @@ export class RegionFormatForm extends Form {
         const matched = Document.regionStyleForRegion(this.document,
                                                        this.region);
         this.selectedStyleName = matched;
-        if (matched) {
-            const spec = Document.regionStyleSpec(this.document, matched) || {};
-            this.textStyle = spec.textStyle || "";
-            this.align = spec.align || "";
-        } else {
-            this.textStyle = "";
-            this.align = "";
-        }
         this.refreshStyles(matched);
         if (matched &&
             Document.builtinRegionStyleNames().indexOf(matched) < 0)
@@ -125,20 +116,9 @@ export class RegionFormatForm extends Form {
     }
 
     updateStyleInfo() {
-        if (this.selectedStyleName) {
-            let text = this.selectedStyleName;
-            if (this.textStyle) {
-                text += " · text: " + Document.textStyleLabel(this.textStyle);
-                if (this.align) {
-                    const first = this.align.charAt(0).toUpperCase();
-                    text += " " + first + this.align.slice(1);
-                }
-            }
-            this.LblStyleInfo.Text = text;
-            return;
-        }
-        this.LblStyleInfo.Text =
-            "Manual frame: the text style and alignment stay as they are.";
+        this.LblStyleInfo.Text = this.selectedStyleName
+            ? "Frame style: " + this.selectedStyleName
+            : "Manual frame: borders, fill and padding only. Text style and alignment are set from the toolbar.";
     }
 
     frameFromFields() {
@@ -162,16 +142,7 @@ export class RegionFormatForm extends Form {
 
     specFromFields() {
         const frame = this.frameFromFields();
-        if (!frame && !this.textStyle && !this.align)
-            return null;
-        const spec = {};
-        if (frame)
-            spec.frame = frame;
-        if (this.textStyle)
-            spec.textStyle = this.textStyle;
-        if (this.align)
-            spec.align = this.align;
-        return spec;
+        return frame ? { frame: frame } : null;
     }
 
     updatePreview() {
@@ -204,8 +175,6 @@ export class RegionFormatForm extends Form {
         const index = this.StyleList.Index || 0;
         if (index <= 0) {
             this.selectedStyleName = "";
-            this.textStyle = "";
-            this.align = "";
             this.updateDeleteButton();
             this.updateStyleInfo();
             this.updatePreview();
@@ -216,8 +185,6 @@ export class RegionFormatForm extends Form {
         if (!spec)
             return;
         this.selectedStyleName = name;
-        this.textStyle = spec.textStyle || "";
-        this.align = spec.align || "";
         this.setFrameFields(spec.frame || {});
         this.StyleName.Text = name;
         this.updateDeleteButton();
@@ -236,33 +203,22 @@ export class RegionFormatForm extends Form {
         const spec = {};
         if (frame)
             spec.frame = frame;
-        if (this.region && this.region.type === "text") {
-            spec.textStyle = this.textStyle || this.region.style || "body";
-            spec.align = this.align || Document.textAlign(this.region.align);
-        } else {
-            if (this.textStyle)
-                spec.textStyle = this.textStyle;
-            if (this.align)
-                spec.align = this.align;
-        }
         const value = Document.regionStyleValue(spec);
         if (!value) {
             this.LblStyleInfo.Text =
-                "Set a border, fill or text style before saving.";
+                "Set a border or background fill before saving.";
             return;
         }
         const styles = Document.regionStylesValue(this.document.regionStyles);
         styles[name] = value;
         this.document.regionStyles = styles;
         this.selectedStyleName = name;
-        this.textStyle = value.textStyle || "";
-        this.align = value.align || "";
         this.refreshStyles(name);
         this.StyleName.Text = name;
         this.updateDeleteButton();
         this.updateStyleInfo();
         if (this.onStyleChange)
-            this.onStyleChange("Save region style");
+            this.onStyleChange("Save frame style");
     }
 
     BtnDeleteStyle_Click() {
@@ -274,21 +230,17 @@ export class RegionFormatForm extends Form {
         delete styles[name];
         this.document.regionStyles = styles;
         this.selectedStyleName = "";
-        this.textStyle = "";
-        this.align = "";
         this.refreshStyles("");
         this.StyleList.Index = 0;
         this.updateDeleteButton();
         this.updateStyleInfo();
         this.updatePreview();
         if (this.onStyleChange)
-            this.onStyleChange("Delete region style");
+            this.onStyleChange("Delete frame style");
     }
 
     preset(frame) {
         this.selectedStyleName = "";
-        this.textStyle = "";
-        this.align = "";
         this.StyleList.Index = 0;
         this.setFrameFields(frame);
         this.updateDeleteButton();

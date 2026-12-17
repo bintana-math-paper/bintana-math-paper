@@ -89,6 +89,7 @@ class PaperForm extends Form {
         this.loadPreferences();
         Workspace.Position = this.sidebarWidth;
         this.buildPalette();
+        this.buildFramePanel();
         this.buildMenus();
         Status.On("MouseDown", () => {
             if (this.problemsCount)
@@ -107,6 +108,8 @@ class PaperForm extends Form {
         SideTabs.On("Switch", (index) => {
             if (index === 1)
                 this.refreshPages();
+            else if (index === 2)
+                this.updateFramePanel();
         });
 
         this.file.readOnly = false;
@@ -245,7 +248,12 @@ class PaperForm extends Form {
             "MnuEditCut", "MnuEditCopyRegion", "MnuEditCopyImage",
             "MnuEditPaste", "MnuEditDuplicate", "MnuEditDelete",
             "MnuEditCopy", "MnuEditFind", "MnuEditFindNext",
-            "MnuViewGrid", "MnuViewMargins", "MnuViewZoomIn",
+            "MnuViewGrid", "MnuViewMargins", "MnuViewGuidesShow",
+            "MnuViewBaseline",
+            "MnuViewGuideSettings", "MnuViewGuideX", "MnuViewGuideY",
+            "MnuViewGuideClear",
+            "MnuViewSnapMargins", "MnuViewSnapObjects",
+            "MnuViewSnapGrid", "MnuViewSnapGuides", "MnuViewZoomIn",
             "MnuViewZoomOut", "MnuViewZoomReset",
             "MnuViewZoomWidth", "MnuViewPage", "MnuViewProblems",
             "MnuViewZoom",
@@ -407,7 +415,12 @@ class PaperForm extends Form {
         }
         Document.ensureTitleRegion(document);
 
-        this.rebuild();
+        this.loadingDocument = true;
+        try {
+            this.rebuild();
+        } finally {
+            this.loadingDocument = false;
+        }
         Scroll.ScrollY = 0;
         this.recalculate();
         this.file.dirty = false;
@@ -591,6 +604,21 @@ class PaperForm extends Form {
     addRegion(type) {
         return PaperRegions.addRegion(this, type);
     }
+    addNewPage() {
+        return PaperRegions.addNewPage(this);
+    }
+    removePage(page) {
+        return PaperRegions.removePage(this, page);
+    }
+    insertPage(page, where) {
+        return PaperRegions.insertPage(this, page, where);
+    }
+    duplicatePage(page) {
+        return PaperRegions.duplicatePage(this, page);
+    }
+    movePage(page, direction) {
+        return PaperRegions.movePage(this, page, direction);
+    }
     insertToc() {
         return PaperRegions.insertToc(this);
     }
@@ -639,6 +667,7 @@ class PaperForm extends Form {
     duplicateRegion(view) {
         return PaperRegions.duplicateRegion(this, view);
     }
+
     removeRegion(view) {
         return PaperRegions.removeRegion(this, view);
     }
@@ -911,6 +940,33 @@ class PaperForm extends Form {
     updatePalette() {
         return PaperPalette.updatePalette(this);
     }
+    buildFramePanel() {
+        return PaperProperties.build(this);
+    }
+    updateFramePanel() {
+        return PaperProperties.update(this);
+    }
+    applyFrameField(field) {
+        return PaperProperties.applyField(this, field);
+    }
+    applyFramePage() {
+        return PaperProperties.applyPage(this);
+    }
+    applyFrameInset(side) {
+        return PaperProperties.applyInset(this, side);
+    }
+    applyFrameAutoHeight() {
+        return PaperProperties.applyAutoHeight(this);
+    }
+    applyFrameValign() {
+        return PaperProperties.applyValign(this);
+    }
+    applyFrameRepeat() {
+        return PaperProperties.applyRepeat(this);
+    }
+    applyFrameRepeatUntil() {
+        return PaperProperties.applyRepeatUntil(this);
+    }
 
     /* The format bar lives in PaperFormat.js. */
     FmtStyle_Select() {
@@ -1089,6 +1145,8 @@ class PaperForm extends Form {
                                      : "Show the sidebar";
         if (visible && SideTabs.Current === 1)
             this.refreshPages();
+        if (visible && SideTabs.Current === 2)
+            this.updateFramePanel();
         this.fitPalette();
     }
 
@@ -1127,8 +1185,9 @@ class PaperForm extends Form {
     updateToc(index) {
         return SheetEditor.updateToc(this, index);
     }
-    startSheetEdit(index, atEnd, point) {
-        return SheetEditor.startSheetEdit(this, index, atEnd, point);
+    startSheetEdit(index, atEnd, point, caretOffset) {
+        return SheetEditor.startSheetEdit(this, index, atEnd, point,
+                                          caretOffset);
     }
     placeSheetEditor() {
         return SheetEditor.placeSheetEditor(this);
@@ -1210,8 +1269,8 @@ class PaperForm extends Form {
         const found = this.definitionRegion(name);
         if (!found)
             return;
-        if (this.session.edit)
-            this.finishSheetEdit();
+        if (this.session.edit && !this.finishSheetEdit())
+            return;
         this.pageSelection = found.index;
         this.updateSelectionInfo();
         this.renderPageView();
@@ -1224,6 +1283,7 @@ class PaperForm extends Form {
             return;
         this.updatePickButton();
         this.updatePalette();
+        this.updateFramePanel();
         this.updateStatus();
     }
 
@@ -1281,8 +1341,8 @@ class PaperForm extends Form {
             const tag = Document.tagValue(text.slice(1));
             const tagged = Document.taggedRegions(this.file.document, tag);
             if (tagged.length) {
-                if (this.session.edit)
-                    this.finishSheetEdit();
+                if (this.session.edit && !this.finishSheetEdit())
+                    return true;
                 this.pageSelection = tagged[0];
                 this.updateSelectionInfo();
                 this.renderPageView();
@@ -1294,8 +1354,8 @@ class PaperForm extends Form {
             const name = text.slice(1);
             if (Dictionary.Has(anchors, name)) {
                 const anchor = anchors[name];
-                if (this.session.edit)
-                    this.finishSheetEdit();
+                if (this.session.edit && !this.finishSheetEdit())
+                    return true;
                 this.pageSelection = -1;
                 for (let i = 0; i < this.file.document.regions.length; i++) {
                     const geometry = Document.geometryOf(this.file.document.regions[i]);
@@ -1521,6 +1581,36 @@ class PaperForm extends Form {
     MnuViewMargins_Click(on) {
         return PaperMenus.MnuViewMargins_Click(this, on);
     }
+    MnuViewGuidesShow_Click(on) {
+        return PaperMenus.MnuViewGuidesShow_Click(this, on);
+    }
+    MnuViewBaseline_Click(on) {
+        return PaperMenus.MnuViewBaseline_Click(this, on);
+    }
+    MnuViewGuideSettings_Click() {
+        return PaperMenus.MnuViewGuideSettings_Click(this);
+    }
+    MnuViewGuideX_Click() {
+        return PaperMenus.MnuViewGuideX_Click(this);
+    }
+    MnuViewGuideY_Click() {
+        return PaperMenus.MnuViewGuideY_Click(this);
+    }
+    MnuViewGuideClear_Click() {
+        return PaperMenus.MnuViewGuideClear_Click(this);
+    }
+    MnuViewSnapMargins_Click(on) {
+        return PaperMenus.MnuViewSnapMargins_Click(this, on);
+    }
+    MnuViewSnapObjects_Click(on) {
+        return PaperMenus.MnuViewSnapObjects_Click(this, on);
+    }
+    MnuViewSnapGrid_Click(on) {
+        return PaperMenus.MnuViewSnapGrid_Click(this, on);
+    }
+    MnuViewSnapGuides_Click(on) {
+        return PaperMenus.MnuViewSnapGuides_Click(this, on);
+    }
     MnuInsertMath_Click() {
         return PaperMenus.MnuInsertMath_Click(this);
     }
@@ -1725,6 +1815,9 @@ class PaperForm extends Form {
     MnuViewPages_Click() {
         return PaperMenus.MnuViewPages_Click(this);
     }
+    MnuViewFrame_Click() {
+        return PaperMenus.MnuViewFrame_Click(this);
+    }
     pagesVisible() {
         return PaperMenus.pagesVisible(this);
     }
@@ -1772,12 +1865,6 @@ class PaperForm extends Form {
     }
     MnuInsertUnit_Click() {
         return PaperMenus.MnuInsertUnit_Click(this);
-    }
-    BtnFunction_Click() {
-        return PaperMenus.BtnFunction_Click(this);
-    }
-    BtnUnit_Click() {
-        return PaperMenus.BtnUnit_Click(this);
     }
     MnuInsertGreek_Click(index) {
         return PaperMenus.MnuInsertGreek_Click(this, index);
@@ -1911,7 +1998,7 @@ class PaperForm extends Form {
         "MnuCtxRegionStyle9", "MnuCtxRegionStyle10", "MnuCtxRegionStyle11",
         "MnuCtxRegionStyle12",
         "MnuCtxResult", "MnuCtxRowAdd", "MnuCtxRowDel", "MnuCtxSettings", "MnuCtxSource",
-        "MnuCtxProtect", "MnuCtxUnprotect", "MnuCtxSaveSnippet",
+        "MnuCtxProtect", "MnuCtxRepeat", "MnuCtxUnprotect", "MnuCtxSaveSnippet",
         "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
         "MnuCtxTextStyles", "MnuCtxToc", "MnuCtxTocUpdate", "MnuCtxUnderline",
      */
@@ -2171,8 +2258,57 @@ class PaperForm extends Form {
     MnuCtxDuplicate_Click() {
         return PaperContext.MnuCtxDuplicate_Click(this);
     }
+
     MnuCtxDelete_Click() {
         return PaperContext.MnuCtxDelete_Click(this);
+    }
+    MnuCtxRepeat_Click() {
+        return PaperContext.MnuCtxRepeat_Click(this);
+    }
+    MnuCtxContinue1_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 1);
+    }
+    MnuCtxContinue2_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 2);
+    }
+    MnuCtxContinue3_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 3);
+    }
+    MnuCtxContinue4_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 4);
+    }
+    MnuCtxContinue5_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 5);
+    }
+    MnuCtxContinue6_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 6);
+    }
+    MnuCtxContinue7_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 7);
+    }
+    MnuCtxContinue8_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 8);
+    }
+    MnuCtxContinue9_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 9);
+    }
+    MnuCtxContinue10_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 10);
+    }
+    MnuCtxContinue11_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 11);
+    }
+    MnuCtxContinue12_Click() {
+        return PaperContext.MnuCtxContinueSlot_Click(this, 12);
+    }
+    MnuCtxTextUnlink_Click() {
+        return PaperContext.MnuCtxTextUnlink_Click(this);
+    }
+    MnuCtxTextSeparate_Click() {
+        return PaperContext.MnuCtxTextSeparate_Click(this);
+    }
+    MnuCtxTextJoin_Click() {
+        return PaperContext.MnuCtxTextJoin_Click(this);
     }
     MnuCtxProtect_Click() {
         return PaperContext.MnuCtxProtect_Click(this);
@@ -2208,9 +2344,15 @@ class PaperForm extends Form {
         const warning = region && region.warning ? region.warning : "";
         const redefinition = region && this.redefinitions
                            ? this.redefinitions.get(region) : "";
-        if (warning && redefinition)
-            return warning + " · " + redefinition;
-        return redefinition || warning;
+        const overflow = region && region.type === "text" && region._flow &&
+                         region._flow.overflow > 0
+                       ? "text does not fit this frame" : "";
+        const parts = [warning, redefinition, overflow];
+        const out = [];
+        for (const part of parts)
+            if (part)
+                out.push(part);
+        return out.join(" · ");
     }
 
     regionError(region) {
@@ -2284,6 +2426,12 @@ class PaperForm extends Form {
             const selectedTag = Document.tagValue(region.tag);
             if (selectedTag)
                 text += " · #" + selectedTag;
+            if (Document.repeatsOnFollowingPages(region)) {
+                const until = Document.repeatUntilPageOf(region);
+                text += until > 0
+                    ? " · repeats through page " + until
+                    : " · repeats on following pages";
+            }
             if (geometry)
                 text += " · p" + geometry.page + " · " +
                         Math.round(geometry.width) + " × " +
@@ -2309,6 +2457,9 @@ class PaperForm extends Form {
                     (stale === 1 ? " needs" : " need") + " Calculate";
         if (this.runner.passJob || this.runner.sceneWork.length)
             text += " · calculating…";
+        if (this.session && this.session.insert && !this.session.edit &&
+            !this.file.readOnly)
+            text += " · click or type to insert";
         if (this.file.readOnly)
             text += " · read-only example";
         if (this.file.dirty)
@@ -2412,7 +2563,7 @@ class PaperForm extends Form {
 
     BtnMath_Click() { this.addRegion("math"); }
     BtnText_Click() { this.addRegion("text"); }
-    BtnPageBreak_Click() { this.addRegion("pagebreak"); }
+    BtnPageBreak_Click() { this.addNewPage(); }
     BtnData_Click() { this.addRegion("data"); }
     BtnMatrix_Click() { this.addRegion("matrix"); }
     BtnPlot_Click() { this.addRegion("plot"); }
@@ -2484,7 +2635,7 @@ PaperForm.regionLabels = new Map([
     ["math", "Math"], ["text", "Text"], ["plot", "Plot"],
     ["plot3d", "3D plot"], ["data", "Data"], ["matrix", "Matrix"],
     ["table", "Table"], ["image", "Image"], ["solve", "Solve"],
-    ["ode", "ODE"], ["pagebreak", "Page break"],
+    ["ode", "ODE"], ["pagebreak", "New page"],
     ["separator", "Separator"]
 ]);
 PaperForm.regionDefaults = new Map([

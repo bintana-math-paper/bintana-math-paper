@@ -115,6 +115,124 @@ export class PaperMenus {
                                 : "The margins are hidden";
     }
 
+    static MnuViewGuidesShow_Click(form, on) {
+        if (!form.file.document)
+            return;
+        form.flushEdits();
+        const show = on === undefined ? !Document.guidesVisibleOf(form.file.document)
+                                      : on === true;
+        form.file.document.guidesVisible = show;
+        form.file.dirty = true;
+        form.renderPageView();
+        form.updatePageInfo();
+        form.commit(show ? "Show guides" : "Hide guides");
+        form.Status.Text = show ? "Guides are shown" : "Guides are hidden";
+    }
+
+    static MnuViewBaseline_Click(form, on) {
+        if (!form.file.document)
+            return;
+        form.flushEdits();
+        const baseline = Document.baselineGridOf(form.file.document);
+        baseline.show = on === undefined ? !baseline.show : on === true;
+        form.file.document.baselineGrid = baseline;
+        form.file.dirty = true;
+        form.renderPageView();
+        form.updatePageInfo();
+        form.commit(baseline.show ? "Show baseline grid" : "Hide baseline grid");
+        form.Status.Text = baseline.show ? "Baseline grid is shown"
+                                        : "Baseline grid is hidden";
+    }
+
+    static MnuViewGuideSettings_Click(form) {
+        if (!form.file.document)
+            return;
+        GuidesForm.edit(form.file.document, (result) => {
+            form.file.document.guides = result.guides;
+            form.file.document.baselineGrid = result.baseline;
+            form.file.dirty = true;
+            form.renderPageView();
+            form.updatePageInfo();
+            form.commit("Guides settings");
+            form.Status.Text = "Guide settings updated";
+        });
+    }
+
+    static MnuViewGuideX_Click(form) { PaperMenus.askGuide(form, "x"); }
+    static MnuViewGuideY_Click(form) { PaperMenus.askGuide(form, "y"); }
+
+    static askGuide(form, axis) {
+        if (!form.canEdit() || !form.file.document)
+            return;
+        const page = form.pageSize();
+        const max = axis === "x" ? page.width : page.height;
+        const half = Math.round(Document.millimetersFromPoints(max / 2) * 10) / 10;
+        AskText.Prompt(axis === "x"
+                       ? "Vertical guide (mm from the left edge)"
+                       : "Horizontal guide (mm from the top edge)",
+                       (text) => {
+            const value = Number(String(text || "").replace(",", "."));
+            if (!Document.finite(value) || value < 0 ||
+                Document.pointsFromMillimeters(value) > max + 0.01) {
+                form.Status.Text = "The guide position is not on the page";
+                return;
+            }
+            const at = Document.pointsFromMillimeters(value);
+            const guide = Document.addGuide(form.file.document, axis, at);
+            if (!guide)
+                return;
+            form.file.dirty = true;
+            form.renderPageView();
+            form.commit(axis === "x" ? "Add vertical guide"
+                                     : "Add horizontal guide");
+            form.Status.Text = "Added " + (axis === "x" ? "vertical"
+                                                       : "horizontal") +
+                               " guide at " + value + " mm";
+        }, { Title: axis === "x" ? "Add vertical guide"
+                                 : "Add horizontal guide",
+             Initial: String(half) });
+    }
+
+    static MnuViewGuideClear_Click(form) {
+        if (!form.file.document)
+            return;
+        const guides = Document.guidesOf(form.file.document);
+        if (!guides.length) {
+            form.Status.Text = "There are no guides";
+            return;
+        }
+        form.flushEdits();
+        form.file.document.guides = [];
+        form.file.dirty = true;
+        form.renderPageView();
+        form.commit("Clear guides");
+        form.Status.Text = "Cleared the guides";
+    }
+
+    static MnuViewSnapMargins_Click(form, on) { PaperMenus.setSnap(form, "margins", on, "margins"); }
+    static MnuViewSnapObjects_Click(form, on) { PaperMenus.setSnap(form, "objects", on, "regions"); }
+    static MnuViewSnapGrid_Click(form, on) { PaperMenus.setSnap(form, "grid", on, "grid and baseline"); }
+    static MnuViewSnapGuides_Click(form, on) { PaperMenus.setSnap(form, "guides", on, "guides"); }
+
+    static setSnap(form, key, on, label) {
+        if (!form.file.document)
+            return;
+        form.flushEdits();
+        const snap = Document.snapOf(form.file.document);
+        const next = on === undefined ? !snap[key] : on === true;
+        if (snap[key] === next) {
+            form.updatePageInfo();
+            return;
+        }
+        snap[key] = next;
+        form.file.document.snap = snap;
+        form.file.dirty = true;
+        form.updatePageInfo();
+        form.commit("Snap settings");
+        form.Status.Text = "Snap to " + label + " is " +
+                           (next ? "on" : "off");
+    }
+
     static MnuInsertMath_Click(form) { form.addRegion("math"); }
     static MnuInsertText_Click(form) { form.addRegion("text"); }
     static MnuInsertPlot_Click(form) { form.addRegion("plot"); }
@@ -386,7 +504,7 @@ export class PaperMenus {
     static MnuInsertMatrixFormula_Click(form) { form.insertMatrix(); }
     static MnuInsertSolve_Click(form) { form.addRegion("solve"); }
     static MnuInsertOde_Click(form) { form.addRegion("ode"); }
-    static MnuInsertPage_Click(form) { form.addRegion("pagebreak"); }
+    static MnuInsertPage_Click(form) { form.addNewPage(); }
     static MnuInsertSeparator_Click(form) { form.addRegion("separator"); }
     static MnuInsertSnippet_Click(form) { PaperSnippets.openManager(form); }
     static MnuRegionSaveSnippet_Click(form) { PaperSnippets.saveSelection(form); }
@@ -899,8 +1017,8 @@ export class PaperMenus {
         }
         form.findState.at = at;
         const hit = matches[at];
-        if (form.session.edit)
-            form.finishSheetEdit();
+        if (form.session.edit && !form.finishSheetEdit())
+            return;
         form.pageSelection = hit.index;
         form.findState.hit = hit.highlight
                      ? { index: hit.index, start: hit.start, end: hit.end }
@@ -927,8 +1045,8 @@ export class PaperMenus {
             form.findNext(1);
             return;
         }
-        if (form.session.edit)
-            form.finishSheetEdit();
+        if (form.session.edit && !form.finishSheetEdit())
+            return;
         form.flushEdits();
         const count = Document.replaceIn(region, query, replacement,
                                          form.findOptions());
@@ -950,8 +1068,8 @@ export class PaperMenus {
         if (!form.canEdit()) return;
         if (!form.findBox || !form.replaceBox || !form.file.document)
             return;
-        if (form.session.edit)
-            form.finishSheetEdit();
+        if (form.session.edit && !form.finishSheetEdit())
+            return;
         form.flushEdits();
         const count = Document.replaceText(form.file.document, form.findBox.Text,
                                            form.replaceBox.Text, undefined,
@@ -981,11 +1099,14 @@ export class PaperMenus {
     static showSideTab(form, index) {
         form.setSidebar(true);
         form.SideTabs.Current = index;
-        if (index === 3)
+        if (index === 1)
             form.refreshPages();
+        else if (index === 2)
+            form.updateFramePanel();
     }
 
     static MnuViewPages_Click(form) { form.showSideTab(1); }
+    static MnuViewFrame_Click(form) { form.showSideTab(2); }
 
     static pagesVisible(form) {
         return form.sidebarVisible && form.SideTabs.Current === 1;
@@ -1057,6 +1178,45 @@ export class PaperMenus {
             label.HAlign = "Center";
             label.Style = "dim-label";
             row.Add(label);
+            let empty = true;
+            for (const region of form.file.document.regions) {
+                const geometry = Document.geometryOf(region);
+                if (geometry && geometry.page === n &&
+                    region.type !== "pagebreak") {
+                    empty = false;
+                    break;
+                }
+            }
+            const tools = new Panel();
+            tools.Arrangement = "Horizontal";
+            tools.Spacing = 0;
+            tools.HAlign = "Center";
+            const tool = (text, tip, enabled, fn) => {
+                const button = new Button();
+                button.Text = text;
+                button.Tooltip = tip;
+                button.Style = "flat";
+                button.Focusable = false;
+                button.Height = 26;
+                button.Enabled = enabled;
+                button.On("Click", fn);
+                tools.Add(button);
+                return button;
+            };
+            tool("Before", "Insert a page before this one", true,
+                 () => form.insertPage(n, "before"));
+            tool("After", "Insert a page after this one", true,
+                 () => form.insertPage(n, "after"));
+            tool("↑", "Move this page up", n > 1,
+                 () => form.movePage(n, -1));
+            tool("↓", "Move this page down", n < pages,
+                 () => form.movePage(n, 1));
+            tool("⧉", "Duplicate this page with its regions", true,
+                 () => form.duplicatePage(n));
+            if (empty && pages > 1)
+                tool("×", "Remove this empty page", true,
+                     () => form.removePage(n));
+            row.Add(tools);
             host.Add(row);
             form.pageState.thumbs.push(area);
         }
@@ -1286,8 +1446,6 @@ export class PaperMenus {
 
     static MnuInsertFunction_Click(form) { form.insertFunction(); }
     static MnuInsertUnit_Click(form) { form.insertUnit(); }
-    static BtnFunction_Click(form) { form.insertFunction(); }
-    static BtnUnit_Click(form) { form.insertUnit(); }
     static MnuInsertGreek_Click(form, index) { form.paletteInsert(form.greekLetters[index]); }
 
     /* Insert > Function: the dialog answers a template, which goes where a
@@ -1353,12 +1511,12 @@ export class PaperMenus {
             panel.Add(insert);
             form.matrixPanel = panel;
         }
-        /* Beside the palette that asked for it, or under Insert function
+        /* Beside the palette that asked for it, or under the matrix button
          * when the sidebar is away. */
         if (form.sidebarVisible)
             Popover.Show(form.matrixPanel, form.SideTabs, { Position: "Right" });
         else
-            Popover.Show(form.matrixPanel, form.BtnFunction, { Position: "Bottom" });
+            Popover.Show(form.matrixPanel, form.BtnMatrix, { Position: "Bottom" });
     }
 
     /* --------------------------------------------------------- Format menu */

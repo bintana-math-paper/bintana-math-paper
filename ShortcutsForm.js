@@ -71,6 +71,7 @@ export class ShortcutsForm extends Form {
                 ["- and Space", "Start a bullet item"],
                 ["1. and Space", "Start a numbered item"],
                 ["Enter", "New paragraph; ends an empty item"],
+                ["Ctrl+Enter", "Split the story into a new frame here"],
                 ["Ctrl+← / Ctrl+→", "Word left / right"], ["Home / End", "Start / end of the line"],
                 ["Ctrl+Home / Ctrl+End", "Start / end of the text"],
                 ["Shift+move", "Select"], ["Double / triple click", "Select a word / paragraph"],

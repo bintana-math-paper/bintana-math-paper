@@ -102,6 +102,10 @@ function* phaseDocument(form) {
     /* Page tab: the margins on the sheet and squared paper. */
     dlg.MarginGuides.Active = true;
     dlg.GridOn.Active = true;
+    dlg.HeaderFromPage.Value = 4;
+    dlg.FooterFromPage.Value = 3;
+    dlg.PageNumberFrom.Value = 3;
+    dlg.PageNumberStart.Value = 5;
     yield;
 
     /* Metadata tab. */
@@ -128,6 +132,10 @@ function* phaseDocument(form) {
     const saved = JSON.parse(File.Load(path));
     eq("the squared paper is saved", saved.grid.show, true);
     eq("the margins are shown on the sheet", saved.marginGuides, true);
+    eq("the header start page is saved", saved.headerFromPage, 4);
+    eq("the footer start page is saved", saved.footerFromPage, 3);
+    eq("the numbering start page is saved", saved.pageNumberFrom, 3);
+    eq("the first page number is saved", saved.pageNumberStart, 5);
     eq("the PDF author is saved", saved.author, "Ada Lovelace");
     eq("the PDF subject is saved", saved.subject, "Analytical engine");
     eq("the PDF keywords are saved", saved.keywords, "notes, engine");
@@ -1207,7 +1215,7 @@ function* phaseRegionTools(form) {
           JSON.stringify([form.file.document.regions[beta].frame,
                           form.file.document.regions[gamma].frame]));
 
-    /* A built-in region style from the format bar carries the text style. */
+    /* A built-in frame style from the format bar changes the frame only. */
     yield* clickRegion(form, beta, 1);
     const titleAt = form.FmtRegionStyle.Items.indexOf("Title highlight");
     check("the format bar has Title highlight", titleAt > 0,
@@ -1217,41 +1225,55 @@ function* phaseRegionTools(form) {
         form.FmtRegionStyle.Emit("Select");
         yield;
     }
-    check("the format bar applies Title highlight to text",
-          form.file.document.regions[beta].style === "title" &&
+    check("the format bar applies Title highlight as a frame only",
+          form.file.document.regions[beta].style === "body" &&
           form.file.document.regions[beta].frame.fill === "#fff2cc" &&
           form.file.document.regions[beta].frame.padding === 4,
           form.file.document.regions[beta].style + " / " +
           JSON.stringify(form.file.document.regions[beta].frame));
 
-    /* The context menu keeps the selection and lists region styles. */
+    /* The context menu keeps the selection and lists frame styles. */
     yield* clickRegion(form, gamma, 3);
-    check("the context menu offers region styles",
+    check("the context menu offers frame styles",
           !!form.MnuCtxRegionStyle2 && !!form.MnuCtxRegionStyle3 &&
           !!form.MnuCtxCopyFormat && !!form.MnuCtxApplyFormat,
           "missing context region-style items");
     if (form.MnuCtxRegionStyle2)
         form.MnuCtxRegionStyle2.Click();
     yield;
-    check("Note highlight from the context menu sets frame and text style",
-          form.file.document.regions[gamma].style === "note" &&
+    check("Note highlight from the context menu sets the frame only",
+          form.file.document.regions[gamma].style === "body" &&
           form.file.document.regions[gamma].frame.left.width === 3 &&
           form.file.document.regions[gamma].frame.fill === "#f6f5f4" &&
           form.file.document.regions[gamma].frame.padding === 6,
           form.file.document.regions[gamma].style + " / " +
           JSON.stringify(form.file.document.regions[gamma].frame));
 
-    /* Copying from a title-styled region carries its text style too. */
+    /* Copying from a framed region carries its frame, not its text style. */
     yield* clickRegion(form, beta, 1);
     form.PageCanvas_KeyPress("c", true, true, false);
     yield* clickRegion(form, gamma, 1);
     form.PageCanvas_KeyPress("v", true, true, false);
     yield;
-    check("the format painter copies text style and alignment too",
-          form.file.document.regions[gamma].style === "title" &&
+    check("the format painter copies the frame only",
+          form.file.document.regions[gamma].style === "body" &&
           form.file.document.regions[gamma].frame.top.width === 2 &&
           form.file.document.regions[gamma].frame.fill === "#fff2cc",
           form.file.document.regions[gamma].style + " / " +
+          JSON.stringify(form.file.document.regions[gamma].frame));
+
+    /* The toolbar's clean option removes the frame, not the text style. */
+    yield* clickRegion(form, gamma, 1);
+    const noFrameAt = form.FmtRegionStyle.Items.indexOf("No frame");
+    check("the frame combo offers No frame", noFrameAt === 0,
+          JSON.stringify(form.FmtRegionStyle.Items));
+    form.FmtRegionStyle.Index = noFrameAt;
+    form.FmtRegionStyle.Emit("Select");
+    yield;
+    check("No frame clears borders and fill only",
+          form.file.document.regions[gamma].frame === undefined &&
+          form.file.document.regions[gamma].style === "body",
+          form.Status.Text + " / " +
           JSON.stringify(form.file.document.regions[gamma].frame));
 }
 
@@ -1289,12 +1311,13 @@ function* phaseRegionStyles(form) {
     dlg.BtnSaveStyle.Click();
     yield;
     const savedStyle = form.file.document.regionStyles["My note"];
-    check("Save style writes the custom region style",
+    check("Save style writes the custom frame style",
           !!savedStyle && savedStyle.frame.top.width === 4 &&
           savedStyle.frame.top.color === "#3584e4" &&
           savedStyle.frame.fill === "#f6f5f4" &&
           savedStyle.frame.padding === 6 &&
-          savedStyle.textStyle === "body",
+          savedStyle.textStyle === undefined &&
+          savedStyle.align === undefined,
           JSON.stringify(form.file.document.regionStyles));
     check("the dialog keeps the saved style selected and offers Delete",
           dlg.BtnDeleteStyle.Enabled === true &&
@@ -1395,6 +1418,16 @@ function* phaseTags(form) {
 
     yield* clickRegion(form, mathIndex, 3);
     check("the math context menu offers Tag", !!form.MnuCtxTag, "missing MnuCtxTag");
+    const menu = form.PageCanvas.Menu;
+    const inSubmenu = (items, name) =>
+        Array.isArray(items) && items.some((item) =>
+            Array.isArray(item.children) &&
+            item.children.some((child) => child.name === name));
+    check("the math context menu is short and grouped",
+          Array.isArray(menu) && menu.length <= 14 &&
+          inSubmenu(menu, "MnuCtxResult") && inSubmenu(menu, "MnuCtxTag") &&
+          inSubmenu(menu, "MnuCtxFrame"),
+          Array.isArray(menu) ? String(menu.length) : "no menu");
     if (!form.MnuCtxTag) return;
     form.MnuCtxTag.Click();
     let dlg = yield* nextForm(form);
@@ -1775,7 +1808,7 @@ function* phasePalette(form) {
     check("a third crosshair is set", yield* crosshair(180, 450));
     form.PageCanvas_KeyPress("3", false, false, false);
     yield;
-    form.BtnUnit.Click();
+    form.MnuInsertUnit.Click();
     const dlg = yield* nextForm(form);
     check("Insert unit opens its dialog",
           !!dlg && dlg.Text === "Insert unit",
@@ -1995,6 +2028,107 @@ function* phaseSnap(form) {
     check("the saved paragraph is at x 57.5",
           !!savedBody && Math.abs(savedBody.x - 57.5) < 0.6,
           savedBody ? String(savedBody.x) : "missing");
+}
+
+/* Guides, the baseline grid and the snap switches. */
+function* phaseGuides(form) {
+    const path = scratchPath("guides.mpaper");
+    form.newDocument(makeDocument("Guides test", [
+        { type: "text", source: "Guide me", style: "body", page: 1,
+          x: 100, y: 200, width: 200, height: 24 }
+    ]), path);
+    yield;
+    yield* until(() => !form.runner.passJob, 120);
+    const index = regionIndex(form, "text", "Guide me");
+    check("the region exists", index >= 0, String(index));
+    if (index < 0)
+        return;
+    const region = form.file.document.regions[index];
+
+    form.MnuViewBaseline.Click();
+    yield;
+    check("View > Guides > Baseline grid shows the grid",
+          form.file.document.baselineGrid.show === true &&
+          form.MnuViewBaseline.Value === true,
+          form.Status.Text);
+    form.MnuViewBaseline.Click();
+    yield;
+    check("clicking it again hides the baseline grid",
+          form.file.document.baselineGrid.show === false &&
+          form.MnuViewBaseline.Value === false,
+          form.Status.Text);
+
+    Document.addGuide(form.file.document, "x", 200);
+    Document.addGuide(form.file.document, "y", 300);
+    form.renderPageView();
+    yield;
+    const zoom = form.sheetZoom();
+    function* drag(dx, dy) {
+        const rect = form.sheetRect(index);
+        const x = rect.x + Math.min(40, rect.width / 2);
+        const y = rect.y + rect.height / 2;
+        form.PageCanvas_MouseDown(x, y, 1, false, false);
+        form.PageCanvas_MouseMove(x + dx * zoom, y + dy * zoom, 1, false, false);
+        form.PageCanvas_MouseUp(x + dx * zoom, y + dy * zoom, 1, false, false);
+        yield;
+    }
+    yield* drag(98, 0);
+    check("a region dragged near a guide snaps to it",
+          Math.abs(region.x - 200) < 0.6, String(region.x));
+    form.MnuViewSnapGuides.Click();
+    yield;
+    check("View > Snap > Guides toggles the guide snapping off",
+          form.file.document.snap.guides === false &&
+          form.MnuViewSnapGuides.Value === false,
+          String(form.file.document.snap.guides));
+    region.x = 100;
+    form.renderPageView();
+    yield;
+    yield* drag(98, 0);
+    check("with guide snapping off the drag stays free",
+          Math.abs(region.x - 198) < 0.6, String(region.x));
+    form.MnuViewGuidesShow.Click();
+    yield;
+    check("View > Guides > Show guides hides the custom guides",
+          form.file.document.guidesVisible === false &&
+          form.MnuViewGuidesShow.Value === false,
+          form.Status.Text);
+    form.MnuViewGuidesShow.Click();
+    yield;
+    check("clicking it again shows them",
+          form.file.document.guidesVisible === true &&
+          form.MnuViewGuidesShow.Value === true,
+          form.Status.Text);
+    form.MnuViewGuideSettings.Click();
+    const dlg = yield* nextForm(form);
+    check("View > Guides > Guides settings opens its dialog",
+          !!dlg && dlg.Text === "Guides settings",
+          dlg ? dlg.Text : "no dialog");
+    if (!dlg)
+        return;
+    dlg.BaselineOn.Active = true;
+    dlg.BaselineStep.Value = 16;
+    check("the guide settings list both custom guides",
+          dlg.removeButtons.length === 2, String(dlg.removeButtons.length));
+    dlg.removeButtons[0].Click();
+    yield;
+    check("Remove in the guide settings removes one guide",
+          dlg.removeButtons.length === 1, String(dlg.removeButtons.length));
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    check("Guides settings applies the baseline step and remaining guide",
+          form.file.document.baselineGrid.show === true &&
+          form.file.document.baselineGrid.step === 16 &&
+          form.file.document.guides.length === 1 &&
+          form.file.document.guides[0].axis === "y" &&
+          form.MnuViewBaseline.Value === true,
+          JSON.stringify([form.file.document.baselineGrid,
+                          form.file.document.guides]));
+    form.MnuViewGuideClear.Click();
+    yield;
+    check("View > Guides > Clear guides removes them",
+          form.file.document.guides.length === 0,
+          JSON.stringify(form.file.document.guides));
 }
 
 /* An .xlsx dropped on the sheet becomes a data region: its first sheet is
@@ -2348,6 +2482,7 @@ function* phaseRegions(form) {
     if (!form.MnuCtxProtect) return;
     form.MnuCtxProtect.Click();
     yield;
+    yield* until(() => !form.runner.passJob, 120);
     eq("Protect region locks the region",
        form.file.document.regions[index].locked, true);
 
@@ -2406,6 +2541,978 @@ function* phaseRegions(form) {
     if (form.session.edit) {
         form.finishSheetEdit();
         yield;
+    }
+}
+
+/* Insert > New page adds an explicit page to the document's page list, with
+ * the insertion crosshair ready on it, and no hidden region. */
+function* phasePagebreak(form) {
+    const path = scratchPath("pagebreak.mpaper");
+    form.newDocument(makeDocument("Pagebreak test", [
+        { type: "math", source: "1 + 1 =", page: 1, x: 48, y: 100,
+          width: 300, height: 30 }
+    ]), path);
+    yield;
+    eq("the paper starts with one page", form.sheetPages(), 1);
+    const regionsBefore = form.file.document.regions.length;
+    /* A crosshair on page 1 (as after editing a region) must not turn the
+     * new page into a region dropped at the pointer. */
+    form.session.insert = { page: 1, x: 48, y: 200 };
+    form.MnuInsertPage.Click();
+    yield* until(() => form.sheetPages() === 2, 120);
+    check("Insert > New page adds an explicit page",
+          form.file.document.pages.length === 2 &&
+          form.file.document.regions.length === regionsBefore &&
+          !form.file.document.regions.some((r) => r.type === "pagebreak"),
+          JSON.stringify(form.file.document.pages));
+    check("the insertion crosshair is on the new page",
+          !!form.session.insert && form.session.insert.page === 2,
+          JSON.stringify(form.session.insert));
+    check("the status invites inserting on page 2",
+          form.Status.Text.indexOf("click or type to insert") >= 0 &&
+          form.Status.Text.indexOf("Page 2") >= 0,
+          form.Status.Text);
+
+    form.removePage(2);
+    yield;
+    check("removing the empty page leaves one page",
+          form.sheetPages() === 1 &&
+          form.file.document.pages.length === 1,
+          String(form.sheetPages()));
+    form.renderPageView();
+    form.updateSelectionInfo();
+    form.Status.Text = "Ready";
+
+    form.MnuInsertPage.Click();
+    yield* until(() => form.sheetPages() === 2, 120);
+    const before = form.file.document.regions.length;
+    form.MnuInsertMath.Click();
+    yield* until(() => form.file.document.regions.length === before + 1, 120);
+    const added = form.file.document.regions[form.file.document.regions.length - 1];
+    check("a region inserted after New page lands on page 2",
+          added.type === "math" && added.page === 2,
+          JSON.stringify(added));
+    check("the page list keeps page 2 after content arrives",
+          form.sheetPages() === 2 &&
+          form.file.document.pages.length === 2 &&
+          !form.file.document.regions.some((r) => r.type === "pagebreak"),
+          form.file.document.regions.map((r) => r.type + "@" + r.page).join(","));
+    check("LaTeX keeps the page break from the geometry",
+          Latex.document(form.file.document).indexOf("\\newpage") > 0,
+          "no \\newpage");
+    if (form.session.edit) {
+        form.finishSheetEdit();
+        yield;
+    }
+}
+
+/* Page operations: insert before/after, duplicate with its regions, move
+ * pages and remove the empty one. */
+function* phasePagesOps(form) {
+    const path = scratchPath("pages-ops.mpaper");
+    form.newDocument(makeDocument("Pages ops", [
+        { type: "math", source: "x := 1", page: 1, x: 48, y: 100,
+          width: 300, height: 30 },
+        { type: "text", source: "Second page prose", style: "body",
+          page: 2, x: 48, y: 48, width: 200, height: 24 }
+    ]), path);
+    yield;
+    yield* until(() => !form.runner.passJob, 120);
+    const mathIndex = form.file.document.regions.findIndex(
+        (r) => r.type === "math");
+    const textIndex = form.file.document.regions.findIndex(
+        (r) => r.type === "text" && r.source === "Second page prose");
+    check("the page-op regions exist", mathIndex >= 0 && textIndex >= 0,
+          mathIndex + "/" + textIndex);
+    if (mathIndex < 0 || textIndex < 0)
+        return;
+    const math = form.file.document.regions[mathIndex];
+    const prose = form.file.document.regions[textIndex];
+    eq("the paper starts with two pages", form.sheetPages(), 2);
+
+    form.duplicatePage(1);
+    yield;
+    eq("duplicating page 1 adds a page after it",
+       form.file.document.pages.length, 3);
+    const copies = form.file.document.regions.filter(
+        (r) => r.type === "math" && r.page === 2 && r.source === "x := 1");
+    check("the duplicate carries page 1's regions onto page 2",
+          copies.length === 1 && prose.page === 3,
+          copies.length + " / " + prose.page);
+
+    form.movePage(3, -1);
+    yield;
+    check("moving a page up renumbers the layer's regions",
+          prose.page === 2 && copies[0].page === 3,
+          prose.page + " / " + copies[0].page);
+
+    form.insertPage(1, "before");
+    yield;
+    check("Insert before moves every page down and sets the crosshair",
+          form.sheetPages() === 4 && math.page === 2 && prose.page === 3 &&
+          copies[0].page === 4 && form.session.insert &&
+          form.session.insert.page === 1,
+          form.file.document.regions.map((r) => r.page).join(","));
+    form.removePage(1);
+    yield;
+    check("removing the empty inserted page shifts the pages back",
+          form.sheetPages() === 3 && math.page === 1 && prose.page === 2 &&
+          copies[0].page === 3,
+          form.file.document.regions.map((r) => r.page).join(","));
+
+    form.insertPage(2, "after");
+    yield;
+    check("Insert after puts the new page right after the chosen one",
+          form.sheetPages() === 4 && math.page === 1 && prose.page === 2 &&
+          copies[0].page === 4 && form.session.insert.page === 3,
+          form.file.document.regions.map((r) => r.page).join(","));
+}
+
+/* View > Properties shows the selected frame's page and numeric geometry in
+ * millimetres, edits it, and reports a text frame's place in its story. */
+function* phaseFramePanel(form) {
+    const path = scratchPath("frame-panel.mpaper");
+    form.newDocument(makeDocument("Frame panel test", [
+        { type: "plot", expression: "sin(x)", xmin: 0, xmax: 6,
+          ymin: -1, ymax: 1, page: 1, x: 48, y: 200, width: 300,
+          height: 226 },
+        { type: "text", source: "Frame panel prose", style: "body",
+          page: 1, x: 48, y: 100, width: 200, height: 24 }
+    ]), path);
+    yield;
+    yield* until(() => !form.runner.passJob, 120);
+    const plotIndex = form.file.document.regions.findIndex(
+        (r) => r.type === "plot");
+    const textIndex = form.file.document.regions.findIndex(
+        (r) => r.type === "text" && r.style === "body");
+    check("the panel test regions exist", plotIndex >= 0 && textIndex >= 0,
+          plotIndex + "/" + textIndex);
+    if (plotIndex < 0 || textIndex < 0)
+        return;
+    const plot = form.file.document.regions[plotIndex];
+
+    form.MnuViewFrame.Click();
+    yield;
+    eq("View > Properties shows the Properties tab", form.SideTabs.Current, 2);
+
+    yield* clickRegion(form, plotIndex, 1);
+    yield;
+    check("selecting a region fills the Properties panel",
+          form.fpPage.Value === 1 && form.fpX.Enabled &&
+          form.fpY.Enabled && form.fpW.Enabled && form.fpH.Enabled &&
+          Math.abs(form.fpX.Value - 16.93) < 0.05 &&
+          Math.abs(form.fpW.Value - 105.83) < 0.05,
+          JSON.stringify([form.fpPage.Value, form.fpX.Value,
+                          form.fpW.Value]));
+    check("the Properties panel offers Repeat on following pages",
+          form.fpRepeat.Visible && form.fpRepeat.Enabled &&
+          form.fpRepeat.Active === false,
+          JSON.stringify([form.fpRepeat.Visible, form.fpRepeat.Enabled,
+                          form.fpRepeat.Active]));
+    form.fpRepeat.Active = true;
+    form.applyFrameRepeat();
+    yield;
+    check("the Properties checkbox marks the region to repeat",
+          plot.repeat === true && form.fpRepeat.Active === true &&
+          form.fpRepeatUntilRow.Visible &&
+          form.Status.Text.indexOf("repeats on following pages") >= 0,
+          form.Status.Text);
+    form.fpRepeat.Active = false;
+    form.applyFrameRepeat();
+    yield;
+    check("unchecking it stops the repetition",
+          plot.repeat === undefined && form.fpRepeat.Active === false &&
+          form.Status.Text.indexOf("on its page only") >= 0,
+          form.Status.Text);
+
+    const targetX = Document.pointsFromMillimeters(50);
+    form.fpX.Value = 50;
+    form.fpX.Emit("Change");
+    yield* until(() => Math.abs(plot.x - targetX) < 0.05, 120);
+    check("editing X moves the region in millimetres",
+          Math.abs(plot.x - targetX) < 0.05, String(plot.x));
+    form.fpW.Value = 120;
+    form.fpW.Emit("Change");
+    yield* until(() => Math.abs(plot.width -
+                                Document.pointsFromMillimeters(120)) < 0.05,
+                 120);
+    form.fpH.Value = 100;
+    form.fpH.Emit("Change");
+    yield* until(() => Math.abs(plot.height -
+                                Document.pointsFromMillimeters(100)) < 0.05,
+                 120);
+    check("editing Width and Height resizes the frame",
+          Math.abs(plot.width - Document.pointsFromMillimeters(120)) < 0.05 &&
+          Math.abs(plot.height - Document.pointsFromMillimeters(100)) < 0.05,
+          plot.width + " × " + plot.height);
+
+    form.MnuInsertPage.Click();
+    yield* until(() => form.sheetPages() === 2, 120);
+    yield* clickRegion(form, plotIndex, 1);
+    yield;
+    form.fpPage.Value = 2;
+    form.fpPage.Emit("Change");
+    yield* until(() => plot.page === 2, 120);
+    eq("editing Page moves the region to the other page", plot.page, 2);
+    check("the panel reports the new page",
+          form.fpPage.Value === 2 && form.fpH.Enabled, form.fpHint.Text);
+
+    yield* clickRegion(form, textIndex, 1);
+    yield;
+    check("the panel reports a text frame's story",
+          form.fpStory.Visible &&
+          form.fpStory.Text.indexOf("frame 1 of 1") >= 0 &&
+          form.fpStory.Text.indexOf("17 characters") >= 0 &&
+          form.fpEdit.Visible && !form.fpH.Enabled,
+          form.fpStory.Text);
+
+    /* Frame options: inset padding, explicit fixed/auto height with an
+     * overflow warning, and vertical alignment inside a fixed box. */
+    const prose = form.file.document.regions[textIndex];
+    const proseHeight = prose.height;
+    const insetTop = Document.pointsFromMillimeters(5);
+    form.fpInsetTop.Value = 5;
+    form.fpInsetTop.Emit("Change");
+    yield* until(() => Math.abs(Document.insetOf(prose).top - insetTop) < 0.05 &&
+                       prose.height > proseHeight, 120);
+    check("the panel edits the text inset and the auto frame grows",
+          Math.abs(Document.insetOf(prose).top - insetTop) < 0.05 &&
+          prose.height > proseHeight,
+          JSON.stringify([Document.insetOf(prose), prose.height, proseHeight]));
+
+    form.fpAutoHeight.Active = false;
+    form.applyFrameAutoHeight();
+    yield;
+    check("turning Auto height off makes the frame fixed",
+          prose.heightMode === "fixed" && !form.fpAutoHeight.Active &&
+          form.fpH.Enabled, String(prose.heightMode));
+    form.fpH.Value = 7;
+    form.fpH.Emit("Change");
+    yield* until(() => prose._flow && prose._flow.overflow > 0, 120);
+    check("a fixed frame that cannot hold its text reports overflow",
+          prose._flow.overflow > 0 &&
+          form.regionWarning(prose).indexOf("does not fit") >= 0 &&
+          form.Status.Text.indexOf("warning") >= 0,
+          form.regionWarning(prose) + " / " + form.Status.Text);
+    form.fpAutoHeight.Active = true;
+    form.applyFrameAutoHeight();
+    yield* until(() => !prose.heightMode && prose.height > proseHeight &&
+                       (!prose._flow || prose._flow.overflow === 0), 120);
+    check("Auto height grows to fit again and clears the overflow",
+          !prose.heightMode &&
+          (!prose._flow || prose._flow.overflow === 0),
+          JSON.stringify(prose._flow && prose._flow.overflow));
+
+    form.fpAutoHeight.Active = false;
+    form.applyFrameAutoHeight();
+    yield;
+    form.fpH.Value = 80;
+    form.fpH.Emit("Change");
+    yield* until(() => Math.abs(prose.height -
+                                Document.pointsFromMillimeters(80)) < 0.2, 120);
+    form.fpValign.Index = 2;
+    form.applyFrameValign();
+    yield* until(() => prose.valign === "bottom", 120);
+    const valignLayout = Pdf.textLayout(prose, prose.width,
+                                        form.file.document.textStyles,
+                                        null, null,
+                                        form.file.document.mathStyles);
+    check("vertical alignment moves short text down inside a fixed box",
+          prose.valign === "bottom" && valignLayout.valign > 0,
+          String(valignLayout.valign));
+    form.fpAutoHeight.Active = true;
+    form.applyFrameAutoHeight();
+    yield* until(() => !prose.heightMode, 120);
+
+    /* Ctrl+Enter inside a paragraph breaks the line at the caret and moves
+     * the rest to a linked frame of the same story. */
+    const beforeCount = form.file.document.regions.length;
+    form.startSheetEdit(textIndex, false, null, 5);
+    yield;
+    if (!form.session.edit)
+        return;
+    form.session.edit.view.type("X");
+    form.session.edit.view.TextCanvas_KeyPress("Return", true, false, false);
+    yield* until(() => form.file.document.regions.length === beforeCount + 1 &&
+                       !!form.session.edit &&
+                       form.session.edit.index === textIndex + 1, 120);
+    const nextFrame = form.file.document.regions[textIndex + 1];
+    check("Ctrl+Enter mid-paragraph inserts the break and links the frame",
+          prose.source === "FrameX\n panel prose" &&
+          nextFrame.type === "text" && prose.next === nextFrame.id &&
+          prose.story === nextFrame.story &&
+          prose._flow.model.text === "FrameX\n" &&
+          nextFrame._flow.model.text === " panel prose",
+          JSON.stringify([prose.source, prose._flow && prose._flow.model.text,
+                          nextFrame._flow && nextFrame._flow.model.text]));
+    if (form.session.edit) {
+        form.finishSheetEdit();
+        yield;
+    }
+    form.BtnUndo.Click();
+    yield;
+    check("one Undo removes the typing and the split together",
+          form.file.document.regions.length === beforeCount &&
+          form.file.document.regions[textIndex].source === "Frame panel prose" &&
+          !form.file.document.regions[textIndex].next,
+          form.file.document.regions.length + " / " +
+          form.file.document.regions[textIndex].source);
+
+    const proseStory = prose.story;
+    yield* clickRegion(form, textIndex, 3);
+    check("the text menu has no separate Duplicate full story action",
+          form.MnuCtxDuplicateStory === undefined, form.Status.Text);
+    if (!form.MnuCtxDuplicate) return;
+    form.MnuCtxDuplicate.Click();
+    yield* until(() => form.file.document.regions.length === beforeCount + 1,
+                 120);
+    const duplicate = form.file.document.regions[textIndex + 1];
+    check("Duplicate copies the text region with its own story",
+          duplicate.type === "text" &&
+          duplicate.source === "Frame panel prose" &&
+          !duplicate.id && !duplicate.next &&
+          duplicate.story !== proseStory,
+          JSON.stringify([duplicate.source, duplicate.id,
+                          duplicate.next, duplicate.story]));
+}
+
+/* A region repeated on every page stays one region and prints on each
+ * page; the Region submenu repeats and stops it. */
+function* phaseRepeatPage(form) {
+    const path = scratchPath("repeat-page.mpaper");
+    form.newDocument(makeDocument("Repeat page test", [
+        { type: "text", source: "Repeated header", style: "body", page: 1,
+          x: 48, y: 30, width: 220, height: 24 },
+        { type: "text", source: "Second page", style: "body", page: 2,
+          x: 48, y: 100, width: 220, height: 24 }
+    ]), path);
+    yield;
+    yield* until(() => !form.runner.passJob, 120);
+    const index = regionIndex(form, "text", "Repeated header");
+    check("the repeated-header frame exists", index >= 0, String(index));
+    if (index < 0)
+        return;
+    const region = form.file.document.regions[index];
+    const menuText = (items, name) => {
+        if (!Array.isArray(items))
+            return "";
+        for (const item of items) {
+            if (item.name === name)
+                return String(item.text || "");
+            const nested = menuText(item.children, name);
+            if (nested)
+                return nested;
+        }
+        return "";
+    };
+    yield* clickRegion(form, index, 3);
+    check("the region menu offers Repeat on following pages",
+          !!form.MnuCtxRepeat &&
+          menuText(form.PageCanvas.Menu, "MnuCtxRepeat") ===
+              "Repeat on following pages",
+          menuText(form.PageCanvas.Menu, "MnuCtxRepeat"));
+    if (!form.MnuCtxRepeat)
+        return;
+    form.MnuCtxRepeat.Click();
+    yield;
+    check("Repeat on following pages marks the region",
+          region.repeat === true &&
+          form.Status.Text.indexOf("repeats on following pages") >= 0,
+          form.Status.Text);
+    yield* clickRegion(form, index, 1);
+    yield;
+    check("the status marks a repeated region",
+          form.Status.Text.indexOf("· repeats on following pages") >= 0,
+          form.Status.Text);
+    const secondIndex = regionIndex(form, "text", "Second page");
+    const home = Document.geometryOf(region);
+    const snap = form.snapContext(secondIndex);
+    check("a region on page 2 snaps to the repeated header",
+          secondIndex >= 0 && !!home && snap.others.some((rect) =>
+              rect.page === 2 && Math.abs(rect.x - home.x) < 0.01 &&
+              Math.abs(rect.y - home.y) < 0.01 &&
+              Math.abs(rect.width - home.width) < 0.01),
+          JSON.stringify(snap.others));
+    yield* clickRegion(form, index, 3);
+    check("the toggle now offers to stop repeating",
+          !!form.MnuCtxRepeat &&
+          menuText(form.PageCanvas.Menu, "MnuCtxRepeat") ===
+              "Stop repeating",
+          menuText(form.PageCanvas.Menu, "MnuCtxRepeat"));
+    if (!form.MnuCtxRepeat)
+        return;
+    form.MnuCtxRepeat.Click();
+    yield;
+    check("Stop repeating takes the flag off",
+          region.repeat === undefined &&
+          form.Status.Text.indexOf("on its page only") >= 0,
+          form.Status.Text);
+    yield* clickRegion(form, index, 3);
+    if (!form.MnuCtxRepeat)
+        return;
+    form.MnuCtxRepeat.Click();
+    yield;
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path), 120);
+    const saved = JSON.parse(File.Load(path));
+    const savedRegion = saved.regions.find((r) =>
+        r.type === "text" && r.source === "Repeated header");
+    check("the saved paper keeps repeat on the following pages",
+          !!savedRegion && savedRegion.repeat === true,
+          JSON.stringify(savedRegion && savedRegion.repeat));
+
+    form.showSideTab(2);
+    yield;
+    yield* clickRegion(form, index, 1);
+    yield;
+    check("the Properties panel shows Until page for a repeated region",
+          form.fpRepeatUntilRow.Visible && form.fpRepeatUntil.Enabled &&
+          form.fpRepeatUntil.Value === 0,
+          JSON.stringify([form.fpRepeatUntilRow.Visible,
+                          form.fpRepeatUntil.Value]));
+    form.fpRepeatUntil.Value = 2;
+    form.fpRepeatUntil.Emit("Change");
+    yield* until(() => region.repeatUntilPage === 2, 120);
+    check("Until page stops the repeated region on page 2",
+          region.repeatUntilPage === 2 && region.page === 1 &&
+          form.Status.Text.indexOf("repeats through page 2") >= 0,
+          form.Status.Text);
+    form.BtnSave.Click();
+    yield* until(() => {
+        try {
+            const paper = JSON.parse(File.Load(path));
+            const item = paper.regions.find((r) =>
+                r.type === "text" && r.source === "Repeated header");
+            return item && item.repeatUntilPage === 2 && item.page === 1;
+        } catch (error) {
+            return false;
+        }
+    });
+    const fromSaved = JSON.parse(File.Load(path));
+    const fromRegion = fromSaved.regions.find((r) =>
+        r.type === "text" && r.source === "Repeated header");
+    check("the saved paper keeps the repeat end page",
+          fromRegion.repeatUntilPage === 2 && fromRegion.page === 1,
+          JSON.stringify([fromRegion.repeatUntilPage, fromRegion.page]));
+}
+
+/* Zooming the sheet past the view keeps the window size and scrolls across
+ * it instead of asking the window to grow. */
+function* phaseZoomScroll(form) {
+    const path = scratchPath("zoom-scroll.mpaper");
+    form.newDocument(makeDocument("Zoom scroll test", [
+        { type: "text", source: "Zoom me", style: "body", page: 1,
+          x: 48, y: 60, width: 200, height: 24 }
+    ]), path);
+    yield;
+    yield* until(() => !form.runner.passJob, 120);
+    check("the sheet scroller allows horizontal scrolling",
+          form.Scroll.Scrollbars === "Both", String(form.Scroll.Scrollbars));
+    const windowWidth = form.Bounds().Width;
+    form.setPageZoom(2.5);
+    yield;
+    const maxX = form.Scroll.ScrollMaxX;
+    check("zooming in adds a horizontal scroll range without growing the window",
+          maxX > 0 && form.Bounds().Width === windowWidth &&
+          form.PageCanvas.Width > form.Scroll.Width,
+          JSON.stringify([maxX, form.Bounds().Width, windowWidth,
+                          form.PageCanvas.Width, form.Scroll.Width]));
+    const targetX = Math.min(40, maxX);
+    form.Scroll.ScrollX = targetX;
+    yield;
+    check("ScrollX moves across the zoomed sheet",
+          form.Scroll.ScrollX === targetX, String(form.Scroll.ScrollX));
+    form.setPageZoom(1);
+    yield;
+    check("zooming back removes the horizontal range",
+          form.Scroll.ScrollMaxX === 0 && form.Scroll.ScrollX === 0,
+          JSON.stringify([form.Scroll.ScrollMaxX, form.Scroll.ScrollX]));
+}
+
+/* The top toolbar groups file, edit, insert, calculation, zoom and sidebar
+ * in order, with the function and unit buttons gone (they live in Insert and
+ * the palette). */
+function* phaseToolbar(form) {
+    const path = scratchPath("toolbar.mpaper");
+    form.newDocument(makeDocument("Toolbar test", [
+        { type: "text", source: "Toolbar", style: "body", page: 1,
+          x: 48, y: 60, width: 200, height: 24 }
+    ]), path);
+    yield;
+    yield* until(() => form.BtnSidebar.Bounds().Width > 0, 80);
+    const x = (control) => control.Bounds().X;
+    check("the toolbar puts file, edit and insert groups in order",
+          x(form.BtnNew) < x(form.BtnPdf) &&
+          x(form.BtnPdf) < x(form.BtnCopyPage) &&
+          x(form.BtnCopyPage) < x(form.BtnPasteRegion) &&
+          x(form.BtnPasteRegion) < x(form.BtnUndo) &&
+          x(form.BtnUndo) < x(form.BtnRedo) &&
+          x(form.BtnRedo) < x(form.BtnFind) &&
+          x(form.BtnFind) < x(form.BtnMath) &&
+          x(form.BtnMath) < x(form.BtnPageBreak) &&
+          x(form.BtnPageBreak) < x(form.BtnCalculate),
+          [x(form.BtnNew), x(form.BtnCopyPage), x(form.BtnFind),
+           x(form.BtnMath), x(form.BtnCalculate)].join(","));
+    check("the toolbar right side groups calculate, zoom and sidebar",
+          x(form.BtnCalculate) < x(form.AutoCalc) &&
+          x(form.AutoCalc) < x(form.BtnZoomOut) &&
+          x(form.BtnZoomOut) < x(form.BtnZoomMenu) &&
+          x(form.BtnZoomMenu) < x(form.BtnZoomIn) &&
+          x(form.BtnZoomIn) < x(form.BtnSidebar),
+          [x(form.BtnCalculate), x(form.BtnZoomOut),
+           x(form.BtnSidebar)].join(","));
+    check("the duplicate function and unit toolbar buttons are gone",
+          form.BtnFunction === undefined && form.BtnUnit === undefined,
+          typeof form.BtnFunction + "/" + typeof form.BtnUnit);
+}
+
+/* Changing the text style or alignment of one frame in a shared story
+ * changes every frame of that story. */
+function* phaseStoryStyle(form) {
+    const path = scratchPath("story-style.mpaper");
+    form.newDocument(makeDocument("Story style test", [
+        { type: "text", source: "Shared story", style: "body",
+          align: "left", page: 1, x: 48, y: 100, width: 220, height: 30,
+          id: "a", next: "b" },
+        { type: "text", source: "", style: "body", align: "left",
+          page: 2, x: 48, y: 100, width: 220, height: 30, id: "b" }
+    ]), path);
+    yield;
+    yield* until(() => !form.runner.passJob, 120);
+    const aIndex = regionIndex(form, "text", "Shared story");
+    const bIndex = aIndex + 1;
+    const a = form.file.document.regions[aIndex];
+    const b = form.file.document.regions[bIndex];
+    check("the shared story has two linked frames",
+          !!a && !!b && a.next === b.id && b.source === "",
+          JSON.stringify([a && a.next, b && b.id, b && b.source]));
+    if (!a || !b)
+        return;
+    yield* clickRegion(form, bIndex, 1);
+    yield;
+    check("the continuation is selected",
+          form.pageSelection === bIndex, form.Status.Text);
+    const barX = (control) => control.Bounds().X;
+    check("the format bar groups style and alignment before the selection controls",
+          barX(form.FmtStyle) < barX(form.FmtAlignLeft) &&
+          barX(form.FmtAlignLeft) < barX(form.FmtAlignJustify) &&
+          barX(form.FmtAlignJustify) < barX(form.FmtBold) &&
+          barX(form.FmtLink) < barX(form.FmtResult) &&
+          form.FmtStyle.Tooltip.indexOf("whole region") >= 0 &&
+          form.FmtAlignCenter.Tooltip.indexOf("whole region") >= 0 &&
+          form.FmtBold.Tooltip.indexOf("selected text") >= 0,
+          [barX(form.FmtStyle), barX(form.FmtAlignLeft),
+           barX(form.FmtBold), barX(form.FmtResult)].join(","));
+    const headingAt = form.FmtStyle.Items.indexOf("Heading");
+    check("the format bar offers Heading for the story",
+          headingAt >= 0 && form.FmtStyle.Enabled,
+          JSON.stringify(form.FmtStyle.Items));
+    if (headingAt < 0)
+        return;
+    form.FmtStyle.Index = headingAt;
+    form.FmtStyle.Emit("Select");
+    yield;
+    check("changing the style on the continuation changes the whole story",
+          a.style === "heading" && b.style === "heading",
+          JSON.stringify([a.style, b.style]));
+    form.FmtAlignCenter.Click();
+    yield;
+    check("changing alignment on the continuation changes the whole story",
+          a.align === "center" && b.align === "center",
+          JSON.stringify([a.align, b.align]));
+    yield* clickRegion(form, bIndex, 3);
+    if (form.MnuCtxAlignRight) {
+        form.MnuCtxAlignRight.Click();
+        yield;
+    }
+    check("the context menu alignment also changes the whole story",
+          a.align === "right" && b.align === "right",
+          JSON.stringify([a.align, b.align]));
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path), 120);
+    const saved = JSON.parse(File.Load(path));
+    const savedA = saved.regions[aIndex];
+    const savedB = saved.regions[bIndex];
+    check("the saved paper keeps the shared style and alignment",
+          savedA.style === "heading" && savedB.style === "heading" &&
+          savedA.align === "right" && savedB.align === "right",
+          JSON.stringify([savedA.style, savedB.style,
+                          savedA.align, savedB.align]));
+}
+
+/* Duplicating a frame of a linked story copies the story as a new,
+ * independent text region. */
+function* phaseStoryDup(form) {
+    const path = scratchPath("story-dup.mpaper");
+    const text = "First paragraph\nSecond paragraph";
+    form.newDocument(makeDocument("Story duplicate test", [
+        { type: "text", source: text, style: "body", page: 1,
+          x: 48, y: 100, width: 220, height: 30 }
+    ]), path);
+    yield* until(() => !form.runner.passJob, 120);
+    const aIndex = form.file.document.regions.findIndex(
+        (r) => r.type === "text" && r.source === text);
+    check("the story frame exists", aIndex >= 0, String(aIndex));
+    if (aIndex < 0) return;
+    form.startSheetEdit(aIndex, false, null, text.indexOf("Second"));
+    yield;
+    if (!form.session.edit) return;
+    form.session.edit.view.TextCanvas_KeyPress("Return", true, false, false);
+    yield* until(() => form.file.document.regions.length === aIndex + 2 &&
+                       !!form.session.edit &&
+                       form.session.edit.index === aIndex + 1, 120);
+    const bIndex = aIndex + 1;
+    const a = form.file.document.regions[aIndex];
+    const b = form.file.document.regions[bIndex];
+    if (form.session.edit) {
+        form.finishSheetEdit();
+        yield;
+    }
+    check("the story is split across two frames",
+          a.next === b.id && a.story === b.story &&
+          a.source === text && b.source === "",
+          JSON.stringify([a.next, b.id, a.story, b.story]));
+    yield* clickRegion(form, bIndex, 3);
+    if (!form.MnuCtxDuplicate) return;
+    form.MnuCtxDuplicate.Click();
+    yield* until(() => form.file.document.regions.length === bIndex + 2, 120);
+    const copy = form.file.document.regions[bIndex + 1];
+    check("duplicating a continuation copies the whole story independently",
+          copy.type === "text" && copy.source === text &&
+          !copy.id && !copy.next &&
+          copy.story !== a.story && copy.story !== b.story,
+          JSON.stringify([copy.source, copy.id, copy.next, copy.story,
+                          a.story]));
+}
+
+/* Two text regions joined as one story: the first keeps its frame, the
+ * second continues it and grows; editing the continuation edits the story,
+ * and Separate splits the story again. */
+function* phaseTextFlow(form) {
+    const path = scratchPath("textflow.mpaper");
+    const lines = [];
+    for (let i = 1; i <= 12; i++)
+        lines.push("Line " + i + " of a story that must flow across two frames.");
+    const original = lines.join("\n");
+    form.newDocument(makeDocument("Text flow test", [
+        { type: "text", source: original, page: 1, x: 48, y: 100,
+          width: 220, height: 48 }
+    ]), path);
+    yield;
+    const aIndex = form.file.document.regions.findIndex(
+        (r) => r.type === "text" && r.source === original);
+    check("the text frame exists", aIndex >= 0, String(aIndex));
+    if (aIndex < 0)
+        return;
+    const a = form.file.document.regions[aIndex];
+    yield* until(() => !form.runner.passJob, 120);
+
+    /* Ctrl+Enter while editing splits the story at the caret into this
+     * frame and the next one, both frames of the same story. */
+    const splitAt = original.indexOf("Line 7");
+    form.startSheetEdit(aIndex, false, null, splitAt);
+    yield;
+    check("the text editor is open at the split point",
+          !!form.session.edit && form.session.edit.index === aIndex,
+          form.Status.Text);
+    if (!form.session.edit)
+        return;
+    form.session.edit.view.TextCanvas_KeyPress("Return", true, false, false);
+    yield* until(() => form.file.document.regions.length >= aIndex + 2 &&
+                       !!form.session.edit &&
+                       form.session.edit.index === aIndex + 1, 120);
+    const bIndex = aIndex + 1;
+    const b = form.file.document.regions[bIndex];
+    check("Ctrl+Enter splits the text into a new frame after the first",
+          !!b && b.type === "text" && b.source === "" &&
+          a.next === b.id && a.story === b.story &&
+          !!Document.storyOf(form.file.document, a),
+          JSON.stringify([a.next, b && b.id, a.story, b && b.story]));
+    check("the new frame sits below the first on page 1",
+          b && b.page === 1 && Math.abs(b.y - (a.y + a.height + 8)) < 0.6 &&
+          Math.abs(b.x - a.x) < 0.01 &&
+          Math.abs(b.width - a.width) < 0.01,
+          JSON.stringify(b && { page: b.page, x: b.x, y: b.y,
+                                width: b.width, height: b.height }));
+    check("the split keeps exact slices and one story",
+          !!a._flow && !!b._flow && !a._flow.last && b._flow.last &&
+          a._flow.start === 0 && a._flow.end === splitAt &&
+          b._flow.start === splitAt && b._flow.end === original.length &&
+          a._flow.model.text + b._flow.model.text === original,
+          JSON.stringify([a._flow && [a._flow.start, a._flow.end],
+                          b._flow && [b._flow.start, b._flow.end]]));
+    check("editing continues at the start of the new frame",
+          !!form.session.edit && form.session.edit.index === bIndex &&
+          form.session.edit.view.flowHead === a,
+          form.Status.Text);
+    if (form.session.edit) {
+        form.finishSheetEdit();
+        yield;
+    }
+    check("selecting a linked frame highlights the other story frames",
+          SheetView.storyHighlightIndices(form).join(",") ===
+              String(aIndex),
+          form.Status.Text + " / " +
+          SheetView.storyHighlightIndices(form).join(","));
+    check("the Properties panel reports frame 2 of 2 on the new frame",
+          form.fpStory.Text.indexOf("frame 2 of 2") >= 0,
+          form.fpStory.Text);
+    yield* clickRegion(form, aIndex, 1);
+    yield;
+    form.showSideTab(2);
+    yield;
+    check("the Properties panel reports the frame in its story",
+          form.fpStory.Text.indexOf("frame 1 of 2") >= 0 &&
+          form.fpUnlink.Visible && form.fpH.Enabled,
+          form.fpStory.Text + " / " + form.fpH.Enabled);
+
+    /* The first linked frame has a fixed box the person resizes to choose
+     * how many lines it holds; the continuation takes over the rest. */
+    const firstBox = form.sheetRect(aIndex);
+    const heightBefore = a.height, endBefore = a._flow.end;
+    const bHeightBefore = b.height;
+    const gripX = firstBox.x + firstBox.width - 1;
+    const gripY = firstBox.y + firstBox.height - 1;
+    form.PageCanvas_MouseDown(gripX, gripY, 1, false, false);
+    form.PageCanvas_MouseMove(gripX, gripY + 30, 1, false, false);
+    form.PageCanvas_MouseUp(gripX, gripY + 30, 1, false, false);
+    yield* until(() => a.height > heightBefore, 120);
+    check("the first linked frame can be resized taller",
+          a.height > heightBefore && a._flow.end > endBefore,
+          a.height + " vs " + heightBefore + " / " +
+          a._flow.end + " vs " + endBefore);
+    check("growing the first frame shortens the last one",
+          b.height <= bHeightBefore,
+          b.height + " vs " + bHeightBefore);
+    const firstHeight = a.height;
+
+    /* Typing past the end of the first frame carries the editor into the
+     * continuation frame instead of growing the first one; while the first
+     * frame is edited, its continuation is highlighted on the sheet. */
+    form.startSheetEdit(aIndex, false, null, a._flow.end);
+    yield;
+    check("the first frame opens on its own window of the story",
+          !!form.session.edit && form.session.edit.index === aIndex &&
+          form.session.edit.view.flowHead === a &&
+          SheetView.storyHighlightIndices(form).join(",") ===
+              String(bIndex),
+          form.Status.Text + " / " +
+          SheetView.storyHighlightIndices(form).join(","));
+    if (form.session.edit) {
+        form.session.edit.view.type(" CONTINUED");
+        yield* until(() => !!form.session.edit &&
+                           form.session.edit.index === bIndex, 120);
+        check("typing past the first frame moves the editor to the next",
+              !!form.session.edit && form.session.edit.index === bIndex &&
+              a.source.indexOf(" CONTINUED") >= 0,
+              form.Status.Text + " / " + a.source.slice(0, 80));
+        if (form.session.edit) {
+            form.finishSheetEdit();
+            yield;
+        }
+    }
+    const storyAfterSwitch = a.source;
+
+    const box = form.sheetRect(bIndex);
+    form.PageCanvas_DblClick(box.x + box.width / 2, box.y + 12, 1, false, false);
+    yield* until(() => !!form.session.edit && form.session.edit.index === bIndex, 120);
+    check("editing the continuation opens the whole story",
+          !!form.session.edit && form.session.edit.view.flowHead === a &&
+          form.session.edit.view.edit.text === storyAfterSwitch &&
+          SheetView.storyHighlightIndices(form).join(",") ===
+              String(aIndex),
+          form.Status.Text + " / " +
+          SheetView.storyHighlightIndices(form).join(","));
+    if (!form.session.edit)
+        return;
+    const beforeHeight = b.height;
+    const view = form.session.edit.view;
+    view.edit.moveTo(view.edit.text.length);
+    view.edit.anchor = view.edit.caret;
+    view.type("\nLast line");
+    yield* until(() => a.source.endsWith("Last line"), 120);
+    check("typing in the continuation edits the story",
+          a.source.endsWith("\nLast line"), a.source.slice(-30));
+    yield* until(() => b.height > beforeHeight, 120);
+    check("only the last frame keeps growing", b.height > beforeHeight &&
+          a.height === firstHeight,
+          a.height + "/" + b.height + " vs " + beforeHeight);
+    form.finishSheetEdit();
+    yield;
+
+    yield* clickRegion(form, bIndex, 3);
+    check("the continued frame offers Separate from previous region",
+          !!form.MnuCtxTextSeparate, form.Status.Text);
+    if (!form.MnuCtxTextSeparate)
+        return;
+    form.MnuCtxTextSeparate.Click();
+    yield* until(() => !a.next && !form.runner.passJob, 120);
+    check("separating splits the story between the two frames",
+          !a.next && b.source.indexOf("Last line") >= 0 &&
+          a.source.length > 0 && b.source.length > 0,
+          a.source.length + "/" + b.source.length);
+    eq("the two pieces still make the whole story",
+       a.source + b.source, storyAfterSwitch + "\nLast line");
+
+    /* Selecting both separated frames and joining them puts them back into
+     * one story in reading order; one Undo restores the separation. */
+    const beforeJoinA = a.source;
+    const beforeJoinB = b.source;
+    const beforeStoryA = a.story;
+    yield* clickRegion(form, aIndex, 1);
+    yield* clickRegion(form, bIndex, 1, true);
+    check("Shift+click selects both text frames",
+          form.selectedIndices().length === 2,
+          form.selectedIndices().join(","));
+    yield* clickRegion(form, bIndex, 3);
+    check("the text menu offers Join frames for two selected frames",
+          !!form.MnuCtxTextJoin, form.Status.Text);
+    if (!form.MnuCtxTextJoin)
+        return;
+    form.MnuCtxTextJoin.Click();
+    yield* until(() => a.next === b.id && b.source === "" &&
+                       !form.runner.passJob, 120);
+    const joinedExpected = beforeJoinA +
+        (beforeJoinA[beforeJoinA.length - 1] !== "\n" &&
+         beforeJoinB[0] !== "\n" ? "\n" : "") + beforeJoinB;
+    check("Join frames concatenates the stories into one chain",
+          a.next === b.id && a.story === b.story &&
+          a.source === joinedExpected && b.source === "",
+          JSON.stringify([a.source.length, joinedExpected.length,
+                          a.source.slice(-60), b.source]));
+    form.BtnUndo.Click();
+    yield* until(() => {
+        const first = form.file.document.regions[aIndex];
+        const second = form.file.document.regions[bIndex];
+        return !!first && !!second && !first.next;
+    }, 120);
+    const restoredA = form.file.document.regions[aIndex];
+    const restoredB = form.file.document.regions[bIndex];
+    check("one Undo restores the separated frames",
+          restoredA.source === beforeJoinA &&
+          restoredB.source === beforeJoinB &&
+          restoredA.story === beforeStoryA &&
+          restoredA.story !== restoredB.story,
+          JSON.stringify([restoredA.source === beforeJoinA,
+                          restoredB.source === beforeJoinB,
+                          restoredA.story === beforeStoryA,
+                          restoredA.story !== restoredB.story]));
+}
+
+/* A formula whose source cannot be parsed -- an unfinished operator left
+ * when the 2D editor closed -- still opens for editing: double-click shows
+ * its linear source, and fixing it there commits with Enter.  Closing or
+ * saving an invalid formula instead warns and keeps the editor open. */
+function* phaseBadFormula(form) {
+    const warnings = [];
+    const realWarning = Message.Warning;
+    Message.Warning = (text, ...args) => {
+        const done = typeof args[args.length - 1] === "function" ? args.pop() : null;
+        warnings.push(Locale.Text(text, ...args));
+        if (done) done();
+    };
+    try {
+        const path = scratchPath("bad-formula.mpaper");
+        form.newDocument(makeDocument("Bad formula test", [
+            { type: "math", source: "2 ^ 2 * 2 * ", page: 1, x: 48, y: 100,
+              width: 499, height: 46 }
+        ]), path);
+        yield;
+        const index = regionIndex(form, "math", "2 ^ 2 * 2 * ");
+        check("the unfinished formula exists", index >= 0, String(index));
+        if (index < 0) return;
+        yield* until(() => !!form.file.document.regions[index].error, 120);
+        check("the unfinished formula reports an error",
+              !!form.file.document.regions[index].error,
+              String(form.file.document.regions[index].error));
+
+        const rect = form.sheetRect(index);
+        form.PageCanvas_DblClick(rect.x + rect.width / 2,
+                                 rect.y + rect.height / 2, 1, false, false);
+        yield;
+        check("double-clicking an unreadable formula opens its linear source",
+              !!form.session.edit && !form.session.edit.text &&
+              form.session.edit.view.mode === "text" &&
+              form.session.edit.view.Input.Visible === true &&
+              form.session.edit.view.MathCanvas.Visible === false,
+              form.Status.Text + " / " +
+              (form.session.edit ? form.session.edit.view.mode : "no editor"));
+        if (!form.session.edit) return;
+        let view = form.session.edit.view;
+        view.Input.Emit("Activate");
+        yield;
+        check("closing the invalid linear source warns and keeps editing",
+              !!form.session.edit && warnings.length === 1 &&
+              warnings[0].indexOf("not valid") >= 0,
+              form.Status.Text + " / " + warnings.join(" | "));
+        view.Input.Text = "2 ^ 2 * 2 * 2 =";
+        view.Input.Emit("Change");
+        yield;
+        eq("typing in the source updates the region",
+           form.file.document.regions[index].source, "2 ^ 2 * 2 * 2 =");
+        view.Input.Emit("Activate");
+        yield* until(() => !form.session.edit);
+        eq("Enter commits the corrected formula",
+           form.file.document.regions[index].source, "2 ^ 2 * 2 * 2 =");
+        yield* until(() => form.file.document.regions[index].result === "16", 120);
+        check("the corrected formula calculates",
+              !form.file.document.regions[index].error &&
+              form.file.document.regions[index].result === "16",
+              String(form.file.document.regions[index].error ||
+                     form.file.document.regions[index].result));
+
+        /* The 2D editor with an operator waiting for its right side: the
+         * paper keeps the last valid source, Escape warns instead of closing,
+         * Save refuses, and typing the operand lets both proceed. */
+        const second = scratchPath("bad-formula-2d.mpaper");
+        form.newDocument(makeDocument("Bad formula 2D", [
+            { type: "math", source: "2 ^ 2", page: 1, x: 48, y: 100,
+              width: 300, height: 30 }
+        ]), second);
+        yield;
+        const at = regionIndex(form, "math", "2 ^ 2");
+        check("the valid formula exists", at >= 0, String(at));
+        if (at < 0) return;
+        const box = form.sheetRect(at);
+        form.PageCanvas_DblClick(box.x + box.width / 2,
+                                 box.y + box.height / 2, 1, false, false);
+        yield;
+        check("the valid formula opens in 2D",
+              !!form.session.edit && !form.session.edit.text &&
+              form.session.edit.view.mode === "2d", form.Status.Text);
+        if (!form.session.edit) return;
+        view = form.session.edit.view;
+        view.MathCanvas_KeyPress("asterisk", false, false, false);
+        yield;
+        eq("the unfinished 2D operator is not written to the paper",
+           form.file.document.regions[at].source, "2 ^ 2");
+        view.MathCanvas_KeyPress("Escape", false, false, false);
+        yield;
+        check("Escape on an unfinished 2D formula warns and keeps the editor",
+              !!form.session.edit && warnings.length === 2 &&
+              warnings[1].indexOf("not valid") >= 0,
+              form.Status.Text + " / " + warnings.join(" | "));
+        check("saving while the formula is invalid is refused",
+              form.save(second) === false && !File.Exists(second) &&
+              warnings.length === 3,
+              warnings.join(" | "));
+        view.MathCanvas_KeyPress("2", false, false, false);
+        yield;
+        eq("typing the missing operand updates the source",
+           form.file.document.regions[at].source, "(2 * 2) ^ 2");
+        view.MathCanvas_KeyPress("Escape", false, false, false);
+        yield* until(() => !form.session.edit);
+        eq("Escape closes the now valid formula",
+           form.file.document.regions[at].source, "(2 * 2) ^ 2");
+        form.save(second);
+        yield* until(() => File.Exists(second));
+        const saved = JSON.parse(File.Load(second));
+        check("the saved paper has the valid source",
+              saved.regions.some((r) => r.type === "math" &&
+                  r.source === "(2 * 2) ^ 2"),
+              JSON.stringify(saved.regions));
+    } finally {
+        Message.Warning = realWarning;
     }
 }
 
@@ -2537,10 +3644,21 @@ const phases = [
     ["undo", phaseUndo],
     ["untitled", phaseUntitled],
     ["snap", phaseSnap],
+    ["guides", phaseGuides],
     ["xlsx", phaseXlsx],
     ["plot3d", phasePlot3d],
     ["preferences", phasePreferences],
     ["regions", phaseRegions],
+    ["pagebreak", phasePagebreak],
+    ["pagesOps", phasePagesOps],
+    ["framePanel", phaseFramePanel],
+    ["textflow", phaseTextFlow],
+    ["toolbar", phaseToolbar],
+    ["storyStyle", phaseStoryStyle],
+    ["storyDup", phaseStoryDup],
+    ["repeatPage", phaseRepeatPage],
+    ["zoomScroll", phaseZoomScroll],
+    ["badFormula", phaseBadFormula],
     ["snippets", phaseSnippets],
     ["syntax", phaseSyntax]
 ];

@@ -132,6 +132,12 @@ export class SheetRunner {
         if (this.form.file.document) {
             Pdf.refreshToc(this.form.file.document);
             Document.placeFlow(this.form.file.document);
+            /* Opening keeps an old paper's anchors as they were saved; every
+             * edit drops the anchor of a page that now has content. */
+            if (!this.form.loadingDocument)
+                Document.prunePageAnchors(this.form.file.document);
+            if (typeof TextFlow !== "undefined")
+                TextFlow.resolve(this.form.file.document);
         }
         this.clearSheet();
 

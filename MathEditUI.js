@@ -111,6 +111,11 @@ export class MathEditUI {
 
     static recordEdit(view, source) {
         const snapshot = view.snapshotEdit(source);
+        /* A snapshot of an invalid draft is not a history state: keep the
+         * last valid `editBefore` so filling the missing operand records the
+         * whole edit, and undo never lands on unreadable source. */
+        if (view.sourceProblem && view.sourceProblem(snapshot.source))
+            return;
         view.editBefore = snapshot.source;
         view.trail.record(snapshot);
         view.updateEditButtons();

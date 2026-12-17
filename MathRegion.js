@@ -159,6 +159,24 @@ class MathRegion extends Component {
         }
     }
 
+    /* Why the linear source cannot be read, or "" when it can (an empty
+     * source is an empty formula, not an error). */
+    sourceProblem(text) {
+        const source = typeof text === "string" ? text.trim() : "";
+        if (!source)
+            return "";
+        try {
+            const node = typeof MathLatex !== "undefined" &&
+                         MathLatex.looksLike(source)
+                       ? MathLatex.parse(source)
+                       : MathAst.parse(source);
+            return node ? "" : "the formula cannot be read";
+        } catch (error) {
+            return error && error.message
+                 ? String(error.message) : "the formula cannot be read";
+        }
+    }
+
     setMode(mode) {
         if (mode === "2d") {
             const ast = this.ast || this.parseSource(Input.Text);
@@ -432,8 +450,13 @@ class MathRegion extends Component {
     Input_Change() {
         if (this.syncing)
             return;
-        if (this.data)
-            this.data.source = Input.Text;
+        const source = Input.Text;
+        const valid = !this.sourceProblem(source);
+        /* An unfinished edit stays in the editor: the document keeps the
+         * last source that parsed, and closing it is refused with a
+         * warning (`SheetEditor.finishSheetEdit`). */
+        if (valid && this.data)
+            this.data.source = source;
 
         if (this.mode === "text") {
             this.ast = null;
@@ -448,7 +471,7 @@ class MathRegion extends Component {
             this.resizeEditor();
             MathCanvas.Redraw();
         }
-        if (this.onChange)
+        if (valid && this.onChange)
             this.onChange();
     }
 
@@ -461,6 +484,15 @@ class MathRegion extends Component {
         Input.Text = source;
         this.syncing = false;
 
+        /* A tree with an empty slot (`2 ^ 2 * `) has no readable linear
+         * source yet.  Keep it as the editor's draft without writing an
+         * invalid source into the paper or its history. */
+        if (this.sourceProblem(source)) {
+            this.updateMatrixTools();
+            this.resizeEditor();
+            MathCanvas.Redraw();
+            return;
+        }
         if (this.data)
             this.data.source = source;
         this.updateMatrixTools();

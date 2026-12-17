@@ -8,7 +8,7 @@
     "Arrangement": "Vertical",
     "Spacing": 10,
     "Padding": 16,
-    "Height": 690
+    "Height": 790
   },
   "children": [
     {
@@ -380,6 +380,109 @@
                 "AccessibleName": "Footer text",
                 "HExpand": true
               }
+            },
+            {
+              "type": "Grid",
+              "name": "HeaderFooterStartGrid",
+              "properties": {
+                "Columns": 4,
+                "ColumnSpacing": 10,
+                "RowSpacing": 8
+              },
+              "children": [
+                {
+                  "type": "Label",
+                  "name": "LblHeaderFromPage",
+                  "properties": {
+                    "Text": "Header from page",
+                    "VAlign": "Center",
+                    "HAlign": "Start",
+                    "For": "HeaderFromPage"
+                  }
+                },
+                {
+                  "type": "SpinBox",
+                  "name": "HeaderFromPage",
+                  "properties": {
+                    "Width": 110,
+                    "Min": 1,
+                    "Max": 9999,
+                    "Step": 1,
+                    "Decimals": 0,
+                    "Value": 1,
+                    "AccessibleName": "First page that shows the header"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblFooterFromPage",
+                  "properties": {
+                    "Text": "Footer from page",
+                    "VAlign": "Center",
+                    "HAlign": "Start",
+                    "For": "FooterFromPage"
+                  }
+                },
+                {
+                  "type": "SpinBox",
+                  "name": "FooterFromPage",
+                  "properties": {
+                    "Width": 110,
+                    "Min": 1,
+                    "Max": 9999,
+                    "Step": 1,
+                    "Decimals": 0,
+                    "Value": 1,
+                    "AccessibleName": "First page that shows the footer"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblPageNumberFrom",
+                  "properties": {
+                    "Text": "Start numbering on page",
+                    "VAlign": "Center",
+                    "HAlign": "Start",
+                    "For": "PageNumberFrom"
+                  }
+                },
+                {
+                  "type": "SpinBox",
+                  "name": "PageNumberFrom",
+                  "properties": {
+                    "Width": 110,
+                    "Min": 1,
+                    "Max": 9999,
+                    "Step": 1,
+                    "Decimals": 0,
+                    "Value": 1,
+                    "AccessibleName": "First page that is numbered"
+                  }
+                },
+                {
+                  "type": "Label",
+                  "name": "LblPageNumberStart",
+                  "properties": {
+                    "Text": "First number",
+                    "VAlign": "Center",
+                    "HAlign": "Start",
+                    "For": "PageNumberStart"
+                  }
+                },
+                {
+                  "type": "SpinBox",
+                  "name": "PageNumberStart",
+                  "properties": {
+                    "Width": 110,
+                    "Min": 0,
+                    "Max": 9999,
+                    "Step": 1,
+                    "Decimals": 0,
+                    "Value": 1,
+                    "AccessibleName": "Number printed on the first numbered page"
+                  }
+                }
+              ]
             },
             {
               "type": "Label",

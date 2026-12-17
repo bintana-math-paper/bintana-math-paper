@@ -12,14 +12,16 @@ export class SheetView {
     static renderPageView(form) {
         if (!form.file.document)
             return;
+        if (typeof TextFlow !== "undefined")
+            TextFlow.resolve(form.file.document);
         const size = form.sheetSize();
         const zoom = form.sheetZoom();
         const pages = form.sheetPages();
-        /* **As wide as the sheet, not as the view.** The Scroller hands its
-         * child its minimum width, and the fixed surface is centred in the
-         * view at that width, so the sheet's own width still centres the page
-         * and lets the divider move. A minimum as wide as the view left the
-         * Split nothing to give and froze the sidebar. */
+        /* **As wide as the sheet, not as the view.** The sheet's Scroller
+         * scrolls both ways, so a page wider than the view gets a horizontal
+         * scrollbar instead of asking the window to grow; a page narrower
+         * than the view is centred by its fixed surface, and the sheet's own
+         * width still lets the sidebar divider move. */
         const width = Math.round(size.width * zoom) + 2 * size.pad;
         const height = Math.round(pages * (size.height * zoom + size.gap) +
                                   2 * size.pad);
@@ -67,6 +69,9 @@ export class SheetView {
             Pdf.drawChrome(p, form.file.document, page, pages);
             if (Document.marginGuidesOf(form.file.document))
                 form.drawMarginGuides(p, zoom);
+            if (Document.baselineGridOf(form.file.document).show)
+                SheetView.drawBaselineGrid(p, form.file.document,
+                                           pageW, pageH, zoom);
 
             if (page < shown.first || page > shown.last) {
                 p.Pop();
@@ -79,13 +84,30 @@ export class SheetView {
             Pdf.sheetWait = form.scrolling();
             Plane.defer = (key, request) => form.planeDefer(key, request);
             try {
+                /* The page break is an editing marker, not paper: the PDF
+                 * skips it, and the sheet draws a dashed rule with its label
+                 * so the blank page below has something to see, select and
+                 * delete.  Markers go under the regions in case one sits at
+                 * the same height. */
                 for (let i = 0; i < form.file.document.regions.length; i++) {
                     const region = form.file.document.regions[i];
                     const geometry = Document.geometryOf(region);
-                    if (!geometry || region.type === "pagebreak" ||
+                    if (!geometry || region.type !== "pagebreak" ||
                         geometry.page !== page)
                         continue;
-                    if (form.session.edit && form.session.edit.index === i)
+                    SheetView.drawPageBreak(p, geometry, zoom);
+                }
+                for (let i = 0; i < form.file.document.regions.length; i++) {
+                    const region = form.file.document.regions[i];
+                    const geometry = Document.geometryOf(region);
+                    if (!geometry || region.type === "pagebreak")
+                        continue;
+                    const repeated = Document.repeatsOnFollowingPages(region);
+                    if (repeated ? !Document.repeatsOnPage(region, page)
+                                 : geometry.page !== page)
+                        continue;
+                    if (form.session.edit && form.session.edit.index === i &&
+                        geometry.page === page)
                         continue;
                     if (form.findState.hit && form.findState.hit.index === i &&
                         region.type === "text") {
@@ -104,9 +126,18 @@ export class SheetView {
                             p.Fill();
                         }
                     }
-                    Pdf.draw(p, region, geometry.y, geometry.width, form.engine,
+                    const drawn = repeated
+                        ? Pdf.repeatedRegion(region, form.file.document,
+                                             page, pages)
+                        : region;
+                    if (!drawn)
+                        continue;
+                    Pdf.draw(p, drawn, geometry.y, geometry.width, form.engine,
                              geometry.x, form.file.document.mathStyles,
                              form.file.document.textStyles);
+                    if (region.type === "text" && region._flow &&
+                        region._flow.overflow > 0)
+                        SheetView.drawOverset(p, geometry);
                 }
             } finally {
                 Pdf.sheetPixels = 0;
@@ -166,6 +197,7 @@ export class SheetView {
                 p.Stroke();
                 p.LineDash = [];
             }
+            SheetView.drawGuides(p, form.file.document, pageW, pageH, zoom);
 
             p.Pop();
         }
@@ -173,7 +205,7 @@ export class SheetView {
         const selectedIndices = form.selectedIndices();
         for (const index of selectedIndices) {
             const region = form.file.document.regions[index];
-            if (!region || region.type === "pagebreak")
+            if (!region)
                 continue;
             if (form.session.edit && form.session.edit.index === index)
                 continue;
@@ -210,6 +242,9 @@ export class SheetView {
             }
         }
 
+        for (const index of SheetView.storyHighlightIndices(form))
+            SheetView.drawStoryHighlight(p, form, index);
+
         if (form.session.insert && !form.session.edit) {
             const point = form.session.insert;
             const cx = form.sheetX0() + point.x * zoom;
@@ -222,6 +257,137 @@ export class SheetView {
             p.LineTo(cx, cy + 7);
             p.Stroke();
         }
+    }
+
+    /* The other frames of the story being edited or of the selected text
+     * frames: all of a chain are highlighted softly, while the frame being
+     * edited or selected keeps its own stronger box. */
+    static storyHighlightIndices(form) {
+        if (!form || !form.file || !form.file.document ||
+            typeof TextFlow === "undefined")
+            return [];
+        const document = form.file.document;
+        const edit = form.session ? form.session.edit : null;
+        const out = [];
+        const exclude = [];
+        const addChain = (index) => {
+            const chain = TextFlow.chain(document, index);
+            if (chain.length < 2)
+                return;
+            for (const at of chain)
+                if (out.indexOf(at) < 0)
+                    out.push(at);
+        };
+        if (edit && edit.text) {
+            addChain(edit.index);
+            exclude.push(edit.index);
+        } else {
+            const selected = form.selectedIndices();
+            for (const index of selected) {
+                const region = document.regions[index];
+                if (!region || region.type !== "text")
+                    continue;
+                addChain(index);
+                exclude.push(index);
+            }
+        }
+        return out.filter((index) =>
+            exclude.indexOf(index) < 0 &&
+            !!Document.geometryOf(document.regions[index]));
+    }
+
+    /* A subtle dashed box marks every other frame of a story while one of
+     * them is selected or being edited; screen-only, no label. */
+    static drawStoryHighlight(p, form, index) {
+        const rect = form.sheetRect(index);
+        if (!rect)
+            return;
+        const box = form.selectionBox(rect);
+        p.Push();
+        p.Color = "rgba(53,132,228,0.06)";
+        p.Rectangle(rect.x, rect.y, rect.width, rect.height);
+        p.Fill();
+        p.Color = "rgba(53,132,228,0.85)";
+        p.LineWidth = 1.5;
+        p.LineDash = [5, 4];
+        p.Rectangle(box.x, box.y, box.width, box.height);
+        p.Stroke();
+        p.LineDash = [];
+        p.Pop();
+    }
+
+    /* The page break's editing marker, in the page's own points: a dashed
+     * rule at the top of the new page and a small label above it. */
+    static drawPageBreak(p, geometry, zoom) {
+        p.Push();
+        p.Color = "#8a8a8a";
+        p.LineWidth = 1 / zoom;
+        p.LineDash = [4 / zoom, 3 / zoom];
+        p.MoveTo(geometry.x, geometry.y);
+        p.LineTo(geometry.x + geometry.width, geometry.y);
+        p.Stroke();
+        p.LineDash = [];
+        p.Font = Document.pageFont("Cantarell 8");
+        p.Color = "#777777";
+        p.Text("New page", geometry.x, Math.max(0, geometry.y - 11));
+        p.Pop();
+    }
+
+    /* A baseline grid: screen lines every `step` points inside the content
+     * margins, never printed. */
+    static drawBaselineGrid(p, document, pageW, pageH, zoom) {
+        const grid = Document.baselineGridOf(document);
+        if (!grid.show || !(grid.step > 0))
+            return;
+        const margins = Document.marginsOf(document);
+        const bottom = pageH - margins.bottom;
+        p.Push();
+        p.Color = "rgba(53,132,228,0.22)";
+        p.LineWidth = 1 / zoom;
+        p.LineDash = [];
+        for (let y = margins.top, n = 0; y <= bottom + 0.01 && n < 500;
+             y += grid.step, n++) {
+            p.MoveTo(margins.left, y);
+            p.LineTo(pageW - margins.right, y);
+        }
+        p.Stroke();
+        p.Pop();
+    }
+
+    /* Custom vertical and horizontal page guides, dashed cyan and never
+     * printed. */
+    static drawGuides(p, document, pageW, pageH, zoom) {
+        const guides = Document.guidesOf(document);
+        if (!guides.length || !Document.guidesVisibleOf(document))
+            return;
+        p.Push();
+        p.Color = "#1a5fb4";
+        p.LineWidth = 1 / zoom;
+        p.LineDash = [4 / zoom, 3 / zoom];
+        for (const guide of guides) {
+            if (guide.axis === "x") {
+                p.MoveTo(guide.at, 0);
+                p.LineTo(guide.at, pageH);
+            } else {
+                p.MoveTo(0, guide.at);
+                p.LineTo(pageW, guide.at);
+            }
+        }
+        p.Stroke();
+        p.LineDash = [];
+        p.Pop();
+    }
+
+    /* The red plus of a fixed text frame that cannot hold all its story
+     * (the screen's indicator; the PDF prints the visible part only). */
+    static drawOverset(p, geometry) {
+        p.Push();
+        p.Color = "#c01c28";
+        p.Font = Document.pageFont("Cantarell Bold 12");
+        const x = geometry.x + geometry.width - 11;
+        const y = geometry.y + Math.max(1, geometry.height) - 15;
+        p.Text("+", Math.max(geometry.x, x), Math.max(geometry.y, y));
+        p.Pop();
     }
 
     /* The sheets the view shows, and one view's height of them above and
@@ -311,6 +477,19 @@ export class SheetView {
             const reach = region.type === "math" ? 4 : 0;
             if (lx >= rect.x - reach && lx <= rect.x + rect.width + reach &&
                 ly >= rect.y - reach && ly <= rect.y + rect.height + reach)
+                return { index: i, geometry: geometry };
+        }
+        /* The page break is a zero-height rule; its label above the line is
+         * part of its target too, and it loses to any real region first. */
+        for (let i = form.file.document.regions.length - 1; i >= 0; i--) {
+            const region = form.file.document.regions[i];
+            const geometry = Document.geometryOf(region);
+            if (!geometry || region.type !== "pagebreak" ||
+                geometry.page !== page)
+                continue;
+            const rect = form.regionRect(i);
+            if (lx >= rect.x && lx <= rect.x + rect.width &&
+                ly >= rect.y - 14 && ly <= rect.y + 7)
                 return { index: i, geometry: geometry };
         }
         return null;
