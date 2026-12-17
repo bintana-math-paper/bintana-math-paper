@@ -594,8 +594,11 @@ class MathPaperTest extends Test {
                    "errorprop,lagrange,relatedrates,line,linedir,plane,planen," +
                    "lineeq,lineeqd,planeeq,distpointline,distpointplane," +
                    "distlines,projectpointline,projectpointplane," +
-                   "intersectlineplane",
+                   "intersectlineplane,unit,proj,angle",
                    "the worked topic lists its operations");
+        this.Check(Worked.topics.linearalgebra.operations.join(",") ===
+                   "rref,rank,trace,nullspace,eigenvalues,characteristicpoly",
+                   "the linear algebra topic lists its operations");
         this.Check(Worked.topics.precalculus.operations.join(",") ===
                    "midpoint,slope,distance,completesquare",
                    "the precalculus topic lists its operations");
@@ -12248,7 +12251,18 @@ class MathPaperTest extends Test {
             ["completesquare(x^2 + 4*x + 1, x) =", "(x + 2)² − 3", ""],
             ["completesquare(2*x^2 - 8*x + 5, x) =", "2(x − 2)² − 3", ""],
             ["partialfractions((x + 1)/(x^2 - 1), x) =", "1 ∕ (x − 1)", ""],
-            ["trigexpand(cos(x + y)) =", "cos(x) ⋅ cos(y) − sin(x) ⋅ sin(y)", ""]
+            ["trigexpand(cos(x + y)) =", "cos(x) ⋅ cos(y) − sin(x) ⋅ sin(y)", ""],
+            ["rref([1, 2; 3, 4]) =", "1  0", ""],
+            ["rref([1, 2, 3; 2, 4, 6]) =", "1  2  3", ""],
+            ["rank([1, 2; 3, 4]) =", "2", ""],
+            ["rank([1, 2; 2, 4]) =", "1", ""],
+            ["trace([1, 2; 3, 4]) =", "5", ""],
+            ["nullspace([1, 2; 2, 4]) =", "2  −1", ""],
+            ["eigenvalues([1, 2; 3, 4]) =", "√(33)", ""],
+            ["characteristicpoly([1, 2; 3, 4], lambda) =", "lambda² − 5lambda − 2", ""],
+            ["unit([3, 4]) =", "3 ∕ 5", ""],
+            ["proj([1, 2], [3, 4]) =", "33 ∕ 25", ""],
+            ["angle([1, 0], [0, 1]) =", "1.570796327", ""]
         ];
         for (const entry of sources)
             this.math(document, entry[0]);
@@ -12272,7 +12286,9 @@ class MathPaperTest extends Test {
                             "planeeq", "distpointline", "distpointplane",
                             "distlines", "projectpointline", "projectpointplane",
                             "intersectlineplane", "midpoint", "slope", "distance",
-                            "completesquare", "partialfractions", "trigexpand"]) {
+                            "completesquare", "partialfractions", "trigexpand",
+                            "rref", "rank", "trace", "nullspace", "eigenvalues",
+                            "characteristicpoly", "unit", "proj", "angle"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

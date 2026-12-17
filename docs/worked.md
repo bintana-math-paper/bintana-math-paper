@@ -66,6 +66,9 @@ stateful `Line`/`Plane` objects): `line`, `linedir`, `plane`, `planen`,
 `completesquare`; the Algebra topic adds `partialfractions` and `trigexpand`.
 The other Basics operations (`factor`, `expand`, `simplify`, `solve`, `gcd`,
 `lcm`, `mod`, `normal`) are core operations already; their chains come from
-giac-flow's Show steps where the engine has them.  New operations are added
-here with their answer checks, formula cards, Catalog entries and tests, not
-as giac-flow student commands.
+giac-flow's Show steps where the engine has them.  The Linear algebra topic
+adds `rref`, `rank`, `trace`, `nullspace`, `eigenvalues` and
+`characteristicpoly`; the vector topic adds `unit`, `proj` and `angle` on top
+of the core `dot`, `cross` and `norm`.  New operations are added here with
+their answer checks, formula cards, Catalog entries and tests, not as
+giac-flow student commands.
