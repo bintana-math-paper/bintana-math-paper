@@ -54,10 +54,20 @@ bintana-gui /path/to/bintana-math-papper paper.mpaper
 | `margin` | number | — | legacy single margin; read as all four when `margins` is absent, always written beside `margins` |
 | `header` | object | enabled, `"Math Papper"`, right | `{ enabled, text, align }` |
 | `footer` | object | enabled, `"Page {page} of {pages}"`, center | `{ enabled, text, align }` |
+| `headerFromPage` | number | `1` | first page that draws the header (and its rule), 1–9999 |
+| `footerFromPage` | number | `1` | first page that draws the footer, 1–9999 |
+| `pageNumberFrom` | number | `1` | first page that is numbered, 1–9999; earlier pages are unnumbered and skip page-number placeholders |
+| `pageNumberStart` | number | `1` | number printed on `pageNumberFrom`'s page, 0–9999 |
 | `grid` | object | hidden, 5 mm | `{ show, size }`, `size` in millimetres 2–25 |
+| `guides` | array | `[]` | custom page guides: `{ "axis": "x"\|"y", "at": points }`, screen-only |
+| `guidesVisible` | boolean | `true` | show the custom guides (hidden guides do not snap) |
+| `baselineGrid` | object | hidden, 12 pt | `{ show, step }`; screen-only lines every `step` points inside the margins |
+| `snap` | object | all on | `{ margins, objects, grid, guides }` booleans; `grid` covers squared paper and baseline |
 | `textStyles` | object | body/heading/title | named text styles; see [Styles](#styles) |
 | `mathStyles` | object | STIX Two Math | equation fonts, colour and multiplication sign |
-| `regionStyles` | object | `{}` | custom named region styles (built-ins are always available); see [Region styles](#region-styles) |
+| `regionStyles` | object | `{}` | custom named frame styles (built-ins are always available); see [Frame styles](#regionstyles) |
+| `pages` | array | one page | the explicit page list: `{ "id": "p1" }`, … in order; a blank page needs no region |
+| `stories` | array | from text frames | text stories: `{ "id", "source", "rich" }`; a text frame names its story with `story` |
 | `regions` | array | required | the document, in order |
 
 `Document.parse` throws `"this is not a Math Papper document (...)"` when the
@@ -92,7 +102,18 @@ A4 is 595.28 × 841.89, A5 419.53 × 595.28, A3 841.89 × 1190.55.  Letter is
 ```
 
 `text` may use `{title}`, `{page}` and `{pages}`; `align` is `left`,
-`center` or `right`.  The header sits in the top margin and the footer at the
+`center` or `right`.  Numbering is physical by default (`{page}` is the page
+and `{pages}` the total).  `pageNumberFrom` (default 1) starts numbering on a
+later page and `pageNumberStart` (default 1) is the number that page prints;
+for example from 3 with 1 on an 8-page paper gives pages 3..8 numbers 1..6
+and `{pages}` 6.  Pages before `pageNumberFrom` are unnumbered: a header,
+footer, watermark or repeated text that uses `{page}` or `{pages}` is skipped
+there (a title-only header still shows).  `headerFromPage` and
+`footerFromPage` each default to 1: pages before the header's page omit the
+header and the rule under it, and pages before the footer's page omit the
+footer, so a cover or front matter can stay clean while the index has only
+its footer.  A repeated region and the watermark are independent of the
+header/footer starts.  The header sits in the top margin and the footer at the
 bottom of the page, outside the region area.  A `header` or `footer` object
 without `enabled` is enabled; `"enabled": false` hides it.
 
@@ -109,6 +130,8 @@ A region is one JSON object.  Every region has:
 | `group` | string | optional name shared by regions that select and move together; a click on one selects them all.  It is display-only and not part of the cache key |
 | `frame` | object | optional [borders and background fill](#borders-and-shading) of the shown rectangle; display-only and not part of the cache key |
 | `locked` | boolean | `true` protects the region from editing, moving, resizing, formatting and deletion in the application; display-only and not part of the cache key |
+| `repeat` | boolean | `true` draws the region at its own coordinates on its page and the pages after it (not before it) on the sheet and PDF; a repeated text region substitutes `{title}`, `{page}` and `{pages}` per page it shows.  It is also a snap target on every page where it appears.  Display-only and not part of the cache key |
+| `repeatUntilPage` | number | `0` | with `repeat: true`, last page that draws the repeated region (1–9999; 0 or absent means through the last page).  Display-only and not part of the cache key |
 
 The region's *inputs* are the type-specific fields listed below.  Anything
 else is ignored by the reader, including computed fields such as `result`,
@@ -150,8 +173,11 @@ the sheet and the PDF show every line.  Explicitly placed text regions keep
 their coordinates and are not split.
 
 With explicit geometry, pages are selected by `page`, regions may overlap,
-and the PDF draws them in array order.  A `pagebreak` region is ignored when
-every region has geometry; use `page` instead.  A math or text region's
+and the PDF draws them in array order.  A region with `repeat: true` is drawn
+at the same page coordinates on every page instead of only its own; it stays
+one region in the array.  A `pagebreak` region with geometry
+only anchors an empty page there; use `page` on the regions for their place.
+A math or text region's
 height is recomputed from its content after evaluation; a plot, data or
 matrix region keeps the given height.
 
@@ -192,7 +218,7 @@ the frame of the selected regions with a **live preview on the sheet**:
 Cancel restores the previous frames, OK keeps one undo step, and presets
 offer a highlighted box, a bottom rule, fill only or clear.  **Copy region
 format** (**Ctrl+Shift+C**) and **Paste region format** (**Ctrl+Shift+V**)
-repeat the frame plus, for prose, the text style and alignment.
+repeat the frame only; text style and alignment are independent controls.
 
 ### The title
 
@@ -228,6 +254,29 @@ or numbered lists.
 | `rich` | boolean | `false` | read the inline markers in `source` |
 | `toc` | boolean | `false` | this text region is a table of contents; its `source` is generated |
 | `tocTitle` | string | `"Contents"` | the contents' own heading; `""` hides it.  Only read with `toc: true` |
+| `id` | string | — | a document-local name for a linked text frame (`TextFlow`) |
+| `next` | string | — | the `id` of the text frame that continues this one |
+| `story` | string | — | the id of the `stories` entry this frame shows |
+| `inset` | object | none | text padding inside the frame: `{ top, right, bottom, left }` in points, 0–144 |
+| `heightMode` | string | `"auto"` | `"fixed"` keeps the frame's height and reports overflow; omitted means the frame grows with its text (a frame before the last keeps its frame height for the chain) |
+| `valign` | string | `"top"` | `"middle"` or `"bottom"` places short text inside a fixed-height frame |
+
+Every text frame belongs to a story; `stories` keeps the text once and a
+chain of linked frames shares the head's story.  The head frame still writes
+its legacy `source` and `rich` fields in step with the story, so a file keeps
+opening in an older reader; the continuation frames leave `source` empty and
+carry `id`/`next`.  Every frame but the last of a chain keeps its geometry
+height and shows the part of the story that fits; the last frame shows the
+rest and grows with it.  Text style and alignment belong to the story: a
+change on any linked frame (`TextFlow.setStoryStyle`/`setStoryAlign`, called by
+the format bar, context menu and editor controls) is applied to
+every frame in its chain, while standalone frames keep their own.  They are
+independent of frame styles and never stored there.  The
+association is manual: while editing, **Ctrl+Enter**
+splits the story at the caret into another frame of the same story; select
+two or more text frames and use **Text > Join frames** to concatenate their
+stories into one chain in reading order; copied, pasted and snippeted frames
+drop their `id`, `next` and `story`.
 
 A table of contents is generated from the paper's title and every `heading`
 text region: one `[heading](#anchor)` per entry and the page number in a
@@ -566,8 +615,12 @@ explicit/implicit mismatch is reported as that region's error.
 
 ### `pagebreak`
 
-`{ "type": "pagebreak" }`.  In flow layout it starts a new page.  With
-explicit geometry it is ignored; change `page` on the regions instead.
+`{ "type": "pagebreak" }`.  In flow layout it starts a new page and stays for
+old files; **Insert > New page** now appends to the explicit `pages` list and
+creates no hidden region.  A `pagebreak` anchor from an older geometry paper
+is drawn as a dashed marker and is dropped once another region shares its
+page; `Document.removePage` removes a page and its regions, while the Pages
+tab's **Remove page** removes an empty one.
 
 ### `separator`
 
@@ -628,17 +681,19 @@ defaults above are used when the table omits them.  A font object inside
 
 ### `regionStyles`
 
-Reusable named region styles live in `regionStyles`, beside `textStyles`
-and `mathStyles`.  The built-ins **Title highlight**, **Note highlight** and
-**Code block** are always available and are not written to the file; the
-table stores the custom styles made by the user:
+Reusable named **frame styles** live in `regionStyles`, beside `textStyles`
+and `mathStyles`.  Each entry is the frame only: borders, background fill and
+padding.  Text style and alignment are independent (`style`/`align` on a
+text region, set from the toolbar/Text controls) and are never stored or
+applied by a frame style.  The built-ins **Title highlight**, **Note
+highlight** and **Code block** are always available and are not written to
+the file; the table stores the custom frame styles made by the user:
 
 ```json
 "regionStyles": {
   "My note": {
     "frame": { "fill": "#f6f5f4", "padding": 6,
-               "top": { "width": 4, "color": "#3584e4" } },
-    "textStyle": "body", "align": "left"
+               "top": { "width": 4, "color": "#3584e4" } }
   }
 }
 ```
@@ -646,15 +701,16 @@ table stores the custom styles made by the user:
 | field | type | meaning |
 |---|---|---|
 | `frame` | object | the [frame](#borders-and-shading-frame) to apply |
-| `textStyle` | string | optional name from `textStyles` to apply to text regions |
-| `align` | string | optional `left`, `center`, `right` or `justify` for text regions |
 
-A style with only a frame applies it to any region; `textStyle` and `align`
-change only text regions.  The format bar's **Region** combo and the
-context menu's **Apply region style** submenu apply a style to the selected
-regions; in **Borders and shading…** the style list, **Save style** and
-**Delete** (custom styles only) manage the table.  Built-in names are
-reserved and a custom style name is trimmed and at most 40 characters.
+A frame style applies the frame to any region.  The format bar's **Frame**
+combo and the context menu's **Apply frame style** submenu apply a frame
+style to the selected regions; the combo's first option, **No frame**, clears
+the frame (borders, fill and padding) while leaving text style and alignment
+alone, and a manual frame that matches no style is shown as `(custom)`.  In
+**Borders and shading…** the style list,
+**Save style** and **Delete** (custom styles only) manage the table.  Built-in
+names are reserved and a custom style name is trimmed and at most 40
+characters.
 
 ### `mathStyles`
 

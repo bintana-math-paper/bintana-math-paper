@@ -51,9 +51,11 @@ the giacflow library and starts the application.
 - A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, templates, examples, Open…, Import spreadsheet…, Save
   as, Export ▸ LaTeX/MathML/PNG of this page, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
-  status bar on and off, squared paper, the margins, zoom presets, *Fit the page
+  status bar on and off, squared paper, the margins, Math palette, Pages,
+  Properties, **Guides** (baseline grid, add vertical/horizontal guide, clear)
+  and **Snap** (margins, regions, grid and baseline, guides), zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
-  matrix of slots in a formula, a Greek letter, page break, separator, table of contents, Snippet…), **Text** (text styles, character
+  matrix of slots in a formula, a Greek letter, new page, separator, table of contents, Snippet…), **Text** (text styles, character
   formatting, lists, colours, links, inline math and text alignment), **Region** (copy/paste region format,
   crop, tag, *Save selection as snippet…*, *Align and distribute regions*, separate, group/ungroup and stacking), **Format** (borders and
   shading, result, plot and equation formats), **Math** (Calculate now, Automatic
@@ -69,13 +71,17 @@ the giacflow library and starts the application.
   has never been saved keeps its own named copy in the application's cache; opening
   the paper after a crash, or starting the application again without another
   paper, offers that copy, and a clean save or close removes it.
-- An **icon toolbar** (document, clipboard, undo, every region type, Insert
-  function `f(x)` and unit `kg`, Find, Calculate, an *Auto* toggle for
-  automatic calculation and a zoom popover) and a **format bar** that follows
+- An **icon toolbar** in five groups: **File** (new, open, save, export PDF),
+  **Edit** (copy, paste, undo, redo, find), **Insert** (math, text, plot,
+  data, matrix, solve, ODE and new page), then on the right **Calculate**
+  (calculate now and the *Auto* toggle), **Zoom** (out, presets, in) and the
+  **Sidebar** toggle.  Insert function `f(x)` and unit `kg` are reached from
+  the **Insert** menu and the sidebar palette, not duplicated on the toolbar.
+  The **format bar** below follows
   the selection: a paragraph's style, bold, italic, underline, strikethrough,
   superscript, subscript, bullet and numbered lists, inline math, text
   colour, highlight, a link to the selected words and alignment; a
-  formula's result format; the selected region's saved **region style**; the
+  formula's result format; the selected region's saved **frame style**; the
   paper's significant digits.  With two or more regions selected it also
   shows compact buttons for the six region alignments and both distributions
   (also **Ctrl+Alt+L/C/R/T/M/B**, **Ctrl+Alt+H/V**).  **Text >
@@ -91,14 +97,25 @@ the giacflow library and starts the application.
   `physics-sampler.mpaper` example is a seven-problem tour of a first physics
   course, with drawings, live graphs and an English text; `inline-math.mpaper`
   is a one-page tour of `$…$` in paragraphs, headings, lists and colours.
-- A **sidebar with two tabs**.  *Math* is the palette in folding groups
+- A **sidebar with three tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Multivariable, Matrix, Functions,
   Units, Greek, Graph, Boolean, Programming, Symbolic), built from `Catalog`; a
   button goes into the open formula,
   types a letter into open prose, or **starts a new formula at the
   crosshair** with empty slots, as in Mathcad.  *Pages* shows a thumbnail of
   every page, each with a hairline edge and the one in view in blue; click one
-  to go there.  The palette has a **filter** at its top: a word in it shows
+  to go there.  Under each thumbnail, **Before** / **After** insert a page
+  there, **↑** / **↓** move the page, **⧉** duplicates the page with its
+  regions, and an empty page offers **×** to remove it.  *Properties*
+  (**View > Properties**, `Ctrl+3`) edits the selected frame's page and its
+  X, Y, width and height in millimetres; for a text frame it also names the
+  story and frame position, and offers **Separate from previous region** and
+  **Stop continuation**; pressing **Ctrl+Enter** while editing text splits the
+  story into a new frame.  For text frames the panel also edits the inner
+  **inset** (top/right/bottom/left in millimetres), **Auto height** versus a
+  fixed box, and vertical alignment (**Top**, **Middle**, **Bottom**); a fixed
+  frame whose text does not fit shows a red **+** on the sheet and a
+  *text does not fit this frame* warning.  The palette has a **filter** at its top: a word in it shows
   the buttons whose label or description matches and opens their group.  Its
   **buttons wrap** with the sidebar: a `Flow`
   whose width follows it, with one scroll for the whole tab.  The **divider**
@@ -184,7 +201,16 @@ the giacflow library and starts the application.
   region refuses in-place editing, settings, moving, resizing, deletion,
   formatting and cropping, and shows *protected* in the status bar; **Unprotect
   region** restores editing.  The lock is saved in the paper as `locked: true`
-  and never invalidates a result.
+  and never invalidates a result.  **Region > Repeat on following pages** (in
+  a region's context menu) draws that one region at its own place on its own
+  page and the pages after it, on the sheet, in the PDF and on the printer,
+  without making a copy per page or a page master; it stays an ordinary
+  region on its own page, where selecting it again turns the repeat off.  The
+  **Properties** tab also has a **Repeat on following pages** checkbox and,
+  when it is on, an **Until page** field so the repetition can stop on a
+  chosen page (0 means the last page).  A repeated text region fills in
+  `{title}`, `{page}` and `{pages}` on each page it shows like the header and
+  footer.  The `repeat` flag is saved and stays out of the result cache.
 - **Insert function** (F2 or Ctrl+Shift+F) and **Insert unit** (F4 or Ctrl+U)
   dialogs search by name and description, by category or quantity; every
   function and unit they offer is evaluated by the test suite.  **Find**
@@ -208,7 +234,11 @@ the giacflow library and starts the application.
   Equation format…** and **Text > Text styles…** open the style dialogs.  **File >
   Document properties…** (or the page-setup button) edits the page size and
   orientation, the four margins (in millimetres), the header and footer with
-  `{title}`, `{page}` and `{pages}`, squared paper, the watermark and the
+  `{title}`, `{page}` and `{pages}`, the page each starts on (pages before
+  the header's page omit the header and its rule; pages before the footer's
+  page omit the footer), the page where numbering starts and its first
+  number (pages before it skip header, footer, watermark and repeated text
+  that use `{page}` or `{pages}`), squared paper, the watermark and the
   margin guides;
   **View > Squared paper** toggles the grid without opening the dialog.  The
   grid is 5 × 5 mm by default and is drawn only inside the margins.  **View >
@@ -252,11 +282,18 @@ the giacflow library and starts the application.
   ink (its source and the result drawn after the `=`, not the page width), the
   handle resizes a plot
   or a text block, and `Delete` removes.  A moved region is **drawn to the
-  margins** (which hold it twice as far as anything else), to the first line
-  of content, to the other regions' left and right edges, to the tops of
-  those beside it and to the places just above or below those in its
-  column, and to the squared paper's lines; a dashed guide shows the line it
-  met, and **Shift** moves freely.  **Shift+click** adds a region to the
+  margins** (which hold it twice as far as anything else), to the other
+  regions' left and right edges, to the tops of those beside it and to the
+  places just above or below those in its column, to the squared paper's
+  lines, to custom page guides and to the baseline grid when shown; a dashed
+  guide shows the line it met, and **Shift** moves freely.  A region repeated
+  on every page is a snap target on every page, and the status bar marks a
+  selected repeated region.  **View > Guides**
+  adds vertical/horizontal guides (in mm from the page edge), clears them and
+  toggles the baseline grid, and **Show guides** hides or shows the custom
+  guides (hidden guides also stop snapping); **Guides settings…** edits the
+  baseline step and removes individual guides.  **View > Snap** switches margins, regions,
+  grid-and-baseline and guides independently.  **Shift+click** adds a region to the
   selection, so a drag, the arrows and *Align and distribute regions* act on
   the whole set.  That menu aligns the selected regions' **left edges,
   horizontal centers or right edges**, and their **top edges, vertical
@@ -279,27 +316,43 @@ the giacflow library and starts the application.
   can therefore get a shaded box, a rule underneath or a colored frame like
   Word's paragraph borders.  The dialog previews the frame **live on the sheet**
   (Cancel restores it, OK keeps one undo step), offers presets (**Highlighted
-  box**, **Bottom line**, **Fill only**, **Clear**) and manages **region
+  box**, **Bottom line**, **Fill only**, **Clear**) and manages **frame
   styles**: built-ins *Title highlight*, *Note highlight* and *Code block*,
-  or custom styles saved with the paper (a frame plus a text style and
-  alignment).  A style is applied from the dialog, the format bar's **Region**
-  combo or the context menu's **Apply region style** submenu.  The same
+  or custom frame styles saved with the paper (borders, fill and padding
+  only).  A frame style is applied from the dialog, the format bar's **Frame**
+  combo or the context menu's **Apply frame style** submenu; the combo's
+  **No frame** option clears borders, fill and padding without touching the
+  text style (a manual frame with no saved match shows as *Custom*).  The same
   frame is applied to every selected region; the sheet and the PDF draw the
   fill behind the content and the lines around its shown box plus padding (a
-  formula's ink box, a title's column).  **Copy region format**
+  formula's ink box, a title's column).  Text style and alignment are
+  **independent** controls: change them from the format bar's Text group or
+  the Text menu, never from Borders and shading.  **Copy region format**
   (**Ctrl+Shift+C**) and **Paste region format** (**Ctrl+Shift+V**) repeat a
-  region's frame, text style and alignment on other selected regions.
+  region's borders and shading on other selected regions.
   *Region > Bring to front* and *Region > Send to back* change the stacking order.  A resized region's right edge meets the margin the same
   way.  The **arrows** move the selection a point at a time, ten with Shift.  Double-click a data,
   matrix, solve or ODE block to open its settings in a dialog; the sidebar's
   **Region settings…** button does the same.  The dialog's **Cancel** puts
-  the region back as it was; **Close** keeps the changes.  A **Pg** region starts an
-  explicit page.
+  the region back as it was; **Close** keeps the changes.  **Insert > New
+  page** adds an explicit page to the paper after the last one and puts the
+  insertion crosshair at its top margin, so the next region, or simply
+  typing, continues there.  The page is part of the paper's `pages` list even
+  while empty; its thumbnail appears in the **Pages** tab, where an empty page
+  has **Remove page**.  Text frames belong to stories (`stories` in the
+  file): linked frames share one story and its text, while a frame still
+  carries the legacy `source` on the head so older files keep opening.
   A text region wears a **text style** chosen in the sidebar or the context
   menu: **Body**, **Heading**, **Title**, **Subtitle**, **Subheading**,
   **Caption**, **Quote**, **Note** and **Code**, or any style made in
   **Text > Text styles…**; its **alignment** (Left, Center, Right, Justify) is in the sidebar
-  and in the context menu's Align submenu.  That dialog edits the built-in styles (the last six derive from Body or
+  and in the context menu's **Text > Align text** submenu.  A text style or
+  alignment changed on any frame of a linked story changes every frame of that
+  story together.  The format bar groups **style and alignment** first, since
+  they format the whole region (and its story); after a separator come bold,
+  italic, underline, strike, super/subscript, lists, inline math, color,
+  highlight and link, which format the selected text (or the whole selected
+  region when not editing).  That dialog edits the built-in styles (the last six derive from Body or
   Heading, so they follow a change to those) and creates styles
   derived from an existing one (change the base or the font); deleting a style
   returns its regions to its base.  A heading is a `\section*` in the LaTeX
@@ -335,8 +388,29 @@ the giacflow library and starts the application.
   becomes a link pointer over one and the status bar says where it goes.
   The label is drawn blue and underlined in a plain or rich paragraph, with
   the same rectangle as the PDF annotation.  Only `http:`, `https:` and `mailto:` targets become clickable
-  annotations; another scheme is left without a click.  A plot is an X-Y
-  graph with its x and y expressions drawn at the axes (click them to edit),
+  annotations; another scheme is left without a click.  While editing prose,
+  **Ctrl+Enter** splits the story into a new frame after the current one: the
+  text before the caret stays in this frame (sized to those lines), the rest
+  continues in the new frame of the same story (a newline is inserted at the
+  caret when it is mid-paragraph), placed below or on the next page, and the
+  editor continues at the start of the new frame; a pending typing burst and
+  the split are one undo step.  The first frame shows the
+  lines that fit (drag its corner to choose how many lines it holds), the
+  continuation can span a page or sit beside it as a column, and only the
+  last frame grows as the text does.  Whenever a linked frame is selected or
+  being edited, the other frames of its story get a subtle dashed highlight
+  on the sheet, with no label.  Editing a frame edits the whole
+  story, and typing past the end of one frame carries the editor into the
+  next.
+  **Separate from previous region** and **Stop continuation** split the story
+  again; **Text > Join frames** with two or more text frames selected
+  (Shift+click) joins their stories into one chain in reading order (page, y,
+  x), the first frame keeping the concatenated text, in one undo step.  **Duplicate**
+  or **Copy this region** on any text frame copies the
+  whole story as a new, independent text region (with no links) so the copy
+  can be edited on its own.
+  The PDF and exports print the story once.  A plot is
+  an X-Y graph with its x and y expressions drawn at the axes (click them to edit),
   automatic y limits, a line style, width, color and legend; double-click the
   graph for its card.
 - **A live table of contents** (**Insert > Table of contents**): the paper's
@@ -1183,8 +1257,12 @@ The layout right-aligns the left column, draws the `=`, and left-aligns the
 right column.  It is display-only.  Both `cases` and `align` export to the
 MathML table a browser renders and import back from it.
 
-A math region opens in 2D when its source parses.  Click a token (or inside a
-number for a character caret), type, and use:
+A math region opens in 2D when its source parses; a source that does not
+(an unfinished operator in an older paper, say) opens its linear source box
+instead, and Enter or clicking away commits it.  Closing the editor on a
+formula that still does not parse warns and keeps the editor open; the paper
+keeps its last valid source and Save refuses until the formula is fixed.
+Click a token (or inside a number for a character caret), type, and use:
 
 - `/`, `^`, `+`, `-`, `*`, `=` to wrap the selected term;
 - `a/b`, `x²`, `√`, `∫`, `∑`, matrix in the header for templates;
@@ -1260,7 +1338,9 @@ The dialog presents page dimensions and margins in millimetres; the document
 itself stores the sheet in PDF points, like every region coordinate, and the
 grid size in millimetres.  Type sizes are real points: an 11 pt style prints
 at 11 pt whatever the desktop's resolution or text scale, and the sheet shows
-the page at its physical size at 100 %.  The title sits at the top margin,
+the page at its physical size at 100 %.  Zooming in past the view scrolls
+the sheet horizontally and vertically instead of widening the window.  The
+title sits at the top margin,
 under the header and its rule.  `margin` is still written beside `margins` for a
 reader of the old format; `margin` on a `Document` reads the left margin and
 sets all four.

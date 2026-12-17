@@ -77,18 +77,19 @@ strokes the lines around the box `Pdf.frameRect` computes (`Pdf.frameBox`
 plus `frame.padding`, a formula's ink box or another region's placed
 rectangle).
 
-`Document.regionStyles` keeps custom reusable region styles (a frame plus an
-optional prose text style and alignment); `Document.defaultRegionStyles`
+`Document.regionStyles` keeps custom reusable **frame styles** only (borders,
+fill and padding; no text style or alignment); `Document.defaultRegionStyles`
 provides the built-ins *Title highlight*, *Note highlight* and *Code block*.
-`Document.regionStyleSpec` and `Document.regionStyleForRegion` feed the
-format bar's Region combo and the context-menu style submenu.
+`Document.regionStyleSpec` and `Document.regionStyleForRegion` compare the
+frame alone and feed the format bar's Frame combo and the context-menu frame
+style submenu.
 
 The region kinds are:
 
 | type | persisted fields |
 |---|---|
 | `math` | `source`, `nameStyles`, `numberStyles`, `evaluate` (`false` is display-only) |
-| `text` | `source`, `style` (a name from `textStyles`), `align`, `rich`; `toc` and `tocTitle` for a generated table of contents |
+| `text` | `source`, `style` (a name from `textStyles`), `align`, `rich`; `toc` and `tocTitle` for a generated table of contents; `id` and `next` for a linked continuation |
 | `data` | `source` (CSV text), `xcolumn`, `ycolumn`, `chart` |
 | `matrix` | `source`, `operation`, `right` |
 | `table` | `rows` (array of string arrays), `header`, `align`, `border`, `style` |
@@ -316,7 +317,45 @@ its PNG on the clipboard; a data region is its chart, not the table above.
 uses it once to give an old document its coordinates.  The PDF itself reads
 the geometry, so the sheet and `Pdf.write` share the coordinates rather than
 the map.
-A `pagebreak` region is an explicit blank page and exports as `\newpage`.
+A `pagebreak` region is a flow-layout page start and exports as `\newpage`.
+The application's geometry pages live in `document.pages` (`{ id }` in
+order): `Document.pageCount` is the larger of that list and the highest
+region page, `Document.addPage`/`removePage`/`movePage` shift or remap the later regions'
+`page` (and `movePage` reorders the `pages` list with its regions), and
+**Insert > New page** appends a page with the insertion crosshair on it
+instead of adding a hidden anchor.  In the **Pages** tab,
+`PaperRegions.insertPage` inserts a blank page before/after a thumbnail,
+`duplicatePage` clones that page's regions onto a new page (text copies its
+visible slice as a standalone story; tags and locks do not travel),
+`movePage` reorders pages, and `removePage` removes only an empty one.  Old geometry `pagebreak` anchors
+are still read, drawn by `SheetView.drawPageBreak`, and pruned by
+`Document.prunePageAnchors` once another region shares the page;
+`Latex.document` emits `\newpage` on a change of geometry page.
+`Document.repeatsOnFollowingPages` reads a region's display-only `repeat`
+flag, and `Document.repeatsOnPage` checks that the page is its own page or a
+later one, up to `repeatUntilPage` when set (default none): the region is
+drawn on its page and the pages after it, not before.  `SheetView.PageCanvas_Draw`
+draws it there on the sheet and `Pdf.drawPage` on the printed pages, at its
+own `x`/`y`, while it remains one selectable region on its home page and
+stays out of `Document.regionKey` and `Document.resultKey`.
+`Document.repeatUntilPageValue`/`repeatUntilPageOf` normalise and read the
+last page (0 = to the end), which `PaperProperties.applyRepeatUntil` edits and
+the status names (*repeats on following pages* or *repeats through page N*).
+A `repeatUntilPage` earlier than the region's page is raised to its page.  For
+a repeated text region, `Pdf.repeatedRegion` makes a per-page copy (from its
+`_flow` slice when it has one) with `{title}`, `{page}` and `{pages}` filled
+in like the header/footer; the document keeps the template.  **Region >
+Repeat on following pages** toggles the flag and **Until page** in Properties
+sets the end.  `SheetGeometry.snapContext` copies a repeated region's
+rectangle onto the drag's page only when it appears there, so a region on any
+page snaps to a visible repeated header, footer or rule.
+
+Text frames name a story in `document.stories`: `Document.syncStories` gives
+every text frame a `story` id, makes every linked chain share its head's
+story, keeps the head's legacy `source`/`rich` in step with it, and removes
+unused stories.  The serialized file writes the `pages` and `stories` lists
+beside the flat `regions` array, so older files keep opening and new files
+keep their legacy head text fields.
 A `separator` region is a horizontal rule; its flow height is 16 points and
 its LaTeX export is a `\rule`.
 
@@ -353,6 +392,48 @@ understand those stretched space segments, so editing a justified paragraph is
 the same as editing any other.  Pango has no Justify alignment; this is
 `Pdf.layoutMixedBlock`'s own.
 
+### `TextFlow.js`
+
+A text story may continue from one text frame to another by an explicit
+association: the first frame carries the whole `source`, and `id`/`next`
+strings name the chain (`Document.linkIdValue`; they are document-local like a
+group and stay out of the result key).  `TextFlow.resolve(document)` leaves
+`_flow` on every frame of a chain: `head`, `prev`, `next`, `start`, `end`,
+`last`, `fixed`, `overflow`, `rich` and `model` -- the slice of the story
+that belongs to that frame (`Rich.slice`).  Every frame but the last, and a
+frame with `heightMode: "fixed"`, is measured with
+`Pdf.textFitOffset(layout, geometry.height - inset.bottom)` so its fixed rect
+shows the lines that fit and its remainder starts the next frame (or sets
+`_flow.overflow` on a fixed last/standalone frame); the last auto frame shows
+the rest and `SheetEditor.fitSheetGeometry` lets only it change height.
+`SheetView.drawOverset` draws the red `+` of an overflowed frame and
+`PaperForm.regionWarning` reports *text does not fit this frame*.  `TextFlow.setStoryStyle` and `TextFlow.setStoryAlign` apply a style or
+alignment to every frame in a chain and return whether anything changed; the
+format bar (`PaperFormat.FmtStyle_Select`/`alignFromBar`), the context menu
+(`PaperContext.setTextAlign`) and the editor controls (`TextRegion`) all go
+through them.  Frame styles and the format painter do not touch text style or
+alignment.  `TextFlow.link`, `TextFlow.join` and the split keep the story's
+frames on the same style and alignment.  `link`, `unlinkBefore`/`unlinkAfter` and `detach`
+maintain the chain when a
+person associates frames, separates them or deletes one.  `TextFlow.join`
+takes two or more selected text frames (different stories), sorts them by
+reading order (page, y, x), concatenates their stories (converting rich/plain
+as needed, adding a newline only when neither side has one at the join) and
+wires all frames into one `id`/`next` chain, the first frame head; it refuses
+frames from the same chain, titles, a table of contents and locked frames.
+**Text > Join frames** in the context menu appears when two or more text
+frames are selected and calls it in one undo step (`tests/ui/textflow`).  `Pdf.textLayout` reads the
+frame's `_flow.model`, `Pdf.drawPage`/`exportOptions` resolve the chain before
+drawing, and `Latex`/`Mathml`/the outline write the story once from its head.
+`TextRegion` edits the full story through a frame window: `layout` slices the
+model for drawing and the caret/selection map between story and frame offsets;
+typing past a frame's end carries the editor into the next frame
+(`SheetEditor.textFlowChanged`).  `SheetView.storyHighlightIndices` returns
+the other frames of the story while a text frame is being edited or while
+text frames are selected, and `SheetView.drawStoryHighlight` draws a subtle
+dashed blue box around each of them on the sheet; it is screen-only, has no
+label, and the selected or edited frame keeps its own stronger box.
+
 ### `Rich.js`
 
 The source of a rich region is the file's: `**bold**`, `*italic*`,
@@ -388,7 +469,11 @@ builds the blocks from the model: a run of prose paragraphs is one block and
 each item a block of its own, indented by `Pdf.listIndent` with its bullet or
 number right aligned a `Pdf.markerGap` before its first character, so both
 kinds of list line up; each block knows its `start`..`end` in the model, and
-a numbered one counts its run.  Inline math uses the text style's size and
+a numbered one counts its run.  A text frame's `inset` narrows the laid-out
+column and offsets `layout.left`/`layout.top` (included by `drawText`,
+`textCaret`, `textIndexAt` and `textSelection`); `valign` adds a
+`layout.valign` offset that skips the spare height of a fixed frame, and the
+layout cache keys on both.  Inline math uses the text style's size and
 the paper's math fonts (`Pdf.inlineMathStyle`), with no color of its own so it
 follows the paragraph's colour.
 A table of contents is a text region with `toc: true`: one block per line,
@@ -412,6 +497,40 @@ sends the sidebar's palette buttons to that view's `paletteAction`, Enter or
 Apply writes `$…$` into the paragraph through `TextRegion.applyMath`, and
 Esc or Cancel leaves it as it was.  `TextEdit.mathForEdit` answers the
 formula under the selection or caret so a double-click reopens its source.
+
+### `PaperProperties.js`
+
+The third sidebar tab (**View > Properties**, `Ctrl+3`): `PaperForm` adds a
+`FrameHost` and `PaperProperties.build` makes its page and millimetre
+geometry SpinBoxes, a **Repeat on following pages** checkbox with **Until
+page** (`PaperProperties.applyRepeat`/`applyRepeatUntil`) and the selected
+region's controls,
+editing the selected region through
+`PaperProperties.applyField`/`applyPage` (display changes do not echo back
+into the paper while the panel fills).  For a text frame it resolves
+`TextFlow`, reports the story id, `frame N of M` and character count, and
+offers **Separate from previous region** and **Stop continuation** (with a
+hint that **Ctrl+Enter** splits the text into a new frame).
+It also edits a text frame's inner `inset` (in millimetres), **Auto height**
+against `heightMode: "fixed"` and the vertical alignment (`valign`); the
+height field is editable only for a fixed frame, and a fixed frame before the
+last stays fixed for the chain.  `PaperProperties.update` runs from
+`PaperForm.updateSelectionInfo` and when the tab opens.
+`SheetEditor.splitTextAtCaret` performs the **Ctrl+Enter** split: it ends
+the edit quietly (`finishSheetEdit(quiet)` so a pending typing burst and the
+split are one undo step), cuts the story model at the caret (inserting a
+newline at the cut when mid-paragraph), sizes the current frame to the lines
+before it, adds the new linked frame below (or at the next page) and reopens
+the editor at the start of the new frame.
+
+`GuidesForm` is the small **Guides settings…** dialog: baseline grid
+visibility and step plus a Remove button per custom guide; `GuidesForm.edit`
+works on copies and hands one result back to `PaperMenus`.
+`PaperMenus.MnuViewGuideSettings_Click` applies it.  **Show guides**
+(`guidesVisible`) hides them from the sheet and from `snapContext`.
+`PaperRegions.copyRegion` and `duplicateRegion` copy a text frame's whole
+story from the chain head as an independent standalone story, so editing the
+copy never changes the original.
 
 ### `Catalog.js`
 
@@ -1279,7 +1398,10 @@ library as a data region, and dropping a workbook does the same.  The icon
 toolbar below it uses names from the desktop icon theme
 (`document-save-symbolic`, `folder-open-symbolic`, `edit-undo-symbolic`, ...),
 with tooltips and the shortcuts the buttons declare; the app does not ship a
-stylesheet or draw its own glyphs.
+stylesheet or draw its own glyphs.  It is grouped left to right as File,
+Edit, Insert, then after the expanding spacer Calculate/Auto, Zoom and the
+Sidebar toggle; Insert function and Unit are only in the Insert menu and the
+palette, not duplicated on the toolbar.
 `tests/icons.sh` on this directory reports whether every declared icon is on
 the desktop and draws.
 
@@ -1329,11 +1451,12 @@ them when shown, not on every keystroke.  The divider is the `Split`'s and can
 be dragged; the width it is left at is kept in `Settings` (`sidebarWidth`) and
 put back when the sidebar is shown again, and hiding sets `Position` to `0`.
 The sheet's canvas is as wide as the sheet itself, not the view
-(`renderPageView`, again on `Form_Resize`): a `Scroller` hands its child its
-minimum width, so a minimum as wide as the view left the `Split` nothing to
-give and froze the divider.  The fixed surface is centred in the view and the
-scroller has the same grey as the desk, so the view is one colour and the page
-is centred.
+(`renderPageView`, again on `Form_Resize`).  `Scroll.Scrollbars` is `Both`:
+when zooming makes the sheet wider than the view the scroller gets a
+horizontal scrollbar and the window keeps its size, instead of asking its
+parent for room (which `Scrollbars: "Vertical"` would do).  The fixed
+surface is centred in the view while it fits and the scroller has the same
+grey as the desk, so the view is one colour and the page is centred.
 
 The document's array order is the stacking order: **Bring to front** and
 **Send to back** move the selected regions to its end or its start
@@ -1441,7 +1564,14 @@ the PDF print every line.  Explicitly placed text regions are not split.
 **A math region is edited where it is.**  Double-click moves its live view into
 a host over the sheet with the header, source box and preview hidden: what is
 left is the 2D editor, drawing the formula and its caret at the object's
-coordinates.  The sidebar's palette acts on it through
+coordinates.  When the source cannot be parsed -- an operator left without its
+right side in an older paper -- the host shows the linear source box instead
+(preview hidden, Enter or clicking away commits it), so the formula can be
+corrected and later double-clicks return to 2D.  An unfinished edit stays
+a draft in the view: `MathRegion.syncFromAst`/`Input_Change` do not write an
+unparseable source into the region or its history, and `SheetEditor.editingProblem`
+makes `finishSheetEdit` and `PaperFiles.save` warn and refuse until the formula
+parses, while autosave skips the draft.  The sidebar's palette acts on it through
 `MathRegion.paletteAction`.  Esc or a click elsewhere ends the edit and
 `rebuild` recreates the region views from the document.  The formula editor
 draws at the sheet's zoom, and the canvas and its hit tests are scaled with
@@ -1458,10 +1588,15 @@ body moves it (`Document.moveRegion`: the region stays on the page, and a
 formula or a paragraph, created as wide as the margin allows, keeps only the
 width it draws in -- the formula's ink, the paragraph's longest line,
 `Pdf.textNaturalWidth` -- when the page's edge comes close, so it can go
-right; then `Document.snapMove` draws its edges to the margins, the first
-line, the other regions and the squared paper within six screen pixels,
-twice that for a margin, unless Shift is held, and `snapGuides` draws the
-lines met; `snapContext` is computed once per drag), the handles resize the
+right; then `Document.snapMove` draws its edges to the margins, the other
+regions, the squared paper, the baseline grid and the custom page guides
+within six screen pixels (twice that for a margin, half for the grid), unless
+Shift is held, and `snapGuides` draws the lines met; `snapContext` is computed
+once per drag and carries the paper's `snap` switches, `guides` and
+`baselineGrid`).  `SheetView.drawGuides`/`drawBaselineGrid` draw the custom
+guides and baseline grid on the sheet only; they never print.  **View >
+Guides** adds/clears guides and toggles the baseline grid; **View > Snap**
+toggles each snap source.  The handles resize the
 selection: a plot or a text block keeps the bottom-right one (its right edge
 meets the margin and the other right edges, `Document.snapRight`), while an
 image shows eight, on its edges and corners, and either side or corner
@@ -1485,7 +1620,9 @@ edit closes one); each is `PaperForm.recordTextEdit`, which records the
 region's `source` and `rich`, and an Undo while the region is open puts the
 state back into the editor (`applyTextState`).  Data, matrix, solve, ODE, plot and 3D plot regions open their
 settings in a modal dialog on double-click.  A secondary click builds the sheet's
-context menu for the selected region.
+context menu for the selected region in `PaperContext.buildPageMenu`: immediate
+actions first, then Formula, Text, Format, alignment and Region submenus, and
+copy/duplicate/delete at the bottom.
 
 ### `MathLatex.js`
 
@@ -2128,14 +2265,22 @@ its place and scale and only the box remains.  Esc cancels.
 `TableForm` edits them one line per row with `|` between cells, plus header,
 alignment and style; the dialog updates the region and the paper re-measures
 it.  `RegionFormatForm` edits the selected region's (or regions') `frame`
-and reusable style with a live preview: a checkbox, width and colour for
-each side, an optional background fill, padding, presets and a style list
-with **Save style** / **Delete**.  `PaperContext.openRegionFrameDialog`
-snapshots the targets and previews every change on the sheet; Cancel
-restores them, while OK applies the frame (and any preset's text style and
-alignment) to every selected region in one undo step.  `PaperFormat` applies
-`Document.regionStyleSpec` from the format bar or context menu and carries
-**Copy region format** / **Paste region format** in `form.formatClipboard`.
+and reusable frame style with a live preview: a checkbox, width and colour for
+each side, an optional background fill, padding, presets and a frame style
+list with **Save style** / **Delete**.  `PaperContext.openRegionFrameDialog`
+snapshots the target frames and previews every change on the sheet; Cancel
+restores them, while OK applies the frame to every selected region in one undo
+step.  Text style and alignment are independent controls and the dialog never
+changes them.  `PaperFormat` applies `Document.regionStyleSpec` from the format
+bar or context menu and carries **Copy region format** / **Paste region
+format** (frame only) in `form.formatClipboard`.
+The format bar reads left to right as region controls first (text style and
+alignment), then selection controls (bold through link), then the formula's
+result format and precision, then the frame style and alignment buttons;
+`PaperPalette.updatePalette` enables each group from the selected/edited
+region; the frame combo offers **No frame** (clears a frame through
+`PaperFormat.clearRegionFrame`), `(custom)` only when a manual frame matches
+no saved style, and the frame styles.
 
 The sheet's furniture is the document's: `page` (size, orientation, width,
 height), `margins` (four), `header` and `footer` (enabled, text, alignment,
@@ -2161,11 +2306,32 @@ drew an 11 pt style at 14.7 pt and grew with the desktop's text scale.  The
 by 3/4; `Pdf.mathHeight` and `Pdf.mathBox` answer their size in points.  The
 sheet shows a point as 4/3 pixel at 100 % (`PaperForm.sheetZoom`), so a canvas
 on the sheet is at its own scale and the in-place math editor matches it.
+`Document.pageText` substitutes `{page}` and `{pages}` in a header, footer,
+watermark or repeated text: physical by default, or counting from
+`pageNumberStart` on the page `pageNumberFrom` (`pageNumberFromOf`/
+`pageNumberStartOf`, `pageNumberText`/`pageNumberCountText`), with earlier
+pages unnumbered (`showsPageNumberOn` false).  `hasPageNumberPlaceholder`
+recognises those two placeholders; before `pageNumberFrom`, `Pdf.drawChrome`
+skips page-number-bearing header, footer and watermark text (and the header
+rule when its header is skipped) while `{title}`-only text stays, and
+`Pdf.repeatedRegion` returns null for repeated text that uses them.
+`headerFromPage` and
+`footerFromPage` (`headerFromPageOf`/`footerFromPageOf`, each 1–9999,
+default 1) are independent: `showsHeaderOn` and `showsFooterOn` decide
+whether `Pdf.drawChrome` draws that element on a page, with the header's rule
+following the header.  Pages before each start omit only that element; a
+cover and a blank page can precede an index with a footer, while the header
+waits for the content.  Repeated regions and the watermark stay on every
+page unless hidden by numbering.  **File > Document properties…** edits both
+starts and the numbering start/first number in `DocumentForm`;
+`testHeaderFooterPages` pins the separate starts and physical numbering and
+`testPageNumberStart` pins `pageNumberFrom`/`pageNumberStart`.
 The header's text and rule are in the top margin (18 and 4 points above
-it); the title region starts at `margins.top` and the objects at
-`Document.contentTop` (10 points lower).  `Document.placeTitle` moves the
-objects below a title that would cover them, and a title saved at the old
-default (y 10, at the left margin) is placed again when the paper opens.
+it); the title region and every other object start at `margins.top`
+(`Document.contentTop` is that line, with no hidden offset).  `Document.placeTitle`
+moves the objects below a title that would cover them, and a title saved at
+the old default (y 10, at the left margin) is placed again when the paper
+opens.
 `Document.margin` is an
 accessor over the four margins, and old documents that only have `margin` are
 read into all four.  `Document.fitToPage` keeps a region on the sheet when the

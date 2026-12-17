@@ -2,6 +2,179 @@
 
 ## Unreleased
 
+- **Borders and text style are independent.**  **Borders and shading** now
+  edits and saves only the frame (borders, fill, padding); its reusable
+  region styles are **frame styles** only, with no `textStyle` or `align`.
+  The format bar combo is **Frame** and applies only the frame; its **No
+  frame** option clears borders, fill and padding without touching text
+  style (a manual frame with no saved match shows as *(custom)*).  The context
+  menu says **Apply frame style**; the format painter copies only the frame.
+  Text style and alignment remain in their own toolbar/Text controls and
+  story-wide propagation, and applying a frame style never changes them.
+  Covered by the updated `testRegionStyles`, `regionTools` and
+  `regionStyles` phases.
+- **Top toolbar grouped and deduplicated.**  The toolbar now reads left to
+  right as **File** (new/open/save/PDF), **Edit** (copy/paste/undo/redo/find),
+  **Insert** (math/text/plot/data/matrix/solve/ODE/new page), then after the
+  expanding spacer **Calculate/Auto**, **Zoom** and **Sidebar**.  The
+  duplicate `f(x)` and `kg` buttons were removed: Insert function and unit
+  remain in the Insert menu and the sidebar palette (and the matrix popover
+  anchors under the matrix toolbar button when the sidebar is hidden).
+  Covered by the new `toolbar` UI phase.
+- **Format bar grouped by scope.**  The format bar now puts the whole-region
+  text controls first (**FmtStyle** and the four alignment buttons), then a
+  separator and the selection controls (bold, italic, underline, strike,
+  super/subscript, lists, inline math, color, highlight and link), followed
+  by result format/precision and the frame style and alignment buttons.
+  Tooltips name the scope (*whole region* vs *selected text*).  Covered by
+  the `storyStyle` UI phase.
+- **Story style and alignment follow the whole story.**  Changing the text
+  style or alignment of any frame in a linked story now updates every frame
+  of that story, whether done from the format bar, the context menu's text
+  alignment or the editor controls; standalone frames are unchanged.
+  `TextFlow.setStoryStyle`/`setStoryAlign` implement it, and linking/joining
+  stories unifies all frames.  Covered by `testStoryStyleShared` and the new
+  `storyStyle` UI phase.
+- **Horizontal scrolling when zoomed in.**  The sheet's `Scroll` scroller now
+  allows both axes (`Scrollbars: "Both"`), so zooming a page wider than the
+  view shows a horizontal scrollbar and keeps the window size instead of
+  growing the window; zooming back drops the range.  Covered by the
+  `zoomScroll` UI phase.
+- **Optional page-numbering start.**  `Document properties` adds
+  `pageNumberFrom` (1–9999, default 1) and `pageNumberStart` (0–9999, default
+  1): numbering can start on page 3 with number 1, and `{pages}` becomes the
+  last page's number (6 on an 8-page paper starting on page 3 at 1).  Pages
+  before `pageNumberFrom` are unnumbered, so header, footer, watermark and
+  repeated text that use `{page}` or `{pages}` are skipped there while
+  title-only text stays; the header rule is skipped with its header.
+  Covered by `testPageNumberStart` and the `document` UI phase.
+- **Highlight the other frames of a story.**  Whenever a linked text frame
+  is selected or being edited in place, every other frame of the same story
+  gets a subtle dashed blue highlight on the sheet (no label or badge); the
+  selected or edited frame keeps its own stronger box, and a standalone
+  frame has no highlight.  The highlight is screen-only and clears when the
+  selection or editor moves elsewhere.  `SheetView.storyHighlightIndices`/
+  `drawStoryHighlight` implement it, covered by the extended `textflow` UI
+  phase.
+- **Join text frames.**  With two or more text frames selected
+  (Shift+click), the context menu's **Text > Join frames** concatenates their
+  stories into one manual chain in reading order (page, y, x): the first
+  frame keeps the whole text and the others become its continuations, with
+  one undo step.  Rich/plain text converts to the head's form and a newline
+  separates two stories only when neither side already has one.  Frames from
+  the same story, titles, a table of contents and locked frames are refused.
+  Covered by `testJoinTextFrames` and the extended `textflow` UI phase.
+- **Repeat a region on the following pages, with an optional end.**  The
+  context menu's **Repeat on following pages** toggles a display-only
+  `repeat: true` flag: a region on page 2 shows on pages 2, 3, … and never
+  before its own page, so a logo, rule or custom footer simply starts where
+  it is placed.  When on, the **Properties** tab shows **Until page**
+  (`repeatUntilPage`, 1–9999; 0 = last page) to stop it on a chosen page.
+  Pages where it does not appear do not draw or snap to it, and the status
+  reads *repeats on following pages* or *repeats through page N*.  Covered
+  by `testRepeatFollowingPages` and the extended `repeatPage` UI phase.
+- **Snap to repeated regions.**  A region repeated on following pages is a
+  snap target on every page where it appears (`SheetGeometry.snapContext`
+  copies its rectangle to the page being edited), and the status bar marks
+  the selected repeated region.  Covered by the extended `repeatPage` UI
+  phase.
+- **Header and footer start pages.**  `Document properties` now edits
+  `headerFromPage` and `footerFromPage` separately (1–9999, default 1).
+  Pages before a start omit that element (and the header's rule with the
+  header): a cover (page 1), a blank page (2) or front matter can come before
+  an index whose footer starts on page 3 while the header starts on content
+  page 4.  Page numbers stay physical (`{page}` is the sheet number and
+  `{pages}` the total) and watermark and repeated regions stay independent.
+  Covered by `testHeaderFooterPages` and the `document` UI phase.
+- **Show/hide guides and whole-story region copy/duplicate.**  **View >
+  Guides > Show guides** toggles `guidesVisible`; hidden guides are not drawn
+  and do not snap.  **Duplicate** and **Copy this region** on any text frame
+  (including a continuation frame) copy the whole story from its head into an
+  independent standalone text region; editing the copy never edits the
+  original story.  Covered by `testGuidesAndSnap`, `guides`, `framePanel` and
+  `storyDup`.
+- **Custom guides, baseline grid and per-source snapping.**  A paper keeps
+  `guides` (`{ axis, at }` in points), `baselineGrid` (`{ show, step }`) and
+  `snap` (`{ margins, objects, grid, guides }`).  **View > Guides** toggles
+  the screen-only baseline grid, adds a vertical or horizontal guide at a
+  millimetre position, and clears guides; **Guides settings…** opens a compact
+  `GuidesForm` to edit the baseline step and remove individual guides;
+  **View > Snap** switches margins, regions, grid-and-baseline and guides
+  independently.  `Document.snapMove`
+  and `snapRight` snap edges to custom guides, and the baseline grid adds
+  horizontal candidates; `SheetView` draws guides as dashed cyan lines and
+  the baseline grid faintly inside the margins; neither prints.  Covered by
+  `testGuidesAndSnap` and the `guides` UI phase.
+- **Page operations in the Pages tab.**  Each page thumbnail now has compact
+  **Before** / **After** (insert a blank page there), **↑** / **↓** (move the
+  page), **⧉** (duplicate the page with its regions) and, for an empty page,
+  **×** (remove it).  `Document.movePage` reorders `pages` and renumbers every
+  region's `page`; `PaperRegions.duplicatePage` clones the page's non-pagebreak
+  regions, copying each text frame's visible slice as a standalone story and
+  dropping tags, locks, groups and links from the copy.  Covered by
+  `testPagesAndStories` and the `pagesOps` UI phase.
+- **Text frame inset, fixed height and overflow.**  A text frame may carry
+  `inset: { top, right, bottom, left }` in points: the column narrows and the
+  text draws, measures and maps its caret/selection inside the padding.
+  `heightMode: "fixed"` keeps a frame's height (by default standalone and the
+  last frame grow with their text); when a fixed frame cannot hold all its
+  story, `TextFlow` slices what fits and records `overflow`, the sheet shows
+  the red **+** (`SheetView.drawOverset`) and the status/Problems report
+  *text does not fit this frame*.  `valign: "middle"|"bottom"` places short
+  text inside a fixed-height frame.  The **Properties** tab edits the four
+  inset sides in millimetres, toggles **Auto height**, and picks the vertical
+  alignment; frame keys stay out of evaluation.  Covered by
+  `testTextFrameOptions`, `framePanel` and `textflow`.
+- **A Properties sidebar tab for the selected frame.**  **View > Properties**
+  (`Ctrl+3`) opens a third sidebar tab: its page and X/Y/width/height in
+  millimetres are editable (height only where the frame has its own height,
+  not where it follows its content); for a text frame it reports the story
+  id, `frame N of M` and character count, and offers **Separate from previous
+  region** and **Stop continuation**.  `PaperProperties.js` builds and updates
+  the controls from the selection.  Covered by the `framePanel` UI phase and
+  the extended `textflow` phase.
+- **Ctrl+Enter while editing splits a text story into a new frame.**  The
+  caret cuts the story model: the current frame keeps the text before it and
+  is sized to those lines; a new frame of the same story takes the rest,
+  placed below on the same page or at the next page, and the editor reopens
+  at the start of the new frame.  A caret inside a paragraph inserts a newline
+  at the cut; a caret at a paragraph or frame boundary keeps the text
+  unchanged.  The new frame links into the chain with `id`/`next` and keeps
+  the story (`TextFlow` slices remain exact).  The editor stops quietly before
+  the split so a pending typing burst and the split are one undo step
+  (`finishSheetEdit(quiet)`).  The context menu's **Continue in** target
+  picker and the Properties panel's target chooser were removed: split while
+  editing instead; **Separate from previous region** and **Stop continuation**
+  remain.  Covered by the rewritten `textflow` UI phase and the mid-paragraph
+  split + single Undo in `framePanel`.
+- **The top margin is the one content line.**  `Document.contentTop` is now
+  `margins.top` (no hidden 10 pt offset under the header rule): every region,
+  title included, starts on the visible top margin line when placed or
+  flowed, and `Document.snapMove` has a single top-margin candidate for all
+  regions.  Old files keep their stored coordinates; the migration only
+  affects flow-placed papers and new regions.
+- **Explicit pages and text stories in the document model.**  A paper now
+  keeps a `pages` list (`{ id }` in order) and a `stories` list
+  (`{ id, source, rich }`); every text frame names its story with `story`, and
+  a linked chain shares its head's story.  `Document.syncStories` keeps the
+  legacy head `source`/`rich` fields in step and drops unused stories, so old
+  files still open and exports keep working.  **Insert > New page** appends an
+  explicit page and leaves the insertion crosshair on it (no hidden
+  `pagebreak` region), `Document.addPage`/`removePage` shift later regions'
+  page numbers, and the Pages tab offers **Remove page** for an empty page.
+  Old flow `pagebreak` regions and geometry anchors are still read and pruned.
+  Covered by `testPagesAndStories`, the updated `pagebreak` UI phase and
+  `pages.sh`.
+- **An unreadable formula can be edited again, and is never saved invalid.**
+  A formula left with an unfinished operator (`x ^ 2 * 2 * `) failed to parse,
+  and double-clicking it did nothing, so the error could not be corrected on
+  the sheet.  `SheetEditor.startSheetEdit` now opens the linear source box for
+  a source `MathAst` cannot read (preview hidden, Enter or clicking away
+  commits it); once it parses, double-click returns to the 2D editor.  An
+  unfinished draft stays in the editor: `MathRegion.syncFromAst`/`Input_Change`
+  keep the last valid source in the document and history, closing the editor
+  or saving warns (`SheetEditor.editingProblem`) and keeps the editor open,
+  and autosave skips the draft.  Covered by the `badFormula` UI phase.
 - **Snippets, separators, protected regions and a default result format.**
   **Region > Save selection as snippet…** and the region context menu save the
   selected regions under a name and optional description in Settings;
@@ -42,6 +215,49 @@
   equation format dialogs.  Every command and item name is unchanged.
   The duplicate **Help > Function reference…** entry was also removed;
   **Insert > Function…** remains the function catalogue and inserter.
+- **The region context menu is organized into submenus.**  The top keeps the
+  immediate actions (edit/settings, Show steps, What is this?, copy result)
+  and the rest follows the menu bar's grouping: **Formula** (result format,
+  display only, linear source, LaTeX/MathML import, conversion, pick for
+  copy and matrix/function tools), **Text** (text styles, character format,
+  lists, color and alignment), **Format** (borders/shading, region format
+  copy/paste and region styles), **Align nearby regions** / **Align and
+  distribute regions**, and **Region** (tag, move to page, save snippet,
+  protect).  Copy, duplicate and delete stay at the bottom.  Every action
+  and menu item name is unchanged, just nested.
+- **New page is visible and becomes the page's content.**  **Insert > New
+  page** (and the toolbar button) adds a blank page after the last one and
+  draws it as a dashed **New page** marker at the top of the page while it is
+  empty; the marker can be clicked and selected, its context menu and Delete
+  remove the empty page, and the status says *click or type to insert*.
+  Inserting it always targets the page after the last one (ignoring a
+  crosshair on another page) and leaves the insertion crosshair below the
+  marker.  Once a region lands on the page, `Document.prunePageAnchors`
+  drops the `pagebreak` anchor: the page is kept by the region's own `page`,
+  so there is nothing to clean up afterwards.  `Latex.document` now emits
+  `\newpage` when the geometry changes page, so removing the anchor does not
+  lose the page break in LaTeX; the PDF still omits the marker.  The file
+  format keeps `pagebreak` for flow documents.  Covered by the extended
+  `testPageBreak` and the `pagebreak` UI phase.
+- **A text region can continue in another text region.**  A text frame's
+  story is stored once and linked frames share it; the first frame shows the
+  lines that fit and only the last frame grows.  The fixed frame before the
+  last can be resized in height and width like a placed box, so the person
+  chooses how many lines it holds.  This works across pages or side-by-side
+  columns and is a manual split (**Ctrl+Enter** while editing, see above),
+  not an automatic page break.  Editing either frame
+  edits the whole story, caret/selection offsets map through the frame window
+  and typing past the end of a frame moves the editor to the next one; rich
+  marks, inline math and links continue unchanged.  **Separate from previous
+  region** and **Stop continuation** split the story, deleting a frame heals
+  the chain, and copied pasted/snippeted frames drop their link fields.  The
+  new `TextFlow` library module resolves the chains (`Rich.slice`,
+  `Pdf.textFitOffset`), while `Pdf`/`Latex`/`Mathml` draw the story once and
+  export the geometry page break.  The chain caches its key, parsed model and
+  whole-block layout, finds the cut with one `Text.IndexAt` query per partial
+  block, and reuses each frame's layout between fitting and drawing, so
+  resizing or typing in a long story stays responsive.  Covered by
+  `testTextFlow` and the `textflow` UI phase.
 - **Region formatting tools.**  Borders and shading now previews live on the
   sheet (Cancel restores, OK is one undo step), adds a **padding** field
   (`frame.padding`, 0–24 pt around the content), preset buttons (Highlighted
