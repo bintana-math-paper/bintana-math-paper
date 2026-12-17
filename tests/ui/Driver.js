@@ -249,6 +249,25 @@ function* phaseCommands(form) {
     if (plotIndex < 0) return;
     yield* clickRegion(form, plotIndex, 3);
     eq("a right click selects the plot", form.pageSelection, plotIndex);
+    const plotBox = form.sheetRect(plotIndex);
+    const plotHandles = [
+        [plotBox.x, plotBox.y, "nw"],
+        [plotBox.x + plotBox.width / 2, plotBox.y, "n"],
+        [plotBox.x + plotBox.width, plotBox.y, "ne"],
+        [plotBox.x + plotBox.width, plotBox.y + plotBox.height / 2, "e"],
+        [plotBox.x + plotBox.width, plotBox.y + plotBox.height, "se"],
+        [plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height, "s"],
+        [plotBox.x, plotBox.y + plotBox.height, "sw"],
+        [plotBox.x, plotBox.y + plotBox.height / 2, "w"]
+    ];
+    let plotGrips = "";
+    for (const entry of plotHandles) {
+        const got = form.sheetHandleAt(entry[0], entry[1]);
+        if (got !== entry[2])
+            plotGrips += entry[2] + "=" + got + " ";
+    }
+    check("a plot offers all eight resize handles", plotGrips === "",
+          plotGrips);
     check("the plot menu offers Iterated integral in both orders",
           !!form.MnuCtxIntegralY && !!form.MnuCtxIntegralX,
           "missing MnuCtxIntegralY/X");
@@ -2113,6 +2132,83 @@ function* phaseGuides(form) {
     region.x = 100;
     region.width = 200;
     region.y = 200;
+    form.fitSheetGeometry();
+    form.renderPageView();
+    yield;
+
+    /* Text regions get the corner and side grips too: auto-height prose
+     * keeps the four corners and left/right edges, while fixed-height text
+     * also gets the top and bottom middle grips. */
+    const autoBox = form.sheetRect(index);
+    const autoChecks = [
+        [autoBox.x, autoBox.y, "nw"],
+        [autoBox.x + autoBox.width, autoBox.y, "ne"],
+        [autoBox.x + autoBox.width, autoBox.y + autoBox.height, "se"],
+        [autoBox.x, autoBox.y + autoBox.height, "sw"],
+        [autoBox.x, autoBox.y + autoBox.height / 2, "w"],
+        [autoBox.x + autoBox.width, autoBox.y + autoBox.height / 2, "e"],
+        [autoBox.x + autoBox.width / 2, autoBox.y, null]
+    ];
+    let autoGrips = "";
+    for (const entry of autoChecks) {
+        const got = form.sheetHandleAt(entry[0], entry[1]);
+        if (got !== entry[2])
+            autoGrips += entry[2] + "=" + got + " ";
+    }
+    check("auto-height text offers corner and side handles", autoGrips === "",
+          autoGrips);
+
+    /* Resizing from the left snaps the left edge to the guide at 200. */
+    region.x = 250;
+    region.width = 200;
+    region.y = 200;
+    form.renderPageView();
+    yield;
+    const leftBox = form.sheetRect(index);
+    const leftMidY = leftBox.y + leftBox.height / 2;
+    form.PageCanvas_MouseDown(leftBox.x, leftMidY, 1, false, false);
+    form.PageCanvas_MouseMove(leftBox.x - 46 * zoom, leftMidY, 1, false, false);
+    form.PageCanvas_MouseUp(leftBox.x - 46 * zoom, leftMidY, 1, false, false);
+    yield;
+    check("resizing text from the left snaps its edge to the guide",
+          Math.abs(region.x - 200) < 0.6 &&
+          Math.abs(region.x + region.width - 450) < 0.6,
+          JSON.stringify([region.x, region.width]));
+
+    /* A fixed-height text frame exposes the top/bottom grips and its bottom
+     * edge snaps to the horizontal guide at 300. */
+    region.x = 100;
+    region.width = 200;
+    region.y = 200;
+    region.height = 80;
+    region.heightMode = "fixed";
+    form.renderPageView();
+    yield;
+    const fixedBox = form.sheetRect(index);
+    const fixedMidX = fixedBox.x + fixedBox.width / 2;
+    check("fixed-height text offers top and bottom handles",
+          form.sheetHandleAt(fixedMidX, fixedBox.y) === "n" &&
+          form.sheetHandleAt(fixedMidX, fixedBox.y + fixedBox.height) === "s",
+          form.sheetHandleAt(fixedMidX, fixedBox.y) + "/" +
+          form.sheetHandleAt(fixedMidX, fixedBox.y + fixedBox.height));
+    form.PageCanvas_MouseDown(fixedMidX, fixedBox.y + fixedBox.height, 1,
+                              false, false);
+    form.PageCanvas_MouseMove(fixedMidX,
+                              fixedBox.y + fixedBox.height + 23 * zoom, 1,
+                              false, false);
+    form.PageCanvas_MouseUp(fixedMidX,
+                            fixedBox.y + fixedBox.height + 23 * zoom, 1,
+                            false, false);
+    yield;
+    check("resizing a fixed text frame from the bottom snaps to the guide",
+          region.y === 200 && Math.abs(region.height - 100) < 0.6 &&
+          Math.abs(region.y + region.height - 300) < 0.6,
+          JSON.stringify([region.y, region.height]));
+    delete region.heightMode;
+    region.x = 100;
+    region.width = 200;
+    region.y = 200;
+    form.fitSheetGeometry();
     form.renderPageView();
     yield;
 

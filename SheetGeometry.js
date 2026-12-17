@@ -406,37 +406,57 @@ export class SheetGeometry {
                 region.type === "separator");
     }
 
-    /* The resize grips of the selected region: an image gets the eight
-     * that let either side or corner move; the rest keep the bottom-right
-     * one until they have a meaning for a free top and left edge. */
-    static sheetHandleAt(form, x, y) {
-        if (form.pageSelection < 0)
-            return null;
-        const region = form.file.document.regions[form.pageSelection];
-        if (!form.sheetResizable(region))
-            return null;
-        const rect = form.sheetRect(form.pageSelection);
+    /* Whether a text frame keeps a height the person resizes: a fixed-height
+     * frame or one before the last of a linked story.  The last auto-height
+     * frame (and standalone prose) only follows its wrapped text instead. */
+    static fixedTextHeight(form, index) {
+        const region = form.file.document.regions[index];
+        if (!region || region.type !== "text")
+            return false;
+        return region.heightMode === "fixed" ||
+               !!(region._flow && !region._flow.last) ||
+               (typeof TextFlow !== "undefined" &&
+                TextFlow.nextIndex(form.file.document, index) >= 0);
+    }
+
+    /* The resize grips of the selected region, in sheet pixels.  All
+     * resizable regions get the eight around their box; auto-height text
+     * leaves out the top and bottom middle grips, since its height follows
+     * the wrapped text.  Corners come first so a small region still answers
+     * its corner rather than the nearby edge midpoint. */
+    static sheetHandlePoints(form, index) {
+        const region = form.file.document.regions[index];
+        if (!region || !SheetGeometry.sheetResizable(form, region))
+            return [];
+        const rect = form.sheetRect(index);
         if (!rect)
-            return null;
-        const tolerance = 8;
-        if (region.type !== "image") {
-            return Math.abs(x - (rect.x + rect.width - 1)) <= tolerance &&
-                   Math.abs(y - (rect.y + rect.height - 1)) <= tolerance
-                   ? "se" : null;
-        }
+            return [];
         const midX = rect.x + rect.width / 2;
         const midY = rect.y + rect.height / 2;
         const handles = [
             { name: "nw", x: rect.x, y: rect.y },
-            { name: "n",  x: midX,   y: rect.y },
             { name: "ne", x: rect.x + rect.width, y: rect.y },
-            { name: "e",  x: rect.x + rect.width, y: midY },
             { name: "se", x: rect.x + rect.width,
                           y: rect.y + rect.height },
-            { name: "s",  x: midX,   y: rect.y + rect.height },
             { name: "sw", x: rect.x, y: rect.y + rect.height },
+            { name: "n",  x: midX,   y: rect.y },
+            { name: "e",  x: rect.x + rect.width, y: midY },
+            { name: "s",  x: midX,   y: rect.y + rect.height },
             { name: "w",  x: rect.x, y: midY }
         ];
+        if (region.type === "text" &&
+            !SheetGeometry.fixedTextHeight(form, index))
+            return handles.filter((handle) =>
+                handle.name !== "n" && handle.name !== "s");
+        return handles;
+    }
+
+    static sheetHandleAt(form, x, y) {
+        if (form.pageSelection < 0)
+            return null;
+        const handles = SheetGeometry.sheetHandlePoints(form,
+                                                        form.pageSelection);
+        const tolerance = 8;
         for (let i = 0; i < handles.length; i++)
             if (Math.abs(x - handles[i].x) <= tolerance &&
                 Math.abs(y - handles[i].y) <= tolerance)

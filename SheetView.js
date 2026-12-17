@@ -219,19 +219,9 @@ export class SheetView {
             p.Stroke();
             if (index !== form.pageSelection || !form.sheetResizable(region))
                 continue;
-            const midX = rect.x + rect.width / 2;
-            const midY = rect.y + rect.height / 2;
-            const grips = region.type === "image"
-                ? [[rect.x, rect.y], [midX, rect.y],
-                   [rect.x + rect.width, rect.y],
-                   [rect.x + rect.width, midY],
-                   [rect.x + rect.width, rect.y + rect.height],
-                   [midX, rect.y + rect.height],
-                   [rect.x, rect.y + rect.height],
-                   [rect.x, midY]]
-                : [[rect.x + rect.width, rect.y + rect.height]];
+            const grips = SheetGeometry.sheetHandlePoints(form, index);
             for (let g = 0; g < grips.length; g++) {
-                const gx = grips[g][0] - 4, gy = grips[g][1] - 4;
+                const gx = grips[g].x - 4, gy = grips[g].y - 4;
                 p.Color = "#ffffff";
                 p.Rectangle(gx, gy, 9, 9);
                 p.Fill();

@@ -447,29 +447,57 @@ export class SheetInput {
             top = Math.min(bottom - 60, resize.y + dy);
         if (handle.indexOf("s") >= 0)
             bottom = Math.max(top + 60, resize.y + resize.height + dy);
-        if (!shift && handle.indexOf("e") >= 0) {
+        /* A linked text frame before the last has a fixed box the person
+         * resizes to choose how many lines it takes, and a fixed-height
+         * standalone does too; the last auto-height frame follows its text,
+         * so only its width changes. */
+        const resizeHeight = region.type !== "text" ||
+            SheetGeometry.fixedTextHeight(form, resize.index);
+        if (!shift) {
             if (!resize.snap)
                 resize.snap = form.snapContext(resize.index);
             const out = Document.frameOutsets(region);
-            const snap = Document.snapRight(right + out.right, resize.snap);
-            if (snap.guide !== null) {
-                right = Math.max(left + 80, snap.right - out.right);
-                form.snapGuides = { page: resize.page,
-                                    guides: [{ axis: "x", at: snap.guide }] };
+            const guides = [];
+            if (handle.indexOf("e") >= 0) {
+                const snap = Document.snapEdge("right", right + out.right,
+                                               resize.snap);
+                if (snap.guide !== null) {
+                    right = Math.max(left + 80, snap.at - out.right);
+                    guides.push({ axis: "x", at: snap.guide });
+                }
             }
+            if (handle.indexOf("w") >= 0) {
+                const snap = Document.snapEdge("left", left - out.left,
+                                               resize.snap);
+                if (snap.guide !== null) {
+                    left = Math.min(right - 80, snap.at + out.left);
+                    guides.push({ axis: "x", at: snap.guide });
+                }
+            }
+            if (resizeHeight && handle.indexOf("n") >= 0) {
+                const snap = Document.snapEdge("top", top - out.top,
+                                               resize.snap);
+                if (snap.guide !== null) {
+                    top = Math.min(bottom - 60, snap.at + out.top);
+                    guides.push({ axis: "y", at: snap.guide });
+                }
+            }
+            if (resizeHeight && handle.indexOf("s") >= 0) {
+                const snap = Document.snapEdge("bottom", bottom + out.bottom,
+                                               resize.snap);
+                if (snap.guide !== null) {
+                    bottom = Math.max(top + 60, snap.at - out.bottom);
+                    guides.push({ axis: "y", at: snap.guide });
+                }
+            }
+            if (guides.length)
+                form.snapGuides = { page: resize.page, guides: guides };
         }
         const nextLeft = Math.round(left), nextRight = Math.round(right);
         const nextTop = Math.round(top), nextBottom = Math.round(bottom);
         region.x = nextLeft;
         region.width = Math.max(1, nextRight - nextLeft);
-        /* A linked text frame before the last has a fixed box the person
-         * resizes to choose how many lines it takes; only the last frame
-         * follows its text height.  Standalone prose still fits its text. */
-        const frameHeight = region.type === "text" &&
-            ((region._flow && !region._flow.last) ||
-             (typeof TextFlow !== "undefined" &&
-              TextFlow.nextIndex(form.file.document, resize.index) >= 0));
-        if (region.type !== "text" || frameHeight) {
+        if (resizeHeight) {
             region.y = nextTop;
             region.height = Math.max(1, nextBottom - nextTop);
         }

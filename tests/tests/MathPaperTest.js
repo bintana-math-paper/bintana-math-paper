@@ -7384,6 +7384,28 @@ class MathPaperTest extends Test {
                 "a resized right edge meets a vertical guide");
         context.snap.guides = false;
         this.Eq(Document.snapRight(138, context).guide, null);
+        /* Resizing any side uses the same edges around the box. */
+        const edgeContext = {
+            page: { width: 595.28, height: 841.89 },
+            margins: { top: 48, right: 48, bottom: 48, left: 48 },
+            threshold: 6,
+            snap: { margins: true, objects: true, guides: true },
+            guides: [{ axis: "x", at: 140 }, { axis: "y", at: 60 }],
+            others: [{ x: 120, y: 200, width: 100, height: 30 }]
+        };
+        this.Eq(Document.snapEdge("left", 50, edgeContext).at, 48,
+                "a resized left edge meets the left margin");
+        this.Eq(Document.snapEdge("left", 138, edgeContext).at, 140,
+                "a resized left edge meets a vertical guide");
+        this.Eq(Document.snapEdge("left", 138, edgeContext).guide, 140);
+        this.Eq(Document.snapEdge("top", 62, edgeContext).at, 60,
+                "a resized top edge meets a horizontal guide");
+        this.Eq(Document.snapEdge("top", 50, edgeContext).at, 48,
+                "a resized top edge meets the top margin");
+        this.Eq(Document.snapEdge("bottom", 232, edgeContext).at, 230,
+                "a resized bottom edge meets another region's bottom");
+        this.Eq(Document.snapEdge("bottom", 795, edgeContext).at, 841.89 - 48,
+                "a resized bottom edge meets the bottom margin");
     }
 
     testTextFrameOptions() {
