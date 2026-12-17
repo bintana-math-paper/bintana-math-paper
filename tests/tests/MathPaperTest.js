@@ -596,6 +596,12 @@ class MathPaperTest extends Test {
                    "distlines,projectpointline,projectpointplane," +
                    "intersectlineplane",
                    "the worked topic lists its operations");
+        this.Check(Worked.topics.precalculus.operations.join(",") ===
+                   "midpoint,slope,distance,completesquare",
+                   "the precalculus topic lists its operations");
+        this.Check(Worked.topics.algebra.operations.join(",") ===
+                   "partialfractions,trigexpand",
+                   "the algebra topic lists its operations");
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
             return;
@@ -12234,7 +12240,15 @@ class MathPaperTest extends Test {
             ["distlines(linedir([0, 0, 0], [1, 0, 0]), linedir([0, 2, 0], [1, 0, 0])) =", "2", ""],
             ["projectpointline([1, 2], line([0, 0], [1, 1])) =", "3 ∕ 2", ""],
             ["projectpointplane([1, 1, 1], planen([0, 0, 0], [1, 0, 0])) =", "0  1  1", ""],
-            ["intersectlineplane(linedir([0, 0, 1], [0, 0, 1]), planen([0, 0, 0], [0, 0, 1])) =", "0  0  0", ""]
+            ["intersectlineplane(linedir([0, 0, 1], [0, 0, 1]), planen([0, 0, 0], [0, 0, 1])) =", "0  0  0", ""],
+            ["midpoint([1, 2], [3, 4]) =", "2  3", ""],
+            ["slope([1, 2], [4, 6]) =", "1.333333333", ""],
+            ["slope([1, 2], [1, 4]) =", null, "the line is vertical"],
+            ["distance([0, 0], [3, 4]) =", "5", ""],
+            ["completesquare(x^2 + 4*x + 1, x) =", "(x + 2)² − 3", ""],
+            ["completesquare(2*x^2 - 8*x + 5, x) =", "2(x − 2)² − 3", ""],
+            ["partialfractions((x + 1)/(x^2 - 1), x) =", "1 ∕ (x − 1)", ""],
+            ["trigexpand(cos(x + y)) =", "cos(x) ⋅ cos(y) − sin(x) ⋅ sin(y)", ""]
         ];
         for (const entry of sources)
             this.math(document, entry[0]);
@@ -12257,7 +12271,8 @@ class MathPaperTest extends Test {
                             "linedir", "plane", "planen", "lineeq", "lineeqd",
                             "planeeq", "distpointline", "distpointplane",
                             "distlines", "projectpointline", "projectpointplane",
-                            "intersectlineplane"]) {
+                            "intersectlineplane", "midpoint", "slope", "distance",
+                            "completesquare", "partialfractions", "trigexpand"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

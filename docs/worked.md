@@ -62,6 +62,10 @@ direction information of `grad` is `grad` plus `norm` and the direction
 stateful `Line`/`Plane` objects): `line`, `linedir`, `plane`, `planen`,
 `lineeq`, `lineeqd`, `planeeq`, `distpointline`, `distpointplane`, `distlines`,
 `projectpointline`, `projectpointplane` and `intersectlineplane`; a line is
-`[point; direction]` and a plane `[point; normal]`.  New operations are added
+`[point; direction]` and a plane `[point; normal]`.  The Precalculus topic adds `midpoint`, `slope`, `distance` and
+`completesquare`; the Algebra topic adds `partialfractions` and `trigexpand`.
+The other Basics operations (`factor`, `expand`, `simplify`, `solve`, `gcd`,
+`lcm`, `mod`, `normal`) are core operations already; their chains come from
+giac-flow's Show steps where the engine has them.  New operations are added
 here with their answer checks, formula cards, Catalog entries and tests, not
 as giac-flow student commands.
