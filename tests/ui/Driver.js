@@ -2532,6 +2532,40 @@ function* phaseRegions(form) {
     eq("the separator has its label", form.regionLabel(separator), "Separator");
     eq("the separator measures 16 points in flow", Pdf.height({ type: "separator" }), 16);
 
+    /* Pasting anchors at the clicked sheet point instead of below the
+     * original: a left click arms the crosshair, a right click its menu. */
+    const payload = Document.regionPayload(form.file.document.regions[index]);
+    const pasteCount = form.file.document.regions.length;
+    const blankLeft = canvasPoint(form, 1, 100, 360);
+    form.PageCanvas_MouseDown(blankLeft.x, blankLeft.y, 1, false, false);
+    form.PageCanvas_MouseUp(blankLeft.x, blankLeft.y, 1, false, false);
+    yield;
+    form.pasteTextPayload(payload);
+    yield;
+    const firstPasted = form.file.document.regions[pasteCount];
+    check("a pasted region lands at the clicked sheet point",
+          !!firstPasted && firstPasted.page === 1 &&
+          Math.abs(firstPasted.x - 100) < 0.01 &&
+          Math.abs(firstPasted.y - 360) < 0.01,
+          firstPasted ? JSON.stringify([firstPasted.page, firstPasted.x,
+                                        firstPasted.y]) : "none");
+    const pasteCount2 = form.file.document.regions.length;
+    const blankRight = canvasPoint(form, 1, 150, 440);
+    form.PageCanvas_MouseDown(blankRight.x, blankRight.y, 3, false, false);
+    form.PageCanvas_MouseUp(blankRight.x, blankRight.y, 3, false, false);
+    yield;
+    check("right-clicking blank sheet offers Paste a region",
+          !!form.MnuCtxPaste, form.Status.Text);
+    form.pasteTextPayload(payload);
+    yield;
+    const secondPasted = form.file.document.regions[pasteCount2];
+    check("a paste from the context menu lands at its right-click",
+          !!secondPasted && secondPasted.page === 1 &&
+          Math.abs(secondPasted.x - 150) < 0.01 &&
+          Math.abs(secondPasted.y - 440) < 0.01,
+          secondPasted ? JSON.stringify([secondPasted.page, secondPasted.x,
+                                         secondPasted.y]) : "none");
+
     yield* clickRegion(form, index, 3);
     check("the context menu offers Protect region",
           !!form.MnuCtxProtect, form.Status.Text);

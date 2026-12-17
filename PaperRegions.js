@@ -435,11 +435,46 @@ export class PaperRegions {
         }
     }
 
+    /* The last click on the sheet: the insertion crosshair first (left click
+     * on a blank spot), then the point recorded by a right-click menu. */
+    static pasteTarget(form) {
+        const at = form.session.insert || form.session.pointer;
+        return at ? { page: at.page, x: at.x, y: at.y } : null;
+    }
+
     static pastePoint(form) {
-        if (form.session.insert)
-            return { page: form.session.insert.page,
-                     x: form.session.insert.x, y: form.session.insert.y };
-        return form.dropPoint();
+        return PaperRegions.pasteTarget(form) || form.dropPoint();
+    }
+
+    /* Lay pasted regions out around the clicked point, preserving their
+     * relative positions; each stays inside its page. */
+    static placePasted(form, regions, at) {
+        let minX = Infinity, minY = Infinity, basePage = Infinity;
+        for (let i = 0; i < regions.length; i++) {
+            const geometry = Document.geometryOf(regions[i]);
+            if (!geometry)
+                continue;
+            minX = Math.min(minX, geometry.x);
+            minY = Math.min(minY, geometry.y);
+            basePage = Math.min(basePage, geometry.page);
+        }
+        if (minX === Infinity || basePage === Infinity)
+            return false;
+        const page = form.pageSize();
+        for (let i = 0; i < regions.length; i++) {
+            const geometry = Document.geometryOf(regions[i]);
+            if (!geometry)
+                continue;
+            const x = Math.max(0, Math.min(page.width - geometry.width,
+                                          at.x + geometry.x - minX));
+            const y = Math.max(0, Math.min(page.height - geometry.height,
+                                          at.y + geometry.y - minY));
+            Document.applyGeometry(regions[i], {
+                page: Math.max(1, at.page + geometry.page - basePage),
+                x: x, y: y, width: geometry.width, height: geometry.height
+            });
+        }
+        return true;
     }
 
     static pasteImage(form, bytes) {
@@ -481,9 +516,10 @@ export class PaperRegions {
         }
 
         form.flushEdits();
-        /* A region copied from a longer paper keeps its page, which may
-         * not exist here: bring the whole payload to the page on screen
-         * instead of leaving blank sheets between it and the view. */
+        /* A click on the sheet is where the copy lands; without one, a
+         * region copied from a longer paper keeps its page unless that page
+         * does not exist here, and is nudged a little from the original. */
+        const at = PaperRegions.pasteTarget(form);
         const pages = Math.max(1, Pdf.pageCount(form.file.document));
         let first = Infinity;
         for (let i = 0; i < regions.length; i++) {
@@ -491,7 +527,7 @@ export class PaperRegions {
             if (geometry && geometry.page < first)
                 first = geometry.page;
         }
-        const shift = first !== Infinity && first > pages
+        const shift = !at && first !== Infinity && first > pages
                     ? form.currentPageNumber() - first : 0;
         for (let i = 0; i < regions.length; i++) {
             const page = form.pageSize();
@@ -504,8 +540,9 @@ export class PaperRegions {
                 delete regions[i].next;
                 delete regions[i].story;
             }
-            Document.nudgeGeometry(regions[i], 12, 12,
-                                   page.width, page.height);
+            if (!at)
+                Document.nudgeGeometry(regions[i], 12, 12,
+                                       page.width, page.height);
             /* A tag names one region: a pasted copy that repeats one already
              * here arrives without it. */
             const tag = Document.tagValue(regions[i].tag);
@@ -513,6 +550,9 @@ export class PaperRegions {
                 delete regions[i].tag;
             form.file.document.regions.push(regions[i]);
         }
+        if (at)
+            PaperRegions.placePasted(form, regions, at);
+        form.session.insert = null;
         form.rebuild();
         form.recalculate();
         form.file.dirty = true;

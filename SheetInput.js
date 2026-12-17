@@ -17,6 +17,13 @@ export class SheetInput {
         if (form.session.edit && !form.finishSheetEdit())
             return;
 
+        /* Remember where the pointer clicked on the sheet: a paste lands
+         * there even when the click opened a menu instead of the crosshair. */
+        const clicked = form.sheetPoint(x, y);
+        if (clicked && (button === 1 || button === 3))
+            form.session.pointer = { page: clicked.page, x: clicked.x,
+                                     y: clicked.y };
+
         if (form.session.crop) {
             if (button === 3) {
                 form.session.crop = null;
@@ -63,6 +70,7 @@ export class SheetInput {
         }
 
         if (button === 3) {
+            form.session.insert = null;
             const hit = form.pageHit(x, y);
             if (hit && form.selected && form.selected.contains(hit.index)) {
                 form.selected.primary = hit.index;
