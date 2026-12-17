@@ -7,8 +7,9 @@ steps native GiAC expressions.
 
 ## Structure
 
-- `Worked.topics` groups operations by the paper's own topics (`vectorcalculus`
-  today: `dirderiv`, `tangentplane`), not by Maple's package names.
+- `Worked.topics` groups operations by the paper's own topics (`vectorcalculus`,
+  `linearalgebra`, `precalculus`, `algebra`, `statistics`, `numerical`), not by
+  Maple's package names.
 - `Worked.operations` is the set of implemented call names.
 - `Worked.answer(ast, engine, options, exact, capture)` computes and checks an
   answer; with `capture` it also records the step lines.
@@ -74,3 +75,60 @@ of the core `dot`, `cross` and `norm`.  The Statistics topic adds
 analysis topic adds `trapezoid` and `simpson`.  New operations are added here with
 their answer checks, formula cards, Catalog entries and tests, not as
 giac-flow student commands.
+
+
+## Estado actual (corte)
+
+- **Temas y operaciones**: `vectorcalculus` (derivadas direccionales, plano
+  tangente, `implicitdiff` con punto/parciales, linealización, regla de la
+  cadena, cambio de variables, test de segunda derivada, producto triple,
+  integrales múltiples, promedio, centro de masa, área de superficie, error,
+  Lagrange, razones relacionadas, rectas y planos, `unit`, `proj`, `angle`);
+  `linearalgebra` (`rref`, `rank`, `trace`, `nullspace`, `eigenvalues`,
+  `eigenvectors`, `characteristicpoly`, `gramschmidt`, `columnspace`,
+  `rowspace`); `precalculus` (`midpoint`, `slope`, `distance`,
+  `completesquare`); `algebra` (`partialfractions`, `trigexpand`);
+  `statistics` (`correlation`, `normalpdf`, `normalcdf`, `binomialpdf`);
+  `numerical` (`trapezoid`, `simpson`).
+- **Respuestas**: todas las operaciones `Worked` calculan con GiAC o en la capa
+  JS y se comprueban con números antes de mostrarse; las que ya existían en el
+  core (`implicitdiff` clásico, `grad`, `jacobian`, `taylor`, `dsolve`, …)
+  siguen siendo del core.
+- **Catálogo y paleta**: cada operación tiene `Catalog.functions` con ejemplo y
+  respuesta comprobada, tarjeta de fórmula (`Worked.formulaCard`) y, por tema,
+  botones en la paleta.
+- **Show steps**: cadenas propias para `dirderiv`, `tangentplane` y una parte
+  básica del resto (`implicitdiff` con punto, `linearize`, `chainrule`,
+  `changevars`, `secondderivtest`, `tripleproduct`, `distance`, `midpoint`,
+  `slope`, `completesquare`, `unit`, `proj`, `angle`, `rref`, `rank`, `trace`,
+  `nullspace`, `eigenvalues`, `characteristicpoly`).  Las demás operaciones
+  muestran respuesta y tarjeta de fórmula, pero todavía no cadena en Show
+  steps.
+- **Pruebas**: `tests/tests/MathPaperTest.js` cubre respuestas, errores,
+  catálogo, paleta y las cadenas básicas; `tests/parity.sh` sigue en 437 casos
+  iguales; `tests/ui.sh` cubre la ventana.
+
+## Plan a largo plazo
+
+1. **Completar Show steps** de las operaciones `Worked` que faltan
+   (`multiintegrate`, `averagevalue`, `centerofmass`, `surfacearea`,
+   `errorprop`, `lagrange`, `relatedrates`, rectas/planos, `eigenvectors`,
+   `gramschmidt`, `columnspace`, `rowspace`, estadística y numéricos).
+2. **ODEs**: métodos de `Student[ODEs]` sobre `dsolve`/`OdeSolve`
+   (separables, primer orden lineal, segundo orden, coeficientes
+   indeterminados, variación de parámetros, Laplace, series), con
+   comprobación numérica de la solución.
+3. **Linear algebra**: `LU` y `QR` cuando se decida cómo representar el par de
+   matrices; sistemas lineales con pasos; diagonalización; más factorizaciones.
+4. **Calculus1**: API de sesión para un paso a la vez (`Hint`, `Rule`, `Undo`),
+   separada de las cadenas completas; visualización como datos para la UI, no
+   en el motor.
+5. **Statistics**: estadística descriptiva (con decisión explícita sobre
+   muestra/población), distribuciones (CDF/PDF/cuantiles), pruebas de hipótesis
+   y tablas.
+6. **Numerical analysis**: búsqueda de raíces (bisección, Newton, secante),
+   interpolación, métodos de EDO (Euler, Runge-Kutta), tablas de iteraciones.
+7. **Core giac-flow**: mantenerlo puro (sin operaciones de alumno); mejorar
+   cadenas nativas que falten (`gcd`, `lcm`, `mod`, etc.) y el corpus.
+8. **Internacionalización**: traducir al español las descripciones nuevas de
+   `Catalog` y `Worked` (`po/es.po`).

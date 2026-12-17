@@ -12206,6 +12206,22 @@ class MathPaperTest extends Test {
         for (const step of p.steps.concat(i.steps))
             this.Check(StepSource.source(step.math) !== null,
                        "readable plane step: " + step.math);
+        for (const source of [
+            "linearize(x^2 + y^2, [x, y], [1, 2])",
+            "distance([0, 0], [3, 4])",
+            "completesquare(x^2 + 4*x + 1, x)",
+            "rref([1, 2; 3, 4])",
+            "implicitdiff(x^2 + y^2 = 25, x, y, [3, 4])"
+        ]) {
+            const steps = Worked.steps(source);
+            this.Check(steps && steps.ok && steps.steps.length >= 2,
+                       "worked steps " + source);
+            if (steps)
+                for (const step of steps.steps)
+                    this.Check(StepSource.source(step.math) !== null ||
+                               StepSource.clauses(step.math) !== null,
+                               "readable worked step: " + step.math);
+        }
     }
 
     /* The rest of the worked operations: their values are checked with
