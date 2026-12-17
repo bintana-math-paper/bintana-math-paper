@@ -41,7 +41,7 @@ export class EquationForm extends Form {
         dlg.syncing = true;
         dlg.fontLocked = false;
         dlg.fontTimer = null;
-        dlg.Text = "Equation format";
+        dlg.Text = Locale.Text("Equation format");
         dlg.Modal = true;
 
         dlg.fillStyles();
@@ -62,6 +62,14 @@ export class EquationForm extends Form {
         return names;
     }
 
+    static styleLabel(name) {
+        if (name === "Variables") return Locale.Text("Variables");
+        if (name === "Constants") return Locale.Text("Constants");
+        if (name === "Math Text Font") return Locale.Text("Math Text Font");
+        if (name === "Units") return Locale.Text("Units");
+        return name;
+    }
+
     fillStyles() {
         const names = this.styles();
         let at = names.indexOf(this.current);
@@ -70,7 +78,7 @@ export class EquationForm extends Form {
             at = 0;
         }
         this.syncing = true;
-        StyleList.Items = names;
+        StyleList.Items = names.map((name) => EquationForm.styleLabel(name));
         StyleList.Index = at;
         this.syncing = false;
     }
@@ -122,7 +130,7 @@ export class EquationForm extends Form {
                             (units && !!(styles.units || styles.unitColor));
         const spec = this.spec(name) || Document.defaultMathStyles().variables;
         FontValue.Value = Document.fontValue(spec);
-        LblColor.Text = units ? "Unit color" : "Equation color";
+        LblColor.Text = Locale.Text(units ? "Unit color" : "Equation color");
         ColValue.Value = (units ? styles.unitColor : "") || styles.color ||
                          "#333333";
         const how = this.document.mathStyles

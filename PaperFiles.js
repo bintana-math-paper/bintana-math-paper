@@ -79,11 +79,10 @@ export class PaperFiles {
             parts.push("region " + (item.index + 1) +
                        (item.type ? " (" + item.type + ")" : ""));
         }
-        Message.Warning("{0} region{1} could not be read and {2} left out: {3}. " +
-                        "The file is unchanged until you save this paper.",
-                        dropped.length, dropped.length === 1 ? "" : "s",
-                        dropped.length === 1 ? "was" : "were",
-                        parts.join(", "));
+        const left = parts.join(", ");
+        Message.Warning(dropped.length === 1
+            ? Locale.Text("1 region could not be read and was left out: {0}. The file is unchanged until you save this paper.", left)
+            : Locale.Text("{0} regions could not be read and were left out: {1}. The file is unchanged until you save this paper.", dropped.length, left));
     }
 
     static save(form, path) {

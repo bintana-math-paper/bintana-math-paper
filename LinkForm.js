@@ -21,17 +21,17 @@ export class LinkForm extends Form {
         dlg.Selection.Text = shown.length > 80
                            ? shown.slice(0, 77) + "…" : shown;
         dlg.Address.Text = current || "";
-        dlg.Tags.Items = ["(type an address)"].concat(
+        dlg.Tags.Items = [Locale.Text("(type an address)")].concat(
             dlg.tags.map((tag) => "#" + tag));
         dlg.Tags.Index = 0;
-        dlg.Hint.Text = "Leave the address empty to remove the link.";
+        dlg.Hint.Text = Locale.Text("Leave the address empty to remove the link.");
         dlg.Show();
         Timer.After(60, () => dlg.Address.SetFocus());
         return dlg;
     }
 
     Address_Change() {
-        this.Hint.Text = "Leave the address empty to remove the link.";
+        this.Hint.Text = Locale.Text("Leave the address empty to remove the link.");
     }
 
     Address_Activate() { this.BtnOk_Click(); }
@@ -53,14 +53,16 @@ export class LinkForm extends Form {
                     /* a page link */
                 } else if (!new Regex(/^#\S/).IsMatch(address) ||
                            this.known.indexOf(address.slice(1)) < 0) {
-                    this.Hint.Text = "There is no region tagged " + address + ".";
+                    this.Hint.Text = Locale.Text("There is no region tagged {0}.",
+                                                 address);
                     return;
                 }
             } else {
                 if (!new Regex(/^[A-Za-z][A-Za-z0-9+.-]*:/).IsMatch(address))
                     address = "https://" + address;
                 if (!new Regex(/^(https?:\/\/|mailto:)/i).IsMatch(address)) {
-                    this.Hint.Text = "Write https://…, mailto:…, #tag or #page:3.";
+                    this.Hint.Text = Locale.Text(
+                        "Write https://…, mailto:…, #tag or #page:3.");
                     return;
                 }
             }

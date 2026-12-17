@@ -23,7 +23,7 @@ export class TextStyleForm extends Form {
         dlg.closed = false;
         dlg.syncing = true;
         dlg.fontLocked = true;
-        dlg.Text = "Text styles";
+        dlg.Text = Locale.Text("Text styles");
         dlg.Modal = true;
 
         dlg.fillStyles();

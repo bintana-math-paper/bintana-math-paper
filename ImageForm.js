@@ -15,7 +15,7 @@ export class ImageForm extends Form {
         const dlg = new ImageForm();
         dlg.region = region;
         dlg.onChanged = onChanged;
-        dlg.Text = "Image settings";
+        dlg.Text = Locale.Text("Image settings");
         dlg.Modal = true;
         dlg.fill(region);
         dlg.Show();

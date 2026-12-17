@@ -20,7 +20,7 @@ export class ResultFormatForm extends Form {
         dlg.onClosed = onClosed;
         dlg.closed = false;
         dlg.syncing = true;
-        dlg.Text = "Result format";
+        dlg.Text = Locale.Text("Result format");
         dlg.Modal = true;
         dlg.fill();
         dlg.syncing = false;

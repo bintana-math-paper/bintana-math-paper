@@ -26,7 +26,7 @@ export class SnippetSaveForm extends Form {
     BtnSave_Click() {
         const title = Snippets.title(this.SnippetTitle.Text);
         if (!title) {
-            this.Hint.Text = "Give the snippet a name.";
+            this.Hint.Text = Locale.Text("Give the snippet a name.");
             return;
         }
         const description = Snippets.description(this.SnippetDescription.Text);

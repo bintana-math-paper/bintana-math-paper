@@ -18,7 +18,7 @@ export class InsertUnitForm extends Form {
         dlg.Modal = true;
         dlg.closed = false;
         dlg.quantities = Catalog.unitQuantities();
-        dlg.Quantities.Items = ["All"].concat(dlg.quantities);
+        dlg.Quantities.Items = [Locale.Text("All")].concat(dlg.quantities);
         const at = options.quantity
                  ? dlg.quantities.indexOf(options.quantity) : -1;
         dlg.Quantities.Index = at >= 0 ? at + 1 : 0;
@@ -52,7 +52,7 @@ export class InsertUnitForm extends Form {
         const unit = this.selected();
         BtnInsert.Enabled = !!unit;
         if (!unit) {
-            Detail.Text = "No unit matches";
+            Detail.Text = Locale.Text("No unit matches");
             return;
         }
         Detail.Text = unit.name + " · " + unit.quantity + "\n1 " + unit.symbol +

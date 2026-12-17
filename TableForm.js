@@ -15,7 +15,7 @@ export class TableForm extends Form {
         const dlg = new TableForm();
         dlg.region = region;
         dlg.onChanged = onChanged;
-        dlg.Text = "Table settings";
+        dlg.Text = Locale.Text("Table settings");
         dlg.Modal = true;
         dlg.fill(region, textStyles);
         dlg.Show();

@@ -636,11 +636,11 @@ selected, like an inserted derivation.
   `/` splits at the caret, Backspace selects an operator for replacement, `'`
   wraps in parentheses, `\` in a square root, and a group's parentheses go
   as a pair.  `tests/editing.sh` types these cases and checks the document.
-- Done: a Spanish UI catalogue (`po/es.po`) translates the main window and
-  menus, the formula and text editor forms, Preferences, Document properties,
-  Borders and shading and the keyboard-shortcut sheet (first part; other
-  region forms and dynamic statuses still fall back to English).  The runtime
-  picks it from the desktop language; the test suite forces `LANGUAGE=C`.
+- Done: a Spanish UI catalogue (`po/es.po`, 911 messages) translates every
+  declared form, menu, dialog and the keyboard-shortcut sheet, plus the
+  code-built labels around those dialogs; dynamic status messages and
+  JS-built labels are the remainder.  The runtime picks it from the desktop
+  language; the test suite forces `LANGUAGE=C`.
 - Done: **Result format** per math region: General, Decimal, Scientific or
   Engineering, places, exponential threshold and trailing zeros.  It is saved
   beside the region, never invalidates the result, and the Format menu reveals

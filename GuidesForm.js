@@ -44,10 +44,10 @@ export class GuidesForm extends Form {
             label.HAlign = "Start";
             label.VAlign = "Center";
             const remove = new Button();
-            remove.Text = "Remove";
+            remove.Text = Locale.Text("Remove");
             remove.Style = "flat";
             remove.Focusable = false;
-            remove.Tooltip = "Remove this guide";
+            remove.Tooltip = Locale.Text("Remove this guide");
             remove.On("Click", () => {
                 this.guides.splice(i, 1);
                 this.fillList();

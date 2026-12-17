@@ -211,7 +211,7 @@ export class Plot3DForm extends Form {
         this.SignsRow.Visible = cavalier;
         this.ViewRow1.Visible = !cavalier;
         this.ViewRow2.Visible = !cavalier;
-        this.LblDepth.Text = "Depth";
+        this.LblDepth.Text = Locale.Text("Depth");
         this.DepthScale.Tooltip =
             "How much of the depth's length is drawn: 50 % is the book's caballera, 100 % the cavalier";
     }
@@ -225,7 +225,8 @@ export class Plot3DForm extends Form {
         if (this.closed)
             return;
         if (Engine.passing || Engine.sceneTasks > 0) {
-            this.PreviewStatus.Text = "Waiting for the paper's calculation to finish…";
+            this.PreviewStatus.Text = Locale.Text(
+                "Waiting for the paper's calculation to finish…");
             const token = this.pending = (this.pending || 0) + 1;
             Timer.After(150, () => {
                 if (!this.closed && token === this.pending)

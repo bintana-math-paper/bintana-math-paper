@@ -50,7 +50,7 @@ class MatrixRegion extends Component {
             Result.Text = LinearAlgebra.summary(Input.Text, this.data.operation,
                                                 Right.Text);
         } catch (error) {
-            Result.Text = "Error: " + error.message;
+            Result.Text = Locale.Text("Error: {0}", error.message);
         }
     }
 
@@ -60,7 +60,7 @@ class MatrixRegion extends Component {
                                                 data.operation || "determinant",
                                                 data.right || "");
         } catch (error) {
-            Result.Text = "Error: " + error.message;
+            Result.Text = Locale.Text("Error: {0}", error.message);
         }
     }
 

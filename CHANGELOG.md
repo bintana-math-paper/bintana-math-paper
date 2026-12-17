@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Spanish catalogue, second part.**  `po/es.po` now covers every declared
+  form and its menus and dialogs: the region editors and settings
+  (Data, Matrix, Solve, ODE, Plot, Plot3D, Image, Table, Link, Tag, styles,
+  snippets, guides, insert function/unit, result format, show steps and What
+  is this?), 911 messages in all, plus the code-built titles and labels around
+  those forms (localized Plot curve controls, equation style labels, list
+  items and hints).  Remaining English is limited to dynamic status messages
+  and labels built directly in JS; the `language` UI phase and the full suite
+  stay green.
 - **Spanish catalogue, first part.**  `po/es.po` now translates the main
   window and its menus, toolbar, format bar and welcome page, the formula and
   text editor forms, Preferences, Document properties, Borders and shading

@@ -54,7 +54,7 @@ the rest are ordered by what they cost against what they return.
 | A21 | **The Paper tab was a second sidebar tab with an outline and a variables list**: useful for a long paper, but it competed with the palette, had no window test, and Mathcad's model is Find plus redefinition warnings, not a document tab. | `PaperForm.form`, `PaperForm.js`, `Engine.redefinitions` | S | **Done**: two tabs (Math, Pages); the selection is in the status; a redefinition is a warning in View > Problems; `testRedefinitions` |
 | A20 | **The Properties tab was a fourth sidebar tab with two editors for what the format bar and the region dialogs already edit**: 51 controls, a whole tab, and a second source of truth for the text style, the result format and a plot. | `PaperForm.form`, `PaperForm.js` | S | **Done**: three tabs; the selection is a line under the Paper lists; `ResultFormatForm` is the detailed result format dialog; plot and per-type settings keep their dialogs |
 | A19 | **A window with no paper was the whole workspace with nothing in it**: a toolbar whose every button needs a document, a sheet of no regions and a status line that had to say “No paper”. A start with nothing named opened the example nobody asked for, and Close paper opened a blank one. | `PaperForm.form`, `PaperForm.js`, `Form_Open()` | S | **Done**: a welcome page (New, Open, the recents and the example) with the document commands greyed; Close paper returns there; `tests/welcome.sh` |
-| A18 | **The window title is translated but the rest of the UI is not** (the default table headers now use `Locale.Text`, and all other prose is still English). | `PaperForm.js`, `addRegion()` | L | **Started**: table headers and the first `po/es.po` slice (main window, menus, editors, Preferences, Document properties, Borders and shading, shortcut sheet); other forms and dynamic messages remain |
+| A18 | **The window title is translated but the rest of the UI is not** (the default table headers now use `Locale.Text`, and all other prose is still English). | `PaperForm.js`, `addRegion()` | L | **Mostly done**: table headers, all `.form` prose and the shortcut sheet are in `po/es.po`; dynamic status messages and JS-built labels remain |
 
 ## B. Features
 
@@ -63,7 +63,7 @@ the rest are ordered by what they cost against what they return.
 | B1 | **Multiple selection** with align/distribute/group, plus Bring to front / Send to back. Today there is one selection and “Align regions” is a heuristic around it. | **Done**: Shift+click selects several; the set drags, nudges, aligns and distributes; Ctrl+G groups and Ctrl+Shift+U ungroups; Bring to front / Send to back reorder the document. | M |
 | B2 | **Page navigation**: “Page n of m” in the status (done), Ctrl+PageUp/Down, a go-to-page dialog, thumbnails. | **Done**: the status, the keys, *Go to page…* and a *Pages* sidebar tab of thumbnails that go to the page on a click. | M |
 | B3 | **A problems panel** listing errors with jump-to-region and next/previous; the status count does not include data/matrix errors. | **Done** as View > Problems…, with every region's error, a jump and Previous/Next. | M |
-| B4 | **Spanish catalogue** for the UI, with the runtime's `Locale` API; the examples and exercise guides are in Spanish. | **Started**: `po/es.po` translates the main window, menus, formula/text forms, Preferences, Document properties, Borders and shading and the shortcut sheet; other region forms and dynamic messages remain English. | L |
+| B4 | **Spanish catalogue** for the UI, with the runtime's `Locale` API; the examples and exercise guides are in Spanish. | **Mostly done**: `po/es.po` (911 entries) covers every declared form, menu, dialog and the shortcut sheet, and the code-built labels around them; only dynamic status messages and JS-built labels remain English. | L |
 | B5 | **Drag and drop and the clipboard**: a `.mpaper` dropped on the window opens it, a CSV or image dropped on the sheet inserts it, and `Clipboard.PasteImage`/TSV paste feed an image or data region. | **Done**: drops and Ctrl+V for a table or a picture. | M |
 | B6 | **A real unit-conversion flow**: a Convert action or palette button, compatible units, and `to`/`->` drawn as an operator. | **Done**: `to`/`->` is an operator, the Units palette has a **to** button, and a math region's context menu has **Convert to…** over the quantity of its result unit; a compound unit is read by its dimensions (`N⋅m` is Energy). | M |
 | B7 | **Symbolic helpers**: the engine answers `factor`, `expand`, `simplify` and `normal` through GiAC, each checked with numbers. | **Done**: all four are in `Catalog`, the Functions palette and **Math > Simplify/Expand/Factor**. | S |
@@ -169,10 +169,9 @@ opened on a private `Xvfb`, and the paper typed the way a newcomer types it.
 
 ## Suggested order
 
-1. **Spanish catalogue**: continue A18/B4's UI translation with the remaining
-   region forms, dialogs and dynamic status messages; the main window, menus,
-   editors, Preferences, Document properties and shortcut sheet already ship
-   in `po/es.po`.
+1. **Spanish catalogue**: finish A18/B4 by moving the remaining dynamic
+   status messages and JS-built labels behind `Locale.Text`; every declared
+   form, menu, dialog and the shortcut sheet already ship in `po/es.po`.
 2. **Structure**: C2's remaining large modules (`Scene3D`, `Document`, `Pdf`,
    `Numeric`, `Plot3D`, `Engine`) and a UI region-capability descriptor.
 3. **Scale**: C8's CI breadth/cache and B12's packaging of the step engine.

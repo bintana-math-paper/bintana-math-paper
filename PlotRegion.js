@@ -142,8 +142,8 @@ class PlotRegion extends Component {
         editor.Wrap = true;
         editor.Font = "Monospace 11";
         editor.Style = "frame";
-        editor.AccessibleName = "Curve formula";
-        editor.Tooltip = "e.g. sin(x), or (cos(t), sin(t)), or x^2 + y^2 = 1";
+        editor.AccessibleName = Locale.Text("Curve formula");
+        editor.Tooltip = Locale.Text("e.g. sin(x), or (cos(t), sin(t)), or x^2 + y^2 = 1");
         editor.Text = formula;
         page.Add(editor);
         const row = new Panel();
@@ -151,15 +151,15 @@ class PlotRegion extends Component {
         row.Spacing = 8;
         row.HAlign = "Fill";
         const label = new Label();
-        label.Text = "legend name";
+        label.Text = Locale.Text("legend name");
         label.Style = "dim-label";
         label.VAlign = "Center";
         row.Add(label);
         const box = new TextBox();
         box.HExpand = true;
         box.Text = name;
-        box.Placeholder = "optional; the formula by default";
-        box.AccessibleName = "Curve legend name";
+        box.Placeholder = Locale.Text("optional; the formula by default");
+        box.AccessibleName = Locale.Text("Curve legend name");
         row.Add(box);
         page.Add(row);
         /* the curve's own line: style, width and colour */
@@ -168,19 +168,20 @@ class PlotRegion extends Component {
         lineRow.Spacing = 8;
         lineRow.HAlign = "Fill";
         const styleLabel = new Label();
-        styleLabel.Text = "line";
+        styleLabel.Text = Locale.Text("line");
         styleLabel.Style = "dim-label";
         styleLabel.VAlign = "Center";
         styleLabel.Width = 76;
         lineRow.Add(styleLabel);
         const style = new ComboBox();
-        style.Items = ["Solid", "Dashed", "Dotted"];
+        style.Items = [Locale.Text("Solid"), Locale.Text("Dashed"),
+                       Locale.Text("Dotted")];
         style.Index = Math.max(0, PlotRegion.styles.indexOf(look.style));
         style.Width = 110;
-        style.AccessibleName = "Curve line style";
+        style.AccessibleName = Locale.Text("Curve line style");
         lineRow.Add(style);
         const widthLabel = new Label();
-        widthLabel.Text = "width";
+        widthLabel.Text = Locale.Text("width");
         widthLabel.Style = "dim-label";
         widthLabel.VAlign = "Center";
         lineRow.Add(widthLabel);
@@ -189,19 +190,21 @@ class PlotRegion extends Component {
         width.Max = 6;
         width.Value = look.width || 2;
         width.Width = 64;
-        width.AccessibleName = "Curve line width";
+        width.AccessibleName = Locale.Text("Curve line width");
         lineRow.Add(width);
         const colorLabel = new Label();
-        colorLabel.Text = "color";
+        colorLabel.Text = Locale.Text("color");
         colorLabel.Style = "dim-label";
         colorLabel.VAlign = "Center";
         lineRow.Add(colorLabel);
         const color = new ComboBox();
-        color.Items = ["Automatic", "Blue", "Orange", "Green", "Red",
-                       "Purple", "Black"];
+        color.Items = [Locale.Text("Automatic"), Locale.Text("Blue"),
+                       Locale.Text("Orange"), Locale.Text("Green"),
+                       Locale.Text("Red"), Locale.Text("Purple"),
+                       Locale.Text("Black")];
         color.Index = Math.max(0, PlotRegion.colors.indexOf(look.color));
         color.HExpand = true;
-        color.AccessibleName = "Curve line color";
+        color.AccessibleName = Locale.Text("Curve line color");
         lineRow.Add(color);
         page.Add(lineRow);
         const tab = new Label();

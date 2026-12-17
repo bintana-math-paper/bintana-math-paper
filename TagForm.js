@@ -36,11 +36,11 @@ export class TagForm extends Form {
         const raw = String(this.TagName.Text || "").trim();
         const tag = raw ? Document.tagValue(raw) : "";
         if (raw && !tag) {
-            this.Hint.Text = "Write letters, digits, spaces, - and _ only.";
+            this.Hint.Text = Locale.Text("Write letters, digits, spaces, - and _ only.");
             return;
         }
         if (tag && tag !== this.current && this.used.indexOf(tag) >= 0) {
-            this.Hint.Text = "Another region already has the tag #" + tag + ".";
+            this.Hint.Text = Locale.Text("Another region already has the tag #{0}.", tag);
             return;
         }
         const accept = this.onAccept;

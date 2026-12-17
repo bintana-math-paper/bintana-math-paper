@@ -28,7 +28,7 @@ export class GuideForm extends Form {
         dlg.currentMm = Document.millimetersFromPoints(guide.at);
         dlg.relative = false;
         dlg.Modal = true;
-        dlg.Text = "Guide";
+        dlg.Text = Locale.Text("Guide");
         dlg.GuideAction.Index = 0;
         dlg.GuideMode.Index = 0;
         dlg.GuidePosition.Min = -Document.millimetersFromPoints(dlg.max);
@@ -77,7 +77,7 @@ export class GuideForm extends Form {
     BtnOk_Click() {
         const mm = Number(this.GuidePosition.Value);
         if (!Document.finite(mm)) {
-            this.LblHint.Text = "Write a number in millimetres.";
+            this.LblHint.Text = Locale.Text("Write a number in millimetres.");
             return;
         }
         const relative = (this.GuideMode.Index || 0) === 1;
