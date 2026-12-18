@@ -14,12 +14,12 @@
     {
       "type": "text",
       "rich": true,
-      "source": "This paper is a guided tour of Math Papper's worked operations.  Each section shows the call, what it does and the result.  Type a formula in a math region and finish it with `=` to evaluate it; open **Show steps** from its context menu for the chain, and use **Insert > Function** or the palette to find every operation with its signature and an example."
+      "source": "This paper is a guided tour of Math Papper's worked operations.  Each section shows the call, what it does and the result.  Type a formula in a math region and finish it with “=” to evaluate it; open **Show steps** from its context menu for the chain, and use **Insert > Function** or the palette to find every operation with its signature and an example."
     },
     {
       "type": "text",
       "rich": true,
-      "source": "Points and vectors are written as lists, `[1, 2]` or `[1, 2, 3]`; matrices as `[1, 2; 3, 4]`.  Most multivariable calls take their variables explicitly (`[x, y]`) or infer them from the function.  All answers are checked with numbers before they are shown."
+      "source": "Points and vectors are written as lists, $[1, 2]$ or $[1, 2, 3]$; matrices as $[1, 2; 3, 4]$.  Most multivariable calls take their variables explicitly ($[x, y]$) or infer them from the function.  All answers are checked with numbers before they are shown."
     },
     {
       "type": "text",
@@ -30,7 +30,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`dirderiv` is the directional derivative of a function at a point along a vector; `dirderivto` takes the direction from `P` toward `Q`.  `tangentplane` writes the tangent plane, explicit or implicit, and `linearize` the linear approximation at a point."
+      "source": "**dirderiv** is the directional derivative of a function at a point along a vector; **dirderivto** takes the direction from $P$ toward $Q$.  **tangentplane** writes the tangent plane, explicit or implicit, and **linearize** the linear approximation at a point."
     },
     {
       "type": "math",
@@ -51,7 +51,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "Every worked operation has its Show steps chain; for example `dirderiv`, `dirderivto`, `tangentplane` and `linearize` here."
+      "source": "Every worked operation has its Show steps chain; for example **dirderiv**, **dirderivto**, **tangentplane** and **linearize** here."
     },
     {
       "type": "text",
@@ -62,7 +62,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`implicitdiff` works on `F(x, y) = 0` or `F(x, y, z) = 0`; give a point to evaluate the derivative there.  `chainrule` substitutes the inner functions and differentiates; `changevars` returns the transformed integrand with the Jacobian.  `secondderivtest` classifies a critical point and `tripleproduct` computes `u · (v × w)`."
+      "source": "**implicitdiff** works on $F(x, y) = 0$ or $F(x, y, z) = 0$; give a point to evaluate the derivative there.  **chainrule** substitutes the inner functions and differentiates; **changevars** returns the transformed integrand with the Jacobian.  **secondderivtest** classifies a critical point and **tripleproduct** computes $u · (v × w)$."
     },
     {
       "type": "math",
@@ -97,7 +97,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`multiintegrate` takes the bounds of each variable as `[x, a, b]`, outer first; inner bounds may use outer variables.  A last word `polar`, `cylindrical` or `spherical` integrates over r, θ (and z) or ρ, θ, φ: the integrand may stay in x, y and z, and the Jacobian is put in for you.  `averagevalue`, `centerofmass` and `surfacearea` build on the same integral.  `lagrange` solves the multiplier equations, `relatedrates` differentiates a relation in time, and `errorprop` gives the worst-case absolute, relative and percent error."
+      "source": "**multiintegrate** takes the bounds of each variable as $[x, a, b]$, outer first; inner bounds may use outer variables.  A last word **polar**, **cylindrical** or **spherical** integrates over r, θ (and z) or ρ, θ, φ: the integrand may stay in x, y and z, and the Jacobian is put in for you.  **averagevalue**, **centerofmass** and **surfacearea** build on the same integral.  **lagrange** solves the multiplier equations, **relatedrates** differentiates a relation in time, and **errorprop** gives the worst-case absolute, relative and percent error."
     },
     {
       "type": "math",
@@ -140,7 +140,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "A line is `[point; direction]` and a plane `[point; normal]`.  Constructors such as `line(P, Q)`, `linedir(P, v)`, `plane(P, Q, R)` and `planen(P, n)` can be nested in the other operations."
+      "source": "A line is $[point; direction]$ and a plane $[point; normal]$.  Constructors such as $line(P, Q)$, $linedir(P, v)$, $plane(P, Q, R)$ and $planen(P, n)$ can be nested in the other operations."
     },
     {
       "type": "math",
@@ -167,7 +167,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`unit` normalizes a vector, `proj(u, v)` is the projection of `u` on `v`, and `angle` gives the angle between two vectors in radians.  `dot`, `cross` and `norm` are core operations."
+      "source": "**unit** normalizes a vector, $proj(u, v)$ is the projection of **u** on **v**, and **angle** gives the angle between two vectors in radians.  **dot**, **cross** and **norm** are core operations."
     },
     {
       "type": "math",
@@ -190,7 +190,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`rref` reduces a matrix by rows; `rank`, `trace`, `nullspace`, `eigenvalues`, `eigenvectors`, `characteristicpoly`, `gramschmidt`, `columnspace` and `rowspace` cover the first linear algebra course.  `lu` returns `[P, L, U]` with `P A = L U`; `qr` returns `[Q, R]` with `A = Q R`; `cholesky` returns `L` with `A = L Lᵀ`; `linsolve` solves a square system with a unique solution; `diagonalize` returns `[P, D]` with `A = P D P⁻¹`.  Multiple assignment such as `P, L, U := lu(A)` or `Q, R := qr(B)` names the factors for later formulas."
+      "source": "**rref** reduces a matrix by rows; **rank**, **trace**, **nullspace**, **eigenvalues**, **eigenvectors**, **characteristicpoly**, **gramschmidt**, **columnspace** and **rowspace** cover the first linear algebra course.  **lu** returns $[P, L, U]$ with $P A = L U$; **qr** returns $[Q, R]$ with $A = Q R$; **cholesky** returns $L$ with $A = L Lᵀ$; **linsolve** solves a square system with a unique solution; **diagonalize** returns $[P, D]$ with $A = P D P⁻¹$.  Multiple assignment such as $P, L, U := lu(A)$ or $Q, R := qr(B)$ names the factors for later formulas."
     },
     {
       "type": "math",
@@ -253,7 +253,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`midpoint`, `slope` and `distance` take two points; `completesquare` rewrites a quadratic.  `partialfractions` decomposes a rational function and `trigexpand` expands trigonometric functions of sums and products.  `factor`, `expand`, `simplify`, `solve`, `gcd` and `lcm` are core commands, with Show steps where the engine has a chain."
+      "source": "**midpoint**, **slope** and **distance** take two points; **completesquare** rewrites a quadratic.  **partialfractions** decomposes a rational function and **trigexpand** expands trigonometric functions of sums and products.  **factor**, **expand**, **simplify**, **solve**, **gcd** and **lcm** are core commands, with Show steps where the engine has a chain."
     },
     {
       "type": "math",
@@ -292,7 +292,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`correlation` measures the linear relation of two data lists; `covariance` takes `sample` or `population`; `skewness`, `kurtosis`, `quartile`, `percentile`, `mode` and `frequencytable` describe a list.  `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf`, `binomialcdf`, `binomialquantile`, `studenttpdf`, `studenttcdf`, `studenttquantile`, `chisquarepdf`, `chisquarecdf`, `chisquarequantile`, `poissonpdf`, `poissoncdf`, `poissonquantile`, `fpdf`, `fcdf` and `fquantile` evaluate probabilities and quantiles.  `ztest`, `ttest`, `ttest2`, `ttestpaired`, `ztest2`, `chi2test`, `chi2independence`, `anova1` and `linregtest` return `[statistic, p-value]` or the regression coefficients.  `trapezoid`, `simpson`, `richardson` and `adaptive` approximate a definite integral (`n` even for Simpson).  `bisection`, `newton` and `secant` find roots and show their iteration tables; `interpolate` and `cubicspline` interpolate points; `euler`, `heun` and `rungekutta` integrate `y' = f(x, y)` numerically."
+      "source": "**correlation** measures the linear relation of two data lists; **covariance** takes **sample** or **population**; **skewness**, **kurtosis**, **quartile**, **percentile**, **mode** and **frequencytable** describe a list.  **normalpdf**, **normalcdf**, **normalquantile**, **binomialpdf**, **binomialcdf**, **binomialquantile**, **studenttpdf**, **studenttcdf**, **studenttquantile**, **chisquarepdf**, **chisquarecdf**, **chisquarequantile**, **poissonpdf**, **poissoncdf**, **poissonquantile**, **fpdf**, **fcdf** and **fquantile** evaluate probabilities and quantiles.  **ztest**, **ttest**, **ttest2**, **ttestpaired**, **ztest2**, **chi2test**, **chi2independence**, **anova1** and **linregtest** return “[statistic, p-value]” or the regression coefficients.  **trapezoid**, **simpson**, **richardson** and **adaptive** approximate a definite integral (**n** even for Simpson).  **bisection**, **newton** and **secant** find roots and show their iteration tables; **interpolate** and **cubicspline** interpolate points; **euler**, **heun** and **rungekutta** integrate “y' = f(x, y)” numerically."
     },
     {
       "type": "math",
@@ -495,7 +495,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "The ODE operations solve with a named method and show its steps: separation of variables, the integrating factor, the characteristic equation, undetermined coefficients, variation of parameters, Cauchy-Euler, the Laplace transform, a truncated power series and reduction of order.  Initial values follow the equation as in `dsolve`; the Laplace transform takes the values at 0."
+      "source": "The ODE operations solve with a named method and show its steps: separation of variables, the integrating factor, the characteristic equation, undetermined coefficients, variation of parameters, Cauchy-Euler, the Laplace transform, a truncated power series and reduction of order.  Initial values follow the equation as in **dsolve**; the Laplace transform takes the values at 0."
     },
     {
       "type": "math",
@@ -542,7 +542,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "The native calculus commands stay in the core: `diff`, `integrate`, `limit`, `taylor`, `solve`, `dsolve` and the vector calculus `grad`, `div`, `curl`, `jacobian`, `hessian`, `laplacian`.  Show steps uses giac-flow's chains for them.  Worked operations answer, carry their own formula card and have their own Show steps chains; the core keeps giac-flow's chains."
+      "source": "The native calculus commands stay in the core: **diff**, **integrate**, **limit**, **taylor**, **solve**, **dsolve** and the vector calculus **grad**, **div**, **curl**, **jacobian**, **hessian**, **laplacian**.  Show steps uses giac-flow's chains for them.  Worked operations answer, carry their own formula card and have their own Show steps chains; the core keeps giac-flow's chains."
     },
     {
       "type": "math",
