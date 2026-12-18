@@ -1286,6 +1286,18 @@ A small expression parser for the linear source:
 - numbers, symbols, implicit and explicit multiplication;
 - `+ - * / ^`, comparisons, postfix `!` and `%`;
 - function calls, matrices `[1,2;3,4]`, groups and assignments;
+- `index` for an element, `v[i]` or `M[i, j]` (`arg` the vector, `args` the
+  indices, so the generic walkers see both): the bracket written right after
+  a name, a call or a parenthesis; `v [2]` with a space stays the product of
+  v and a vector.  Indices count from 1.  `Numeric` takes the element
+  (`NumericRun.element`; of a vector written out, alone, so `a[3]` of
+  `a := [p, q, 7]` is 7), `Symbolic.elements` does the same in the tree,
+  `StepSource.engine` sends GiAC `v[(i) - 1]` and refuses an index of a name
+  with no value (GiAC's 0-based answer would be read one off), `MathLayout`
+  draws a subscript with an `index.argument` slot per index, LaTeX writes
+  `v_{i}` and MathML an `msub class="index"` that `Mathml.source` reads back.
+  The solvers' compiler does not read it: such a residual is evaluated with
+  its values put in;
 - a relation written before its expression (`≈ 6.283×10^2 mm`) is a `unary`
   with that sign, which is how an approximate result is drawn from its text;
   it has the precedence of a relation, and a sign keeps its own;

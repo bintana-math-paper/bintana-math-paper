@@ -419,6 +419,61 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* v[i] and M[i, j]: an element counted from 1.  The bracket right after
+     * a name is the index (with a space it is still a product); it is drawn
+     * as a subscript with a place per index, exported as v_{i} and as a
+     * MathML msub the import reads back; Numeric takes the element, alone
+     * when the vector is written out, and GiAC's 0-based index is never
+     * read back one off. */
+    testIndex() {
+        const parsed = MathAst.parse("M[i, j] + v[k + 1]^2");
+        this.Eq(MathAst.source(parsed), "M[i, j] + v[k + 1] ^ 2");
+        this.Eq(parsed.left.type, "index");
+        this.Eq(MathAst.parse("v [2]").type, "binary", "a space keeps the product");
+        this.Eq(Latex.tree(MathAst.parse("M[i, j]")), "M_{i,j}");
+        this.Eq(Mathml.source("<math>" + Mathml.node(MathAst.parse("v[2]")) + "</math>"), "v[2]");
+        const box = MathLayout.build(MathAst.parse("M[i, j]"), 0, true);
+        this.Eq(box.slots.filter((s) => s.kind === "index.argument").length, 2);
+        this.Check(StepSource.engine("u[2]") === null, "an unknown vector's index is not GiAC's");
+        this.Eq(StepSource.engine("([p, q])[2]"), "([p, q])[(2) - 1]");
+        const document = this.doc();
+        const sources = [
+            ["v := [3, 5, 9]", null, ""],
+            ["v[2] =", "5", ""],
+            ["k := 1", null, ""],
+            ["v[k + 2] - v[1] =", "6", ""],
+            ["M := [1, 2; 3, 4]", null, ""],
+            ["M[2, 1] =", "3", ""],
+            ["w := [2 m, 3 m]", null, ""],
+            ["w[2] =", "3 m", ""],
+            ["f(i) := v[i]^2", null, ""],
+            ["f(3) =", "81", ""],
+            ["v[4] =", null, "index 4 is outside 1..3"],
+            ["v[1.5] =", null, "an index is a whole number from 1"],
+            ["M[1] =", null, "a matrix takes a row and a column: M[i, j]"],
+            ["u[2] =", null, "u has no value: an index takes an element of a vector or a matrix"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        if (Symbolic.Available) {
+            this.math(document, "a := [p, q, 7]");
+            this.math(document, "a[3] =");
+            this.math(document, "a[1] =");
+        }
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, i) => {
+            const region = document.regions[i];
+            this.Eq(region.error, entry[2], entry[0]);
+            if (entry[1] !== null)
+                this.Eq(region.result, entry[1], entry[0]);
+        });
+        if (Symbolic.Available) {
+            const r = document.regions;
+            this.Eq(r[r.length - 2].result, "7", "a[3] of [p, q, 7]");
+            this.Eq(r[r.length - 1].result, "p", "a[1] of [p, q, 7]");
+        }
+    }
+
     /* GiAC's path reads a letter as the numeric one does: `5 * t` is five
      * times the name t (only `5 t` is five tonnes), and `2t` in a function
      * of t is twice its parameter, so k(t) and a dsolve solution in t are

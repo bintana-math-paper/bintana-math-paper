@@ -4197,8 +4197,57 @@ const phases = [
     ["snippets", phaseSnippets],
     ["syntax", phaseSyntax],
     ["language", phaseLanguage],
-    ["worker", phaseWorker]
+    ["worker", phaseWorker],
+    ["index", phaseIndex]
 ];
+
+/* An element typed in the 2D editor: `[` after a name opens its index,
+ * `,` adds the column, `]` closes it; the source is M[2, 1], drawn as a
+ * subscript, and the paper evaluates it. */
+function* phaseIndex(form) {
+    form.newDocument(makeDocument("Index", [
+        { type: "math", source: "M := [1, 2; 3, 4]", page: 1, x: 48, y: 120,
+          width: 300, height: 40 },
+        { type: "math", source: "M", page: 1, x: 48, y: 180, width: 300, height: 40 }
+    ]), scratchPath("index.mpaper"));
+    yield;
+    const index = regionIndex(form, "math", "M");
+    check("the formula M exists", index >= 0, String(index));
+    if (index < 0) return;
+    const rect = form.sheetRect(index);
+    form.PageCanvas_DblClick(rect.x + rect.width / 2, rect.y + rect.height / 2,
+                             1, false, false);
+    yield;
+    if (!form.session.edit || form.session.edit.text) {
+        check("double-clicking M opens the 2D editor", false, form.Status.Text);
+        return;
+    }
+    const view = form.session.edit.view;
+    view.MathCanvas_KeyPress("End", false, false, false);
+    view.MathCanvas_KeyPress("bracketleft", false, false, false);
+    check("`[` after a name opens its index",
+          !!view.ast && view.ast.type === "index" && view.cursor.kind === "index.argument",
+          MathAst.source(view.ast));
+    view.MathCanvas_KeyPress("2", false, false, false);
+    view.MathCanvas_KeyPress("comma", false, false, false);
+    view.MathCanvas_KeyPress("1", false, false, false);
+    view.MathCanvas_KeyPress("bracketright", false, false, false);
+    eq("`,` adds the column and `]` closes it", MathAst.source(view.ast), "M[2, 1]");
+    const box = MathLayout.layoutTree(view.ast, undefined, view.mathStyle());
+    check("each index is a place of the editor",
+          box.slots.filter((s) => s.kind === "index.argument").length === 2,
+          box.slots.map((s) => s.kind).join(","));
+    view.MathCanvas_KeyPress("equal", false, false, false);
+    yield;
+    yield* until(() => form.file.document.regions.some((r) => r.source === "M[2, 1] =" &&
+                                                            (r.result === "3" || r.error)), 400);
+    const done = form.file.document.regions.find((r) => r.source === "M[2, 1] =");
+    check("the element evaluates", !!done && done.result === "3" && !done.error,
+          done ? JSON.stringify([done.result, done.error]) : "no region M[2, 1] =");
+    if (form.session.edit)
+        form.session.edit.view.MathCanvas_KeyPress("Escape", false, false, false);
+    yield* until(() => !form.session.edit);
+}
 
 /* Every pass of the window runs in EvalTask's worker, where the library's
  * files are modules: one worked operation of each topic class answers there,

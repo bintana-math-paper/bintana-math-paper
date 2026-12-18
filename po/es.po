@@ -6890,3 +6890,18 @@ msgstr "∭ f dV = ∭ f(r cos θ, r sin θ, z) r dz dr dθ"
 
 msgid "∭ f dV = ∭ f(ρ sin φ cos θ, ρ sin φ sin θ, ρ cos φ) ρ² sin φ dρ dφ dθ, φ from the +z axis"
 msgstr "∭ f dV = ∭ f(ρ sin φ cos θ, ρ sin φ sin θ, ρ cos φ) ρ² sin φ dρ dφ dθ, φ medido desde el semieje +z"
+
+msgid "only a vector or a matrix has elements"
+msgstr "solo un vector o una matriz tiene elementos"
+
+msgid "an index is a whole number from 1"
+msgstr "un índice es un número entero desde 1"
+
+msgid "index {0} is outside 1..{1}"
+msgstr "el índice {0} está fuera de 1..{1}"
+
+msgid "a matrix takes a row and a column: M[i, j]"
+msgstr "una matriz lleva fila y columna: M[i, j]"
+
+msgid "{0} has no value: an index takes an element of a vector or a matrix"
+msgstr "{0} no tiene valor: un índice toma un elemento de un vector o una matriz"

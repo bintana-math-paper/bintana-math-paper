@@ -546,6 +546,11 @@ solve-block and symbolic diagnostics are still being translated.  The
   definite integral with no closed form is worked out numerically, every
   digit shown right (`integrate(x*tan(x), 0, 1, x) =` is ≈ `0.4280883014`),
   over finite limits; a pole inside is an error that says where.
+  An element is `v[i]` or `M[i, j]`, counted from 1 and drawn as a
+  subscript (v₂, M₂,₁); in the 2D editor `[` after a name opens it, `,`
+  adds the column and `]` closes it.  `v [2]` with a space is still v times
+  the vector [2], and `v_0` is still a name with a literal subscript.
+  `dimension(v)` is the number of elements.
   Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
   is `[−2  1; 1.5  −0.5]`, `stdev`, `det`, `cross`, `M^-1`), each element
   with its own digits right.  So are the special functions `gamma`,

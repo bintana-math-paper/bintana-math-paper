@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Elements of vectors and matrices: `v[i]` and `M[i, j]`.**  Counted
+  from 1, drawn as a subscript, typed in 2D with `[` after the name (`,`
+  for the column, `]` to close).  An index outside the vector, one that is
+  not a whole number, one index on a matrix and an index of a name with no
+  value are errors that say so.  `a[3]` of `a := [p, q, 7]` is 7.  The
+  first step of ranges (`1..5`), element-wise functions and recurrences,
+  which come next.
 - **Multiple integrals in polar, cylindrical and spherical coordinates.**
   `multiintegrate(f, [θ, 0, π/2], [r, 0, 2], polar)` puts x = r cos θ,
   y = r sin θ into f and multiplies by the Jacobian r; `cylindrical` adds z

@@ -864,6 +864,27 @@ def numerical():
     case("numerical/heun", g, "heun(x + y, 0, 1, 1, 4) =", ref_value(heun(fn, 0, 1, 1, 4)))
 
 
+def indices():
+    """v[i] and M[i, j], counted from 1; a vector written out gives one
+    element even when the others have no value."""
+    g = "index"
+    v = ["v := [3, 5, 9]"]
+    m = ["M := [1.5, 2; 3, 4.25]"]
+    case("index/vector", g, v + ["v[2] ="], ref_value(mpmath.mpf(5)))
+    case("index/expression", g, v + ["k := 1", "v[k + 2]^2 - v[1] ="], ref_value(mpmath.mpf(78)))
+    case("index/matrix", g, m + ["M[2, 2] / M[1, 1] ="],
+         ref_value(mpmath.mpf("4.25") / mpmath.mpf("1.5")))
+    case("index/column", g, ["c := [1; 2; 3]", "c[3] ="], ref_value(mpmath.mpf(3)))
+    case("index/quantity", g, ["w := [2 m, 3 m, 4 m]", "w[3] * 2 ="], ref_quantity("8 m"))
+    case("index/function", g, v + ["f(i) := v[i]^2", "f(3) ="], ref_value(mpmath.mpf(81)))
+    case("index/symbolic", g, ["a := [p, q, 7]", "a[3] * 2 ="], ref_value(mpmath.mpf(14)))
+    case("index/outside", g, v + ["v[4] ="], error("index 4 is outside 1..3"))
+    case("index/zero", g, v + ["v[0] ="], error("counted from 1"))
+    case("index/fraction", g, v + ["v[1.5] ="], error("an index is a whole number"))
+    case("index/matrix-one", g, m + ["M[1] ="], error("a matrix takes a row and a column"))
+    case("index/no-vector", g, ["u[2] ="], error("u has no value"))
+
+
 def build():
     CASES.clear()
     arithmetic()
@@ -881,6 +902,7 @@ def build():
     formats()
     statistics()
     numerical()
+    indices()
     ids = [c["id"] for c in CASES]
     assert len(ids) == len(set(ids)), "duplicate ids"
     return {"format": "math-papper-parity/1",

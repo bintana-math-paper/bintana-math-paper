@@ -899,6 +899,30 @@ export class MathCanvasUI {
                              view.ast.type === "group"))
                 return true;
         }
+        /* `[` after a name, a call or a parenthesis starts its index, v[i],
+         * drawn v_i; `,` there adds the column (M[i, j]) and `]` only
+         * closes it.  Anywhere else `[` is what it was. */
+        if (text === "[") {
+            const target = view.selectionTarget();
+            if (target && (target.type === "sym" || target.type === "call" ||
+                           target.type === "group" || target.type === "index")) {
+                view.recordEdit();
+                const index = { type: "index", arg: target, args: [MathEdit.empty()] };
+                view.ast = MathEdit.replace(view.ast, target, index);
+                view.cursor = { node: index, kind: "index.argument", index: 0 };
+                view.anchor = view.cursor;
+                view.caret = 0;
+                view.syncFromAst();
+                return true;
+            }
+        }
+        if (text === "]" && view.cursor) {
+            let node = view.selectionTarget();
+            while (node && node.type !== "index")
+                node = MathEdit.parentOf(view.ast, node);
+            if (node)
+                return true;
+        }
         if (text === "'") {
             view.wrapSelected("paren");
             return true;

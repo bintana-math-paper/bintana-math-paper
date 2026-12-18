@@ -1,6 +1,6 @@
 {
   "format": "math-papper-parity-results/1",
-  "engine": "Numeric, GiAC (giac-flow 0.1.0, Giac 4a4fd40)",
+  "engine": "Numeric, GiAC (giac-flow 0.1.0, Giac c7c6372)",
   "answers": {
     "arithmetic/00": {
       "result": "66.66666667",
@@ -3359,6 +3359,89 @@
         "value": 3.38971138,
         "dims": "0 0 0 0 0 0 0 0"
       }
+    },
+    "index/vector": {
+      "result": "5",
+      "error": "",
+      "linear": "5",
+      "si": {
+        "value": 5,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "index/expression": {
+      "result": "78",
+      "error": "",
+      "linear": "78",
+      "si": {
+        "value": 78,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "index/matrix": {
+      "result": "2.833333333",
+      "error": "",
+      "linear": "2.833333333",
+      "si": {
+        "value": 2.833333333,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "index/column": {
+      "result": "3",
+      "error": "",
+      "linear": "3",
+      "si": {
+        "value": 3,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "index/quantity": {
+      "result": "8 m",
+      "error": "",
+      "linear": "8 m",
+      "si": {
+        "value": 8,
+        "dims": "1 0 0 0 0 0 0 0"
+      }
+    },
+    "index/function": {
+      "result": "81",
+      "error": "",
+      "linear": "81",
+      "si": {
+        "value": 81,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "index/symbolic": {
+      "result": "14",
+      "error": "",
+      "linear": "14",
+      "si": {
+        "value": 14,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "index/outside": {
+      "result": "",
+      "error": "index 4 is outside 1..3"
+    },
+    "index/zero": {
+      "result": "",
+      "error": "index 0 is outside 1..3"
+    },
+    "index/fraction": {
+      "result": "",
+      "error": "an index is a whole number from 1"
+    },
+    "index/matrix-one": {
+      "result": "",
+      "error": "a matrix takes a row and a column: M[i, j]"
+    },
+    "index/no-vector": {
+      "result": "",
+      "error": "u has no value: an index takes an element of a vector or a matrix"
     },
     "examples/guide-examples.mpaper#12": {
       "result": "",

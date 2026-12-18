@@ -4454,6 +4454,158 @@
     "dims": "0 0 0 0 0 0 0 0",
     "by": "mpmath"
    }
+  },
+  {
+   "id": "index/vector",
+   "group": "index",
+   "regions": [
+    "v := [3, 5, 9]",
+    "v[2] ="
+   ],
+   "reference": {
+    "value": "5.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "index/expression",
+   "group": "index",
+   "regions": [
+    "v := [3, 5, 9]",
+    "k := 1",
+    "v[k + 2]^2 - v[1] ="
+   ],
+   "reference": {
+    "value": "78.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "index/matrix",
+   "group": "index",
+   "regions": [
+    "M := [1.5, 2; 3, 4.25]",
+    "M[2, 2] / M[1, 1] ="
+   ],
+   "reference": {
+    "value": "2.83333333333333333333333333333",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "index/column",
+   "group": "index",
+   "regions": [
+    "c := [1; 2; 3]",
+    "c[3] ="
+   ],
+   "reference": {
+    "value": "3.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "index/quantity",
+   "group": "index",
+   "regions": [
+    "w := [2 m, 3 m, 4 m]",
+    "w[3] * 2 ="
+   ],
+   "reference": {
+    "value": "8.0",
+    "dims": "1 0 0 0 0 0 0 0",
+    "by": "definition"
+   }
+  },
+  {
+   "id": "index/function",
+   "group": "index",
+   "regions": [
+    "v := [3, 5, 9]",
+    "f(i) := v[i]^2",
+    "f(3) ="
+   ],
+   "reference": {
+    "value": "81.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "index/symbolic",
+   "group": "index",
+   "regions": [
+    "a := [p, q, 7]",
+    "a[3] * 2 ="
+   ],
+   "reference": {
+    "value": "14.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "index/outside",
+   "group": "index",
+   "regions": [
+    "v := [3, 5, 9]",
+    "v[4] ="
+   ],
+   "reference": {
+    "error": true,
+    "note": "index 4 is outside 1..3"
+   }
+  },
+  {
+   "id": "index/zero",
+   "group": "index",
+   "regions": [
+    "v := [3, 5, 9]",
+    "v[0] ="
+   ],
+   "reference": {
+    "error": true,
+    "note": "counted from 1"
+   }
+  },
+  {
+   "id": "index/fraction",
+   "group": "index",
+   "regions": [
+    "v := [3, 5, 9]",
+    "v[1.5] ="
+   ],
+   "reference": {
+    "error": true,
+    "note": "an index is a whole number"
+   }
+  },
+  {
+   "id": "index/matrix-one",
+   "group": "index",
+   "regions": [
+    "M := [1.5, 2; 3, 4.25]",
+    "M[1] ="
+   ],
+   "reference": {
+    "error": true,
+    "note": "a matrix takes a row and a column"
+   }
+  },
+  {
+   "id": "index/no-vector",
+   "group": "index",
+   "regions": [
+    "u[2] ="
+   ],
+   "reference": {
+    "error": true,
+    "note": "u has no value"
+   }
   }
  ]
 }

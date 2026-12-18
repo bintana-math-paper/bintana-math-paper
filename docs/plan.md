@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (281 tests).
+- a widget-free `lib/mathpaper` with a console test suite (282 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -777,6 +777,28 @@ selected, like an inserted derivation.
   sign/rate variations -- and keep the lowest sum of squares; an exact fit
   stops at the first seed.  A noisy decreasing logistic table drops from sse
   31.9 to 8.41.
+
+### 7. Ranges and indices (phase 1 done)
+
+**Goal:** tables of values and recurrences written the way a course writes
+them, Mathcad's range variables on the paper's vectors.
+
+Decided: a range is a vector (`1..5` is `[1 2 3 4 5]`), not an iteration
+of its own; indices count from 1; an element is `v[i]`, drawn as a
+subscript, because `v_0` is already a name with a literal subscript.
+
+- Done (phase 1): `v[i]`, `M[i, j]` read, evaluated, drawn, typed in 2D,
+  exported and imported back (`testIndex`, the `index` parity group and UI
+  phase).
+- Phase 2: ranges `1..5` and `0, 0.25..1` as vectors, a function applied
+  element by element to a vector, and a vector result from a range shown as
+  a column table.
+- Phase 3: definition by elements and recurrences, `y[1] := 1`,
+  `y[i+1] := y[i] + h f(x[i], y[i])` over a range, in order.
+- Phase 4: an X-Y plot of two vectors, as points or a line.
+
+**Acceptance:** Euler's method written by hand over a range gives the same
+table as `euler(…)`.
 
 ## Plan: the Análisis Matemático II exercise guide
 

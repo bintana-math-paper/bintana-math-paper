@@ -759,6 +759,9 @@ evaluation pass:
 - `2 kg`, `9.81 m/s^2`, `mass*accel`, `sqrt(x)`, `root(x, 3)`,
   `integrate(x^2, 0, 1, x)`, `[1, 2; 3, 4]`, `2 <= 3`, `5!`, `2%` are all
   ordinary source.  `i` and `j` are the imaginary unit.
+- `v[2]` and `M[2, 1]` are elements, counted from 1, the bracket written
+  right after the name; `v [2]` (with a space) is a product, and `v_0` a
+  name.
 - A definition that resolves to a finite scalar can be used as a constant in
   a solve block.  Definitions are document-wide.
 - Names and units share a namespace: `m` is the metre and `F` the farad.

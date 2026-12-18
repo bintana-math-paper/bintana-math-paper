@@ -394,7 +394,8 @@ export class MathEditUI {
             const parent = MathEdit.parentOf(view.ast, node);
             if (!parent)
                 break;
-            if (parent.type === "call") {
+            if (parent.type === "call" ||
+                (parent.type === "index" && parent.args.length < 2)) {
                 for (let i = 0; i < parent.args.length; i++) {
                     if (parent.args[i] === node ||
                         MathEdit.contains(parent.args[i], target)) {
@@ -415,7 +416,8 @@ export class MathEditUI {
         view.recordEdit();
         const empty = MathEdit.empty();
         call.args.splice(argIndex + 1, 0, empty);
-        view.cursor = { node: call, kind: "call.argument",
+        view.cursor = { node: call,
+                        kind: call.type === "index" ? "index.argument" : "call.argument",
                         index: argIndex + 1 };
         view.anchor = view.cursor;
         view.caret = 0;
