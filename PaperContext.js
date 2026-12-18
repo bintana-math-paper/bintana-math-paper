@@ -583,9 +583,7 @@ export class PaperContext {
             }
             if (!definition)
                 continue;
-            const name = definition.name;
-            const open = name.indexOf("(");
-            names.add(open > 0 ? name.slice(0, open).trim() : name);
+            names.add(Engine.baseName(definition.name).trim());
         }
         return names;
     }

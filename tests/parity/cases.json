@@ -4880,6 +4880,112 @@
     "error": true,
     "note": "two lengths"
    }
+  },
+  {
+   "id": "recurrence/euler",
+   "group": "recurrence",
+   "regions": [
+    "h := 0.1",
+    "x := 0, h..1",
+    "i := 1..10",
+    "y[1] := 1",
+    "y[i + 1] := y[i] + h*(x[i] - y[i]^2)",
+    "y ="
+   ],
+   "reference": {
+    "components": [
+     [
+      "1.0"
+     ],
+     [
+      "0.9"
+     ],
+     [
+      "0.829"
+     ],
+     [
+      "0.7802759"
+     ],
+     [
+      "0.749392851987919"
+     ],
+     [
+      "0.733233887326860292608987804944"
+     ],
+     [
+      "0.729470693974414407127174939985"
+     ],
+     [
+      "0.736257944637663031564977707782"
+     ],
+     [
+      "0.752050368533455423407348775692"
+     ],
+     [
+      "0.775492392852324811481872814683"
+     ],
+     [
+      "0.805353547715142363645821733517"
+     ]
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "recurrence/fibonacci",
+   "group": "recurrence",
+   "regions": [
+    "F[1] := 1",
+    "F[2] := 1",
+    "n := 3..20",
+    "F[n] := F[n - 1] + F[n - 2]",
+    "F[20] ="
+   ],
+   "reference": {
+    "value": "6765.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "recurrence/logistic",
+   "group": "recurrence",
+   "regions": [
+    "p[1] := 0.2",
+    "k := 1..30",
+    "p[k + 1] := 3.7 p[k] (1 - p[k])",
+    "p[31] ="
+   ],
+   "reference": {
+    "value": "0.918958799570061607779112098748",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "recurrence/missing",
+   "group": "recurrence",
+   "regions": [
+    "z[2] := 5",
+    "z ="
+   ],
+   "reference": {
+    "error": true,
+    "note": "z[1] is not defined"
+   }
+  },
+  {
+   "id": "recurrence/early",
+   "group": "recurrence",
+   "regions": [
+    "w[1] := w[2]",
+    "w[2] := 3",
+    "w ="
+   ],
+   "reference": {
+    "error": true,
+    "note": "w[2] used early"
+   }
   }
  ]
 }

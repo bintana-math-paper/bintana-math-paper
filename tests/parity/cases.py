@@ -910,6 +910,34 @@ def ranges():
     case("range/lengths", g, ["i := 1..4", "j := 1..5", "i + j ="], error("two lengths"))
 
 
+def recurrences():
+    """A vector defined by its elements, in order: Euler's method by hand
+    against the rule written out here, Fibonacci's numbers, a logistic
+    map; each element against mpmath's."""
+    g = "recurrence"
+    col = lambda values: {"components": [[number(v)] for v in values], "by": "mpmath"}
+    h = mpmath.mpf("0.1")
+    ys, x = [mpmath.mpf(1)], mpmath.mpf(0)
+    for k in range(10):
+        ys.append(ys[-1] + h * (x - ys[-1] ** 2))
+        x += h
+    case("recurrence/euler", g, ["h := 0.1", "x := 0, h..1", "i := 1..10", "y[1] := 1",
+                                 "y[i + 1] := y[i] + h*(x[i] - y[i]^2)", "y ="], col(ys))
+    fib = [1, 1]
+    while len(fib) < 20:
+        fib.append(fib[-1] + fib[-2])
+    case("recurrence/fibonacci", g, ["F[1] := 1", "F[2] := 1", "n := 3..20",
+                                     "F[n] := F[n - 1] + F[n - 2]", "F[20] ="],
+         ref_value(mpmath.mpf(fib[-1])))
+    r, p = mpmath.mpf("3.7"), [mpmath.mpf("0.2")]
+    for k in range(30):
+        p.append(r * p[-1] * (1 - p[-1]))
+    case("recurrence/logistic", g, ["p[1] := 0.2", "k := 1..30", "p[k + 1] := 3.7 p[k] (1 - p[k])",
+                                    "p[31] ="], ref_value(p[-1]))
+    case("recurrence/missing", g, ["z[2] := 5", "z ="], error("z[1] is not defined"))
+    case("recurrence/early", g, ["w[1] := w[2]", "w[2] := 3", "w ="], error("w[2] used early"))
+
+
 def build():
     CASES.clear()
     arithmetic()
@@ -929,6 +957,7 @@ def build():
     numerical()
     indices()
     ranges()
+    recurrences()
     ids = [c["id"] for c in CASES]
     assert len(ids) == len(set(ids)), "duplicate ids"
     return {"format": "math-papper-parity/1",

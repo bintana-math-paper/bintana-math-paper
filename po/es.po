@@ -6932,3 +6932,15 @@ msgstr "la respuesta por cada valor es un número o una fila"
 
 msgid "a range is worked out value by value"
 msgstr "un rango se calcula valor por valor"
+
+msgid "a vector is defined element by element, {0}[i]; a matrix is not"
+msgstr "un vector se define elemento por elemento, {0}[i]; una matriz no"
+
+msgid "an element of {0} is a number"
+msgstr "un elemento de {0} es un número"
+
+msgid "{0}[{1}] is not defined"
+msgstr "{0}[{1}] no está definido"
+
+msgid "{0}[{1}] is used before it is defined"
+msgstr "{0}[{1}] se usa antes de estar definido"

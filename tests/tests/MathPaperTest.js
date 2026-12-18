@@ -540,6 +540,51 @@ class MathPaperTest extends Test {
         this.Check(Pdf.mathInkSize(ink).height >= ink.result.box.h, "the region holds the table");
     }
 
+    /* A vector defined by its elements, in the paper's order, once per
+     * value of a range: Euler's method by hand is euler(…), Fibonacci's
+     * numbers read the two before them; a missing element, one used before
+     * it is defined, a matrix element and a whole vector as an element say
+     * so; y[1] := … and y[i + 1] := … are one y, not a redefinition. */
+    testRecurrences() {
+        const d = Engine.definition("y[i + 1] := y[i] + h");
+        this.Eq(d.element.base, "y");
+        this.Eq(d.element.index, "i + 1");
+        this.Eq(Engine.baseName("y[i + 1]"), "y");
+        const lhs = MathLayout.build(MathAst.parse("y[i + 1] := y[i] + h"), 0, true);
+        this.Check(lhs.slots.some((s) => s.kind === "assign.lhs"), "the element is the left side");
+        const document = this.doc();
+        const sources = [
+            ["h := 0.25", null, ""],
+            ["x := 0, h..1", null, ""],
+            ["i := 1..4", null, ""],
+            ["y[1] := 1", null, ""],
+            ["y[i + 1] := y[i] + h*(x[i] + y[i])", null, ""],
+            ["y =", "[1; 1.25; 1.625; 2.15625; 2.8828125]", ""],
+            ["y[5] =", "2.8828125", ""],
+            ["euler(x + y, 0, 1, 1, 4) =", "2.8828125", ""],
+            ["F[1] := 1", null, ""],
+            ["F[2] := 1", null, ""],
+            ["n := 3..10", null, ""],
+            ["F[n] := F[n - 1] + F[n - 2]", null, ""],
+            ["F[10] =", "55", ""],
+            ["z[2] := 5", null, "z[1] is not defined"],
+            ["w[1] := w[2]", null, "w[2] is used before it is defined"],
+            ["w[2] := 3", null, "w[2] is used before it is defined"],
+            ["q[1] := [1, 2]", null, "an element of q is a number"],
+            ["M[1, 1] := 3", null, "a vector is defined element by element, M[i]; a matrix is not"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            const region = document.regions[k];
+            this.Eq(region.error, entry[2], entry[0]);
+            if (entry[1] !== null)
+                this.Eq(region.result, entry[1], entry[0]);
+        });
+        this.Eq(Engine.redefinitions(document).length, 0, "y[1] and y[i + 1] are one y");
+    }
+
     /* GiAC's path reads a letter as the numeric one does: `5 * t` is five
      * times the name t (only `5 t` is five tonnes), and `2t` in a function
      * of t is twice its parameter, so k(t) and a dsolve solution in t are

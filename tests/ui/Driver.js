@@ -4199,8 +4199,51 @@ const phases = [
     ["language", phaseLanguage],
     ["worker", phaseWorker],
     ["index", phaseIndex],
-    ["range", phaseRange]
+    ["range", phaseRange],
+    ["recurrence", phaseRecurrence]
 ];
+
+/* Euler's method by hand in the window: y[1] := 1 typed in 2D (`[`, `]`,
+ * `:`), the recurrence over a range, and its table, worked out in the
+ * evaluation worker, ending where euler(…) does. */
+function* phaseRecurrence(form) {
+    form.newDocument(makeDocument("Recurrence", [
+        { type: "math", source: "h := 0.25", page: 1, x: 48, y: 100, width: 300, height: 30 },
+        { type: "math", source: "x := 0, h..1", page: 1, x: 48, y: 140, width: 300, height: 30 },
+        { type: "math", source: "i := 1..4", page: 1, x: 48, y: 180, width: 300, height: 30 },
+        { type: "math", source: "y", page: 1, x: 48, y: 220, width: 300, height: 30 },
+        { type: "math", source: "y[i + 1] := y[i] + h*(x[i] + y[i])", page: 1, x: 48, y: 260,
+          width: 400, height: 30 },
+        { type: "math", source: "y[5] =", page: 1, x: 48, y: 300, width: 400, height: 30 },
+        { type: "math", source: "euler(x + y, 0, 1, 1, 4) =", page: 1, x: 48, y: 340,
+          width: 400, height: 30 }
+    ]), scratchPath("recurrence.mpaper"));
+    yield;
+    const index = regionIndex(form, "math", "y");
+    const rect = form.sheetRect(index);
+    form.PageCanvas_DblClick(rect.x + rect.width / 2, rect.y + rect.height / 2, 1, false, false);
+    yield;
+    if (!form.session.edit || form.session.edit.text) {
+        check("double-clicking y opens the 2D editor", false, form.Status.Text);
+        return;
+    }
+    const view = form.session.edit.view;
+    for (const k of ["Right", "bracketleft", "1", "bracketright", "colon", "1"])
+        view.MathCanvas_KeyPress(k, false, false, false);
+    eq("y[1] := 1 typed in 2D", MathAst.source(view.ast), "y[1] := 1");
+    view.MathCanvas_KeyPress("Escape", false, false, false);
+    yield* until(() => !form.session.edit);
+    const regionOf = (source) => form.file.document.regions.find((r) => r.source === source);
+    yield* until(() => { const r = regionOf("y[5] ="); return r && r.result === "2.8828125"; }, 600);
+    const hand = regionOf("y[5] ="), rule = regionOf("euler(x + y, 0, 1, 1, 4) =");
+    check("the hand-made Euler ends where euler(…) does",
+          !!hand && !!rule && hand.result === "2.8828125" && rule.result === hand.result,
+          JSON.stringify([hand && hand.result, hand && hand.error, rule && rule.result, rule && rule.error]));
+    check("y[1] := 1 is in the paper", form.file.document.regions.some((r) => r.source === "y[1] := 1"),
+          JSON.stringify(form.file.document.regions.map((r) => r.source)));
+    if (typeof GiacFlow !== "undefined")
+        eq("the recurrence was worked out in the worker", form.runner.passHere, false);
+}
 
 /* Ranges typed in the 2D editor: `..` after a number opens a..b; `,` after
  * the first value makes Mathcad's a, b..c, and `..` in the step goes on to

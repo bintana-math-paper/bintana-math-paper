@@ -916,12 +916,26 @@ export class MathCanvasUI {
                 return true;
             }
         }
+        /* `]` closes the index: the whole element is selected, so what is
+         * typed next (`:`, `+`, `=`) applies to it, not to its index */
         if (text === "]" && view.cursor) {
             let node = view.selectionTarget();
             while (node && node.type !== "index")
                 node = MathEdit.parentOf(view.ast, node);
-            if (node)
+            if (node) {
+                const first = MathEdit.firstLeaf(node), last = MathEdit.lastLeaf(node);
+                if (first && last) {
+                    view.anchor = { node: first, kind: first.type === "empty" ? "empty" : "leaf" };
+                    view.cursor = { node: last, kind: last.type === "empty" ? "empty" : "leaf" };
+                    view.caret = MathEdit.textOf(last).length;
+                    view.selectionNode = node;
+                    view.selectionHold = { anchor: MathEditUI.copySlot(view.anchor),
+                                           cursor: MathEditUI.copySlot(view.cursor),
+                                           caret: view.caret };
+                    view.MathCanvas.Redraw();
+                }
                 return true;
+            }
         }
         if (text === "'") {
             view.wrapSelected("paren");

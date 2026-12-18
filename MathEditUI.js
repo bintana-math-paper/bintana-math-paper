@@ -258,8 +258,10 @@ export class MathEditUI {
     }
 
     static define(view) {
-        if (!view.ast || (view.ast.type !== "sym" &&
-                          view.ast.type !== "call"))
+        /* a name, a function's signature, or an element: y[1] := … */
+        if (!view.ast || (view.ast.type !== "sym" && view.ast.type !== "call" &&
+                          !(view.ast.type === "index" && view.ast.args.length === 1 &&
+                            view.ast.arg && view.ast.arg.type === "sym")))
             return;
         view.recordEdit();
         const assign = { type: "assign", lhs: MathAst.source(view.ast),

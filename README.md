@@ -563,6 +563,16 @@ solve-block and symbolic diagnostics are still being translated.  The
   keeps every value).  In 2D,
   `..` after a number or a name opens a range and `,` after the first value
   writes its step.
+  A vector can be **defined element by element**, in the paper's order:
+  `y[1] := 1` and `y[i + 1] := y[i] + h*(x[i] + y[i])` over `i := 1..4` is
+  Euler's method written by hand (its last element is `euler(…)`'s answer),
+  and `F[n] := F[n - 1] + F[n - 2]` Fibonacci's numbers.  Each definition
+  runs over its range in order, reading the elements defined before it;
+  together they are one vector, a column like a range's.  An element left
+  undefined, or used before it is defined, is an error that names it; a
+  matrix is not defined by its elements.  A formula cannot yet mix an
+  element with a worked operation such as `euler(…)` (`y[5] - euler(…)`):
+  write them in two regions.
   Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
   is `[−2  1; 1.5  −0.5]`, `stdev`, `det`, `cross`, `M^-1`), each element
   with its own digits right.  So are the special functions `gamma`,

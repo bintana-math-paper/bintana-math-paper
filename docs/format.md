@@ -764,6 +764,8 @@ evaluation pass:
   name.
 - `1..5` and `0, 0.25..1` are ranges: columns of values.  A formula that
   uses one is worked out per value (`f(x) =` is a table).
+- `y[1] := 1` and `y[i + 1] := y[i] + h` define the vector y by its
+  elements, in document order; every `y[…] :=` region is part of one y.
 - A definition that resolves to a finite scalar can be used as a constant in
   a solve block.  Definitions are document-wide.
 - Names and units share a namespace: `m` is the metre and `F` the farad.

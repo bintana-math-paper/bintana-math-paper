@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Vectors defined element by element, and recurrences.**  `y[1] := 1`
+  and `y[i + 1] := y[i] + h*(x[i] + y[i])` over `i := 1..4` define y in
+  the paper's order, each element reading those before it: Euler's method
+  by hand ends where `euler(…)` does, and `F[n] := F[n - 1] + F[n - 2]`
+  gives Fibonacci's numbers.  In 2D, `]` closes the index and `:` defines
+  the element.  A missing element, one used before it is defined and a
+  matrix element are errors that say so.
 - **Ranges: `1..5` and `0, 0.25..1`.**  A range is a column of values; a
   formula that uses one is worked out once per value, so `f(x) =` is a
   table of values and `[x, f(x)] =` a two-column table, and a definition

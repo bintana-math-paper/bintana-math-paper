@@ -3504,6 +3504,44 @@
       "result": "",
       "error": "ranges of 4 and 5 values in one formula"
     },
+    "recurrence/euler": {
+      "result": "[1; 0.9; 0.829; 0.7802759; 0.749392852; 0.7332338873; 0.729470694; 0.7362579446; 0.7520503685; 0.7754923929; 0.8053535477]",
+      "error": "",
+      "linear": "[1; 0.9; 0.829; 0.7802759; 0.749392852; 0.7332338873; 0.729470694; 0.7362579446; 0.7520503685; 0.7754923929; 0.8053535477]"
+    },
+    "recurrence/fibonacci": {
+      "result": "6765",
+      "error": "",
+      "linear": "6765",
+      "si": {
+        "value": 6765,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "recurrence/logistic": {
+      "result": "0.9189587996",
+      "error": "",
+      "linear": "0.9189587996",
+      "si": {
+        "value": 0.9189587996,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "recurrence/missing": {
+      "result": "",
+      "error": "z[1] is not defined",
+      "before": [
+        "z[1] is not defined"
+      ]
+    },
+    "recurrence/early": {
+      "result": "",
+      "error": "w[2] is used before it is defined",
+      "before": [
+        "w[2] is used before it is defined",
+        "w[2] is used before it is defined"
+      ]
+    },
     "examples/guide-examples.mpaper#12": {
       "result": "",
       "error": "",

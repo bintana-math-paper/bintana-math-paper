@@ -1315,6 +1315,20 @@ A small expression parser for the linear source:
   gives a `range.argument` place per value; in 2D `..` after a number or a
   name opens a range, a `.` after a decimal opens it at once, and `,` at
   the top of a formula makes `a, ■..■`;
+- a vector defined by its elements: `Engine.definition` reads `y[i + 1] :=
+  …` as `{ element: { base, index } }` (`Engine.elementSide`; a matrix
+  element is refused); `prepare` gives every `y[…]` record the same right
+  side, `paperelements(y, (i1), (v1), …)` in document order
+  (`Engine.elementsSource`, `Numeric.elementsCall`), so the cache key, the
+  order, `ownDefinition` and Numeric's names see one y, and two such
+  records are not a duplicate nor a redefinition.
+  `NumericRun.buildElements` runs each pair over its ranges in order
+  (`eachValue`, shared with `iterated`), an element read inside y's own
+  definitions from those already set (`building`), and the result is a
+  column that iterates like a range.  A missing element, one used early
+  and a matrix as an element are `elements` errors, final
+  (`Engine.numericErrors`).  `MathLayout.signatureBox` draws the left side
+  as a subscript; in 2D `]` selects the whole element and `:` defines it;
 - a relation written before its expression (`≈ 6.283×10^2 mm`) is a `unary`
   with that sign, which is how an approximate result is drawn from its text;
   it has the precedence of a relation, and a sign keeps its own;
