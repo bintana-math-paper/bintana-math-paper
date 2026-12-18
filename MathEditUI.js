@@ -412,13 +412,47 @@ export class MathEditUI {
             node = parent;
         }
         if (!call)
-            return false;
+            return MathEditUI.rangeStep(view, target);
         view.recordEdit();
         const empty = MathEdit.empty();
         call.args.splice(argIndex + 1, 0, empty);
         view.cursor = { node: call,
                         kind: call.type === "index" ? "index.argument" : "call.argument",
                         index: argIndex + 1 };
+        view.anchor = view.cursor;
+        view.caret = 0;
+        view.syncFromAst();
+        view.MathCanvas.SetFocus();
+        return true;
+    }
+
+    /* `,` outside any call: the formula's first value, then a range whose
+     * second value sets the step (`0, 0.25..1`, Mathcad's form); in the
+     * first value of a..b it adds the second. */
+    static rangeStep(view, target) {
+        let holder = null, top = view.ast;
+        while (top && (top.type === "assign" || top.type === "eval")) {
+            holder = top;
+            top = top.value;
+        }
+        if (!top || !(top === target || MathEdit.contains(top, target)))
+            return false;
+        view.recordEdit();
+        let step;
+        if (top.type === "range" && top.args.length === 2 &&
+            MathEdit.contains(top.args[0], target)) {
+            step = MathEdit.empty();
+            top.args.splice(1, 0, step);
+        } else if (top.type !== "range") {
+            step = MathEdit.empty();
+            const range = { type: "range", args: [top, step, MathEdit.empty()] };
+            if (holder)
+                holder.value = range;
+            else
+                view.ast = range;
+        } else
+            return false;
+        view.cursor = { node: step, kind: "empty" };
         view.anchor = view.cursor;
         view.caret = 0;
         view.syncFromAst();
@@ -436,7 +470,8 @@ export class MathEditUI {
         view.recordEdit();
         const result = MathEdit.typeAt(view.ast, target, text, at);
         view.ast = result.root;
-        view.cursor = { node: result.target, kind: "leaf" };
+        view.cursor = { node: result.target,
+                        kind: result.target && result.target.type === "empty" ? "empty" : "leaf" };
         view.anchor = view.cursor;
         view.caret = result.index || 0;
         view.syncFromAst();

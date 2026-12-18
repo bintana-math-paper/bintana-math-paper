@@ -3443,6 +3443,67 @@
       "result": "",
       "error": "u has no value: an index takes an element of a vector or a matrix"
     },
+    "range/step": {
+      "result": "[0; 0.25; 0.5; 0.75; 1]",
+      "error": "",
+      "linear": "[0; 0.25; 0.5; 0.75; 1]"
+    },
+    "range/down": {
+      "result": "[5; 4; 3; 2; 1]",
+      "error": "",
+      "linear": "[5; 4; 3; 2; 1]"
+    },
+    "range/function": {
+      "result": "[0; 0.5308608001; 0.6050112923; 0.3675357538; 0.0519151497]",
+      "error": "",
+      "linear": "[0; 0.5308608001; 0.6050112923; 0.3675357538; 0.0519151497]"
+    },
+    "range/definition": {
+      "result": "[1; 1.030776406; 1.118033989; 1.25; 1.414213562]",
+      "error": "",
+      "linear": "[1; 1.030776406; 1.118033989; 1.25; 1.414213562]"
+    },
+    "range/table": {
+      "result": "[0  0; 0.5  0.125; 1  1]",
+      "error": "",
+      "linear": "[0 0; 0.5 0.125; 1 1]"
+    },
+    "range/two": {
+      "result": "[2; 8; 18; 32]",
+      "error": "",
+      "linear": "[2; 8; 18; 32]"
+    },
+    "range/whole": {
+      "result": "1.375",
+      "error": "",
+      "linear": "1.375",
+      "si": {
+        "value": 1.375,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "range/power": {
+      "result": "[1; 2; 4; 8; 16; 32; 64; 128; 256; 512; 1024]",
+      "error": "",
+      "linear": "[1; 2; 4; 8; 16; 32; 64; 128; 256; 512; 1024]"
+    },
+    "range/tenths": {
+      "result": "[0; 0.1; 0.2; 0.3; 0.4; 0.5]",
+      "error": "",
+      "linear": "[0; 0.1; 0.2; 0.3; 0.4; 0.5]"
+    },
+    "range/zero-step": {
+      "result": "",
+      "error": "a range's step is 0"
+    },
+    "range/away": {
+      "result": "",
+      "error": "a range's step goes away from its end"
+    },
+    "range/lengths": {
+      "result": "",
+      "error": "ranges of 4 and 5 values in one formula"
+    },
     "examples/guide-examples.mpaper#12": {
       "result": "",
       "error": "",

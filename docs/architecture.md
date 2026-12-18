@@ -1298,6 +1298,23 @@ A small expression parser for the linear source:
   `v_{i}` and MathML an `msub class="index"` that `Mathml.source` reads back.
   The solvers' compiler does not read it: such a residual is evaluated with
   its values put in;
+- `range` for `a..b` and `a, b..c` (`args` the values; the loosest of all,
+  `1..n + 1` runs to n + 1; `…` is `..`, and `1..5` is never read as `1.`
+  and `.5`).  `a, b..c` is read by `MathAst.parse` alone, where a comma
+  cannot be a call's.  A range is a column, `NumericRun.rangeValues` (the
+  step 1, −1 counting down, or b − a; with units the step is written; at
+  most `Numeric.rangeLimit` values).  `NumericRun.top` works a formula out
+  once per value of the ranges it uses (`rangedItems`: names defined as a
+  range or from one, `isRanged`, and ranges written in it), all of one
+  length, value k with value k, and its answers are the column; a row per
+  value is a table (`[x, f(x)]`).  An index and the arguments of a function
+  of vectors (`NumericRun.matrixCalls`) take the whole column
+  (`rangeVector`, `iterated`).  GiAC is not asked (its `a..b` is an
+  interval): what Numeric could not do is the region's error
+  (`Symbolic.failure` "range", `Engine.numericLast`).  `MathLayout.rangeBox`
+  gives a `range.argument` place per value; in 2D `..` after a number or a
+  name opens a range, a `.` after a decimal opens it at once, and `,` at
+  the top of a formula makes `a, ■..■`;
 - a relation written before its expression (`≈ 6.283×10^2 mm`) is a `unary`
   with that sign, which is how an approximate result is drawn from its text;
   it has the precedence of a relation, and a sign keeps its own;

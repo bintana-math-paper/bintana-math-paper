@@ -4198,8 +4198,56 @@ const phases = [
     ["syntax", phaseSyntax],
     ["language", phaseLanguage],
     ["worker", phaseWorker],
-    ["index", phaseIndex]
+    ["index", phaseIndex],
+    ["range", phaseRange]
 ];
+
+/* Ranges typed in the 2D editor: `..` after a number opens a..b; `,` after
+ * the first value makes Mathcad's a, b..c, and `..` in the step goes on to
+ * the last value.  Each evaluates to its column. */
+function* phaseRange(form) {
+    form.newDocument(makeDocument("Range", [
+        { type: "math", source: "1", page: 1, x: 48, y: 120, width: 300, height: 40 },
+        { type: "math", source: "0", page: 1, x: 48, y: 200, width: 300, height: 40 }
+    ]), scratchPath("range.mpaper"));
+    yield;
+    const keys = (view, list) => list.forEach((k) => view.MathCanvas_KeyPress(k, false, false, false));
+    const cases = [
+        ["1", ["Right", "period", "period", "5"], "1..5", "[1; 2; 3; 4; 5]"],
+        ["0", ["Right", "comma", "0", "period", "2", "5", "period", "period", "1"],
+         "0, 0.25..1", "[0; 0.25; 0.5; 0.75; 1]"]
+    ];
+    for (const [start, typed, source, result] of cases) {
+        const index = regionIndex(form, "math", start);
+        check("the formula " + start + " exists", index >= 0, String(index));
+        if (index < 0) return;
+        const rect = form.sheetRect(index);
+        form.PageCanvas_DblClick(rect.x + rect.width / 2, rect.y + rect.height / 2,
+                                 1, false, false);
+        yield;
+        if (!form.session.edit || form.session.edit.text) {
+            check("double-clicking " + start + " opens the 2D editor", false, form.Status.Text);
+            return;
+        }
+        const view = form.session.edit.view;
+        keys(view, typed);
+        eq("typing " + source, MathAst.source(view.ast), source);
+        const box = MathLayout.layoutTree(view.ast, undefined, view.mathStyle());
+        eq("each value of " + source + " is a place",
+           box.slots.filter((s) => s.kind === "range.argument").length,
+           view.ast.args ? view.ast.args.length : -1);
+        view.MathCanvas_KeyPress("equal", false, false, false);
+        yield;
+        yield* until(() => form.file.document.regions.some((r) => r.source === source + " =" &&
+                                                                (r.result === result || r.error)), 400);
+        const done = form.file.document.regions.find((r) => r.source === source + " =");
+        check(source + " = is its column", !!done && done.result === result && !done.error,
+              done ? JSON.stringify([done.result, done.error]) : "no region " + source + " =");
+        if (form.session.edit)
+            form.session.edit.view.MathCanvas_KeyPress("Escape", false, false, false);
+        yield* until(() => !form.session.edit);
+    }
+}
 
 /* An element typed in the 2D editor: `[` after a name opens its index,
  * `,` adds the column, `]` closes it; the source is M[2, 1], drawn as a

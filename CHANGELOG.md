@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Ranges: `1..5` and `0, 0.25..1`.**  A range is a column of values; a
+  formula that uses one is worked out once per value, so `f(x) =` is a
+  table of values and `[x, f(x)] =` a two-column table, and a definition
+  that uses one (`y := x^2`) is a range of its own.  An index and a
+  function of vectors take the whole column (`x[2]`, `mean(x^2)`).  In 2D
+  `..` opens a range and `,` writes its step.  A zero step, a step away
+  from the end, ranges of two lengths in one formula and more than 10,000
+  values are errors that say so.
 - **Elements of vectors and matrices: `v[i]` and `M[i, j]`.**  Counted
   from 1, drawn as a subscript, typed in 2D with `[` after the name (`,`
   for the column, `]` to close).  An index outside the vector, one that is

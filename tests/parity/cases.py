@@ -885,6 +885,31 @@ def indices():
     case("index/no-vector", g, ["u[2] ="], error("u has no value"))
 
 
+def ranges():
+    """a..b and a, b..c as columns, a formula worked out per value, a
+    row per value as a table; each value against mpmath's."""
+    g = "range"
+    col = lambda values: {"components": [[number(v)] for v in values], "by": "mpmath"}
+    xs = [mpmath.mpf(k) / 4 for k in range(5)]
+    case("range/step", g, "0, 0.25..1 =", col(xs))
+    case("range/down", g, "5..1 =", col([5, 4, 3, 2, 1]))
+    case("range/function", g, ["x := 0, 0.25..1", "f(t) := exp(-t) * sin(3 t)", "f(x) ="],
+         col([mpmath.exp(-x) * mpmath.sin(3 * x) for x in xs]))
+    case("range/definition", g, ["x := 0, 0.25..1", "y := x^2", "sqrt(y + 1) ="],
+         col([mpmath.sqrt(x * x + 1) for x in xs]))
+    case("range/table", g, ["x := 0, 0.5..1", "[x, x^3] ="],
+         {"components": [[number(x), number(x ** 3)] for x in [0, mpmath.mpf("0.5"), 1]],
+          "by": "mpmath"})
+    case("range/two", g, ["i := 1..4", "j := 2, 4..8", "i * j ="], col([2, 8, 18, 32]))
+    case("range/whole", g, ["x := 0, 0.25..1", "mean(x^2) + max(x) ="],
+         ref_value(mpmath.fsum(x * x for x in xs) / len(xs) + max(xs)))
+    case("range/power", g, "2^(0..10) =", col([2 ** k for k in range(11)]))
+    case("range/tenths", g, "0, 0.1..0.5 =", col([mpmath.mpf(k) / 10 for k in range(6)]))
+    case("range/zero-step", g, "0, 0..1 =", error("a range's step is 0"))
+    case("range/away", g, "1, 0.5..3 =", error("the step goes away from the end"))
+    case("range/lengths", g, ["i := 1..4", "j := 1..5", "i + j ="], error("two lengths"))
+
+
 def build():
     CASES.clear()
     arithmetic()
@@ -903,6 +928,7 @@ def build():
     statistics()
     numerical()
     indices()
+    ranges()
     ids = [c["id"] for c in CASES]
     assert len(ids) == len(set(ids)), "duplicate ids"
     return {"format": "math-papper-parity/1",

@@ -4606,6 +4606,280 @@
     "error": true,
     "note": "u has no value"
    }
+  },
+  {
+   "id": "range/step",
+   "group": "range",
+   "source": "0, 0.25..1 =",
+   "reference": {
+    "components": [
+     [
+      "0.0"
+     ],
+     [
+      "0.25"
+     ],
+     [
+      "0.5"
+     ],
+     [
+      "0.75"
+     ],
+     [
+      "1.0"
+     ]
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "range/down",
+   "group": "range",
+   "source": "5..1 =",
+   "reference": {
+    "components": [
+     [
+      "5"
+     ],
+     [
+      "4"
+     ],
+     [
+      "3"
+     ],
+     [
+      "2"
+     ],
+     [
+      "1"
+     ]
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "range/function",
+   "group": "range",
+   "regions": [
+    "x := 0, 0.25..1",
+    "f(t) := exp(-t) * sin(3 t)",
+    "f(x) ="
+   ],
+   "reference": {
+    "components": [
+     [
+      "0.0"
+     ],
+     [
+      "0.530860800077994073172768794827"
+     ],
+     [
+      "0.605011292285001573402226930762"
+     ],
+     [
+      "0.367535753794128169376724535289"
+     ],
+     [
+      "0.0519151497031733900060075064945"
+     ]
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "range/definition",
+   "group": "range",
+   "regions": [
+    "x := 0, 0.25..1",
+    "y := x^2",
+    "sqrt(y + 1) ="
+   ],
+   "reference": {
+    "components": [
+     [
+      "1.0"
+     ],
+     [
+      "1.03077640640441513745535246399"
+     ],
+     [
+      "1.11803398874989484820458683437"
+     ],
+     [
+      "1.25"
+     ],
+     [
+      "1.41421356237309504880168872421"
+     ]
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "range/table",
+   "group": "range",
+   "regions": [
+    "x := 0, 0.5..1",
+    "[x, x^3] ="
+   ],
+   "reference": {
+    "components": [
+     [
+      "0",
+      "0"
+     ],
+     [
+      "0.5",
+      "0.125"
+     ],
+     [
+      "1",
+      "1"
+     ]
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "range/two",
+   "group": "range",
+   "regions": [
+    "i := 1..4",
+    "j := 2, 4..8",
+    "i * j ="
+   ],
+   "reference": {
+    "components": [
+     [
+      "2"
+     ],
+     [
+      "8"
+     ],
+     [
+      "18"
+     ],
+     [
+      "32"
+     ]
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "range/whole",
+   "group": "range",
+   "regions": [
+    "x := 0, 0.25..1",
+    "mean(x^2) + max(x) ="
+   ],
+   "reference": {
+    "value": "1.375",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "range/power",
+   "group": "range",
+   "source": "2^(0..10) =",
+   "reference": {
+    "components": [
+     [
+      "1"
+     ],
+     [
+      "2"
+     ],
+     [
+      "4"
+     ],
+     [
+      "8"
+     ],
+     [
+      "16"
+     ],
+     [
+      "32"
+     ],
+     [
+      "64"
+     ],
+     [
+      "128"
+     ],
+     [
+      "256"
+     ],
+     [
+      "512"
+     ],
+     [
+      "1024"
+     ]
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "range/tenths",
+   "group": "range",
+   "source": "0, 0.1..0.5 =",
+   "reference": {
+    "components": [
+     [
+      "0.0"
+     ],
+     [
+      "0.1"
+     ],
+     [
+      "0.2"
+     ],
+     [
+      "0.3"
+     ],
+     [
+      "0.4"
+     ],
+     [
+      "0.5"
+     ]
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "range/zero-step",
+   "group": "range",
+   "source": "0, 0..1 =",
+   "reference": {
+    "error": true,
+    "note": "a range's step is 0"
+   }
+  },
+  {
+   "id": "range/away",
+   "group": "range",
+   "source": "1, 0.5..3 =",
+   "reference": {
+    "error": true,
+    "note": "the step goes away from the end"
+   }
+  },
+  {
+   "id": "range/lengths",
+   "group": "range",
+   "regions": [
+    "i := 1..4",
+    "j := 1..5",
+    "i + j ="
+   ],
+   "reference": {
+    "error": true,
+    "note": "two lengths"
+   }
   }
  ]
 }

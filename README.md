@@ -551,6 +551,18 @@ solve-block and symbolic diagnostics are still being translated.  The
   adds the column and `]` closes it.  `v [2]` with a space is still v times
   the vector [2], and `v_0` is still a name with a literal subscript.
   `dimension(v)` is the number of elements.
+  A **range** is a column of values: `i := 1..5`, `x := 0, 0.25..1` (the
+  second value sets the step; `5..1` counts down; with units the step is
+  written, `0 s, 0.5 s..2 s`).  A formula that uses a range is worked out
+  once per value and answers the column, so `f(x) =` is a table of values,
+  `[x, f(x)] =` a two-column table, and `y := x^2` is a range of its own.
+  Ranges in one formula run together and must have the same length.  An
+  index and a function of vectors take the whole column: `x[2]`,
+  `mean(x^2)`, `max(x)`, `dimension(x)`.  At most 10,000 values; a long
+  table draws its first 12 rows, `⋮` and its last (copying the result
+  keeps every value).  In 2D,
+  `..` after a number or a name opens a range and `,` after the first value
+  writes its step.
   Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
   is `[−2  1; 1.5  −0.5]`, `stdev`, `det`, `cross`, `M^-1`), each element
   with its own digits right.  So are the special functions `gamma`,

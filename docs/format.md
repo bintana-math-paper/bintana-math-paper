@@ -762,6 +762,8 @@ evaluation pass:
 - `v[2]` and `M[2, 1]` are elements, counted from 1, the bracket written
   right after the name; `v [2]` (with a space) is a product, and `v_0` a
   name.
+- `1..5` and `0, 0.25..1` are ranges: columns of values.  A formula that
+  uses one is worked out per value (`f(x) =` is a table).
 - A definition that resolves to a finite scalar can be used as a constant in
   a solve block.  Definitions are document-wide.
 - Names and units share a namespace: `m` is the metre and `F` the farad.

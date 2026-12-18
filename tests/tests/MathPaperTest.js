@@ -474,6 +474,72 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* Ranges: a..b and a, b..c are columns; a formula that uses one --
+     * by name, written in it, or through a definition -- is worked out per
+     * value; an index and a function of vectors take the whole column; two
+     * ranges run together; the errors say what is wrong.  `1..5` is never
+     * read as 1. and .5, and GiAC is not asked (its a..b is an interval). */
+    testRanges() {
+        this.Eq(MathAst.source(MathAst.parse("x := 0, 0.25..1")), "x := 0, 0.25..1");
+        this.Eq(MathAst.parse("1..5").type, "range");
+        this.Eq(MathAst.parse("1…5").type, "range");
+        this.Eq(MathAst.parse("1.5").type, "num");
+        this.Eq(Latex.tree(MathAst.parse("0, 0.5..2")), "0, 0.5 .. 2");
+        this.Eq(Mathml.source("<math>" + Mathml.node(MathAst.parse("1..5")) + "</math>"), "1 .. 5");
+        this.Check(StepSource.engine("x*(1..3)") === null, "GiAC is not asked about a range");
+        const box = MathLayout.build(MathAst.parse("0, 0.25..1"), 0, true);
+        this.Eq(box.slots.filter((s) => s.kind === "range.argument").length, 3);
+        const document = this.doc();
+        const sources = [
+            ["x := 0, 0.25..1", null, ""],
+            ["x =", "[0; 0.25; 0.5; 0.75; 1]", ""],
+            ["f(t) := t^2 - 1", null, ""],
+            ["f(x) =", "[−1; −0.9375; −0.75; −0.4375; 0]", ""],
+            ["y := x^2", null, ""],
+            ["y + 1 =", "[1; 1.0625; 1.25; 1.5625; 2]", ""],
+            ["[x, f(x)] =", "[0  −1; 0.25  −0.9375; 0.5  −0.75; 0.75  −0.4375; 1  0]", ""],
+            ["mean(x) =", "0.5", ""],
+            ["mean(x^2) =", "0.375", ""],
+            ["dimension(x) =", "5", ""],
+            ["x[2] =", "0.25", ""],
+            ["i := 1..5", null, ""],
+            ["x + i =", "[1; 2.25; 3.5; 4.75; 6]", ""],
+            ["5..1 =", "[5; 4; 3; 2; 1]", ""],
+            ["(1..3)^2 =", "[1; 4; 9]", ""],
+            ["T := 0 s, 0.5 s..1 s", null, ""],
+            ["2*T =", "[(0 s); (1 s); (2 s)]", ""],
+            ["j := 1..4", null, ""],
+            ["x + j =", null, "ranges of 5 and 4 values in one formula"],
+            ["0, 0..1 =", null, "a range's step is 0"],
+            ["1, 0.5..3 =", null, "a range's step goes away from its end"],
+            ["0 m..3 m =", null, "a range with units writes its step: a, b..c"],
+            ["1..20000 =", null, "a range of more than 10000 values"],
+            ["x*a =", null, "a is not defined"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, i) => {
+            const region = document.regions[i];
+            this.Eq(region.error, entry[2], entry[0]);
+            if (entry[1] !== null)
+                this.Eq(region.result, entry[1], entry[0]);
+        });
+        /* a long table keeps every value in its text and draws its first
+         * rows, a ⋮ and its last; beside its formula it hangs inside the
+         * region, the formula set lower, never above the top */
+        const long = this.doc();
+        this.math(long, "(1..40)^2 =");
+        this.engine.evaluateDocument(long);
+        const table = long.regions[0];
+        this.Check(table.result.indexOf("; 1600]") > 0, table.result);
+        this.Eq(table.resultTree.rows.length, Numeric.shownRows + 2);
+        this.Eq(table.resultTree.rows[Numeric.shownRows][0].name, "⋮");
+        const ink = Pdf.mathInk(table, Document.defaultMathStyle ? Document.defaultMathStyle() : null);
+        this.Check(Pdf.overhang(ink) > 0, "the table is taller than its formula");
+        this.Check(Pdf.mathInkSize(ink).height >= ink.result.box.h, "the region holds the table");
+    }
+
     /* GiAC's path reads a letter as the numeric one does: `5 * t` is five
      * times the name t (only `5 t` is five tonnes), and `2t` in a function
      * of t is twice its parameter, so k(t) and a dsolve solution in t are

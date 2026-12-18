@@ -6905,3 +6905,30 @@ msgstr "una matriz lleva fila y columna: M[i, j]"
 
 msgid "{0} has no value: an index takes an element of a vector or a matrix"
 msgstr "{0} no tiene valor: un índice toma un elemento de un vector o una matriz"
+
+msgid "a range runs over real numbers"
+msgstr "un rango recorre números reales"
+
+msgid "the values of a range have different units"
+msgstr "los valores de un rango tienen unidades distintas"
+
+msgid "a range with units writes its step: a, b..c"
+msgstr "un rango con unidades escribe su paso: a, b..c"
+
+msgid "a range's step is 0"
+msgstr "el paso del rango es 0"
+
+msgid "a range's step goes away from its end"
+msgstr "el paso del rango se aleja de su final"
+
+msgid "a range of more than {0} values"
+msgstr "un rango de más de {0} valores"
+
+msgid "ranges of {0} and {1} values in one formula"
+msgstr "rangos de {0} y {1} valores en una misma fórmula"
+
+msgid "an answer per value is a number or a row"
+msgstr "la respuesta por cada valor es un número o una fila"
+
+msgid "a range is worked out value by value"
+msgstr "un rango se calcula valor por valor"
