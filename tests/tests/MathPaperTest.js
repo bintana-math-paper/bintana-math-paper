@@ -619,7 +619,7 @@ class MathPaperTest extends Test {
                    "studenttpdf,studenttcdf,studenttquantile,chisquarepdf," +
                    "chisquarecdf,chisquarequantile,poissonpdf,poissoncdf," +
                    "poissonquantile,ztest,ttest,ttest2,chi2test," +
-                   "chi2independence",
+                   "chi2independence,anova1,linregtest",
                    "the statistics topic lists its operations");
         this.Check(Worked.topics.numerical.operations.join(",") ===
                    "trapezoid,simpson,richardson,adaptive,bisection,newton," +
@@ -12335,7 +12335,9 @@ class MathPaperTest extends Test {
             "heun(y, 0, 1, 1, 2)",
             "cubicspline([0, 0; 1, 1; 2, 4], 0.5)",
             "linsolve([1, 1; 1, -1], [3, 1])",
-            "diagonalize([2, 1; 0, 3])"
+            "diagonalize([2, 1; 0, 3])",
+            "anova1([1, 2, 3], [2, 3, 4], [4, 5, 6])",
+            "linregtest([1, 2, 3, 4], [2, 4, 5, 9])"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -12489,6 +12491,10 @@ class MathPaperTest extends Test {
             ["diagonalize([2, 1; 0, 3]) =", "3  0", ""],
             ["diagonalize([1, 0; 0, 2]) =", "1  0", ""],
             ["diagonalize([2, 1; 0, 2]) =", null, "not diagonalizable"],
+            ["anova1([1, 2, 3], [2, 3, 4], [4, 5, 6]) =", "7", ""],
+            ["anova1([1, 2; 3, 4; 5, 6]) =", "16", ""],
+            ["linregtest([1, 2, 3, 4], [2, 4, 5, 9]) =", "2.2", ""],
+            ["linregtest([1, 2, 3, 4], [2, 4, 6, 8]) =", null, "fit is exact"],
             ["bisection(x^2 - 2, 1, 2, 10) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 1, 2, 10, x) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 2, 3, 5) =", null, "opposite signs"],
@@ -12568,7 +12574,7 @@ class MathPaperTest extends Test {
                             "ttest", "chi2test", "poissonpdf", "poissoncdf",
                             "poissonquantile", "ttest2", "chi2independence",
                             "richardson", "adaptive", "heun", "cubicspline",
-                            "linsolve", "diagonalize"]) {
+                            "linsolve", "diagonalize", "anova1", "linregtest"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

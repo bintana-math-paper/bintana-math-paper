@@ -84,7 +84,9 @@ and `reduceorder`, over `dsolve`/`OdeSolve`.  The Statistics topic adds
 `binomialpdf`, `binomialcdf`, `binomialquantile`, `studenttpdf`,
 `studenttcdf`, `studenttquantile`, `chisquarepdf`, `chisquarecdf`,
 `chisquarequantile`, `poissonpdf`, `poissoncdf`, `poissonquantile`,
-`ztest`, `ttest`, `ttest2`, `chi2test` and `chi2independence`; the Numerical analysis topic adds `trapezoid`, `simpson`, `richardson`, `adaptive`, `heun` and `cubicspline`,
+`ztest`, `ttest`, `ttest2`, `chi2test`, `chi2independence`, `anova1` and
+`linregtest`; the Numerical analysis topic adds `trapezoid`, `simpson`,
+`richardson`, `adaptive`, `heun` and `cubicspline`,
 `bisection`, `newton`, `secant`, `interpolate`, `euler` and `rungekutta`.
 New operations are added here with
 their answer checks, formula cards, Catalog entries and tests, not as
@@ -153,6 +155,7 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Statistics | `chisquarepdf`, `chisquarecdf`, `chisquarequantile` | yes | yes |
 | Statistics | `poissonpdf`, `poissoncdf`, `poissonquantile` | yes | yes |
 | Statistics | `ztest`, `ttest`, `ttest2`, `chi2test`, `chi2independence` | yes | yes |
+| Statistics | `anova1`, `linregtest` | yes | yes |
 | Numerical | `trapezoid`, `simpson`, `richardson`, `adaptive` | yes | yes |
 | Numerical | `bisection`, `newton`, `secant` | yes | yes |
 | Numerical | `interpolate`, `cubicspline` | yes | yes |
@@ -190,7 +193,7 @@ the notation and Show steps.
 | Topic | Planned | Notes / dependency |
 |---|---|---|
 | Linear algebra | more factorizations, eigenvalues with multiplicity | systems, diagonalization, `lu` and `qr` are done |
-| Statistics | ANOVA, regression inference, more distributions | descriptive statistics, normal/binomial/Student t/chi-square/Poisson distributions, one- and two-sample tests, chi-square tests and frequency tables are done |
+| Statistics | more distributions and post-hoc tests | descriptive statistics, normal/binomial/Student t/chi-square/Poisson distributions, one- and two-sample tests, chi-square tests, ANOVA, regression inference and frequency tables are done |
 | Numerical analysis | more ODE methods (Adams, implicit), spline boundary choices | quadrature, Richardson, adaptive Simpson, splines, root finding, interpolation, Euler, Heun and RK4 are done |
 | Core giac-flow | native chains still missing (`gcd`, `lcm`, `mod`, …) and corpus coverage | keep giac-flow pure: no student operations |
 | Internationalization | Spanish for the remaining lower-level parser, ODE, solve-block and symbolic diagnostics | the new `Catalog`, palette, formula cards and Worked step titles are translated in `po/es.po` |

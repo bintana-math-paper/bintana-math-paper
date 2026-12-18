@@ -6788,3 +6788,33 @@ msgstr "Resolver un sistema lineal"
 
 msgid "Solve a linear system A x = b with a unique solution"
 msgstr "Resolver un sistema lineal A x = b con solución única"
+
+msgid "F = MS_between ∕ MS_within, df = (k − 1, N − k); the answer is [F, p]"
+msgstr "F = MS_entre ∕ MS_dentro, gl = (k − 1, N − k); la respuesta es [F, p]"
+
+msgid "Group means"
+msgstr "Medias de los grupos"
+
+msgid "Linear regression inference"
+msgstr "Inferencia de regresión lineal"
+
+msgid "Linear regression inference; the answer is [slope, intercept, t, p-value]"
+msgstr "Inferencia de regresión lineal; la respuesta es [pendiente, intercepto, t, valor p]"
+
+msgid "Linear regression test"
+msgstr "Prueba de regresión lineal"
+
+msgid "One-way ANOVA"
+msgstr "ANOVA de un factor"
+
+msgid "One-way ANOVA; the answer is [F, p-value]"
+msgstr "ANOVA de un factor; la respuesta es [F, valor p]"
+
+msgid "Slope and intercept"
+msgstr "Pendiente e intercepto"
+
+msgid "Standard error"
+msgstr "Error estándar"
+
+msgid "b = Sxy ∕ Sxx, a = ȳ − b x̄, t = b ∕ SE(b), df = n − 2; the answer is [b, a, t, p]"
+msgstr "b = Sxy ∕ Sxx, a = ȳ − b x̄, t = b ∕ EE(b), gl = n − 2; la respuesta es [b, a, t, p]"
