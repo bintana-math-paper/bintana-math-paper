@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A letter in a formula GiAC writes out is read as the paper reads it.**
+  `cos(5*t) =`, `k(t) := 2t` then `k(t) =`, and `X(t) := dsolve(…)` then
+  `X(t) =` answered *the paper does not work this out*: the symbolic path
+  took any `number * t` for tonnes, and a function's body for its own text.
+  Now `5 * t` and a parameter are the name, as on the numeric path, and only
+  `5 t` written after its number is the unit (`testLettersInFormulas`).
 - **Spanish catalogue: Engine, Numeric and Units diagnostic sentences.**
   Their error templates go through `Locale.Text` with `{0}` placeholders, so
   region errors such as division by zero, unknown names, unit mismatches and

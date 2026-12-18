@@ -631,9 +631,10 @@ solve-block and symbolic diagnostics are still being translated.  The
   `m g s A K N J W V C F H T L S Ω`; `t`, `h`, `d`, `l`, `a`, `b`, `u` and
   the Greek `φ`, `ρ`, `σ`, `α`, `γ`, `τ`, `θ`, `δ` are names (with the
   *not defined* warning) unless they follow their number (`3 t`, `2 h`),
-  sit under a quantity (`60 km/h`) or follow `to`.  `e`, `i`, `π`, `c`
-  and `G` keep their meaning, and a definition always wins.  Greek names can
-  be defined (`ρ := 1000 kg/m^3`).
+  sit under a quantity (`60 km/h`) or follow `to`; `5*t` and a function's
+  parameter (`k(t) := 2t`) are the name, in a number and in a formula GiAC
+  writes out.  `e`, `i`, `π`, `c` and `G` keep their meaning, and a
+  definition always wins.  Greek names can be defined (`ρ := 1000 kg/m^3`).
 - **Definitions in dependency order**: a definition can use a value written
   below it; cycles are reported per region.
 - **Significant digits** in the strip above the sheet: results, formatted
@@ -1574,9 +1575,10 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
   variable coefficients, nonlinear ones above first order, or one whose
   solution needs an integral GiAC cannot do; it says so, and the ODE
   region integrates them numerically.  A decimal in the equation is read as
-  its fraction.  `t` written outside a calculus call is still the tonne, so a
-  solution defined as `X(t) := dsolve(…)` is drawn by a plot whose variable
-  is t, and shown by its `dsolve(…) =` line.
+  its fraction.  A solution defined as `X(t) := dsolve(…)` is a function of
+  t like any other: `X(t) =` writes it out and `X(2) =` evaluates it.  Only
+  `t` right after a number (`2t`, `3 t`) is the tonne; `2*t` and a
+  function's parameter are the name.
 - The DAE path is backward Euler with events on states; with a tolerance it
   adapts by step doubling.  Units follow the same explicit derivative-unit
   rule as the other ODE paths.  The initial state is projected onto the

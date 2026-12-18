@@ -419,6 +419,45 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* GiAC's path reads a letter as the numeric one does: `5 * t` is five
+     * times the name t (only `5 t` is five tonnes), and `2t` in a function
+     * of t is twice its parameter, so k(t) and a dsolve solution in t are
+     * formulas, not "the paper does not work this out". */
+    testLettersInFormulas() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC: the calculator answers");
+            return;
+        }
+        const document = this.doc();
+        const sources = [
+            ["cos(5*t) =", "cos(5t)", "t"],
+            ["2*h + 1 =", "2h + 1", "h"],
+            ["k(t) := 2t", null, ""],
+            ["k(t) =", "2t", "t"],
+            ["k(3) =", "6", ""],
+            ["W(t) := dsolve(diff(x, t) = -2x, 1, 0)", null, ""],
+            ["W(t) =", "e^(−2t)", "t"],
+            ["X(t) := e^(-2t)*cos(5t)", null, ""],
+            ["X(t) →", "e^(−2t) ⋅ cos(5t)", ""]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        for (let i = 0; i < sources.length; i++) {
+            const region = document.regions[i];
+            this.Eq(region.error, "", sources[i][0]);
+            if (sources[i][1] !== null)
+                this.Eq(region.result, sources[i][1], sources[i][0]);
+            this.Eq(region.warning, sources[i][2]
+                    ? "not defined, kept as a symbol: " + sources[i][2] : "", sources[i][0]);
+        }
+        /* a letter right after its number is still the unit */
+        const tonne = this.doc();
+        this.math(tonne, "2t + 1 =");
+        this.engine.evaluateDocument(tonne);
+        this.Check(tonne.regions[0].error !== "", "2t + 1 adds tonnes to a number");
+    }
+
     /* Calculus as it is typed: a limit in either order (the palette
      * writes limit(f, x, a), the other order limit(f, a, x)); a bound
      * variable that is a unit or a constant elsewhere (t the tonne, θ

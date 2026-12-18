@@ -1338,7 +1338,8 @@ shown even when the step engine refuses the operation, and
 **Insert in the paper** writes it as the first text region of the block.
 The engine is unitless: `StepSource.
 unitNames` finds the literal units a formula writes (`3 m/s^2` is a quantity;
-a lone `m` is a variable), refuses them in the limits, in a function, in an
+a lone `m` is a variable; a letter of `Engine.symbolLetters` is read through
+`Engine.symbolSource`, so `5 t` is tonnes and `5 * t` the name), refuses them in the limits, in a function, in an
 exponent or in a solve, and otherwise `renameUnits`/`restoreUnits` carry them
 past GiAC as safe names that the steps treat as nonzero constant factors,
 restored for the dialog and for Insert.  A unit a paper definition carries is
