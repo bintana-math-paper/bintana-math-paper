@@ -4324,6 +4324,16 @@
    }
   },
   {
+   "id": "statistics/ttest-inside",
+   "group": "statistics",
+   "source": "2*ttest([5.1, 4.9, 5.6, 5.8, 6.0, 5.3], 5)[2] =",
+   "reference": {
+    "value": "0.0958798493326685894115757026239",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
    "id": "statistics/ttest-greater",
    "group": "statistics",
    "source": "ttest([5.1, 4.9, 5.6, 5.8, 6.0, 5.3], 5, greater) =",

@@ -36,6 +36,12 @@ the notation and Show steps.
 Each operation returns a mathematical value (number, vector, relation, list),
 not a prose string; the steps and cards carry the didactic text.
 
+A worked operation inside a larger formula (`2*ttest(data, 5)[2]`,
+`y[5] - euler(…)`) is answered first by `Engine.workedInside`, its answer
+put in its place with every digit the double has (`options.inner`), and
+the rest is Numeric's or GiAC's.  A test's row shown on its own has the
+paper's digits, ≈ when they round it.
+
 Beyond the catalogue's one example each, the statistics and numerical
 operations are cases of the parity corpus (`tests/parity/cases.py`, groups
 `statistics` and `numerical`): a distribution, quantile or test is judged

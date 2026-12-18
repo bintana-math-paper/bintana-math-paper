@@ -4200,8 +4200,35 @@ const phases = [
     ["worker", phaseWorker],
     ["index", phaseIndex],
     ["range", phaseRange],
-    ["recurrence", phaseRecurrence]
+    ["recurrence", phaseRecurrence],
+    ["homeEnd", phaseHomeEnd]
 ];
+
+/* Home and End in the 2D editor: the formula's first place, caret at its
+ * start, and its last, caret at its end. */
+function* phaseHomeEnd(form) {
+    form.newDocument(makeDocument("Home and End", [
+        { type: "math", source: "a + bc", page: 1, x: 48, y: 120, width: 300, height: 30 }
+    ]), scratchPath("home-end.mpaper"));
+    yield;
+    const index = regionIndex(form, "math", "a + bc");
+    const rect = form.sheetRect(index);
+    form.PageCanvas_DblClick(rect.x + rect.width / 2, rect.y + rect.height / 2, 1, false, false);
+    yield;
+    if (!form.session.edit || form.session.edit.text) {
+        check("double-clicking a + bc opens the 2D editor", false, form.Status.Text);
+        return;
+    }
+    const view = form.session.edit.view;
+    view.MathCanvas_KeyPress("Home", false, false, false);
+    view.MathCanvas_KeyPress("z", false, false, false);
+    eq("Home goes before the first character", MathAst.source(view.ast), "za + bc");
+    view.MathCanvas_KeyPress("End", false, false, false);
+    view.MathCanvas_KeyPress("d", false, false, false);
+    eq("End goes after the last character", MathAst.source(view.ast), "za + bcd");
+    view.MathCanvas_KeyPress("Escape", false, false, false);
+    yield* until(() => !form.session.edit);
+}
 
 /* Euler's method by hand in the window: y[1] := 1 typed in 2D (`[`, `]`,
  * `:`), the recurrence over a range, and its table, worked out in the
@@ -4329,6 +4356,10 @@ function* phaseIndex(form) {
           box.slots.filter((s) => s.kind === "index.argument").length === 2,
           box.slots.map((s) => s.kind).join(","));
     view.MathCanvas_KeyPress("equal", false, false, false);
+    const fresh = form.file.document.regions.find((r) => r.source === "M[2, 1] =");
+    check("before its pass, M[2, 1] = does not show M's old matrix",
+          !fresh || !Document.isStale(fresh) || Pdf.result(fresh) === "",
+          fresh ? JSON.stringify([fresh.result, Pdf.result(fresh)]) : "");
     yield;
     yield* until(() => form.file.document.regions.some((r) => r.source === "M[2, 1] =" &&
                                                             (r.result === "3" || r.error)), 400);

@@ -6950,3 +6950,12 @@ msgstr "los puntos de un gráfico son dos columnas de valores"
 
 msgid "({0}, {1}) needs two columns of one length: {2} and {3}"
 msgstr "({0}, {1}) necesita dos columnas del mismo largo: {2} y {3}"
+
+msgid "An element, v[i]; ] closes it"
+msgstr "Un elemento, v[i]; ] lo cierra"
+
+msgid "A range, 1..5; a comma before it gives the step"
+msgstr "Un rango, 1..5; una coma antes da el paso"
+
+msgid "The formula's first / last place"
+msgstr "El primer / último lugar de la fórmula"

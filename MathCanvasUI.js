@@ -610,6 +610,16 @@ export class MathCanvasUI {
             view.wrapSelected("sqrt");
             return true;
         }
+        /* Home and End: the formula's first place, caret at its start,
+         * and its last, caret at its end; with Shift the selection grows */
+        if (key === "Home" || key === "End") {
+            view.moveCursor(key === "Home" ? -Infinity : Infinity, shift === true);
+            if (key === "Home") {
+                view.caret = 0;
+                view.MathCanvas.Redraw();
+            }
+            return true;
+        }
         if ((key === "Left" || key === "Right") && view.cursor &&
             view.cursor.kind === "leaf") {
             const length = MathEdit.textOf(view.cursor.node).length;

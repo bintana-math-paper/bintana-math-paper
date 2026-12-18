@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (285 tests).
+- a widget-free `lib/mathpaper` with a console test suite (286 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -799,9 +799,9 @@ subscript, because `v_0` is already a name with a literal subscript.
 - Done (phase 3): definition by elements and recurrences, `y[1] := 1`,
   `y[i+1] := y[i] + h f(x[i], y[i])` over a range, in order
   (`testRecurrences`, the `recurrence` parity group and UI phase).  The
-  acceptance holds: Euler by hand ends where `euler(…)` does.  A formula
-  that mixes an element with a worked operation is not answered yet:
-  Numeric does not know the operation and GiAC is not given the vector.
+  acceptance holds: Euler by hand ends where `euler(…)` does, and
+  `y[5] - euler(…) =` answers 0: a worked operation inside a formula is
+  answered first (`Engine.workedInside`).
 - Done (phase 4): an X-Y plot line `(x, y)` of two columns, a line
   through the points with a dot on each, or `points (x, y)` the dots
   (`testPlotColumns`).  The x range stays the plot's own.

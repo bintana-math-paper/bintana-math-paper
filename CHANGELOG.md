@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Loose ends.**  A worked operation inside a larger formula is answered
+  first (`y[5] - euler(…) =` is 0, `2*ttest(data, 5)[2] =` doubles the
+  p-value, every digit right).  A test's row has the paper's digits, not
+  twelve.  Home and End go to a formula's first and last place.  With
+  automatic calculation, an edited formula no longer shows the answer of
+  the formula it was until its pass arrives.  `errorprop` no longer warns
+  that its own variables are kept as symbols.  The worked tour and the
+  parametric-surfaces example show code as bold names and inline math, not
+  literal backticks.
 - **Plots of columns: `(x, y)` and `points (x, y)`.**  A plot line of two
   of the paper's columns -- ranges, vectors, a vector defined by its
   elements -- draws a line through the points with a dot on each, or the

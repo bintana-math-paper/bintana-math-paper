@@ -268,7 +268,8 @@ solve-block and symbolic diagnostics are still being translated.  The
   it (`v*2` Space `s` is `v · 2 s`), a letter after a number is its unit
   with or without the space (`3m`, `2 kg`), `.` or `_` at the end of a
   name starts its literal subscript as Mathcad's period does (`v.0` is
-  `v_0`, drawn v₀), `2e5` and `2.5e-3` are numbers
+  `v_0`, drawn v₀), Home and End go to the formula's first and last
+  place (with Shift the selection grows), `2e5` and `2.5e-3` are numbers
   as the linear source reads them (`2e` alone is 2·e), Insert moves the editing line to
   the other side, a minus there is negation, `/` moves what follows the caret
   into the denominator, Backspace just after an operator selects it so typing
@@ -552,7 +553,10 @@ solve-block and symbolic diagnostics are still being translated.  The
   subscript (v₂, M₂,₁); in the 2D editor `[` after a name opens it, `,`
   adds the column and `]` closes it.  `v [2]` with a space is still v times
   the vector [2], and `v_0` is still a name with a literal subscript.
-  `dimension(v)` is the number of elements.
+  `dimension(v)` is the number of elements.  A worked operation inside a
+  larger formula is answered first, with every digit its double has, and
+  the rest is worked out as usual: `y[5] - euler(…) =`,
+  `2*ttest(data, 5)[2] =` (the test's p-value, doubled).
   A **range** is a column of values: `i := 1..5`, `x := 0, 0.25..1` (the
   second value sets the step; `5..1` counts down; with units the step is
   written, `0 s, 0.5 s..2 s`).  A formula that uses a range is worked out
@@ -572,9 +576,7 @@ solve-block and symbolic diagnostics are still being translated.  The
   runs over its range in order, reading the elements defined before it;
   together they are one vector, a column like a range's.  An element left
   undefined, or used before it is defined, is an error that names it; a
-  matrix is not defined by its elements.  A formula cannot yet mix an
-  element with a worked operation such as `euler(…)` (`y[5] - euler(…)`):
-  write them in two regions.
+  matrix is not defined by its elements.
   Matrices and vectors are read the same way (`inverse([1, 2; 3, 4])`
   is `[−2  1; 1.5  −0.5]`, `stdev`, `det`, `cross`, `M^-1`), each element
   with its own digits right.  So are the special functions `gamma`,

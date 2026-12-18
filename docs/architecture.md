@@ -1329,6 +1329,12 @@ A small expression parser for the linear source:
   and a matrix as an element are `elements` errors, final
   (`Engine.numericErrors`).  `MathLayout.signatureBox` draws the left side
   as a subscript; in 2D `]` selects the whole element and `:` defines it;
+- `Engine.workedInside` answers each worked operation a formula holds (not
+  a formula that is one) first and puts its answer in its place, with the
+  full double (`options.inner`), so `y[5] - euler(…)` is Numeric's;
+- with automatic calculation, a result whose own region changed is not drawn
+  until its pass (`Pdf.hideStale`, set by `PaperMenus`); without it, it is
+  drawn amber until Calculate;
 - a plot line `(x, y)` with no parameter range is `Plane.classify`'s `data`
   (`points (x, y)` without the line): `Engine.columnPoints` reads both
   columns with `Numeric.column` (a range, a vector, a formula over ranges,

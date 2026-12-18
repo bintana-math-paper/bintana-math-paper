@@ -779,6 +779,8 @@ def statistics():
     t = (mean(xs) - 5) / mpmath.sqrt(sample_var(xs) / len(xs))
     case("statistics/ttest", g, "ttest([%s], 5) =" % data,
          ref_components([t, 2 * t_sf(abs(t), len(xs) - 1)]))
+    case("statistics/ttest-inside", g, "2*ttest([%s], 5)[2] =" % data,
+         ref_value(4 * t_sf(abs(t), len(xs) - 1)))
     case("statistics/ttest-greater", g, "ttest([%s], 5, greater) =" % data,
          ref_components([t, t_sf(t, len(xs) - 1)]))
     far = "10.2, 10.4, 10.1, 10.3, 10.2, 10.5, 10.3, 10.2"

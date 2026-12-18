@@ -625,6 +625,39 @@ class MathPaperTest extends Test {
         this.Check(answer.window === true, JSON.stringify(answer).slice(0, 80));
     }
 
+    /* A worked operation inside a formula is answered first, with every
+     * digit its double has, and the rest is Numeric's: an element minus
+     * euler(…), a test's p-value doubled, a quantile plus one. */
+    testWorkedInside() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const document = this.doc();
+        const sources = [
+            ["h := 0.25", null],
+            ["x := 0, h..1", null],
+            ["i := 1..4", null],
+            ["y[1] := 1", null],
+            ["y[i + 1] := y[i] + h*(x[i] + y[i])", null],
+            ["y[5] - euler(x + y, 0, 1, 1, 4) =", "0"],
+            ["2*ttest([5.1, 4.9, 5.6, 5.8, 6.0, 5.3], 5)[2] =", "0.09587984933"],
+            ["normalquantile(0.975) + 1 =", "2.959963985"],
+            ["sqrt(distance([0, 0], [3, 4])) =", "2.236067977"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            const region = document.regions[k];
+            this.Eq(region.error, "", entry[0]);
+            if (entry[1] !== null)
+                this.Eq(region.result, entry[1], entry[0]);
+        });
+        this.Eq(this.engine.workedInside("euler(x + y, 0, 1, 1, 4)"), "euler(x + y, 0, 1, 1, 4)",
+                "a formula that is one worked operation is its own");
+    }
+
     /* GiAC's path reads a letter as the numeric one does: `5 * t` is five
      * times the name t (only `5 t` is five tonnes), and `2t` in a function
      * of t is twice its parameter, so k(t) and a dsolve solution in t are
@@ -12764,9 +12797,9 @@ class MathPaperTest extends Test {
             ["poissoncdf(2, 3) =", "0.4231900811", ""],
             ["poissonquantile(0.5, 3) =", "3", ""],
             ["poissonpdf(-1, 3) =", null, "nonnegative whole"],
-            ["ttest2([1, 2, 3], [2, 3, 4]) =", "−1.22474487139", ""],
+            ["ttest2([1, 2, 3], [2, 3, 4]) =", "[−1.224744871  0.2878641347]", ""],
             ["ttest2([1, 1], [2, 2]) =", null, "standard error is 0"],
-            ["chi2independence([10, 20; 30, 40]) =", "0.372998483613", ""],
+            ["chi2independence([10, 20; 30, 40]) =", "[0.7936507937  0.3729984836]", ""],
             ["chi2independence([1, 2]) =", null, "at least 2 rows"],
             ["richardson(x^2, 0, 1, 2) =", "0.3333333333", ""],
             ["richardson(x^2, 0, 1, 0) =", null, "whole number from 1"],
@@ -12795,7 +12828,7 @@ class MathPaperTest extends Test {
             ["fcdf(1, 4, 6) =", "0.5248", ""],
             ["fquantile(0.95, 4, 6) =", "4.53367695", ""],
             ["fpdf(0, 4, 6) =", null, "positive"],
-            ["ztest2([1, 2, 3], [2, 3, 4], 1, 1) =", "−1.22474487139", ""],
+            ["ztest2([1, 2, 3], [2, 3, 4], 1, 1) =", "[−1.224744871  0.2206713619]", ""],
             ["ztest2([1, 2, 3], [2, 3, 4], 0, 1) =", null, "must be positive"],
             ["ttestpaired([1, 2, 3], [2, 4, 5]) =", "−5", ""],
             ["ttestpaired([1, 2, 3], [2, 3, 4]) =", null, "no variance"],

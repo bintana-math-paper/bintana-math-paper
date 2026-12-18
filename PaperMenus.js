@@ -603,6 +603,7 @@ export class PaperMenus {
                 if (typeof recent[i] === "string" && recent[i])
                     form.recentFiles.push(recent[i]);
         form.autoCalc = form.prefs.auto;
+        Pdf.hideStale = form.autoCalc !== false;
         const width = Number(get("sidebarWidth", 270));
         form.sidebarWidth = Math.max(160, Math.min(600,
             Number.isFinite(width) ? width : 270));
@@ -1780,6 +1781,7 @@ export class PaperMenus {
             form.MnuMathAuto.Value === on)
             return;
         form.autoCalc = on;
+        Pdf.hideStale = on;
         form.MnuMathAuto.Value = on;
         if (form.AutoCalc.Active !== on)
             form.AutoCalc.Active = on;
