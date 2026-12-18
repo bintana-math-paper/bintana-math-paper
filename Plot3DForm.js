@@ -3,10 +3,12 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * The fields are the region's persisted shape (`Document.plot3dValue`): up
- * to three surfaces, the curve they meet in, the range, the references, the
- * level curves of one surface (with a gradient and its critical points) and
- * the side panel.  The preview builds a scene from the fields as they stand
+ * The dialog edits a list of objects -- surfaces without a limit, points,
+ * curves X = g(t), and one each of the curve two surfaces meet in, the level
+ * curves of a surface (with a gradient and its critical points) and a
+ * tangent plane -- and a scene tab with the range, the references and the
+ * side panel.  `read` writes them as the region's persisted shape
+ * (`Document.plot3dValue`).  The preview builds a scene from the fields as they stand
  * -- with the paper's definitions from the last pass -- a
  * moment after the last change, and draws it with the sheet's `Plot3D`.
  * Dragging it turns the view (a draft while the button is down); the view is
@@ -35,63 +37,54 @@ export class Plot3DForm extends Form {
         dlg.fill(region);
         dlg.loading = false;
         dlg.Show();
-        dlg.Eq1.SetFocus();
+        Timer.After(0, () => (dlg.items.length ? dlg.Objects : dlg.AddKind).SetFocus());
         dlg.preview();
         return dlg;
     }
 
     fill(region) {
         this.TxtTitle.Text = region.title || "";
-        const surfaces = region.surfaces || [];
-        for (let i = 0; i < 3; i++) {
-            const s = surfaces[i] || {};
-            this["Eq" + (i + 1)].Text = (s.equation || "") +
-                (s.g ? " ; G = " + s.g : "");
-            this["Name" + (i + 1)].Text = s.label || "";
-            this["Dom" + (i + 1)].Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(s.domain));
-            this["See" + (i + 1)].Active = s.translucent === true;
-            this["Normal" + (i + 1)].Index = s.normal === "n" ? 1 : s.normal === "-n" ? 2 : 0;
-        }
+        const surfaces = (region.surfaces || []).map((s) => ({
+            kind: "surface", equation: s.equation || "", g: s.g || "",
+            label: s.label || "", domain: s.domain || "rect",
+            translucent: s.translucent === true, normal: s.normal || ""
+        }));
+        const items = surfaces.slice();
+        const surface = (index) => surfaces[index] || surfaces[0];
+        const refs = region.references || {};
+        this.marks = refs.curvePoints ? refs.curvePoints.slice()
+                   : ["start", "end", "center", "zmax", "zmin"];
+        this.tnb = refs.tnb === true;
         const c = region.curve;
-        this.ChkCurve.Active = !!c;
-        this.CurveA.Index = c ? Math.min(2, c.of[0]) : 0;
-        this.CurveB.Index = c ? Math.min(2, c.of[1]) : 1;
-        this.CurveName.Text = c ? c.name : "C";
-        this.Orientation.Index = c && c.orientation === "cw" ? 1 : 0;
-        this.CurveFrom.Text = c ? c.from || "" : "";
-        this.CurveTo.Text = c ? c.to || "" : "";
+        if (c && surfaces.length > 1)
+            items.push({ kind: "intersection", a: surface(c.of[0]),
+                         b: surface(c.of[1]), name: c.name || "C",
+                         orientation: c.orientation === "cw" ? "cw" : "ccw",
+                         from: c.from || "", to: c.to || "" });
+        for (const q of region.points || [])
+            items.push({ kind: "point", label: q.label || "P", at: q.at || "" });
+        for (const q of region.paths || [])
+            items.push({ kind: "path", label: q.label || "C", at: q.at || "" });
+        const l = region.levels;
+        if (l && surfaces.length)
+            items.push({ kind: "levels", of: surface(l.of), values: l.values || "",
+                         gradient: l.gradient || "", critical: l.critical !== false,
+                         gradientField: l.gradientField === true,
+                         boundary: l.boundary === true });
+        const tangent = region.tangent;
+        if (tangent && surfaces.length)
+            items.push({ kind: "tangent", of: surface(Number(tangent.of) || 0),
+                         at: tangent.at || "", normal: tangent.normal === true });
+        this.items = items;
         const r = region.range;
         this.XMin.Text = String(r.x[0]); this.XMax.Text = String(r.x[1]);
         this.YMin.Text = String(r.y[0]); this.YMax.Text = String(r.y[1]);
         this.ZMin.Text = String(r.z[0]); this.ZMax.Text = String(r.z[1]);
-        const refs = region.references;
         this.ChkAxes.Active = refs.axes !== false;
         this.ChkProjection.Active = refs.projection !== false;
         this.ChkExtrema.Active = refs.extrema === true;
         this.Planes.Index = Math.max(0, ["full", "positive", "none"].indexOf(refs.planes));
-        const marks = refs.curvePoints || [];
-        this.ChkStart.Active = marks.indexOf("start") >= 0;
-        this.ChkEnd.Active = marks.indexOf("end") >= 0;
-        this.ChkCenter.Active = marks.indexOf("center") >= 0;
-        this.ChkTNB.Active = !!(region.references && region.references.tnb);
-        this.ChkZmax.Active = marks.indexOf("zmax") >= 0;
-        this.ChkZmin.Active = marks.indexOf("zmin") >= 0;
         this.SidePanel.Index = Math.max(0, ["projection", "cut-y0", "levels", "none"].indexOf(region.panel));
-        const l = region.levels;
-        this.ChkLevels.Active = !!l;
-        this.LevelsOf.Index = l ? Math.min(2, l.of) : 0;
-        this.LevelValues.Text = l ? l.values : "";
-        this.GradientAt.Text = l ? l.gradient : "";
-        this.ChkCritical.Active = l ? l.critical : true;
-        this.ChkGradientField.Active = l ? l.gradientField === true : false;
-        this.ChkBoundary.Active = l ? l.boundary === true : false;
-        const tangent = region.tangent;
-        this.ChkTangent.Active = !!tangent;
-        this.TangentOf.Index = tangent ? Math.max(0, Math.min(2, Number(tangent.of) || 0)) : 0;
-        this.TangentAt.Text = tangent ? tangent.at : "";
-        this.ChkTangentNormal.Active = tangent ? tangent.normal === true : false;
-        this.PointsText.Text = (region.points || []).concat(region.paths || [])
-            .map((q) => q.label + ": " + q.at).join("\n");
         const view = Document.plot3dView(region.view);
         const cavalier = view && view.projection === "cavalier";
         this.Projection.Index = cavalier ? 1 : 0;
@@ -105,83 +98,329 @@ export class Plot3DForm extends Form {
         this.RotX.Value = view && view.rotation ? view.rotation[0] : 64;
         this.RotZ.Value = view && view.rotation ? view.rotation[1] : 118;
         this.viewFields();
+        this.list(this.items.length ? 0 : -1);
     }
 
-    /* The fields as a region's persisted shape, normalised. */
-    read() {
-        const surfaces = [];
-        for (let i = 1; i <= 3; i++) {
-            const text = String(this["Eq" + i].Text || "");
+    /* ---- the list of objects ----
+     *
+     * The dialog edits a list: surfaces without a limit, points, curves
+     * X = g(t), and at most one each of the curve two surfaces meet in, the
+     * level curves of a surface and a tangent plane.  Objects that name a
+     * surface hold the surface itself, so moving or removing one never
+     * leaves a stale index; `read` turns the list into the region's
+     * persisted shape. */
+
+    surfaces() {
+        return this.items.filter((item) => item.kind === "surface");
+    }
+
+    surfaceName(item) {
+        return "S" + (this.surfaces().indexOf(item) + 1);
+    }
+
+    /* The row of one object. */
+    row(item) {
+        const name = (surface) => this.surfaceName(surface);
+        switch (item.kind) {
+        case "surface":
+            return name(item) + "  " + (item.equation.trim() || Locale.Text("(empty)"));
+        case "point":
+            return item.label + "  (" + (item.at.trim() || "…") + ")";
+        case "path":
+            return item.label + "  " + (item.at.trim() || "…");
+        case "intersection":
+            return item.name + " = " + name(item.a) + " ∩ " + name(item.b);
+        case "levels":
+            return Locale.Text("Level curves of {0}", name(item.of));
+        default:
+            return Locale.Text("Tangent plane of {0}", name(item.of));
+        }
+    }
+
+    /* Rebuild the list and select an item (an index, -1 for none). */
+    list(select) {
+        this.loading = true;
+        this.Objects.Items = this.items.map((item) => this.row(item));
+        const names = this.surfaces().map((item) => this.surfaceName(item));
+        for (const combo of [this.InterA, this.InterB, this.LevelsOf, this.TangentOf])
+            combo.Items = names.length ? names : [""];
+        this.Objects.Index = select;
+        this.loading = false;
+        this.show();
+    }
+
+    current() {
+        const at = this.Objects.Index;
+        return at >= 0 && at < this.items.length ? this.items[at] : null;
+    }
+
+    /* Show the selected object's fields, and only those. */
+    show() {
+        const item = this.current();
+        const kind = item ? item.kind : "";
+        this.NoneHint.Visible = !item;
+        this.SurfacePanel.Visible = kind === "surface";
+        this.PointPanel.Visible = kind === "point";
+        this.PathPanel.Visible = kind === "path";
+        this.InterPanel.Visible = kind === "intersection";
+        this.LevelsPanel.Visible = kind === "levels";
+        this.TangentPanel.Visible = kind === "tangent";
+        const at = this.Objects.Index;
+        this.BtnRemove.Enabled = !!item;
+        this.BtnUp.Enabled = !!item && at > 0;
+        this.BtnDown.Enabled = !!item && at < this.items.length - 1;
+        if (!item)
+            return;
+        const was = this.loading;
+        this.loading = true;
+        const surfaces = this.surfaces();
+        switch (kind) {
+        case "surface":
+            this.SurfEq.Text = item.equation + (item.g ? " ; G = " + item.g : "");
+            this.SurfLabel.Text = item.label;
+            this.SurfDomain.Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(item.domain));
+            this.SurfNormal.Index = item.normal === "n" ? 1 : item.normal === "-n" ? 2 : 0;
+            this.SurfSee.Active = item.translucent;
+            break;
+        case "point":
+            this.PointLabel.Text = item.label;
+            this.PointAt.Text = item.at;
+            break;
+        case "path":
+            this.PathLabel.Text = item.label;
+            this.PathAt.Text = item.at;
+            break;
+        case "intersection":
+            this.InterA.Index = Math.max(0, surfaces.indexOf(item.a));
+            this.InterB.Index = Math.max(0, surfaces.indexOf(item.b));
+            this.InterName.Text = item.name;
+            this.InterOrient.Index = item.orientation === "cw" ? 1 : 0;
+            this.InterFrom.Text = item.from;
+            this.InterTo.Text = item.to;
+            this.ChkStart.Active = this.marks.indexOf("start") >= 0;
+            this.ChkEnd.Active = this.marks.indexOf("end") >= 0;
+            this.ChkCenter.Active = this.marks.indexOf("center") >= 0;
+            this.ChkZmax.Active = this.marks.indexOf("zmax") >= 0;
+            this.ChkZmin.Active = this.marks.indexOf("zmin") >= 0;
+            this.ChkTNB.Active = this.tnb;
+            break;
+        case "levels":
+            this.LevelsOf.Index = Math.max(0, surfaces.indexOf(item.of));
+            this.LevelValues.Text = item.values;
+            this.GradientAt.Text = item.gradient;
+            this.ChkCritical.Active = item.critical;
+            this.ChkGradientField.Active = item.gradientField;
+            this.ChkBoundary.Active = item.boundary;
+            break;
+        default:
+            this.TangentOf.Index = Math.max(0, surfaces.indexOf(item.of));
+            this.TangentAt.Text = item.at;
+            this.ChkTangentNormal.Active = item.normal;
+        }
+        this.loading = was;
+    }
+
+    /* The fields of the selected object into it, then the preview. */
+    edit() {
+        const item = this.current();
+        if (this.loading || !item)
+            return;
+        const surfaces = this.surfaces();
+        switch (item.kind) {
+        case "surface": {
+            const text = String(this.SurfEq.Text || "");
             /* Only an explicit "; G =" introduces the parametric equation:
              * a cases block's semicolons are part of the equation. */
             const bar = text.indexOf("; G =");
-            surfaces.push({
-                equation: (bar >= 0 ? text.slice(0, bar) : text).trim(),
-                g: bar >= 0 ? text.slice(bar + 5).trim() : "",
-                label: this["Name" + i].Text,
-                domain: ["rect", "disc", "implicit"][this["Dom" + i].Index] || "rect",
-                translucent: this["See" + i].Active,
-                normal: ["", "n", "-n"][this["Normal" + i].Index] || ""
-            });
+            item.equation = (bar >= 0 ? text.slice(0, bar) : text).trim();
+            item.g = bar >= 0 ? text.slice(bar + 5).trim() : "";
+            item.label = this.SurfLabel.Text;
+            item.domain = ["rect", "disc", "implicit"][this.SurfDomain.Index] || "rect";
+            item.normal = ["", "n", "-n"][this.SurfNormal.Index] || "";
+            item.translucent = this.SurfSee.Active === true;
+            break;
         }
-        /* a line whose value is a vector with its range is a curve X = g(t) */
-        const points = [], paths = [];
-        const isCurve = (at) => {
-            try {
-                return Scene3D.vectorAndRanges(at) !== null;
-            } catch (error) {
-                return true;
-            }
-        };
-        for (const line of String(this.PointsText.Text || "").split("\n")) {
-            const colon = line.indexOf(":");
-            if (colon < 0) {
-                if (line.trim())
-                    (isCurve(line) ? paths : points).push({ label: isCurve(line) ? "C" : "P",
-                                                            at: line.trim() });
-                continue;
-            }
-            const at = line.slice(colon + 1).trim();
-            if (isCurve(at))
-                paths.push({ label: line.slice(0, colon).trim() || "C", at: at });
-            else
-                points.push({ label: line.slice(0, colon).trim() || "P", at: at });
+        case "point":
+            item.label = this.PointLabel.Text;
+            item.at = this.PointAt.Text;
+            break;
+        case "path":
+            item.label = this.PathLabel.Text;
+            item.at = this.PathAt.Text;
+            break;
+        case "intersection": {
+            item.a = surfaces[this.InterA.Index] || item.a;
+            item.b = surfaces[this.InterB.Index] || item.b;
+            item.name = this.InterName.Text;
+            item.orientation = this.InterOrient.Index === 1 ? "cw" : "ccw";
+            item.from = this.InterFrom.Text.trim();
+            item.to = this.InterTo.Text.trim();
+            const marks = [];
+            if (this.ChkStart.Active) marks.push("start");
+            if (this.ChkEnd.Active) marks.push("end");
+            if (this.ChkCenter.Active) marks.push("center");
+            if (this.ChkZmax.Active) marks.push("zmax");
+            if (this.ChkZmin.Active) marks.push("zmin");
+            this.marks = marks;
+            this.tnb = this.ChkTNB.Active === true;
+            break;
         }
-        const marks = [];
-        if (this.ChkStart.Active) marks.push("start");
-        if (this.ChkEnd.Active) marks.push("end");
-        if (this.ChkCenter.Active) marks.push("center");
-        if (this.ChkZmax.Active) marks.push("zmax");
-        if (this.ChkZmin.Active) marks.push("zmin");
+        case "levels":
+            item.of = surfaces[this.LevelsOf.Index] || item.of;
+            item.values = this.LevelValues.Text.trim();
+            item.gradient = this.GradientAt.Text.trim();
+            item.critical = this.ChkCritical.Active === true;
+            item.gradientField = this.ChkGradientField.Active === true;
+            item.boundary = this.ChkBoundary.Active === true;
+            break;
+        default:
+            item.of = surfaces[this.TangentOf.Index] || item.of;
+            item.at = this.TangentAt.Text.trim();
+            item.normal = this.ChkTangentNormal.Active === true;
+        }
+        /* the row follows the text, and a surface's name may be in others */
+        const at = this.Objects.Index;
+        this.loading = true;
+        this.Objects.Items = this.items.map((one) => this.row(one));
+        this.Objects.Index = at;
+        this.loading = false;
+        this.changed();
+    }
+
+    /* Add Surface, Point, ...: one of a kind that is single selects the one
+     * there is. */
+    AddKind_Select() {
+        if (this.loading)
+            return;
+        const kind = [null, "surface", "point", "path", "intersection",
+                      "levels", "tangent"][this.AddKind.Index];
+        this.loading = true;
+        this.AddKind.Index = 0;
+        this.loading = false;
+        if (!kind)
+            return;
+        const surfaces = this.surfaces();
+        const existing = this.items.findIndex((item) => item.kind === kind);
+        if (kind !== "surface" && kind !== "point" && kind !== "path" && existing >= 0) {
+            this.list(existing);
+            return;
+        }
+        if (kind === "intersection" && surfaces.length < 2) {
+            this.PreviewStatus.Text = Locale.Text("An intersection needs two surfaces.");
+            return;
+        }
+        if ((kind === "levels" || kind === "tangent") && !surfaces.length) {
+            this.PreviewStatus.Text = Locale.Text("Add a surface first.");
+            return;
+        }
+        let item;
+        switch (kind) {
+        case "surface":
+            item = { kind: kind, equation: "", g: "", label: "", domain: "rect",
+                     translucent: false, normal: "" };
+            break;
+        case "point":
+            item = { kind: kind, label: "P", at: "" };
+            break;
+        case "path":
+            item = { kind: kind, label: "H", at: "" };
+            break;
+        case "intersection":
+            item = { kind: kind, a: surfaces[0], b: surfaces[1], name: "C",
+                     orientation: "ccw", from: "", to: "" };
+            break;
+        case "levels":
+            item = { kind: kind, of: surfaces[0], values: "", gradient: "",
+                     critical: true, gradientField: false, boundary: false };
+            break;
+        default:
+            item = { kind: kind, of: surfaces[0], at: "", normal: false };
+        }
+        /* a surface goes after the last surface, so the S numbers stay in
+         * the order they are listed */
+        const at = kind === "surface" && surfaces.length
+                 ? this.items.indexOf(surfaces[surfaces.length - 1]) + 1
+                 : this.items.length;
+        this.items.splice(at, 0, item);
+        this.list(at);
+        this.changed();
+        const first = { surface: this.SurfEq, point: this.PointAt, path: this.PathAt,
+                        intersection: this.InterName, levels: this.LevelValues,
+                        tangent: this.TangentAt }[kind];
+        Timer.After(0, () => first.SetFocus());
+    }
+
+    BtnRemove_Click() {
+        const at = this.Objects.Index;
+        const item = this.current();
+        if (!item)
+            return;
+        /* what names a removed surface goes with it */
+        const gone = (one) => one === item || (item.kind === "surface" &&
+            (one.a === item || one.b === item || one.of === item));
+        const dropped = this.items.filter((one) => one !== item && gone(one)).length;
+        this.items = this.items.filter((one) => !gone(one));
+        if (dropped)
+            this.PreviewStatus.Text = Locale.Text(
+                "The objects that used {0} went with it.", this.surfaceName(item));
+        this.list(Math.min(at, this.items.length - 1));
+        this.changed();
+    }
+
+    move(by) {
+        const at = this.Objects.Index, to = at + by;
+        if (at < 0 || to < 0 || to >= this.items.length)
+            return;
+        const item = this.items[at];
+        this.items[at] = this.items[to];
+        this.items[to] = item;
+        this.list(to);
+        this.changed();
+    }
+
+    BtnUp_Click()   { this.move(-1); }
+    BtnDown_Click() { this.move(1); }
+
+    Objects_Select() {
+        if (!this.loading)
+            this.show();
+    }
+
+    /* The list as a region's persisted shape, normalised. */
+    read() {
+        const surfaces = this.surfaces();
+        const index = (surface) => Math.max(0, surfaces.indexOf(surface));
+        const find = (kind) => this.items.find((item) => item.kind === kind);
+        const inter = find("intersection"), levels = find("levels"),
+              tangent = find("tangent");
         return Document.plot3dValue({
             type: "plot3d",
             title: this.TxtTitle.Text,
-            surfaces: surfaces,
-            curve: this.ChkCurve.Active
-                 ? { of: [this.CurveA.Index, this.CurveB.Index],
-                     name: this.CurveName.Text,
-                     orientation: this.Orientation.Index === 1 ? "cw" : "ccw",
-                     from: this.CurveFrom.Text.trim(), to: this.CurveTo.Text.trim() }
+            surfaces: surfaces.map((s) => ({
+                equation: s.equation, g: s.g, label: s.label, domain: s.domain,
+                translucent: s.translucent, normal: s.normal })),
+            curve: inter
+                 ? { of: [index(inter.a), index(inter.b)], name: inter.name,
+                     orientation: inter.orientation, from: inter.from, to: inter.to }
                  : null,
             range: { x: [Number(this.XMin.Text), Number(this.XMax.Text)],
                      y: [Number(this.YMin.Text), Number(this.YMax.Text)],
                      z: [Number(this.ZMin.Text), Number(this.ZMax.Text)] },
-            points: points,
-            paths: paths,
+            points: this.items.filter((item) => item.kind === "point")
+                .map((item) => ({ label: item.label, at: item.at })),
+            paths: this.items.filter((item) => item.kind === "path")
+                .map((item) => ({ label: item.label, at: item.at })),
             references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
                           extrema: this.ChkExtrema.Active,
                           planes: ["full", "positive", "none"][this.Planes.Index] || "full",
-                          curvePoints: marks, tnb: this.ChkTNB.Active },
-            levels: this.ChkLevels.Active
-                  ? { of: this.LevelsOf.Index, values: this.LevelValues.Text.trim(),
-                      gradient: this.GradientAt.Text.trim(),
-                      critical: this.ChkCritical.Active,
-                      gradientField: this.ChkGradientField.Active,
-                      boundary: this.ChkBoundary.Active }
+                          curvePoints: this.marks, tnb: this.tnb },
+            levels: levels
+                  ? { of: index(levels.of), values: levels.values,
+                      gradient: levels.gradient, critical: levels.critical,
+                      gradientField: levels.gradientField, boundary: levels.boundary }
                   : null,
-            tangent: this.ChkTangent.Active
-                   ? { of: this.TangentOf.Index, at: this.TangentAt.Text.trim(),
-                       normal: this.ChkTangentNormal.Active === true }
+            tangent: tangent
+                   ? { of: index(tangent.of), at: tangent.at, normal: tangent.normal }
                    : null,
             panel: ["projection", "cut-y0", "levels", "none"][this.SidePanel.Index] || "projection"
         });
@@ -355,22 +594,6 @@ export class Plot3DForm extends Form {
     RotZ_Change()       { if (!this.turning) { this.ChkAutoView.Active = false; this.viewChanged(); } }
 
     TxtTitle_Change()      { this.changed(); }
-    Eq1_Change()           { this.changed(); }
-    Eq2_Change()           { this.changed(); }
-    Eq3_Change()           { this.changed(); }
-    Name1_Change()         { this.changed(); }
-    Name2_Change()         { this.changed(); }
-    Name3_Change()         { this.changed(); }
-    Dom1_Select()          { this.changed(); }
-    Dom2_Select()          { this.changed(); }
-    Dom3_Select()          { this.changed(); }
-    ChkCurve_Click()       { this.changed(); }
-    CurveA_Select()        { this.changed(); }
-    CurveB_Select()        { this.changed(); }
-    CurveName_Change()     { this.changed(); }
-    Orientation_Select()   { this.changed(); }
-    CurveFrom_Change()     { this.changed(); }
-    CurveTo_Change()       { this.changed(); }
     XMin_Change()          { this.changed(); }
     XMax_Change()          { this.changed(); }
     YMin_Change()          { this.changed(); }
@@ -380,32 +603,40 @@ export class Plot3DForm extends Form {
     ChkAxes_Click()        { this.changed(); }
     ChkProjection_Click()  { this.changed(); }
     ChkExtrema_Click()     { this.changed(); }
-    Normal1_Select()       { this.changed(); }
-    Normal2_Select()       { this.changed(); }
-    Normal3_Select()       { this.changed(); }
-    See1_Click()           { this.changed(); }
-    See2_Click()           { this.changed(); }
-    See3_Click()           { this.changed(); }
     Planes_Select()        { this.changed(); }
-    ChkStart_Click()       { this.changed(); }
-    ChkEnd_Click()         { this.changed(); }
-    ChkCenter_Click()      { this.changed(); }
-    ChkTNB_Click()         { this.changed(); }
-    ChkZmax_Click()        { this.changed(); }
-    ChkZmin_Click()        { this.changed(); }
     SidePanel_Select()     { this.changed(); }
-    ChkLevels_Click()      { this.changed(); }
-    LevelsOf_Select()      { this.changed(); }
-    LevelValues_Change()   { this.changed(); }
-    GradientAt_Change()    { this.changed(); }
-    ChkCritical_Click()    { this.changed(); }
-    ChkGradientField_Click() { this.changed(); }
-    ChkBoundary_Click()    { this.changed(); }
-    ChkTangent_Click()     { this.changed(); }
-    TangentOf_Select()     { this.changed(); }
-    TangentAt_Change()     { this.changed(); }
-    ChkTangentNormal_Click() { this.changed(); }
-    PointsText_Change()    { this.changed(); }
+
+    /* every field of an object edits the selected one */
+    SurfEq_Change()        { this.edit(); }
+    SurfLabel_Change()     { this.edit(); }
+    SurfDomain_Select()    { this.edit(); }
+    SurfNormal_Select()    { this.edit(); }
+    SurfSee_Click()        { this.edit(); }
+    PointLabel_Change()    { this.edit(); }
+    PointAt_Change()       { this.edit(); }
+    PathLabel_Change()     { this.edit(); }
+    PathAt_Change()        { this.edit(); }
+    InterA_Select()        { this.edit(); }
+    InterB_Select()        { this.edit(); }
+    InterName_Change()     { this.edit(); }
+    InterOrient_Select()   { this.edit(); }
+    InterFrom_Change()     { this.edit(); }
+    InterTo_Change()       { this.edit(); }
+    ChkStart_Click()       { this.edit(); }
+    ChkEnd_Click()         { this.edit(); }
+    ChkCenter_Click()      { this.edit(); }
+    ChkZmax_Click()        { this.edit(); }
+    ChkZmin_Click()        { this.edit(); }
+    ChkTNB_Click()         { this.edit(); }
+    LevelsOf_Select()      { this.edit(); }
+    LevelValues_Change()   { this.edit(); }
+    GradientAt_Change()    { this.edit(); }
+    ChkCritical_Click()    { this.edit(); }
+    ChkGradientField_Click() { this.edit(); }
+    ChkBoundary_Click()    { this.edit(); }
+    TangentOf_Select()     { this.edit(); }
+    TangentAt_Change()     { this.edit(); }
+    ChkTangentNormal_Click() { this.edit(); }
 
     /* The fields into the region; the view beside them.  The scene is the
      * next document pass's, so the cache decides whether it is new. */

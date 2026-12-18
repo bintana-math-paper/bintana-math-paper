@@ -25,7 +25,7 @@ PaperForm
   ├── PlaneTask       a plane plot traced in a worker (Task)
   ├── EvalTask        the paper evaluated in a worker (Task)
   ├── SceneTask       a 3D scene built in a worker (Task)
-  ├── Plot3DForm      surfaces, curve, references + a preview that turns
+  ├── Plot3DForm      a list of objects (surfaces, points, curves, intersection, levels, tangent), scene settings + a preview that turns
   ├── SolveRegion     equations + variables + numeric answer
   ├── OdeRegion       y' = f(x,y) + range + curves
   ├── StepsForm       a step engine's answer, step by step (the optional giacflow library)

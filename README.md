@@ -1136,8 +1136,13 @@ as it is typed, and Cancel puts the region back.
 
 ### 3D plots
 
-**Insert > 3D plot (surfaces)** draws up to three surfaces, the curve two of
-them meet in, and the references an intersection exercise needs.  A surface
+**Insert > 3D plot (surfaces)** draws surfaces (twelve at most), the curve two of
+them meet in, and the references an intersection exercise needs.  Its settings
+are a list of objects -- surfaces, points, curves `X = g(t)`, and one each of
+an intersection, level curves and a tangent plane -- with the fields of the
+selected one below it, and a Scene tab for the range, the axes, the planes
+and the side panel.  An object that names a surface keeps it when the list
+is reordered, and goes with it when it is removed.  A surface
 is the equation as it is written: `x + y + z = 5`, `z = sqrt(x^2 + y^2)`,
 `x^2/4 + y^2 = 2y`.  One written `z = f(x, y)` is read as it stands; one with
 `z` elsewhere is solved for `z` by GiAC, each root checked in the equation

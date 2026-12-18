@@ -2551,12 +2551,65 @@ function* phasePlot3d(form) {
     check("the preview built its scene", !!dlg.data && !!dlg.data.scene,
           dlg.PreviewStatus.Text);
     if (!dlg.data || !dlg.data.scene) return;
-    dlg.See2.Active = true;
-    dlg.Normal2.Index = 1;
-    dlg.PointsText.Text = "H: (2cos(t), 2sin(t), t/2), 0 <= t <= 2pi";
-    dlg.ChkTangent.Active = true;
+    /* the dialog edits a list: pick S2, then add a curve and a tangent plane */
+    check("the dialog lists the objects", dlg.Objects.Items.length >= 2,
+          JSON.stringify(dlg.Objects.Items));
+    dlg.Objects.Index = 1;
+    dlg.Objects.Emit("Select");
+    check("a surface shows its own fields", dlg.SurfacePanel.Visible === true &&
+          dlg.InterPanel.Visible === false, "panel");
+    dlg.SurfSee.Active = true;
+    dlg.SurfSee.Emit("Click");
+    dlg.SurfNormal.Index = 1;
+    dlg.SurfNormal.Emit("Select");
+    dlg.AddKind.Index = 3;
+    dlg.AddKind.Emit("Select");
+    dlg.PathAt.Text = "(2cos(t), 2sin(t), t/2), 0 <= t <= 2pi";
+    dlg.PathAt.Emit("Change");
+    dlg.AddKind.Index = 6;
+    dlg.AddKind.Emit("Select");
     dlg.ChkTangentNormal.Active = true;
+    dlg.ChkTangentNormal.Emit("Click");
     dlg.TangentAt.Text = "1, 1";
+    dlg.TangentAt.Emit("Change");
+    const written = dlg.read();
+    check("the list is written as the region's shape",
+          written.surfaces[1].translucent === true && written.surfaces[1].normal === "n" &&
+          written.paths.length === 1 && !!written.tangent && written.tangent.normal === true,
+          JSON.stringify(written.tangent));
+    dlg.AddKind.Index = 1;
+    dlg.AddKind.Emit("Select");
+    dlg.SurfEq.Text = "z = x + y";
+    dlg.SurfEq.Emit("Change");
+    dlg.AddKind.Index = 1;
+    dlg.AddKind.Emit("Select");
+    dlg.SurfEq.Text = "z = 1";
+    dlg.SurfEq.Emit("Change");
+    check("a plot is not limited to three surfaces", dlg.read().surfaces.length === 4,
+          String(dlg.read().surfaces.length));
+    dlg.AddKind.Index = 6;
+    dlg.AddKind.Emit("Select");
+    check("a second tangent plane selects the one there is",
+          dlg.items.filter((item) => item.kind === "tangent").length === 1,
+          "duplicated");
+    /* what names a surface goes with it; the rest stays */
+    dlg.AddKind.Index = 5;
+    dlg.AddKind.Emit("Select");
+    dlg.LevelsOf.Index = 2;
+    dlg.LevelsOf.Emit("Select");
+    check("level curves name the third surface",
+          !!dlg.read().levels && dlg.read().levels.of === 2, JSON.stringify(dlg.read().levels));
+    dlg.Objects.Index = dlg.items.indexOf(dlg.surfaces()[2]);
+    dlg.Objects.Emit("Select");
+    dlg.BtnRemove.Click();
+    check("removing a surface removes what used it",
+          dlg.read().surfaces.length === 3 && !dlg.read().levels && !!dlg.read().tangent,
+          JSON.stringify(dlg.read().levels));
+    dlg.Objects.Index = dlg.items.indexOf(dlg.surfaces()[2]);
+    dlg.Objects.Emit("Select");
+    dlg.BtnRemove.Click();
+    check("the cone, the paraboloid and the rest are kept",
+          dlg.read().surfaces.length === 2 && !!dlg.read().curve, "surfaces");
     yield;
     yield* until(() => !!dlg.data && !!dlg.data.scene && !!dlg.data.scene.tangent, 200);
     check("the tangent plane is in the preview",

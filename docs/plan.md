@@ -31,7 +31,7 @@ The vertical slice is usable end to end:
   trace, rank, transpose, LU, QR, SVD, multiplication, solve and residual;
 - save/open, duplicate, region/page clipboard, undo/redo and PDF export with
   metadata, bookmarks and external/internal links;
-- 3D plots of up to three surfaces and their intersection curve, with the
+- 3D plots of up to twelve surfaces and their intersection curve, with the
   references an exercise needs, drawn with the Painter on the sheet and in
   the PDF;
 - step-by-step explanations and a function's facts on the optional `giacflow`

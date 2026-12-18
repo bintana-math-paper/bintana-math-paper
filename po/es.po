@@ -7037,3 +7037,111 @@ msgstr "El papel se recalcula al dejar de escribir, o enseguida con F9."
 
 msgid "So a paper opens the same on a computer that does not have your units."
 msgstr "Así un papel se abre igual en un equipo que no tiene tus unidades."
+
+msgid "(empty)"
+msgstr "(vacía)"
+
+msgid "A curve X = g(t): a vector of three expressions in t and its range, such as (2cos(t), 2sin(t), t), 0 <= t <= 2pi; write 1 >= t >= -1 to run it from 1 down."
+msgstr "Una curva X = g(t): un vector de tres expresiones en t y su rango, como (2cos(t), 2sin(t), t), 0 <= t <= 2pi; escribe 1 >= t >= -1 para recorrerla desde 1 hacia abajo."
+
+msgid "A point: x, y, z, each an expression."
+msgstr "Un punto: x, y, z, cada uno una expresión."
+
+msgid "Add a surface first."
+msgstr "Agrega primero una superficie."
+
+msgid "Add a surface, a point or a curve with the list above, or pick one to edit it."
+msgstr "Agrega una superficie, un punto o una curva con la lista de arriba, o elige uno para editarlo."
+
+msgid "Add an object"
+msgstr "Agregar un objeto"
+
+msgid "Add…"
+msgstr "Agregar…"
+
+msgid "An intersection needs two surfaces."
+msgstr "Una intersección necesita dos superficies."
+
+msgid "Arrows of the surface's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them"
+msgstr "Flechas de la normal de la superficie: n es X_u × X_v en una superficie paramétrica y ∇(lado izquierdo − lado derecho) en una ecuación; −n las invierte"
+
+msgid "At"
+msgstr "En"
+
+msgid "At c ="
+msgstr "En c ="
+
+msgid "Curve X = g(t)"
+msgstr "Curva X = g(t)"
+
+msgid "Curve expression"
+msgstr "Expresión de la curva"
+
+msgid "Curve label"
+msgstr "Etiqueta de la curva"
+
+msgid "Domain"
+msgstr "Dominio"
+
+msgid "Intersection of"
+msgstr "Intersección de"
+
+msgid "Intersection of two surfaces"
+msgstr "Intersección de dos superficies"
+
+msgid "Label"
+msgstr "Etiqueta"
+
+msgid "Level curves of {0}"
+msgstr "Curvas de nivel de {0}"
+
+msgid "Move down"
+msgstr "Bajar"
+
+msgid "Move up"
+msgstr "Subir"
+
+msgid "Objects"
+msgstr "Objetos"
+
+msgid "Objects of the plot"
+msgstr "Objetos del gráfico"
+
+msgid "Point coordinates"
+msgstr "Coordenadas del punto"
+
+msgid "Point label"
+msgstr "Etiqueta del punto"
+
+msgid "Remove the selected object"
+msgstr "Quitar el objeto seleccionado"
+
+msgid "Scene"
+msgstr "Escena"
+
+msgid "See through"
+msgstr "Transparente"
+
+msgid "Surface"
+msgstr "Superficie"
+
+msgid "Surface domain"
+msgstr "Dominio de la superficie"
+
+msgid "Surface equation"
+msgstr "Ecuación de la superficie"
+
+msgid "Surface label"
+msgstr "Etiqueta de la superficie"
+
+msgid "Surface translucent"
+msgstr "Superficie transparente"
+
+msgid "Tangent plane of {0}"
+msgstr "Plano tangente de {0}"
+
+msgid "The objects that used {0} went with it."
+msgstr "Los objetos que usaban {0} se quitaron con ella."
+
+msgid "translucent; opaque, what it covers is dashed or faint"
+msgstr "translúcida; opaca, lo que cubre se dibuja punteado o tenue"

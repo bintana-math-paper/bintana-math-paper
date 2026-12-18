@@ -10664,6 +10664,14 @@ class MathPaperTest extends Test {
         this.Eq(read.references.translucent, undefined);
         this.Eq(Document.plot3dValue({ type: "plot3d", surfaces: [{ equation: "z = x" }] })
                     .surfaces[0].translucent, undefined);
+        /* the dialog edits a list: more than three surfaces are kept, and a
+         * curve or a tangent plane names its surface by position */
+        const many = Document.plot3dValue({ type: "plot3d",
+            surfaces: ["z = x", "z = y", "z = 1", "z = 2", "z = 3"].map((e) => ({ equation: e })),
+            curve: { of: [3, 4] }, tangent: { of: 4, at: "0, 0" } });
+        this.Eq(many.surfaces.length, 5);
+        this.Eq(many.curve.of[1], 4);
+        this.Eq(many.tangent.of, 4);
         /* a plane seen nearly edge on has no outline at all, suggestive or
          * not: its n·v is constant */
         const flat = this.doc();
