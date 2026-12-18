@@ -7,6 +7,17 @@ steps native GiAC expressions.
 
 ## Structure
 
+- `Worked.js` holds the dispatch (`Worked.answer`, `Worked.handler`), the
+  helpers more than one topic uses, the formula cards and the topic table;
+  each topic's operations are a class of their own: `WorkedVector`
+  (vector calculus, lines and planes), `WorkedLinear`, `WorkedStatistics`,
+  `WorkedNumerical`, `WorkedAlgebra` (precalculus and algebra) and
+  `WorkedOde`.  A helper only one topic calls lives in that topic's class.
+- The handler table is built on first use: in a `Task`'s worker the
+  library's files are modules, and another file's class is not a global
+  while `Worked.js` itself is evaluated.  A top-level line that names a
+  topic class breaks every pass in the worker, which the `worker` phase of
+  `tests/ui.sh` catches.
 - `Worked.topics` groups operations by the paper's own topics (`vectorcalculus`,
   `linearalgebra`, `precalculus`, `algebra`, `statistics`, `numerical`), not by
   Maple's package names.
@@ -89,8 +100,8 @@ and `reduceorder`, over `dsolve`/`OdeSolve`.  The Statistics topic adds
 the Numerical analysis topic adds `trapezoid`, `simpson`,
 `richardson`, `adaptive`, `heun` and `cubicspline`,
 `bisection`, `newton`, `secant`, `interpolate`, `euler` and `rungekutta`.
-New operations are added here with
-their answer checks, formula cards, Catalog entries and tests, not as
+New operations are added here, in their topic's class and in
+`Worked.handlerTable`, with their answer checks, formula cards, Catalog entries and tests, not as
 giac-flow student commands.
 
 

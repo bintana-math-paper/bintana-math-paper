@@ -187,7 +187,7 @@ solve-block and symbolic diagnostics are still being translated.  The
   action is absent, and the dialog says the library is not available.
   Above the chain, a formula card gives the reference rule for
   `implicitdiff`, `dirderiv` and `tangentplane`; the last two are worked
-  operations (`lib/mathpaper/Worked.js`) on top of `grad`, `diff`, `dot`
+  operations (`lib/mathpaper/Worked*.js`) on top of `grad`, `diff`, `dot`
   and `norm`, and the paper builds their chains too (the gradient at the
   point, the unit direction and dot product; the value and partial
   derivatives, the plane equation and its simplified form).
@@ -1504,7 +1504,8 @@ Plot insertions, the read-only example flow, the unsaved-changes question,
 grouping, tags and links, the palette with Insert unit, the sheet's undo
 history, untitled recovery, snapping to the margins and arrows, xlsx
 import and 3D plot settings and turns are operated through their controls and
-checked in the saved paper;
+checked in the saved paper, and a worked operation of each topic must answer
+in the evaluation worker, with no pass left to the window;
 `tests/typing.sh` and `tests/editing.sh`
 type the Chapter 2 flow and the Chapter 4 editing rules into the real window
 and check the saved document; `tests/welcome.sh` checks the

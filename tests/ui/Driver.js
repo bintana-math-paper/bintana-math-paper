@@ -4196,8 +4196,38 @@ const phases = [
     ["badFormula", phaseBadFormula],
     ["snippets", phaseSnippets],
     ["syntax", phaseSyntax],
-    ["language", phaseLanguage]
+    ["language", phaseLanguage],
+    ["worker", phaseWorker]
 ];
+
+/* Every pass of the window runs in EvalTask's worker, where the library's
+ * files are modules: one worked operation of each topic class answers there,
+ * and no pass fell back to the window (a file that names another file's
+ * class while it loads breaks the worker, and the window then evaluated
+ * every paper itself with nothing but a log line to say so). */
+function* phaseWorker(form) {
+    const names = ["linearize", "rref", "correlation", "trapezoid",
+                   "midpoint", "separable"];
+    const entries = names.map((name) => Catalog.functions.find((fn) => fn.name === name));
+    check("each topic has a catalogue example", entries.every((e) => !!e),
+          JSON.stringify(entries.map((e) => !!e)));
+    if (!entries.every((e) => !!e)) return;
+    form.newDocument(makeDocument("Worker", entries.map((e, i) => (
+        { type: "math", source: e.example + " =",
+          page: 1, x: 48, y: 120 + 40 * i, width: 400, height: 30 }))),
+        scratchPath("worker.mpaper"));
+    const regions = () => form.file.document.regions.filter((r) => r.type === "math");
+    yield* until(() => regions().every((r) => r.result || r.error), 240);
+    entries.forEach((e) => {
+        const r = regions().find((m) => m.source === e.example + " =") || {};
+        check(e.name + " answers in the window's pass",
+              !r.error && String(r.result).indexOf(e.answer) >= 0,
+              JSON.stringify([r.result, r.error]));
+    });
+    if (typeof GiacFlow !== "undefined")
+        eq("no pass fell back from the worker to the window",
+           form.runner.passHere, false);
+}
 
 /* The Spanish catalogue: a form built under it gets its declared prose
  * translated, and the shortcut sheet's own prose follows the locale. */

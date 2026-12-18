@@ -36,7 +36,9 @@ lib/mathpaper
       │
       ├── Numeric ── Formatter, Special (`=` on BigFloat intervals)
       ├── Units ── UnitCatalog (quantities, conversions, unit systems)
-      ├── Worked (worked operations by topic; student-facing aids)
+      ├── Worked (worked operations: dispatch, shared helpers, answer checks)
+      │     └── WorkedVector, WorkedLinear, WorkedStatistics, WorkedNumerical,
+      │         WorkedAlgebra, WorkedOde (one class per topic)
       ├── Symbolic ── SymbolicCheck (calculus by GiAC, the optional giacflow library)
       ├── Compiled (closures of doubles for plots and solvers)
       ├── MathAst ── MathLatex
@@ -191,7 +193,8 @@ function the paper defines) is GiAC's exact answer, checked as `→`'s is
 (a letter, then `_` or digits): a longer word is no variable.  A name the
 paper does not define keeps the warning `not defined, kept as a symbol`.
 
-The worked operations (`Worked.js`) are the paper's student-facing layer:
+The worked operations (`Worked.js` and a class per topic, `WorkedVector.js`
+…`WorkedOde.js`) are the paper's student-facing layer:
 `dirderiv(f, [x, y], [a, b], [u1, u2])` is `∇f(P) · u/|u|`, and
 `tangentplane(f, [x, y], [a, b])` answers the explicit plane
 `z = f(P) + ∇f(P) · (X − P)`, while `tangentplane(F = c, [x, y, z], [a, b, c])`
