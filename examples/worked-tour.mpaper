@@ -284,7 +284,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`correlation` measures the linear relation of two data lists; `covariance` takes `sample` or `population`; `skewness`, `kurtosis`, `quartile`, `percentile`, `mode` and `frequencytable` describe a list.  `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf`, `binomialcdf`, `binomialquantile`, `studenttpdf`, `studenttcdf`, `studenttquantile`, `chisquarepdf`, `chisquarecdf`, `chisquarequantile`, `poissonpdf`, `poissoncdf` and `poissonquantile` evaluate probabilities and quantiles.  `ztest`, `ttest`, `ttest2`, `chi2test`, `chi2independence`, `anova1` and `linregtest` return `[statistic, p-value]` or the regression coefficients.  `trapezoid`, `simpson`, `richardson` and `adaptive` approximate a definite integral (`n` even for Simpson).  `bisection`, `newton` and `secant` find roots and show their iteration tables; `interpolate` and `cubicspline` interpolate points; `euler`, `heun` and `rungekutta` integrate `y' = f(x, y)` numerically."
+      "source": "`correlation` measures the linear relation of two data lists; `covariance` takes `sample` or `population`; `skewness`, `kurtosis`, `quartile`, `percentile`, `mode` and `frequencytable` describe a list.  `normalpdf`, `normalcdf`, `normalquantile`, `binomialpdf`, `binomialcdf`, `binomialquantile`, `studenttpdf`, `studenttcdf`, `studenttquantile`, `chisquarepdf`, `chisquarecdf`, `chisquarequantile`, `poissonpdf`, `poissoncdf`, `poissonquantile`, `fpdf`, `fcdf` and `fquantile` evaluate probabilities and quantiles.  `ztest`, `ttest`, `ttest2`, `chi2test`, `chi2independence`, `anova1` and `linregtest` return `[statistic, p-value]` or the regression coefficients.  `trapezoid`, `simpson`, `richardson` and `adaptive` approximate a definite integral (`n` even for Simpson).  `bisection`, `newton` and `secant` find roots and show their iteration tables; `interpolate` and `cubicspline` interpolate points; `euler`, `heun` and `rungekutta` integrate `y' = f(x, y)` numerically."
     },
     {
       "type": "math",
@@ -409,6 +409,18 @@
     {
       "type": "math",
       "source": "linregtest([1, 2, 3, 4], [2, 4, 5, 9]) ="
+    },
+    {
+      "type": "math",
+      "source": "fpdf(1, 4, 6) ="
+    },
+    {
+      "type": "math",
+      "source": "fcdf(1, 4, 6) ="
+    },
+    {
+      "type": "math",
+      "source": "fquantile(0.95, 4, 6) ="
     },
     {
       "type": "math",

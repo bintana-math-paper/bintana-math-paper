@@ -6818,3 +6818,27 @@ msgstr "Error estándar"
 
 msgid "b = Sxy ∕ Sxx, a = ȳ − b x̄, t = b ∕ SE(b), df = n − 2; the answer is [b, a, t, p]"
 msgstr "b = Sxy ∕ Sxx, a = ȳ − b x̄, t = b ∕ EE(b), gl = n − 2; la respuesta es [b, a, t, p]"
+
+msgid "F cumulative probability"
+msgstr "Probabilidad acumulada F"
+
+msgid "F density"
+msgstr "Densidad F"
+
+msgid "F distribution"
+msgstr "Distribución F"
+
+msgid "F probability density"
+msgstr "Densidad de probabilidad F"
+
+msgid "F quantile"
+msgstr "Cuantil F"
+
+msgid "F quantile: x with F(x) = p"
+msgstr "Cuantil F: x con F(x) = p"
+
+msgid "F(x) = I_{d₁x ∕ (d₁x + d₂)}(d₁ ∕ 2, d₂ ∕ 2)"
+msgstr "F(x) = I_{d₁x ∕ (d₁x + d₂)}(d₁ ∕ 2, d₂ ∕ 2)"
+
+msgid "f(x) = √((d₁x)^d₁ d₂^d₂ ∕ (d₁x + d₂)^(d₁+d₂)) ∕ (x B(d₁ ∕ 2, d₂ ∕ 2))"
+msgstr "f(x) = √((d₁x)^d₁ d₂^d₂ ∕ (d₁x + d₂)^(d₁+d₂)) ∕ (x B(d₁ ∕ 2, d₂ ∕ 2))"
