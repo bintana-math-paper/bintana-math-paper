@@ -619,7 +619,8 @@ class MathPaperTest extends Test {
                    "studenttpdf,studenttcdf,studenttquantile,chisquarepdf," +
                    "chisquarecdf,chisquarequantile,poissonpdf,poissoncdf," +
                    "poissonquantile,ztest,ttest,ttest2,chi2test," +
-                   "chi2independence,anova1,linregtest,fpdf,fcdf,fquantile",
+                   "chi2independence,anova1,linregtest,ztest2,ttestpaired," +
+                   "fpdf,fcdf,fquantile",
                    "the statistics topic lists its operations");
         this.Check(Worked.topics.numerical.operations.join(",") ===
                    "trapezoid,simpson,richardson,adaptive,bisection,newton," +
@@ -12343,6 +12344,8 @@ class MathPaperTest extends Test {
             "fpdf(1, 4, 6)",
             "fcdf(1, 4, 6)",
             "fquantile(0.95, 4, 6)",
+            "ztest2([1, 2, 3], [2, 3, 4], 1, 1)",
+            "ttestpaired([1, 2, 3], [2, 4, 5])",
             "cholesky([4, 2; 2, 3])"
         ]) {
             const steps = Worked.steps(source);
@@ -12508,6 +12511,11 @@ class MathPaperTest extends Test {
             ["fcdf(1, 4, 6) =", "0.5248", ""],
             ["fquantile(0.95, 4, 6) =", "4.53367695", ""],
             ["fpdf(0, 4, 6) =", null, "positive"],
+            ["ztest2([1, 2, 3], [2, 3, 4], 1, 1) =", "−1.22474487139", ""],
+            ["ztest2([1, 2, 3], [2, 3, 4], 0, 1) =", null, "must be positive"],
+            ["ttestpaired([1, 2, 3], [2, 4, 5]) =", "−5", ""],
+            ["ttestpaired([1, 2, 3], [2, 3, 4]) =", null, "no variance"],
+            ["ttestpaired([1, 2], [2]) =", null, "two paired lists"],
             ["bisection(x^2 - 2, 1, 2, 10) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 1, 2, 10, x) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 2, 3, 5) =", null, "opposite signs"],
@@ -12588,7 +12596,8 @@ class MathPaperTest extends Test {
                             "poissonquantile", "ttest2", "chi2independence",
                             "richardson", "adaptive", "heun", "cubicspline",
                             "linsolve", "diagonalize", "anova1", "linregtest",
-                            "fpdf", "fcdf", "fquantile", "cholesky"]) {
+                            "fpdf", "fcdf", "fquantile", "cholesky", "ztest2",
+                            "ttestpaired"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

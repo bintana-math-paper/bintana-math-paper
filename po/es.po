@@ -6854,3 +6854,24 @@ msgstr "Factorización de Cholesky A = L L^T para una matriz simétrica definida
 
 msgid "Factorization A = L Lᵀ"
 msgstr "Factorización A = L Lᵀ"
+
+msgid "Mean difference"
+msgstr "Diferencia media"
+
+msgid "Paired t-test"
+msgstr "Prueba t pareada"
+
+msgid "Paired t-test; the answer is [t, p-value]"
+msgstr "Prueba t pareada; la respuesta es [t, valor p]"
+
+msgid "Two-sample z-test"
+msgstr "Prueba z de dos muestras"
+
+msgid "Two-sample z-test; the answer is [z, p-value]"
+msgstr "Prueba z de dos muestras; la respuesta es [z, valor p]"
+
+msgid "d = a − b, t = d̄ ∕ (s_d ∕ √n), df = n − 1; the answer is [t, p]"
+msgstr "d = a − b, t = d̄ ∕ (s_d ∕ √n), df = n − 1; la respuesta es [t, p]"
+
+msgid "z = (x̄₁ − x̄₂) ∕ √(σ₁² ∕ n₁ + σ₂² ∕ n₂); the answer is [z, p]"
+msgstr "z = (x̄₁ − x̄₂) ∕ √(σ₁² ∕ n₁ + σ₂² ∕ n₂); la respuesta es [z, p]"
