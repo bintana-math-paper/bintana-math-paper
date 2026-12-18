@@ -258,10 +258,15 @@ export class MathEditUI {
     }
 
     static define(view) {
-        /* a name, a function's signature, or an element: y[1] := … */
-        if (!view.ast || (view.ast.type !== "sym" && view.ast.type !== "call" &&
-                          !(view.ast.type === "index" && view.ast.args.length === 1 &&
-                            view.ast.arg && view.ast.arg.type === "sym")))
+        /* a name, a function's signature, an element (y[1] := …) or a unit
+         * the paper declares (1 nudo := …) */
+        const a = view.ast;
+        const unit = a && a.type === "binary" && a.op === "*" && a.implicit &&
+                     a.left && a.left.type === "num" && a.left.text === "1" &&
+                     a.right && a.right.type === "sym";
+        if (!a || (a.type !== "sym" && a.type !== "call" && !unit &&
+                   !(a.type === "index" && a.args.length === 1 &&
+                     a.arg && a.arg.type === "sym")))
             return;
         view.recordEdit();
         const assign = { type: "assign", lhs: MathAst.source(view.ast),

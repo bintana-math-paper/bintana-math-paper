@@ -768,6 +768,8 @@ evaluation pass:
   uses one is worked out per value (`f(x) =` is a table).
 - `y[1] := 1` and `y[i + 1] := y[i] + h` define the vector y by its
   elements, in document order; every `y[…] :=` region is part of one y.
+- `1 nudo := 1852 m/h` declares a unit of the paper: its definition is
+  numbers and units, its symbol two or more letters, no digits.
 - A definition that resolves to a finite scalar can be used as a constant in
   a solve block.  Definitions are document-wide.
 - Names and units share a namespace: `m` is the metre and `F` the farad.

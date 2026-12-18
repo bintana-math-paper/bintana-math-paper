@@ -606,10 +606,14 @@ solve-block and symbolic diagnostics are still being translated.  The
   in SI's coherent units with the named one when there is one, without a
   prefix (`100 cm/2` is `0.5 m`, `1 g` is `0.001 kg`); another unit is asked
   for with `to`, which must have the result's dimensions (`2 m to s` is an
-  error).  A unit of the paper's own is a definition like any other
-  (`nudo := 1852 m/h`, `legua := 5572.7 m`): it multiplies after a number
-  (`12 nudo`) and `to` converts to it, alone or with others (`v to nudo` is
-  `12 nudo`, `to legua/h`, `to legua^2`).  The compounds metres per second, `m/s^2`, `ft/s^2`, `kg/m^3`,
+  error).  A paper declares a unit of its own as a book writes it,
+  `1 nudo := 1852 m/h` or `1 legua := 5572.7 m`: numbers and units (the
+  catalogue's and those declared before it), a symbol of two or more letters
+  and no digits that is not a unit already.  It is then a unit like the
+  catalogue's -- `12 nudo`, `30 km/h to nudo` is `16.1987041 nudo`, Insert >
+  Unit lists it under its quantity -- in that paper only.  `to` also takes a
+  quantity the paper defines as a name (`v to nudo` after `nudo := 1852
+  m/h`), alone or with units (`to legua/h`, `to legua^2`).  The compounds metres per second, `m/s^2`, `ft/s^2`, `kg/m^3`,
   `g/cm^3`, `lb/ft^3` and `m^3/s` / `L/s` are listed with their quantity, so
   **Convert to…** works on accelerated and density results too.  An angle
   rate converts to a frequency in turns (`1 rpm to Hz` is `0.01666666667 Hz`,

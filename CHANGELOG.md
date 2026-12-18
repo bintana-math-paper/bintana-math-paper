@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Units a paper declares: `1 nudo := 1852 m/h`.**  Numbers and units,
+  read as the catalogue's are; the unit is then one of the catalogue's in
+  that paper (after a number, alone, in `to`, in Insert > Unit under its
+  quantity).  A symbol already taken, of one letter or with digits, and a
+  definition that is not numbers and units are its region's error.
 - **Conversion to a unit the paper defines.**  After `nudo := 1852 m/h`,
   `v to nudo` is `12 nudo`, and `to legua/h` or `to legua^2` mix the paper's
   units with the catalogue's; a dimension that does not match is an error.

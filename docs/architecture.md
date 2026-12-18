@@ -1329,6 +1329,16 @@ A small expression parser for the linear source:
   and a matrix as an element are `elements` errors, final
   (`Engine.numericErrors`).  `MathLayout.signatureBox` draws the left side
   as a subscript; in 2D `]` selects the whole element and `:` defines it;
+- units a person defines: `Units.defineUnits(list)` puts them after the
+  catalogue's in `Units.table()` (one that cannot be read or takes a
+  symbol is its own `Units.extraError`, not the table's) and starts every
+  cache built on the table again; `Catalog.units` lists them under their
+  quantity (given, or the catalogue's for their dimensions, or *Your
+  units*).  `prepare` gives it `Engine.globalUnits` (the person's, which a
+  worker receives in the pass's message) and the paper's `1 nudo := …`
+  declarations (`Engine.definition`'s `unit`), the paper's winning; the
+  units' signature is in every cache key.  A declaration's region shows
+  nothing or its error;
 - `to` with a name the paper defines (`v to nudo`, `to legua/h`) is
   `NumericRun.convert`'s paper target: the target evaluated as a quantity,
   its dimensions checked, and the value shown over it beside the target's

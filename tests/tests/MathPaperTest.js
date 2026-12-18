@@ -687,6 +687,58 @@ class MathPaperTest extends Test {
         });
     }
 
+    /* A unit the paper declares, 1 nudo := 1852 m/h: read in numbers and
+     * units, a unit everywhere (after a number, alone, in `to`), listed by
+     * Insert > Unit under its quantity; a taken symbol, one letter and an
+     * unreadable definition are its region's error; the person's own units
+     * (Engine.globalUnits) are every paper's, a paper's of the same symbol
+     * wins, and the next paper starts without this one's. */
+    testDeclaredUnits() {
+        this.Eq(Engine.definition("1 nudo := 1852 m/h").unit, "nudo");
+        const box = MathLayout.build(MathAst.parse("1 nudo := 1852 m/h"), 0, true);
+        this.Check(box.slots.some((s) => s.kind === "assign.lhs"), "the declared unit is the left side");
+        const saved = Engine.globalUnits;
+        Engine.globalUnits = [{ symbol: "CV", definition: "735.49875 W", name: "caballo de vapor" },
+                              { symbol: "legua", definition: "5000 m" }];
+        try {
+            const document = this.doc();
+            const sources = [
+                ["1 nudo := 1852 m/h", null, ""],
+                ["1 legua := 5572.7 m", null, ""],
+                ["v := 12 nudo", null, ""],
+                ["v to nudo =", "12 nudo", ""],
+                ["30 km/h to nudo =", "16.1987041 nudo", ""],
+                ["3 legua to m =", "16718.1 m", ""],
+                ["40 CV to kW =", "29.41995 kW", ""],
+                ["1 kg := 3 m", null, "kg is a unit already"],
+                ["1 b := 2 m", null, "\"b\" is not a unit symbol: two or more letters, no digits"],
+                ["1 zz := 3 zorgs", null, "zz: \"3 zorgs\" is not numbers and units"]
+            ];
+            for (const entry of sources)
+                this.math(document, entry[0]);
+            this.engine.evaluateDocument(document);
+            sources.forEach((entry, k) => {
+                const region = document.regions[k];
+                this.Eq(region.error, entry[2], entry[0]);
+                if (entry[1] !== null)
+                    this.Eq(region.result, entry[1], entry[0]);
+            });
+            const listed = Catalog.units.find((u) => u.symbol === "nudo");
+            this.Eq(listed && listed.quantity, "Speed");
+            this.Eq(Catalog.units.find((u) => u.symbol === "CV").name, "caballo de vapor");
+            const next = this.doc();
+            this.math(next, "2 nudo =");
+            this.engine.evaluateDocument(next);
+            this.Check(next.regions[0].error !== "" || next.regions[0].result.indexOf("nudo") >= 0,
+                       "another paper has no nudo: " + next.regions[0].result);
+            this.Check(!Units.isUnit("nudo"), "the paper's unit went with its paper");
+            this.Check(Units.isUnit("CV"), "the person's own unit stays");
+        } finally {
+            Engine.globalUnits = saved;
+            Units.defineUnits([]);
+        }
+    }
+
     /* GiAC's path reads a letter as the numeric one does: `5 * t` is five
      * times the name t (only `5 t` is five tonnes), and `2t` in a function
      * of t is twice its parameter, so k(t) and a dsolve solution in t are

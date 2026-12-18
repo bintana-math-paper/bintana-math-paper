@@ -6962,3 +6962,15 @@ msgstr "El primer / último lugar de la fórmula"
 
 msgid "{0} is not a unit to convert to"
 msgstr "{0} no es una unidad a la que convertir"
+
+msgid "\"{0}\" is not a unit symbol: two or more letters, no digits"
+msgstr "\"{0}\" no es un símbolo de unidad: dos letras o más, sin dígitos"
+
+msgid "{0} is a unit already"
+msgstr "{0} ya es una unidad"
+
+msgid "{0}: \"{1}\" is not numbers and units"
+msgstr "{0}: \"{1}\" no son números y unidades"
+
+msgid "Your units"
+msgstr "Tus unidades"
