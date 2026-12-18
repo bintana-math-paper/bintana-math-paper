@@ -4070,6 +4070,390 @@
     "mode": "general",
     "places": 3
    }
+  },
+  {
+   "id": "statistics/normalpdf",
+   "group": "statistics",
+   "source": "normalpdf(1.3, 2, 0.5) =",
+   "reference": {
+    "value": "0.299454931271489705276238337783",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/normalcdf",
+   "group": "statistics",
+   "source": "normalcdf(1.5) =",
+   "reference": {
+    "value": "0.93319279873114193399550595902",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/normalcdf-tail",
+   "group": "statistics",
+   "source": "normalcdf(-6) =",
+   "reference": {
+    "value": "9.86587645037698140700864132398e-10",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/normalquantile",
+   "group": "statistics",
+   "source": "normalquantile(0.975) =",
+   "reference": {
+    "value": "1.95996398454005423552459443052",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/normalquantile-shifted",
+   "group": "statistics",
+   "source": "normalquantile(0.1, 10, 2) =",
+   "reference": {
+    "value": "7.4368968689107990660697933411",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/binomialpdf",
+   "group": "statistics",
+   "source": "binomialpdf(7, 20, 0.35) =",
+   "reference": {
+    "value": "0.184401186383931269985390472412",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/binomialcdf",
+   "group": "statistics",
+   "source": "binomialcdf(7, 20, 0.35) =",
+   "reference": {
+    "value": "0.601026604603163792557472343445",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/studenttpdf",
+   "group": "statistics",
+   "source": "studenttpdf(1.7, 7) =",
+   "reference": {
+    "value": "0.096618008002832302380803946282",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/studenttcdf",
+   "group": "statistics",
+   "source": "studenttcdf(2, 5) =",
+   "reference": {
+    "value": "0.949030260585070821877319447079",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/studenttcdf-negative",
+   "group": "statistics",
+   "source": "studenttcdf(-1.3, 12) =",
+   "reference": {
+    "value": "0.109008585541757052231921532503",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/studenttcdf-tail",
+   "group": "statistics",
+   "source": "studenttcdf(-8, 10) =",
+   "reference": {
+    "value": "5.88747139483307989103188416672e-6",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/studenttquantile",
+   "group": "statistics",
+   "source": "studenttquantile(0.975, 5) =",
+   "reference": {
+    "value": "2.57058183563631551469624621744",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/studenttquantile-low",
+   "group": "statistics",
+   "source": "studenttquantile(0.01, 30) =",
+   "reference": {
+    "value": "-2.45726154240059137246412837226",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/chisquarepdf",
+   "group": "statistics",
+   "source": "chisquarepdf(3.2, 5) =",
+   "reference": {
+    "value": "0.153688937267855628571229587935",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/chisquarecdf",
+   "group": "statistics",
+   "source": "chisquarecdf(3.2, 5) =",
+   "reference": {
+    "value": "0.330817097966756785648612218802",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/chisquarecdf-odd",
+   "group": "statistics",
+   "source": "chisquarecdf(0.7, 1) =",
+   "reference": {
+    "value": "0.597216305753524318276413839808",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/chisquarequantile",
+   "group": "statistics",
+   "source": "chisquarequantile(0.95, 4) =",
+   "reference": {
+    "value": "9.48772903678115675170054757167",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/poissonpdf",
+   "group": "statistics",
+   "source": "poissonpdf(4, 2.5) =",
+   "reference": {
+    "value": "0.133601885781085278596238076932",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/poissoncdf",
+   "group": "statistics",
+   "source": "poissoncdf(4, 2.5) =",
+   "reference": {
+    "value": "0.891178018914151242348346468369",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/fpdf",
+   "group": "statistics",
+   "source": "fpdf(1.8, 3, 12) =",
+   "reference": {
+    "value": "0.181841445375055526190270275473",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/fcdf",
+   "group": "statistics",
+   "source": "fcdf(1.8, 3, 12) =",
+   "reference": {
+    "value": "0.799239778241233229266240799198",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/fquantile",
+   "group": "statistics",
+   "source": "fquantile(0.95, 4, 6) =",
+   "reference": {
+    "value": "4.53367695027524474454769181128",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/binomialquantile",
+   "group": "statistics",
+   "source": "binomialquantile(0.6, 20, 0.35) =",
+   "reference": {
+    "value": "7.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/poissonquantile",
+   "group": "statistics",
+   "source": "poissonquantile(0.9, 2.5) =",
+   "reference": {
+    "value": "5.0",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/ttest",
+   "group": "statistics",
+   "source": "ttest([5.1, 4.9, 5.6, 5.8, 6.0, 5.3], 5) =",
+   "reference": {
+    "components": [
+     "2.60532329993931922203490886963",
+     "0.0479399246663342947057878513119"
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/ttest-greater",
+   "group": "statistics",
+   "source": "ttest([5.1, 4.9, 5.6, 5.8, 6.0, 5.3], 5, greater) =",
+   "reference": {
+    "components": [
+     "2.60532329993931922203490886963",
+     "0.023969962333167147352893925656"
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/ttest-small-p",
+   "group": "statistics",
+   "source": "ttest([10.2, 10.4, 10.1, 10.3, 10.2, 10.5, 10.3, 10.2], 9) =",
+   "reference": {
+    "components": [
+     "28.1355415027358930169514091326",
+     "1.84116168874758334316141194862e-8"
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/ztest",
+   "group": "statistics",
+   "source": "ztest([5.1, 4.9, 5.6, 5.8, 6.0, 5.3], 5, 0.4) =",
+   "reference": {
+    "components": [
+     "2.75567596063107536047194458404",
+     "0.00585709908528413620716844266006"
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/ttest2",
+   "group": "statistics",
+   "source": "ttest2([20.1, 19.8, 21.3, 20.7, 22.0], [18.9, 19.5, 19.1, 20.2, 18.7, 19.4]) =",
+   "reference": {
+    "components": [
+     "3.25504098919529778953777908264",
+     "0.0162469145929233836257810872062"
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/chi2test",
+   "group": "statistics",
+   "source": "chi2test([18, 22, 29, 31], [25, 25, 25, 25]) =",
+   "reference": {
+    "components": [
+     "4.4",
+     "0.221385387189488140840455427798"
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "statistics/anova1",
+   "group": "statistics",
+   "source": "anova1([4.1, 5.0, 4.6, 4.8], [5.9, 6.3, 5.5, 6.1], [4.9, 5.4, 5.2, 5.6]) =",
+   "reference": {
+    "components": [
+     "14.8380281690140845070422535211",
+     "0.00141449515314757939032550578063"
+    ],
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "numerical/trapezoid",
+   "group": "numerical",
+   "source": "trapezoid(sin(x), 0, 1, 4) =",
+   "reference": {
+    "value": "0.457300937571502087482407438415",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "numerical/simpson",
+   "group": "numerical",
+   "source": "simpson(sin(x), 0, 1, 4) =",
+   "reference": {
+    "value": "0.459707744927310907709953401882",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "numerical/newton",
+   "group": "numerical",
+   "source": "newton(x^3 - 2x - 5, 2, 5) =",
+   "reference": {
+    "value": "2.09455148154232659148238654058",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "numerical/rungekutta",
+   "group": "numerical",
+   "source": "rungekutta(x + y, 0, 1, 1, 4) =",
+   "reference": {
+    "value": "3.4364198784026464995860559061",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "numerical/euler",
+   "group": "numerical",
+   "source": "euler(x + y, 0, 1, 1, 4) =",
+   "reference": {
+    "value": "2.8828125",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
+  },
+  {
+   "id": "numerical/heun",
+   "group": "numerical",
+   "source": "heun(x + y, 0, 1, 1, 4) =",
+   "reference": {
+    "value": "3.3897113800048828125",
+    "dims": "0 0 0 0 0 0 0 0",
+    "by": "mpmath"
+   }
   }
  ]
 }

@@ -77,7 +77,8 @@ python3 tests/parity/judge.py tests/parity/engine.json --show wrong
 python3 tests/parity/judge.py /tmp/answers.json --against tests/parity/qalculate.json
 BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
     ../bintana/build/bintana tests/parity giac "$PWD" /tmp/giac.json
-python3 tests/parity/cases.py   # rewrites cases.json from its references (complex too)
+python3 tests/parity/cases.py   # rewrites cases.json from its references (complex,
+                                # statistics and numerical methods too)
 
 # The library's costs with no display (not part of run.sh): compiled closures,
 # a paper's pass and Scene3D builds, Plot3D over a silent painter, the PDF, and

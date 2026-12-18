@@ -1,6 +1,6 @@
 {
   "format": "math-papper-parity-results/1",
-  "engine": "Numeric, GiAC (giac-flow 0.1.0, Giac 9c15688)",
+  "engine": "Numeric, GiAC (giac-flow 0.1.0, Giac 4a4fd40)",
   "answers": {
     "arithmetic/00": {
       "result": "66.66666667",
@@ -3054,6 +3054,311 @@
         "dims": "0 0 0 0 0 0 0 0"
       },
       "shown": "0.3333333333"
+    },
+    "statistics/normalpdf": {
+      "result": "0.2994549313",
+      "error": "",
+      "linear": "0.2994549313",
+      "si": {
+        "value": 0.2994549313,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/normalcdf": {
+      "result": "0.9331927987",
+      "error": "",
+      "linear": "0.9331927987",
+      "si": {
+        "value": 0.9331927987,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/normalcdf-tail": {
+      "result": "0.000000000986587645",
+      "error": "",
+      "linear": "0.000000000986587645",
+      "si": {
+        "value": 9.86587645e-10,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/normalquantile": {
+      "result": "1.959963985",
+      "error": "",
+      "linear": "1.959963985",
+      "si": {
+        "value": 1.959963985,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/normalquantile-shifted": {
+      "result": "7.436896869",
+      "error": "",
+      "linear": "7.436896869",
+      "si": {
+        "value": 7.436896869,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/binomialpdf": {
+      "result": "0.1844011864",
+      "error": "",
+      "linear": "0.1844011864",
+      "si": {
+        "value": 0.1844011864,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/binomialcdf": {
+      "result": "0.6010266046",
+      "error": "",
+      "linear": "0.6010266046",
+      "si": {
+        "value": 0.6010266046,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/studenttpdf": {
+      "result": "0.096618008",
+      "error": "",
+      "linear": "0.096618008",
+      "si": {
+        "value": 0.096618008,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/studenttcdf": {
+      "result": "0.9490302606",
+      "error": "",
+      "linear": "0.9490302606",
+      "si": {
+        "value": 0.9490302606,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/studenttcdf-negative": {
+      "result": "0.1090085855",
+      "error": "",
+      "linear": "0.1090085855",
+      "si": {
+        "value": 0.1090085855,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/studenttcdf-tail": {
+      "result": "0.000005887471395",
+      "error": "",
+      "linear": "0.000005887471395",
+      "si": {
+        "value": 0.000005887471395,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/studenttquantile": {
+      "result": "2.570581836",
+      "error": "",
+      "linear": "2.570581836",
+      "si": {
+        "value": 2.570581836,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/studenttquantile-low": {
+      "result": "−2.457261542",
+      "error": "",
+      "linear": "-2.457261542",
+      "si": {
+        "value": -2.457261542,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/chisquarepdf": {
+      "result": "0.1536889373",
+      "error": "",
+      "linear": "0.1536889373",
+      "si": {
+        "value": 0.1536889373,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/chisquarecdf": {
+      "result": "0.330817098",
+      "error": "",
+      "linear": "0.330817098",
+      "si": {
+        "value": 0.330817098,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/chisquarecdf-odd": {
+      "result": "0.5972163058",
+      "error": "",
+      "linear": "0.5972163058",
+      "si": {
+        "value": 0.5972163058,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/chisquarequantile": {
+      "result": "9.487729037",
+      "error": "",
+      "linear": "9.487729037",
+      "si": {
+        "value": 9.487729037,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/poissonpdf": {
+      "result": "0.1336018858",
+      "error": "",
+      "linear": "0.1336018858",
+      "si": {
+        "value": 0.1336018858,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/poissoncdf": {
+      "result": "0.8911780189",
+      "error": "",
+      "linear": "0.8911780189",
+      "si": {
+        "value": 0.8911780189,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/fpdf": {
+      "result": "0.1818414454",
+      "error": "",
+      "linear": "0.1818414454",
+      "si": {
+        "value": 0.1818414454,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/fcdf": {
+      "result": "0.7992397782",
+      "error": "",
+      "linear": "0.7992397782",
+      "si": {
+        "value": 0.7992397782,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/fquantile": {
+      "result": "4.53367695",
+      "error": "",
+      "linear": "4.53367695",
+      "si": {
+        "value": 4.53367695,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/binomialquantile": {
+      "result": "7",
+      "error": "",
+      "linear": "7",
+      "si": {
+        "value": 7,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/poissonquantile": {
+      "result": "5",
+      "error": "",
+      "linear": "5",
+      "si": {
+        "value": 5,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "statistics/ttest": {
+      "result": "[2.60532329994  0.0479399246663]",
+      "error": "",
+      "linear": "[2.60532329994 0.0479399246663]"
+    },
+    "statistics/ttest-greater": {
+      "result": "[2.60532329994  0.0239699623332]",
+      "error": "",
+      "linear": "[2.60532329994 0.0239699623332]"
+    },
+    "statistics/ttest-small-p": {
+      "result": "[28.1355415027  1.84116168978e−8]",
+      "error": "",
+      "linear": "[28.1355415027 1.84116168978 e−8]"
+    },
+    "statistics/ztest": {
+      "result": "[2.75567596063  0.00585709908528]",
+      "error": "",
+      "linear": "[2.75567596063 0.00585709908528]"
+    },
+    "statistics/ttest2": {
+      "result": "[3.2550409892  0.0162469145929]",
+      "error": "",
+      "linear": "[3.2550409892 0.0162469145929]"
+    },
+    "statistics/chi2test": {
+      "result": "[4.4  0.221385387189]",
+      "error": "",
+      "linear": "[4.4 0.221385387189]"
+    },
+    "statistics/anova1": {
+      "result": "[14.838028169  0.00141449515315]",
+      "error": "",
+      "linear": "[14.838028169 0.00141449515315]"
+    },
+    "numerical/trapezoid": {
+      "result": "0.4573009376",
+      "error": "",
+      "linear": "0.4573009376",
+      "si": {
+        "value": 0.4573009376,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "numerical/simpson": {
+      "result": "0.4597077449",
+      "error": "",
+      "linear": "0.4597077449",
+      "si": {
+        "value": 0.4597077449,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "numerical/newton": {
+      "result": "2.094551482",
+      "error": "",
+      "linear": "2.094551482",
+      "si": {
+        "value": 2.094551482,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "numerical/rungekutta": {
+      "result": "3.436419878",
+      "error": "",
+      "linear": "3.436419878",
+      "si": {
+        "value": 3.436419878,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "numerical/euler": {
+      "result": "2.8828125",
+      "error": "",
+      "linear": "2.8828125",
+      "si": {
+        "value": 2.8828125,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
+    },
+    "numerical/heun": {
+      "result": "3.38971138",
+      "error": "",
+      "linear": "3.38971138",
+      "si": {
+        "value": 3.38971138,
+        "dims": "0 0 0 0 0 0 0 0"
+      }
     },
     "examples/guide-examples.mpaper#12": {
       "result": "",

@@ -486,9 +486,12 @@ the paper owns instead of a calculator per process.
   `airy`, `lambertw`'s complex values below −1/e), `sinc` and `gcd`/`lcm`
   of more than two arguments are `Numeric`'s; one-sided limits and Taylor
   polynomials in several variables are GiAC's, checked.
-- The parity corpus is judged against references no engine wrote: 363
+- The parity corpus is judged against references no engine wrote: 400
   right, 0 wrong, 1 missed (`integrate(x^3 tan(x)^4, x)`: no closed form,
-  which the region says).  Its solve-root cases compare a root set against
+  which the region says).  Its `statistics` and `numerical` groups judge the
+  worked layer's distributions, quantiles, tests and methods against mpmath's
+  incomplete beta and gamma functions and the rules written out at 120
+  digits, in a tail too (`normalcdf(-6)`, a t-test with p near 1e-9).  Its solve-root cases compare a root set against
   SymPy's numbers, so `solve(x^2 + 1 = 0, x)` and `solve(x^3 + 1 = 0, x)`
   (mixed real and complex roots) are pinned with the double factorials.
   `tests/parity/qalculate.json` stays as a frozen historical reference for

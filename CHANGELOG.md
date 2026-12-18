@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A negative worked answer is shown.**  `studenttquantile(0.01, 30)` and
+  every other worked operation whose single number is negative answered
+  *could not be written*: `Worked.numericNumberTree` wrote −2.46 as a number
+  whose text starts with a minus, which the paper's formatter does not
+  read.  The parity corpus now judges the statistics and numerical
+  operations against mpmath (37 cases, all right).
 - **A letter in a formula GiAC writes out is read as the paper reads it.**
   `cos(5*t) =`, `k(t) := 2t` then `k(t) =`, and `X(t) := dsolve(…)` then
   `X(t) =` answered *the paper does not work this out*: the symbolic path

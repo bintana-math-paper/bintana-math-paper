@@ -641,6 +641,229 @@ def special():
          ref_complex("mp.lambertw(mpf('-0.5'))"))
 
 
+# ---------------------------------------------------------------- statistics
+# The distributions as mpmath writes them, not as the paper's Worked layer
+# does: the regularized incomplete beta and gamma functions, and quantiles
+# found by mpmath's own root finder on those.
+def t_cdf(x, nu):
+    x, nu = mpmath.mpf(x), mpmath.mpf(nu)
+    tail = mpmath.betainc(nu / 2, mpmath.mpf(1) / 2, 0, nu / (nu + x * x), regularized=True) / 2
+    return 1 - tail if x >= 0 else tail
+
+
+def t_sf(x, nu):
+    """1 - t_cdf(x), without the cancellation."""
+    return t_cdf(-mpmath.mpf(x), nu)
+
+
+def t_pdf(x, nu):
+    x, nu = mpmath.mpf(x), mpmath.mpf(nu)
+    return (mpmath.gamma((nu + 1) / 2) / (mpmath.sqrt(nu * mpmath.pi) * mpmath.gamma(nu / 2))
+            * (1 + x * x / nu) ** (-(nu + 1) / 2))
+
+
+def chi_cdf(x, k):
+    return mpmath.gammainc(mpmath.mpf(k) / 2, 0, mpmath.mpf(x) / 2, regularized=True)
+
+
+def chi_sf(x, k):
+    return mpmath.gammainc(mpmath.mpf(k) / 2, mpmath.mpf(x) / 2, mpmath.inf, regularized=True)
+
+
+def chi_pdf(x, k):
+    x, k = mpmath.mpf(x), mpmath.mpf(k)
+    return x ** (k / 2 - 1) * mpmath.exp(-x / 2) / (2 ** (k / 2) * mpmath.gamma(k / 2))
+
+
+def f_cdf(x, a, b):
+    x, a, b = mpmath.mpf(x), mpmath.mpf(a), mpmath.mpf(b)
+    return mpmath.betainc(a / 2, b / 2, 0, a * x / (a * x + b), regularized=True)
+
+
+def f_sf(x, a, b):
+    x, a, b = mpmath.mpf(x), mpmath.mpf(a), mpmath.mpf(b)
+    return mpmath.betainc(a / 2, b / 2, a * x / (a * x + b), 1, regularized=True)
+
+
+def f_pdf(x, a, b):
+    x, a, b = mpmath.mpf(x), mpmath.mpf(a), mpmath.mpf(b)
+    return (mpmath.sqrt((a * x) ** a * b ** b / (a * x + b) ** (a + b))
+            / (x * mpmath.beta(a / 2, b / 2)))
+
+
+def quantile(cdf, p, lo, hi):
+    p = mpmath.mpf(p)
+    return mpmath.findroot(lambda x: cdf(x) - p, (mpmath.mpf(lo), mpmath.mpf(hi)),
+                           solver="anderson")
+
+
+def binom_pmf(k, n, p):
+    p = mpmath.mpf(p)
+    return mpmath.binomial(n, k) * p ** k * (1 - p) ** (n - k)
+
+
+def poisson_pmf(k, lam):
+    lam = mpmath.mpf(lam)
+    return mpmath.exp(-lam) * lam ** k / mpmath.factorial(k)
+
+
+def mean(xs):
+    return mpmath.fsum(xs) / len(xs)
+
+
+def sample_var(xs):
+    m = mean(xs)
+    return mpmath.fsum((x - m) ** 2 for x in xs) / (len(xs) - 1)
+
+
+def mp_list(text):
+    return [mpmath.mpf(v) for v in text.split(",")]
+
+
+def ref_value(value):
+    return {"value": number(value), "dims": dims_text((0,) * 8), "by": "mpmath"}
+
+
+def ref_components(values):
+    return {"components": [number(v) for v in values], "by": "mpmath"}
+
+
+def statistics():
+    """The worked layer's distributions and tests: every shown digit right,
+    in the middle and in a tail, where 1 - F loses them in doubles."""
+    g = "statistics"
+    for name, source, value in [
+        ("normalpdf", "normalpdf(1.3, 2, 0.5)", mpmath.npdf(mpmath.mpf("1.3"), 2, mpmath.mpf("0.5"))),
+        ("normalcdf", "normalcdf(1.5)", mpmath.ncdf(mpmath.mpf("1.5"))),
+        ("normalcdf-tail", "normalcdf(-6)", mpmath.ncdf(-6)),
+        ("normalquantile", "normalquantile(0.975)", quantile(mpmath.ncdf, "0.975", 1, 3)),
+        ("normalquantile-shifted", "normalquantile(0.1, 10, 2)",
+         quantile(lambda x: mpmath.ncdf(x, 10, 2), "0.1", 5, 10)),
+        ("binomialpdf", "binomialpdf(7, 20, 0.35)", binom_pmf(7, 20, "0.35")),
+        ("binomialcdf", "binomialcdf(7, 20, 0.35)",
+         mpmath.fsum(binom_pmf(k, 20, "0.35") for k in range(8))),
+        ("studenttpdf", "studenttpdf(1.7, 7)", t_pdf("1.7", 7)),
+        ("studenttcdf", "studenttcdf(2, 5)", t_cdf(2, 5)),
+        ("studenttcdf-negative", "studenttcdf(-1.3, 12)", t_cdf("-1.3", 12)),
+        ("studenttcdf-tail", "studenttcdf(-8, 10)", t_cdf(-8, 10)),
+        ("studenttquantile", "studenttquantile(0.975, 5)",
+         quantile(lambda x: t_cdf(x, 5), "0.975", 1, 4)),
+        ("studenttquantile-low", "studenttquantile(0.01, 30)",
+         quantile(lambda x: t_cdf(x, 30), "0.01", -4, -1)),
+        ("chisquarepdf", "chisquarepdf(3.2, 5)", chi_pdf("3.2", 5)),
+        ("chisquarecdf", "chisquarecdf(3.2, 5)", chi_cdf("3.2", 5)),
+        ("chisquarecdf-odd", "chisquarecdf(0.7, 1)", chi_cdf("0.7", 1)),
+        ("chisquarequantile", "chisquarequantile(0.95, 4)",
+         quantile(lambda x: chi_cdf(x, 4), "0.95", 5, 15)),
+        ("poissonpdf", "poissonpdf(4, 2.5)", poisson_pmf(4, "2.5")),
+        ("poissoncdf", "poissoncdf(4, 2.5)", mpmath.fsum(poisson_pmf(k, "2.5") for k in range(5))),
+        ("fpdf", "fpdf(1.8, 3, 12)", f_pdf("1.8", 3, 12)),
+        ("fcdf", "fcdf(1.8, 3, 12)", f_cdf("1.8", 3, 12)),
+        ("fquantile", "fquantile(0.95, 4, 6)",
+         quantile(lambda x: f_cdf(x, 4, 6), "0.95", 2, 8)),
+    ]:
+        case("statistics/" + name, g, source + " =", ref_value(value))
+    for name, source, k in [
+        ("binomialquantile", "binomialquantile(0.6, 20, 0.35)",
+         next(k for k in range(21) if mpmath.fsum(binom_pmf(j, 20, "0.35") for j in range(k + 1))
+              >= mpmath.mpf("0.6"))),
+        ("poissonquantile", "poissonquantile(0.9, 2.5)",
+         next(k for k in range(50) if mpmath.fsum(poisson_pmf(j, "2.5") for j in range(k + 1))
+              >= mpmath.mpf("0.9"))),
+    ]:
+        case("statistics/" + name, g, source + " =", ref_value(mpmath.mpf(k)))
+
+    # the tests, [statistic, p-value]
+    data = "5.1, 4.9, 5.6, 5.8, 6.0, 5.3"
+    xs = mp_list(data)
+    t = (mean(xs) - 5) / mpmath.sqrt(sample_var(xs) / len(xs))
+    case("statistics/ttest", g, "ttest([%s], 5) =" % data,
+         ref_components([t, 2 * t_sf(abs(t), len(xs) - 1)]))
+    case("statistics/ttest-greater", g, "ttest([%s], 5, greater) =" % data,
+         ref_components([t, t_sf(t, len(xs) - 1)]))
+    far = "10.2, 10.4, 10.1, 10.3, 10.2, 10.5, 10.3, 10.2"
+    ys = mp_list(far)
+    t = (mean(ys) - 9) / mpmath.sqrt(sample_var(ys) / len(ys))
+    case("statistics/ttest-small-p", g, "ttest([%s], 9) =" % far,
+         ref_components([t, 2 * t_sf(abs(t), len(ys) - 1)]))
+    z = (mean(xs) - 5) / (mpmath.mpf("0.4") / mpmath.sqrt(len(xs)))
+    case("statistics/ztest", g, "ztest([%s], 5, 0.4) =" % data,
+         ref_components([z, 2 * mpmath.ncdf(-abs(z))]))
+    a, b = mp_list("20.1, 19.8, 21.3, 20.7, 22.0"), mp_list("18.9, 19.5, 19.1, 20.2, 18.7, 19.4")
+    va, vb = sample_var(a) / len(a), sample_var(b) / len(b)
+    t = (mean(a) - mean(b)) / mpmath.sqrt(va + vb)
+    df = (va + vb) ** 2 / (va ** 2 / (len(a) - 1) + vb ** 2 / (len(b) - 1))
+    case("statistics/ttest2", g,
+         "ttest2([20.1, 19.8, 21.3, 20.7, 22.0], [18.9, 19.5, 19.1, 20.2, 18.7, 19.4]) =",
+         ref_components([t, 2 * t_sf(abs(t), df)]))
+    obs, exp = [18, 22, 29, 31], [25, 25, 25, 25]
+    chi = mpmath.fsum(mpmath.mpf(o - e) ** 2 / e for o, e in zip(obs, exp))
+    case("statistics/chi2test", g, "chi2test([18, 22, 29, 31], [25, 25, 25, 25]) =",
+         ref_components([chi, chi_sf(chi, 3)]))
+    groups = [mp_list("4.1, 5.0, 4.6, 4.8"), mp_list("5.9, 6.3, 5.5, 6.1"),
+              mp_list("4.9, 5.4, 5.2, 5.6")]
+    allv = [v for gr in groups for v in gr]
+    grand = mean(allv)
+    ssb = mpmath.fsum(len(gr) * (mean(gr) - grand) ** 2 for gr in groups)
+    ssw = mpmath.fsum((v - mean(gr)) ** 2 for gr in groups for v in gr)
+    d1, d2 = len(groups) - 1, len(allv) - len(groups)
+    fstat = (ssb / d1) / (ssw / d2)
+    case("statistics/anova1", g,
+         "anova1([4.1, 5.0, 4.6, 4.8], [5.9, 6.3, 5.5, 6.1], [4.9, 5.4, 5.2, 5.6]) =",
+         ref_components([fstat, f_sf(fstat, d1, d2)]))
+
+
+def numerical():
+    """The worked numerical methods, each rule computed here at 120 digits
+    from its own textbook definition."""
+    g = "numerical"
+    f = lambda x: mpmath.sin(x)
+    a, b, n = 0, mpmath.mpf(1), 4
+    h = (b - a) / n
+    trap = h * (f(a) / 2 + mpmath.fsum(f(a + i * h) for i in range(1, n)) + f(b) / 2)
+    simp = h / 3 * (f(a) + f(b) + mpmath.fsum((4 if i % 2 else 2) * f(a + i * h)
+                                               for i in range(1, n)))
+    case("numerical/trapezoid", g, "trapezoid(sin(x), 0, 1, 4) =", ref_value(trap))
+    case("numerical/simpson", g, "simpson(sin(x), 0, 1, 4) =", ref_value(simp))
+    # Newton on x^3 - 2x - 5 from 2, five steps (Wallis's equation)
+    x = mpmath.mpf(2)
+    for _ in range(5):
+        x = x - (x ** 3 - 2 * x - 5) / (3 * x ** 2 - 2)
+    case("numerical/newton", g, "newton(x^3 - 2x - 5, 2, 5) =", ref_value(x))
+    # y' = x + y, y(0) = 1, to x = 1 in 4 steps
+    def rk4(fn, x0, y0, x1, steps):
+        hh = (mpmath.mpf(x1) - x0) / steps
+        xx, yy = mpmath.mpf(x0), mpmath.mpf(y0)
+        for _ in range(steps):
+            k1 = fn(xx, yy)
+            k2 = fn(xx + hh / 2, yy + hh / 2 * k1)
+            k3 = fn(xx + hh / 2, yy + hh / 2 * k2)
+            k4 = fn(xx + hh, yy + hh * k3)
+            yy += hh / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            xx += hh
+        return yy
+    def euler(fn, x0, y0, x1, steps):
+        hh = (mpmath.mpf(x1) - x0) / steps
+        xx, yy = mpmath.mpf(x0), mpmath.mpf(y0)
+        for _ in range(steps):
+            yy += hh * fn(xx, yy)
+            xx += hh
+        return yy
+    def heun(fn, x0, y0, x1, steps):
+        hh = (mpmath.mpf(x1) - x0) / steps
+        xx, yy = mpmath.mpf(x0), mpmath.mpf(y0)
+        for _ in range(steps):
+            k1 = fn(xx, yy)
+            k2 = fn(xx + hh, yy + hh * k1)
+            yy += hh / 2 * (k1 + k2)
+            xx += hh
+        return yy
+    fn = lambda xx, yy: xx + yy
+    case("numerical/rungekutta", g, "rungekutta(x + y, 0, 1, 1, 4) =", ref_value(rk4(fn, 0, 1, 1, 4)))
+    case("numerical/euler", g, "euler(x + y, 0, 1, 1, 4) =", ref_value(euler(fn, 0, 1, 1, 4)))
+    case("numerical/heun", g, "heun(x + y, 0, 1, 1, 4) =", ref_value(heun(fn, 0, 1, 1, 4)))
+
+
 def build():
     CASES.clear()
     arithmetic()
@@ -656,6 +879,8 @@ def build():
     quadrature()
     definitions()
     formats()
+    statistics()
+    numerical()
     ids = [c["id"] for c in CASES]
     assert len(ids) == len(set(ids)), "duplicate ids"
     return {"format": "math-papper-parity/1",

@@ -34,7 +34,13 @@ from **File > Open**, each formula evaluates in place and the text explains
 the notation and Show steps.
 
 Each operation returns a mathematical value (number, vector, relation, list),
-not a prose string; the steps and cards carry the didactic text.  Show steps
+not a prose string; the steps and cards carry the didactic text.
+
+Beyond the catalogue's one example each, the statistics and numerical
+operations are cases of the parity corpus (`tests/parity/cases.py`, groups
+`statistics` and `numerical`): a distribution, quantile or test is judged
+against mpmath's own (incomplete beta and gamma, `findroot`), and a method
+against its rule written out at 120 digits.  Show steps
 asks `Worked.steps` directly and does not send the worked call to giac-flow.
 
 ## Names
