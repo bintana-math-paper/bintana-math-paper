@@ -1226,6 +1226,8 @@ class MathPaperTest extends Test {
         this.Eq(resultOf("dirderiv(x^2 + y^2, [x, y], [1, 2], [3, 4]) ="), "4.4");
         this.Eq(resultOf("implicitdiff(x^2 + y^2 = 25, x, y, [3, 4]) ="), "−0.75");
         this.Eq(resultOf("multiintegrate(x*y, [x, 0, 1], [y, 0, x]) ="), "0.125");
+        this.Eq(resultOf("multiintegrate(6 - x^2 - y^2 - sqrt(x^2 + y^2), [θ, 0, π/2], [r, 0, 2], polar) ="),
+                "8.37758041");
         this.Eq(resultOf("line([1, 2], [4, 6]) ="), "[1  2; 3  4]");
         this.Eq(resultOf("rref([1, 2; 3, 4]) ="), "[1  0; 0  1]");
         this.Eq(resultOf("completesquare(x^2 + 4*x + 1, x) ="), "(x + 2)² − 3");
@@ -12300,6 +12302,8 @@ class MathPaperTest extends Test {
             "rref([1, 2; 3, 4])",
             "implicitdiff(x^2 + y^2 = 25, x, y, [3, 4])",
             "multiintegrate(x*y, [x, 0, 1], [y, 0, x])",
+            "multiintegrate(6 - r^2 - r, [θ, 0, π/2], [r, 0, 2], polar)",
+            "multiintegrate(z^2, [θ, 0, 2π], [φ, 0, π], [ρ, 0, 1], spherical)",
             "averagevalue(x*y, [x, 0, 1], [y, 0, 2])",
             "centerofmass(1, [x, 0, 1], [y, 0, 1])",
             "surfacearea(1, [x, 0, 1], [y, 0, 1])",
@@ -12400,6 +12404,35 @@ class MathPaperTest extends Test {
 
     /* The rest of the worked operations: their values are checked with
      * numbers and shown in the paper's notation. */
+    /* multiintegrate in polar, cylindrical and spherical coordinates: x,
+     * y and z written in them, the Jacobian put in, the variables checked,
+     * the card naming the coordinates; a paper's x does not reach it. */
+    testMultiintegrateCoordinates() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const steps = Worked.steps("multiintegrate(6 - r^2 - r, [θ, 0, π/2], [r, 0, 2], polar)");
+        this.Check(steps && steps.ok, "polar steps");
+        this.Eq(steps.answer, "8 π / 3");
+        this.Eq(steps.steps[0].math, "[x, y] = [r cos(θ), r sin(θ)]");
+        this.Eq(steps.steps[1].math, "r");
+        this.Eq(steps.steps[2].math, "(6 - r ^ 2 - r) * r");
+        const card = StepSource.formulaCard("multiintegrate(1, [θ, 0, 2π], [φ, 0, π], [ρ, 0, 1], spherical)");
+        this.Eq(card && card.title, "Iterated integral in spherical coordinates");
+        const document = this.doc();
+        for (const source of ["x := 5",
+                              "multiintegrate(x^2, [θ, 0, 2π], [r, 0, 1], polar) =",
+                              "multiintegrate(1, [x, 0, 1], [r, 0, 1], polar) =",
+                              "multiintegrate(1, [θ, 0, 2π], [r, 0, 1], spherical) ="])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[1].result, "0.7853981634", "x is the coordinate, not the paper's 5");
+        this.Eq(r[2].error, "polar coordinates integrate over r, θ");
+        this.Eq(r[3].error, "spherical coordinates integrate over ρ, θ, φ");
+    }
+
     testWorkedOperations() {
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
@@ -12423,6 +12456,12 @@ class MathPaperTest extends Test {
             ["tripleproduct([1, 2, 3], [4, 5, 6], [7, 8, 9]) =", "0", ""],
             ["tripleproduct([1, 0, 0], [0, 1, 0], [0, 0, 1]) =", "1", ""],
             ["multiintegrate(x*y, [x, 0, 1], [y, 0, x]) =", "0.125", ""],
+            ["multiintegrate(6 - r^2 - r, [θ, 0, π/2], [r, 0, 2], polar) =", "8.37758041", ""],
+            ["multiintegrate(x^2 + y^2, [θ, 0, 2π], [r, 0, 2], polar) =", "25.13274123", ""],
+            ["multiintegrate(z, [θ, 0, 2π], [r, 0, 1], [z, 0, 3], cylindrical) =",
+             "14.13716694", ""],
+            ["multiintegrate(z^2, [θ, 0, 2π], [φ, 0, π], [ρ, 0, 1], spherical) =",
+             "0.837758041", ""],
             ["averagevalue(x*y, [x, 0, 1], [y, 0, 2]) =", "0.5", ""],
             ["centerofmass(1, [x, 0, 1], [y, 0, 1]) =", "0.5", ""],
             ["surfacearea(1, [x, 0, 1], [y, 0, 1]) =", "1", ""],

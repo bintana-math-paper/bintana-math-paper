@@ -6863,3 +6863,30 @@ msgstr "d = a − b, t = d̄ ∕ (s_d ∕ √n), df = n − 1; la respuesta es [
 
 msgid "z = (x̄₁ − x̄₂) ∕ √(σ₁² ∕ n₁ + σ₂² ∕ n₂); the answer is [z, p]"
 msgstr "z = (x̄₁ − x̄₂) ∕ √(σ₁² ∕ n₁ + σ₂² ∕ n₂); la respuesta es [z, p]"
+
+msgid "Coordinates"
+msgstr "Coordenadas"
+
+msgid "Jacobian"
+msgstr "Jacobiano"
+
+msgid "Iterated multiple integral, in Cartesian, polar, cylindrical or spherical coordinates"
+msgstr "Integral múltiple iterada, en coordenadas cartesianas, polares, cilíndricas o esféricas"
+
+msgid "Iterated integral in polar coordinates"
+msgstr "Integral iterada en coordenadas polares"
+
+msgid "Iterated integral in cylindrical coordinates"
+msgstr "Integral iterada en coordenadas cilíndricas"
+
+msgid "Iterated integral in spherical coordinates"
+msgstr "Integral iterada en coordenadas esféricas"
+
+msgid "∬ f dA = ∬ f(r cos θ, r sin θ) r dr dθ"
+msgstr "∬ f dA = ∬ f(r cos θ, r sin θ) r dr dθ"
+
+msgid "∭ f dV = ∭ f(r cos θ, r sin θ, z) r dz dr dθ"
+msgstr "∭ f dV = ∭ f(r cos θ, r sin θ, z) r dz dr dθ"
+
+msgid "∭ f dV = ∭ f(ρ sin φ cos θ, ρ sin φ sin θ, ρ cos φ) ρ² sin φ dρ dφ dθ, φ from the +z axis"
+msgstr "∭ f dV = ∭ f(ρ sin φ cos θ, ρ sin φ sin θ, ρ cos φ) ρ² sin φ dρ dφ dθ, φ medido desde el semieje +z"

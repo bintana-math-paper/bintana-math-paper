@@ -129,7 +129,7 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Vector calculus | `changevars` | yes | yes |
 | Vector calculus | `secondderivtest` | yes | yes |
 | Vector calculus | `tripleproduct` | yes | yes |
-| Vector calculus | `multiintegrate` | yes | yes |
+| Vector calculus | `multiintegrate` (Cartesian, polar, cylindrical, spherical) | yes | yes |
 | Vector calculus | `averagevalue` | yes | yes |
 | Vector calculus | `centerofmass` | yes | yes |
 | Vector calculus | `surfacearea` | yes | yes |
@@ -179,6 +179,18 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Numerical | `bisection`, `newton`, `secant` | yes | yes |
 | Numerical | `interpolate`, `cubicspline` | yes | yes |
 | Numerical | `euler`, `heun`, `rungekutta` | yes | yes |
+
+`multiintegrate(f, [θ, 0, π/2], [r, 0, 2], polar)` integrates in polar
+coordinates; `cylindrical` takes r, θ and z, `spherical` ρ, θ and φ, with φ
+measured from the +z axis (x = ρ sin φ cos θ, y = ρ sin φ sin θ,
+z = ρ cos φ, as in Stewart; physics books often swap θ and φ).  The bounds
+must name exactly those variables.  x, y and z in the integrand are written
+in them, so the integrand can stay as the exercise states it, and the
+Jacobian (r, or ρ² sin φ) multiplies it; an integrand already in r and θ
+only gains the Jacobian.  A paper's own x is not put in: inside the call x is
+the coordinate.  Show steps lists the coordinates, the Jacobian, the
+integrand, the nested integral and the value, under a card for the
+coordinates.
 
 `lu(M)` returns the nested vector `[P, L, U]` with `P A = L U`, and `qr(M)`
 returns `[Q, R]` with `A = Q R` (thin QR, `m >= n` and independent columns).

@@ -97,11 +97,15 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`multiintegrate` takes the bounds of each variable as `[x, a, b]`, outer first; inner bounds may use outer variables.  `averagevalue`, `centerofmass` and `surfacearea` build on the same integral.  `lagrange` solves the multiplier equations, `relatedrates` differentiates a relation in time, and `errorprop` gives the worst-case absolute, relative and percent error."
+      "source": "`multiintegrate` takes the bounds of each variable as `[x, a, b]`, outer first; inner bounds may use outer variables.  A last word `polar`, `cylindrical` or `spherical` integrates over r, θ (and z) or ρ, θ, φ: the integrand may stay in x, y and z, and the Jacobian is put in for you.  `averagevalue`, `centerofmass` and `surfacearea` build on the same integral.  `lagrange` solves the multiplier equations, `relatedrates` differentiates a relation in time, and `errorprop` gives the worst-case absolute, relative and percent error."
     },
     {
       "type": "math",
       "source": "multiintegrate(x*y, [x, 0, 1], [y, 0, x]) ="
+    },
+    {
+      "type": "math",
+      "source": "multiintegrate(6 - x^2 - y^2 - sqrt(x^2 + y^2), [θ, 0, π/2], [r, 0, 2], polar) ="
     },
     {
       "type": "math",

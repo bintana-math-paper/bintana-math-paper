@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Multiple integrals in polar, cylindrical and spherical coordinates.**
+  `multiintegrate(f, [θ, 0, π/2], [r, 0, 2], polar)` puts x = r cos θ,
+  y = r sin θ into f and multiplies by the Jacobian r; `cylindrical` adds z
+  and `spherical` integrates over ρ, θ, φ with ρ² sin φ (φ from the +z
+  axis).  Show steps lists the coordinates and the Jacobian, and the
+  formula card names the system.  The volume between z = √(x² + y²) and
+  z = 6 − x² − y² over the first quadrant is now one line, written as the
+  exercise states it, and answers 8π/3.
 - **A negative worked answer is shown.**  `studenttquantile(0.01, 30)` and
   every other worked operation whose single number is negative answered
   *could not be written*: `Worked.numericNumberTree` wrote −2.46 as a number
