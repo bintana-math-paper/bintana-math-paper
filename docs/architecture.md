@@ -1200,6 +1200,13 @@ taking the MathRegion as `view`.
 its slots, pointer gestures and keyboard input, taking the MathRegion as
 `view`; the region keeps the widget handler wrappers.
 
+`MathField` (in `MathField.js`) puts the same editor in a dialog: a
+`MathRegion` without its result and region buttons, loaded by assigning
+`Text` and heard through `onChange(text)` for every source, read or not
+(`MathRegion.onSource`), so a list the 2D editor cannot read stays the linear
+source with its preview.  The 3D plot dialog edits a surface's equation in
+one, and offers the paper's equations beside it (`Document.surfaceCandidates`).
+
 `MathAssist` (in `lib/mathpaper/MathAssist.js`) gives a formula's completion
 words and the hover help for a slot (a function's signature or a definition/
 unit/constant), without the editor widgets.

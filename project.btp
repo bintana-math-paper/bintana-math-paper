@@ -36,6 +36,7 @@
     "MathRegion.js",
     "MathCanvasUI.js",
     "MathEditUI.js",
+    "MathField.js",
     "TextRegion.js",
     "PlotRegion.js",
     "PlaneTask.js",

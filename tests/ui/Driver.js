@@ -2537,6 +2537,13 @@ function* phaseXlsx(form) {
 /* Insert > 3D plot opens its settings: S2 translucent and with normals, a
  * helix in the points box, a drag on the preview, then turns on the sheet and
  * the caballera view from Ctrl+click. */
+/* Type a surface's equation as a person would: its linear source, which the
+ * 2D editor reads back. */
+function typeEquation(dlg, text) {
+    dlg.surfEq.view.Input.Text = text;
+    dlg.surfEq.view.Input.Emit("Change");
+}
+
 function* phasePlot3d(form) {
     const path = scratchPath("plot3d.mpaper");
     form.newDocument(makeDocument("3D plot test", []), path);
@@ -2564,9 +2571,26 @@ function* phasePlot3d(form) {
     dlg.SurfPick.Emit("Select");
     check("picking one writes it as the equation",
           dlg.items.filter((item) => item.kind === "surface")[0].equation === "z = x^2 - y^2",
-          dlg.SurfEq.Text);
-    dlg.SurfEq.Text = "z = sqrt(x^2 + y^2)";
-    dlg.SurfEq.Emit("Change");
+          dlg.surfEq.Text);
+    /* the equation is the paper's 2D editor: a key typed there is the
+     * surface's, in the linear source the scene reads */
+    typeEquation(dlg, "z = x");
+    check("a surface's equation is edited in 2D", dlg.surfEq.view.mode === "2d",
+          dlg.surfEq.view.mode);
+    const field = dlg.surfEq.view;
+    field.caretToEnd();
+    field.MathCanvas_TextInput("^");
+    field.MathCanvas_TextInput("2");
+    const typed = dlg.items.filter((item) => item.kind === "surface")[0].equation;
+    check("a key typed in 2D reaches the surface",
+          typed.split(" ").join("") === "z=x^2", typed);
+    dlg.preview();
+    yield* until(() => !!dlg.data && !!dlg.data.scene &&
+                       (dlg.data.scene.surfaces[0] || {}).equation === typed, 200);
+    check("the scene reads the 2D editor's source",
+          !!dlg.data && !!dlg.data.scene && !(dlg.data.scene.errors || []).length,
+          dlg.data && dlg.data.scene ? JSON.stringify(dlg.data.scene.errors) : "no scene");
+    typeEquation(dlg, "z = sqrt(x^2 + y^2)");
     dlg.known = [];
     dlg.show();
     check("the dialog lists the objects", dlg.Objects.Items.length >= 2,
@@ -2607,12 +2631,10 @@ function* phasePlot3d(form) {
           marked.indexOf("zmax") >= 0, marked.join(","));
     dlg.AddKind.Index = 1;
     dlg.AddKind.Emit("Select");
-    dlg.SurfEq.Text = "z = x + y";
-    dlg.SurfEq.Emit("Change");
+    typeEquation(dlg, "z = x + y");
     dlg.AddKind.Index = 1;
     dlg.AddKind.Emit("Select");
-    dlg.SurfEq.Text = "z = 1";
-    dlg.SurfEq.Emit("Change");
+    typeEquation(dlg, "z = 1");
     check("a plot is not limited to three surfaces", dlg.read().surfaces.length === 4,
           String(dlg.read().surfaces.length));
     dlg.AddKind.Index = 5;

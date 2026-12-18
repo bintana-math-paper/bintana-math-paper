@@ -19,6 +19,7 @@ Read, in this order, before changing anything:
 | `PaperForm.form`, `PaperForm.js` | the window: toolbar, title, scrollers and undo |
 | `app.css` | the application's own stylesheet over the theme: the read-only bar's tint |
 | `MathRegion.form`, `MathRegion.js` | one math source, its 2D editor and result |
+| `MathField.js` | the 2D editor as a dialog's formula field (the 3D plot dialog's equation) |
 | `TextRegion.form`, `TextRegion.js` | prose, edited on its own drawing of the page |
 | `InsertFunctionForm`, `InsertUnitForm` | Insert > Function and Unit, over `lib/mathpaper/Catalog.js`; Insert > Unit keeps the person's own units (`UnitForm`) |
 | `PreferencesForm`, `ShortcutsForm` | Edit > Preferences (kept in `Settings`) and Help > Keyboard shortcuts |

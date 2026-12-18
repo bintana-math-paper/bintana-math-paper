@@ -34,6 +34,12 @@ export class Plot3DForm extends Form {
         const dlg = new Plot3DForm();
         dlg.region = region;
         dlg.known = Document.surfaceCandidates(document);
+        /* the surface's equation in the paper's 2D editor */
+        dlg.surfEq = new MathField(document, {
+            onChange: () => dlg.edit(),
+            onEscape: () => dlg.BtnCancel_Click()
+        });
+        dlg.SurfEqHost.Add(dlg.surfEq.view);
         dlg.onChanged = onChanged;
         dlg.Modal = true;
         dlg.pending = 0;
@@ -229,7 +235,7 @@ export class Plot3DForm extends Form {
         const surfaces = this.surfaces();
         switch (kind) {
         case "surface":
-            this.SurfEq.Text = item.equation + (item.g ? " ; G = " + item.g : "");
+            this.surfEq.Text = item.equation + (item.g ? " ; G = " + item.g : "");
             this.SurfLabel.Text = item.label;
             this.SurfDomain.Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(item.domain));
             this.SurfNormal.Index = item.normal === "n" ? 1 : item.normal === "-n" ? 2 : 0;
@@ -292,7 +298,7 @@ export class Plot3DForm extends Form {
         const surfaces = this.surfaces();
         switch (item.kind) {
         case "surface": {
-            const text = String(this.SurfEq.Text || "");
+            const text = this.surfEq.Text;
             /* Only an explicit "; G =" introduces the parametric equation:
              * a cases block's semicolons are part of the equation. */
             const bar = text.indexOf("; G =");
@@ -419,7 +425,7 @@ export class Plot3DForm extends Form {
         this.items.splice(at, 0, item);
         this.list(at);
         this.changed();
-        const first = { surface: this.SurfEq, point: this.PointAt, path: this.PathAt,
+        const first = { surface: this.surfEq, point: this.PointAt, path: this.PathAt,
                         intersection: this.InterName, levels: this.LevelValues,
                         tangent: this.TangentAt, projection: this.Objects, cut: this.Objects }[kind];
         Timer.After(0, () => first.SetFocus());
@@ -681,11 +687,10 @@ export class Plot3DForm extends Form {
     Planes_Select()        { this.changed(); }
 
     /* every field of an object edits the selected one */
-    SurfEq_Change()        { this.edit(); }
     SurfPick_Select() {
         if (this.loading || this.SurfPick.Index < 1)
             return;
-        this.SurfEq.Text = this.pick[this.SurfPick.Index - 1];
+        this.surfEq.Text = this.pick[this.SurfPick.Index - 1];
         this.edit();
         this.show();
     }

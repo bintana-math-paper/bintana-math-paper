@@ -213,16 +213,15 @@
                                   "name": "LblSurfEq",
                                   "properties": {
                                     "Text": "Equation",
-                                    "VAlign": "Center"
+                                    "VAlign": "Start"
                                   }
                                 },
                                 {
-                                  "type": "TextBox",
-                                  "name": "SurfEq",
+                                  "type": "Panel",
+                                  "name": "SurfEqHost",
                                   "properties": {
-                                    "AccessibleName": "Surface equation",
+                                    "Arrangement": "Vertical",
                                     "HExpand": true,
-                                    "Placeholder": "x + y + z = 5",
                                     "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
                                   }
                                 },

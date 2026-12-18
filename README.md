@@ -1143,8 +1143,11 @@ tangent planes -- and the panels drawn beside the figure: the
 projection, the cut with `y = 0` and as many level-curve panels as there are
 surfaces to name -- with the fields of the selected one below it, and a Scene
 tab for the range, the axes and the planes.  An object that names a surface keeps it when the list
-is reordered, and goes with it when it is removed.  A surface
-is the equation as it is written: `x + y + z = 5`, `z = sqrt(x^2 + y^2)`,
+is reordered, and goes with it when it is removed.  A surface's equation is
+written in the paper's 2D editor (a parametric surface or a body, which
+are lists, stay its linear source), or picked from the equations the paper
+already has: an equation in x, y or z, or `f(x, y) := ...` as `z = f(x, y)`.
+A surface is the equation as it is written: `x + y + z = 5`, `z = sqrt(x^2 + y^2)`,
 `x^2/4 + y^2 = 2y`.  One written `z = f(x, y)` is read as it stands; one with
 `z` elsewhere is solved for `z` by GiAC, each root checked in the equation
 where it is real (a sphere's two caps); one without `z` is a cylinder over

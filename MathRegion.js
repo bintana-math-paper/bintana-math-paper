@@ -482,6 +482,9 @@ class MathRegion extends Component {
         }
         if (valid && this.onChange)
             this.onChange();
+        /* a dialog's field hears every source, read or not (`MathField`) */
+        if (this.onSource)
+            this.onSource(source);
     }
 
     syncFromAst() {
