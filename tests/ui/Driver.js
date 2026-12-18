@@ -2558,6 +2558,9 @@ function* phasePlot3d(form) {
     dlg.Objects.Emit("Select");
     check("a surface shows its own fields", dlg.SurfacePanel.Visible === true &&
           dlg.InterPanel.Visible === false, "panel");
+    check("the selected surface is what the preview marks",
+          JSON.stringify(dlg.highlight()) === '{"kind":"surface","index":1}',
+          JSON.stringify(dlg.highlight()));
     dlg.SurfSee.Active = true;
     dlg.SurfSee.Emit("Click");
     dlg.SurfNormal.Index = 1;

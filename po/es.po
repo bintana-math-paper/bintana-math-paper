@@ -7145,3 +7145,12 @@ msgstr "Los objetos que usaban {0} se quitaron con ella."
 
 msgid "translucent; opaque, what it covers is dashed or faint"
 msgstr "translúcida; opaca, lo que cubre se dibuja punteado o tenue"
+
+msgid "The colour the surface is drawn in"
+msgstr "El color con que se dibuja la superficie"
+
+msgid "Take the next colour of the palette"
+msgstr "Tomar el siguiente color de la paleta"
+
+msgid "Surface color"
+msgstr "Color de la superficie"

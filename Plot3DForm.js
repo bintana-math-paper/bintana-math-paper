@@ -26,6 +26,9 @@
 
 export class Plot3DForm extends Form {
 
+    /* What a surface without a colour of its own is drawn in (Scene3D's). */
+    static get palette() { return ["#3584e4", "#e5a50a", "#2ec27e", "#813d9c"]; }
+
     static edit(region, onChanged) {
         const dlg = new Plot3DForm();
         dlg.region = region;
@@ -47,6 +50,7 @@ export class Plot3DForm extends Form {
         const surfaces = (region.surfaces || []).map((s) => ({
             kind: "surface", equation: s.equation || "", g: s.g || "",
             label: s.label || "", domain: s.domain || "rect",
+            color: s.color || "",
             translucent: s.translucent === true, normal: s.normal || ""
         }));
         const items = surfaces.slice();
@@ -154,6 +158,30 @@ export class Plot3DForm extends Form {
         return at >= 0 && at < this.items.length ? this.items[at] : null;
     }
 
+    /* What the preview marks: the selected object, by its place among the
+     * ones the scene keeps (the document drops a surface with no equation
+     * and a point with no coordinates). */
+    highlight() {
+        const item = this.current();
+        if (!item)
+            return null;
+        const kept = (kind, empty) =>
+            this.items.filter((one) => one.kind === kind && !empty(one));
+        switch (item.kind) {
+        case "surface":
+            return { kind: "surface",
+                     index: kept("surface", (one) => !one.equation.trim()).indexOf(item) };
+        case "point":
+        case "path":
+            return { kind: item.kind,
+                     index: kept(item.kind, (one) => !one.at.trim()).indexOf(item) };
+        case "intersection":
+            return { kind: "curve", index: 0 };
+        default:
+            return { kind: item.kind, index: 0 };
+        }
+    }
+
     /* Show the selected object's fields, and only those. */
     show() {
         const item = this.current();
@@ -167,6 +195,8 @@ export class Plot3DForm extends Form {
         this.TangentPanel.Visible = kind === "tangent";
         const at = this.Objects.Index;
         this.BtnRemove.Enabled = !!item;
+        if (this.data && !this.closed)
+            this.Preview.Redraw();
         this.BtnUp.Enabled = !!item && at > 0;
         this.BtnDown.Enabled = !!item && at < this.items.length - 1;
         if (!item)
@@ -180,6 +210,7 @@ export class Plot3DForm extends Form {
             this.SurfLabel.Text = item.label;
             this.SurfDomain.Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(item.domain));
             this.SurfNormal.Index = item.normal === "n" ? 1 : item.normal === "-n" ? 2 : 0;
+            this.SurfColor.Value = item.color || Plot3DForm.palette[surfaces.indexOf(item) % 4];
             this.SurfSee.Active = item.translucent;
             break;
         case "point":
@@ -238,6 +269,7 @@ export class Plot3DForm extends Form {
             item.domain = ["rect", "disc", "implicit"][this.SurfDomain.Index] || "rect";
             item.normal = ["", "n", "-n"][this.SurfNormal.Index] || "";
             item.translucent = this.SurfSee.Active === true;
+            /* the palette's own colour stays automatic */
             break;
         }
         case "point":
@@ -317,7 +349,7 @@ export class Plot3DForm extends Form {
         switch (kind) {
         case "surface":
             item = { kind: kind, equation: "", g: "", label: "", domain: "rect",
-                     translucent: false, normal: "" };
+                     color: "", translucent: false, normal: "" };
             break;
         case "point":
             item = { kind: kind, label: "P", at: "" };
@@ -398,7 +430,7 @@ export class Plot3DForm extends Form {
             title: this.TxtTitle.Text,
             surfaces: surfaces.map((s) => ({
                 equation: s.equation, g: s.g, label: s.label, domain: s.domain,
-                translucent: s.translucent, normal: s.normal })),
+                color: s.color, translucent: s.translucent, normal: s.normal })),
             curve: inter
                  ? { of: [index(inter.a), index(inter.b)], name: inter.name,
                      orientation: inter.orientation, from: inter.from, to: inter.to }
@@ -520,7 +552,8 @@ export class Plot3DForm extends Form {
         p.Rectangle(0, 0, width, height);
         p.Fill();
         if (this.data)
-            Plot3D.drawRegion(p, width, height, this.data, { draft: !!this.drag });
+            Plot3D.drawRegion(p, width, height, this.data,
+                              { draft: !!this.drag, highlight: this.highlight() });
     }
 
     Preview_MouseDown(x, y, button) {
@@ -612,6 +645,21 @@ export class Plot3DForm extends Form {
     SurfDomain_Select()    { this.edit(); }
     SurfNormal_Select()    { this.edit(); }
     SurfSee_Click()        { this.edit(); }
+    SurfColor_Change() {
+        const item = this.current();
+        if (this.loading || !item || item.kind !== "surface")
+            return;
+        item.color = this.SurfColor.Value || "";
+        this.edit();
+    }
+    BtnSurfAuto_Click() {
+        const item = this.current();
+        if (!item || item.kind !== "surface")
+            return;
+        item.color = "";
+        this.show();
+        this.edit();
+    }
     PointLabel_Change()    { this.edit(); }
     PointAt_Change()       { this.edit(); }
     PathLabel_Change()     { this.edit(); }

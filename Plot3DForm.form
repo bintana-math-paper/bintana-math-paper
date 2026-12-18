@@ -275,6 +275,42 @@
                                 "Tooltip": "Arrows of the surface's normal: n is X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; −n turns them",
                                 "HAlign": "Start"
                               }
+                            },
+                            {
+                              "type": "Label",
+                              "name": "LblSurfColor",
+                              "properties": {
+                                "Text": "Color",
+                                "VAlign": "Center"
+                              }
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "SurfColorRow",
+                              "properties": {
+                                "Arrangement": "Horizontal",
+                                "Spacing": 8,
+                                "HAlign": "Start"
+                              },
+                              "children": [
+                                {
+                                  "type": "ColorButton",
+                                  "name": "SurfColor",
+                                  "properties": {
+                                    "AccessibleName": "Surface color",
+                                    "Tooltip": "The colour the surface is drawn in"
+                                  }
+                                },
+                                {
+                                  "type": "Button",
+                                  "name": "BtnSurfAuto",
+                                  "properties": {
+                                    "Text": "Automatic",
+                                    "Style": "flat",
+                                    "Tooltip": "Take the next colour of the palette"
+                                  }
+                                }
+                              ]
                             }
                           ]
                         },
