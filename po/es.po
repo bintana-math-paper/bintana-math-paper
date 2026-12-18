@@ -7154,3 +7154,6 @@ msgstr "Tomar el siguiente color de la paleta"
 
 msgid "Surface color"
 msgstr "Color de la superficie"
+
+msgid "Tangent plane of {0} at ({1})"
+msgstr "Plano tangente de {0} en ({1})"

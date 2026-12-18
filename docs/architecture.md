@@ -99,7 +99,7 @@ The region kinds are:
 | `image` | `data` (base64), `pixelWidth`, `pixelHeight`, `crop`, `alt`; display size in the region geometry |
 | document | `title`, `precision` (1–15, default 10), `margin` (24–96 pt, default 48) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
-| `plot3d` | `title`, `surfaces`, `curve`, `range`, `points`, `references`, `levels`, `tangent`, `panel`; `view` beside them |
+| `plot3d` | `title`, `surfaces`, `curves`, `range`, `points`, `references`, `levels`, `tangents`, `panel`; `view` beside them |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
 | `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
 | `pagebreak` | none; starts a page in flow layout |
@@ -2162,7 +2162,7 @@ power of ten that gives five values strictly inside the function's range
 clipped to z), and each level as `Scene3D.levelSet` of `f − c`
 (`Scene3D.contour` when `f` does not compile), cut at a disc domain's edge
 and lifted to `z = c`.  The gradient is a central difference.
-`tangentPlane` serves `tangent`: for an explicit `z = f(x, y)` it evaluates
+`tangentPlane` serves each of `tangents`: for an explicit `z = f(x, y)` it evaluates
 `f` and its gradient at `x, y`, for an implicit surface or cylinder its
 gradient at `x, y, z` (refusing a point off the surface), and for a
 parametric `X = F(u, v)` the point and its derivatives `X_u`, `X_v` at

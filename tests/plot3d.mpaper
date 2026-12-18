@@ -28,14 +28,6 @@
           "label": "elliptic cylinder"
         }
       ],
-      "curve": {
-        "of": [
-          0,
-          1
-        ],
-        "name": "γ",
-        "orientation": "ccw"
-      },
       "range": {
         "x": [
           -3,
@@ -50,7 +42,17 @@
           9
         ]
       },
-      "panel": "projection"
+      "panel": "projection",
+      "curves": [
+        {
+          "of": [
+            0,
+            1
+          ],
+          "name": "γ",
+          "orientation": "ccw"
+        }
+      ]
     },
     {
       "type": "pagebreak"
@@ -72,15 +74,6 @@
           "label": "parabolic cylinder"
         }
       ],
-      "curve": {
-        "of": [
-          0,
-          1
-        ],
-        "name": "C",
-        "from": "0, 2, 0 - 2",
-        "to": "1, 1, 1 - 1"
-      },
       "range": {
         "x": [
           -2,
@@ -108,7 +101,18 @@
           "at": "1, 1, 1 - 1"
         }
       ],
-      "panel": "projection"
+      "panel": "projection",
+      "curves": [
+        {
+          "of": [
+            0,
+            1
+          ],
+          "name": "C",
+          "from": "0, 2, 0 - 2",
+          "to": "1, 1, 1 - 1"
+        }
+      ]
     },
     {
       "type": "text",
@@ -127,14 +131,6 @@
           "label": "plane"
         }
       ],
-      "curve": {
-        "of": [
-          0,
-          1
-        ],
-        "name": "C",
-        "orientation": "ccw"
-      },
       "range": {
         "x": [
           -3,
@@ -149,7 +145,17 @@
           6
         ]
       },
-      "panel": "projection"
+      "panel": "projection",
+      "curves": [
+        {
+          "of": [
+            0,
+            1
+          ],
+          "name": "C",
+          "orientation": "ccw"
+        }
+      ]
     },
     {
       "type": "pagebreak"
@@ -173,14 +179,6 @@
           "domain": "disc"
         }
       ],
-      "curve": {
-        "of": [
-          0,
-          1
-        ],
-        "name": "C",
-        "orientation": "ccw"
-      },
       "range": {
         "x": [
           -3,
@@ -198,7 +196,17 @@
       "references": {
         "extrema": true
       },
-      "panel": "cut-y0"
+      "panel": "cut-y0",
+      "curves": [
+        {
+          "of": [
+            0,
+            1
+          ],
+          "name": "C",
+          "orientation": "ccw"
+        }
+      ]
     },
     {
       "type": "text",
@@ -219,14 +227,6 @@
           "domain": "disc"
         }
       ],
-      "curve": {
-        "of": [
-          0,
-          1
-        ],
-        "name": "C",
-        "orientation": "ccw"
-      },
       "range": {
         "x": [
           -3,
@@ -244,7 +244,17 @@
       "references": {
         "extrema": true
       },
-      "panel": "cut-y0"
+      "panel": "cut-y0",
+      "curves": [
+        {
+          "of": [
+            0,
+            1
+          ],
+          "name": "C",
+          "orientation": "ccw"
+        }
+      ]
     }
   ]
 }

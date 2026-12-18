@@ -2578,8 +2578,8 @@ function* phasePlot3d(form) {
     const written = dlg.read();
     check("the list is written as the region's shape",
           written.surfaces[1].translucent === true && written.surfaces[1].normal === "n" &&
-          written.paths.length === 1 && !!written.tangent && written.tangent.normal === true,
-          JSON.stringify(written.tangent));
+          written.paths.length === 1 && written.tangents.length === 1 && written.tangents[0].normal === true,
+          JSON.stringify(written.tangents));
     dlg.AddKind.Index = 1;
     dlg.AddKind.Emit("Select");
     dlg.SurfEq.Text = "z = x + y";
@@ -2592,9 +2592,14 @@ function* phasePlot3d(form) {
           String(dlg.read().surfaces.length));
     dlg.AddKind.Index = 6;
     dlg.AddKind.Emit("Select");
-    check("a second tangent plane selects the one there is",
-          dlg.items.filter((item) => item.kind === "tangent").length === 1,
-          "duplicated");
+    dlg.TangentAt.Text = "0, 1";
+    dlg.TangentAt.Emit("Change");
+    check("a plot may have several tangent planes",
+          dlg.items.filter((item) => item.kind === "tangent").length === 2 &&
+          dlg.read().tangents.length === 2, "tangent planes");
+    dlg.Objects.Index = dlg.items.length - 1;
+    dlg.Objects.Emit("Select");
+    dlg.BtnRemove.Click();
     /* what names a surface goes with it; the rest stays */
     dlg.AddKind.Index = 5;
     dlg.AddKind.Emit("Select");
@@ -2606,21 +2611,21 @@ function* phasePlot3d(form) {
     dlg.Objects.Emit("Select");
     dlg.BtnRemove.Click();
     check("removing a surface removes what used it",
-          dlg.read().surfaces.length === 3 && !dlg.read().levels && !!dlg.read().tangent,
+          dlg.read().surfaces.length === 3 && !dlg.read().levels && dlg.read().tangents.length === 1,
           JSON.stringify(dlg.read().levels));
     dlg.Objects.Index = dlg.items.indexOf(dlg.surfaces()[2]);
     dlg.Objects.Emit("Select");
     dlg.BtnRemove.Click();
     check("the cone, the paraboloid and the rest are kept",
-          dlg.read().surfaces.length === 2 && !!dlg.read().curve, "surfaces");
+          dlg.read().surfaces.length === 2 && dlg.read().curves.length === 1, "surfaces");
     yield;
-    yield* until(() => !!dlg.data && !!dlg.data.scene && !!dlg.data.scene.tangent, 200);
+    yield* until(() => !!dlg.data && !!dlg.data.scene && !!dlg.data.scene.tangents.length, 200);
     check("the tangent plane is in the preview",
-          !!dlg.data && !!dlg.data.scene && !!dlg.data.scene.tangent,
+          !!dlg.data && !!dlg.data.scene && !!dlg.data.scene.tangents.length,
           dlg.PreviewStatus.Text);
     check("the normal line is in the preview",
-          !!dlg.data && !!dlg.data.scene && !!dlg.data.scene.tangent &&
-          dlg.data.scene.tangent.normalLine === true,
+          !!dlg.data && !!dlg.data.scene && !!dlg.data.scene.tangents.length &&
+          dlg.data.scene.tangents[0].normalLine === true,
           "no normal line");
     dlg.Preview_MouseDown(800, 250, 1);
     dlg.Preview_MouseMove(780, 235);
@@ -2646,18 +2651,18 @@ function* phasePlot3d(form) {
           Array.isArray(region.view.rotation), JSON.stringify(region.view));
     eq("S2 is translucent", region.surfaces[1].translucent, true);
     eq("S2 has normals", region.surfaces[1].normal, "n");
-    eq("the tangent plane is saved with its point", region.tangent && region.tangent.at, "1, 1");
-    eq("the normal line flag is saved", region.tangent && region.tangent.normal, true);
+    eq("the tangent plane is saved with its point", region.tangents && region.tangents[0] && region.tangents[0].at, "1, 1");
+    eq("the normal line flag is saved", region.tangents && region.tangents[0] && region.tangents[0].normal, true);
     check("the helix is a path", !!region.paths && region.paths.length === 1 &&
           region.paths[0].label === "H", JSON.stringify(region.paths));
 
     yield* until(() => !Engine.passing && !!region.scene, 400);
     check("the scene was built", !!region.scene, "no scene");
-    check("the scene has the tangent plane", !!region.scene && !!region.scene.tangent &&
+    check("the scene has the tangent plane", !!region.scene && !!region.scene.tangents.length &&
           region.scene.surfaces.some((surface) => surface.kind === "tangent"),
           "no tangent plane");
-    check("the scene has the normal line", !!region.scene && !!region.scene.tangent &&
-          region.scene.tangent.normalLine === true, "no normal line");
+    check("the scene has the normal line", !!region.scene && !!region.scene.tangents.length &&
+          region.scene.tangents[0].normalLine === true, "no normal line");
     if (form.pageSelection !== plotIndex)
         yield* clickRegion(form, plotIndex, 1);
     const before = region.view.rotation.slice();

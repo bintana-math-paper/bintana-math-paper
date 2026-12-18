@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * The dialog edits a list of objects -- surfaces without a limit, points,
- * curves X = g(t), and one each of the curve two surfaces meet in, the level
- * curves of a surface (with a gradient and its critical points) and a
- * tangent plane -- and a scene tab with the range, the references and the
+ * curves X = g(t), tangent planes, the curves two surfaces meet in, and one
+ * set of the level curves of a surface (with a gradient and its
+ * critical points) -- and a scene tab with the range, the references and the
  * side panel.  `read` writes them as the region's persisted shape
  * (`Document.plot3dValue`).  The preview builds a scene from the fields as they stand
  * -- with the paper's definitions from the last pass -- a
@@ -59,12 +59,12 @@ export class Plot3DForm extends Form {
         this.marks = refs.curvePoints ? refs.curvePoints.slice()
                    : ["start", "end", "center", "zmax", "zmin"];
         this.tnb = refs.tnb === true;
-        const c = region.curve;
-        if (c && surfaces.length > 1)
-            items.push({ kind: "intersection", a: surface(c.of[0]),
-                         b: surface(c.of[1]), name: c.name || "C",
-                         orientation: c.orientation === "cw" ? "cw" : "ccw",
-                         from: c.from || "", to: c.to || "" });
+        for (const c of region.curves || [])
+            if (surfaces.length > 1)
+                items.push({ kind: "intersection", a: surface(c.of[0]),
+                             b: surface(c.of[1]), name: c.name || "C",
+                             orientation: c.orientation === "cw" ? "cw" : "ccw",
+                             from: c.from || "", to: c.to || "" });
         for (const q of region.points || [])
             items.push({ kind: "point", label: q.label || "P", at: q.at || "" });
         for (const q of region.paths || [])
@@ -75,10 +75,11 @@ export class Plot3DForm extends Form {
                          gradient: l.gradient || "", critical: l.critical !== false,
                          gradientField: l.gradientField === true,
                          boundary: l.boundary === true });
-        const tangent = region.tangent;
-        if (tangent && surfaces.length)
-            items.push({ kind: "tangent", of: surface(Number(tangent.of) || 0),
-                         at: tangent.at || "", normal: tangent.normal === true });
+        for (const tangent of region.tangents || [])
+            if (surfaces.length)
+                items.push({ kind: "tangent", of: surface(Number(tangent.of) || 0),
+                             at: tangent.at || "", label: tangent.label || "",
+                             normal: tangent.normal === true });
         this.items = items;
         const r = region.range;
         this.XMin.Text = String(r.x[0]); this.XMax.Text = String(r.x[1]);
@@ -137,7 +138,9 @@ export class Plot3DForm extends Form {
         case "levels":
             return Locale.Text("Level curves of {0}", name(item.of));
         default:
-            return Locale.Text("Tangent plane of {0}", name(item.of));
+            return item.at.trim()
+                 ? Locale.Text("Tangent plane of {0} at ({1})", name(item.of), item.at.trim())
+                 : Locale.Text("Tangent plane of {0}", name(item.of));
         }
     }
 
@@ -176,7 +179,11 @@ export class Plot3DForm extends Form {
             return { kind: item.kind,
                      index: kept(item.kind, (one) => !one.at.trim()).indexOf(item) };
         case "intersection":
-            return { kind: "curve", index: 0 };
+            return { kind: "curve", index: this.items.filter((one) => one.kind === "intersection")
+                                              .indexOf(item) };
+        case "tangent":
+            return { kind: "tangent",
+                     index: kept("tangent", (one) => !one.at.trim()).indexOf(item) };
         default:
             return { kind: item.kind, index: 0 };
         }
@@ -246,6 +253,7 @@ export class Plot3DForm extends Form {
         default:
             this.TangentOf.Index = Math.max(0, surfaces.indexOf(item.of));
             this.TangentAt.Text = item.at;
+            this.TangentName.Text = item.label;
             this.ChkTangentNormal.Active = item.normal;
         }
         this.loading = was;
@@ -308,6 +316,7 @@ export class Plot3DForm extends Form {
         default:
             item.of = surfaces[this.TangentOf.Index] || item.of;
             item.at = this.TangentAt.Text.trim();
+            item.label = this.TangentName.Text.trim();
             item.normal = this.ChkTangentNormal.Active === true;
         }
         /* the row follows the text, and a surface's name may be in others */
@@ -333,7 +342,7 @@ export class Plot3DForm extends Form {
             return;
         const surfaces = this.surfaces();
         const existing = this.items.findIndex((item) => item.kind === kind);
-        if (kind !== "surface" && kind !== "point" && kind !== "path" && existing >= 0) {
+        if ((kind === "levels") && existing >= 0) {
             this.list(existing);
             return;
         }
@@ -358,7 +367,8 @@ export class Plot3DForm extends Form {
             item = { kind: kind, label: "H", at: "" };
             break;
         case "intersection":
-            item = { kind: kind, a: surfaces[0], b: surfaces[1], name: "C",
+            item = { kind: kind, a: surfaces[0], b: surfaces[1],
+                     name: "CDEFGH"[this.items.filter((one) => one.kind === kind).length % 6],
                      orientation: "ccw", from: "", to: "" };
             break;
         case "levels":
@@ -366,7 +376,7 @@ export class Plot3DForm extends Form {
                      critical: true, gradientField: false, boundary: false };
             break;
         default:
-            item = { kind: kind, of: surfaces[0], at: "", normal: false };
+            item = { kind: kind, of: surfaces[0], at: "", label: "", normal: false };
         }
         /* a surface goes after the last surface, so the S numbers stay in
          * the order they are listed */
@@ -423,18 +433,17 @@ export class Plot3DForm extends Form {
         const surfaces = this.surfaces();
         const index = (surface) => Math.max(0, surfaces.indexOf(surface));
         const find = (kind) => this.items.find((item) => item.kind === kind);
-        const inter = find("intersection"), levels = find("levels"),
-              tangent = find("tangent");
+        const levels = find("levels");
         return Document.plot3dValue({
             type: "plot3d",
             title: this.TxtTitle.Text,
             surfaces: surfaces.map((s) => ({
                 equation: s.equation, g: s.g, label: s.label, domain: s.domain,
                 color: s.color, translucent: s.translucent, normal: s.normal })),
-            curve: inter
-                 ? { of: [index(inter.a), index(inter.b)], name: inter.name,
-                     orientation: inter.orientation, from: inter.from, to: inter.to }
-                 : null,
+            curves: this.items.filter((item) => item.kind === "intersection")
+                .map((inter) => ({ of: [index(inter.a), index(inter.b)], name: inter.name,
+                                   orientation: inter.orientation, from: inter.from,
+                                   to: inter.to })),
             range: { x: [Number(this.XMin.Text), Number(this.XMax.Text)],
                      y: [Number(this.YMin.Text), Number(this.YMax.Text)],
                      z: [Number(this.ZMin.Text), Number(this.ZMax.Text)] },
@@ -451,9 +460,9 @@ export class Plot3DForm extends Form {
                       gradient: levels.gradient, critical: levels.critical,
                       gradientField: levels.gradientField, boundary: levels.boundary }
                   : null,
-            tangent: tangent
-                   ? { of: index(tangent.of), at: tangent.at, normal: tangent.normal }
-                   : null,
+            tangents: this.items.filter((item) => item.kind === "tangent")
+                .map((item) => ({ of: index(item.of), at: item.at, label: item.label,
+                                  normal: item.normal })),
             panel: ["projection", "cut-y0", "levels", "none"][this.SidePanel.Index] || "projection"
         });
     }
@@ -518,8 +527,11 @@ export class Plot3DForm extends Form {
         this.data = data;
         const ranges = data.range;
         let status = data.surfaces.length + " surface" + (data.surfaces.length === 1 ? "" : "s");
-        if (data.scene && data.scene.curve)
+        const found = data.scene && data.scene.groups ? data.scene.groups.length : 0;
+        if (found === 1)
             status += ", a " + (data.scene.curve.closed ? "closed" : "open") + " curve";
+        else if (found > 1)
+            status += ", " + found + " curves";
         status += " in x " + ranges.x.join("..") + ", y " + ranges.y.join("..") +
                   ", z " + ranges.z.join("..") + " (" + (Date.now() - started) + " ms)";
         if (data.error)
@@ -684,6 +696,7 @@ export class Plot3DForm extends Form {
     ChkBoundary_Click()    { this.edit(); }
     TangentOf_Select()     { this.edit(); }
     TangentAt_Change()     { this.edit(); }
+    TangentName_Change()   { this.edit(); }
     ChkTangentNormal_Click() { this.edit(); }
 
     /* The fields into the region; the view beside them.  The scene is the

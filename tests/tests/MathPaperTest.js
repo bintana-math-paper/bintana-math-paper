@@ -5780,7 +5780,7 @@ class MathPaperTest extends Test {
                        "a 3D plot names " + name);
         const cutPlot = {
             type: "plot3d", surfaces: [{ equation: "z = x", g: "cutG" }],
-            tangent: { at: "tanP" }
+            tangents: [{ at: "tanP" }]
         };
         const cutNames = Engine.regionNames(cutPlot);
         this.Check(cutNames.indexOf("cutG") >= 0,
@@ -9651,7 +9651,7 @@ class MathPaperTest extends Test {
 
     plot3d(surfaces, extra) {
         const region = { type: "plot3d", surfaces: surfaces,
-                         curve: { of: [0, 1], name: "C", orientation: "ccw" },
+                         curves: [{ of: [0, 1], name: "C", orientation: "ccw" }],
                          range: { x: [-3, 3], y: [-3, 3], z: [0, 6] } };
         if (extra)
             for (const entry of Dictionary.Entries(extra))
@@ -9788,7 +9788,7 @@ class MathPaperTest extends Test {
         document.regions.push(this.plot3d(
             [{ equation: "z = x - y" }, { equation: "y = 2 - x^2" }],
             { range: { x: [-2, 2], y: [-2, 2], z: [-3, 4] },
-              curve: { of: [0, 1], name: "C", from: "0, 2, -2", to: "1, 1, 0" },
+              curves: [{ of: [0, 1], name: "C", from: "0, 2, -2", to: "1, 1, 0" }],
               references: { curvePoints: [] },
               points: [{ label: "P_0", at: "0, 2, 0 - 2" }, { label: "P_1", at: "1, 1, 0" }] }));
         this.engine.evaluateDocument(document);
@@ -9996,7 +9996,7 @@ class MathPaperTest extends Test {
         const document = this.doc();
         this.math(document, "a := 2");
         document.regions.push(this.plot3d([{ equation: "z = a + x^2 + y^2" }],
-                                          { curve: null }));
+                                          { curves: [] }));
         this.engine.evaluateDocument(document);
         const plot = document.regions[1];
         this.Eq(plot.error, "");
@@ -10090,7 +10090,7 @@ class MathPaperTest extends Test {
         this.math(document, "f(x) := Si(x)");
         const plot = this.plot3d([
             { equation: "X = (u, v, f(u)), 0 <= u <= 1, 0 <= v <= 1" }
-        ], { range: { x: [0, 1], y: [0, 1], z: [0, 1] }, curve: null });
+        ], { range: { x: [0, 1], y: [0, 1], z: [0, 1] }, curves: [] });
         document.regions.push(plot);
         this.engine.evaluateDocument(document);
         this.Eq(plot.error, "");
@@ -10119,7 +10119,7 @@ class MathPaperTest extends Test {
             { equation: "X = (cos(u), sin(u), v), 0 <= u <= 2pi, 0 <= v <= 1",
               g: "x^2 + y^2 = 1" },
             { equation: "z = 0.5" }
-        ], { range: { x: [-2, 2], y: [-2, 2], z: [0, 2] }, curve: null });
+        ], { range: { x: [-2, 2], y: [-2, 2], z: [0, 2] }, curves: [] });
         const document = this.doc();
         document.regions.push(plot);
         this.engine.evaluateDocument(document);
@@ -10148,7 +10148,7 @@ class MathPaperTest extends Test {
             paths: [{ label: "C",
                       at: "(cos(t), sin(t), t), 0 <= t <= 6.28" }],
             references: { tnb: true } });
-        plot.curve = null;
+        plot.curves = [];
         const document = this.doc();
         document.regions.push(plot);
         this.engine.evaluateDocument(document);
@@ -10187,7 +10187,7 @@ class MathPaperTest extends Test {
         const plot = this.plot3d([{ equation: "z = x^2 + y^2" }],
             { range: { x: [-1, 1], y: [-1, 1], z: [0, 2] }, panel: "levels",
               levels: { of: 0, boundary: true } });
-        plot.curve = null;
+        plot.curves = [];
         const document = this.doc();
         document.regions.push(plot);
         this.engine.evaluateDocument(document);
@@ -10217,7 +10217,7 @@ class MathPaperTest extends Test {
         const plot = this.plot3d([{ equation: "z = x^2 + y^2" }],
             { range: { x: [-1, 1], y: [-1, 1], z: [0, 2] }, panel: "levels",
               levels: { of: 0, gradientField: true } });
-        plot.curve = null;
+        plot.curves = [];
         const document = this.doc();
         document.regions.push(plot);
         this.engine.evaluateDocument(document);
@@ -10252,7 +10252,7 @@ class MathPaperTest extends Test {
         const plot = this.plot3d([{ equation: "z = x^3 - 3x + y^2" }],
             { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] }, panel: "levels",
               levels: { of: 0, values: "-2, -1, 0, 1, 2", gradient: "1, 1", critical: true } });
-        plot.curve = null;
+        plot.curves = [];
         document.regions.push(plot);
         this.engine.evaluateDocument(document);
         this.Eq(plot.error, "");
@@ -10307,7 +10307,7 @@ class MathPaperTest extends Test {
             const plot = this.plot3d([{ equation: source }],
                 { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] }, panel: "levels",
                   levels: { of: 0, critical: true } });
-            plot.curve = null;
+            plot.curves = [];
             const document = this.doc();
             document.regions.push(plot);
             this.engine.evaluateDocument(document);
@@ -10324,7 +10324,7 @@ class MathPaperTest extends Test {
         const radial = this.plot3d([{ equation: "z = (sqrt(x^2 + y^2) - 1)^2" }],
             { range: { x: [-2, 2], y: [-2, 2], z: [-2, 3] }, panel: "levels",
               levels: { of: 0, critical: true } });
-        radial.curve = null;
+        radial.curves = [];
         const radialDocument = this.doc();
         radialDocument.regions.push(radial);
         this.engine.evaluateDocument(radialDocument);
@@ -10360,15 +10360,15 @@ class MathPaperTest extends Test {
         const document = this.doc();
         const cases = this.plot3d([{ equation: "z = cases([x^2 + y^2, x >= 0; -x^2 + y^2])" }],
             { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] } });
-        cases.curve = null;
+        cases.curves = [];
         const directIf = this.plot3d([{ equation: "z = if(x >= 0, x^2 + y^2, -x^2 + y^2)" }],
             { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] } });
-        directIf.curve = null;
+        directIf.curves = [];
         const threeRows = this.plot3d([{ equation: "z = cases([x + y, x < 0; x^2, x < 1; 2])" }],
             { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] } });
-        threeRows.curve = null;
+        threeRows.curves = [];
         const noElse = this.plot3d([{ equation: "z = cases([x, x < 0])" }]);
-        noElse.curve = null;
+        noElse.curves = [];
         document.regions.push(cases, directIf, threeRows, noElse);
         this.engine.evaluateDocument(document);
         this.Eq(cases.error, "");
@@ -10445,7 +10445,7 @@ class MathPaperTest extends Test {
         const region = this.plot3d([{ equation: "z = sin(x)/x" }],
             { range: { x: [-6, 6], y: [-4, 4], z: [-0.5, 1.2] },
               panel: "cut-y0" });
-        region.curve = null;
+        region.curves = [];
         document.regions.push(region);
         this.engine.evaluateDocument(document);
         this.Eq(region.error, "");
@@ -10469,7 +10469,7 @@ class MathPaperTest extends Test {
         const column = this.doc();
         const across = this.plot3d([{ equation: "z = sin(y)/y" }],
             { range: { x: [-4, 4], y: [-6, 6], z: [-0.5, 1.2] } });
-        across.curve = null;
+        across.curves = [];
         column.regions.push(across);
         this.engine.evaluateDocument(column);
         this.Eq(across.error, "");
@@ -10485,7 +10485,7 @@ class MathPaperTest extends Test {
         const pole = this.doc();
         const singular = this.plot3d([{ equation: "z = 1/x" }],
             { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] } });
-        singular.curve = null;
+        singular.curves = [];
         pole.regions.push(singular);
         this.engine.evaluateDocument(pole);
         this.Eq(singular.error, "");
@@ -10529,13 +10529,13 @@ class MathPaperTest extends Test {
         const document = this.doc();
         const explicit = this.plot3d([{ equation: "z = x^2 + y^2" }], {
             range: { x: [-2, 2], y: [-2, 2], z: [-1, 9] },
-            tangent: { of: 0, at: "1, 1", normal: true }, curve: null });
+            tangents: [{ of: 0, at: "1, 1", normal: true }], curves: [] });
         document.regions.push(explicit);
         this.engine.evaluateDocument(document);
         this.Eq(explicit.error, "");
-        this.Check(!!explicit.scene.tangent, "the explicit tangent plane is built");
-        if (explicit.scene.tangent) {
-            const t = explicit.scene.tangent;
+        this.Check(!!explicit.scene.tangents[0], "the explicit tangent plane is built");
+        if (explicit.scene.tangents[0]) {
+            const t = explicit.scene.tangents[0];
             this.Check(Math.abs(t.at[2] - 2) < 1e-6, "z = f(1, 1) = 2");
             this.Check(Math.abs(t.normal[0] + 2 / 3) < 1e-5 &&
                        Math.abs(t.normal[1] + 2 / 3) < 1e-5 &&
@@ -10544,7 +10544,7 @@ class MathPaperTest extends Test {
         }
         this.Check(explicit.scene.surfaces.some((s) => s.kind === "tangent"),
                    "the plane is a surface of the scene");
-        this.Eq(explicit.scene.tangent && explicit.scene.tangent.normalLine, true,
+        this.Eq(explicit.scene.tangents[0] && explicit.scene.tangents[0].normalLine, true,
                 "the normal line is on");
         const plot = new Plot3D(explicit.scene, explicit, {});
         this.Check(plot.keyRows().some((row) =>
@@ -10556,29 +10556,29 @@ class MathPaperTest extends Test {
         File.Delete(png);
         const restored = Scene3D.fromData(JSON.parse(JSON.stringify(explicit.scene.toData())));
         this.Check(restored.surfaces.some((s) => s.kind === "tangent") &&
-                   !!restored.tangent, "the tangent plane survives the scene round trip");
+                   restored.tangents.length === 1, "the tangent plane survives the scene round trip");
 
         const implicitDoc = this.doc();
         const implicit = this.plot3d([{ equation: "x^2 + y^2 + z^2 = 9" }], {
             range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] },
-            tangent: { of: 0, at: "1, 2, 2" }, curve: null });
+            tangents: [{ of: 0, at: "1, 2, 2" }], curves: [] });
         implicitDoc.regions.push(implicit);
         this.engine.evaluateDocument(implicitDoc);
         this.Eq(implicit.error, "");
-        this.Check(!!implicit.scene.tangent &&
-                   Math.abs(implicit.scene.tangent.normal[0] - 1 / 3) < 1e-5 &&
-                   Math.abs(implicit.scene.tangent.normal[1] - 2 / 3) < 1e-5 &&
-                   Math.abs(implicit.scene.tangent.normal[2] - 2 / 3) < 1e-5,
+        this.Check(!!implicit.scene.tangents[0] &&
+                   Math.abs(implicit.scene.tangents[0].normal[0] - 1 / 3) < 1e-5 &&
+                   Math.abs(implicit.scene.tangents[0].normal[1] - 2 / 3) < 1e-5 &&
+                   Math.abs(implicit.scene.tangents[0].normal[2] - 2 / 3) < 1e-5,
                    "the implicit normal is the gradient");
         const paramPlot = this.plot3d([{
             equation: "X = (u - v^2, v^2/u, u/v), 1.2 <= u <= 2.8, 1.2 <= v <= 2.8"
         }], { range: { x: [-3, 3], y: [-3, 3], z: [0, 4] },
-              tangent: { of: 0, at: "2, 2", normal: true }, curve: null });
+              tangents: [{ of: 0, at: "2, 2", normal: true }], curves: [] });
         const paramDoc = this.doc();
         paramDoc.regions.push(paramPlot);
         this.engine.evaluateDocument(paramDoc);
         this.Eq(paramPlot.error, "");
-        const tp = paramPlot.scene.tangent;
+        const tp = paramPlot.scene.tangents[0];
         this.Check(!!tp && this.near(tp.at[0], -2, 1e-5) &&
                    this.near(tp.at[1], 2, 1e-5) && this.near(tp.at[2], 1, 1e-5),
                    "the parametric point is A = (−2, 2, 1): " +
@@ -10594,7 +10594,7 @@ class MathPaperTest extends Test {
         const offDomain = this.plot3d([{
             equation: "X = (u, v, u^2 + v^2), 0 <= u <= 1, 0 <= v <= 1"
         }], { range: { x: [0, 1], y: [0, 1], z: [0, 2] },
-              tangent: { of: 0, at: "2, 1" }, curve: null });
+              tangents: [{ of: 0, at: "2, 1" }], curves: [] });
         const offDomainDoc = this.doc();
         offDomainDoc.regions.push(offDomain);
         this.engine.evaluateDocument(offDomainDoc);
@@ -10602,7 +10602,7 @@ class MathPaperTest extends Test {
                    offDomain.error);
         const off = this.plot3d([{ equation: "x^2 + y^2 + z^2 = 9" }], {
             range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] },
-            tangent: { of: 0, at: "1, 2, 3" }, curve: null });
+            tangents: [{ of: 0, at: "1, 2, 3" }], curves: [] });
         const offDoc = this.doc();
         offDoc.regions.push(off);
         this.engine.evaluateDocument(offDoc);
@@ -10610,9 +10610,9 @@ class MathPaperTest extends Test {
         const mapped = Document.plot3dValue({
             type: "plot3d",
             surfaces: [{ equation: "" }, { equation: "z = x^2 + y^2" }],
-            tangent: { of: 1, at: "1, 1", normal: true } });
-        this.Eq(mapped.tangent.of, 0, "the tangent plane's surface index follows the kept list");
-        this.Eq(mapped.tangent.normal, true, "the normal flag is kept");
+            tangents: [{ of: 1, at: "1, 1", normal: true }] });
+        this.Eq(mapped.tangents[0].of, 0, "the tangent plane's surface index follows the kept list");
+        this.Eq(mapped.tangents[0].normal, true, "the normal flag is kept");
         this.Check(Plot3D.describe(explicit).some((line) => line.indexOf("tangent plane") >= 0) &&
                    Plot3D.describe(explicit).some((line) => line.indexOf("normal line") >= 0),
                    "the description names the tangent plane and normal line");
@@ -10623,7 +10623,7 @@ class MathPaperTest extends Test {
         const region = this.plot3d([{ equation: "z = 6 - x^2 - y^2" }],
                                    { range: { x: [-2, 2], y: [-2, 2], z: [-3, 7] },
                                      references: { translucent: true } });
-        region.curve = null;
+        region.curves = [];
         document.regions.push(region);
         this.engine.evaluateDocument(document);
         this.Eq(region.error, "");
@@ -10668,15 +10668,33 @@ class MathPaperTest extends Test {
          * curve or a tangent plane names its surface by position */
         const many = Document.plot3dValue({ type: "plot3d",
             surfaces: ["z = x", "z = y", "z = 1", "z = 2", "z = 3"].map((e) => ({ equation: e })),
-            curve: { of: [3, 4] }, tangent: { of: 4, at: "0, 0" } });
+            curves: [{ of: [3, 4] }], tangents: [{ of: 4, at: "0, 0" }] });
         this.Eq(many.surfaces.length, 5);
-        this.Eq(many.curve.of[1], 4);
-        this.Eq(many.tangent.of, 4);
+        this.Eq(many.curves[0].of[1], 4);
+        this.Eq(many.tangents[0].of, 4);
+        /* several curves and several tangent planes, each its own */
+        const twin = this.plot3d([{ equation: "z = x^2 + y^2" }, { equation: "z = 4" },
+                                  { equation: "x + y + z = 3" }],
+                                 { range: { x: [-3, 3], y: [-3, 3], z: [0, 6] },
+                                   curves: [{ of: [0, 1] }, { of: [0, 2], name: "D" }],
+                                   tangents: [{ of: 0, at: "1, 1" }, { of: 0, at: "-1, 1", normal: true }] });
+        this.Eq(twin.curves.length, 2);
+        this.Eq(twin.curves[0].name, "C");
+        this.Eq(twin.curves[1].name, "D");
+        this.Eq(twin.tangents.length, 2);
+        this.Eq(twin.tangents[1].label, "T2");
+        twin.scene = new Scene3D(twin).build();
+        this.Eq(twin.scene.groups.length, 2, "each curve is found on its own");
+        this.Eq(twin.scene.groups[1].name, "D");
+        this.Check(twin.scene.curves.every((c) => c.group === 0 || c.group === 1),
+                   "every chain says whose it is");
+        this.Eq(twin.scene.tangents.length, 2, "each tangent plane is built");
+        this.Eq(twin.scene.points.filter((q) => q.kind === "point").length, 2);
         /* a plane seen nearly edge on has no outline at all, suggestive or
          * not: its n·v is constant */
         const flat = this.doc();
         const plane = this.plot3d([{ equation: "z = 1" }], { range: { x: [-2, 2], y: [-2, 2], z: [0, 2] } });
-        plane.curve = null;
+        plane.curves = [];
         plane.view = { rotation: [80, 118] };
         flat.regions.push(plane);
         this.engine.evaluateDocument(flat);
@@ -10687,7 +10705,7 @@ class MathPaperTest extends Test {
         const bump = this.doc();
         const peak = this.plot3d([{ equation: "z = 3 exp(-(x^2 + y^2))" }],
                                  { range: { x: [-3, 3], y: [-3, 3], z: [0, 3] } });
-        peak.curve = null;
+        peak.curves = [];
         bump.regions.push(peak);
         this.engine.evaluateDocument(bump);
         const drawnPeak = new Plot3D(peak.scene, peak, {});
@@ -10810,7 +10828,7 @@ class MathPaperTest extends Test {
                    "a free view still reads");
 
         const plot = this.plot3d([{ equation: "z = x + y" }]);
-        plot.curve = null;
+        plot.curves = [];
         plot.page = 1; plot.x = 48; plot.y = 100; plot.width = 480; plot.height = 290;
         plot.view = Document.plot3dView({ projection: "cavalier", angle: 45, reduction: 0.5 });
         const document = this.doc();
@@ -10877,7 +10895,7 @@ class MathPaperTest extends Test {
         bumps.regions.push(this.plot3d(
             [{ equation: "z = 3 exp(-((x - 1)^2 + y^2)) - 2 exp(-((x + 1)^2 + (y - 1)^2))" }],
             { range: { x: [-3, 3], y: [-3, 3], z: [-2, 3] }, levels: { of: 0, critical: true } }));
-        bumps.regions[0].curve = null;
+        bumps.regions[0].curves = [];
         this.engine.evaluateDocument(bumps);
         this.Eq(bumps.regions[0].error, "");
         this.Check(Compiled.of(bumps.regions[0].scene.surfaces[0].pieces[0]) !== null,
@@ -10901,7 +10919,7 @@ class MathPaperTest extends Test {
         const document = this.doc();
         const region = this.plot3d([{ equation: "x^2 + y^2 + z^2 = 4" }],
             { range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] }, levels: { of: 0 } });
-        region.curve = null;
+        region.curves = [];
         document.regions.push(region);
         this.engine.evaluateDocument(document);
         this.Check(region.error.indexOf("level curves need a surface z = f(x, y)") >= 0, region.error);
@@ -11008,7 +11026,7 @@ class MathPaperTest extends Test {
             [{ equation: "X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))" },
              { equation: "x^2 + y^2 + z^2 = 4", translucent: true }],
             { range: { x: [0, 2.2], y: [0, 2.2], z: [0, 2.2] } });
-        region.curve = null;
+        region.curves = [];
         document.regions.push(region);
         this.engine.evaluateDocument(document);
         this.Eq(region.error, "");
@@ -11034,7 +11052,7 @@ class MathPaperTest extends Test {
         const wide = this.doc();
         const sheet = this.plot3d([{ equation: "X = (u, v, 1 + u/4), -5 <= u <= 5, -5 <= v <= 5" }],
                                   { range: { x: [-3, 3], y: [-3, 3], z: [0, 6] } });
-        sheet.curve = null;
+        sheet.curves = [];
         wide.regions.push(sheet);
         this.engine.evaluateDocument(wide);
         this.Eq(sheet.error, "");
@@ -11147,9 +11165,9 @@ class MathPaperTest extends Test {
             this.engine.evaluateDocument(d);
             return r.error;
         };
-        this.Check(errors([{ equation: "X = (u, v, u), 0 <= u <= v, 0 <= v <= 1" }], { curve: null })
+        this.Check(errors([{ equation: "X = (u, v, u), 0 <= u <= v, 0 <= v <= 1" }], { curves: [] })
                        .indexOf("two numbers") >= 0, "u between numbers");
-        this.Check(errors([{ equation: "X = (u, v, 2 m), 0 <= u <= 1, 0 <= v <= 1" }], { curve: null })
+        this.Check(errors([{ equation: "X = (u, v, 2 m), 0 <= u <= 1, 0 <= v <= 1" }], { curves: [] })
                        .indexOf("units") >= 0, "a unit");
     }
 
@@ -11170,7 +11188,7 @@ class MathPaperTest extends Test {
         const body = (equation, range, extra) => {
             const d = this.doc();
             const surface = { equation: equation, normal: "n" };
-            const r = this.plot3d([surface], { range: range, curve: null });
+            const r = this.plot3d([surface], { range: range, curves: [] });
             d.regions.push(r);
             this.engine.evaluateDocument(d);
             return r;
@@ -11297,7 +11315,7 @@ class MathPaperTest extends Test {
     testPlot3DPaths() {
         const scene = (paths, range) => {
             const d = this.doc();
-            const r = this.plot3d([{ equation: "x^2 + y^2 = 4" }], { range: range, curve: null, paths: paths });
+            const r = this.plot3d([{ equation: "x^2 + y^2 = 4" }], { range: range, curves: [], paths: paths });
             d.regions.push(r);
             this.engine.evaluateDocument(d);
             return r;
@@ -11338,7 +11356,7 @@ class MathPaperTest extends Test {
         this.Check(scene([{ label: "C", at: "(t, t, t)" }], { x: [-1, 1], y: [-1, 1], z: [-1, 1] })
                        .error.indexOf("0 <= t <= 2pi") >= 0, "no range");
         const d = this.doc();
-        const wrong = this.plot3d([{ equation: "X = (t, t, t), 0 <= t <= 1" }], { curve: null });
+        const wrong = this.plot3d([{ equation: "X = (t, t, t), 0 <= t <= 1" }], { curves: [] });
         d.regions.push(wrong);
         this.engine.evaluateDocument(d);
         this.Check(wrong.error.indexOf("Points and curves") >= 0, wrong.error);
@@ -11356,7 +11374,7 @@ class MathPaperTest extends Test {
     testPlot3DNormals() {
         const scene = (surfaces, range) => {
             const d = this.doc();
-            const r = this.plot3d(surfaces, { range: range, curve: null });
+            const r = this.plot3d(surfaces, { range: range, curves: [] });
             d.regions.push(r);
             this.engine.evaluateDocument(d);
             this.Eq(r.error, "");
@@ -11517,7 +11535,7 @@ class MathPaperTest extends Test {
             type: "plot3d", title: "Two surfaces",
             surfaces: [{ equation: "" }, { equation: "z = x", color: "#ff0000", domain: "disc" },
                        { equation: "z = -x", color: "red" }],
-            curve: { of: [1, 2], name: "", orientation: "sideways" },
+            curves: [{ of: [1, 2], name: "", orientation: "sideways" }],
             range: { x: [3, -3], y: [-1, 1], z: [0, 2] },
             panel: "elsewhere",
             references: { planes: "half", curvePoints: ["start", "middle"] }
@@ -11526,9 +11544,9 @@ class MathPaperTest extends Test {
         this.Eq(plot.surfaces[0].color, "#ff0000");
         this.Eq(plot.surfaces[0].domain, "disc");
         this.Eq(plot.surfaces[1].color, undefined);
-        this.Eq(plot.curve.of.join(","), "0,1");
-        this.Eq(plot.curve.name, "C");
-        this.Eq(plot.curve.orientation, "ccw");
+        this.Eq(plot.curves[0].of.join(","), "0,1");
+        this.Eq(plot.curves[0].name, "C");
+        this.Eq(plot.curves[0].orientation, "ccw");
         this.Eq(plot.range.x.join(","), "-3,3");
         this.Eq(plot.range.y.join(","), "-1,1");
         this.Eq(plot.panel, "projection");

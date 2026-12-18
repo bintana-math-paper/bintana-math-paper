@@ -874,6 +874,24 @@
                                 "Placeholder": "x, y  or  u, v",
                                 "Tooltip": "The point of tangency: x, y for an explicit surface, x, y, z on an implicit surface, or u, v on a parametric surface"
                               }
+                            },
+                            {
+                              "type": "Label",
+                              "name": "LblTangentName",
+                              "properties": {
+                                "Text": "Name",
+                                "VAlign": "Center"
+                              }
+                            },
+                            {
+                              "type": "TextBox",
+                              "name": "TangentName",
+                              "properties": {
+                                "AccessibleName": "Tangent plane name",
+                                "Placeholder": "T",
+                                "Width": 80,
+                                "HAlign": "Start"
+                              }
                             }
                           ]
                         },

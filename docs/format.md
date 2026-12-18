@@ -423,7 +423,7 @@ columns of the paper `(x, y)` (a line through the points, a dot on each) or
     { "equation": "x + y + z = 5", "label": "plane" },
     { "equation": "x^2/4 + y^2 = 2y", "label": "elliptic cylinder" }
   ],
-  "curve": { "of": [0, 1], "name": "γ", "orientation": "ccw" },
+  "curves": [{ "of": [0, 1], "name": "γ", "orientation": "ccw" }],
   "range": { "x": [-3, 3], "y": [-1, 3], "z": [0, 9] },
   "panel": "projection",
   "view": { "rotation": [64, 118] }
@@ -441,7 +441,7 @@ columns of the paper `(x, y)` (a line through the points, a dot on each) or
 | `surfaces[].normal` | string | none | `"n"` or `"-n"`: draw the surface's normal as arrows, n being X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; another value is none |
 | `surfaces[].g` | string | `""` | for a parametric surface, an equation in `x, y, z` whose G cuts the surfaces it crosses; in the dialog it follows the ranges as `; G = …` |
 | `surfaces[].translucent` | boolean | `false` | `true` to see through this surface; opaque, what it covers is dashed or faint.  An older paper's `references.translucent: true` is read as every surface's that does not say, and is not written back |
-| `curve` | object or null | `null` | `{ of, name, orientation, from, to }`: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]` |
+| `curves` | array | `[]` | `{ of, name, orientation, from, to }` each: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]`; a curve with no name is C, then D, E… |
 | `curve.name` | string | `"C"` | `_` makes a subscript, as in labels |
 | `curve.orientation` | string | `"ccw"` | `ccw` or `cw` seen from +z, for a closed curve |
 | `curve.from`, `curve.to` | string | `""` | `"x, y, z"` (each an expression in numbers and the paper's names): an open curve runs from one to the other and that stretch is stressed |
@@ -455,7 +455,7 @@ columns of the paper `(x, y)` (a line through the points, a dot on each) or
 | `levels.critical` | boolean | `false` | mark where ∇f = 0, as `max`, `min`, `saddle` (or `critical` when the Hessian cannot tell) |
 | `levels.gradientField` | boolean | `false` | draw a grid of ∇f arrows on the base plane |
 | `levels.boundary` | boolean | `false` | mark the critical points on the four edges of the range (Lagrange), as `max`, `min` (or `critical` when the second derivative cannot tell) |
-| `tangent` | object or null | `null` | `{ of, at, label, normal }`: a translucent tangent plane to `surfaces[of]` drawn with the point `P` marked; `at` is `"x, y"` for an explicit `z = f(x, y)`, `"x, y, z"` on an implicit surface, or `"u, v"` on a parametric surface; `label` defaults to `"T"`, and `normal: true` draws the normal line through `P` |
+| `tangents` | array | `[]` | `{ of, at, label, normal }` each: a translucent tangent plane to `surfaces[of]` drawn with its point marked (`P`, `P2`…); `at` is `"x, y"` for an explicit `z = f(x, y)`, `"x, y, z"` on an implicit surface, or `"u, v"` on a parametric surface; `label` defaults to `"T"`, then `"T2"`…, and `normal: true` draws the normal line through `P` |
 | `panel` | string | `"projection"` | `projection` (the curve on the xy plane), `cut-y0` (the plane y = 0), `levels` (the level curves on the xy plane; only with `levels`, otherwise `projection`) or `none`; a projection with no curve draws the level curves when there are some, otherwise no panel; the cut of surfaces z = f(x) with no y is titled as their projection on the xz plane; z in the cut is drawn at the figure's ratio |
 | `view` | object | automatic | `{ rotation: [rx, rz] }` in degrees: `rx` from the z axis (0–180), `rz` about it; or `{ projection: "cavalier", face, signs, angle, reduction }`: `face` is `front` (x–z true), `right` (y–z) or `top` (x–y), and `signs` is the octant, three `1`/`-1` for the x, y and z axes drawn towards the viewer, the right and the up (default `[1, 1, 1]`); a negative sign mirrors that axis, which keeps its name and puts its negative values on the other side.  `angle` (10–80°) and `reduction` (0.1–1) are read; the dialog writes 45° and the chosen 50/100 %.  `back`, `left` and `bottom` are read as the front/right/top faces with that depth sign, and an older `depth: "back"` as the front face with `signs: [1, -1, 1]` |
 
