@@ -103,8 +103,9 @@ export class ShortcutsForm extends Form {
             dlg.Body.Add(heading);
             const grid = new Grid();
             grid.Columns = 2;
-            grid.ColumnSpacing = 16;
-            grid.RowSpacing = 2;
+            grid.ColumnSpacing = 24;
+            grid.RowSpacing = 4;
+            grid.HExpand = true;
             for (let k = 0; k < sections[s][1].length; k++) {
                 const key = new Label();
                 key.Text = sections[s][1][k][0];
@@ -112,7 +113,9 @@ export class ShortcutsForm extends Form {
                 key.Style = "monospace";
                 const what = new Label();
                 what.Text = sections[s][1][k][1];
-                what.HAlign = "Start";
+                what.Wrap = true;
+                what.HAlign = "Fill";
+                what.HExpand = true;
                 grid.Add(key);
                 grid.Add(what);
             }

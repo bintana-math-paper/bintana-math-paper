@@ -6,8 +6,8 @@
     "Width": 760,
     "Height": 620,
     "Arrangement": "Vertical",
-    "Spacing": 8,
-    "Padding": 12
+    "Spacing": 12,
+    "Padding": 20
   },
   "children": [
     {

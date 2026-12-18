@@ -3,11 +3,11 @@
   "class": "ShortcutsForm",
   "properties": {
     "Text": "Keyboard shortcuts",
-    "Width": 620,
+    "Width": 680,
     "Height": 560,
     "Arrangement": "Vertical",
-    "Spacing": 8,
-    "Padding": 12
+    "Spacing": 12,
+    "Padding": 20
   },
   "children": [
     {
@@ -25,8 +25,8 @@
           "name": "Body",
           "properties": {
             "Arrangement": "Vertical",
-            "Spacing": 4,
-            "Margin": 4
+            "Spacing": 6,
+            "Margin": 14
           }
         }
       ]

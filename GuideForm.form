@@ -7,8 +7,8 @@
     "Height": 330,
     "Resizable": false,
     "Arrangement": "Vertical",
-    "Spacing": 10,
-    "Padding": 16
+    "Spacing": 12,
+    "Padding": 20
   },
   "children": [
     {
@@ -17,8 +17,9 @@
       "properties": {
         "Text": "Vertical guide at 100 mm",
         "Style": "heading",
-        "HAlign": "Start",
-        "Wrap": true
+        "HAlign": "Fill",
+        "Wrap": true,
+        "HExpand": true
       }
     },
     {
@@ -113,7 +114,8 @@
         "Text": "Move the guide to this position in mm from the page's left edge.",
         "Style": "dim-label",
         "Wrap": true,
-        "HAlign": "Start"
+        "HAlign": "Fill",
+        "HExpand": true
       }
     },
     {

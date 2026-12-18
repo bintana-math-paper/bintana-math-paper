@@ -1549,6 +1549,7 @@
               "properties": {
                 "Width": 100,
                 "Text": "OK",
+                "Style": "suggested-action",
                 "Default": true
               }
             }

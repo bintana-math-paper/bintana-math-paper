@@ -6,8 +6,8 @@
     "Width": 540,
     "Height": 470,
     "Arrangement": "Vertical",
-    "Spacing": 10,
-    "Padding": 16,
+    "Spacing": 12,
+    "Padding": 20,
     "Resizable": false
   },
   "children": [
@@ -26,7 +26,8 @@
       "properties": {
         "Text": "Reusable blocks saved from a paper.  Insert one at the crosshair, or under the last region.",
         "Wrap": true,
-        "HAlign": "Start"
+        "HAlign": "Fill",
+        "HExpand": true
       }
     },
     {
@@ -54,7 +55,8 @@
         "Text": "",
         "Style": "dim-label",
         "Wrap": true,
-        "HAlign": "Start"
+        "HAlign": "Fill",
+        "HExpand": true
       }
     },
     {

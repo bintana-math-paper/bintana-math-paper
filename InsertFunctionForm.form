@@ -88,8 +88,9 @@
       "name": "Description",
       "properties": {
         "Text": "",
-        "HAlign": "Start",
-        "Wrap": true
+        "HAlign": "Fill",
+        "Wrap": true,
+        "HExpand": true
       }
     },
     {

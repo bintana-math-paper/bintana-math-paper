@@ -4,136 +4,117 @@
   "properties": {
     "Text": "Table settings",
     "Width": 620,
-    "Height": 540,
-    "Resizable": false
+    "Height": 560,
+    "Resizable": false,
+    "Arrangement": "Vertical",
+    "Padding": 20,
+    "Spacing": 12
   },
   "children": [
     {
       "type": "Label",
       "name": "LblRows",
       "properties": {
-        "X": 14,
-        "Y": 14,
-        "Width": 58,
-        "Height": 24,
         "Text": "Rows",
-        "VAlign": "Center"
+        "VAlign": "Center",
+        "Style": "heading",
+        "HAlign": "Start"
       }
     },
     {
       "type": "TextEditor",
       "name": "RowsText",
       "properties": {
-        "X": 14,
-        "Y": 40,
-        "Width": 592,
-        "Height": 330,
         "Wrap": false,
         "Font": "Monospace 11",
         "AccessibleName": "Table rows",
-        "Style": "frame"
+        "Style": "frame",
+        "HExpand": true,
+        "VExpand": true
       }
     },
     {
       "type": "Label",
       "name": "LblRowsHint",
       "properties": {
-        "X": 14,
-        "Y": 376,
-        "Width": 592,
-        "Height": 24,
         "Text": "One row per line; separate the cells with |  (for example: Name | Mass | Speed)",
-        "Style": "dim-label"
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true
       }
     },
     {
-      "type": "CheckButton",
-      "name": "Header",
+      "type": "Panel",
+      "name": "Options",
       "properties": {
-        "X": 14,
-        "Y": 412,
-        "Width": 130,
-        "Height": 34,
-        "Text": "Header row",
-        "AccessibleName": "Header row"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "Borders",
-      "properties": {
-        "X": 150,
-        "Y": 412,
-        "Width": 110,
-        "Height": 34,
-        "Text": "Borders",
-        "AccessibleName": "Table borders"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblAlign",
-      "properties": {
-        "X": 14,
-        "Y": 458,
-        "Width": 58,
-        "Height": 24,
-        "Text": "Align",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "AlignList",
-      "properties": {
-        "X": 76,
-        "Y": 454,
-        "Width": 120,
-        "Height": 34,
-        "Items": [
-          "Left",
-          "Center",
-          "Right"
-        ],
-        "Index": 0,
-        "AccessibleName": "Table alignment"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblStyle",
-      "properties": {
-        "X": 220,
-        "Y": 458,
-        "Width": 58,
-        "Height": 24,
-        "Text": "Style",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "ComboBox",
-      "name": "StyleList",
-      "properties": {
-        "X": 282,
-        "Y": 454,
-        "Width": 180,
-        "Height": 34,
-        "Items": [
-          "Body"
-        ],
-        "Index": 0,
-        "AccessibleName": "Table text style"
-      }
+        "Arrangement": "Horizontal",
+        "Spacing": 12,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "CheckButton",
+          "name": "Header",
+          "properties": {
+            "Text": "Header row",
+            "AccessibleName": "Header row"
+          }
+        },
+        {
+          "type": "CheckButton",
+          "name": "Borders",
+          "properties": {
+            "Text": "Borders",
+            "AccessibleName": "Table borders"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblAlign",
+          "properties": {
+            "Text": "Align",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "AlignList",
+          "properties": {
+            "Items": [
+              "Left",
+              "Center",
+              "Right"
+            ],
+            "Index": 0,
+            "AccessibleName": "Table alignment"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblStyle",
+          "properties": {
+            "Text": "Style",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "StyleList",
+          "properties": {
+            "Items": [
+              "Body"
+            ],
+            "Index": 0,
+            "AccessibleName": "Table text style"
+          }
+        }
+      ]
     },
     {
       "type": "Panel",
       "name": "Buttons",
       "properties": {
-        "X": 366,
-        "Y": 496,
-        "Width": 240,
-        "Height": 34,
         "Arrangement": "Horizontal",
         "Spacing": 8,
         "HAlign": "End"
@@ -143,7 +124,6 @@
           "type": "Button",
           "name": "BtnCancel",
           "properties": {
-            "Width": 100,
             "Text": "Cancel",
             "Cancel": true
           }
@@ -152,9 +132,9 @@
           "type": "Button",
           "name": "BtnOk",
           "properties": {
-            "Width": 100,
             "Text": "OK",
-            "Default": true
+            "Default": true,
+            "Style": "suggested-action"
           }
         }
       ]

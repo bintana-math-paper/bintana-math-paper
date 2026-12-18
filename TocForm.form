@@ -6,8 +6,8 @@
     "Width": 440,
     "Height": 210,
     "Arrangement": "Vertical",
-    "Spacing": 10,
-    "Padding": 16,
+    "Spacing": 12,
+    "Padding": 20,
     "Resizable": false
   },
   "children": [
@@ -26,7 +26,8 @@
       "properties": {
         "Text": "The entries follow the title and every heading.  Leave the heading empty to hide it.",
         "Wrap": true,
-        "HAlign": "Start"
+        "HAlign": "Fill",
+        "HExpand": true
       }
     },
     {

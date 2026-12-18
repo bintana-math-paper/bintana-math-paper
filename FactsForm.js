@@ -37,6 +37,7 @@ export class FactsForm extends Form {
         dlg.BtnPlot.Visible = math && dlg.actions && dlg.actions.plot;
         dlg.Center();
         dlg.Show();
+        Timer.After(60, () => dlg.BtnClose.SetFocus());
         dlg.AnalysisView.Redraw();
         return dlg;
     }

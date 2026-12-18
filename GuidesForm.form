@@ -6,8 +6,8 @@
     "Width": 460,
     "Height": 400,
     "Arrangement": "Vertical",
-    "Spacing": 8,
-    "Padding": 16,
+    "Spacing": 12,
+    "Padding": 20,
     "Resizable": false
   },
   "children": [
@@ -18,7 +18,8 @@
         "Text": "Guides are screen-only helpers: the baseline grid and the custom lines are never printed.",
         "Style": "dim-label",
         "Wrap": true,
-        "HAlign": "Start"
+        "HAlign": "Fill",
+        "HExpand": true
       }
     },
     {
@@ -79,7 +80,8 @@
         "Text": "No custom guides. Add vertical or horizontal guides from View > Guides.",
         "Style": "dim-label",
         "Wrap": true,
-        "HAlign": "Start"
+        "HAlign": "Fill",
+        "HExpand": true
       }
     },
     {

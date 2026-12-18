@@ -4,235 +4,220 @@
   "properties": {
     "Text": "Image settings",
     "Width": 620,
-    "Height": 430,
-    "Resizable": false
+    "Height": 280,
+    "Resizable": false,
+    "Arrangement": "Vertical",
+    "Padding": 20,
+    "Spacing": 14
   },
   "children": [
     {
       "type": "Label",
       "name": "Natural",
       "properties": {
-        "X": 14,
-        "Y": 14,
-        "Width": 580,
-        "Height": 24,
         "Text": "",
         "Style": "dim-label",
-        "VAlign": "Center"
+        "VAlign": "Center",
+        "HAlign": "Fill",
+        "HExpand": true,
+        "Wrap": true
       }
+    },
+    {
+      "type": "Grid",
+      "name": "Fields",
+      "properties": {
+        "Columns": 2,
+        "RowSpacing": 10,
+        "ColumnSpacing": 14,
+        "HExpand": true
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblCrop",
+          "properties": {
+            "Text": "Crop (px)",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Panel",
+          "name": "CropRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Start"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblX",
+              "properties": {
+                "Text": "X",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "CropX",
+              "properties": {
+                "Text": "0",
+                "AccessibleName": "Crop left",
+                "Width": 70,
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "Label",
+              "name": "LblY",
+              "properties": {
+                "Text": "Y",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "CropY",
+              "properties": {
+                "Text": "0",
+                "AccessibleName": "Crop top",
+                "Width": 70,
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "Label",
+              "name": "LblW",
+              "properties": {
+                "Text": "W",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "CropW",
+              "properties": {
+                "Text": "0",
+                "AccessibleName": "Crop width",
+                "Width": 70,
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "Label",
+              "name": "LblH",
+              "properties": {
+                "Text": "H",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "CropH",
+              "properties": {
+                "Text": "0",
+                "AccessibleName": "Crop height",
+                "Width": 70,
+                "HAlign": "Start"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Label",
+          "name": "LblSize",
+          "properties": {
+            "Text": "Display",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Panel",
+          "name": "DisplayRow",
+          "properties": {
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "Start"
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "LblIW",
+              "properties": {
+                "Text": "W",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "ImgWidth",
+              "properties": {
+                "Text": "0",
+                "AccessibleName": "Display width",
+                "Width": 70,
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "Label",
+              "name": "LblIH",
+              "properties": {
+                "Text": "H",
+                "VAlign": "Center"
+              }
+            },
+            {
+              "type": "TextBox",
+              "name": "ImgHeight",
+              "properties": {
+                "Text": "0",
+                "AccessibleName": "Display height",
+                "Width": 70,
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "CheckButton",
+              "name": "Keep",
+              "properties": {
+                "Text": "Keep proportions",
+                "Active": true,
+                "AccessibleName": "Keep image proportions"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Label",
+          "name": "LblAlt",
+          "properties": {
+            "Text": "Alt text",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "AltText",
+          "properties": {
+            "AccessibleName": "Alternative text",
+            "HExpand": true
+          }
+        }
+      ]
     },
     {
       "type": "Label",
-      "name": "LblCrop",
+      "name": "Spacer",
       "properties": {
-        "X": 14,
-        "Y": 50,
-        "Width": 90,
-        "Height": 24,
-        "Text": "Crop (px)",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblX",
-      "properties": {
-        "X": 14,
-        "Y": 84,
-        "Width": 24,
-        "Height": 30,
-        "Text": "X",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "CropX",
-      "properties": {
-        "X": 42,
-        "Y": 84,
-        "Width": 90,
-        "Height": 34,
-        "Text": "0",
-        "AccessibleName": "Crop left"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblY",
-      "properties": {
-        "X": 150,
-        "Y": 84,
-        "Width": 24,
-        "Height": 30,
-        "Text": "Y",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "CropY",
-      "properties": {
-        "X": 178,
-        "Y": 84,
-        "Width": 90,
-        "Height": 34,
-        "Text": "0",
-        "AccessibleName": "Crop top"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblW",
-      "properties": {
-        "X": 286,
-        "Y": 84,
-        "Width": 24,
-        "Height": 30,
-        "Text": "W",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "CropW",
-      "properties": {
-        "X": 314,
-        "Y": 84,
-        "Width": 90,
-        "Height": 34,
-        "Text": "0",
-        "AccessibleName": "Crop width"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblH",
-      "properties": {
-        "X": 422,
-        "Y": 84,
-        "Width": 24,
-        "Height": 30,
-        "Text": "H",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "CropH",
-      "properties": {
-        "X": 450,
-        "Y": 84,
-        "Width": 90,
-        "Height": 34,
-        "Text": "0",
-        "AccessibleName": "Crop height"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblSize",
-      "properties": {
-        "X": 14,
-        "Y": 142,
-        "Width": 90,
-        "Height": 24,
-        "Text": "Display",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblIW",
-      "properties": {
-        "X": 14,
-        "Y": 176,
-        "Width": 24,
-        "Height": 30,
-        "Text": "W",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "ImgWidth",
-      "properties": {
-        "X": 42,
-        "Y": 176,
-        "Width": 100,
-        "Height": 34,
-        "Text": "0",
-        "AccessibleName": "Display width"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblIH",
-      "properties": {
-        "X": 160,
-        "Y": 176,
-        "Width": 24,
-        "Height": 30,
-        "Text": "H",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "ImgHeight",
-      "properties": {
-        "X": 188,
-        "Y": 176,
-        "Width": 100,
-        "Height": 34,
-        "Text": "0",
-        "AccessibleName": "Display height"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "Keep",
-      "properties": {
-        "X": 314,
-        "Y": 176,
-        "Width": 180,
-        "Height": 34,
-        "Text": "Keep proportions",
-        "Active": true,
-        "AccessibleName": "Keep image proportions"
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblAlt",
-      "properties": {
-        "X": 14,
-        "Y": 234,
-        "Width": 90,
-        "Height": 24,
-        "Text": "Alt text",
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "TextBox",
-      "name": "AltText",
-      "properties": {
-        "X": 110,
-        "Y": 230,
-        "Width": 480,
-        "Height": 34,
-        "AccessibleName": "Alternative text"
+        "Text": "",
+        "VExpand": true
       }
     },
     {
       "type": "Panel",
       "name": "Buttons",
       "properties": {
-        "X": 366,
-        "Y": 380,
-        "Width": 240,
-        "Height": 34,
         "Arrangement": "Horizontal",
         "Spacing": 8,
         "HAlign": "End"
@@ -242,7 +227,6 @@
           "type": "Button",
           "name": "BtnCancel",
           "properties": {
-            "Width": 100,
             "Text": "Cancel",
             "Cancel": true
           }
@@ -251,9 +235,9 @@
           "type": "Button",
           "name": "BtnOk",
           "properties": {
-            "Width": 100,
             "Text": "OK",
-            "Default": true
+            "Default": true,
+            "Style": "suggested-action"
           }
         }
       ]

@@ -553,7 +553,8 @@
               "properties": {
                 "Text": "These values are written into the exported PDF as its title, author, subject and keywords.",
                 "Style": "dim-label",
-                "Wrap": true
+                "Wrap": true,
+                "HExpand": true
               }
             },
             {
@@ -643,7 +644,8 @@
               "properties": {
                 "Text": "A mark across every page, on the sheet and in the exported PDF, under the writing. {title}, {page} and {pages} are replaced as in the header.",
                 "Style": "dim-label",
-                "Wrap": true
+                "Wrap": true,
+                "HExpand": true
               }
             },
             {
@@ -782,7 +784,7 @@
       "name": "Buttons",
       "properties": {
         "Arrangement": "Horizontal",
-        "Spacing": 10,
+        "Spacing": 8,
         "HAlign": "End"
       },
       "children": [
