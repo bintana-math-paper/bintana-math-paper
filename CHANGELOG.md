@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Plots of columns: `(x, y)` and `points (x, y)`.**  A plot line of two
+  of the paper's columns -- ranges, vectors, a vector defined by its
+  elements -- draws a line through the points with a dot on each, or the
+  dots alone, beside any other curve: Euler's method by hand next to the
+  exact solution.
 - **Vectors defined element by element, and recurrences.**  `y[1] := 1`
   and `y[i + 1] := y[i] + h*(x[i] + y[i])` over `i := 1..4` define y in
   the paper's order, each element reading those before it: Euler's method

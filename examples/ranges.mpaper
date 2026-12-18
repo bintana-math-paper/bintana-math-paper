@@ -1,0 +1,137 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Ranges, indices and recurrences",
+  "author": "Bintana Math Papper",
+  "subject": "Ranges, element-wise definitions and plots of columns",
+  "keywords": "range, index, recurrence, Euler",
+  "precision": 10,
+  "regions": [
+    {
+      "type": "text",
+      "style": "title",
+      "source": "Ranges, indices and recurrences"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "A **range** is a column of values: $x := 0, 0.25..1$ runs from 0 to 1 in steps of 0.25 (the second value sets the step), $i := 1..4$ in steps of 1.  A formula that uses a range is worked out once per value, so it answers a table."
+    },
+    {
+      "type": "math",
+      "source": "x := 0, 0.25..1"
+    },
+    {
+      "type": "math",
+      "source": "f(t) := t^2 - 1"
+    },
+    {
+      "type": "math",
+      "source": "[x, f(x)] ="
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "An **index** takes one element, counted from 1: $x[2]$ is the second value.  Inside an index and in a function of vectors (mean, max, dimension) a range is the whole column."
+    },
+    {
+      "type": "math",
+      "source": "x[2] ="
+    },
+    {
+      "type": "math",
+      "source": "mean(f(x)) ="
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "source": "Euler's method by hand"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "A vector can be **defined element by element**, in the paper's order.  For y′ = x + y with y(0) = 1 and a step h, Euler's method is y₁ = 1 and yᵢ₊₁ = yᵢ + h·(xᵢ + yᵢ): written with a range, each element reads the one before it."
+    },
+    {
+      "type": "math",
+      "source": "h := 0.25"
+    },
+    {
+      "type": "math",
+      "source": "i := 1..4"
+    },
+    {
+      "type": "math",
+      "source": "y[1] := 1"
+    },
+    {
+      "type": "math",
+      "source": "y[i + 1] := y[i] + h*(x[i] + y[i])"
+    },
+    {
+      "type": "math",
+      "source": "[x, y] ="
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "The last element is what the worked operation euler answers, and the exact solution y = 2eˣ − x − 1 shows how far the steps fall behind."
+    },
+    {
+      "type": "math",
+      "source": "euler(x + y, 0, 1, 1, 4) ="
+    },
+    {
+      "type": "math",
+      "source": "Y(t) := 2 exp(t) - t - 1"
+    },
+    {
+      "type": "math",
+      "source": "Y(1) - y[5] ="
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "A plot line $(x, y)$ with no parameter range draws two columns of the paper, a line through the points with a dot on each; **points** (x, y) draws the dots alone."
+    },
+    {
+      "type": "plot",
+      "expression": "(x, y)\n2 exp(x) - x - 1",
+      "xmin": 0,
+      "xmax": 1,
+      "labels": "Euler, h = 0.25, exact solution",
+      "legend": "top-left",
+      "xlabel": "x",
+      "ylabel": "y"
+    },
+    {
+      "type": "text",
+      "style": "heading",
+      "source": "A recurrence of its own"
+    },
+    {
+      "type": "text",
+      "rich": true,
+      "source": "Fibonacci's numbers read the two before them."
+    },
+    {
+      "type": "math",
+      "source": "F[1] := 1"
+    },
+    {
+      "type": "math",
+      "source": "F[2] := 1"
+    },
+    {
+      "type": "math",
+      "source": "n := 3..15"
+    },
+    {
+      "type": "math",
+      "source": "F[n] := F[n - 1] + F[n - 2]"
+    },
+    {
+      "type": "math",
+      "source": "F[15] ="
+    }
+  ]
+}

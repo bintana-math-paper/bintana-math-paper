@@ -104,7 +104,9 @@ solve-block and symbolic diagnostics are still being translated.  The
   written.  The
   `physics-sampler.mpaper` example is a seven-problem tour of a first physics
   course, with drawings, live graphs and an English text; `inline-math.mpaper`
-  is a one-page tour of `$…$` in paragraphs, headings, lists and colours.
+  is a one-page tour of `$…$` in paragraphs, headings, lists and colours;
+  `ranges.mpaper` puts ranges, indices, Euler's method by hand and its plot
+  beside the exact solution together.
 - A **sidebar with three tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Multivariable, Matrix, Functions,
   Units, Greek, Graph, Boolean, Programming, Symbolic), built from `Catalog`; a
@@ -1083,8 +1085,13 @@ backwards), `r = 1 + cos(θ), 0 <= θ <= 2pi` (polar), `x^2 + 4y^2 = 4`
 (implicit), `x^2 + 4y^2 = C, C = 1, 2, 4` (a family), `x^2 + y^2 <= 4,
 y >= x` (a region, shaded where every inequality holds, its edge dashed where
 one is strict, as the natural domain of a function or an integration region
-is drawn), and `field (2y - x, x) through (1, 0), (0, 1)` (a direction field
-and its field lines through those points, oriented by the field).  A plot
+is drawn), `field (2y - x, x) through (1, 0), (0, 1)` (a direction field
+and its field lines through those points, oriented by the field), and
+`(x, y)` with no parameter range: two columns of the paper (ranges, vectors,
+a vector defined by its elements), a line through the points with a dot on
+each, or the dots alone with `points (x, y)`, so Euler's method by hand is
+drawn beside the exact solution.  The columns are in SI and of one length;
+the x range is still the plot's own.  A plot
 with a region has **Iterated integral** in its context menu: **Integrate in
 y first (dy dx)** or **Integrate in x first (dx dy)** reads that region's
 bounds off the inequalities (splitting into bands or several outer intervals

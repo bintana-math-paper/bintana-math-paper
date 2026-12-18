@@ -1994,8 +1994,8 @@ msgstr "Una columna, o varias separadas por comas para una gráfica de varias se
 msgid "One column, or several separated by commas for multiple regression"
 msgstr "Una columna, o varias separadas por comas para regresión múltiple"
 
-msgid "One curve per tab: y = f(x), (x(t), y(t)), r = f(θ), F(x, y) = 0, an inequality, or field (P, Q)."
-msgstr "Una curva por pestaña: y = f(x), (x(t), y(t)), r = f(θ), F(x, y) = 0, una desigualdad o campo (P, Q)."
+msgid "One curve per tab: y = f(x), (x(t), y(t)), r = f(θ), F(x, y) = 0, an inequality, field (P, Q), or (x, y) of two columns."
+msgstr "Una curva por pestaña: y = f(x), (x(t), y(t)), r = f(θ), F(x, y) = 0, una desigualdad, campo (P, Q) o (x, y) de dos columnas."
 
 msgid "One event per line: y - 0.5, down: y - 0.9, or record: y - 0.5 to mark a crossing without stopping."
 msgstr "Un evento por línea: y - 0.5, down: y - 0.9, o record: y - 0.5 para marcar un cruce sin detenerse."
@@ -6944,3 +6944,9 @@ msgstr "{0}[{1}] no está definido"
 
 msgid "{0}[{1}] is used before it is defined"
 msgstr "{0}[{1}] se usa antes de estar definido"
+
+msgid "a plot's points are two columns of values"
+msgstr "los puntos de un gráfico son dos columnas de valores"
+
+msgid "({0}, {1}) needs two columns of one length: {2} and {3}"
+msgstr "({0}, {1}) necesita dos columnas del mismo largo: {2} y {3}"

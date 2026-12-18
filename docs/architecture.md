@@ -1329,6 +1329,12 @@ A small expression parser for the linear source:
   and a matrix as an element are `elements` errors, final
   (`Engine.numericErrors`).  `MathLayout.signatureBox` draws the left side
   as a subscript; in 2D `]` selects the whole element and `:` defines it;
+- a plot line `(x, y)` with no parameter range is `Plane.classify`'s `data`
+  (`points (x, y)` without the line): `Engine.columnPoints` reads both
+  columns with `Numeric.column` (a range, a vector, a formula over ranges,
+  in SI) and `Plane.drawGeometry` draws a dot on each point.  A worker has
+  no paper's vectors, so such a plot is the window's (`Compiled.unresolved`
+  in `Plane.geometry`, then `Plane.work` answers `{ window: true }`);
 - a relation written before its expression (`≈ 6.283×10^2 mm`) is a `unary`
   with that sign, which is how an approximate result is drawn from its text;
   it has the precedence of a relation, and a sign keeps its own;

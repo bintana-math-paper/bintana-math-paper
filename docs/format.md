@@ -408,7 +408,9 @@ the curves their names, falling back to the expression text.  A line is read
 by its shape: a graph `y = f(x)` or `x = g(y)`, a parametric curve
 `(x(t), y(t)), a <= t <= b`, a polar curve `r = f(θ), a <= θ <= b`, an implicit
 curve `F(x, y) = G(x, y)`, a family `F(x, y) = C, C = 1, 2, 4`, a region given
-by inequalities, or a field `field (P, Q)` with `through (x0, y0), …`.
+by inequalities, a field `field (P, Q)` with `through (x0, y0), …`, or two
+columns of the paper `(x, y)` (a line through the points, a dot on each) or
+`points (x, y)` (the dots).
 
 ### `plot3d`
 

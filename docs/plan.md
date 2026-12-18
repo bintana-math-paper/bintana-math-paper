@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (284 tests).
+- a widget-free `lib/mathpaper` with a console test suite (285 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -778,7 +778,7 @@ selected, like an inserted derivation.
   stops at the first seed.  A noisy decreasing logistic table drops from sse
   31.9 to 8.41.
 
-### 7. Ranges and indices (phases 1 to 3 done)
+### 7. Ranges and indices (done)
 
 **Goal:** tables of values and recurrences written the way a course writes
 them, Mathcad's range variables on the paper's vectors.
@@ -802,7 +802,9 @@ subscript, because `v_0` is already a name with a literal subscript.
   acceptance holds: Euler by hand ends where `euler(…)` does.  A formula
   that mixes an element with a worked operation is not answered yet:
   Numeric does not know the operation and GiAC is not given the vector.
-- Phase 4: an X-Y plot of two vectors, as points or a line.
+- Done (phase 4): an X-Y plot line `(x, y)` of two columns, a line
+  through the points with a dot on each, or `points (x, y)` the dots
+  (`testPlotColumns`).  The x range stays the plot's own.
 
 **Acceptance:** Euler's method written by hand over a range gives the same
 table as `euler(…)`.

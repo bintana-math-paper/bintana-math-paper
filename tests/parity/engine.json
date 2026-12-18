@@ -4008,6 +4008,136 @@
       },
       "source": "mag = -(-10 cm)/(5 cm) ="
     },
+    "examples/ranges.mpaper#2": {
+      "result": "[0; 0.25; 0.5; 0.75; 1]",
+      "error": "",
+      "linear": "[0; 0.25; 0.5; 0.75; 1]",
+      "source": "x := 0, 0.25..1"
+    },
+    "examples/ranges.mpaper#3": {
+      "result": "",
+      "error": "",
+      "source": "f(t) := t^2 - 1"
+    },
+    "examples/ranges.mpaper#4": {
+      "result": "[0  −1; 0.25  −0.9375; 0.5  −0.75; 0.75  −0.4375; 1  0]",
+      "error": "",
+      "linear": "[0 - 1; 0.25 - 0.9375; 0.5 - 0.75; 0.75 - 0.4375; 1 0]",
+      "source": "[x, f(x)] ="
+    },
+    "examples/ranges.mpaper#6": {
+      "result": "0.25",
+      "error": "",
+      "linear": "0.25",
+      "si": {
+        "value": 0.25,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "x[2] ="
+    },
+    "examples/ranges.mpaper#7": {
+      "result": "−0.625",
+      "error": "",
+      "linear": "-0.625",
+      "si": {
+        "value": -0.625,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "mean(f(x)) ="
+    },
+    "examples/ranges.mpaper#10": {
+      "result": "0.25",
+      "error": "",
+      "linear": "0.25",
+      "si": {
+        "value": 0.25,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "h := 0.25"
+    },
+    "examples/ranges.mpaper#11": {
+      "result": "[1; 2; 3; 4]",
+      "error": "",
+      "linear": "[1; 2; 3; 4]",
+      "source": "i := 1..4"
+    },
+    "examples/ranges.mpaper#12": {
+      "result": "[1; 1.25; 1.625; 2.15625; 2.8828125]",
+      "error": "",
+      "linear": "[1; 1.25; 1.625; 2.15625; 2.8828125]",
+      "source": "y[1] := 1"
+    },
+    "examples/ranges.mpaper#13": {
+      "result": "[1; 1.25; 1.625; 2.15625; 2.8828125]",
+      "error": "",
+      "linear": "[1; 1.25; 1.625; 2.15625; 2.8828125]",
+      "source": "y[i + 1] := y[i] + h*(x[i] + y[i])"
+    },
+    "examples/ranges.mpaper#14": {
+      "result": "[0  1; 0.25  1.25; 0.5  1.625; 0.75  2.15625; 1  2.8828125]",
+      "error": "",
+      "linear": "[0 1; 0.25 1.25; 0.5 1.625; 0.75 2.15625; 1 2.8828125]",
+      "source": "[x, y] ="
+    },
+    "examples/ranges.mpaper#16": {
+      "result": "2.8828125",
+      "error": "",
+      "linear": "2.8828125",
+      "si": {
+        "value": 2.8828125,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "euler(x + y, 0, 1, 1, 4) ="
+    },
+    "examples/ranges.mpaper#17": {
+      "result": "",
+      "error": "",
+      "source": "Y(t) := 2 exp(t) - t - 1"
+    },
+    "examples/ranges.mpaper#18": {
+      "result": "0.5537511569",
+      "error": "",
+      "linear": "0.5537511569",
+      "si": {
+        "value": 0.5537511569,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "Y(1) - y[5] ="
+    },
+    "examples/ranges.mpaper#23": {
+      "result": "[1; 1; 2; 3; 5; 8; 13; 21; 34; 55; 89; 144; 233; 377; 610]",
+      "error": "",
+      "linear": "[1; 1; 2; 3; 5; 8; 13; 21; 34; 55; 89; 144; 233; 377; 610]",
+      "source": "F[1] := 1"
+    },
+    "examples/ranges.mpaper#24": {
+      "result": "[1; 1; 2; 3; 5; 8; 13; 21; 34; 55; 89; 144; 233; 377; 610]",
+      "error": "",
+      "linear": "[1; 1; 2; 3; 5; 8; 13; 21; 34; 55; 89; 144; 233; 377; 610]",
+      "source": "F[2] := 1"
+    },
+    "examples/ranges.mpaper#25": {
+      "result": "[3; 4; 5; 6; 7; 8; 9; 10; 11; 12; 13; 14; 15]",
+      "error": "",
+      "linear": "[3; 4; 5; 6; 7; 8; 9; 10; 11; 12; 13; 14; 15]",
+      "source": "n := 3..15"
+    },
+    "examples/ranges.mpaper#26": {
+      "result": "[1; 1; 2; 3; 5; 8; 13; 21; 34; 55; 89; 144; 233; 377; 610]",
+      "error": "",
+      "linear": "[1; 1; 2; 3; 5; 8; 13; 21; 34; 55; 89; 144; 233; 377; 610]",
+      "source": "F[n] := F[n - 1] + F[n - 2]"
+    },
+    "examples/ranges.mpaper#27": {
+      "result": "610",
+      "error": "",
+      "linear": "610",
+      "si": {
+        "value": 610,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "F[15] ="
+    },
     "templates/ode.mpaper#2": {
       "result": "y(2) = 0.1353352979",
       "error": "",

@@ -585,6 +585,46 @@ class MathPaperTest extends Test {
         this.Eq(Engine.redefinitions(document).length, 0, "y[1] and y[i + 1] are one y");
     }
 
+    /* A plot of two columns: (x, y) is a line through the paper's points
+     * with a dot on each, points (x, y) the dots; a parametric curve keeps
+     * its range; the columns come from the window's pass, and a worker
+     * hands such a plot back. */
+    testPlotColumns() {
+        const kind = (line) => Plane.classify(line).kind;
+        this.Eq(kind("(x, y)"), "data");
+        this.Eq(Plane.classify("points (x, x + 1)").line, false);
+        this.Eq(kind("(cos(t), sin(t)), 0 <= t <= 2pi"), "parametric");
+        const document = this.doc();
+        for (const s of ["h := 0.25", "x := 0, h..1", "i := 1..4", "y[1] := 1",
+                         "y[i + 1] := y[i] + h*(x[i] + y[i])", "w := [1, 2]"])
+            this.math(document, s);
+        this.engine.evaluateDocument(document);
+        const layout = Plane.layout(400, 300, this.engine, ["(x, y)", "points (x, x^2)", "2 exp(x) - x - 1"],
+                                    0, 1, "", "", {});
+        this.Eq(layout.errors.length, 0, JSON.stringify(layout.errors));
+        const euler = layout.geometry[0].lines[0];
+        this.Eq(euler.points.length, 5);
+        this.Eq(euler.dots.length, 5);
+        this.Eq(euler.points[4][1], 2.8828125);
+        this.Eq(layout.geometry[1].lines[0].points.length, 0, "points draw no line");
+        this.Eq(layout.geometry[1].lines[0].dots[2][1], 0.25);
+        this.Check(layout.box.y[1] >= 2.8828125, "the y range holds the points");
+        const short = Plane.layout(400, 300, this.engine, ["(x, w)"], 0, 1, "", "", {});
+        this.Eq(short.errors[0], "(x, w) needs two columns of one length: 5 and 2");
+        Compiled.unresolved = false;
+        Plane.geometry(Plane.classify("(x, y)"), { x: [0, 1], y: [0, 3] },
+                       { sample() { return []; } });
+        this.Check(Compiled.unresolved, "a worker hands a plot of columns to the window");
+        Compiled.unresolved = false;
+        const request = Plane.request(400, 300, ["(x, y)"], 0, 1, "", "", {});
+        const saved = Compiled.functions;
+        const answer = Plane.work(JSON.parse(JSON.stringify(request)));
+        Compiled.functions = saved;
+        Compiled.constants = null;
+        Compiled.unresolved = false;
+        this.Check(answer.window === true, JSON.stringify(answer).slice(0, 80));
+    }
+
     /* GiAC's path reads a letter as the numeric one does: `5 * t` is five
      * times the name t (only `5 t` is five tonnes), and `2t` in a function
      * of t is twice its parameter, so k(t) and a dsolve solution in t are

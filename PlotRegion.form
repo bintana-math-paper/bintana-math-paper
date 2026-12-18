@@ -114,7 +114,7 @@
           "type": "Label",
           "name": "KindsHint",
           "properties": {
-            "Text": "One curve per tab: y = f(x), (x(t), y(t)), r = f(θ), F(x, y) = 0, an inequality, or field (P, Q).",
+            "Text": "One curve per tab: y = f(x), (x(t), y(t)), r = f(θ), F(x, y) = 0, an inequality, field (P, Q), or (x, y) of two columns.",
             "Style": "dim-label",
             "HAlign": "Start",
             "HExpand": true,

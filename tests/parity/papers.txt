@@ -9,6 +9,7 @@ examples/odes.mpaper
 examples/parametric-surfaces.mpaper
 examples/physics-sampler.mpaper
 examples/plane.mpaper
+examples/ranges.mpaper
 templates/blank.mpaper
 templates/data.mpaper
 templates/ode.mpaper
