@@ -7175,3 +7175,15 @@ msgstr "El corte de las superficies con el plano y = 0, dibujado junto a la figu
 
 msgid "The curves on the xy plane, drawn beside the figure."
 msgstr "Las curvas en el plano xy, dibujadas junto a la figura."
+
+msgid "From the paper…"
+msgstr "Del papel…"
+
+msgid "From the paper"
+msgstr "Del papel"
+
+msgid "An equation from the paper"
+msgstr "Una ecuación del papel"
+
+msgid "The equations and functions of two variables already written in the paper"
+msgstr "Las ecuaciones y funciones de dos variables ya escritas en el papel"

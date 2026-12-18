@@ -30,9 +30,10 @@ export class Plot3DForm extends Form {
     /* What a surface without a colour of its own is drawn in (Scene3D's). */
     static get palette() { return ["#3584e4", "#e5a50a", "#2ec27e", "#813d9c"]; }
 
-    static edit(region, onChanged) {
+    static edit(region, document, onChanged) {
         const dlg = new Plot3DForm();
         dlg.region = region;
+        dlg.known = Document.surfaceCandidates(document);
         dlg.onChanged = onChanged;
         dlg.Modal = true;
         dlg.pending = 0;
@@ -234,6 +235,12 @@ export class Plot3DForm extends Form {
             this.SurfNormal.Index = item.normal === "n" ? 1 : item.normal === "-n" ? 2 : 0;
             this.SurfColor.Value = item.color || Plot3DForm.palette[surfaces.indexOf(item) % 4];
             this.SurfSee.Active = item.translucent;
+            /* the equations the paper already has, but the one it is */
+            const known = (this.known || []).filter((text) => text !== item.equation.trim());
+            this.pick = known;
+            this.LblSurfPick.Visible = this.SurfPick.Visible = known.length > 0;
+            this.SurfPick.Items = [Locale.Text("From the paper…")].concat(known);
+            this.SurfPick.Index = 0;
             break;
         case "point":
             this.PointLabel.Text = item.label;
@@ -675,6 +682,13 @@ export class Plot3DForm extends Form {
 
     /* every field of an object edits the selected one */
     SurfEq_Change()        { this.edit(); }
+    SurfPick_Select() {
+        if (this.loading || this.SurfPick.Index < 1)
+            return;
+        this.SurfEq.Text = this.pick[this.SurfPick.Index - 1];
+        this.edit();
+        this.show();
+    }
     SurfLabel_Change()     { this.edit(); }
     SurfDomain_Select()    { this.edit(); }
     SurfNormal_Select()    { this.edit(); }

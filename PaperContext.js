@@ -1368,7 +1368,7 @@ export class PaperContext {
         }
         if (region.type === "plot3d") {
             form.flushEdits();
-            Plot3DForm.edit(region, () => {
+            Plot3DForm.edit(region, form.file.document, () => {
                 if (!changed()) {
                     form.updateSelectionInfo();
                     form.updateStatus();

@@ -228,6 +228,29 @@
                                 },
                                 {
                                   "type": "Label",
+                                  "name": "LblSurfPick",
+                                  "properties": {
+                                    "Text": "From the paper",
+                                    "VAlign": "Center",
+                                    "Visible": false
+                                  }
+                                },
+                                {
+                                  "type": "ComboBox",
+                                  "name": "SurfPick",
+                                  "properties": {
+                                    "Items": [
+                                      "From the paper…"
+                                    ],
+                                    "Index": 0,
+                                    "AccessibleName": "An equation from the paper",
+                                    "HExpand": true,
+                                    "Visible": false,
+                                    "Tooltip": "The equations and functions of two variables already written in the paper"
+                                  }
+                                },
+                                {
+                                  "type": "Label",
                                   "name": "LblSurfLabel",
                                   "properties": {
                                     "Text": "Label",

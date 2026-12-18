@@ -2552,6 +2552,23 @@ function* phasePlot3d(form) {
           dlg.PreviewStatus.Text);
     if (!dlg.data || !dlg.data.scene) return;
     /* the dialog edits a list: pick S2, then add a curve and a tangent plane */
+    dlg.Objects.Index = 0;
+    dlg.Objects.Emit("Select");
+    check("a paper with no equations offers none", dlg.SurfPick.Visible === false,
+          String(dlg.SurfPick.Visible));
+    dlg.known = ["z = x^2 - y^2"];
+    dlg.show();
+    check("the paper's equations are offered", dlg.SurfPick.Visible === true &&
+          dlg.SurfPick.Items.length === 2, JSON.stringify(dlg.SurfPick.Items));
+    dlg.SurfPick.Index = 1;
+    dlg.SurfPick.Emit("Select");
+    check("picking one writes it as the equation",
+          dlg.items.filter((item) => item.kind === "surface")[0].equation === "z = x^2 - y^2",
+          dlg.SurfEq.Text);
+    dlg.SurfEq.Text = "z = sqrt(x^2 + y^2)";
+    dlg.SurfEq.Emit("Change");
+    dlg.known = [];
+    dlg.show();
     check("the dialog lists the objects", dlg.Objects.Items.length >= 2,
           JSON.stringify(dlg.Objects.Items));
     dlg.Objects.Index = 1;

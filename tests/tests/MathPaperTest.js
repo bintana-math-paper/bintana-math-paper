@@ -10902,6 +10902,20 @@ class MathPaperTest extends Test {
 
     /* Level curves name one explicit surface, mapped like the curve's;
      * the level panel needs them; an implicit surface has none. */
+    /* A 3D plot offers what the paper already has: equations in x, y or z,
+     * and functions of two variables; not a definition of a value, a
+     * comparison, a result or a line with no right side. */
+    testPlot3DSurfaceCandidates() {
+        const math = (source) => ({ type: "math", source: source });
+        const found = Document.surfaceCandidates({ regions: [
+            math("z = x^2 + y^2"), math("x^2 + y^2 = 4"), math("f(x, y) := x*y"),
+            math("a := 3"), math("g(t) := t"), math("x >= 1"), math("x ="),
+            math("a = 2"), math("z = x^2 + y^2"), { type: "text", source: "z = 1" },
+            math("x == y"), math("h(x, y) := 1; ") ] });
+        this.Eq(found.join(" | "),
+                "z = x^2 + y^2 | x^2 + y^2 = 4 | z = f(x, y) | z = h(x, y)");
+    }
+
     testPlot3DLevelsDocument() {
         const plot = Document.plot3dValue({ type: "plot3d",
             surfaces: [{ equation: "" }, { equation: "z = x y" }],
