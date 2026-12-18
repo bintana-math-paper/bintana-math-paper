@@ -6179,7 +6179,9 @@ class MathPaperTest extends Test {
         this.Eq(group("Boolean"), "■ ∧ ■,■ ∨ ■,not(■)");
         this.Check(group("Programming").indexOf("if(■, ■, ■)") === 0,
                    group("Programming"));
-        this.Eq(group("Symbolic"), "factor(■),simplify(■),expand(■),normal(■)");
+        this.Eq(group("Symbolic"), "factor(■),simplify(■),expand(■),commondenominator(■)");
+        this.Check(StepSource.engine("commondenominator(1/x + 1/y)") === "normal(1 / x + 1 / y)",
+                   "commondenominator reaches GiAC as normal");
         this.Check(group("Multivariable").indexOf("dirderiv(■, [x, y], [a, b], [u, v])") === 0,
                    group("Multivariable"));
         this.Check(group("Multivariable").indexOf("tangentplane(■ = ■, [x, y, z], [a, b, c])") >= 0,
