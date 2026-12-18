@@ -17,9 +17,6 @@ msgstr " (principal)"
 msgid " (read-only)"
 msgstr " (solo lectura)"
 
-msgid " on page {0}"
-msgstr " en la página {0}"
-
 msgid " · Delete removes the empty page"
 msgstr " · Suprimir quita la página vacía"
 
@@ -607,9 +604,6 @@ msgstr "Confianza"
 
 msgid "Constants"
 msgstr "Constantes"
-
-msgid "Continue text in another region"
-msgstr "Continuar texto en otra región"
 
 msgid "Convert the LaTeX in the source to linear math"
 msgstr "Convertir el LaTeX de la fuente a matemática lineal"
@@ -3068,9 +3062,6 @@ msgstr "Color del texto"
 msgid "Text color…"
 msgstr "Color del texto…"
 
-msgid "Text continues in region {0}{1}"
-msgstr "El texto continúa en la región {0}{1}"
-
 msgid "Text region separated from the previous one"
 msgstr "Región de texto separada de la anterior"
 
@@ -3286,9 +3277,6 @@ msgstr "Este texto no continúa en ninguna parte"
 
 msgid "Those text regions are already joined or cannot be joined"
 msgstr "Esas regiones de texto ya están unidas o no se pueden unir"
-
-msgid "Those text regions cannot be joined"
-msgstr "Esas regiones de texto no se pueden unir"
 
 msgid "Tile the mark over the whole page, a gap apart"
 msgstr "Repetir la marca en toda la página, con un espacio entre copias"

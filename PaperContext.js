@@ -1078,30 +1078,6 @@ export class PaperContext {
         form.Status.Text = status;
     }
 
-    static MnuCtxContinueSlot_Click(form, slot) {
-        if (!form.canEdit())
-            return;
-        const index = form.pageSelection;
-        const targets = form.textFlowTargets;
-        if (!Array.isArray(targets) || slot < 1 || slot > targets.length)
-            return;
-        const target = targets[slot - 1];
-        const document = form.file.document;
-        const result = document && typeof TextFlow !== "undefined"
-                     ? TextFlow.link(document, index, target) : null;
-        if (!result) {
-            form.Status.Text = Locale.Text("Those text regions cannot be joined");
-            return;
-        }
-        form.flushEdits();
-        const geometry = Document.geometryOf(document.regions[target]);
-        PaperContext.settleTextFlow(
-            form, index, Locale.Text("Continue text in another region"),
-            Locale.Text(
-                "Text continues in region {0}{1}", target + 1,
-                geometry ? Locale.Text(" on page {0}", geometry.page) : ""));
-    }
-
     static MnuCtxTextUnlink_Click(form) {
         if (!form.canEdit() || !form.file.document)
             return;

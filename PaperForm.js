@@ -2013,6 +2013,7 @@ class PaperForm extends Form {
         "MnuCtxProtect", "MnuCtxRepeat", "MnuCtxUnprotect", "MnuCtxSaveSnippet",
         "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
         "MnuCtxTextStyles", "MnuCtxToc", "MnuCtxTocUpdate", "MnuCtxUnderline",
+        "MnuCtxTextSeparate", "MnuCtxTextUnlink", "MnuCtxTextJoin",
      */
     /* The context menu and region settings live in PaperContext.js. */
     buildPageMenu() {
@@ -2276,42 +2277,6 @@ class PaperForm extends Form {
     }
     MnuCtxRepeat_Click() {
         return PaperContext.MnuCtxRepeat_Click(this);
-    }
-    MnuCtxContinue1_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 1);
-    }
-    MnuCtxContinue2_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 2);
-    }
-    MnuCtxContinue3_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 3);
-    }
-    MnuCtxContinue4_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 4);
-    }
-    MnuCtxContinue5_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 5);
-    }
-    MnuCtxContinue6_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 6);
-    }
-    MnuCtxContinue7_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 7);
-    }
-    MnuCtxContinue8_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 8);
-    }
-    MnuCtxContinue9_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 9);
-    }
-    MnuCtxContinue10_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 10);
-    }
-    MnuCtxContinue11_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 11);
-    }
-    MnuCtxContinue12_Click() {
-        return PaperContext.MnuCtxContinueSlot_Click(this, 12);
     }
     MnuCtxTextUnlink_Click() {
         return PaperContext.MnuCtxTextUnlink_Click(this);
