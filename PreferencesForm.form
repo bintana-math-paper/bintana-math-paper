@@ -6,7 +6,7 @@
     "Width": 460,
     "Height": 780,
     "Arrangement": "Vertical",
-    "Spacing": 10,
+    "Spacing": 8,
     "Padding": 16,
     "Resizable": false
   },
@@ -18,6 +18,17 @@
         "Text": "Calculation",
         "Style": "heading",
         "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblCalcHint",
+      "properties": {
+        "Text": "The paper is recalculated when you stop typing, or at once with F9.",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true
       }
     },
     {
@@ -155,6 +166,17 @@
         "Text": "Units",
         "Style": "heading",
         "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblUnitsHint",
+      "properties": {
+        "Text": "So a paper opens the same on a computer that does not have your units.",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true
       }
     },
     {

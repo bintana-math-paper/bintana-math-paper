@@ -7031,3 +7031,9 @@ msgstr "Guardar en cada papel las unidades propias que usa"
 
 msgid "Opened {0} · it brings its own {1}, not yours"
 msgstr "Se abrió {0} · trae su propia {1}, no la tuya"
+
+msgid "The paper is recalculated when you stop typing, or at once with F9."
+msgstr "El papel se recalcula al dejar de escribir, o enseguida con F9."
+
+msgid "So a paper opens the same on a computer that does not have your units."
+msgstr "Así un papel se abre igual en un equipo que no tiene tus unidades."
