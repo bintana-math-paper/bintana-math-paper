@@ -6959,3 +6959,6 @@ msgstr "Un rango, 1..5; una coma antes da el paso"
 
 msgid "The formula's first / last place"
 msgstr "El primer / último lugar de la fórmula"
+
+msgid "{0} is not a unit to convert to"
+msgstr "{0} no es una unidad a la que convertir"

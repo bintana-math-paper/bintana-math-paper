@@ -606,7 +606,10 @@ solve-block and symbolic diagnostics are still being translated.  The
   in SI's coherent units with the named one when there is one, without a
   prefix (`100 cm/2` is `0.5 m`, `1 g` is `0.001 kg`); another unit is asked
   for with `to`, which must have the result's dimensions (`2 m to s` is an
-  error).  The compounds metres per second, `m/s^2`, `ft/s^2`, `kg/m^3`,
+  error).  A unit of the paper's own is a definition like any other
+  (`nudo := 1852 m/h`, `legua := 5572.7 m`): it multiplies after a number
+  (`12 nudo`) and `to` converts to it, alone or with others (`v to nudo` is
+  `12 nudo`, `to legua/h`, `to legua^2`).  The compounds metres per second, `m/s^2`, `ft/s^2`, `kg/m^3`,
   `g/cm^3`, `lb/ft^3` and `m^3/s` / `L/s` are listed with their quantity, so
   **Convert to…** works on accelerated and density results too.  An angle
   rate converts to a frequency in turns (`1 rpm to Hz` is `0.01666666667 Hz`,

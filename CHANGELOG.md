@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Conversion to a unit the paper defines.**  After `nudo := 1852 m/h`,
+  `v to nudo` is `12 nudo`, and `to legua/h` or `to legua^2` mix the paper's
+  units with the catalogue's; a dimension that does not match is an error.
 - **Loose ends.**  A worked operation inside a larger formula is answered
   first (`y[5] - euler(…) =` is 0, `2*ttest(data, 5)[2] =` doubles the
   p-value, every digit right).  A test's row has the paper's digits, not

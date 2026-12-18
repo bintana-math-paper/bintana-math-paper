@@ -1329,6 +1329,10 @@ A small expression parser for the linear source:
   and a matrix as an element are `elements` errors, final
   (`Engine.numericErrors`).  `MathLayout.signatureBox` draws the left side
   as a subscript; in 2D `]` selects the whole element and `:` defines it;
+- `to` with a name the paper defines (`v to nudo`, `to legua/h`) is
+  `NumericRun.convert`'s paper target: the target evaluated as a quantity,
+  its dimensions checked, and the value shown over it beside the target's
+  text (`shownIn.paper`);
 - `Engine.workedInside` answers each worked operation a formula holds (not
   a formula that is one) first and puts its answer in its place, with the
   full double (`options.inner`), so `y[5] - euler(…)` is Numeric's;

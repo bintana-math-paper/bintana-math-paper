@@ -658,6 +658,35 @@ class MathPaperTest extends Test {
                 "a formula that is one worked operation is its own");
     }
 
+    /* A unit the paper defines is a name like any other, and `to` converts
+     * to it: the value over the unit's, shown beside its text; a power, a
+     * quotient with a catalogue unit, and a dimension that does not match
+     * is the error it is. */
+    testPaperUnits() {
+        const document = this.doc();
+        const sources = [
+            ["nudo := 1852 m/h", null, ""],
+            ["legua := 5572.7 m", null, ""],
+            ["v := 12 nudo", null, ""],
+            ["v to nudo =", "12 nudo", ""],
+            ["3 legua to legua =", "3 legua", ""],
+            ["3 legua^2 to legua^2 =", "3 legua²", ""],
+            ["10 nudo to legua/h =", "3.32334416 legua ∕ h", ""],
+            ["1 h * 3 nudo to legua =", "0.997003248 legua", ""],
+            ["v to km/h =", "22.224 km ∕ h", ""],
+            ["2 kg to nudo =", null, "cannot convert M to nudo"]
+        ];
+        for (const entry of sources)
+            this.math(document, entry[0]);
+        this.engine.evaluateDocument(document);
+        sources.forEach((entry, k) => {
+            const region = document.regions[k];
+            this.Eq(region.error, entry[2], entry[0]);
+            if (entry[1] !== null)
+                this.Eq(region.result, entry[1], entry[0]);
+        });
+    }
+
     /* GiAC's path reads a letter as the numeric one does: `5 * t` is five
      * times the name t (only `5 t` is five tonnes), and `2t` in a function
      * of t is twice its parameter, so k(t) and a dsolve solution in t are
