@@ -472,6 +472,16 @@
                                   }
                                 }
                               ]
+                            },
+                            {
+                              "type": "CheckButton",
+                              "name": "ChkTNB",
+                              "properties": {
+                                "Text": "T, N, B",
+                                "HAlign": "Start",
+                                "AccessibleName": "Draw the Frenet frame",
+                                "Tooltip": "Tangent, normal and binormal at the middle of each curve"
+                              }
                             }
                           ]
                         },
@@ -690,16 +700,6 @@
                                   "properties": {
                                     "Text": "z min",
                                     "HAlign": "Start"
-                                  }
-                                },
-                                {
-                                  "type": "CheckButton",
-                                  "name": "ChkTNB",
-                                  "properties": {
-                                    "Text": "T, N, B",
-                                    "HAlign": "Start",
-                                    "AccessibleName": "Draw the Frenet frame",
-                                    "Tooltip": "Tangent, normal and binormal at the middle of each curve"
                                   }
                                 }
                               ]

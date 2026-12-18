@@ -9788,8 +9788,7 @@ class MathPaperTest extends Test {
         document.regions.push(this.plot3d(
             [{ equation: "z = x - y" }, { equation: "y = 2 - x^2" }],
             { range: { x: [-2, 2], y: [-2, 2], z: [-3, 4] },
-              curves: [{ of: [0, 1], name: "C", from: "0, 2, -2", to: "1, 1, 0" }],
-              references: { curvePoints: [] },
+              curves: [{ of: [0, 1], name: "C", from: "0, 2, -2", to: "1, 1, 0", marks: [] }],
               points: [{ label: "P_0", at: "0, 2, 0 - 2" }, { label: "P_1", at: "1, 1, 0" }] }));
         this.engine.evaluateDocument(document);
         const region = document.regions[0];
@@ -10146,8 +10145,7 @@ class MathPaperTest extends Test {
         const plot = this.plot3d([{ equation: "z = 0" }], {
             range: { x: [-2, 2], y: [-2, 2], z: [0, 7] },
             paths: [{ label: "C",
-                      at: "(cos(t), sin(t), t), 0 <= t <= 6.28" }],
-            references: { tnb: true } });
+                      at: "(cos(t), sin(t), t), 0 <= t <= 6.28", tnb: true }] });
         plot.curves = [];
         const document = this.doc();
         document.regions.push(plot);
@@ -10170,7 +10168,7 @@ class MathPaperTest extends Test {
         this.Check(this.near(B[0], f.B[0], 1e-6) &&
                    this.near(B[1], f.B[1], 1e-6) &&
                    this.near(B[2], f.B[2], 1e-6), "B = T × N");
-        this.Eq(Document.plot3dValue(plot).references.tnb, true,
+        this.Eq(Document.plot3dValue(plot).paths[0].tnb, true,
                 "the flag is saved");
 
         const png = Path.Join(Application.CacheDirectory,
@@ -11535,10 +11533,10 @@ class MathPaperTest extends Test {
             type: "plot3d", title: "Two surfaces",
             surfaces: [{ equation: "" }, { equation: "z = x", color: "#ff0000", domain: "disc" },
                        { equation: "z = -x", color: "red" }],
-            curves: [{ of: [1, 2], name: "", orientation: "sideways" }],
+            curves: [{ of: [1, 2], name: "", orientation: "sideways", marks: ["start", "middle"] }],
             range: { x: [3, -3], y: [-1, 1], z: [0, 2] },
             panel: "elsewhere",
-            references: { planes: "half", curvePoints: ["start", "middle"] }
+            references: { planes: "half" }
         });
         this.Eq(plot.surfaces.length, 2);
         this.Eq(plot.surfaces[0].color, "#ff0000");
@@ -11551,7 +11549,10 @@ class MathPaperTest extends Test {
         this.Eq(plot.range.y.join(","), "-1,1");
         this.Eq(plot.panel, "projection");
         this.Eq(plot.references.planes, "full");
-        this.Eq(plot.references.curvePoints.join(","), "start");
+        this.Eq(plot.curves[0].marks.join(","), "start");
+        this.Eq(Document.plot3dValue({ type: "plot3d", surfaces: [{ equation: "z = x" }, { equation: "z = 1" }],
+                                       curves: [{ of: [0, 1] }] }).curves[0].marks.join(","),
+                "start,end,center,zmax,zmin", "a curve marks all it can by default");
 
         const document = this.doc();
         plot.page = 1; plot.x = 48; plot.y = 100; plot.width = 480; plot.height = 290;

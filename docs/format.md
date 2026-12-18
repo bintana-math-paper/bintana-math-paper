@@ -441,7 +441,8 @@ columns of the paper `(x, y)` (a line through the points, a dot on each) or
 | `surfaces[].normal` | string | none | `"n"` or `"-n"`: draw the surface's normal as arrows, n being X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; another value is none |
 | `surfaces[].g` | string | `""` | for a parametric surface, an equation in `x, y, z` whose G cuts the surfaces it crosses; in the dialog it follows the ranges as `; G = …` |
 | `surfaces[].translucent` | boolean | `false` | `true` to see through this surface; opaque, what it covers is dashed or faint.  An older paper's `references.translucent: true` is read as every surface's that does not say, and is not written back |
-| `curves` | array | `[]` | `{ of, name, orientation, from, to }` each: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]`; a curve with no name is C, then D, E… |
+| `curves` | array | `[]` | `{ of, name, orientation, from, to, marks }` each: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]`; a curve with no name is C, then D, E… |
+| `curves[].marks` | array | all five | what the curve marks: `start`, `end`, `center`, `zmax` and `zmin` (any of them; `[]` marks none) |
 | `curve.name` | string | `"C"` | `_` makes a subscript, as in labels |
 | `curve.orientation` | string | `"ccw"` | `ccw` or `cw` seen from +z, for a closed curve |
 | `curve.from`, `curve.to` | string | `""` | `"x, y, z"` (each an expression in numbers and the paper's names): an open curve runs from one to the other and that stretch is stressed |
@@ -462,10 +463,8 @@ columns of the paper `(x, y)` (a line through the points, a dot on each) or
 `references` holds `axes` (default `true`: axes numbered from O),
 `planes` (`full`, `positive` or `none`; default `full`), `projection`
 (default `true`: the curve on z = 0 with dashed drops), `extrema` (default
-`false`: the vertices of the explicit surfaces), `curvePoints`, a list of
-`start`, `end`, `center`, `zmax` and `zmin` (default all of them), and `tnb`
-(default `false`: the tangent, normal and binormal at the middle of each
-curve).
+`false`: the vertices of the explicit surfaces).  A curve `X = g(t)` in
+`paths` may say `tnb: true` for the tangent, normal and binormal at its middle.
 
 `curve.of` counts the surfaces that are kept: when an empty surface is
 dropped, the indexes are mapped to the ones left, and a curve that no longer

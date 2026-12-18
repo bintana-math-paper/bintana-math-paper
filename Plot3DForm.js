@@ -56,19 +56,18 @@ export class Plot3DForm extends Form {
         const items = surfaces.slice();
         const surface = (index) => surfaces[index] || surfaces[0];
         const refs = region.references || {};
-        this.marks = refs.curvePoints ? refs.curvePoints.slice()
-                   : ["start", "end", "center", "zmax", "zmin"];
-        this.tnb = refs.tnb === true;
         for (const c of region.curves || [])
             if (surfaces.length > 1)
                 items.push({ kind: "intersection", a: surface(c.of[0]),
                              b: surface(c.of[1]), name: c.name || "C",
                              orientation: c.orientation === "cw" ? "cw" : "ccw",
-                             from: c.from || "", to: c.to || "" });
+                             from: c.from || "", to: c.to || "",
+                             marks: (c.marks || Document.plot3dMarks).slice() });
         for (const q of region.points || [])
             items.push({ kind: "point", label: q.label || "P", at: q.at || "" });
         for (const q of region.paths || [])
-            items.push({ kind: "path", label: q.label || "C", at: q.at || "" });
+            items.push({ kind: "path", label: q.label || "C", at: q.at || "",
+                         tnb: q.tnb === true });
         const l = region.levels;
         if (l && surfaces.length)
             items.push({ kind: "levels", of: surface(l.of), values: l.values || "",
@@ -227,6 +226,7 @@ export class Plot3DForm extends Form {
         case "path":
             this.PathLabel.Text = item.label;
             this.PathAt.Text = item.at;
+            this.ChkTNB.Active = item.tnb;
             break;
         case "intersection":
             this.InterA.Index = Math.max(0, surfaces.indexOf(item.a));
@@ -235,12 +235,11 @@ export class Plot3DForm extends Form {
             this.InterOrient.Index = item.orientation === "cw" ? 1 : 0;
             this.InterFrom.Text = item.from;
             this.InterTo.Text = item.to;
-            this.ChkStart.Active = this.marks.indexOf("start") >= 0;
-            this.ChkEnd.Active = this.marks.indexOf("end") >= 0;
-            this.ChkCenter.Active = this.marks.indexOf("center") >= 0;
-            this.ChkZmax.Active = this.marks.indexOf("zmax") >= 0;
-            this.ChkZmin.Active = this.marks.indexOf("zmin") >= 0;
-            this.ChkTNB.Active = this.tnb;
+            this.ChkStart.Active = item.marks.indexOf("start") >= 0;
+            this.ChkEnd.Active = item.marks.indexOf("end") >= 0;
+            this.ChkCenter.Active = item.marks.indexOf("center") >= 0;
+            this.ChkZmax.Active = item.marks.indexOf("zmax") >= 0;
+            this.ChkZmin.Active = item.marks.indexOf("zmin") >= 0;
             break;
         case "levels":
             this.LevelsOf.Index = Math.max(0, surfaces.indexOf(item.of));
@@ -287,6 +286,7 @@ export class Plot3DForm extends Form {
         case "path":
             item.label = this.PathLabel.Text;
             item.at = this.PathAt.Text;
+            item.tnb = this.ChkTNB.Active === true;
             break;
         case "intersection": {
             item.a = surfaces[this.InterA.Index] || item.a;
@@ -301,8 +301,7 @@ export class Plot3DForm extends Form {
             if (this.ChkCenter.Active) marks.push("center");
             if (this.ChkZmax.Active) marks.push("zmax");
             if (this.ChkZmin.Active) marks.push("zmin");
-            this.marks = marks;
-            this.tnb = this.ChkTNB.Active === true;
+            item.marks = marks;
             break;
         }
         case "levels":
@@ -364,12 +363,13 @@ export class Plot3DForm extends Form {
             item = { kind: kind, label: "P", at: "" };
             break;
         case "path":
-            item = { kind: kind, label: "H", at: "" };
+            item = { kind: kind, label: "H", at: "", tnb: false };
             break;
         case "intersection":
             item = { kind: kind, a: surfaces[0], b: surfaces[1],
                      name: "CDEFGH"[this.items.filter((one) => one.kind === kind).length % 6],
-                     orientation: "ccw", from: "", to: "" };
+                     orientation: "ccw", from: "", to: "",
+                     marks: Document.plot3dMarks.slice() };
             break;
         case "levels":
             item = { kind: kind, of: surfaces[0], values: "", gradient: "",
@@ -443,18 +443,17 @@ export class Plot3DForm extends Form {
             curves: this.items.filter((item) => item.kind === "intersection")
                 .map((inter) => ({ of: [index(inter.a), index(inter.b)], name: inter.name,
                                    orientation: inter.orientation, from: inter.from,
-                                   to: inter.to })),
+                                   to: inter.to, marks: inter.marks })),
             range: { x: [Number(this.XMin.Text), Number(this.XMax.Text)],
                      y: [Number(this.YMin.Text), Number(this.YMax.Text)],
                      z: [Number(this.ZMin.Text), Number(this.ZMax.Text)] },
             points: this.items.filter((item) => item.kind === "point")
                 .map((item) => ({ label: item.label, at: item.at })),
             paths: this.items.filter((item) => item.kind === "path")
-                .map((item) => ({ label: item.label, at: item.at })),
+                .map((item) => ({ label: item.label, at: item.at, tnb: item.tnb })),
             references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
                           extrema: this.ChkExtrema.Active,
-                          planes: ["full", "positive", "none"][this.Planes.Index] || "full",
-                          curvePoints: this.marks, tnb: this.tnb },
+                          planes: ["full", "positive", "none"][this.Planes.Index] || "full" },
             levels: levels
                   ? { of: index(levels.of), values: levels.values,
                       gradient: levels.gradient, critical: levels.critical,

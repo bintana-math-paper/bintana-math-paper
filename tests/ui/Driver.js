@@ -2580,6 +2580,14 @@ function* phasePlot3d(form) {
           written.surfaces[1].translucent === true && written.surfaces[1].normal === "n" &&
           written.paths.length === 1 && written.tangents.length === 1 && written.tangents[0].normal === true,
           JSON.stringify(written.tangents));
+    /* the marks are each curve's own */
+    dlg.Objects.Index = dlg.items.findIndex((item) => item.kind === "intersection");
+    dlg.Objects.Emit("Select");
+    dlg.ChkStart.Active = false;
+    dlg.ChkStart.Emit("Click");
+    const marked = dlg.read().curves[0].marks;
+    check("a curve's marks are its own", marked.indexOf("start") < 0 &&
+          marked.indexOf("zmax") >= 0, marked.join(","));
     dlg.AddKind.Index = 1;
     dlg.AddKind.Emit("Select");
     dlg.SurfEq.Text = "z = x + y";
