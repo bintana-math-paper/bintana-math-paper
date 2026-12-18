@@ -267,7 +267,11 @@ export class SheetRunner {
             this.recalculateHere();
             return;
         }
-        if (this.passInputs() !== job.inputs) {
+        /* another pass when an input changed, or when one was asked for
+         * while this one ran for a reason the regions do not show (a unit
+         * of the person's own, Calculate): it was set and never read */
+        if (this.passAgain || this.passInputs() !== job.inputs) {
+            this.passAgain = false;
             this.recalculate();
             return;
         }
