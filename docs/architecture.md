@@ -99,7 +99,7 @@ The region kinds are:
 | `image` | `data` (base64), `pixelWidth`, `pixelHeight`, `crop`, `alt`; display size in the region geometry |
 | document | `title`, `precision` (1–15, default 10), `margin` (24–96 pt, default 48) |
 | `plot` | `expression`, `xmin`, `xmax`, `labels` |
-| `plot3d` | `title`, `surfaces`, `curves`, `range`, `points`, `references`, `levels`, `tangents`, `panel`; `view` beside them |
+| `plot3d` | `title`, `surfaces`, `curves`, `range`, `points`, `references`, `tangents`, `panels`; `view` beside them |
 | `solve` | `equations`, `variables`, `guess`, `bounds`, `weights` |
 | `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
 | `pagebreak` | none; starts a page in flow layout |
@@ -2155,7 +2155,7 @@ scene is computed state (`Engine.cacheFields("plot3d")` is `scene` and
 `error`); `Document.regionKey` does not see the `view`, so turning the
 figure reuses it.
 
-`levelCurves` serves `levels`: an explicit surface in one piece (else an
+`levelCurves` serves each `levels` panel (`scene.levelSets`, one per panel): an explicit surface in one piece (else an
 error), its values on a 61 × 61 grid for the panel's colours and for the
 automatic values (`niceLevels`: the largest step of 1, 2, 2.5 or 5 times a
 power of ten that gives five values strictly inside the function's range

@@ -425,7 +425,7 @@ columns of the paper `(x, y)` (a line through the points, a dot on each) or
   ],
   "curves": [{ "of": [0, 1], "name": "γ", "orientation": "ccw" }],
   "range": { "x": [-3, 3], "y": [-1, 3], "z": [0, 9] },
-  "panel": "projection",
+  "panels": [{ "kind": "projection" }],
   "view": { "rotation": [64, 118] }
 }
 ```
@@ -450,14 +450,13 @@ columns of the paper `(x, y)` (a line through the points, a dot on each) or
 | `points` | array | `[]` | `{ label, at }`, `at` being `"x, y, z"` |
 | `paths` | array | absent | curves `{ label, at }`, `at` being `"(x(t), y(t), z(t)), a <= t <= b"` (the name before `=` optional; `b >= t >= a` runs t from b down); written only when there is one |
 | `references` | object | see below | what the figure marks |
-| `levels` | object or null | `null` | `{ of, values, gradient, critical }`: the level curves of `surfaces[of]`, which must be `z = f(x, y)` in one piece |
+| `panels` | array | `[{ kind: "projection" }]` | the panels drawn beside the figure, one over the other, in this order: `{ kind: "projection" }` (the curves on the xy plane, once; drawn only with a curve), `{ kind: "cut-y0" }` (the cut with y = 0, once) and `{ kind: "levels", of, values, gradient, critical, gradientField, boundary }` (the level curves of `surfaces[of]`, which must be `z = f(x, y)` in one piece; as many as there are surfaces, a panel that names none is dropped).  Without the field a paper has the projection; `[]` has no panel.  The cut of surfaces z = f(x) with no y is titled as their projection on the xz plane; z in the cut is drawn at the figure's ratio |
 | `levels.values` | string | `""` | comma-separated values of `c` (expressions in numbers and the paper's names); empty for five to eleven round values inside the z range |
 | `levels.gradient` | string | `""` | `"x, y"`: where ∇f is drawn and written; empty for none |
 | `levels.critical` | boolean | `false` | mark where ∇f = 0, as `max`, `min`, `saddle` (or `critical` when the Hessian cannot tell) |
 | `levels.gradientField` | boolean | `false` | draw a grid of ∇f arrows on the base plane |
 | `levels.boundary` | boolean | `false` | mark the critical points on the four edges of the range (Lagrange), as `max`, `min` (or `critical` when the second derivative cannot tell) |
 | `tangents` | array | `[]` | `{ of, at, label, normal }` each: a translucent tangent plane to `surfaces[of]` drawn with its point marked (`P`, `P2`…); `at` is `"x, y"` for an explicit `z = f(x, y)`, `"x, y, z"` on an implicit surface, or `"u, v"` on a parametric surface; `label` defaults to `"T"`, then `"T2"`…, and `normal: true` draws the normal line through `P` |
-| `panel` | string | `"projection"` | `projection` (the curve on the xy plane), `cut-y0` (the plane y = 0), `levels` (the level curves on the xy plane; only with `levels`, otherwise `projection`) or `none`; a projection with no curve draws the level curves when there are some, otherwise no panel; the cut of surfaces z = f(x) with no y is titled as their projection on the xz plane; z in the cut is drawn at the figure's ratio |
 | `view` | object | automatic | `{ rotation: [rx, rz] }` in degrees: `rx` from the z axis (0–180), `rz` about it; or `{ projection: "cavalier", face, signs, angle, reduction }`: `face` is `front` (x–z true), `right` (y–z) or `top` (x–y), and `signs` is the octant, three `1`/`-1` for the x, y and z axes drawn towards the viewer, the right and the up (default `[1, 1, 1]`); a negative sign mirrors that axis, which keeps its name and puts its negative values on the other side.  `angle` (10–80°) and `reduction` (0.1–1) are read; the dialog writes 45° and the chosen 50/100 %.  `back`, `left` and `bottom` are read as the front/right/top faces with that depth sign, and an older `depth: "back"` as the front face with `signs: [1, -1, 1]` |
 
 `references` holds `axes` (default `true`: axes numbered from O),

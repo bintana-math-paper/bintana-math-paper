@@ -7157,3 +7157,21 @@ msgstr "Color de la superficie"
 
 msgid "Tangent plane of {0} at ({1})"
 msgstr "Plano tangente de {0} en ({1})"
+
+msgid "Panel: level curves"
+msgstr "Panel: curvas de nivel"
+
+msgid "Panel: projection on the xy plane"
+msgstr "Panel: proyección en el plano xy"
+
+msgid "Panel: cut with the plane y = 0"
+msgstr "Panel: corte con el plano y = 0"
+
+msgid "Panel: level curves of {0}"
+msgstr "Panel: curvas de nivel de {0}"
+
+msgid "The cut of the surfaces with the plane y = 0, drawn beside the figure."
+msgstr "El corte de las superficies con el plano y = 0, dibujado junto a la figura."
+
+msgid "The curves on the xy plane, drawn beside the figure."
+msgstr "Las curvas en el plano xy, dibujadas junto a la figura."

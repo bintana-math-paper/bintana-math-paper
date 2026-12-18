@@ -1138,10 +1138,11 @@ as it is typed, and Cancel puts the region back.
 
 **Insert > 3D plot (surfaces)** draws surfaces (twelve at most), the curve two of
 them meet in, and the references an intersection exercise needs.  Its settings
-are a list of objects -- surfaces, points, curves `X = g(t)`, and one each of
-an intersection, level curves and a tangent plane -- with the fields of the
-selected one below it, and a Scene tab for the range, the axes, the planes
-and the side panel.  An object that names a surface keeps it when the list
+are a list of objects -- surfaces, points, curves `X = g(t)`, intersections,
+tangent planes -- and the panels drawn beside the figure: the
+projection, the cut with `y = 0` and as many level-curve panels as there are
+surfaces to name -- with the fields of the selected one below it, and a Scene
+tab for the range, the axes and the planes.  An object that names a surface keeps it when the list
 is reordered, and goes with it when it is removed.  A surface
 is the equation as it is written: `x + y + z = 5`, `z = sqrt(x^2 + y^2)`,
 `x^2/4 + y^2 = 2y`.  One written `z = f(x, y)` is read as it stands; one with
@@ -1201,9 +1202,9 @@ explicit surface carries faint mesh lines, so a slope shows down to where
 it meets a flat part, and its outline goes on past the point where it
 would stop, fading as the surface flattens, as you would draw it by hand.  The view
 is the book's (x towards the reader) unless that would see a plane or the
-curve edge on, in which case it turns about z just enough.  A side panel
-shows the projection on the xy plane, the cut with `y = 0` or the level
-curves.  Labels are placed away from the numbers, the lines, the curve and
+curve edge on, in which case it turns about z just enough.  The panels
+beside the figure show the projection on the xy plane, the cut with `y = 0`
+and the level curves, one over the other.  Labels are placed away from the numbers, the lines, the curve and
 each other, and the key's equations are typeset like a formula.
 
 **Tangent plane** (the dialog's last tab) draws a translucent plane tangent

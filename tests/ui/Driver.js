@@ -2569,7 +2569,7 @@ function* phasePlot3d(form) {
     dlg.AddKind.Emit("Select");
     dlg.PathAt.Text = "(2cos(t), 2sin(t), t/2), 0 <= t <= 2pi";
     dlg.PathAt.Emit("Change");
-    dlg.AddKind.Index = 6;
+    dlg.AddKind.Index = 5;
     dlg.AddKind.Emit("Select");
     dlg.ChkTangentNormal.Active = true;
     dlg.ChkTangentNormal.Emit("Click");
@@ -2598,7 +2598,7 @@ function* phasePlot3d(form) {
     dlg.SurfEq.Emit("Change");
     check("a plot is not limited to three surfaces", dlg.read().surfaces.length === 4,
           String(dlg.read().surfaces.length));
-    dlg.AddKind.Index = 6;
+    dlg.AddKind.Index = 5;
     dlg.AddKind.Emit("Select");
     dlg.TangentAt.Text = "0, 1";
     dlg.TangentAt.Emit("Change");
@@ -2609,18 +2609,36 @@ function* phasePlot3d(form) {
     dlg.Objects.Emit("Select");
     dlg.BtnRemove.Click();
     /* what names a surface goes with it; the rest stays */
-    dlg.AddKind.Index = 5;
+    const levelPanels = () => dlg.read().panels.filter((panel) => panel.kind === "levels");
+    dlg.AddKind.Index = 6;
     dlg.AddKind.Emit("Select");
     dlg.LevelsOf.Index = 2;
     dlg.LevelsOf.Emit("Select");
     check("level curves name the third surface",
-          !!dlg.read().levels && dlg.read().levels.of === 2, JSON.stringify(dlg.read().levels));
+          levelPanels().length === 1 && levelPanels()[0].of === 2, JSON.stringify(dlg.read().panels));
+    /* a plot has as many level panels as it likes, and one projection */
+    dlg.AddKind.Index = 6;
+    dlg.AddKind.Emit("Select");
+    dlg.LevelsOf.Index = 0;
+    dlg.LevelsOf.Emit("Select");
+    check("a plot may have several level panels", levelPanels().length === 2 &&
+          levelPanels()[1].of === 0, JSON.stringify(dlg.read().panels));
+    dlg.AddKind.Index = 7;
+    dlg.AddKind.Emit("Select");
+    dlg.AddKind.Index = 7;
+    dlg.AddKind.Emit("Select");
+    check("the projection panel is one",
+          dlg.read().panels.filter((panel) => panel.kind === "projection").length === 1,
+          JSON.stringify(dlg.read().panels));
+    dlg.Objects.Index = dlg.items.findIndex((item) => item.kind === "levels" && item.of === dlg.surfaces()[0]);
+    dlg.Objects.Emit("Select");
+    dlg.BtnRemove.Click();
     dlg.Objects.Index = dlg.items.indexOf(dlg.surfaces()[2]);
     dlg.Objects.Emit("Select");
     dlg.BtnRemove.Click();
     check("removing a surface removes what used it",
-          dlg.read().surfaces.length === 3 && !dlg.read().levels && dlg.read().tangents.length === 1,
-          JSON.stringify(dlg.read().levels));
+          dlg.read().surfaces.length === 3 && levelPanels().length === 0 &&
+          dlg.read().tangents.length === 1, JSON.stringify(dlg.read().panels));
     dlg.Objects.Index = dlg.items.indexOf(dlg.surfaces()[2]);
     dlg.Objects.Emit("Select");
     dlg.BtnRemove.Click();
@@ -2654,7 +2672,7 @@ function* phasePlot3d(form) {
     let region = form.file.document.regions[plotIndex];
     eq("the first surface is the cone", region.surfaces[0].equation,
        "z = sqrt(x^2 + y^2)");
-    eq("the side panel is cut-y0", region.panel, "cut-y0");
+    eq("the panels are the cut and the projection added", region.panels.map((panel) => panel.kind).join(","), "cut-y0,projection");
     check("the drag left a rotation", !!region.view &&
           Array.isArray(region.view.rotation), JSON.stringify(region.view));
     eq("S2 is translucent", region.surfaces[1].translucent, true);

@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * The dialog edits a list of objects -- surfaces without a limit, points,
- * curves X = g(t), tangent planes, the curves two surfaces meet in, and one
- * set of the level curves of a surface (with a gradient and its
- * critical points) -- and a scene tab with the range, the references and the
+ * curves X = g(t), tangent planes, the curves two surfaces meet in, and the
+ * panels drawn beside the figure: the projection of the curves, the cut with
+ * y = 0 and the level curves of a surface (with a gradient and its critical
+ * points), as many of the last as there are surfaces to name -- and a scene tab with the range, the references and the
  * side panel.  `read` writes them as the region's persisted shape
  * (`Document.plot3dValue`).  The preview builds a scene from the fields as they stand
  * -- with the paper's definitions from the last pass -- a
@@ -68,12 +69,17 @@ export class Plot3DForm extends Form {
         for (const q of region.paths || [])
             items.push({ kind: "path", label: q.label || "C", at: q.at || "",
                          tnb: q.tnb === true });
-        const l = region.levels;
-        if (l && surfaces.length)
-            items.push({ kind: "levels", of: surface(l.of), values: l.values || "",
-                         gradient: l.gradient || "", critical: l.critical !== false,
-                         gradientField: l.gradientField === true,
-                         boundary: l.boundary === true });
+        for (const l of region.panels || []) {
+            if (l.kind === "projection")
+                items.push({ kind: "projection" });
+            else if (l.kind === "cut-y0")
+                items.push({ kind: "cut" });
+            else if (l.kind === "levels" && surfaces.length)
+                items.push({ kind: "levels", of: surface(l.of), values: l.values || "",
+                             gradient: l.gradient || "", critical: l.critical !== false,
+                             gradientField: l.gradientField === true,
+                             boundary: l.boundary === true });
+        }
         for (const tangent of region.tangents || [])
             if (surfaces.length)
                 items.push({ kind: "tangent", of: surface(Number(tangent.of) || 0),
@@ -88,7 +94,6 @@ export class Plot3DForm extends Form {
         this.ChkProjection.Active = refs.projection !== false;
         this.ChkExtrema.Active = refs.extrema === true;
         this.Planes.Index = Math.max(0, ["full", "positive", "none"].indexOf(refs.planes));
-        this.SidePanel.Index = Math.max(0, ["projection", "cut-y0", "levels", "none"].indexOf(region.panel));
         const view = Document.plot3dView(region.view);
         const cavalier = view && view.projection === "cavalier";
         this.Projection.Index = cavalier ? 1 : 0;
@@ -135,7 +140,11 @@ export class Plot3DForm extends Form {
         case "intersection":
             return item.name + " = " + name(item.a) + " ∩ " + name(item.b);
         case "levels":
-            return Locale.Text("Level curves of {0}", name(item.of));
+            return Locale.Text("Panel: level curves of {0}", name(item.of));
+        case "projection":
+            return Locale.Text("Panel: projection on the xy plane");
+        case "cut":
+            return Locale.Text("Panel: cut with the plane y = 0");
         default:
             return item.at.trim()
                  ? Locale.Text("Tangent plane of {0} at ({1})", name(item.of), item.at.trim())
@@ -183,8 +192,11 @@ export class Plot3DForm extends Form {
         case "tangent":
             return { kind: "tangent",
                      index: kept("tangent", (one) => !one.at.trim()).indexOf(item) };
+        case "levels":
+            return { kind: "levels",
+                     index: this.items.filter((one) => one.kind === "levels").indexOf(item) };
         default:
-            return { kind: item.kind, index: 0 };
+            return null;
         }
     }
 
@@ -198,6 +210,10 @@ export class Plot3DForm extends Form {
         this.PathPanel.Visible = kind === "path";
         this.InterPanel.Visible = kind === "intersection";
         this.LevelsPanel.Visible = kind === "levels";
+        this.PanelNote.Visible = kind === "projection" || kind === "cut";
+        this.PanelNote.Text = kind === "cut"
+            ? Locale.Text("The cut of the surfaces with the plane y = 0, drawn beside the figure.")
+            : Locale.Text("The curves on the xy plane, drawn beside the figure.");
         this.TangentPanel.Visible = kind === "tangent";
         const at = this.Objects.Index;
         this.BtnRemove.Enabled = !!item;
@@ -248,6 +264,9 @@ export class Plot3DForm extends Form {
             this.ChkCritical.Active = item.critical;
             this.ChkGradientField.Active = item.gradientField;
             this.ChkBoundary.Active = item.boundary;
+            break;
+        case "projection":
+        case "cut":
             break;
         default:
             this.TangentOf.Index = Math.max(0, surfaces.indexOf(item.of));
@@ -312,6 +331,9 @@ export class Plot3DForm extends Form {
             item.gradientField = this.ChkGradientField.Active === true;
             item.boundary = this.ChkBoundary.Active === true;
             break;
+        case "projection":
+        case "cut":
+            break;
         default:
             item.of = surfaces[this.TangentOf.Index] || item.of;
             item.at = this.TangentAt.Text.trim();
@@ -333,7 +355,7 @@ export class Plot3DForm extends Form {
         if (this.loading)
             return;
         const kind = [null, "surface", "point", "path", "intersection",
-                      "levels", "tangent"][this.AddKind.Index];
+                      "tangent", "levels", "projection", "cut"][this.AddKind.Index];
         this.loading = true;
         this.AddKind.Index = 0;
         this.loading = false;
@@ -341,7 +363,7 @@ export class Plot3DForm extends Form {
             return;
         const surfaces = this.surfaces();
         const existing = this.items.findIndex((item) => item.kind === kind);
-        if ((kind === "levels") && existing >= 0) {
+        if ((kind === "projection" || kind === "cut") && existing >= 0) {
             this.list(existing);
             return;
         }
@@ -355,6 +377,10 @@ export class Plot3DForm extends Form {
         }
         let item;
         switch (kind) {
+        case "projection":
+        case "cut":
+            item = { kind: kind };
+            break;
         case "surface":
             item = { kind: kind, equation: "", g: "", label: "", domain: "rect",
                      color: "", translucent: false, normal: "" };
@@ -388,7 +414,7 @@ export class Plot3DForm extends Form {
         this.changed();
         const first = { surface: this.SurfEq, point: this.PointAt, path: this.PathAt,
                         intersection: this.InterName, levels: this.LevelValues,
-                        tangent: this.TangentAt }[kind];
+                        tangent: this.TangentAt, projection: this.Objects, cut: this.Objects }[kind];
         Timer.After(0, () => first.SetFocus());
     }
 
@@ -432,8 +458,6 @@ export class Plot3DForm extends Form {
     read() {
         const surfaces = this.surfaces();
         const index = (surface) => Math.max(0, surfaces.indexOf(surface));
-        const find = (kind) => this.items.find((item) => item.kind === kind);
-        const levels = find("levels");
         return Document.plot3dValue({
             type: "plot3d",
             title: this.TxtTitle.Text,
@@ -454,15 +478,15 @@ export class Plot3DForm extends Form {
             references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
                           extrema: this.ChkExtrema.Active,
                           planes: ["full", "positive", "none"][this.Planes.Index] || "full" },
-            levels: levels
-                  ? { of: index(levels.of), values: levels.values,
-                      gradient: levels.gradient, critical: levels.critical,
-                      gradientField: levels.gradientField, boundary: levels.boundary }
-                  : null,
             tangents: this.items.filter((item) => item.kind === "tangent")
                 .map((item) => ({ of: index(item.of), at: item.at, label: item.label,
                                   normal: item.normal })),
-            panel: ["projection", "cut-y0", "levels", "none"][this.SidePanel.Index] || "projection"
+            panels: this.items.filter((item) => ["projection", "cut", "levels"].indexOf(item.kind) >= 0)
+                .map((item) => item.kind === "levels"
+                    ? { kind: "levels", of: index(item.of), values: item.values,
+                        gradient: item.gradient, critical: item.critical,
+                        gradientField: item.gradientField, boundary: item.boundary }
+                    : { kind: item.kind === "cut" ? "cut-y0" : "projection" })
         });
     }
 
@@ -648,7 +672,6 @@ export class Plot3DForm extends Form {
     ChkProjection_Click()  { this.changed(); }
     ChkExtrema_Click()     { this.changed(); }
     Planes_Select()        { this.changed(); }
-    SidePanel_Select()     { this.changed(); }
 
     /* every field of an object edits the selected one */
     SurfEq_Change()        { this.edit(); }

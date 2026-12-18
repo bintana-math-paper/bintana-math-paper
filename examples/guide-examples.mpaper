@@ -117,13 +117,15 @@
           64
         ]
       },
-      "levels": {
-        "of": 0,
-        "values": "-48, -32, -16, 0, 16, 32, 48",
-        "gradient": "",
-        "critical": true
-      },
-      "panel": "levels"
+      "panels": [
+        {
+          "kind": "levels",
+          "of": 0,
+          "values": "-48, -32, -16, 0, 16, 32, 48",
+          "gradient": "",
+          "critical": true
+        }
+      ]
     },
     {
       "type": "text",
@@ -193,7 +195,11 @@
           1.2
         ]
       },
-      "panel": "cut-y0"
+      "panels": [
+        {
+          "kind": "cut-y0"
+        }
+      ]
     },
     {
       "type": "text",

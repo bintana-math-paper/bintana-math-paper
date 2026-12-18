@@ -72,7 +72,6 @@
           6.5
         ]
       },
-      "panel": "none",
       "points": [
         {
           "label": "C(π)",
@@ -93,7 +92,8 @@
           "at": "X = (2cos(t), 2sin(t), t), 0 <= t <= 2pi"
         }
       ],
-      "curves": []
+      "curves": [],
+      "panels": []
     },
     {
       "type": "text",
@@ -142,14 +142,14 @@
           2
         ]
       },
-      "panel": "none",
       "points": [
         {
           "label": "A",
           "at": "-2, 2, 1"
         }
       ],
-      "curves": []
+      "curves": [],
+      "panels": []
     },
     {
       "type": "text",
@@ -197,7 +197,6 @@
           1.5
         ]
       },
-      "panel": "none",
       "points": [
         {
           "label": "C(−1)",
@@ -210,7 +209,8 @@
           "at": "X = (t, t^2, t - t^4), 1 >= t >= -1"
         }
       ],
-      "curves": []
+      "curves": [],
+      "panels": []
     },
     {
       "type": "text",
@@ -259,8 +259,8 @@
           2.2
         ]
       },
-      "panel": "none",
-      "curves": []
+      "curves": [],
+      "panels": []
     },
     {
       "type": "text",
@@ -309,7 +309,6 @@
           12
         ]
       },
-      "panel": "none",
       "references": {
         "projection": false
       },
@@ -322,7 +321,8 @@
           "name": "C",
           "orientation": "ccw"
         }
-      ]
+      ],
+      "panels": []
     },
     {
       "type": "text",
@@ -368,8 +368,8 @@
           1.25
         ]
       },
-      "panel": "none",
-      "curves": []
+      "curves": [],
+      "panels": []
     },
     {
       "type": "text",
@@ -423,7 +423,6 @@
           3
         ]
       },
-      "panel": "none",
       "references": {
         "projection": false
       },
@@ -436,7 +435,8 @@
           "name": "C",
           "orientation": "ccw"
         }
-      ]
+      ],
+      "panels": []
     },
     {
       "type": "text",
@@ -481,8 +481,8 @@
           2.5
         ]
       },
-      "panel": "none",
-      "curves": []
+      "curves": [],
+      "panels": []
     },
     {
       "type": "text",
@@ -527,14 +527,14 @@
           9
         ]
       },
-      "panel": "none",
       "view": {
         "rotation": [
           64,
           40
         ]
       },
-      "curves": []
+      "curves": [],
+      "panels": []
     },
     {
       "type": "text",
@@ -583,7 +583,6 @@
           2.5
         ]
       },
-      "panel": "none",
       "references": {
         "projection": false
       },
@@ -596,7 +595,8 @@
           "name": "C",
           "orientation": "ccw"
         }
-      ]
+      ],
+      "panels": []
     },
     {
       "type": "text",

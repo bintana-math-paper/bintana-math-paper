@@ -1386,12 +1386,15 @@ class MathPaperTest extends Test {
          * paper did not open */
         const atPoint = MathLayout.layoutTree(MathAst.parse("diff(f(2 + 3t, 1 + 4t), t, 1, 0) ="));
         this.Check(atPoint !== null && atPoint.w > 0, "diff at a point");
-        /* the side panel: a projection needs the curve, so without one the
-         * level curves are drawn there, or no panel */
-        this.Eq(Plot3D.panelKind({ curve: null, levels: null }, "projection"), "none");
-        this.Eq(Plot3D.panelKind({ curve: null, levels: {} }, "projection"), "levels");
-        this.Eq(Plot3D.panelKind({ curve: {}, levels: null }, "levels"), "projection");
-        this.Eq(Plot3D.panelKind({ curve: null, levels: null }, "cut-y0"), "cut-y0");
+        /* the panels: a projection needs the curve and a level panel its set,
+         * so without them there is nothing to draw; the cut needs neither */
+        const kinds = (scene, asked) => Plot3D.panelList(scene, asked).map((q) => q.kind).join(",");
+        this.Eq(kinds({ curve: null, levelSets: [] }, [{ kind: "projection" }]), "");
+        this.Eq(kinds({ curve: {}, levelSets: [] }, [{ kind: "projection" }, { kind: "cut-y0" }]),
+                "projection,cut-y0");
+        this.Eq(kinds({ curve: null, levelSets: [{ at: 1 }, { at: 2 }] },
+                      [{ kind: "cut-y0" }, { kind: "levels" }, { kind: "levels" }, { kind: "levels" }]),
+                "cut-y0,levels,levels");
         /* a surface with no y: its cut with y = 0 is its projection on xz */
         this.Check(Plot3D.alongY({ curve: null, surfaces: [{ kind: "z", pieces: ["sin(x)/x"] }] }), "sin(x)/x");
         this.Check(!Plot3D.alongY({ curve: null, surfaces: [{ kind: "z", pieces: ["y^2 - x^2"] }] }), "y^2 - x^2");
@@ -5772,7 +5775,7 @@ class MathPaperTest extends Test {
         const plot3d = {
             type: "plot3d", surfaces: [{ equation: "z = x" }],
             paths: [{ at: "C: (t, t, lim), 0 <= t <= 1" }],
-            levels: { values: "low, high", gradient: "gx, gy" }
+            panels: [{ kind: "levels",  values: "low, high", gradient: "gx, gy"  }]
         };
         const names = Engine.regionNames(plot3d);
         for (const name of ["lim", "low", "high", "gx", "gy"])
@@ -9734,7 +9737,7 @@ class MathPaperTest extends Test {
         document.regions.push(this.plot3d(
             [{ equation: "z = sqrt(x^2 + y^2)", domain: "disc" },
              { equation: "z = 6 - x^2 - y^2", domain: "disc" }],
-            { references: { extrema: true }, panel: "cut-y0" }));
+            { references: { extrema: true }, panels: [{ kind: "cut-y0" }] }));
         this.engine.evaluateDocument(document);
         const region = document.regions[0];
         this.Eq(region.error, "");
@@ -10057,7 +10060,7 @@ class MathPaperTest extends Test {
         document.regions.push(this.plot3d(
             [{ equation: "(sqrt(x^2 + y^2) - 2)^2 + z^2 = 1", label: "torus" },
              { equation: "z = x / 3 + 0.2" }],
-            { range: { x: [-3.5, 3.5], y: [-3.5, 3.5], z: [-2, 2] }, panel: "cut-y0" }));
+            { range: { x: [-3.5, 3.5], y: [-3.5, 3.5], z: [-2, 2] }, panels: [{ kind: "cut-y0" }] }));
         this.engine.evaluateDocument(document);
         const region = document.regions[0];
         this.Eq(region.error, "");
@@ -10183,14 +10186,13 @@ class MathPaperTest extends Test {
      * four edges: z = x² + y² on [-1, 1]² has a minimum at each midpoint. */
     testPlot3DBoundaryPoints() {
         const plot = this.plot3d([{ equation: "z = x^2 + y^2" }],
-            { range: { x: [-1, 1], y: [-1, 1], z: [0, 2] }, panel: "levels",
-              levels: { of: 0, boundary: true } });
+            { range: { x: [-1, 1], y: [-1, 1], z: [0, 2] }, panels: [{ kind: "levels",  of: 0, boundary: true  }] });
         plot.curves = [];
         const document = this.doc();
         document.regions.push(plot);
         this.engine.evaluateDocument(document);
         this.Eq(plot.error, "");
-        const B = plot.scene.levels.criticalPoints.filter((c) => c.boundary);
+        const B = plot.scene.levelSets[0].criticalPoints.filter((c) => c.boundary);
         this.Eq(B.length, 4, B.length + " boundary points");
         const kinds = B.map((c) => c.kind + " " + c.at[0] + "," + c.at[1]).sort();
         this.Eq(kinds.join(" | "),
@@ -10198,7 +10200,7 @@ class MathPaperTest extends Test {
         this.Check(plot.scene.points.some((q) =>
                        q.label.indexOf("(boundary)") >= 0),
                    plot.scene.points.map((q) => q.label).join(" | "));
-        this.Eq(Document.plot3dValue(plot).levels.boundary, true,
+        this.Eq(Document.plot3dValue(plot).panels[0].boundary, true,
                 "the flag is saved");
 
         const png = Path.Join(Application.CacheDirectory,
@@ -10213,14 +10215,13 @@ class MathPaperTest extends Test {
      * slope and as long as its gradient relative to the strongest. */
     testPlot3DGradientField() {
         const plot = this.plot3d([{ equation: "z = x^2 + y^2" }],
-            { range: { x: [-1, 1], y: [-1, 1], z: [0, 2] }, panel: "levels",
-              levels: { of: 0, gradientField: true } });
+            { range: { x: [-1, 1], y: [-1, 1], z: [0, 2] }, panels: [{ kind: "levels",  of: 0, gradientField: true  }] });
         plot.curves = [];
         const document = this.doc();
         document.regions.push(plot);
         this.engine.evaluateDocument(document);
         this.Eq(plot.error, "");
-        const L = plot.scene.levels;
+        const L = plot.scene.levelSets[0];
         this.Check(L.gradientField.length > 20,
                    L.gradientField.length + " arrows");
         const corner = L.gradientField.filter((q) =>
@@ -10228,10 +10229,10 @@ class MathPaperTest extends Test {
         this.Check(corner && corner.g[0] > 1.5 && corner.g[1] > 1.5,
                    corner ? corner.g.join(", ") : "no corner arrow");
         this.Check(corner && corner.len > 0.9, "the strongest arrow is long");
-        this.Eq(Document.plot3dValue(plot).levels.gradientField, true,
+        this.Eq(Document.plot3dValue(plot).panels[0].gradientField, true,
                 "the field is saved");
         const parsed = Document.parse(document.toJSON());
-        this.Eq(parsed.regions[0].levels.gradientField, true,
+        this.Eq(parsed.regions[0].panels[0].gradientField, true,
                 "and round-trips");
 
         const png = Path.Join(Application.CacheDirectory,
@@ -10248,14 +10249,13 @@ class MathPaperTest extends Test {
     testPlot3DLevels() {
         const document = this.doc();
         const plot = this.plot3d([{ equation: "z = x^3 - 3x + y^2" }],
-            { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] }, panel: "levels",
-              levels: { of: 0, values: "-2, -1, 0, 1, 2", gradient: "1, 1", critical: true } });
+            { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] }, panels: [{ kind: "levels",  of: 0, values: "-2, -1, 0, 1, 2", gradient: "1, 1", critical: true  }] });
         plot.curves = [];
         document.regions.push(plot);
         this.engine.evaluateDocument(document);
         this.Eq(plot.error, "");
-        this.Eq(plot.panel, "levels");
-        const L = plot.scene.levels;
+        this.Eq(plot.panels[0].kind, "levels");
+        const L = plot.scene.levelSets[0];
         this.Eq(L.levels.map((l) => l.value).join(" "), "-2 -1 0 1 2");
         let checked = 0;
         for (const level of L.levels)
@@ -10303,14 +10303,13 @@ class MathPaperTest extends Test {
         let drawn = null;
         for (const [source, kind, at] of cases) {
             const plot = this.plot3d([{ equation: source }],
-                { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] }, panel: "levels",
-                  levels: { of: 0, critical: true } });
+                { range: { x: [-2, 2], y: [-2, 2], z: [-3, 3] }, panels: [{ kind: "levels",  of: 0, critical: true  }] });
             plot.curves = [];
             const document = this.doc();
             document.regions.push(plot);
             this.engine.evaluateDocument(document);
             this.Eq(plot.error, "");
-            const cps = plot.scene.levels.criticalPoints;
+            const cps = plot.scene.levelSets[0].criticalPoints;
             this.Eq(cps.length, 1, source + ": " + cps.length + " points");
             this.Eq(cps[0].kind, kind, source);
             this.Check(this.near(cps[0].at[0], at[0], 1e-4) &&
@@ -10320,14 +10319,13 @@ class MathPaperTest extends Test {
             drawn = plot;
         }
         const radial = this.plot3d([{ equation: "z = (sqrt(x^2 + y^2) - 1)^2" }],
-            { range: { x: [-2, 2], y: [-2, 2], z: [-2, 3] }, panel: "levels",
-              levels: { of: 0, critical: true } });
+            { range: { x: [-2, 2], y: [-2, 2], z: [-2, 3] }, panels: [{ kind: "levels",  of: 0, critical: true  }] });
         radial.curves = [];
         const radialDocument = this.doc();
         radialDocument.regions.push(radial);
         this.engine.evaluateDocument(radialDocument);
         this.Eq(radial.error, "");
-        const ring = radial.scene.levels.criticalPoints;
+        const ring = radial.scene.levelSets[0].criticalPoints;
         this.Eq(ring.length, 1, "the minimum ring is one circle");
         this.Eq(ring[0].kind, "min");
         this.Check(ring[0].circle && ring[0].count > 20,
@@ -10442,7 +10440,7 @@ class MathPaperTest extends Test {
         const document = this.doc();
         const region = this.plot3d([{ equation: "z = sin(x)/x" }],
             { range: { x: [-6, 6], y: [-4, 4], z: [-0.5, 1.2] },
-              panel: "cut-y0" });
+              panels: [{ kind: "cut-y0" }] });
         region.curves = [];
         document.regions.push(region);
         this.engine.evaluateDocument(document);
@@ -10874,11 +10872,11 @@ class MathPaperTest extends Test {
         document.regions.push(this.plot3d(
             [{ equation: "z = sqrt(x^2 + y^2)", domain: "disc" },
              { equation: "z = 6 - x^2 - y^2", domain: "disc" }],
-            { references: { extrema: true }, levels: { of: 1, critical: true } }));
+            { references: { extrema: true }, panels: [{ kind: "levels",  of: 1, critical: true  }] }));
         this.engine.evaluateDocument(document);
         const region = document.regions[0];
         this.Eq(region.error, "");
-        const L = region.scene.levels;
+        const L = region.scene.levelSets[0];
         this.Eq(L.levels.map((l) => l.value).join(" "), "1 2 3 4 5");
         for (const level of L.levels) {
             this.Eq(level.chains.length, 1);
@@ -10892,31 +10890,35 @@ class MathPaperTest extends Test {
         const bumps = this.doc();
         bumps.regions.push(this.plot3d(
             [{ equation: "z = 3 exp(-((x - 1)^2 + y^2)) - 2 exp(-((x + 1)^2 + (y - 1)^2))" }],
-            { range: { x: [-3, 3], y: [-3, 3], z: [-2, 3] }, levels: { of: 0, critical: true } }));
+            { range: { x: [-3, 3], y: [-3, 3], z: [-2, 3] }, panels: [{ kind: "levels",  of: 0, critical: true  }] }));
         bumps.regions[0].curves = [];
         this.engine.evaluateDocument(bumps);
         this.Eq(bumps.regions[0].error, "");
         this.Check(Compiled.of(bumps.regions[0].scene.surfaces[0].pieces[0]) !== null,
                    bumps.regions[0].scene.surfaces[0].pieces[0]);
-        this.Eq(bumps.regions[0].scene.levels.criticalPoints.map((c) => c.kind).sort().join(" "),
+        this.Eq(bumps.regions[0].scene.levelSets[0].criticalPoints.map((c) => c.kind).sort().join(" "),
                 "max min");
     }
 
     /* Level curves name one explicit surface, mapped like the curve's;
      * the level panel needs them; an implicit surface has none. */
     testPlot3DLevelsDocument() {
-        const plot = Document.plot3dValue({ type: "plot3d", panel: "levels",
+        const plot = Document.plot3dValue({ type: "plot3d",
             surfaces: [{ equation: "" }, { equation: "z = x y" }],
-            levels: { of: 1, values: " 1, 2 ", gradient: "1, 0", critical: 1 } });
-        this.Eq(JSON.stringify(plot.levels), "{\"of\":0,\"values\":\"1, 2\",\"gradient\":\"1, 0\",\"critical\":false}");
-        this.Eq(plot.panel, "levels");
-        const bare = Document.plot3dValue({ type: "plot3d", panel: "levels",
+            panels: [{ kind: "levels",  of: 1, values: " 1, 2 ", gradient: "1, 0", critical: 1  }] });
+        this.Eq(JSON.stringify(plot.panels), "[{\"kind\":\"levels\",\"of\":0,\"values\":\"1, 2\",\"gradient\":\"1, 0\",\"critical\":false}]");
+        /* a level panel with no surface to name is dropped, and the paper's
+         * silence on panels is the projection */
+        const bare = Document.plot3dValue({ type: "plot3d", panels: [{ kind: "levels" }],
                                             surfaces: [{ equation: "z = x" }] });
-        this.Eq(bare.levels, null);
-        this.Eq(bare.panel, "projection");
+        this.Eq(bare.panels.length, 0);
+        this.Eq(Document.plot3dValue({ type: "plot3d" }).panels[0].kind, "projection");
+        this.Eq(Document.plot3dValue({ type: "plot3d", panels: [] }).panels.length, 0);
+        this.Eq(Document.plot3dValue({ type: "plot3d", panels: [{ kind: "projection" }, { kind: "projection" }] })
+                    .panels.length, 1, "a projection once");
         const document = this.doc();
         const region = this.plot3d([{ equation: "x^2 + y^2 + z^2 = 4" }],
-            { range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] }, levels: { of: 0 } });
+            { range: { x: [-3, 3], y: [-3, 3], z: [-3, 3] }, panels: [{ kind: "levels", of: 0 }] });
         region.curves = [];
         document.regions.push(region);
         this.engine.evaluateDocument(document);
@@ -11535,7 +11537,7 @@ class MathPaperTest extends Test {
                        { equation: "z = -x", color: "red" }],
             curves: [{ of: [1, 2], name: "", orientation: "sideways", marks: ["start", "middle"] }],
             range: { x: [3, -3], y: [-1, 1], z: [0, 2] },
-            panel: "elsewhere",
+            panels: [{ kind: "elsewhere" }],
             references: { planes: "half" }
         });
         this.Eq(plot.surfaces.length, 2);
@@ -11547,7 +11549,7 @@ class MathPaperTest extends Test {
         this.Eq(plot.curves[0].orientation, "ccw");
         this.Eq(plot.range.x.join(","), "-3,3");
         this.Eq(plot.range.y.join(","), "-1,1");
-        this.Eq(plot.panel, "projection");
+        this.Eq(plot.panels.length, 0, "an unknown panel is dropped");
         this.Eq(plot.references.planes, "full");
         this.Eq(plot.curves[0].marks.join(","), "start");
         this.Eq(Document.plot3dValue({ type: "plot3d", surfaces: [{ equation: "z = x" }, { equation: "z = 1" }],

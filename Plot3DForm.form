@@ -102,8 +102,10 @@
                           "Point",
                           "Curve X = g(t)",
                           "Intersection of two surfaces",
-                          "Level curves",
-                          "Tangent plane"
+                          "Tangent plane",
+                          "Panel: level curves",
+                          "Panel: projection on the xy plane",
+                          "Panel: cut with the plane y = 0"
                         ],
                         "Index": 0,
                         "AccessibleName": "Add an object",
@@ -916,6 +918,17 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "Label",
+                          "name": "PanelNote",
+                          "properties": {
+                            "Text": "",
+                            "Wrap": true,
+                            "HAlign": "Fill",
+                            "HExpand": true,
+                            "Visible": false
+                          }
                         }
                       ]
                     }
@@ -1146,28 +1159,6 @@
                         ],
                         "Index": 0,
                         "AccessibleName": "Coordinate planes"
-                      }
-                    },
-                    {
-                      "type": "Label",
-                      "name": "LblPanel",
-                      "properties": {
-                        "Text": "Side panel",
-                        "VAlign": "Center"
-                      }
-                    },
-                    {
-                      "type": "ComboBox",
-                      "name": "SidePanel",
-                      "properties": {
-                        "Items": [
-                          "Projection on the xy plane",
-                          "Cut with the plane y = 0",
-                          "Level curves on the xy plane",
-                          "No panel"
-                        ],
-                        "Index": 0,
-                        "AccessibleName": "Side panel"
                       }
                     }
                   ]

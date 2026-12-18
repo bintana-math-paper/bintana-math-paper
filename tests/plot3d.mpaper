@@ -42,7 +42,6 @@
           9
         ]
       },
-      "panel": "projection",
       "curves": [
         {
           "of": [
@@ -51,6 +50,11 @@
           ],
           "name": "γ",
           "orientation": "ccw"
+        }
+      ],
+      "panels": [
+        {
+          "kind": "projection"
         }
       ]
     },
@@ -98,7 +102,6 @@
           "at": "1, 1, 1 - 1"
         }
       ],
-      "panel": "projection",
       "curves": [
         {
           "of": [
@@ -109,6 +112,11 @@
           "from": "0, 2, 0 - 2",
           "to": "1, 1, 1 - 1",
           "marks": []
+        }
+      ],
+      "panels": [
+        {
+          "kind": "projection"
         }
       ]
     },
@@ -143,7 +151,6 @@
           6
         ]
       },
-      "panel": "projection",
       "curves": [
         {
           "of": [
@@ -152,6 +159,11 @@
           ],
           "name": "C",
           "orientation": "ccw"
+        }
+      ],
+      "panels": [
+        {
+          "kind": "projection"
         }
       ]
     },
@@ -194,7 +206,6 @@
       "references": {
         "extrema": true
       },
-      "panel": "cut-y0",
       "curves": [
         {
           "of": [
@@ -203,6 +214,11 @@
           ],
           "name": "C",
           "orientation": "ccw"
+        }
+      ],
+      "panels": [
+        {
+          "kind": "cut-y0"
         }
       ]
     },
@@ -242,7 +258,6 @@
       "references": {
         "extrema": true
       },
-      "panel": "cut-y0",
       "curves": [
         {
           "of": [
@@ -251,6 +266,11 @@
           ],
           "name": "C",
           "orientation": "ccw"
+        }
+      ],
+      "panels": [
+        {
+          "kind": "cut-y0"
         }
       ]
     }
