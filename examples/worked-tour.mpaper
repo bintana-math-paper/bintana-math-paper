@@ -186,7 +186,7 @@
     {
       "type": "text",
       "rich": true,
-      "source": "`rref` reduces a matrix by rows; `rank`, `trace`, `nullspace`, `eigenvalues`, `eigenvectors`, `characteristicpoly`, `gramschmidt`, `columnspace` and `rowspace` cover the first linear algebra course.  `lu` returns `[P, L, U]` with `P A = L U`; `qr` returns `[Q, R]` with `A = Q R`; `linsolve` solves a square system with a unique solution; `diagonalize` returns `[P, D]` with `A = P D P⁻¹`.  Multiple assignment such as `P, L, U := lu(A)` or `Q, R := qr(B)` names the factors for later formulas."
+      "source": "`rref` reduces a matrix by rows; `rank`, `trace`, `nullspace`, `eigenvalues`, `eigenvectors`, `characteristicpoly`, `gramschmidt`, `columnspace` and `rowspace` cover the first linear algebra course.  `lu` returns `[P, L, U]` with `P A = L U`; `qr` returns `[Q, R]` with `A = Q R`; `cholesky` returns `L` with `A = L Lᵀ`; `linsolve` solves a square system with a unique solution; `diagonalize` returns `[P, D]` with `A = P D P⁻¹`.  Multiple assignment such as `P, L, U := lu(A)` or `Q, R := qr(B)` names the factors for later formulas."
     },
     {
       "type": "math",
@@ -227,6 +227,10 @@
     {
       "type": "math",
       "source": "qr([1, 1; 1, 0]) ="
+    },
+    {
+      "type": "math",
+      "source": "cholesky([4, 2; 2, 3]) ="
     },
     {
       "type": "math",

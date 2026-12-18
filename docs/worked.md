@@ -74,7 +74,7 @@ The other Basics operations (`factor`, `expand`, `simplify`, `solve`, `gcd`,
 giac-flow's Show steps where the engine has them.  The Linear algebra topic
 adds `rref`, `rank`, `trace`, `nullspace`, `eigenvalues`, `eigenvectors`,
 `characteristicpoly`, `gramschmidt`, `columnspace`, `rowspace`, `lu`, `qr`,
-`linsolve` and `diagonalize`; the vector topic adds `unit`, `proj` and `angle` on top
+`cholesky`, `linsolve` and `diagonalize`; the vector topic adds `unit`, `proj` and `angle` on top
 of the core `dot`, `cross` and `norm`.  The Differential equations topic adds
 `separable`, `firstorderlinear`, `secondorder`, `byundeterminedcoefficients`,
 `byvariationofparameters`, `cauchyEuler`, `bylaplacetransform`, `byseries`
@@ -140,7 +140,7 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Linear algebra | `eigenvectors` | yes | yes |
 | Linear algebra | `gramschmidt` | yes | yes |
 | Linear algebra | `columnspace`, `rowspace` | yes | yes |
-| Linear algebra | `lu`, `qr` | yes | yes |
+| Linear algebra | `lu`, `qr`, `cholesky` | yes | yes |
 | Linear algebra | `linsolve`, `diagonalize` | yes | yes |
 | Precalculus | `midpoint`, `slope`, `distance` | yes | yes |
 | Precalculus | `completesquare` | yes | yes |
@@ -193,10 +193,10 @@ the notation and Show steps.
 
 | Topic | Planned | Notes / dependency |
 |---|---|---|
-| Linear algebra | more factorizations, eigenvalues with multiplicity | systems, diagonalization, `lu` and `qr` are done |
+| Linear algebra | eigenvalues with multiplicity, SVD | systems, diagonalization, `lu`, `qr` and Cholesky are done |
 | Statistics | post-hoc tests and contingency tables with expected counts | descriptive statistics, normal/binomial/Student t/chi-square/Poisson/F distributions, one- and two-sample tests, chi-square tests, ANOVA, regression inference and frequency tables are done |
 | Numerical analysis | more ODE methods (Adams, implicit), spline boundary choices | quadrature, Richardson, adaptive Simpson, splines, root finding, interpolation, Euler, Heun and RK4 are done |
-| Core giac-flow | native chains still missing (`gcd`, `lcm`, `mod`, …) and corpus coverage | keep giac-flow pure: no student operations |
+| Core giac-flow | more native chains and corpus coverage | `gcd`, `lcm`, `irem`, `iquo`, `normal` and `simplify` are done; keep giac-flow pure: no student operations |
 | Internationalization | Spanish for the remaining lower-level parser, ODE, solve-block and symbolic diagnostics | the new `Catalog`, palette, formula cards and Worked step titles are translated in `po/es.po` |
 
 The Calculus1 interactive session API (`hint`, `rule`, `undo`) is intentionally

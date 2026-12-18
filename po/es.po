@@ -6842,3 +6842,15 @@ msgstr "F(x) = I_{d₁x ∕ (d₁x + d₂)}(d₁ ∕ 2, d₂ ∕ 2)"
 
 msgid "f(x) = √((d₁x)^d₁ d₂^d₂ ∕ (d₁x + d₂)^(d₁+d₂)) ∕ (x B(d₁ ∕ 2, d₂ ∕ 2))"
 msgstr "f(x) = √((d₁x)^d₁ d₂^d₂ ∕ (d₁x + d₂)^(d₁+d₂)) ∕ (x B(d₁ ∕ 2, d₂ ∕ 2))"
+
+msgid "A = L Lᵀ, L lower triangular with positive diagonal"
+msgstr "A = L Lᵀ, L triangular inferior con diagonal positiva"
+
+msgid "Cholesky factorization"
+msgstr "Factorización de Cholesky"
+
+msgid "Cholesky factorization A = L L^T for a symmetric positive definite matrix"
+msgstr "Factorización de Cholesky A = L L^T para una matriz simétrica definida positiva"
+
+msgid "Factorization A = L Lᵀ"
+msgstr "Factorización A = L Lᵀ"

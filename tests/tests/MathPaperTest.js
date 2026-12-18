@@ -599,7 +599,7 @@ class MathPaperTest extends Test {
         this.Check(Worked.topics.linearalgebra.operations.join(",") ===
                    "rref,rank,trace,nullspace,eigenvalues,eigenvectors," +
                    "characteristicpoly,gramschmidt,columnspace,rowspace,lu,qr," +
-                   "linsolve,diagonalize",
+                   "cholesky,linsolve,diagonalize",
                    "the linear algebra topic lists its operations");
         this.Check(Worked.topics.precalculus.operations.join(",") ===
                    "midpoint,slope,distance,completesquare",
@@ -12342,7 +12342,8 @@ class MathPaperTest extends Test {
             "linregtest([1, 2, 3, 4], [2, 4, 5, 9])",
             "fpdf(1, 4, 6)",
             "fcdf(1, 4, 6)",
-            "fquantile(0.95, 4, 6)"
+            "fquantile(0.95, 4, 6)",
+            "cholesky([4, 2; 2, 3])"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -12496,6 +12497,9 @@ class MathPaperTest extends Test {
             ["diagonalize([2, 1; 0, 3]) =", "3  0", ""],
             ["diagonalize([1, 0; 0, 2]) =", "1  0", ""],
             ["diagonalize([2, 1; 0, 2]) =", null, "not diagonalizable"],
+            ["cholesky([4, 2; 2, 3]) =", "√(2)", ""],
+            ["cholesky([4, 0; 0, 9]) =", "2  0", ""],
+            ["cholesky([1, 2; 2, 1]) =", null, "not positive definite"],
             ["anova1([1, 2, 3], [2, 3, 4], [4, 5, 6]) =", "7", ""],
             ["anova1([1, 2; 3, 4; 5, 6]) =", "16", ""],
             ["linregtest([1, 2, 3, 4], [2, 4, 5, 9]) =", "2.2", ""],
@@ -12584,7 +12588,7 @@ class MathPaperTest extends Test {
                             "poissonquantile", "ttest2", "chi2independence",
                             "richardson", "adaptive", "heun", "cubicspline",
                             "linsolve", "diagonalize", "anova1", "linregtest",
-                            "fpdf", "fcdf", "fquantile"]) {
+                            "fpdf", "fcdf", "fquantile", "cholesky"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);
