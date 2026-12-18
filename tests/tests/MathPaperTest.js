@@ -5774,16 +5774,17 @@ class MathPaperTest extends Test {
                    "a constraint names a definition");
         const plot3d = {
             type: "plot3d", surfaces: [{ equation: "z = x" }],
-            paths: [{ at: "C: (t, t, lim), 0 <= t <= 1" }],
-            panels: [{ kind: "levels",  values: "low, high", gradient: "gx, gy"  }]
+            paths: [{ label: "C", x: "t", y: "t", z: "lim", t: ["0", "1"] }],
+            panels: [{ kind: "levels", values: ["low", "high"], gradient: ["gx", "gy"] }]
         };
         const names = Engine.regionNames(plot3d);
         for (const name of ["lim", "low", "high", "gx", "gy"])
             this.Check(names.indexOf(name) >= 0,
                        "a 3D plot names " + name);
         const cutPlot = {
-            type: "plot3d", surfaces: [{ equation: "z = x", g: "cutG" }],
-            tangents: [{ at: "tanP" }]
+            type: "plot3d", surfaces: [{ kind: "parametric", x: "u", y: "v", z: "0",
+                                         u: ["0", "1"], v: ["0", "1"], cut: "cutG" }],
+            tangents: [{ at: ["tanP", "1"] }]
         };
         const cutNames = Engine.regionNames(cutPlot);
         this.Check(cutNames.indexOf("cutG") >= 0,
@@ -9659,7 +9660,48 @@ class MathPaperTest extends Test {
         if (extra)
             for (const entry of Dictionary.Entries(extra))
                 region[entry.Key] = entry.Value;
-        return Document.plot3dValue(region);
+        return Document.plot3dValue(this.lines3d(region));
+    }
+
+    /* A 3D plot written as people write its lines -- a surface
+     * "X = (…), 0 <= u <= 1, …" or "x^2 + y^2 <= 1, …", a point "1, 2, 3"
+     * -- put in pieces by the library's splitter, as the dialog does with a
+     * pasted line. */
+    lines3d(region) {
+        const tuple = (value) => typeof value === "string" ? Scene3D.tuple(value) : value;
+        region.surfaces = (region.surfaces || []).map((s) => {
+            if (!s || s.kind || typeof s.equation !== "string")
+                return s;
+            const out = Scene3D.surfacePieces(s.equation);
+            for (const entry of Dictionary.Entries(s))
+                if (entry.Key !== "equation" && entry.Key !== "g")
+                    out[entry.Key] = entry.Value;
+            if (typeof s.g === "string")
+                out.cut = s.g;
+            return out;
+        });
+        for (const q of region.points || [])
+            q.at = tuple(q.at);
+        region.paths = (region.paths || []).map((q) => {
+            if (typeof q.at !== "string")
+                return q;
+            const out = Scene3D.pathPieces(q.at) || {};
+            out.label = q.label;
+            if (q.tnb)
+                out.tnb = true;
+            return out;
+        });
+        for (const c of region.curves || []) {
+            c.from = tuple(c.from);
+            c.to = tuple(c.to);
+        }
+        for (const t of region.tangents || [])
+            t.at = tuple(t.at);
+        for (const p of region.panels || []) {
+            p.values = tuple(p.values);
+            p.gradient = tuple(p.gradient);
+        }
+        return region;
     }
 
     near(a, b, tolerance) {
@@ -10131,7 +10173,7 @@ class MathPaperTest extends Test {
         this.Check(typeof S[0].G === "function", "G is compiled");
         this.Check(S[1].meshes[0].cross.length > 0,
                    "the plane is cut by the cylinder's G");
-        this.Eq(Document.plot3dValue(plot).surfaces[0].g, "x^2 + y^2 = 1",
+        this.Eq(Document.plot3dValue(plot).surfaces[0].cut, "x^2 + y^2 = 1",
                 "G is saved");
 
         const png = Path.Join(Application.CacheDirectory,
@@ -10606,7 +10648,7 @@ class MathPaperTest extends Test {
         const mapped = Document.plot3dValue({
             type: "plot3d",
             surfaces: [{ equation: "" }, { equation: "z = x^2 + y^2" }],
-            tangents: [{ of: 1, at: "1, 1", normal: true }] });
+            tangents: [{ of: 1, at: ["1", "1"], normal: true }] });
         this.Eq(mapped.tangents[0].of, 0, "the tangent plane's surface index follows the kept list");
         this.Eq(mapped.tangents[0].normal, true, "the normal flag is kept");
         this.Check(Plot3D.describe(explicit).some((line) => line.indexOf("tangent plane") >= 0) &&
@@ -10664,7 +10706,7 @@ class MathPaperTest extends Test {
          * curve or a tangent plane names its surface by position */
         const many = Document.plot3dValue({ type: "plot3d",
             surfaces: ["z = x", "z = y", "z = 1", "z = 2", "z = 3"].map((e) => ({ equation: e })),
-            curves: [{ of: [3, 4] }], tangents: [{ of: 4, at: "0, 0" }] });
+            curves: [{ of: [3, 4] }], tangents: [{ of: 4, at: ["0", "0"] }] });
         this.Eq(many.surfaces.length, 5);
         this.Eq(many.curves[0].of[1], 4);
         this.Eq(many.tangents[0].of, 4);
@@ -10916,11 +10958,55 @@ class MathPaperTest extends Test {
                 "z = x^2 + y^2 | x^2 + y^2 = 4 | z = f(x, y) | z = h(x, y)");
     }
 
+    /* A 3D plot keeps its formulas as pieces, each one line of the paper's
+     * source: a surface by its kind, a point's coordinates, a curve's
+     * components and the ends of its range.  The splitter reads a whole
+     * line into them, one inequality a row. */
+    testPlot3DPieces() {
+        const plot = Document.plot3dValue({ type: "plot3d", surfaces: [
+            { kind: "parametric", x: " cos(u) ", y: "sin(u)", z: "v", u: ["0", "2pi"],
+              v: ["0", "1"], cut: " x^2 + y^2 = 1 ", domain: "disc" },
+            { kind: "body", conditions: ["x^2 + y^2 <= 1", " ", "z >= 0"] },
+            { kind: "body", conditions: [""] },
+            { equation: "z = x" },
+            { kind: "parametric", x: "", y: "", z: "" }
+        ], points: [{ label: "P", at: ["1", " 2", "3"] }, { label: "Q", at: ["", ""] }],
+           paths: [{ label: "H", x: "cos(t)", y: "sin(t)", z: "t", t: ["0", "2pi"] }] });
+        this.Eq(plot.surfaces.length, 3, "an empty body and an empty vector are dropped");
+        this.Eq(JSON.stringify(plot.surfaces[0]),
+                "{\"kind\":\"parametric\",\"x\":\"cos(u)\",\"y\":\"sin(u)\",\"z\":\"v\"," +
+                "\"u\":[\"0\",\"2pi\"],\"v\":[\"0\",\"1\"],\"cut\":\"x^2 + y^2 = 1\",\"label\":\"\"}");
+        this.Eq(plot.surfaces[1].conditions.join(" | "), "x^2 + y^2 <= 1 | z >= 0");
+        this.Eq(plot.surfaces[2].kind, "equation", "an equation says so");
+        this.Eq(plot.surfaces[2].domain, "rect");
+        this.Eq(plot.points.length, 1);
+        this.Eq(plot.points[0].at.join(","), "1,2,3");
+        this.Eq(Document.plot3dSurfaceText(plot.surfaces[0]),
+                "X = (cos(u), sin(u), v), 0 <= u <= 2pi, 0 <= v <= 1");
+        this.Eq(Document.plot3dSurfaceText(plot.surfaces[1]), "x^2 + y^2 <= 1, z >= 0");
+        this.Eq(Document.plot3dFormulas(plot).join(" | "),
+                "cos(u) | sin(u) | v | x^2 + y^2 = 1 | 0 | 2pi | 0 | 1 | x^2 + y^2 <= 1 | z >= 0 | " +
+                "z = x | 1 | 2 | 3 | cos(t) | sin(t) | t | 0 | 2pi");
+        /* the splitter */
+        this.Eq(JSON.stringify(Scene3D.surfacePieces("X = (u, v, u v), 0 <= u <= 1, -1 <= v <= 1")),
+                "{\"kind\":\"parametric\",\"x\":\"u\",\"y\":\"v\",\"z\":\"u v\"," +
+                "\"u\":[\"0\",\"1\"],\"v\":[\"-1\",\"1\"]}");
+        this.Eq(Scene3D.surfacePieces("x^2 + y^2 <= 4, 0 <= z <= 2 - x").conditions.join(" | "),
+                "x^2 + y^2 <= 4 | 0 <= z | z <= 2 - x", "a chain is two rows");
+        this.Eq(Scene3D.surfacePieces("z = if(x < 0, 0, x)").kind, "equation",
+                "a comparison inside a call is no body");
+        this.Eq(JSON.stringify(Scene3D.pathPieces("(t, t^2, 1), 1 >= t >= -1")),
+                "{\"x\":\"t\",\"y\":\"t^2\",\"z\":\"1\",\"t\":[\"1\",\"-1\"]}",
+                "a range written downwards runs from its first end");
+        this.Eq(Scene3D.tuple("(1, f(2, 3), -4)").join(" | "), "1 | f(2, 3) | -4");
+        this.Eq(Scene3D.tuple(" ").length, 0);
+    }
+
     testPlot3DLevelsDocument() {
         const plot = Document.plot3dValue({ type: "plot3d",
             surfaces: [{ equation: "" }, { equation: "z = x y" }],
-            panels: [{ kind: "levels",  of: 1, values: " 1, 2 ", gradient: "1, 0", critical: 1  }] });
-        this.Eq(JSON.stringify(plot.panels), "[{\"kind\":\"levels\",\"of\":0,\"values\":\"1, 2\",\"gradient\":\"1, 0\",\"critical\":false}]");
+            panels: [{ kind: "levels", of: 1, values: [" 1", "2 ", ""], gradient: ["1", "0"], critical: 1 }] });
+        this.Eq(JSON.stringify(plot.panels), "[{\"kind\":\"levels\",\"of\":0,\"values\":[\"1\",\"2\"],\"gradient\":[\"1\",\"0\"],\"critical\":false}]");
         /* a level panel with no surface to name is dropped, and the paper's
          * silence on panels is the projection */
         const bare = Document.plot3dValue({ type: "plot3d", panels: [{ kind: "levels" }],
@@ -11235,7 +11321,7 @@ class MathPaperTest extends Test {
                         outside++;
                 }
         this.Check(count > 1000 && outside === 0, outside + " of " + count + " outside the body");
-        this.Check(plot.keyRows()[0].name.indexOf("the boundary of x^2 + y^2 ≤ 1, 0 ≤ z ≤ √(x^2 + y^2)") > 0,
+        this.Check(plot.keyRows()[0].name.indexOf("the boundary of x^2 + y^2 ≤ 1, 0 ≤ z, z ≤ √(x^2 + y^2)") > 0,
                    plot.keyRows()[0].name);
         /* the tetrahedron of TP11-24: four faces, normals pointing out */
         const tetra = body("2x + 3y + 4z <= 12, x >= 0, y >= 0, z >= 0",
@@ -11367,17 +11453,20 @@ class MathPaperTest extends Test {
         const row = plot.keyRows().find((r) => r.name.indexOf("X(t)") >= 0);
         this.Eq(row.note, "t from 1 down to -1");
         /* what is not a curve says so; a curve written as a surface too */
-        this.Check(scene([{ label: "C", at: "(t, t, t)" }], { x: [-1, 1], y: [-1, 1], z: [-1, 1] })
-                       .error.indexOf("0 <= t <= 2pi") >= 0, "no range");
-        const d = this.doc();
-        const wrong = this.plot3d([{ equation: "X = (t, t, t), 0 <= t <= 1" }], { curves: [] });
-        d.regions.push(wrong);
-        this.engine.evaluateDocument(d);
-        this.Check(wrong.error.indexOf("Points and curves") >= 0, wrong.error);
+        this.Check(scene([{ label: "C", x: "t", y: "t", z: "t" }], { x: [-1, 1], y: [-1, 1], z: [-1, 1] })
+                       .error.indexOf("t from one value to another") >= 0, "no range");
+        /* a line pasted as a surface that is a curve is told where it goes */
+        let wrong = "";
+        try {
+            Scene3D.surfacePieces("X = (t, t, t), 0 <= t <= 1");
+        } catch (error) {
+            wrong = error.message;
+        }
+        this.Check(wrong.indexOf("Points and curves") >= 0, wrong);
         /* kept by the document, an empty one dropped */
         const kept = Document.plot3dValue({ type: "plot3d", surfaces: [{ equation: "z = 0" }],
-                                            paths: [{ label: "C", at: "(t, 0, 0), 0 <= t <= 1" },
-                                                    { label: "D", at: " " }] });
+                                            paths: [{ label: "C", x: "t", y: "0", z: "0", t: ["0", "1"] },
+                                                    { label: "D", x: " " }] });
         this.Eq(kept.paths.length, 1);
         this.Eq(Document.plot3dValue({ type: "plot3d", surfaces: [] }).paths, undefined);
     }

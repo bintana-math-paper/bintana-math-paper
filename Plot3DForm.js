@@ -30,16 +30,78 @@ export class Plot3DForm extends Form {
     /* What a surface without a colour of its own is drawn in (Scene3D's). */
     static get palette() { return ["#3584e4", "#e5a50a", "#2ec27e", "#813d9c"]; }
 
+    /* A formula field of this dialog: the 2D editor, under the dialog's
+     * bar of tools, Escape its Cancel. */
+    mathField() {
+        return new MathField(this.document, {
+            tools: this.tools,
+            onChange: () => this.edit(),
+            onEscape: () => this.BtnCancel_Click()
+        });
+    }
+
+    /* A list of pieces as so many fields: a point's three coordinates, a
+     * range's two ends. */
+    static three(list) {
+        const out = (list || []).slice(0, 3);
+        while (out.length < 3)
+            out.push("");
+        return out;
+    }
+
+    static two(list) {
+        const out = (list || []).slice(0, 2);
+        while (out.length < 2)
+            out.push("");
+        return out;
+    }
+
+    /* A surface of the region as the dialog edits it: every kind's pieces,
+     * so changing the kind keeps what was written for the others. */
+    static surfaceItem(s) {
+        return {
+            kind: "surface", shape: s.kind || "equation",
+            equation: s.equation || "", domain: s.domain || "rect",
+            x: s.x || "", y: s.y || "", z: s.z || "",
+            u: Plot3DForm.two(s.u), v: Plot3DForm.two(s.v), cut: s.cut || "",
+            conditions: (s.conditions || []).slice(),
+            label: s.label || "", color: s.color || "",
+            translucent: s.translucent === true, normal: s.normal || ""
+        };
+    }
+
+    /* A surface written whole, as one line: what the region keeps of it. */
+    static surfaceData(item) {
+        const out = { kind: item.shape, label: item.label, color: item.color,
+                      translucent: item.translucent, normal: item.normal };
+        if (item.shape === "parametric") {
+            out.x = item.x; out.y = item.y; out.z = item.z;
+            out.u = item.u; out.v = item.v; out.cut = item.cut;
+        } else if (item.shape === "body") {
+            out.conditions = item.conditions;
+        } else {
+            out.equation = item.equation;
+            out.domain = item.domain;
+        }
+        return out;
+    }
+
     static edit(region, document, onChanged) {
         const dlg = new Plot3DForm();
         dlg.region = region;
         dlg.known = Document.surfaceCandidates(document);
-        /* the surface's equation in the paper's 2D editor */
-        dlg.surfEq = new MathField(document, {
-            onChange: () => dlg.edit(),
-            onEscape: () => dlg.BtnCancel_Click()
-        });
-        dlg.SurfEqHost.Add(dlg.surfEq.view);
+        dlg.document = document;
+        /* every formula in the paper's 2D editor, under one bar of tools */
+        dlg.tools = new MathTools();
+        dlg.ToolsHost.Add(dlg.tools.bar);
+        dlg.fields = {};
+        for (const name of ["surfEq", "paramX", "paramY", "paramZ", "paramCut",
+                            "pathX", "pathY", "pathZ"]) {
+            const field = dlg.mathField();
+            dlg.fields[name] = field;
+            dlg[name[0].toUpperCase() + name.slice(1) + "Host"].Add(field.view);
+        }
+        dlg.conditionRows = [];
         dlg.onChanged = onChanged;
         dlg.Modal = true;
         dlg.pending = 0;
@@ -55,12 +117,7 @@ export class Plot3DForm extends Form {
 
     fill(region) {
         this.TxtTitle.Text = region.title || "";
-        const surfaces = (region.surfaces || []).map((s) => ({
-            kind: "surface", equation: s.equation || "", g: s.g || "",
-            label: s.label || "", domain: s.domain || "rect",
-            color: s.color || "",
-            translucent: s.translucent === true, normal: s.normal || ""
-        }));
+        const surfaces = (region.surfaces || []).map((s) => Plot3DForm.surfaceItem(s));
         const items = surfaces.slice();
         const surface = (index) => surfaces[index] || surfaces[0];
         const refs = region.references || {};
@@ -69,28 +126,28 @@ export class Plot3DForm extends Form {
                 items.push({ kind: "intersection", a: surface(c.of[0]),
                              b: surface(c.of[1]), name: c.name || "C",
                              orientation: c.orientation === "cw" ? "cw" : "ccw",
-                             from: c.from || "", to: c.to || "",
+                             from: Plot3DForm.three(c.from), to: Plot3DForm.three(c.to),
                              marks: (c.marks || Document.plot3dMarks).slice() });
         for (const q of region.points || [])
-            items.push({ kind: "point", label: q.label || "P", at: q.at || "" });
+            items.push({ kind: "point", label: q.label || "P", at: Plot3DForm.three(q.at) });
         for (const q of region.paths || [])
-            items.push({ kind: "path", label: q.label || "C", at: q.at || "",
-                         tnb: q.tnb === true });
+            items.push({ kind: "path", label: q.label || "C", x: q.x || "", y: q.y || "",
+                         z: q.z || "", t: Plot3DForm.two(q.t), tnb: q.tnb === true });
         for (const l of region.panels || []) {
             if (l.kind === "projection")
                 items.push({ kind: "projection" });
             else if (l.kind === "cut-y0")
                 items.push({ kind: "cut" });
             else if (l.kind === "levels" && surfaces.length)
-                items.push({ kind: "levels", of: surface(l.of), values: l.values || "",
-                             gradient: l.gradient || "", critical: l.critical !== false,
+                items.push({ kind: "levels", of: surface(l.of), values: (l.values || []).join(", "),
+                             gradient: Plot3DForm.two(l.gradient), critical: l.critical !== false,
                              gradientField: l.gradientField === true,
                              boundary: l.boundary === true });
         }
         for (const tangent of region.tangents || [])
             if (surfaces.length)
                 items.push({ kind: "tangent", of: surface(Number(tangent.of) || 0),
-                             at: tangent.at || "", label: tangent.label || "",
+                             at: (tangent.at || []).join(", "), label: tangent.label || "",
                              normal: tangent.normal === true });
         this.items = items;
         const r = region.range;
@@ -139,11 +196,13 @@ export class Plot3DForm extends Form {
         const name = (surface) => this.surfaceName(surface);
         switch (item.kind) {
         case "surface":
-            return name(item) + "  " + (item.equation.trim() || Locale.Text("(empty)"));
+            return name(item) + "  " + (Document.plot3dSurfaceText(Plot3DForm.surfaceData(item)) ||
+                                        Locale.Text("(empty)"));
         case "point":
-            return item.label + "  (" + (item.at.trim() || "…") + ")";
+            return item.label + "  (" + item.at.map((one) => one.trim() || "…").join(", ") + ")";
         case "path":
-            return item.label + "  " + (item.at.trim() || "…");
+            return item.label + "  (" + [item.x, item.y, item.z].map((one) => one.trim() || "…")
+                                                                  .join(", ") + ")";
         case "intersection":
             return item.name + " = " + name(item.a) + " ∩ " + name(item.b);
         case "levels":
@@ -188,11 +247,16 @@ export class Plot3DForm extends Form {
         switch (item.kind) {
         case "surface":
             return { kind: "surface",
-                     index: kept("surface", (one) => !one.equation.trim()).indexOf(item) };
+                     index: kept("surface", (one) =>
+                         !Document.plot3dSurfaceText(Document.plot3dValue(
+                             { surfaces: [Plot3DForm.surfaceData(one)] }).surfaces[0])).indexOf(item) };
         case "point":
+            return { kind: "point",
+                     index: kept("point", (one) => !one.at.some((c) => c.trim())).indexOf(item) };
         case "path":
-            return { kind: item.kind,
-                     index: kept(item.kind, (one) => !one.at.trim()).indexOf(item) };
+            return { kind: "path",
+                     index: kept("path", (one) => !(one.x.trim() || one.y.trim() || one.z.trim()))
+                                .indexOf(item) };
         case "intersection":
             return { kind: "curve", index: this.items.filter((one) => one.kind === "intersection")
                                               .indexOf(item) };
@@ -233,9 +297,10 @@ export class Plot3DForm extends Form {
         const was = this.loading;
         this.loading = true;
         const surfaces = this.surfaces();
+        this.ToolsHost.Visible = kind === "surface" || kind === "path";
         switch (kind) {
         case "surface":
-            this.surfEq.Text = item.equation + (item.g ? " ; G = " + item.g : "");
+            this.showSurface(item);
             this.SurfLabel.Text = item.label;
             this.SurfDomain.Index = Math.max(0, ["rect", "disc", "implicit"].indexOf(item.domain));
             this.SurfNormal.Index = item.normal === "n" ? 1 : item.normal === "-n" ? 2 : 0;
@@ -250,20 +315,31 @@ export class Plot3DForm extends Form {
             break;
         case "point":
             this.PointLabel.Text = item.label;
-            this.PointAt.Text = item.at;
+            this.PointX.Text = item.at[0];
+            this.PointY.Text = item.at[1];
+            this.PointZ.Text = item.at[2];
             break;
         case "path":
             this.PathLabel.Text = item.label;
-            this.PathAt.Text = item.at;
+            this.fields.pathX.Text = item.x;
+            this.fields.pathY.Text = item.y;
+            this.fields.pathZ.Text = item.z;
+            this.PathTFrom.Text = item.t[0];
+            this.PathTTo.Text = item.t[1];
             this.ChkTNB.Active = item.tnb;
+            this.tools.use(this.fields.pathX);
             break;
         case "intersection":
             this.InterA.Index = Math.max(0, surfaces.indexOf(item.a));
             this.InterB.Index = Math.max(0, surfaces.indexOf(item.b));
             this.InterName.Text = item.name;
             this.InterOrient.Index = item.orientation === "cw" ? 1 : 0;
-            this.InterFrom.Text = item.from;
-            this.InterTo.Text = item.to;
+            this.FromX.Text = item.from[0];
+            this.FromY.Text = item.from[1];
+            this.FromZ.Text = item.from[2];
+            this.ToX.Text = item.to[0];
+            this.ToY.Text = item.to[1];
+            this.ToZ.Text = item.to[2];
             this.ChkStart.Active = item.marks.indexOf("start") >= 0;
             this.ChkEnd.Active = item.marks.indexOf("end") >= 0;
             this.ChkCenter.Active = item.marks.indexOf("center") >= 0;
@@ -273,7 +349,8 @@ export class Plot3DForm extends Form {
         case "levels":
             this.LevelsOf.Index = Math.max(0, surfaces.indexOf(item.of));
             this.LevelValues.Text = item.values;
-            this.GradientAt.Text = item.gradient;
+            this.GradX.Text = item.gradient[0];
+            this.GradY.Text = item.gradient[1];
             this.ChkCritical.Active = item.critical;
             this.ChkGradientField.Active = item.gradientField;
             this.ChkBoundary.Active = item.boundary;
@@ -290,6 +367,124 @@ export class Plot3DForm extends Form {
         this.loading = was;
     }
 
+    /* A surface's fields: those of its kind, the others kept aside. */
+    showSurface(item) {
+        const shape = item.shape;
+        this.SurfKind.Index = Math.max(0, ["equation", "parametric", "body"].indexOf(shape));
+        this.SurfEqFields.Visible = shape === "equation";
+        this.SurfParamFields.Visible = shape === "parametric";
+        this.SurfBodyFields.Visible = shape === "body";
+        this.LblSurfaces.Text = shape === "parametric"
+            ? Locale.Text("X(u, v) = (x, y, z), with u and v each from one value to another; paste a whole line X = (…), 0 <= u <= 1, … to split it.")
+            : shape === "body"
+            ? Locale.Text("The boundary of the body: one inequality a row, as x^2 + y^2 <= 1 and z >= 0.")
+            : Locale.Text("An equation in x, y and z; one without z is a cylinder over the xy plane.");
+        this.fields.surfEq.Text = item.equation;
+        this.fields.paramX.Text = item.x;
+        this.fields.paramY.Text = item.y;
+        this.fields.paramZ.Text = item.z;
+        this.fields.paramCut.Text = item.cut;
+        this.ParamUFrom.Text = item.u[0];
+        this.ParamUTo.Text = item.u[1];
+        this.ParamVFrom.Text = item.v[0];
+        this.ParamVTo.Text = item.v[1];
+        this.showConditions(item);
+        this.tools.use(shape === "parametric" ? this.fields.paramX
+                       : shape === "body" ? this.conditionRows[0].field : this.fields.surfEq);
+    }
+
+    /* A body's inequalities, a row each with its 2D editor and a − to take
+     * it away; an empty body shows one empty row to write in. */
+    showConditions(item) {
+        const list = item.conditions.length ? item.conditions : [""];
+        while (this.conditionRows.length < list.length) {
+            const row = new Panel();
+            row.Arrangement = "Horizontal";
+            row.Spacing = 6;
+            row.HExpand = true;
+            const field = this.mathField();
+            field.view.HExpand = true;
+            row.Add(field.view);
+            const drop = new Button();
+            drop.Text = "−";
+            drop.Style = "flat";
+            drop.VAlign = "Start";
+            drop.Tooltip = Locale.Text("Remove this condition");
+            const entry = { panel: row, field: field };
+            drop.On("Click", () => this.dropCondition(this.conditionRows.indexOf(entry)));
+            row.Add(drop);
+            this.BodyRows.Add(row);
+            this.conditionRows.push(entry);
+        }
+        while (this.conditionRows.length > list.length)
+            this.conditionRows.pop().panel.Remove();
+        list.forEach((text, i) => this.conditionRows[i].field.Text = text);
+    }
+
+    dropCondition(at) {
+        const item = this.current();
+        if (!item || item.kind !== "surface" || at < 0)
+            return;
+        item.conditions = this.conditionRows.map((row) => row.field.Text.trim());
+        item.conditions.splice(at, 1);
+        this.show();
+        this.edit();
+    }
+
+    /* A whole line written where an equation goes -- a parametric surface
+     * or a body as people write them -- is split into its kind's pieces. */
+    paste(item) {
+        if (item.shape !== "equation" || item.equation.indexOf(",") < 0)
+            return false;
+        let pieces = null;
+        try {
+            pieces = Scene3D.surfacePieces(item.equation);
+        } catch (error) {
+            return false;
+        }
+        if (pieces.kind === "equation")
+            return false;
+        item.shape = pieces.kind;
+        if (pieces.kind === "parametric") {
+            item.x = pieces.x; item.y = pieces.y; item.z = pieces.z;
+            item.u = pieces.u; item.v = pieces.v;
+        } else {
+            item.conditions = pieces.conditions;
+        }
+        item.equation = "";
+        this.refresh();
+        return true;
+    }
+
+    /* "(cos(t), sin(t), t), 0 <= t <= 2pi" written in x(t) is the curve. */
+    pastePath(item) {
+        if (item.y || item.z || item.x.indexOf(",") < 0)
+            return false;
+        let pieces = null;
+        try {
+            pieces = Scene3D.pathPieces(item.x);
+        } catch (error) {
+            return false;
+        }
+        if (!pieces)
+            return false;
+        item.x = pieces.x; item.y = pieces.y; item.z = pieces.z;
+        item.t = pieces.t;
+        this.refresh();
+        return true;
+    }
+
+    /* After the item changed under its fields: show it again, its row too. */
+    refresh() {
+        this.show();
+        const at = this.Objects.Index;
+        this.loading = true;
+        this.Objects.Items = this.items.map((one) => this.row(one));
+        this.Objects.Index = at;
+        this.loading = false;
+        this.changed();
+    }
+
     /* The fields of the selected object into it, then the preview. */
     edit() {
         const item = this.current();
@@ -298,12 +493,17 @@ export class Plot3DForm extends Form {
         const surfaces = this.surfaces();
         switch (item.kind) {
         case "surface": {
-            const text = this.surfEq.Text;
-            /* Only an explicit "; G =" introduces the parametric equation:
-             * a cases block's semicolons are part of the equation. */
-            const bar = text.indexOf("; G =");
-            item.equation = (bar >= 0 ? text.slice(0, bar) : text).trim();
-            item.g = bar >= 0 ? text.slice(bar + 5).trim() : "";
+            item.shape = ["equation", "parametric", "body"][this.SurfKind.Index] || "equation";
+            item.equation = this.fields.surfEq.Text.trim();
+            item.x = this.fields.paramX.Text.trim();
+            item.y = this.fields.paramY.Text.trim();
+            item.z = this.fields.paramZ.Text.trim();
+            item.cut = this.fields.paramCut.Text.trim();
+            item.u = [this.ParamUFrom.Text.trim(), this.ParamUTo.Text.trim()];
+            item.v = [this.ParamVFrom.Text.trim(), this.ParamVTo.Text.trim()];
+            item.conditions = this.conditionRows.map((row) => row.field.Text.trim());
+            if (this.paste(item))
+                return;
             item.label = this.SurfLabel.Text;
             item.domain = ["rect", "disc", "implicit"][this.SurfDomain.Index] || "rect";
             item.normal = ["", "n", "-n"][this.SurfNormal.Index] || "";
@@ -313,20 +513,25 @@ export class Plot3DForm extends Form {
         }
         case "point":
             item.label = this.PointLabel.Text;
-            item.at = this.PointAt.Text;
+            item.at = [this.PointX.Text.trim(), this.PointY.Text.trim(), this.PointZ.Text.trim()];
             break;
         case "path":
             item.label = this.PathLabel.Text;
-            item.at = this.PathAt.Text;
+            item.x = this.fields.pathX.Text.trim();
+            item.y = this.fields.pathY.Text.trim();
+            item.z = this.fields.pathZ.Text.trim();
+            item.t = [this.PathTFrom.Text.trim(), this.PathTTo.Text.trim()];
             item.tnb = this.ChkTNB.Active === true;
+            if (this.pastePath(item))
+                return;
             break;
         case "intersection": {
             item.a = surfaces[this.InterA.Index] || item.a;
             item.b = surfaces[this.InterB.Index] || item.b;
             item.name = this.InterName.Text;
             item.orientation = this.InterOrient.Index === 1 ? "cw" : "ccw";
-            item.from = this.InterFrom.Text.trim();
-            item.to = this.InterTo.Text.trim();
+            item.from = [this.FromX.Text.trim(), this.FromY.Text.trim(), this.FromZ.Text.trim()];
+            item.to = [this.ToX.Text.trim(), this.ToY.Text.trim(), this.ToZ.Text.trim()];
             const marks = [];
             if (this.ChkStart.Active) marks.push("start");
             if (this.ChkEnd.Active) marks.push("end");
@@ -339,7 +544,7 @@ export class Plot3DForm extends Form {
         case "levels":
             item.of = surfaces[this.LevelsOf.Index] || item.of;
             item.values = this.LevelValues.Text.trim();
-            item.gradient = this.GradientAt.Text.trim();
+            item.gradient = [this.GradX.Text.trim(), this.GradY.Text.trim()];
             item.critical = this.ChkCritical.Active === true;
             item.gradientField = this.ChkGradientField.Active === true;
             item.boundary = this.ChkBoundary.Active === true;
@@ -395,23 +600,22 @@ export class Plot3DForm extends Form {
             item = { kind: kind };
             break;
         case "surface":
-            item = { kind: kind, equation: "", g: "", label: "", domain: "rect",
-                     color: "", translucent: false, normal: "" };
+            item = Plot3DForm.surfaceItem({});
             break;
         case "point":
-            item = { kind: kind, label: "P", at: "" };
+            item = { kind: kind, label: "P", at: ["", "", ""] };
             break;
         case "path":
-            item = { kind: kind, label: "H", at: "", tnb: false };
+            item = { kind: kind, label: "H", x: "", y: "", z: "", t: ["", ""], tnb: false };
             break;
         case "intersection":
             item = { kind: kind, a: surfaces[0], b: surfaces[1],
                      name: "CDEFGH"[this.items.filter((one) => one.kind === kind).length % 6],
-                     orientation: "ccw", from: "", to: "",
+                     orientation: "ccw", from: ["", "", ""], to: ["", "", ""],
                      marks: Document.plot3dMarks.slice() };
             break;
         case "levels":
-            item = { kind: kind, of: surfaces[0], values: "", gradient: "",
+            item = { kind: kind, of: surfaces[0], values: "", gradient: ["", ""],
                      critical: true, gradientField: false, boundary: false };
             break;
         default:
@@ -425,7 +629,7 @@ export class Plot3DForm extends Form {
         this.items.splice(at, 0, item);
         this.list(at);
         this.changed();
-        const first = { surface: this.surfEq, point: this.PointAt, path: this.PathAt,
+        const first = { surface: this.fields.surfEq, point: this.PointX, path: this.fields.pathX,
                         intersection: this.InterName, levels: this.LevelValues,
                         tangent: this.TangentAt, projection: this.Objects, cut: this.Objects }[kind];
         Timer.After(0, () => first.SetFocus());
@@ -474,9 +678,7 @@ export class Plot3DForm extends Form {
         return Document.plot3dValue({
             type: "plot3d",
             title: this.TxtTitle.Text,
-            surfaces: surfaces.map((s) => ({
-                equation: s.equation, g: s.g, label: s.label, domain: s.domain,
-                color: s.color, translucent: s.translucent, normal: s.normal })),
+            surfaces: surfaces.map((s) => Plot3DForm.surfaceData(s)),
             curves: this.items.filter((item) => item.kind === "intersection")
                 .map((inter) => ({ of: [index(inter.a), index(inter.b)], name: inter.name,
                                    orientation: inter.orientation, from: inter.from,
@@ -487,16 +689,17 @@ export class Plot3DForm extends Form {
             points: this.items.filter((item) => item.kind === "point")
                 .map((item) => ({ label: item.label, at: item.at })),
             paths: this.items.filter((item) => item.kind === "path")
-                .map((item) => ({ label: item.label, at: item.at, tnb: item.tnb })),
+                .map((item) => ({ label: item.label, x: item.x, y: item.y, z: item.z,
+                                  t: item.t, tnb: item.tnb })),
             references: { axes: this.ChkAxes.Active, projection: this.ChkProjection.Active,
                           extrema: this.ChkExtrema.Active,
                           planes: ["full", "positive", "none"][this.Planes.Index] || "full" },
             tangents: this.items.filter((item) => item.kind === "tangent")
-                .map((item) => ({ of: index(item.of), at: item.at, label: item.label,
+                .map((item) => ({ of: index(item.of), at: Scene3D.tuple(item.at), label: item.label,
                                   normal: item.normal })),
             panels: this.items.filter((item) => ["projection", "cut", "levels"].indexOf(item.kind) >= 0)
                 .map((item) => item.kind === "levels"
-                    ? { kind: "levels", of: index(item.of), values: item.values,
+                    ? { kind: "levels", of: index(item.of), values: Scene3D.tuple(item.values),
                         gradient: item.gradient, critical: item.critical,
                         gradientField: item.gradientField, boundary: item.boundary }
                     : { kind: item.kind === "cut" ? "cut-y0" : "projection" })
@@ -690,9 +893,29 @@ export class Plot3DForm extends Form {
     SurfPick_Select() {
         if (this.loading || this.SurfPick.Index < 1)
             return;
-        this.surfEq.Text = this.pick[this.SurfPick.Index - 1];
+        this.fields.surfEq.Text = this.pick[this.SurfPick.Index - 1];
         this.edit();
         this.show();
+    }
+    SurfKind_Select() {
+        if (this.loading)
+            return;
+        this.edit();
+        this.show();
+    }
+    ParamUFrom_Change()    { this.edit(); }
+    ParamUTo_Change()      { this.edit(); }
+    ParamVFrom_Change()    { this.edit(); }
+    ParamVTo_Change()      { this.edit(); }
+    BtnAddCondition_Click() {
+        const item = this.current();
+        if (!item || item.kind !== "surface")
+            return;
+        item.conditions.push("");
+        this.show();
+        const last = this.conditionRows[this.conditionRows.length - 1];
+        if (last)
+            Timer.After(0, () => last.field.SetFocus());
     }
     SurfLabel_Change()     { this.edit(); }
     SurfDomain_Select()    { this.edit(); }
@@ -714,15 +937,22 @@ export class Plot3DForm extends Form {
         this.edit();
     }
     PointLabel_Change()    { this.edit(); }
-    PointAt_Change()       { this.edit(); }
+    PointX_Change()        { this.edit(); }
+    PointY_Change()        { this.edit(); }
+    PointZ_Change()        { this.edit(); }
     PathLabel_Change()     { this.edit(); }
-    PathAt_Change()        { this.edit(); }
+    PathTFrom_Change()     { this.edit(); }
+    PathTTo_Change()       { this.edit(); }
     InterA_Select()        { this.edit(); }
     InterB_Select()        { this.edit(); }
     InterName_Change()     { this.edit(); }
     InterOrient_Select()   { this.edit(); }
-    InterFrom_Change()     { this.edit(); }
-    InterTo_Change()       { this.edit(); }
+    FromX_Change()         { this.edit(); }
+    FromY_Change()         { this.edit(); }
+    FromZ_Change()         { this.edit(); }
+    ToX_Change()           { this.edit(); }
+    ToY_Change()           { this.edit(); }
+    ToZ_Change()           { this.edit(); }
     ChkStart_Click()       { this.edit(); }
     ChkEnd_Click()         { this.edit(); }
     ChkCenter_Click()      { this.edit(); }
@@ -731,7 +961,8 @@ export class Plot3DForm extends Form {
     ChkTNB_Click()         { this.edit(); }
     LevelsOf_Select()      { this.edit(); }
     LevelValues_Change()   { this.edit(); }
-    GradientAt_Change()    { this.edit(); }
+    GradX_Change()         { this.edit(); }
+    GradY_Change()         { this.edit(); }
     ChkCritical_Click()    { this.edit(); }
     ChkGradientField_Click() { this.edit(); }
     ChkBoundary_Click()    { this.edit(); }

@@ -1146,10 +1146,16 @@ tangent planes -- and the panels drawn beside the figure: the
 projection, the cut with `y = 0` and as many level-curve panels as there are
 surfaces to name -- with the fields of the selected one below it, and a Scene
 tab for the range, the axes and the planes.  An object that names a surface keeps it when the list
-is reordered, and goes with it when it is removed.  A surface's equation is
-written in the paper's 2D editor (a parametric surface or a body, which
-are lists, stay its linear source), or picked from the equations the paper
+is reordered, and goes with it when it is removed.  A surface has a kind --
+an equation, a parametric surface X(u, v) or a body -- and that kind's
+fields, each formula in the paper's 2D editor under one bar of tools (a/b,
+x², √, ∫, ∑, undo and the 2D/text switch) that acts on the field the focus
+was in.  An equation may also be picked from the equations the paper
 already has: an equation in x, y or z, or `f(x, y) := ...` as `z = f(x, y)`.
+A whole line written in the equation, as the guides write it, is split into
+its kind's fields: `X = (cos(u), sin(u), v), 0 <= u <= 2pi, 0 <= v <= 1`
+becomes a parametric surface and `x^2 + y^2 <= 1, 0 <= z <= 2` a body of
+three rows; the paper keeps the pieces, never the line.
 A surface is the equation as it is written: `x + y + z = 5`, `z = sqrt(x^2 + y^2)`,
 `x^2/4 + y^2 = 2y`.  One written `z = f(x, y)` is read as it stands; one with
 `z` elsewhere is solved for `z` by GiAC, each root checked in the equation
@@ -1264,18 +1270,17 @@ in English followed by its figure, what the figure shows and a solution
 sketch, and pages of level curves with the gradient and the critical points;
 `tests/plot3d.mpaper` has the same five figures for the tests.
 
-**Parametric surfaces** are written as the exercise guides write
-X = F(u, v) with (u, v) in D: the vector and the ranges of its parameters,
-`X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))`,
-in the same field as an equation (the name before `=` is optional).  The
+**Parametric surfaces** are X = F(u, v) with (u, v) in D, as the exercise
+guides write them: three components, x(u, v), y(u, v) and z(u, v), and u
+and v each from one value to another, as in
+X = (1 + cos(u), sin(u), v), 0 ≤ u ≤ π, 0 ≤ v ≤ √(2 − 2cos u).  The
 range of u is two numbers and the range of v may depend on u, so a domain
 like `0 <= v <= u` or `0 <= v <= 9 - u^2` is drawn all the same.  The surface
 carries its coordinate lines, is cut where a surface given by an equation
 crosses it, may be seen through, and is clipped to the range box; the key
 writes it out with its domain.  A parametric surface may also give the
-equation that cuts the others, after a semicolon:
-`X = (...), 0 <= u <= ..., 0 <= v <= ... ; G = x^2 + y^2 - 1`; its own mesh stays
-parametric, and that `G` cuts the surfaces it crosses.  The curve where it
+equation that cuts the others, **Cut G = 0** (`x^2 + y^2 - 1`); its own mesh
+stays parametric, and that `G` cuts the surfaces it crosses.  The curve where it
 meets a surface given by
 an equation is found on its own u, v grid, each point on it exactly and on
 the other surface to about 10⁻¹³; a closed curve cut by a periodic domain's
@@ -1287,18 +1292,19 @@ Automatic view) draws a surface's normal as nine arrows spread over it, as
 an exercise asks to "show the orientation chosen for the normal": X_u × X_v
 for a parametric surface, ∇(left side − right side) for an equation (out of
 a sphere written x² + y² + z² = 4, up from z = f), or the opposite one; the
-key says which.  A **curve** X = g(t) goes in **Points, curves**, one per
-line beside the points: `C: (2cos(t), 2sin(t), t), 0 <= t <= 2pi`, a helix.
+key says which.  A **curve** X = g(t) is its three components in t and t
+from one value to another: x = 2cos(t), y = 2sin(t), z = t for t from 0 to
+2π, a helix (`(2cos(t), 2sin(t), t), 0 <= t <= 2pi` written in x(t) is split
+into them).
 It is drawn in purple with arrows the way t runs, dashed where a surface
 covers it, clipped to the range box, and its first point is marked with the
-value of t (`C(0) = (2, 0, 0)`); written `1 >= t >= -1` it runs from 1 down,
-as a circulation "from A to B" sometimes asks.  **T, N, B** draws the
+value of t (`C(0) = (2, 0, 0)`); t from 1 to −1 runs it from 1 down, as a
+circulation "from A to B" sometimes asks.  **T, N, B** draws the
 Frenet frame at the middle of each curve — the unit tangent, normal and
 binormal, labelled and coloured — so an exercise can ask for the frame at a
-point of r(t).  A **body** is its
-inequalities in a surface's field, as an exercise writes "the boundary of
-the body defined by …": `x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)` (a chain
-is two inequalities).  Each inequality's surface is drawn only where the
+point of r(t).  A **body** is its inequalities, one a row, as an exercise
+writes "the boundary of the body defined by …": `x^2 + y^2 <= 1`, `0 <= z`
+and `z <= sqrt(x^2 + y^2)`.  Each inequality's surface is drawn only where the
 others hold, so a cylinder, a cone and a disc make a closed cup; the edges
 where two pieces meet are drawn dark, and Normals draws the outward ones
 (the gradient of left side − right side of each inequality written as left

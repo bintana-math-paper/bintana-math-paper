@@ -672,6 +672,8 @@ class MathRegion extends Component {
         if (this.preedit) {
             this.preedit = null;
             MathCanvas.Redraw();
+        } else if (this.quietCaret) {
+            MathCanvas.Redraw();
         }
     }
     currentWord() {

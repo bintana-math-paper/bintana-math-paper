@@ -7238,3 +7238,108 @@ msgstr "Quitar la curva seleccionada"
 
 msgid "Vector field (P, Q)"
 msgstr "Campo vectorial (P, Q)"
+
+msgid "A curve X = g(t): its three components in t and the range of t; a range from the larger value runs the curve downwards."
+msgstr "Una curva X = g(t): sus tres componentes en t y el rango de t; un rango que empieza en el valor mayor recorre la curva hacia abajo."
+
+msgid "A point: its coordinates, each a number or an expression."
+msgstr "Un punto: sus coordenadas, cada una un número o una expresión."
+
+msgid "Add a condition"
+msgstr "Añadir una condición"
+
+msgid "Body (inequalities)"
+msgstr "Cuerpo (desigualdades)"
+
+msgid "Cut G = 0"
+msgstr "Corte G = 0"
+
+msgid "Equation in x, y, z"
+msgstr "Ecuación en x, y, z"
+
+msgid "Gradient x"
+msgstr "Gradiente x"
+
+msgid "Gradient y"
+msgstr "Gradiente y"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Kind of surface"
+msgstr "Tipo de superficie"
+
+msgid "One more inequality of the body"
+msgstr "Una desigualdad más del cuerpo"
+
+msgid "Open curve from x"
+msgstr "Curva abierta desde x"
+
+msgid "Open curve from y"
+msgstr "Curva abierta desde y"
+
+msgid "Open curve from z"
+msgstr "Curva abierta desde z"
+
+msgid "Open curve to x"
+msgstr "Curva abierta hasta x"
+
+msgid "Open curve to y"
+msgstr "Curva abierta hasta y"
+
+msgid "Open curve to z"
+msgstr "Curva abierta hasta z"
+
+msgid "Optional: an equation G(x, y, z) = 0 that cuts the surfaces this one crosses"
+msgstr "Opcional: una ecuación G(x, y, z) = 0 que corta las superficies que esta atraviesa"
+
+msgid "Parametric X(u, v)"
+msgstr "Paramétrica X(u, v)"
+
+msgid "Point x"
+msgstr "Punto x"
+
+msgid "Point y"
+msgstr "Punto y"
+
+msgid "Point z"
+msgstr "Punto z"
+
+msgid "Remove this condition"
+msgstr "Quitar esta condición"
+
+msgid "Tangent plane name"
+msgstr "Nombre del plano tangente"
+
+msgid "The boundary of the body: one inequality a row, as x^2 + y^2 <= 1 and z >= 0."
+msgstr "La frontera del cuerpo: una desigualdad por fila, como x^2 + y^2 <= 1 y z >= 0."
+
+msgid "To"
+msgstr "Hasta"
+
+msgid "X(u, v) = (x, y, z), with u and v each from one value to another; paste a whole line X = (…), 0 <= u <= 1, … to split it."
+msgstr "X(u, v) = (x, y, z), con u y v cada una de un valor a otro; pegue una línea entera X = (…), 0 <= u <= 1, … para repartirla."
+
+msgid "automatic, or values with commas: -1, 0, 1"
+msgstr "automático, o valores separados por comas: -1, 0, 1"
+
+msgid "from"
+msgstr "desde"
+
+msgid "t from"
+msgstr "t desde"
+
+msgid "t to"
+msgstr "t hasta"
+
+msgid "u from"
+msgstr "u desde"
+
+msgid "u to"
+msgstr "u hasta"
+
+msgid "v from"
+msgstr "v desde"
+
+msgid "v to"
+msgstr "v hasta"

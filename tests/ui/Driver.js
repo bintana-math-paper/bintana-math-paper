@@ -2540,8 +2540,13 @@ function* phaseXlsx(form) {
 /* Type a surface's equation as a person would: its linear source, which the
  * 2D editor reads back. */
 function typeEquation(dlg, text) {
-    dlg.surfEq.view.Input.Text = text;
-    dlg.surfEq.view.Input.Emit("Change");
+    typeFormula(dlg.fields.surfEq, text);
+}
+
+/* Type a formula field's linear source, as a person writes it. */
+function typeFormula(field, text) {
+    field.view.Input.Text = text;
+    field.view.Input.Emit("Change");
 }
 
 function* phasePlot3d(form) {
@@ -2571,13 +2576,13 @@ function* phasePlot3d(form) {
     dlg.SurfPick.Emit("Select");
     check("picking one writes it as the equation",
           dlg.items.filter((item) => item.kind === "surface")[0].equation === "z = x^2 - y^2",
-          dlg.surfEq.Text);
+          dlg.fields.surfEq.Text);
     /* the equation is the paper's 2D editor: a key typed there is the
      * surface's, in the linear source the scene reads */
     typeEquation(dlg, "z = x");
-    check("a surface's equation is edited in 2D", dlg.surfEq.view.mode === "2d",
-          dlg.surfEq.view.mode);
-    const field = dlg.surfEq.view;
+    check("a surface's equation is edited in 2D", dlg.fields.surfEq.view.mode === "2d",
+          dlg.fields.surfEq.view.mode);
+    const field = dlg.fields.surfEq.view;
     field.caretToEnd();
     field.MathCanvas_TextInput("^");
     field.MathCanvas_TextInput("2");
@@ -2608,8 +2613,13 @@ function* phasePlot3d(form) {
     dlg.SurfNormal.Emit("Select");
     dlg.AddKind.Index = 3;
     dlg.AddKind.Emit("Select");
-    dlg.PathAt.Text = "(2cos(t), 2sin(t), t/2), 0 <= t <= 2pi";
-    dlg.PathAt.Emit("Change");
+    /* a whole curve written in x(t) is split into its pieces */
+    typeFormula(dlg.fields.pathX, "(2cos(t), 2sin(t), t/2), 0 <= t <= 2pi");
+    const helix = dlg.current();
+    check("a curve's line is split into its components and range",
+          helix.x === "2cos(t)" && helix.y === "2sin(t)" && helix.z === "t/2" &&
+          helix.t.join(",") === "0,2pi" && dlg.PathTTo.Text === "2pi",
+          JSON.stringify(helix));
     dlg.AddKind.Index = 5;
     dlg.AddKind.Emit("Select");
     dlg.ChkTangentNormal.Active = true;
@@ -2716,7 +2726,7 @@ function* phasePlot3d(form) {
           Array.isArray(region.view.rotation), JSON.stringify(region.view));
     eq("S2 is translucent", region.surfaces[1].translucent, true);
     eq("S2 has normals", region.surfaces[1].normal, "n");
-    eq("the tangent plane is saved with its point", region.tangents && region.tangents[0] && region.tangents[0].at, "1, 1");
+    eq("the tangent plane is saved with its point", region.tangents && region.tangents[0] && region.tangents[0].at.join(","), "1,1");
     eq("the normal line flag is saved", region.tangents && region.tangents[0] && region.tangents[0].normal, true);
     check("the helix is a path", !!region.paths && region.paths.length === 1 &&
           region.paths[0].label === "H", JSON.stringify(region.paths));
@@ -4329,12 +4339,69 @@ const phases = [
     ["recurrence", phaseRecurrence],
     ["homeEnd", phaseHomeEnd],
     ["units", phaseUnits],
-    ["plot2d", phasePlot2d]
+    ["plot2d", phasePlot2d],
+    ["plot3dKinds", phasePlot3dKinds]
 ];
 
-/* A unit of the person's own, through Insert > Unit: New unit… checks what
- * it reads as it is typed, keeps it in Settings, and every paper converts
- * with it; Edit… changes it, Delete (confirmed) takes it away. */
+/* A surface is an equation, X(u, v) or a body, each kind its own fields:
+ * a whole parametric line written as the equation is split, the kind keeps
+ * what the others had, and a body has a 2D editor per inequality. */
+function* phasePlot3dKinds(form) {
+    const path = scratchPath("plot3d-kinds.mpaper");
+    form.newDocument(makeDocument("3D kinds test", []), path);
+    yield;
+    form.MnuInsertPlot3d.Click();
+    const dlg = yield* nextForm(form);
+    check("the 3D plot settings open", !!dlg && !!dlg.fields, dlg ? dlg.Text : "no dialog");
+    if (!dlg || !dlg.fields) return;
+    dlg.Objects.Index = 0;
+    dlg.Objects.Emit("Select");
+    eq("a surface starts as an equation", dlg.SurfKind.Index, 0);
+    check("the equation's fields show, not the others",
+          dlg.SurfEqFields.Visible && !dlg.SurfParamFields.Visible && !dlg.SurfBodyFields.Visible,
+          "fields");
+    typeEquation(dlg, "X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3");
+    const s = dlg.current();
+    check("a parametric line is split into X(u, v)",
+          s.shape === "parametric" && s.x === "2cos(u)" && s.z === "v" &&
+          s.u.join(",") === "0,2pi" && s.v.join(",") === "0,3" && dlg.SurfKind.Index === 1 &&
+          dlg.SurfParamFields.Visible && dlg.ParamVTo.Text === "3",
+          JSON.stringify(s));
+    check("its pieces are in their 2D editors", dlg.fields.paramX.Text === "2cos(u)",
+          dlg.fields.paramX.Text);
+    const kept = dlg.read().surfaces[0];
+    eq("and written as pieces", JSON.stringify([kept.kind, kept.x, kept.u]),
+       JSON.stringify(["parametric", "2cos(u)", ["0", "2pi"]]));
+    /* a body, a row an inequality */
+    dlg.SurfKind.Index = 2;
+    dlg.SurfKind.Emit("Select");
+    check("a body shows one empty row to write in",
+          dlg.SurfBodyFields.Visible && dlg.conditionRows.length === 1, String(dlg.conditionRows.length));
+    typeFormula(dlg.conditionRows[0].field, "x^2 + y^2 <= 4");
+    dlg.BtnAddCondition.Click();
+    eq("Add a condition adds a row", dlg.conditionRows.length, 2);
+    typeFormula(dlg.conditionRows[1].field, "z >= 0");
+    eq("each row is a condition", dlg.read().surfaces[0].conditions.join(" | "),
+       "x^2 + y^2 <= 4 | z >= 0");
+    check("an inequality is 2D", dlg.conditionRows[0].field.view.mode === "2d",
+          dlg.conditionRows[0].field.view.mode);
+    dlg.dropCondition(0);
+    eq("− takes a row away", dlg.read().surfaces[0].conditions.join(" | "), "z >= 0");
+    /* back to X(u, v): what it had is still there */
+    dlg.SurfKind.Index = 1;
+    dlg.SurfKind.Emit("Select");
+    eq("changing the kind keeps the others' pieces", dlg.fields.paramY.Text, "2sin(u)");
+    /* the tools act on the field the focus was in */
+    dlg.tools.use(dlg.fields.paramZ);
+    dlg.fields.paramZ.view.caretToEnd();
+    dlg.tools.run("BtnPower_Click");
+    dlg.fields.paramZ.view.MathCanvas_TextInput("2");
+    eq("the shared bar writes in the focused field", dlg.current().z.split(" ").join(""), "v^2");
+    const cancel = buttonWithText(dlg, "Cancel");
+    if (cancel) cancel.Click();
+    yield* backTo(form);
+}
+
 /* The 2D plot's settings are a list of curves, as the 3D plot's objects:
  * Add… writes an example of the kind chosen, the selected curve's formula is
  * the 2D editor, the order is the legend's, and Cancel puts the region back. */
@@ -4392,6 +4459,9 @@ function* phasePlot2d(form) {
        "sin(x)\ncos(x)");
 }
 
+/* A unit of the person's own, through Insert > Unit: New unit… checks what
+ * it reads as it is typed, keeps it in Settings, and every paper converts
+ * with it; Edit… changes it, Delete (confirmed) takes it away. */
 function* phaseUnits(form) {
     form.newDocument(makeDocument("Units", [
         { type: "math", source: "30 km/h to nudo =", page: 1, x: 48, y: 120, width: 300, height: 30 }

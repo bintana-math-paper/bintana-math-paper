@@ -420,9 +420,13 @@ columns of the paper `(x, y)` (a line through the points, a dot on each) or
   "type": "plot3d",
   "title": "Final 16/12/2025 – P2",
   "surfaces": [
-    { "equation": "x + y + z = 5", "label": "plane" },
-    { "equation": "x^2/4 + y^2 = 2y", "label": "elliptic cylinder" }
+    { "kind": "equation", "equation": "x + y + z = 5", "label": "plane" },
+    { "kind": "equation", "equation": "x^2/4 + y^2 = 2y", "label": "elliptic cylinder" },
+    { "kind": "parametric", "x": "2cos(u)", "y": "2sin(u)", "z": "v",
+      "u": ["0", "2pi"], "v": ["0", "3"], "label": "cylinder" },
+    { "kind": "body", "conditions": ["x^2 + y^2 <= 1", "z >= 0", "z <= 2"] }
   ],
+  "points": [{ "label": "P", "at": ["1", "1", "3"] }],
   "curves": [{ "of": [0, 1], "name": "γ", "orientation": "ccw" }],
   "range": { "x": [-3, 3], "y": [-1, 3], "z": [0, 9] },
   "panels": [{ "kind": "projection" }],
@@ -433,30 +437,33 @@ columns of the paper `(x, y)` (a line through the points, a dot on each) or
 | field | type | default | meaning |
 |---|---|---|---|
 | `title` | string | `""` | drawn at the figure's top left when not empty |
-| `surfaces` | array | `[]` | up to twelve, `Document.plot3dMaxSurfaces` (more are dropped) `{ equation, label, domain, color }`; an entry with an empty `equation` is dropped |
-| `surfaces[].equation` | string | required | in `x`, `y`, `z`; written `z = f(x, y)` it is read as it stands; with `z` elsewhere it is solved for `z` by GiAC (the optional `giacflow` library), each root checked; without `z` it is a cylinder `G(x, y) = 0`; with two branches of `z`, or no root GiAC checks, it is implicit when it compiles.  A bracketed triple of `u` and `v` followed by both ranges is a parametric surface: `X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))` (the name before `=` is optional; `<`, `<=` or `≤`; u between two numbers, v between expressions in u); `domain` does not apply to it.  Its components may use the paper's definitions (a function written out, a name's value when it is a plain number); the ranges and the optional `g` stay plain arithmetic.  A list of inequalities is a body, whose boundary is drawn: `x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)` (`<`, `<=`, `≤`, `>`, `>=`, `≥`; a chain is two); its pieces are the inequalities' surfaces where the others hold |
+| `surfaces` | array | `[]` | up to twelve, `Document.plot3dMaxSurfaces` (more are dropped); each has a `kind` and that kind's pieces; one whose pieces are all empty is dropped |
+| `surfaces[].kind` | string | `"equation"` | `equation`, `parametric` or `body` |
+| `surfaces[].equation` | string | required | an `equation`'s, in `x`, `y`, `z`; written `z = f(x, y)` it is read as it stands; with `z` elsewhere it is solved for `z` by GiAC (the optional `giacflow` library), each root checked; without `z` it is a cylinder `G(x, y) = 0`; with two branches of `z`, or no root GiAC checks, it is implicit when it compiles |
+| `surfaces[].x`, `.y`, `.z`, `.u`, `.v` | strings; two-string arrays | required | a `parametric` surface X(u, v) = (x, y, z), u from `u[0]` to `u[1]` and v from `v[0]` to `v[1]` (u between two numbers, v between expressions in u).  The components may use the paper's definitions (a function written out, a name's value when it is a plain number); the ranges and `cut` stay plain arithmetic |
+| `surfaces[].cut` | string | `""` | for a parametric surface, an equation in `x, y, z` whose G cuts the surfaces it crosses |
+| `surfaces[].conditions` | array of strings | required | a `body`'s inequalities, one each (`<`, `<=`, `≤`, `>`, `>=`, `≥`), whose boundary is drawn: its pieces are the inequalities' surfaces where the others hold; an empty one is dropped |
 | `surfaces[].label` | string | `""` | a word for the key, such as `"cone"` |
-| `surfaces[].domain` | string | `"rect"` | `rect` samples an explicit surface over the x/y range, `disc` over a disc around the z axis, `implicit` meshes `F(x, y, z) = 0` in the whole range box; another value is `rect` |
+| `surfaces[].domain` | string | `"rect"` | an equation's: `rect` samples an explicit surface over the x/y range, `disc` over a disc around the z axis, `implicit` meshes `F(x, y, z) = 0` in the whole range box; another value is `rect` |
 | `surfaces[].color` | string | the palette | `#rrggbb` |
 | `surfaces[].normal` | string | none | `"n"` or `"-n"`: draw the surface's normal as arrows, n being X_u × X_v for a parametric surface and ∇(left side − right side) for an equation; another value is none |
-| `surfaces[].g` | string | `""` | for a parametric surface, an equation in `x, y, z` whose G cuts the surfaces it crosses; in the dialog it follows the ranges as `; G = …` |
 | `surfaces[].translucent` | boolean | `false` | `true` to see through this surface; opaque, what it covers is dashed or faint.  An older paper's `references.translucent: true` is read as every surface's that does not say, and is not written back |
 | `curves` | array | `[]` | `{ of, name, orientation, from, to, marks }` each: the intersection of `surfaces[of[0]]` and `surfaces[of[1]]`; a curve with no name is C, then D, E… |
 | `curves[].marks` | array | all five | what the curve marks: `start`, `end`, `center`, `zmax` and `zmin` (any of them; `[]` marks none) |
 | `curve.name` | string | `"C"` | `_` makes a subscript, as in labels |
 | `curve.orientation` | string | `"ccw"` | `ccw` or `cw` seen from +z, for a closed curve |
-| `curve.from`, `curve.to` | string | `""` | `"x, y, z"` (each an expression in numbers and the paper's names): an open curve runs from one to the other and that stretch is stressed |
+| `curve.from`, `curve.to` | array | `[]` | `["x", "y", "z"]` (each an expression in numbers and the paper's names): an open curve runs from one to the other and that stretch is stressed |
 | `range` | object | x −3..3, y −3..3, z 0..6 | `{ x: [min, max], y: [...], z: [...] }`; a pair that is not two numbers with min < max takes its default |
-| `points` | array | `[]` | `{ label, at }`, `at` being `"x, y, z"` |
-| `paths` | array | absent | curves `{ label, at }`, `at` being `"(x(t), y(t), z(t)), a <= t <= b"` (the name before `=` optional; `b >= t >= a` runs t from b down); written only when there is one |
+| `points` | array | `[]` | `{ label, at }`, `at` being `["x", "y", "z"]`; one with no coordinate is dropped |
+| `paths` | array | absent | curves X = g(t), `{ label, x, y, z, t }`: three components in `t` and `t: [from, to]`, run from `from` to `to` (downwards when `from` is the larger); written only when there is one |
 | `references` | object | see below | what the figure marks |
 | `panels` | array | `[{ kind: "projection" }]` | the panels drawn beside the figure, one over the other, in this order: `{ kind: "projection" }` (the curves on the xy plane, once; drawn only with a curve), `{ kind: "cut-y0" }` (the cut with y = 0, once) and `{ kind: "levels", of, values, gradient, critical, gradientField, boundary }` (the level curves of `surfaces[of]`, which must be `z = f(x, y)` in one piece; as many as there are surfaces, a panel that names none is dropped).  Without the field a paper has the projection; `[]` has no panel.  The cut of surfaces z = f(x) with no y is titled as their projection on the xz plane; z in the cut is drawn at the figure's ratio |
-| `levels.values` | string | `""` | comma-separated values of `c` (expressions in numbers and the paper's names); empty for five to eleven round values inside the z range |
-| `levels.gradient` | string | `""` | `"x, y"`: where ∇f is drawn and written; empty for none |
+| `levels.values` | array | `[]` | the values of `c` (expressions in numbers and the paper's names); empty for five to eleven round values inside the z range |
+| `levels.gradient` | array | `[]` | `["x", "y"]`: where ∇f is drawn and written; empty for none |
 | `levels.critical` | boolean | `false` | mark where ∇f = 0, as `max`, `min`, `saddle` (or `critical` when the Hessian cannot tell) |
 | `levels.gradientField` | boolean | `false` | draw a grid of ∇f arrows on the base plane |
 | `levels.boundary` | boolean | `false` | mark the critical points on the four edges of the range (Lagrange), as `max`, `min` (or `critical` when the second derivative cannot tell) |
-| `tangents` | array | `[]` | `{ of, at, label, normal }` each: a translucent tangent plane to `surfaces[of]` drawn with its point marked (`P`, `P2`…); `at` is `"x, y"` for an explicit `z = f(x, y)`, `"x, y, z"` on an implicit surface, or `"u, v"` on a parametric surface; `label` defaults to `"T"`, then `"T2"`…, and `normal: true` draws the normal line through `P` |
+| `tangents` | array | `[]` | `{ of, at, label, normal }` each: a translucent tangent plane to `surfaces[of]` drawn with its point marked (`P`, `P2`…); `at` is `["x", "y"]` for an explicit `z = f(x, y)`, `["x", "y", "z"]` on an implicit surface, or `["u", "v"]` on a parametric surface; `label` defaults to `"T"`, then `"T2"`…, and `normal: true` draws the normal line through `P` |
 | `view` | object | automatic | `{ rotation: [rx, rz] }` in degrees: `rx` from the z axis (0–180), `rz` about it; or `{ projection: "cavalier", face, signs, angle, reduction }`: `face` is `front` (x–z true), `right` (y–z) or `top` (x–y), and `signs` is the octant, three `1`/`-1` for the x, y and z axes drawn towards the viewer, the right and the up (default `[1, 1, 1]`); a negative sign mirrors that axis, which keeps its name and puts its negative values on the other side.  `angle` (10–80°) and `reduction` (0.1–1) are read; the dialog writes 45° and the chosen 50/100 %.  `back`, `left` and `bottom` are read as the front/right/top faces with that depth sign, and an older `depth: "back"` as the front face with `signs: [1, -1, 1]` |
 
 `references` holds `axes` (default `true`: axes numbered from O),
@@ -464,6 +471,14 @@ columns of the paper `(x, y)` (a line through the points, a dot on each) or
 (default `true`: the curve on z = 0 with dashed drops), `extrema` (default
 `false`: the vertices of the explicit surfaces).  A curve `X = g(t)` in
 `paths` may say `tnb: true` for the tangent, normal and binormal at its middle.
+
+Every string of a 3D plot is one formula, one line of the paper's source
+as a math region or `$…$` in prose keeps it: a list of them (a point, a
+range, the values of `c`) is an array, never a comma-separated text.  The
+dialog's 2D editor edits each, and a whole line written as people write it
+(`X = (…), 0 <= u <= 2pi, …`, `x^2 + y^2 <= 1, 0 <= z <= 2`, a curve's
+`(…), 0 <= t <= 1`) is split into these pieces there (`Scene3D.surfacePieces`,
+`Scene3D.pathPieces`); the file never holds such a line.
 
 `curve.of` counts the surfaces that are kept: when an empty surface is
 dropped, the indexes are mapped to the ones left, and a curve that no longer

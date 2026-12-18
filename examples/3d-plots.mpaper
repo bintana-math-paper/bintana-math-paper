@@ -48,10 +48,12 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "x + y + z = 5",
           "label": "plane"
         },
         {
+          "kind": "equation",
           "equation": "x^2/4 + y^2 = 2y",
           "label": "elliptic cylinder"
         }
@@ -110,10 +112,12 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "z = x - y",
           "label": "plane"
         },
         {
+          "kind": "equation",
           "equation": "y = 2 - x^2",
           "label": "parabolic cylinder"
         }
@@ -135,11 +139,19 @@
       "points": [
         {
           "label": "P_0",
-          "at": "0, 2, 0 - 2"
+          "at": [
+            "0",
+            "2",
+            "0 - 2"
+          ]
         },
         {
           "label": "P_1",
-          "at": "1, 1, 1 - 1"
+          "at": [
+            "1",
+            "1",
+            "1 - 1"
+          ]
         }
       ],
       "curves": [
@@ -149,8 +161,16 @@
             1
           ],
           "name": "C",
-          "from": "0, 2, 0 - 2",
-          "to": "1, 1, 1 - 1",
+          "from": [
+            "0",
+            "2",
+            "0 - 2"
+          ],
+          "to": [
+            "1",
+            "1",
+            "1 - 1"
+          ],
           "marks": []
         }
       ],
@@ -184,10 +204,12 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "x^2 + y^2 = 4",
           "label": "cylinder"
         },
         {
+          "kind": "equation",
           "equation": "z = y + 3",
           "label": "plane"
         }
@@ -246,11 +268,13 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "z = sqrt(x^2 + y^2)",
           "label": "cone",
           "domain": "disc"
         },
         {
+          "kind": "equation",
           "equation": "z = 6 - x^2 - y^2",
           "label": "paraboloid",
           "domain": "disc"
@@ -313,11 +337,13 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "x^2 + y^2 + z = 9",
           "label": "paraboloid",
           "domain": "disc"
         },
         {
+          "kind": "equation",
           "equation": "z = 3",
           "label": "plane",
           "domain": "disc"
@@ -381,6 +407,7 @@
       "title": "Two bumps: a peak and a pit",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "z = 3 exp(-((x - 1)^2 + y^2)) - 2 exp(-((x + 1)^2 + (y - 1)^2))",
           "label": "graph of f"
         }
@@ -403,8 +430,11 @@
         {
           "kind": "levels",
           "of": 0,
-          "values": "",
-          "gradient": "0, -1",
+          "values": [],
+          "gradient": [
+            "0",
+            "-1"
+          ],
           "critical": true
         }
       ]
@@ -424,6 +454,7 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "z = x^3 - 3x + y^2"
         }
       ],
@@ -445,8 +476,17 @@
         {
           "kind": "levels",
           "of": 0,
-          "values": "-2, -1, 0, 1, 2",
-          "gradient": "1, 1",
+          "values": [
+            "-2",
+            "-1",
+            "0",
+            "1",
+            "2"
+          ],
+          "gradient": [
+            "1",
+            "1"
+          ],
           "critical": true
         }
       ]

@@ -20,10 +20,12 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "x + y + z = 5",
           "label": "plane"
         },
         {
+          "kind": "equation",
           "equation": "x^2/4 + y^2 = 2y",
           "label": "elliptic cylinder"
         }
@@ -70,10 +72,12 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "z = x - y",
           "label": "plane"
         },
         {
+          "kind": "equation",
           "equation": "y = 2 - x^2",
           "label": "parabolic cylinder"
         }
@@ -95,11 +99,19 @@
       "points": [
         {
           "label": "P_0",
-          "at": "0, 2, 0 - 2"
+          "at": [
+            "0",
+            "2",
+            "0 - 2"
+          ]
         },
         {
           "label": "P_1",
-          "at": "1, 1, 1 - 1"
+          "at": [
+            "1",
+            "1",
+            "1 - 1"
+          ]
         }
       ],
       "curves": [
@@ -109,8 +121,16 @@
             1
           ],
           "name": "C",
-          "from": "0, 2, 0 - 2",
-          "to": "1, 1, 1 - 1",
+          "from": [
+            "0",
+            "2",
+            "0 - 2"
+          ],
+          "to": [
+            "1",
+            "1",
+            "1 - 1"
+          ],
           "marks": []
         }
       ],
@@ -129,10 +149,12 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "x^2 + y^2 = 4",
           "label": "cylinder"
         },
         {
+          "kind": "equation",
           "equation": "z = y + 3",
           "label": "plane"
         }
@@ -179,11 +201,13 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "z = sqrt(x^2 + y^2)",
           "label": "cone",
           "domain": "disc"
         },
         {
+          "kind": "equation",
           "equation": "z = 6 - x^2 - y^2",
           "label": "paraboloid",
           "domain": "disc"
@@ -231,11 +255,13 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "x^2 + y^2 + z = 9",
           "label": "paraboloid",
           "domain": "disc"
         },
         {
+          "kind": "equation",
           "equation": "z = 3",
           "label": "plane",
           "domain": "disc"

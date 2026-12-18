@@ -99,6 +99,7 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "z = y^2 - x^2",
           "label": "z = y² − x²"
         }
@@ -121,8 +122,16 @@
         {
           "kind": "levels",
           "of": 0,
-          "values": "-48, -32, -16, 0, 16, 32, 48",
-          "gradient": "",
+          "values": [
+            "-48",
+            "-32",
+            "-16",
+            "0",
+            "16",
+            "32",
+            "48"
+          ],
+          "gradient": [],
           "critical": true
         }
       ]
@@ -177,6 +186,7 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "z = sin(x)/x",
           "label": "z = sin(x)/x"
         }

@@ -50,7 +50,9 @@ export class MathCanvasUI {
         }
 
         const focus = view.findCursorSlot(box) || view.firstSlot(box);
-        if (!focus) {
+        /* a dialog's several fields: only the one with the focus shows its
+         * caret (`MathField`) */
+        if (!focus || (view.quietCaret && !view.MathCanvas.Focused)) {
             p.Pop();
             return;
         }

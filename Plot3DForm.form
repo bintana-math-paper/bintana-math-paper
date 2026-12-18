@@ -167,6 +167,15 @@
                       },
                       "children": [
                         {
+                          "type": "Panel",
+                          "name": "ToolsHost",
+                          "properties": {
+                            "Arrangement": "Vertical",
+                            "HExpand": true,
+                            "Visible": false
+                          }
+                        },
+                        {
                           "type": "Label",
                           "name": "NoneHint",
                           "properties": {
@@ -191,7 +200,7 @@
                               "type": "Label",
                               "name": "LblSurfaces",
                               "properties": {
-                                "Text": "An equation in x, y and z; one without z is a cylinder over the xy plane.",
+                                "Text": "",
                                 "Style": "dim-label",
                                 "Wrap": true,
                                 "HAlign": "Fill",
@@ -200,7 +209,42 @@
                             },
                             {
                               "type": "Grid",
-                              "name": "SurfaceFields",
+                              "name": "SurfKindFields",
+                              "properties": {
+                                "Columns": 2,
+                                "RowSpacing": 8,
+                                "ColumnSpacing": 12,
+                                "HExpand": true
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblSurfKind",
+                                  "properties": {
+                                    "Text": "Kind",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "ComboBox",
+                                  "name": "SurfKind",
+                                  "properties": {
+                                    "Items": [
+                                      "Equation in x, y, z",
+                                      "Parametric X(u, v)",
+                                      "Body (inequalities)"
+                                    ],
+                                    "Index": 0,
+                                    "HExpand": true,
+                                    "AccessibleName": "Kind of surface"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Grid",
+                              "name": "SurfEqFields",
                               "properties": {
                                 "Columns": 2,
                                 "RowSpacing": 8,
@@ -213,7 +257,8 @@
                                   "name": "LblSurfEq",
                                   "properties": {
                                     "Text": "Equation",
-                                    "VAlign": "Start"
+                                    "VAlign": "Start",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -221,8 +266,7 @@
                                   "name": "SurfEqHost",
                                   "properties": {
                                     "Arrangement": "Vertical",
-                                    "HExpand": true,
-                                    "Tooltip": "An equation (x + y + z = 5), a parametric surface with its ranges (X = (2cos(u), 2sin(u), v), 0 <= u <= 2pi, 0 <= v <= 3) or a body's inequalities (x^2 + y^2 <= 1, 0 <= z <= 2), whose boundary is drawn; a parametric surface may add `; G = x^2 + y^2 - 1` after its ranges, the equation that cuts the surfaces it crosses"
+                                    "HExpand": true
                                   }
                                 },
                                 {
@@ -231,6 +275,7 @@
                                   "properties": {
                                     "Text": "From the paper",
                                     "VAlign": "Center",
+                                    "Width": 110,
                                     "Visible": false
                                   }
                                 },
@@ -250,27 +295,11 @@
                                 },
                                 {
                                   "type": "Label",
-                                  "name": "LblSurfLabel",
-                                  "properties": {
-                                    "Text": "Label",
-                                    "VAlign": "Center"
-                                  }
-                                },
-                                {
-                                  "type": "TextBox",
-                                  "name": "SurfLabel",
-                                  "properties": {
-                                    "AccessibleName": "Surface label",
-                                    "HExpand": true,
-                                    "Placeholder": "label"
-                                  }
-                                },
-                                {
-                                  "type": "Label",
                                   "name": "LblSurfDomain",
                                   "properties": {
                                     "Text": "Domain",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -287,13 +316,246 @@
                                     "Tooltip": "Sample the explicit surface over the square range or a disc around the z axis, or mesh F(x, y, z) = 0 in the whole box",
                                     "HAlign": "Start"
                                   }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Grid",
+                              "name": "SurfParamFields",
+                              "properties": {
+                                "Columns": 2,
+                                "RowSpacing": 8,
+                                "ColumnSpacing": 12,
+                                "HExpand": true
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblParamX",
+                                  "properties": {
+                                    "Text": "x(u, v)",
+                                    "VAlign": "Start",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "ParamXHost",
+                                  "properties": {
+                                    "Arrangement": "Vertical",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblParamY",
+                                  "properties": {
+                                    "Text": "y(u, v)",
+                                    "VAlign": "Start",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "ParamYHost",
+                                  "properties": {
+                                    "Arrangement": "Vertical",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblParamZ",
+                                  "properties": {
+                                    "Text": "z(u, v)",
+                                    "VAlign": "Start",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "ParamZHost",
+                                  "properties": {
+                                    "Arrangement": "Vertical",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblParamU",
+                                  "properties": {
+                                    "Text": "u",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "ParamURange",
+                                  "properties": {
+                                    "Arrangement": "Horizontal",
+                                    "Spacing": 8,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ParamUFrom",
+                                      "properties": {
+                                        "Placeholder": "from",
+                                        "AccessibleName": "u from",
+                                        "Width": 90
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblParamUTo",
+                                      "properties": {
+                                        "Text": "to",
+                                        "VAlign": "Center"
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ParamUTo",
+                                      "properties": {
+                                        "Placeholder": "to",
+                                        "AccessibleName": "u to",
+                                        "Width": 90
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblParamV",
+                                  "properties": {
+                                    "Text": "v",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "ParamVRange",
+                                  "properties": {
+                                    "Arrangement": "Horizontal",
+                                    "Spacing": 8,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ParamVFrom",
+                                      "properties": {
+                                        "Placeholder": "from",
+                                        "AccessibleName": "v from",
+                                        "Width": 90
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblParamVTo",
+                                      "properties": {
+                                        "Text": "to",
+                                        "VAlign": "Center"
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ParamVTo",
+                                      "properties": {
+                                        "Placeholder": "to",
+                                        "AccessibleName": "v to",
+                                        "Width": 90
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblParamCut",
+                                  "properties": {
+                                    "Text": "Cut G = 0",
+                                    "VAlign": "Start",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "ParamCutHost",
+                                  "properties": {
+                                    "Arrangement": "Vertical",
+                                    "HExpand": true,
+                                    "Tooltip": "Optional: an equation G(x, y, z) = 0 that cuts the surfaces this one crosses"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Panel",
+                              "name": "SurfBodyFields",
+                              "properties": {
+                                "Arrangement": "Vertical",
+                                "Spacing": 8,
+                                "HExpand": true
+                              },
+                              "children": [
+                                {
+                                  "type": "Panel",
+                                  "name": "BodyRows",
+                                  "properties": {
+                                    "Arrangement": "Vertical",
+                                    "Spacing": 6,
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Button",
+                                  "name": "BtnAddCondition",
+                                  "properties": {
+                                    "Text": "Add a condition",
+                                    "HAlign": "Start",
+                                    "Tooltip": "One more inequality of the body"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Grid",
+                              "name": "SurfCommonFields",
+                              "properties": {
+                                "Columns": 2,
+                                "RowSpacing": 8,
+                                "ColumnSpacing": 12,
+                                "HExpand": true
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblSurfLabel",
+                                  "properties": {
+                                    "Text": "Label",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "SurfLabel",
+                                  "properties": {
+                                    "AccessibleName": "Surface label",
+                                    "HExpand": true,
+                                    "Placeholder": "label"
+                                  }
                                 },
                                 {
                                   "type": "Label",
                                   "name": "LblSurfNormal",
                                   "properties": {
                                     "Text": "Normals",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -316,7 +578,8 @@
                                   "name": "LblSurfColor",
                                   "properties": {
                                     "Text": "Color",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -375,7 +638,7 @@
                               "type": "Label",
                               "name": "LblPoint",
                               "properties": {
-                                "Text": "A point: x, y, z, each an expression.",
+                                "Text": "A point: its coordinates, each a number or an expression.",
                                 "Style": "dim-label",
                                 "Wrap": true,
                                 "HAlign": "Fill",
@@ -397,7 +660,8 @@
                                   "name": "LblPointLabel",
                                   "properties": {
                                     "Text": "Label",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -414,17 +678,47 @@
                                   "name": "LblPointAt",
                                   "properties": {
                                     "Text": "At",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
-                                  "type": "TextBox",
-                                  "name": "PointAt",
+                                  "type": "Panel",
+                                  "name": "PointRow",
                                   "properties": {
-                                    "AccessibleName": "Point coordinates",
-                                    "HExpand": true,
-                                    "Placeholder": "x, y, z"
-                                  }
+                                    "Arrangement": "Horizontal",
+                                    "Spacing": 8,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "TextBox",
+                                      "name": "PointX",
+                                      "properties": {
+                                        "Placeholder": "x",
+                                        "AccessibleName": "Point x",
+                                        "Width": 90
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "PointY",
+                                      "properties": {
+                                        "Placeholder": "y",
+                                        "AccessibleName": "Point y",
+                                        "Width": 90
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "PointZ",
+                                      "properties": {
+                                        "Placeholder": "z",
+                                        "AccessibleName": "Point z",
+                                        "Width": 90
+                                      }
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -444,7 +738,7 @@
                               "type": "Label",
                               "name": "LblPath",
                               "properties": {
-                                "Text": "A curve X = g(t): a vector of three expressions in t and its range, such as (2cos(t), 2sin(t), t), 0 <= t <= 2pi; write 1 >= t >= -1 to run it from 1 down.",
+                                "Text": "A curve X = g(t): its three components in t and the range of t; a range from the larger value runs the curve downwards.",
                                 "Style": "dim-label",
                                 "Wrap": true,
                                 "HAlign": "Fill",
@@ -466,7 +760,8 @@
                                   "name": "LblPathLabel",
                                   "properties": {
                                     "Text": "Label",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -480,20 +775,100 @@
                                 },
                                 {
                                   "type": "Label",
-                                  "name": "LblPathAt",
+                                  "name": "LblPathX",
                                   "properties": {
-                                    "Text": "Curve",
-                                    "VAlign": "Center"
+                                    "Text": "x(t)",
+                                    "VAlign": "Start",
+                                    "Width": 110
                                   }
                                 },
                                 {
-                                  "type": "TextBox",
-                                  "name": "PathAt",
+                                  "type": "Panel",
+                                  "name": "PathXHost",
                                   "properties": {
-                                    "AccessibleName": "Curve expression",
-                                    "HExpand": true,
-                                    "Placeholder": "(2cos(t), 2sin(t), t), 0 <= t <= 2pi"
+                                    "Arrangement": "Vertical",
+                                    "HExpand": true
                                   }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblPathY",
+                                  "properties": {
+                                    "Text": "y(t)",
+                                    "VAlign": "Start",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "PathYHost",
+                                  "properties": {
+                                    "Arrangement": "Vertical",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblPathZ",
+                                  "properties": {
+                                    "Text": "z(t)",
+                                    "VAlign": "Start",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "PathZHost",
+                                  "properties": {
+                                    "Arrangement": "Vertical",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblPathT",
+                                  "properties": {
+                                    "Text": "t",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "PathTRange",
+                                  "properties": {
+                                    "Arrangement": "Horizontal",
+                                    "Spacing": 8,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "TextBox",
+                                      "name": "PathTFrom",
+                                      "properties": {
+                                        "Placeholder": "from",
+                                        "AccessibleName": "t from",
+                                        "Width": 90
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblPathTTo",
+                                      "properties": {
+                                        "Text": "to",
+                                        "VAlign": "Center"
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "PathTTo",
+                                      "properties": {
+                                        "Placeholder": "to",
+                                        "AccessibleName": "t to",
+                                        "Width": 90
+                                      }
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -534,7 +909,8 @@
                                   "name": "LblInterOf",
                                   "properties": {
                                     "Text": "Intersection of",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -587,7 +963,8 @@
                                   "name": "LblNamed",
                                   "properties": {
                                     "Text": "Name",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -606,7 +983,8 @@
                                   "name": "LblOrientation",
                                   "properties": {
                                     "Text": "Orientation",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -626,12 +1004,13 @@
                                   "name": "LblFrom",
                                   "properties": {
                                     "Text": "From",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
                                   "type": "Panel",
-                                  "name": "InterArc",
+                                  "name": "FromRow",
                                   "properties": {
                                     "Arrangement": "Horizontal",
                                     "Spacing": 8,
@@ -640,28 +1019,76 @@
                                   "children": [
                                     {
                                       "type": "TextBox",
-                                      "name": "InterFrom",
+                                      "name": "FromX",
                                       "properties": {
-                                        "AccessibleName": "Open curve start",
-                                        "HExpand": true,
-                                        "Placeholder": "x, y, z"
-                                      }
-                                    },
-                                    {
-                                      "type": "Label",
-                                      "name": "LblTo",
-                                      "properties": {
-                                        "Text": "to",
-                                        "VAlign": "Center"
+                                        "Placeholder": "x",
+                                        "AccessibleName": "Open curve from x",
+                                        "Width": 90
                                       }
                                     },
                                     {
                                       "type": "TextBox",
-                                      "name": "InterTo",
+                                      "name": "FromY",
                                       "properties": {
-                                        "AccessibleName": "Open curve end",
-                                        "HExpand": true,
-                                        "Placeholder": "x, y, z (an open curve)"
+                                        "Placeholder": "y",
+                                        "AccessibleName": "Open curve from y",
+                                        "Width": 90
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "FromZ",
+                                      "properties": {
+                                        "Placeholder": "z",
+                                        "AccessibleName": "Open curve from z",
+                                        "Width": 90
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblTo",
+                                  "properties": {
+                                    "Text": "To",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "ToRow",
+                                  "properties": {
+                                    "Arrangement": "Horizontal",
+                                    "Spacing": 8,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ToX",
+                                      "properties": {
+                                        "Placeholder": "x",
+                                        "AccessibleName": "Open curve to x",
+                                        "Width": 90
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ToY",
+                                      "properties": {
+                                        "Placeholder": "y",
+                                        "AccessibleName": "Open curve to y",
+                                        "Width": 90
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ToZ",
+                                      "properties": {
+                                        "Placeholder": "z",
+                                        "AccessibleName": "Open curve to z",
+                                        "Width": 90
                                       }
                                     }
                                   ]
@@ -755,7 +1182,8 @@
                                   "name": "LblLevelsOf",
                                   "properties": {
                                     "Text": "Level curves of",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -777,7 +1205,8 @@
                                   "name": "LblLevelsAt",
                                   "properties": {
                                     "Text": "At c =",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -786,7 +1215,7 @@
                                   "properties": {
                                     "AccessibleName": "Level values",
                                     "HExpand": true,
-                                    "Placeholder": "automatic",
+                                    "Placeholder": "automatic, or values with commas: -1, 0, 1",
                                     "Tooltip": "Values separated by commas; empty for five to eleven round ones"
                                   }
                                 },
@@ -795,18 +1224,38 @@
                                   "name": "LblGradient",
                                   "properties": {
                                     "Text": "Gradient at",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
-                                  "type": "TextBox",
-                                  "name": "GradientAt",
+                                  "type": "Panel",
+                                  "name": "GradientRow",
                                   "properties": {
-                                    "AccessibleName": "Gradient point",
-                                    "HExpand": true,
-                                    "Placeholder": "x, y",
-                                    "Tooltip": "A point of the xy plane where the gradient is drawn; empty for none"
-                                  }
+                                    "Arrangement": "Horizontal",
+                                    "Spacing": 8,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "TextBox",
+                                      "name": "GradX",
+                                      "properties": {
+                                        "Placeholder": "x",
+                                        "AccessibleName": "Gradient x",
+                                        "Width": 90
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "GradY",
+                                      "properties": {
+                                        "Placeholder": "y",
+                                        "AccessibleName": "Gradient y",
+                                        "Width": 90
+                                      }
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -875,7 +1324,8 @@
                                   "name": "LblTangentOf",
                                   "properties": {
                                     "Text": "Tangent plane of",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -897,7 +1347,8 @@
                                   "name": "LblTangentAt",
                                   "properties": {
                                     "Text": "At",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {
@@ -906,7 +1357,7 @@
                                   "properties": {
                                     "AccessibleName": "Tangent plane point",
                                     "HExpand": true,
-                                    "Placeholder": "x, y  or  u, v",
+                                    "Placeholder": "x, y  ·  x, y, z  ·  u, v",
                                     "Tooltip": "The point of tangency: x, y for an explicit surface, x, y, z on an implicit surface, or u, v on a parametric surface"
                                   }
                                 },
@@ -915,7 +1366,8 @@
                                   "name": "LblTangentName",
                                   "properties": {
                                     "Text": "Name",
-                                    "VAlign": "Center"
+                                    "VAlign": "Center",
+                                    "Width": 110
                                   }
                                 },
                                 {

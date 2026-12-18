@@ -1204,7 +1204,9 @@ its slots, pointer gestures and keyboard input, taking the MathRegion as
 `MathRegion` without its result and region buttons, loaded by assigning
 `Text` and heard through `onChange(text)` for every source, read or not
 (`MathRegion.onSource`), so a list the 2D editor cannot read stays the linear
-source with its preview.  The 3D plot dialog edits a surface's equation in
+source with its preview.  Several fields of a panel share a `MathTools`
+bar, which acts on the field the focus was in last (`GotFocus`); such a
+field draws its caret only while it has the focus (`quietCaret`).  The 3D plot dialog edits a surface's equation in
 one, and offers the paper's equations beside it (`Document.surfaceCandidates`).
 
 `MathAssist` (in `lib/mathpaper/MathAssist.js`) gives a formula's completion
@@ -2063,10 +2065,22 @@ only inside the box and within a cell) and keeps the unit gradient as its
 normal, which `Plot3D` shades by, so the facets do not show.  A second mesh
 of 14 cubes (`draftCells`) is drawn while a preview is dragged.
 
-A parametric surface (`Scene3D.parametric` reads `X = (x(u, v), y(u, v),
-z(u, v)), a <= u <= b, c(u) <= v <= d(u)`: a bracketed triple, split at
-commas outside every bracket, then each range a chain of `<`, `<=` or `≤`
-around `u` or `v`; anything else is an equation) is `kind: "parametric"`:
+A 3D plot keeps its formulas as pieces (`Document.plot3dValue`): a surface
+has a `kind` -- `equation`, `parametric` with `x`, `y`, `z`, `u`, `v` and
+`cut`, or `body` with its `conditions` -- and a point, a range or the values
+of `c` are arrays of formulas.  `Scene3D.build` reads the pieces;
+`Document.plot3dSurfaceText` writes a surface as one line for what shows it
+whole (the key's body, `Plot3D.describe`), and `Document.plot3dFormulas`
+lists every formula for `Engine.regionNames` and Find.  The readers of a
+whole line -- `Scene3D.parametric` (`X = (x(u, v), y(u, v), z(u, v)),
+a <= u <= b, c(u) <= v <= d(u)`: a bracketed triple, split at commas outside
+every bracket, then each range a chain of `<`, `<=` or `≤` around `u` or
+`v`), `Scene3D.parametricCurve`, `Scene3D.conditions` (a chain cut in its
+links) and `Scene3D.tuple` -- are the splitter: `Scene3D.surfacePieces` and
+`Scene3D.pathPieces` turn a line pasted into the dialog into pieces, and
+the scene never reads one.
+
+A parametric surface is `kind: "parametric"`:
 its components and the bounds of v compiled with u and v put in the places
 of x and y by `Engine.substitute`, and `parametricMesh` a grid of
 `Scene3D.paramCells` (48)
@@ -2086,18 +2100,16 @@ domain's seam cut are joined end to end (`joinEnds`) and go through `keep`
 like every curve.  Two parametric surfaces are an error ("not drawn
 yet").
 
-A curve X = g(t) of `paths` (`Scene3D.parametricCurve`, the same reading
-of a vector and its ranges as a surface's, `vectorAndRanges`, with one range
-in t; `>`, `>=` or `≥` run it down) is sampled by `userPath` in
+A curve X = g(t) of `paths` (`x`, `y`, `z` in t and `t: [from, to]`, run
+downwards when `from` is the larger) is sampled by `userPath` in
 `Scene3D.pathSteps` (400) steps of t, compiled with t in the place of x, cut
 into the stretches inside the box, closed when it comes back to its start,
 and its first point marked with the value of t there; `Plot3D.drawPaths`
 draws it with the curve's hidden test, in `Scene3D.pathColor`, arrows the
-way t runs and a row in the key.  The dialog sends a line of its points box
-whose value is a vector with a range to `paths`.
+way t runs and a row in the key.
 
-A body (`Scene3D.bodyConstraints` reads a list of inequalities, chains
-split into pairs, each as lhs − rhs <= 0) is `kind: "body"`:
+A body (its `conditions`, read by `Scene3D.bodyConstraints` each as
+lhs − rhs <= 0) is `kind: "body"`:
 `bodySurface` builds each inequality's surface lhs = rhs with
 `equationSurface`, the same path as an equation's (one that misses the
 range adds nothing), and gives its meshes `keep`, the other inequalities'

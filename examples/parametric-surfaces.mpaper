@@ -48,11 +48,13 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "x^2 + y^2 = 4",
           "label": "cylinder",
           "translucent": true
         },
         {
+          "kind": "equation",
           "equation": "y = 0",
           "label": "plane",
           "translucent": true
@@ -75,21 +77,39 @@
       "points": [
         {
           "label": "C(π)",
-          "at": "-2, 0, pi"
+          "at": [
+            "-2",
+            "0",
+            "pi"
+          ]
         },
         {
           "label": "C(2π)",
-          "at": "2, 0, 2pi"
+          "at": [
+            "2",
+            "0",
+            "2pi"
+          ]
         },
         {
           "label": "C(π/2)",
-          "at": "0, 2, pi/2"
+          "at": [
+            "0",
+            "2",
+            "pi/2"
+          ]
         }
       ],
       "paths": [
         {
           "label": "C",
-          "at": "X = (2cos(t), 2sin(t), t), 0 <= t <= 2pi"
+          "x": "2cos(t)",
+          "y": "2sin(t)",
+          "z": "t",
+          "t": [
+            "0",
+            "2pi"
+          ]
         }
       ],
       "curves": [],
@@ -119,10 +139,22 @@
       "type": "plot3d",
       "surfaces": [
         {
-          "equation": "X = (u - v^2, v^2/u, u/v), 1.5 <= u <= 2.5, 1.5 <= v <= 2.5",
+          "kind": "parametric",
+          "x": "u - v^2",
+          "y": "v^2/u",
+          "z": "u/v",
+          "u": [
+            "1.5",
+            "2.5"
+          ],
+          "v": [
+            "1.5",
+            "2.5"
+          ],
           "label": "S"
         },
         {
+          "kind": "equation",
           "equation": "x + 3y + 4z = 8",
           "label": "tangent plane at A",
           "translucent": true
@@ -145,7 +177,11 @@
       "points": [
         {
           "label": "A",
-          "at": "-2, 2, 1"
+          "at": [
+            "-2",
+            "2",
+            "1"
+          ]
         }
       ],
       "curves": [],
@@ -175,10 +211,12 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "z = x - y^2",
           "translucent": true
         },
         {
+          "kind": "equation",
           "equation": "y = x^2",
           "translucent": true
         }
@@ -200,13 +238,23 @@
       "points": [
         {
           "label": "C(−1)",
-          "at": "-1, 1, -2"
+          "at": [
+            "-1",
+            "1",
+            "-2"
+          ]
         }
       ],
       "paths": [
         {
           "label": "C",
-          "at": "X = (t, t^2, t - t^4), 1 >= t >= -1"
+          "x": "t",
+          "y": "t^2",
+          "z": "t - t^4",
+          "t": [
+            "1",
+            "-1"
+          ]
         }
       ],
       "curves": [],
@@ -236,10 +284,22 @@
       "type": "plot3d",
       "surfaces": [
         {
-          "equation": "X = (1 + cos(u), sin(u), v), 0 <= u <= pi, 0 <= v <= sqrt(2 - 2cos(u))",
+          "kind": "parametric",
+          "x": "1 + cos(u)",
+          "y": "sin(u)",
+          "z": "v",
+          "u": [
+            "0",
+            "pi"
+          ],
+          "v": [
+            "0",
+            "sqrt(2 - 2cos(u))"
+          ],
           "label": "cylinder piece"
         },
         {
+          "kind": "equation",
           "equation": "x^2 + y^2 + z^2 = 4",
           "label": "sphere",
           "translucent": true
@@ -286,10 +346,22 @@
       "type": "plot3d",
       "surfaces": [
         {
-          "equation": "X = (v cos(u), v sin(u), sqrt(2) v), 0 <= u <= 2pi, 0 <= v <= 4sqrt(3)",
+          "kind": "parametric",
+          "x": "v cos(u)",
+          "y": "v sin(u)",
+          "z": "sqrt(2) v",
+          "u": [
+            "0",
+            "2pi"
+          ],
+          "v": [
+            "0",
+            "4sqrt(3)"
+          ],
           "label": "cone"
         },
         {
+          "kind": "equation",
           "equation": "x^2 + y^2 + z^2 = 144",
           "label": "sphere",
           "translucent": true
@@ -348,10 +420,15 @@
       "type": "plot3d",
       "surfaces": [
         {
-          "equation": "x^2 + y^2 <= 1, 0 <= z <= sqrt(x^2 + y^2)",
+          "kind": "body",
+          "conditions": [
+            "x^2 + y^2 <= 1",
+            "0 <= z",
+            "z <= sqrt(x^2 + y^2)"
+          ],
           "label": "body",
-          "normal": "n",
-          "translucent": true
+          "translucent": true,
+          "normal": "n"
         }
       ],
       "range": {
@@ -395,16 +472,29 @@
       "type": "plot3d",
       "surfaces": [
         {
+          "kind": "equation",
           "equation": "x^2 + y^2 + z^2 = 8",
           "label": "sphere",
           "translucent": true
         },
         {
+          "kind": "equation",
           "equation": "x = sqrt(y^2 + z^2)",
           "label": "cone"
         },
         {
-          "equation": "X = (2, v cos(u), v sin(u)), 0 <= u <= 2pi, 0 <= v <= 2",
+          "kind": "parametric",
+          "x": "2",
+          "y": "v cos(u)",
+          "z": "v sin(u)",
+          "u": [
+            "0",
+            "2pi"
+          ],
+          "v": [
+            "0",
+            "2"
+          ],
           "label": "disc",
           "normal": "-n"
         }
@@ -462,7 +552,11 @@
       "type": "plot3d",
       "surfaces": [
         {
-          "equation": "x^2 + z^2 <= y <= 4",
+          "kind": "body",
+          "conditions": [
+            "x^2 + z^2 <= y",
+            "y <= 4"
+          ],
           "label": "body",
           "normal": "n"
         }
@@ -508,7 +602,18 @@
       "type": "plot3d",
       "surfaces": [
         {
-          "equation": "X = (u, u^2, v), -3 <= u <= 3, 0 <= v <= 9 - u^2",
+          "kind": "parametric",
+          "x": "u",
+          "y": "u^2",
+          "z": "v",
+          "u": [
+            "-3",
+            "3"
+          ],
+          "v": [
+            "0",
+            "9 - u^2"
+          ],
           "label": "S",
           "normal": "n"
         }
@@ -559,12 +664,34 @@
       "type": "plot3d",
       "surfaces": [
         {
-          "equation": "X = (2 sin(u) cos(v), 2 sin(u) sin(v), 2 cos(u)), 0 <= u <= pi, 0 <= v <= 2pi",
+          "kind": "parametric",
+          "x": "2 sin(u) cos(v)",
+          "y": "2 sin(u) sin(v)",
+          "z": "2 cos(u)",
+          "u": [
+            "0",
+            "pi"
+          ],
+          "v": [
+            "0",
+            "2pi"
+          ],
           "label": "sphere",
           "translucent": true
         },
         {
-          "equation": "X = (cos(v), sin(v), u), -3 <= u <= 3, 0 <= v <= 2pi",
+          "kind": "parametric",
+          "x": "cos(v)",
+          "y": "sin(v)",
+          "z": "u",
+          "u": [
+            "-3",
+            "3"
+          ],
+          "v": [
+            "0",
+            "2pi"
+          ],
           "label": "cylinder",
           "translucent": true
         }
