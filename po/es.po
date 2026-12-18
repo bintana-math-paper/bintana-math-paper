@@ -6746,3 +6746,45 @@ msgstr "dividir el intervalo hasta que las dos estimaciones de Simpson coincidan
 
 msgid "y_{k+1} = y_k + h ∕ 2 (f(x_k, y_k) + f(x_{k+1}, y_k + h f(x_k, y_k)))"
 msgstr "y_{k+1} = y_k + h ∕ 2 (f(x_k, y_k) + f(x_{k+1}, y_k + h f(x_k, y_k)))"
+
+msgid "A = P D P⁻¹; columns of P are eigenvectors, D has the eigenvalues on the diagonal"
+msgstr "A = P D P⁻¹; las columnas de P son autovectores, D tiene los autovalores en la diagonal"
+
+msgid "A x = b; reduce [A | b] to [I | x]"
+msgstr "A x = b; reducir [A | b] a [I | x]"
+
+msgid "Augmented matrix"
+msgstr "Matriz aumentada"
+
+msgid "Diagonal D"
+msgstr "Diagonal D"
+
+msgid "Diagonalization"
+msgstr "Diagonalización"
+
+msgid "Diagonalization [P, D] with A = P D P^-1"
+msgstr "Diagonalización [P, D] con A = P D P^-1"
+
+msgid "Diagonalize a matrix"
+msgstr "Diagonalizar una matriz"
+
+msgid "Eigenvectors P"
+msgstr "Autovectores P"
+
+msgid "Linear system"
+msgstr "Sistema lineal"
+
+msgid "Matrix A"
+msgstr "Matriz A"
+
+msgid "Result [P, D]"
+msgstr "Resultado [P, D]"
+
+msgid "Right-hand side b"
+msgstr "Lado derecho b"
+
+msgid "Solve a linear system"
+msgstr "Resolver un sistema lineal"
+
+msgid "Solve a linear system A x = b with a unique solution"
+msgstr "Resolver un sistema lineal A x = b con solución única"

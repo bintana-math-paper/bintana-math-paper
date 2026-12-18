@@ -598,7 +598,8 @@ class MathPaperTest extends Test {
                    "the worked topic lists its operations");
         this.Check(Worked.topics.linearalgebra.operations.join(",") ===
                    "rref,rank,trace,nullspace,eigenvalues,eigenvectors," +
-                   "characteristicpoly,gramschmidt,columnspace,rowspace,lu,qr",
+                   "characteristicpoly,gramschmidt,columnspace,rowspace,lu,qr," +
+                   "linsolve,diagonalize",
                    "the linear algebra topic lists its operations");
         this.Check(Worked.topics.precalculus.operations.join(",") ===
                    "midpoint,slope,distance,completesquare",
@@ -12332,7 +12333,9 @@ class MathPaperTest extends Test {
             "richardson(x^2, 0, 1, 2)",
             "adaptive(x^2, 0, 1, 1e-6)",
             "heun(y, 0, 1, 1, 2)",
-            "cubicspline([0, 0; 1, 1; 2, 4], 0.5)"
+            "cubicspline([0, 0; 1, 1; 2, 4], 0.5)",
+            "linsolve([1, 1; 1, -1], [3, 1])",
+            "diagonalize([2, 1; 0, 3])"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -12479,6 +12482,13 @@ class MathPaperTest extends Test {
             ["cubicspline([0, 0; 1, 1; 2, 4], 0.5) =", "0.3125", ""],
             ["cubicspline([0, 0; 0, 1], 0.5) =", null, "distinct"],
             ["cubicspline([0, 0; 1, 1], 2) =", null, "between the first and last"],
+            ["linsolve([1, 1; 1, -1], [3, 1]) =", "2  1", ""],
+            ["linsolve([2, 1; 4, 3], [5, 6]) =", "9 ∕ 2", ""],
+            ["linsolve([1, 2; 2, 4], [1, 2]) =", null, "infinitely many solutions"],
+            ["linsolve([1, 1; 1, 1], [1, 2]) =", null, "inconsistent"],
+            ["diagonalize([2, 1; 0, 3]) =", "3  0", ""],
+            ["diagonalize([1, 0; 0, 2]) =", "1  0", ""],
+            ["diagonalize([2, 1; 0, 2]) =", null, "not diagonalizable"],
             ["bisection(x^2 - 2, 1, 2, 10) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 1, 2, 10, x) =", "1.414550781", ""],
             ["bisection(x^2 - 2, 2, 3, 5) =", null, "opposite signs"],
@@ -12557,7 +12567,8 @@ class MathPaperTest extends Test {
                             "chisquarequantile", "frequencytable", "ztest",
                             "ttest", "chi2test", "poissonpdf", "poissoncdf",
                             "poissonquantile", "ttest2", "chi2independence",
-                            "richardson", "adaptive", "heun", "cubicspline"]) {
+                            "richardson", "adaptive", "heun", "cubicspline",
+                            "linsolve", "diagonalize"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

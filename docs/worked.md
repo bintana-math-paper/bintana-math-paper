@@ -73,8 +73,8 @@ The other Basics operations (`factor`, `expand`, `simplify`, `solve`, `gcd`,
 `lcm`, `mod`, `normal`) are core operations already; their chains come from
 giac-flow's Show steps where the engine has them.  The Linear algebra topic
 adds `rref`, `rank`, `trace`, `nullspace`, `eigenvalues`, `eigenvectors`,
-`characteristicpoly`, `gramschmidt`, `columnspace`, `rowspace`, `lu` and
-`qr`; the vector topic adds `unit`, `proj` and `angle` on top
+`characteristicpoly`, `gramschmidt`, `columnspace`, `rowspace`, `lu`, `qr`,
+`linsolve` and `diagonalize`; the vector topic adds `unit`, `proj` and `angle` on top
 of the core `dot`, `cross` and `norm`.  The Differential equations topic adds
 `separable`, `firstorderlinear`, `secondorder`, `byundeterminedcoefficients`,
 `byvariationofparameters`, `cauchyEuler`, `bylaplacetransform`, `byseries`
@@ -139,6 +139,7 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Linear algebra | `gramschmidt` | yes | yes |
 | Linear algebra | `columnspace`, `rowspace` | yes | yes |
 | Linear algebra | `lu`, `qr` | yes | yes |
+| Linear algebra | `linsolve`, `diagonalize` | yes | yes |
 | Precalculus | `midpoint`, `slope`, `distance` | yes | yes |
 | Precalculus | `completesquare` | yes | yes |
 | Algebra | `partialfractions` | yes | yes |
@@ -188,7 +189,7 @@ the notation and Show steps.
 
 | Topic | Planned | Notes / dependency |
 |---|---|---|
-| Linear algebra | linear systems with steps, diagonalization, more factorizations | `lu` and `qr` are done; see `docs/lu-qr.md` |
+| Linear algebra | more factorizations, eigenvalues with multiplicity | systems, diagonalization, `lu` and `qr` are done |
 | Statistics | ANOVA, regression inference, more distributions | descriptive statistics, normal/binomial/Student t/chi-square/Poisson distributions, one- and two-sample tests, chi-square tests and frequency tables are done |
 | Numerical analysis | more ODE methods (Adams, implicit), spline boundary choices | quadrature, Richardson, adaptive Simpson, splines, root finding, interpolation, Euler, Heun and RK4 are done |
 | Core giac-flow | native chains still missing (`gcd`, `lcm`, `mod`, …) and corpus coverage | keep giac-flow pure: no student operations |
