@@ -3,9 +3,10 @@
   "class": "PlotRegion",
   "properties": {
     "Arrangement": "Vertical",
-    "Spacing": 14,
+    "Spacing": 8,
     "Margin": 6,
-    "HAlign": "Fill"
+    "HAlign": "Fill",
+    "VExpand": true
   },
   "children": [
     {
@@ -74,334 +75,542 @@
     },
     {
       "type": "Panel",
-      "name": "CurvesSection",
+      "name": "Body",
       "properties": {
-        "Arrangement": "Vertical",
-        "Spacing": 8,
-        "HAlign": "Fill"
-      },
-      "children": [
-        {
-          "type": "Label",
-          "name": "CurvesHeading",
-          "properties": {
-            "Text": "Curves",
-            "Style": "heading",
-            "HAlign": "Start"
-          }
-        },
-        {
-          "type": "Notebook",
-          "name": "CurveTabs",
-          "properties": {
-            "Height": 190,
-            "HExpand": true,
-            "Tooltip": "One tab per curve; + adds one"
-          }
-        },
-        {
-          "type": "Label",
-          "name": "CurveProblem",
-          "properties": {
-            "Text": "",
-            "Style": "error",
-            "HAlign": "Start",
-            "Wrap": true,
-            "Visible": false
-          }
-        },
-        {
-          "type": "Label",
-          "name": "KindsHint",
-          "properties": {
-            "Text": "One curve per tab: y = f(x), (x(t), y(t)), r = f(θ), F(x, y) = 0, an inequality, field (P, Q), or (x, y) of two columns.",
-            "Style": "dim-label",
-            "HAlign": "Start",
-            "HExpand": true,
-            "Wrap": true
-          }
-        },
-        {
-          "type": "Panel",
-          "name": "LegendRow",
-          "properties": {
-            "Arrangement": "Horizontal",
-            "Spacing": 8,
-            "HAlign": "Fill"
-          },
-          "children": [
-            {
-              "type": "Label",
-              "name": "LegendLabel",
-              "properties": {
-                "Text": "legend",
-                "VAlign": "Center",
-                "HAlign": "Start",
-                "Style": "dim-label",
-                "For": "LegendPos",
-                "Width": 80
-              }
-            },
-            {
-              "type": "ComboBox",
-              "name": "LegendPos",
-              "properties": {
-                "Items": [
-                  "Top left",
-                  "Top right",
-                  "Bottom left",
-                  "Bottom right",
-                  "None"
-                ],
-                "Index": 0,
-                "HExpand": false,
-                "AccessibleName": "Plot legend position",
-                "Width": 130
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "Panel",
-      "name": "AxesSection",
-      "properties": {
-        "Arrangement": "Vertical",
-        "Spacing": 8,
-        "HAlign": "Fill"
-      },
-      "children": [
-        {
-          "type": "Label",
-          "name": "AxesHeading",
-          "properties": {
-            "Text": "Axes",
-            "Style": "heading",
-            "HAlign": "Start"
-          }
-        },
-        {
-          "type": "Panel",
-          "name": "Range",
-          "properties": {
-            "Arrangement": "Horizontal",
-            "Spacing": 8,
-            "HAlign": "Fill"
-          },
-          "children": [
-            {
-              "type": "Label",
-              "name": "FromLabel",
-              "properties": {
-                "Text": "x range",
-                "VAlign": "Center",
-                "HAlign": "Start",
-                "Width": 80,
-                "Style": "dim-label",
-                "For": "Min"
-              }
-            },
-            {
-              "type": "TextBox",
-              "name": "Min",
-              "properties": {
-                "Text": "0",
-                "Width": 110,
-                "Alignment": "Right",
-                "Tooltip": "A number or a formula: 2*pi, pi/2, sqrt(3)"
-              }
-            },
-            {
-              "type": "Label",
-              "name": "ToLabel",
-              "properties": {
-                "Text": "to",
-                "VAlign": "Center",
-                "HAlign": "Start",
-                "Style": "dim-label",
-                "For": "Max"
-              }
-            },
-            {
-              "type": "TextBox",
-              "name": "Max",
-              "properties": {
-                "Text": "6.283185307",
-                "Width": 110,
-                "Alignment": "Right",
-                "Tooltip": "A number or a formula: 2*pi, pi/2, sqrt(3)"
-              }
-            },
-            {
-              "type": "CheckButton",
-              "name": "XPi",
-              "properties": {
-                "Text": "in multiples of π",
-                "Tooltip": "Mark the x axis as 0, π/2, π, 3π/2, 2π… for angles in radians"
-              }
-            }
-          ]
-        },
-        {
-          "type": "Panel",
-          "name": "YRange",
-          "properties": {
-            "Arrangement": "Horizontal",
-            "Spacing": 8,
-            "HAlign": "Fill"
-          },
-          "children": [
-            {
-              "type": "Label",
-              "name": "YFromLabel",
-              "properties": {
-                "Text": "y range",
-                "VAlign": "Center",
-                "HAlign": "Start",
-                "Width": 80,
-                "Style": "dim-label",
-                "For": "YMin"
-              }
-            },
-            {
-              "type": "TextBox",
-              "name": "YMin",
-              "properties": {
-                "Text": "",
-                "Width": 110,
-                "Alignment": "Right",
-                "Placeholder": "auto",
-                "Tooltip": "A number or a formula (2*pi); leave both empty for a range that fits the curves"
-              }
-            },
-            {
-              "type": "Label",
-              "name": "YToLabel",
-              "properties": {
-                "Text": "to",
-                "VAlign": "Center",
-                "HAlign": "Start",
-                "Style": "dim-label",
-                "For": "YMax"
-              }
-            },
-            {
-              "type": "TextBox",
-              "name": "YMax",
-              "properties": {
-                "Text": "",
-                "Width": 110,
-                "Alignment": "Right",
-                "Placeholder": "auto",
-                "Tooltip": "A number or a formula (2*pi); leave both empty for a range that fits the curves"
-              }
-            },
-            {
-              "type": "CheckButton",
-              "name": "Equal",
-              "properties": {
-                "Text": "equal units",
-                "Tooltip": "The same scale on both axes, so a circle is round"
-              }
-            }
-          ]
-        },
-        {
-          "type": "Label",
-          "name": "RangeNote",
-          "properties": {
-            "Text": "",
-            "Style": "error",
-            "HAlign": "Start",
-            "Wrap": true,
-            "Visible": false
-          }
-        },
-        {
-          "type": "Panel",
-          "name": "AxisRow",
-          "properties": {
-            "Arrangement": "Horizontal",
-            "Spacing": 8,
-            "HAlign": "Fill"
-          },
-          "children": [
-            {
-              "type": "Label",
-              "name": "XLabelLabel",
-              "properties": {
-                "Text": "x label",
-                "VAlign": "Center",
-                "HAlign": "Start",
-                "Width": 80,
-                "Style": "dim-label",
-                "For": "XLabel"
-              }
-            },
-            {
-              "type": "TextBox",
-              "name": "XLabel",
-              "properties": {
-                "Text": "",
-                "HExpand": true,
-                "Placeholder": "optional, e.g. time [s]",
-                "AccessibleName": "Plot x label"
-              }
-            },
-            {
-              "type": "Label",
-              "name": "YLabelLabel",
-              "properties": {
-                "Text": "y label",
-                "VAlign": "Center",
-                "HAlign": "Start",
-                "Style": "dim-label",
-                "For": "YLabel"
-              }
-            },
-            {
-              "type": "TextBox",
-              "name": "YLabel",
-              "properties": {
-                "Text": "",
-                "HExpand": true,
-                "Placeholder": "optional, e.g. force [N]",
-                "AccessibleName": "Plot y label"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "Panel",
-      "name": "PreviewSection",
-      "properties": {
-        "Arrangement": "Vertical",
-        "Spacing": 8,
-        "HAlign": "Fill",
+        "Arrangement": "Horizontal",
+        "Spacing": 24,
+        "HExpand": true,
         "VExpand": true
       },
       "children": [
         {
-          "type": "Label",
-          "name": "PreviewHeading",
+          "type": "Panel",
+          "name": "LeftColumn",
           "properties": {
-            "Text": "Preview",
-            "Style": "heading",
-            "HAlign": "Start"
-          }
+            "Arrangement": "Vertical",
+            "Spacing": 12,
+            "HAlign": "Fill",
+            "Width": 640,
+            "VExpand": true
+          },
+          "children": [
+            {
+              "type": "Notebook",
+              "name": "Sections",
+              "properties": {
+                "Tabs": [
+                  "Curves",
+                  "Axes"
+                ],
+                "HExpand": true,
+                "VExpand": true
+              },
+              "children": [
+                {
+                  "type": "Panel",
+                  "name": "CurvesPage",
+                  "properties": {
+                    "Arrangement": "Vertical",
+                    "Spacing": 10,
+                    "Margin": 12,
+                    "HExpand": true,
+                    "VExpand": true
+                  },
+                  "children": [
+                    {
+                      "type": "ListBox",
+                      "name": "CurveList",
+                      "properties": {
+                        "HExpand": true,
+                        "Height": 150,
+                        "AccessibleName": "Curves of the plot",
+                        "Style": "frame"
+                      }
+                    },
+                    {
+                      "type": "Panel",
+                      "name": "CurveTools",
+                      "properties": {
+                        "Arrangement": "Horizontal",
+                        "Spacing": 8,
+                        "HExpand": true
+                      },
+                      "children": [
+                        {
+                          "type": "ComboBox",
+                          "name": "AddKind",
+                          "properties": {
+                            "Items": [
+                              "Add…",
+                              "Function y = f(x)",
+                              "Parametric curve (x(t), y(t))",
+                              "Polar curve r = f(θ)",
+                              "Implicit curve F(x, y) = 0",
+                              "Family of curves F(x, y) = C",
+                              "Region (inequalities)",
+                              "Vector field (P, Q)"
+                            ],
+                            "Index": 0,
+                            "AccessibleName": "Add a curve",
+                            "HExpand": true
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "BtnRemoveCurve",
+                          "properties": {
+                            "Text": "Remove",
+                            "Tooltip": "Remove the selected curve",
+                            "Enabled": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "BtnCurveUp",
+                          "properties": {
+                            "Text": "▲",
+                            "Tooltip": "Move the selected curve up",
+                            "Enabled": false
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "name": "BtnCurveDown",
+                          "properties": {
+                            "Text": "▼",
+                            "Tooltip": "Move the selected curve down",
+                            "Enabled": false
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Separator",
+                      "properties": {}
+                    },
+                    {
+                      "type": "Scroller",
+                      "name": "CurveScroll",
+                      "properties": {
+                        "Scrollbars": "Vertical",
+                        "HExpand": true,
+                        "VExpand": true,
+                        "FollowFocus": true
+                      },
+                      "children": [
+                        {
+                          "type": "Panel",
+                          "name": "CurveEdit",
+                          "properties": {
+                            "Arrangement": "Vertical",
+                            "Spacing": 8,
+                            "HExpand": true,
+                            "VExpand": true,
+                            "Width": 600
+                          },
+                          "children": [
+                            {
+                              "type": "Label",
+                              "name": "KindsHint",
+                              "properties": {
+                                "Text": "Add a curve with the list above, or pick one to edit it: y = f(x), (x(t), y(t)) with its range, r = f(θ), F(x, y) = 0, an inequality, field (P, Q), or (x, y) of two columns.",
+                                "Style": "dim-label",
+                                "HAlign": "Fill",
+                                "HExpand": true,
+                                "Wrap": true
+                              }
+                            },
+                            {
+                              "type": "Grid",
+                              "name": "CurveFields",
+                              "properties": {
+                                "Columns": 2,
+                                "RowSpacing": 8,
+                                "ColumnSpacing": 12,
+                                "HExpand": true
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblFormula",
+                                  "properties": {
+                                    "Text": "Formula",
+                                    "VAlign": "Start"
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "FormulaHost",
+                                  "properties": {
+                                    "Arrangement": "Vertical",
+                                    "HExpand": true,
+                                    "Tooltip": "e.g. sin(x), or (cos(t), sin(t)), or x^2 + y^2 = 1"
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblCurveName",
+                                  "properties": {
+                                    "Text": "Legend name",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "CurveName",
+                                  "properties": {
+                                    "HExpand": true,
+                                    "Placeholder": "optional; the formula by default",
+                                    "AccessibleName": "Curve legend name"
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblLine",
+                                  "properties": {
+                                    "Text": "Line",
+                                    "VAlign": "Center"
+                                  }
+                                },
+                                {
+                                  "type": "Panel",
+                                  "name": "LineRow",
+                                  "properties": {
+                                    "Arrangement": "Horizontal",
+                                    "Spacing": 8,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "ComboBox",
+                                      "name": "CurveStyle",
+                                      "properties": {
+                                        "Items": [
+                                          "Solid",
+                                          "Dashed",
+                                          "Dotted"
+                                        ],
+                                        "Index": 0,
+                                        "AccessibleName": "Curve line style"
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblWidth",
+                                      "properties": {
+                                        "Text": "width",
+                                        "VAlign": "Center"
+                                      }
+                                    },
+                                    {
+                                      "type": "SpinBox",
+                                      "name": "CurveWidth",
+                                      "properties": {
+                                        "Min": 1,
+                                        "Max": 6,
+                                        "Value": 2,
+                                        "Width": 64,
+                                        "AccessibleName": "Curve line width"
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblColor",
+                                      "properties": {
+                                        "Text": "color",
+                                        "VAlign": "Center"
+                                      }
+                                    },
+                                    {
+                                      "type": "ComboBox",
+                                      "name": "CurveColor",
+                                      "properties": {
+                                        "Items": [
+                                          "Automatic",
+                                          "Blue",
+                                          "Orange",
+                                          "Green",
+                                          "Red",
+                                          "Purple",
+                                          "Black"
+                                        ],
+                                        "Index": 0,
+                                        "HExpand": true,
+                                        "AccessibleName": "Curve line color"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Label",
+                              "name": "CurveProblem",
+                              "properties": {
+                                "Text": "",
+                                "Style": "error",
+                                "HAlign": "Fill",
+                                "Wrap": true,
+                                "Visible": false
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "Panel",
+                  "name": "AxesPage",
+                  "properties": {
+                    "Arrangement": "Vertical",
+                    "Spacing": 10,
+                    "Margin": 12,
+                    "HExpand": true,
+                    "VExpand": true
+                  },
+                  "children": [
+                    {
+                      "type": "Grid",
+                      "name": "AxesFields",
+                      "properties": {
+                        "Columns": 2,
+                        "RowSpacing": 8,
+                        "ColumnSpacing": 12,
+                        "HExpand": true
+                      },
+                      "children": [
+                        {
+                          "type": "Label",
+                          "name": "FromLabel",
+                          "properties": {
+                            "Text": "x range",
+                            "VAlign": "Center"
+                          }
+                        },
+                        {
+                          "type": "Panel",
+                          "name": "Range",
+                          "properties": {
+                            "Arrangement": "Horizontal",
+                            "Spacing": 8,
+                            "HExpand": true
+                          },
+                          "children": [
+                            {
+                              "type": "TextBox",
+                              "name": "Min",
+                              "properties": {
+                                "Text": "0",
+                                "Width": 90,
+                                "Alignment": "Right",
+                                "Tooltip": "A number or a formula: 2*pi, pi/2, sqrt(3)",
+                                "AccessibleName": "x from"
+                              }
+                            },
+                            {
+                              "type": "Label",
+                              "name": "ToLabel",
+                              "properties": {
+                                "Text": "to",
+                                "VAlign": "Center"
+                              }
+                            },
+                            {
+                              "type": "TextBox",
+                              "name": "Max",
+                              "properties": {
+                                "Text": "6.283185307",
+                                "Width": 90,
+                                "Alignment": "Right",
+                                "Tooltip": "A number or a formula: 2*pi, pi/2, sqrt(3)",
+                                "AccessibleName": "x to"
+                              }
+                            },
+                            {
+                              "type": "CheckButton",
+                              "name": "XPi",
+                              "properties": {
+                                "Text": "in multiples of π",
+                                "Tooltip": "Mark the x axis as 0, π/2, π, 3π/2, 2π… for angles in radians"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Label",
+                          "name": "YFromLabel",
+                          "properties": {
+                            "Text": "y range",
+                            "VAlign": "Center"
+                          }
+                        },
+                        {
+                          "type": "Panel",
+                          "name": "YRange",
+                          "properties": {
+                            "Arrangement": "Horizontal",
+                            "Spacing": 8,
+                            "HExpand": true
+                          },
+                          "children": [
+                            {
+                              "type": "TextBox",
+                              "name": "YMin",
+                              "properties": {
+                                "Text": "",
+                                "Width": 90,
+                                "Alignment": "Right",
+                                "Placeholder": "auto",
+                                "Tooltip": "A number or a formula (2*pi); leave both empty for a range that fits the curves",
+                                "AccessibleName": "y from"
+                              }
+                            },
+                            {
+                              "type": "Label",
+                              "name": "YToLabel",
+                              "properties": {
+                                "Text": "to",
+                                "VAlign": "Center"
+                              }
+                            },
+                            {
+                              "type": "TextBox",
+                              "name": "YMax",
+                              "properties": {
+                                "Text": "",
+                                "Width": 90,
+                                "Alignment": "Right",
+                                "Placeholder": "auto",
+                                "Tooltip": "A number or a formula (2*pi); leave both empty for a range that fits the curves",
+                                "AccessibleName": "y to"
+                              }
+                            },
+                            {
+                              "type": "CheckButton",
+                              "name": "Equal",
+                              "properties": {
+                                "Text": "equal units",
+                                "Tooltip": "The same scale on both axes, so a circle is round"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Label",
+                          "name": "XLabelLabel",
+                          "properties": {
+                            "Text": "x label",
+                            "VAlign": "Center"
+                          }
+                        },
+                        {
+                          "type": "TextBox",
+                          "name": "XLabel",
+                          "properties": {
+                            "Text": "",
+                            "HExpand": true,
+                            "Placeholder": "optional, e.g. time [s]",
+                            "AccessibleName": "Plot x label"
+                          }
+                        },
+                        {
+                          "type": "Label",
+                          "name": "YLabelLabel",
+                          "properties": {
+                            "Text": "y label",
+                            "VAlign": "Center"
+                          }
+                        },
+                        {
+                          "type": "TextBox",
+                          "name": "YLabel",
+                          "properties": {
+                            "Text": "",
+                            "HExpand": true,
+                            "Placeholder": "optional, e.g. force [N]",
+                            "AccessibleName": "Plot y label"
+                          }
+                        },
+                        {
+                          "type": "Label",
+                          "name": "LegendLabel",
+                          "properties": {
+                            "Text": "Legend",
+                            "VAlign": "Center"
+                          }
+                        },
+                        {
+                          "type": "ComboBox",
+                          "name": "LegendPos",
+                          "properties": {
+                            "Items": [
+                              "Top left",
+                              "Top right",
+                              "Bottom left",
+                              "Bottom right",
+                              "None"
+                            ],
+                            "Index": 0,
+                            "HExpand": true,
+                            "AccessibleName": "Plot legend position",
+                            "Width": 130
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Label",
+                      "name": "RangeNote",
+                      "properties": {
+                        "Text": "",
+                        "Style": "error",
+                        "HAlign": "Fill",
+                        "Wrap": true,
+                        "Visible": false
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
-          "type": "DrawingArea",
-          "name": "Canvas",
+          "type": "Panel",
+          "name": "RightColumn",
           "properties": {
-            "Height": 210,
-            "HExpand": true,
-            "Tooltip": "Drag to pan; scroll to zoom",
-            "VExpand": true
-          }
+            "Arrangement": "Vertical",
+            "Spacing": 10,
+            "HAlign": "Fill",
+            "Width": 400,
+            "VExpand": true,
+            "HExpand": true
+          },
+          "children": [
+            {
+              "type": "Label",
+              "name": "PreviewHeading",
+              "properties": {
+                "Text": "Preview: drag to pan, scroll to zoom",
+                "VAlign": "Center",
+                "Style": "heading",
+                "HAlign": "Start"
+              }
+            },
+            {
+              "type": "DrawingArea",
+              "name": "Canvas",
+              "properties": {
+                "Height": 300,
+                "HExpand": true,
+                "Tooltip": "Drag to pan; scroll to zoom",
+                "VExpand": true,
+                "AccessibleName": "Plot preview"
+              }
+            }
+          ]
         }
       ]
     }

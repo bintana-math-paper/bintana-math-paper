@@ -4328,12 +4328,70 @@ const phases = [
     ["range", phaseRange],
     ["recurrence", phaseRecurrence],
     ["homeEnd", phaseHomeEnd],
-    ["units", phaseUnits]
+    ["units", phaseUnits],
+    ["plot2d", phasePlot2d]
 ];
 
 /* A unit of the person's own, through Insert > Unit: New unit… checks what
  * it reads as it is typed, keeps it in Settings, and every paper converts
  * with it; Edit… changes it, Delete (confirmed) takes it away. */
+/* The 2D plot's settings are a list of curves, as the 3D plot's objects:
+ * Add… writes an example of the kind chosen, the selected curve's formula is
+ * the 2D editor, the order is the legend's, and Cancel puts the region back. */
+function* phasePlot2d(form) {
+    const path = scratchPath("plot2d.mpaper");
+    form.newDocument(makeDocument("2D plot test", [
+        { type: "plot", expression: "sin(x)\ncos(x)", labels: "s, c", xmin: 0, xmax: 6,
+          page: 1, x: 48, y: 120, width: 300, height: 226 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "plot");
+    check("the 2D plot exists", index >= 0, String(index));
+    if (index < 0) return;
+    form.openRegionSettings(index);
+    const dlg = yield* nextForm(form);
+    const view = form.settingsView;
+    check("the 2D plot settings open", !!dlg && !!view, dlg ? dlg.Text : "no dialog");
+    if (!dlg || !view) return;
+    eq("the curves are a list", view.CurveList.Items.join(" | "), "s | c");
+    eq("the first curve is selected", view.CurveList.Index, 0);
+    check("its formula is in the 2D editor", view.formula.view.mode === "2d" &&
+          view.formula.Text === "sin(x)", view.formula.Text);
+    view.AddKind.Index = 2;
+    view.AddKind.Emit("Select");
+    const region = () => form.file.document.regions[index];
+    eq("Add… writes a parametric curve", region().expression.split("\n")[2],
+       "(cos(t), sin(t)), 0 <= t <= 2*pi");
+    eq("and selects it", view.CurveList.Index, 2);
+    check("a list stays the linear source", view.formula.view.mode === "text",
+          view.formula.view.mode);
+    view.CurveName.Text = "circle";
+    view.CurveName.Emit("Change");
+    eq("its legend name is written", region().labels, "s, c, circle");
+    view.BtnCurveUp.Click();
+    eq("▲ moves it before the cosine", view.CurveList.Items.join(" | "), "s | circle | c");
+    eq("and the region follows", region().labels, "s, circle, c");
+    view.CurveList.Index = 0;
+    view.CurveList.Emit("Select");
+    view.formula.view.caretToEnd();
+    view.formula.view.MathCanvas_TextInput("^");
+    view.formula.view.MathCanvas_TextInput("2");
+    eq("a key typed in 2D reaches the curve",
+       region().expression.split("\n")[0].split(" ").join(""), "sin(x^2)");
+    view.CurveStyle.Index = 1;
+    view.CurveStyle.Emit("Select");
+    eq("its line is its own", JSON.stringify(region().lines), "[{\"style\":\"dashed\"}]");
+    view.CurveList.Index = 2;
+    view.CurveList.Emit("Select");
+    view.BtnRemoveCurve.Click();
+    eq("Remove takes the selected curve", view.CurveList.Items.join(" | "), "s | circle");
+    const cancel = buttonWithText(dlg, "Cancel");
+    if (cancel) cancel.Click();
+    yield* backTo(form);
+    eq("Cancel puts the plot back", form.file.document.regions[index].expression,
+       "sin(x)\ncos(x)");
+}
+
 function* phaseUnits(form) {
     form.newDocument(makeDocument("Units", [
         { type: "math", source: "30 km/h to nudo =", page: 1, x: 48, y: 120, width: 300, height: 30 }

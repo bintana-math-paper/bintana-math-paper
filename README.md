@@ -240,8 +240,11 @@ solve-block and symbolic diagnostics are still being translated.  The
   what is typed and drawn on the sheet (`3,14`, `f(1; 2)`); the `.mpaper`
   file always keeps `.` decimals and `,` arguments, so papers stay portable.
   **Format > Result format…** brings the result card into view;
-  **Format > Plot format…** opens the plot settings dialog, with one tab per
-  curve and whose x and y
+  **Format > Plot format…** opens the plot settings dialog, laid out as the
+  3D plot's: a list of curves (Add… writes an example of a function, a
+  parametric, polar, implicit curve, a family, a region or a field) with the
+  selected one's formula in the 2D editor, its legend name and its line below
+  it, an Axes tab, and the preview on the right.  Its x and y
   range ends take a number or a formula (`2*pi`, `-π/2`) and whose x axis can be
   marked in multiples of π; **Format >
   Equation format…** and **Text > Text styles…** open the style dialogs.  **File >

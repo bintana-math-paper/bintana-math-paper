@@ -1440,8 +1440,11 @@ export class PaperContext {
         /* a plot and an ODE have a preview to see: the larger dialog */
         const wide = region.type === "plot" || region.type === "ode" ||
                      region.type === "data";
-        const dlgWidth = wide ? 700 : 660;
-        const dlgHeight = wide ? 760 : 620;
+        /* a plot is laid out as the 3D plot's dialog: its curves and axes
+         * on the left, the preview on the right */
+        const plot = region.type === "plot";
+        const dlgWidth = plot ? 1100 : wide ? 700 : 660;
+        const dlgHeight = plot ? 680 : wide ? 760 : 620;
         dlg.Width = dlgWidth;
         dlg.Height = dlgHeight;
 
@@ -1456,14 +1459,21 @@ export class PaperContext {
         host.HAlign = "Fill";
         host.VExpand = true;
 
-        const scroller = new Scroller();
-        scroller.Scrollbars = "Vertical";
-        scroller.HExpand = true;
-        scroller.VExpand = true;
-        view.Width = dlgWidth - 28;
         view.HExpand = true;
-        scroller.Add(view);
-        host.Add(scroller);
+        if (plot) {
+            dlg.Resizable = true;
+            host.Margin = 14;
+            view.VExpand = true;
+            host.Add(view);
+        } else {
+            const scroller = new Scroller();
+            scroller.Scrollbars = "Vertical";
+            scroller.HExpand = true;
+            scroller.VExpand = true;
+            view.Width = dlgWidth - 28;
+            scroller.Add(view);
+            host.Add(scroller);
+        }
 
         const row = new Panel();
         row.Arrangement = "Horizontal";
@@ -1479,6 +1489,13 @@ export class PaperContext {
             dlg.Close();
         });
         row.Add(cancel);
+        /* Escape in a curve's 2D editor is the dialog's Cancel, as in the 3D
+         * plot's */
+        if (plot && view.formula)
+            view.formula.view.onBareEscape = () => {
+                cancelled = true;
+                dlg.Close();
+            };
         const close = new Button();
         close.Text = Locale.Text("OK");
         close.Default = true;

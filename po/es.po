@@ -7187,3 +7187,54 @@ msgstr "Una ecuación del papel"
 
 msgid "The equations and functions of two variables already written in the paper"
 msgstr "Las ecuaciones y funciones de dos variables ya escritas en el papel"
+
+msgid "Add a curve with the list above, or pick one to edit it: y = f(x), (x(t), y(t)) with its range, r = f(θ), F(x, y) = 0, an inequality, field (P, Q), or (x, y) of two columns."
+msgstr "Añada una curva con la lista de arriba, o elija una para editarla: y = f(x), (x(t), y(t)) con su rango, r = f(θ), F(x, y) = 0, una desigualdad, field (P, Q), o (x, y) de dos columnas."
+
+msgid "Curves of the plot"
+msgstr "Curvas del gráfico"
+
+msgid "Family of curves F(x, y) = C"
+msgstr "Familia de curvas F(x, y) = C"
+
+msgid "Function y = f(x)"
+msgstr "Función y = f(x)"
+
+msgid "Implicit curve F(x, y) = 0"
+msgstr "Curva implícita F(x, y) = 0"
+
+msgid "Legend"
+msgstr "Leyenda"
+
+msgid "Legend name"
+msgstr "Nombre en la leyenda"
+
+msgid "Line"
+msgstr "Línea"
+
+msgid "Move the selected curve down"
+msgstr "Bajar la curva seleccionada"
+
+msgid "Move the selected curve up"
+msgstr "Subir la curva seleccionada"
+
+msgid "Parametric curve (x(t), y(t))"
+msgstr "Curva paramétrica (x(t), y(t))"
+
+msgid "Plot preview"
+msgstr "Vista previa del gráfico"
+
+msgid "Polar curve r = f(θ)"
+msgstr "Curva polar r = f(θ)"
+
+msgid "Preview: drag to pan, scroll to zoom"
+msgstr "Vista previa: arrastre para desplazar, rueda para acercar"
+
+msgid "Region (inequalities)"
+msgstr "Región (desigualdades)"
+
+msgid "Remove the selected curve"
+msgstr "Quitar la curva seleccionada"
+
+msgid "Vector field (P, Q)"
+msgstr "Campo vectorial (P, Q)"

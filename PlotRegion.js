@@ -58,188 +58,169 @@ class PlotRegion extends Component {
     }
 
     SetFocusHere() {
-        const curve = this.curves[CurveTabs.Current] || this.curves[0];
-        if (curve)
-            curve.editor.SetFocus();
+        if (this.current())
+            this.formula.SetFocus();
+        else
+            AddKind.SetFocus();
     }
 
     /* ------------------------------------------------------------- curves
-     * One tab per curve: its formula and the name it has in the legend.
-     * The region keeps the same two strings as ever -- one formula per line
-     * and the names, comma separated, in the same order -- so a tab with no
-     * formula is not written, and a comma in a name is a space. */
+     * A list of curves, as the 3D plot's objects are: the selected one's
+     * formula (in the paper's 2D editor), its name in the legend and its
+     * line below the list.  The region keeps the same two strings as ever
+     * -- one formula per line and the names, comma separated, in the same
+     * order -- so a curve with no formula is not written, and a comma in a
+     * name is a space. */
 
     loadCurves(expression, labels, lines) {
-        if (!this.curves) {
-            this.curves = [];
-            const actions = new Panel();
-            actions.Arrangement = "Horizontal";
-            actions.Spacing = 2;
-            const add = new Button();
-            add.Text = "+";
-            add.Style = "flat";
-            add.Tooltip = Locale.Text("Add a curve");
-            add.Focusable = false;
-            add.On("Click", () => this.addCurve("", "", true));
-            actions.Add(add);
-            const del = new Button();
-            del.Text = "×";
-            del.Style = "flat";
-            del.Tooltip = Locale.Text("Remove this curve");
-            del.Focusable = false;
-            del.On("Click", () => this.removeCurve());
-            actions.Add(del);
-            CurveTabs.SetAction(actions, "End");
-        }
-        while (this.curves.length) {
-            this.curves.pop();
-            CurveTabs.RemovePage(this.curves.length);
+        if (!this.formula) {
+            this.formula = new MathField(
+                { mathStyles: this.mathStyles, textStyles: this.textStyles },
+                { onChange: () => this.editCurve() });
+            FormulaHost.Add(this.formula.view);
         }
         const list = Plot.expressions(expression);
         const names = labels ? labels.split(",") : [];
-        for (let i = 0; i < list.length; i++)
-            this.addCurve(list[i], i < names.length ? names[i].trim() : "",
-                          false, lines[i] || {});
-        if (!list.length)
-            this.addCurve("", "", false);
-        CurveTabs.Current = 0;
+        this.curves = list.map((formula, i) => {
+            const look = lines[i] || {};
+            const name = i < names.length ? names[i].trim() : "";
+            return { formula: formula, name: name, named: name !== "",
+                     style: Math.max(0, PlotRegion.styles.indexOf(look.style)),
+                     width: look.width || 2,
+                     color: Math.max(0, PlotRegion.colors.indexOf(look.color)),
+                     problem: "" };
+        });
+        this.list(this.curves.length ? 0 : -1);
     }
 
-    /* a curve whose formula cannot be read says so on its tab, and the
-     * current one says why under the tabs */
-    showProblems() {
-        let shown = "";
-        const current = this.curves[CurveTabs.Current];
-        for (const curve of this.curves) {
-            curve.problem = Plot.lineProblem(curve.editor.Text.split("\n").join(" "));
-            curve.tab.Text = this.caption(curve);
-            if (curve === current)
-                shown = curve.problem;
+    current() {
+        const at = CurveList.Index;
+        return this.curves && at >= 0 && at < this.curves.length ? this.curves[at] : null;
+    }
+
+    /* A curve's row: its legend name, or its formula, and a warning sign
+     * when the formula cannot be read. */
+    row(curve) {
+        const text = curve.name.trim() || curve.formula.trim() ||
+                     Locale.Text("Curve {0}", this.curves.indexOf(curve) + 1);
+        return (curve.problem ? "⚠ " : "") + text;
+    }
+
+    /* Rebuild the list and select a curve (an index, -1 for none). */
+    list(select) {
+        this.adjusting = true;
+        for (const curve of this.curves)
+            curve.problem = Plot.lineProblem(curve.formula);
+        CurveList.Items = this.curves.map((curve) => this.row(curve));
+        CurveList.Index = select;
+        this.adjusting = false;
+        this.show();
+    }
+
+    /* Show the selected curve's fields, and only when there is one. */
+    show() {
+        const curve = this.current();
+        const at = CurveList.Index;
+        BtnRemoveCurve.Enabled = !!curve;
+        BtnCurveUp.Enabled = !!curve && at > 0;
+        BtnCurveDown.Enabled = !!curve && at < this.curves.length - 1;
+        CurveFields.Visible = !!curve;
+        const was = this.adjusting;
+        this.adjusting = true;
+        if (curve) {
+            this.formula.Text = curve.formula;
+            CurveName.Text = curve.name;
+            CurveStyle.Index = curve.style;
+            CurveWidth.Value = curve.width;
+            CurveColor.Index = curve.color;
         }
+        this.adjusting = was;
+        this.showProblems();
+    }
+
+    /* the current curve's formula that cannot be read says why */
+    showProblems() {
+        const curve = this.current();
+        const shown = curve ? curve.problem : "";
         CurveProblem.Text = shown;
         CurveProblem.Visible = shown !== "";
     }
 
-    CurveTabs_Switch() { this.showProblems(); }
-
-    caption(curve) {
-        const named = curve.name.Text.trim();
-        const text = named || curve.editor.Text.trim();
-        const short = !text ? Locale.Text("Curve {0}",
-                                          this.curves.indexOf(curve) + 1)
-                    : text.length > 16 ? text.slice(0, 15) + "…" : text;
-        return curve.problem ? "⚠ " + short : short;
+    /* The fields into the selected curve. */
+    editCurve() {
+        const curve = this.current();
+        if (!curve || this.adjusting)
+            return;
+        curve.formula = this.formula.Text.split("\n").join(" ");
+        /* the first name a plot gets is worth showing: a legend that is
+         * off turns on, once; the person can turn it off again */
+        const name = CurveName.Text;
+        const has = name.trim() !== "";
+        if (has && !curve.named)
+            this.legendOn();
+        curve.named = has;
+        curve.name = name;
+        curve.style = CurveStyle.Index;
+        curve.width = CurveWidth.Value;
+        curve.color = CurveColor.Index;
+        curve.problem = Plot.lineProblem(curve.formula);
+        const at = CurveList.Index;
+        this.adjusting = true;
+        CurveList.Items = this.curves.map((one) => this.row(one));
+        CurveList.Index = at;
+        this.adjusting = false;
+        this.showProblems();
+        this.changed();
     }
 
-    addCurve(formula, name, select, look) {
-        look = look || {};
-        const page = new Panel();
-        page.Arrangement = "Vertical";
-        page.Spacing = 8;
-        page.Margin = 10;
-        page.HExpand = true;
-        const editor = new TextEditor();
-        editor.HExpand = true;
-        editor.Height = 48;
-        editor.Wrap = true;
-        editor.Font = "Monospace 11";
-        editor.Style = "frame";
-        editor.AccessibleName = Locale.Text("Curve formula");
-        editor.Tooltip = Locale.Text("e.g. sin(x), or (cos(t), sin(t)), or x^2 + y^2 = 1");
-        editor.Text = formula;
-        page.Add(editor);
-        const row = new Panel();
-        row.Arrangement = "Horizontal";
-        row.Spacing = 8;
-        row.HAlign = "Fill";
-        const label = new Label();
-        label.Text = Locale.Text("legend name");
-        label.Style = "dim-label";
-        label.VAlign = "Center";
-        row.Add(label);
-        const box = new TextBox();
-        box.HExpand = true;
-        box.Text = name;
-        box.Placeholder = Locale.Text("optional; the formula by default");
-        box.AccessibleName = Locale.Text("Curve legend name");
-        row.Add(box);
-        page.Add(row);
-        /* the curve's own line: style, width and colour */
-        const lineRow = new Panel();
-        lineRow.Arrangement = "Horizontal";
-        lineRow.Spacing = 8;
-        lineRow.HAlign = "Fill";
-        const styleLabel = new Label();
-        styleLabel.Text = Locale.Text("line");
-        styleLabel.Style = "dim-label";
-        styleLabel.VAlign = "Center";
-        styleLabel.Width = 76;
-        lineRow.Add(styleLabel);
-        const style = new ComboBox();
-        style.Items = [Locale.Text("Solid"), Locale.Text("Dashed"),
-                       Locale.Text("Dotted")];
-        style.Index = Math.max(0, PlotRegion.styles.indexOf(look.style));
-        style.Width = 110;
-        style.AccessibleName = Locale.Text("Curve line style");
-        lineRow.Add(style);
-        const widthLabel = new Label();
-        widthLabel.Text = Locale.Text("width");
-        widthLabel.Style = "dim-label";
-        widthLabel.VAlign = "Center";
-        lineRow.Add(widthLabel);
-        const width = new SpinBox();
-        width.Min = 1;
-        width.Max = 6;
-        width.Value = look.width || 2;
-        width.Width = 64;
-        width.AccessibleName = Locale.Text("Curve line width");
-        lineRow.Add(width);
-        const colorLabel = new Label();
-        colorLabel.Text = Locale.Text("color");
-        colorLabel.Style = "dim-label";
-        colorLabel.VAlign = "Center";
-        lineRow.Add(colorLabel);
-        const color = new ComboBox();
-        color.Items = [Locale.Text("Automatic"), Locale.Text("Blue"),
-                       Locale.Text("Orange"), Locale.Text("Green"),
-                       Locale.Text("Red"), Locale.Text("Purple"),
-                       Locale.Text("Black")];
-        color.Index = Math.max(0, PlotRegion.colors.indexOf(look.color));
-        color.HExpand = true;
-        color.AccessibleName = Locale.Text("Curve line color");
-        lineRow.Add(color);
-        page.Add(lineRow);
-        const tab = new Label();
-        const curve = { page: page, editor: editor, name: box, tab: tab,
-                        named: name.trim() !== "", problem: "",
-                        style: style, width: width, color: color };
-        this.curves.push(curve);
-        tab.Text = this.caption(curve);
-        CurveTabs.Append(page, tab);
-        editor.On("Change", () => {
-            this.changed();
-            this.showProblems();
-        });
-        box.On("Change", () => {
-            /* the first name a plot gets is worth showing: a legend that is
-             * off turns on, once; the person can turn it off again */
-            const has = box.Text.trim() !== "";
-            if (has && !curve.named)
-                this.legendOn();
-            curve.named = has;
-            tab.Text = this.caption(curve);
-            this.changed();
-        });
-        style.On("Select", () => this.changed());
-        width.On("Change", () => this.changed());
-        color.On("Select", () => this.changed());
-        if (select) {
-            if (this.curves.length === 2)
-                this.legendOn();
-            CurveTabs.Current = this.curves.length - 1;
-            editor.SetFocus();
-            this.changed();
-        }
+    CurveList_Select() {
+        if (!this.adjusting)
+            this.show();
+    }
+    CurveName_Change()   { this.editCurve(); }
+    CurveStyle_Select()  { this.editCurve(); }
+    CurveWidth_Change()  { this.editCurve(); }
+    CurveColor_Select()  { this.editCurve(); }
+
+    /* Add…: a curve of that kind, written as an example to change. */
+    AddKind_Select() {
+        if (this.adjusting)
+            return;
+        const formula = PlotRegion.templates[AddKind.Index];
+        this.adjusting = true;
+        AddKind.Index = 0;
+        this.adjusting = false;
+        if (!formula)
+            return;
+        this.curves.push({ formula: formula, name: "", named: false,
+                           style: 0, width: 2, color: 0, problem: "" });
+        if (this.curves.length === 2)
+            this.legendOn();
+        this.list(this.curves.length - 1);
+        this.changed();
+        Timer.After(0, () => this.formula.SetFocus());
+    }
+
+    BtnRemoveCurve_Click() {
+        const at = CurveList.Index;
+        if (at < 0 || at >= this.curves.length)
+            return;
+        this.curves.splice(at, 1);
+        this.list(Math.min(at, this.curves.length - 1));
+        this.changed();
+    }
+
+    BtnCurveUp_Click()   { this.move(-1); }
+    BtnCurveDown_Click() { this.move(1); }
+
+    move(by) {
+        const at = CurveList.Index, to = at + by;
+        if (at < 0 || to < 0 || to >= this.curves.length)
+            return;
+        const curve = this.curves.splice(at, 1)[0];
+        this.curves.splice(to, 0, curve);
+        this.list(to);
+        this.changed();
     }
 
     /* A second curve, or the first name, is when a legend starts to matter:
@@ -251,20 +232,6 @@ class PlotRegion extends Component {
         this.data.legend = "top-left";
     }
 
-    removeCurve() {
-        const index = CurveTabs.Current;
-        if (index < 0 || index >= this.curves.length)
-            return;
-        if (this.curves.length === 1) {
-            this.curves[0].editor.Text = "";
-            this.curves[0].name.Text = "";
-            return;
-        }
-        this.curves.splice(index, 1);
-        CurveTabs.RemovePage(index);
-        this.curves.forEach((curve) => curve.tab.Text = this.caption(curve));
-        this.changed();
-    }
     LegendPos_Select()   { this.styleChanged(); }
 
     styleChanged() {
@@ -291,18 +258,18 @@ class PlotRegion extends Component {
             return;
         const formulas = [], names = [], lines = [];
         for (const curve of this.curves) {
-            const text = curve.editor.Text.split("\n").join(" ").trim();
+            const text = curve.formula.trim();
             if (!text)
                 continue;
             formulas.push(text);
-            names.push(curve.name.Text.split(",").join(" ").trim());
+            names.push(curve.name.split(",").join(" ").trim());
             const line = {};
-            if (curve.color.Index > 0)
-                line.color = PlotRegion.colors[curve.color.Index];
-            if (curve.style.Index > 0)
-                line.style = PlotRegion.styles[curve.style.Index];
-            if (curve.width.Value !== 2)
-                line.width = curve.width.Value;
+            if (curve.color > 0)
+                line.color = PlotRegion.colors[curve.color];
+            if (curve.style > 0)
+                line.style = PlotRegion.styles[curve.style];
+            if (curve.width !== 2)
+                line.width = curve.width;
             lines.push(line);
         }
         while (lines.length && lines[lines.length - 1].color === undefined &&
@@ -481,5 +448,10 @@ class PlotRegion extends Component {
 
 /* the line choices of a curve, by combo index (colour 0 is automatic) */
 PlotRegion.styles = ["solid", "dashed", "dotted"];
+/* What Add… writes for each kind, in the order of its items. */
+PlotRegion.templates = [null, "sin(x)", "(cos(t), sin(t)), 0 <= t <= 2*pi",
+                        "r = 1 + cos(θ), 0 <= θ <= 2*pi", "x^2 + y^2 = 4",
+                        "x^2 + y^2 = C, C = 1, 2, 4", "x^2 + y^2 <= 4, y >= x",
+                        "field (y, -x)"];
 PlotRegion.colors = ["", "#3584e4", "#e5a50a", "#2ec27e", "#c64600",
                      "#813d9c", "#1a1a1a"];

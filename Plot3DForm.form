@@ -3,7 +3,7 @@
   "class": "Plot3DForm",
   "properties": {
     "Text": "3D plot settings",
-    "Width": 1060,
+    "Width": 1100,
     "Height": 680,
     "Resizable": true,
     "Arrangement": "Horizontal",
@@ -18,7 +18,7 @@
         "Arrangement": "Vertical",
         "Spacing": 12,
         "HAlign": "Fill",
-        "Width": 560,
+        "Width": 640,
         "VExpand": true
       },
       "children": [
@@ -163,7 +163,7 @@
                         "Spacing": 8,
                         "HExpand": true,
                         "VExpand": true,
-                        "Width": 500
+                        "Width": 600
                       },
                       "children": [
                         {
@@ -1198,7 +1198,7 @@
         "Arrangement": "Vertical",
         "Spacing": 10,
         "HAlign": "Fill",
-        "Width": 440,
+        "Width": 400,
         "VExpand": true,
         "HExpand": true
       },

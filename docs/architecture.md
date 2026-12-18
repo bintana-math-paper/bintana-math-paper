@@ -1617,7 +1617,10 @@ samples, and draws the legend in the chosen corner.  The sheet and the PDF share
 selected plot; double-clicking the graph (or one of its axis labels) opens
 the plot settings dialog, which embeds the same `PlotRegion` with its live
 `Canvas`, so an expression or a range is drawn as it is typed and Cancel
-restores the region.
+restores the region.  It is laid out as the 3D plot's dialog: a list of
+curves with Add… (`PlotRegion.templates`), Remove and ▲▼, the selected
+curve's formula in a `MathField`, its legend name and line, an Axes tab, and
+the preview on the right.
 
 ### Keyboard syntax
 
