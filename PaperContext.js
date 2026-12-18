@@ -760,7 +760,8 @@ export class PaperContext {
             if (source)
                 form.setMathSource(index, source,
                                    Locale.Text("Convert to {0}", unit.symbol));
-        }, { title: Locale.Text("Convert to unit"), quantity: quantity });
+        }, { title: Locale.Text("Convert to unit"), quantity: quantity,
+             onUnits: (list) => PaperMenus.keepUnits(form, list) });
     }
 
     static MnuCtxPick_Click(form) {

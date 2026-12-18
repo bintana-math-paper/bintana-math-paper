@@ -1,0 +1,185 @@
+{
+  "format": "bintana-form/1",
+  "class": "UnitForm",
+  "properties": {
+    "Text": "New unit",
+    "Width": 460,
+    "Height": 290,
+    "Arrangement": "Vertical",
+    "Spacing": 8,
+    "Padding": 12
+  },
+  "children": [
+    {
+      "type": "Panel",
+      "name": "SymbolRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblSymbol",
+          "properties": {
+            "Text": "Symbol",
+            "Width": 110,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Symbol",
+          "properties": {
+            "HExpand": true,
+            "Placeholder": "nudo",
+            "AccessibleName": "Symbol"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "DefinitionRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblDefinition",
+          "properties": {
+            "Text": "Is worth",
+            "Width": 110,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Definition",
+          "properties": {
+            "HExpand": true,
+            "Placeholder": "1852 m/h",
+            "AccessibleName": "Definition"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "UnitNameRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblUnitName",
+          "properties": {
+            "Text": "Name",
+            "Width": 110,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "UnitName",
+          "properties": {
+            "HExpand": true,
+            "Placeholder": "knot (optional)",
+            "AccessibleName": "Name"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "name": "UnitQuantityRow",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblUnitQuantity",
+          "properties": {
+            "Text": "Quantity",
+            "Width": 110,
+            "HAlign": "Start",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "UnitQuantity",
+          "properties": {
+            "HExpand": true,
+            "Placeholder": "from its dimensions",
+            "AccessibleName": "Quantity"
+          }
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "Check",
+      "properties": {
+        "Text": "",
+        "HAlign": "Start",
+        "Selectable": true,
+        "Wrap": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Hint",
+      "properties": {
+        "Text": "Numbers and units, as 1852 m/h or 735.49875 W.  Every paper has it.",
+        "HAlign": "Start",
+        "Wrap": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Spacer",
+      "properties": {
+        "Text": "",
+        "VExpand": true
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnCancel",
+          "properties": {
+            "Text": "Cancel",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnOk",
+          "properties": {
+            "Text": "OK",
+            "Style": "suggested-action",
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}

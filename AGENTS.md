@@ -20,7 +20,7 @@ Read, in this order, before changing anything:
 | `app.css` | the application's own stylesheet over the theme: the read-only bar's tint |
 | `MathRegion.form`, `MathRegion.js` | one math source, its 2D editor and result |
 | `TextRegion.form`, `TextRegion.js` | prose, edited on its own drawing of the page |
-| `InsertFunctionForm`, `InsertUnitForm` | Insert > Function and Unit, over `lib/mathpaper/Catalog.js` |
+| `InsertFunctionForm`, `InsertUnitForm` | Insert > Function and Unit, over `lib/mathpaper/Catalog.js`; Insert > Unit keeps the person's own units (`UnitForm`) |
 | `PreferencesForm`, `ShortcutsForm` | Edit > Preferences (kept in `Settings`) and Help > Keyboard shortcuts |
 | `DataRegion.form`, `DataRegion.js` | CSV table, summary and scatter |
 | `MatrixRegion.form`, `MatrixRegion.js` | matrix, operation and right side |

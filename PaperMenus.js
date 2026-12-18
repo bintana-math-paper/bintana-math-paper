@@ -589,6 +589,7 @@ export class PaperMenus {
             delay: Math.max(50, Math.min(5000, Number(get("calculateDelay", 250)) || 250)),
             sidebar: get("showSidebar", true) !== false,
             reopen: get("reopenLast", false) === true,
+            carryUnits: get("carryUnits", false) === true,
             recent: Math.max(0, Math.min(20, Number(get("recentCount", 8)) || 0)),
             precision: Document.precisionValue(get("defaultPrecision", 10)),
             resultFormat: ResultFormat.of(get("defaultResultFormat", null)),
@@ -596,6 +597,11 @@ export class PaperMenus {
             argumentSeparator: argumentSeparator
         };
         MathSyntax.set(decimalSymbol, argumentSeparator);
+        /* the person's own units, which every paper has (Insert > Unit) */
+        const units = get("units", []);
+        Engine.globalUnits = Array.isArray(units)
+            ? units.filter((u) => u && typeof u.symbol === "string" && typeof u.definition === "string")
+            : [];
         form.recentFiles = [];
         const recent = get("recentFiles", []);
         if (Array.isArray(recent))
@@ -919,6 +925,7 @@ export class PaperMenus {
             form.savePreference("calculateDelay", prefs.delay);
             form.savePreference("showSidebar", prefs.sidebar);
             form.savePreference("reopenLast", prefs.reopen);
+            form.savePreference("carryUnits", prefs.carryUnits);
             form.savePreference("recentCount", prefs.recent);
             form.savePreference("defaultPrecision", prefs.precision);
             form.savePreference("defaultResultFormat",
@@ -1549,7 +1556,19 @@ export class PaperMenus {
             if (back >= 0 && (!form.session.edit || form.session.edit.index !== back))
                 form.startSheetEdit(back, true);
             form.paletteInsert(unit.symbol);
-        });
+        }, { onUnits: (list) => PaperMenus.keepUnits(form, list) });
+    }
+
+    /* The person's own units changed (Insert > Unit): kept in Settings,
+     * read again with the paper's, and the paper worked out again. */
+    static keepUnits(form, list) {
+        Engine.globalUnits = list.slice();
+        form.savePreference("units", Engine.globalUnits);
+        if (form.file && form.file.document)
+            form.engine.prepare(form.file.document);
+        else
+            Units.defineUnits(Engine.globalUnits);
+        form.recalculate();
     }
 
     /* Insert > Matrix: rows and columns in a popover, then a matrix of empty

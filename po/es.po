@@ -6974,3 +6974,60 @@ msgstr "{0}: \"{1}\" no son números y unidades"
 
 msgid "Your units"
 msgstr "Tus unidades"
+
+msgid "New unit"
+msgstr "Nueva unidad"
+
+msgid "New unit…"
+msgstr "Nueva unidad…"
+
+msgid "Edit unit"
+msgstr "Editar unidad"
+
+msgid "Edit…"
+msgstr "Editar…"
+
+msgid "Delete unit"
+msgstr "Borrar unidad"
+
+msgid "Delete a unit"
+msgstr "Borrar una unidad"
+
+msgid "Delete the unit {0}? A paper that uses it will not read it."
+msgstr "¿Borrar la unidad {0}? Un papel que la use dejará de leerla."
+
+msgid "Keep"
+msgstr "Conservar"
+
+msgid "Symbol"
+msgstr "Símbolo"
+
+msgid "Is worth"
+msgstr "Equivale a"
+
+msgid "Definition"
+msgstr "Definición"
+
+msgid "knot (optional)"
+msgstr "nudo (opcional)"
+
+msgid "from its dimensions"
+msgstr "por sus dimensiones"
+
+msgid "A symbol and what it is worth"
+msgstr "Un símbolo y lo que equivale"
+
+msgid "Numbers and units, as 1852 m/h or 735.49875 W.  Every paper has it."
+msgstr "Números y unidades, como 1852 m/h o 735.49875 W.  La tienen todos los papeles."
+
+msgid "yours"
+msgstr "tuya"
+
+msgid "declared in this paper"
+msgstr "declarada en este papel"
+
+msgid "Keep in each paper the units of my own it uses, when saved"
+msgstr "Guardar en cada papel las unidades propias que usa"
+
+msgid "Opened {0} · it brings its own {1}, not yours"
+msgstr "Se abrió {0} · trae su propia {1}, no la tuya"

@@ -4201,8 +4201,111 @@ const phases = [
     ["index", phaseIndex],
     ["range", phaseRange],
     ["recurrence", phaseRecurrence],
-    ["homeEnd", phaseHomeEnd]
+    ["homeEnd", phaseHomeEnd],
+    ["units", phaseUnits]
 ];
+
+/* A unit of the person's own, through Insert > Unit: New unit… checks what
+ * it reads as it is typed, keeps it in Settings, and every paper converts
+ * with it; Edit… changes it, Delete (confirmed) takes it away. */
+function* phaseUnits(form) {
+    form.newDocument(makeDocument("Units", [
+        { type: "math", source: "30 km/h to nudo =", page: 1, x: 48, y: 120, width: 300, height: 30 }
+    ]), scratchPath("units.mpaper"));
+    yield;
+    form.MnuInsertUnit.Click();
+    const dlg = yield* nextForm(form);
+    check("Insert unit opens", !!dlg && dlg.Text === "Insert unit", dlg ? dlg.Text : "none");
+    if (!dlg) return;
+    check("New unit… is offered", dlg.BtnNewUnit.Enabled === true);
+    dlg.BtnNewUnit.Click();
+    let unitDlg = yield* nextForm(dlg);
+    check("New unit… opens its dialog", !!unitDlg && unitDlg.Text === "New unit",
+          unitDlg ? unitDlg.Text : "none");
+    if (!unitDlg) return;
+    unitDlg.Symbol.Text = "kg";
+    unitDlg.Symbol.Emit("Change");
+    unitDlg.Definition.Text = "1852 m/h";
+    unitDlg.Definition.Emit("Change");
+    check("a taken symbol is refused", unitDlg.BtnOk.Enabled === false &&
+          unitDlg.Check.Text === "kg is a unit already", unitDlg.Check.Text);
+    unitDlg.Symbol.Text = "nudo";
+    unitDlg.Symbol.Emit("Change");
+    check("what it reads is shown", unitDlg.BtnOk.Enabled === true &&
+          unitDlg.Check.Text.indexOf("1 nudo  =  0.5144444444 m") === 0, unitDlg.Check.Text);
+    unitDlg.UnitName.Text = "knot";
+    unitDlg.BtnOk.Click();
+    yield* backTo(dlg);
+    const kept = Settings.Get("units", []);
+    check("the unit is kept in Settings", Array.isArray(kept) && kept.length === 1 &&
+          kept[0].symbol === "nudo" && kept[0].definition === "1852 m/h" && kept[0].name === "knot",
+          JSON.stringify(kept));
+    check("the list shows it, selected, as the person's",
+          !!dlg.selected() && dlg.selected().symbol === "nudo" &&
+          dlg.Detail.Text.indexOf("yours") >= 0 && dlg.BtnEditUnit.Enabled, dlg.Detail.Text);
+    const region = () => form.file.document.regions.find((r) => r.source === "30 km/h to nudo =");
+    yield* until(() => region() && region().result === "16.1987041 nudo", 400);
+    check("the paper converts with it", region().result === "16.1987041 nudo",
+          JSON.stringify([region().result, region().error, Units.isUnit("nudo"), Engine.globalUnits]));
+
+    dlg.BtnEditUnit.Click();
+    unitDlg = yield* nextForm(dlg);
+    check("Edit… opens the unit", !!unitDlg && unitDlg.Symbol.Text === "nudo",
+          unitDlg ? unitDlg.Symbol.Text : "none");
+    if (!unitDlg) return;
+    unitDlg.Definition.Text = "2 km/h";
+    unitDlg.Definition.Emit("Change");
+    unitDlg.BtnOk.Click();
+    yield* backTo(dlg);
+    yield* until(() => region() && region().result === "15 nudo", 400);
+    eq("the paper follows the edit", region().result, "15 nudo");
+
+    /* carried in the paper when the preference asks, not before */
+    const paperPath = scratchPath("units.mpaper");
+    form.save(paperPath);
+    check("by default the paper carries no unit",
+          JSON.parse(File.Load(paperPath)).units === undefined, File.Load(paperPath).slice(0, 80));
+    dlg.BtnCancel.Click();
+    yield* backTo(form);
+    form.MnuEditPreferences.Click();
+    const prefs = yield* nextForm(form);
+    check("Preferences offers to carry the units", !!prefs && prefs.CarryUnits.Active === false);
+    if (!prefs) return;
+    prefs.CarryUnits.Active = true;
+    prefs.BtnOk.Click();
+    yield* backTo(form);
+    eq("the preference is kept", Settings.Get("carryUnits", false), true);
+    form.save(paperPath);
+    const written = JSON.parse(File.Load(paperPath)).units;
+    check("saved, the paper carries the unit it uses",
+          Array.isArray(written) && written.length === 1 && written[0].symbol === "nudo" &&
+          written[0].definition === "2 km/h", JSON.stringify(written));
+    form.MnuInsertUnit.Click();
+    const again = yield* nextForm(form);
+    if (!again) return;
+    again.Search.Text = "nudo";
+    again.Search.Emit("Change");
+    yield;
+    const dlg2 = again;
+    dlg2.BtnDeleteUnit.Click();
+    const ask = yield* nextForm(dlg2);
+    check("Delete asks first", !!ask, "no question");
+    if (!ask) return;
+    ask.BtnAccept.Click();
+    yield* backTo(dlg2);
+    eq("the unit is gone from Settings", JSON.stringify(Settings.Get("units", [])), "[]");
+    dlg2.BtnCancel.Click();
+    yield* backTo(form);
+    yield* until(() => region() && region().result === "15 nudo", 400);
+    eq("the paper still reads the unit it carries", region().result, "15 nudo");
+    form.file.document.units = [];
+    form.recalculate();
+    yield* until(() => region() && region().error, 400);
+    check("without it, the paper no longer reads it", !!region().error,
+          JSON.stringify([region().result, region().error]));
+    Settings.Set("carryUnits", false);
+    form.prefs.carryUnits = false;
+}
 
 /* Home and End in the 2D editor: the formula's first place, caret at its
  * start, and its last, caret at its end. */

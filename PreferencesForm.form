@@ -4,7 +4,7 @@
   "properties": {
     "Text": "Preferences",
     "Width": 460,
-    "Height": 720,
+    "Height": 780,
     "Arrangement": "Vertical",
     "Spacing": 10,
     "Padding": 16,
@@ -147,6 +147,22 @@
           }
         }
       ]
+    },
+    {
+      "type": "Label",
+      "name": "LblUnits",
+      "properties": {
+        "Text": "Units",
+        "Style": "heading",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "CheckButton",
+      "name": "CarryUnits",
+      "properties": {
+        "Text": "Keep in each paper the units of my own it uses, when saved"
+      }
     },
     {
       "type": "Label",

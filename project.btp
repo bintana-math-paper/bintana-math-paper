@@ -57,6 +57,7 @@
     "ImageForm.js",
     "InsertFunctionForm.js",
     "InsertUnitForm.js",
+    "UnitForm.js",
     "PreferencesForm.js",
     "SnippetForm.js",
     "SnippetSaveForm.js",

@@ -17,6 +17,12 @@ export class PaperFiles {
             form.setReadOnly(form.exampleFiles &&
                              form.exampleFiles.indexOf(path) >= 0, path);
             form.Status.Text = Locale.Text("Opened {0}", path);
+            /* a unit it carries that is not the person's of that symbol:
+             * the paper's is the one it reads */
+            const conflicts = Engine.unitConflicts(document);
+            if (conflicts.length)
+                form.Status.Text = Locale.Text("Opened {0} · it brings its own {1}, not yours",
+                                               path, conflicts.join(", "));
             form.rememberRecent(path);
             if (document.dropped && document.dropped.length)
                 form.warnDropped(document.dropped);
@@ -101,6 +107,14 @@ export class PaperFiles {
             form.recalculate();
             const title = Document.titleRegion(form.file.document);
             form.file.document.title = title ? (title.source || "") : "";
+            /* the person's own units it uses, carried in it when asked; a
+             * paper that carries some keeps them otherwise */
+            if (form.prefs && form.prefs.carryUnits) {
+                const carried = Engine.carriedUnits(form.file.document);
+                const kept = Document.unitsValue(form.file.document.units)
+                    .filter((u) => !carried.some((c) => c.symbol === u.symbol));
+                form.file.document.units = kept.concat(carried);
+            }
             File.Save(path, form.file.document.toJSON());
             form.file.path = path;
             if (form.file.readOnly) {

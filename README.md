@@ -235,7 +235,8 @@ solve-block and symbolic diagnostics are still being translated.  The
   default result format for new formulas (mode, places, exponent threshold and
   trailing zeros), the keyboard's **decimal symbol** (`.` or `,`) and
   **argument separator** (`,` or `;`), the sidebar at start, reopening the
-  last paper and the number of recent papers.  The keyboard setting changes
+  last paper, the number of recent papers and whether a saved paper carries
+  the units of your own it uses.  The keyboard setting changes
   what is typed and drawn on the sheet (`3,14`, `f(1; 2)`); the `.mpaper`
   file always keeps `.` decimals and `,` arguments, so papers stay portable.
   **Format > Result format…** brings the result card into view;
@@ -611,7 +612,16 @@ solve-block and symbolic diagnostics are still being translated.  The
   catalogue's and those declared before it), a symbol of two or more letters
   and no digits that is not a unit already.  It is then a unit like the
   catalogue's -- `12 nudo`, `30 km/h to nudo` is `16.1987041 nudo`, Insert >
-  Unit lists it under its quantity -- in that paper only.  `to` also takes a
+  Unit lists it under its quantity -- in that paper only.  **Units of your
+  own**, which every paper has, are made in Insert > Unit: **New unit…** asks
+  for the symbol, what it is worth (`1852 m/h`), a name and a quantity, shows
+  what it reads as it is typed (`1 nudo = 0.5144444444 m/s`) and keeps it in
+  the settings; **Edit…** and **Delete** change your own (a unit a paper
+  declares is the paper's to change).  A paper written with them reads
+  only where they exist, unless the preference to carry them is on: then a
+  saved paper keeps a copy of the ones it uses (and those their definitions
+  use), which wins over yours of the same symbol, and opening it says when
+  they differ.  A unit the paper declares wins over both.  `to` also takes a
   quantity the paper defines as a name (`v to nudo` after `nudo := 1852
   m/h`), alone or with units (`to legua/h`, `to legua^2`).  The compounds metres per second, `m/s^2`, `ft/s^2`, `kg/m^3`,
   `g/cm^3`, `lb/ft^3` and `m^3/s` / `L/s` are listed with their quantity, so
@@ -1456,7 +1466,8 @@ word boundaries, and a too-tall word at characters.  Explicitly placed regions k
 project.btp          the application
 PaperForm            window, menus, toolbar, format bar, sidebar, regions and undo
 InsertFunctionForm   Insert > Function: search, category, signature, example
-InsertUnitForm       Insert > Unit: search, quantity, value in base units
+InsertUnitForm       Insert > Unit: search, quantity, value in base units; your units
+UnitForm             a unit of your own: symbol, what it is worth, name, quantity
 PreferencesForm      Edit > Preferences, kept in Settings
 SnippetForm          Insert > Snippet: search, insert or delete snippets
 SnippetSaveForm      name and description of a saved selection

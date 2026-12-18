@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Units of your own, for every paper.**  Insert > Unit has New unit…,
+  Edit… and Delete: a symbol, what it is worth, a name and a quantity, what
+  it reads shown as it is typed, kept in the settings.  A preference (off by
+  default) makes a saved paper carry the ones it uses, so it reads the same
+  elsewhere; a carried unit wins over yours of its symbol, and opening the
+  paper says when they differ.
+- **A recalculation asked for during a pass is no longer lost.**  The
+  window noted it and never read the note, so a change the regions do not
+  show (a unit of your own) waited for the next edit.
 - **Units a paper declares: `1 nudo := 1852 m/h`.**  Numbers and units,
   read as the catalogue's are; the unit is then one of the catalogue's in
   that paper (after a number, alone, in `to`, in Insert > Unit under its

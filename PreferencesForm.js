@@ -17,6 +17,7 @@ export class PreferencesForm extends Form {
         dlg.DefaultPrecision.Value = prefs.precision;
         dlg.ShowSidebar.Active = prefs.sidebar;
         dlg.ReopenLast.Active = prefs.reopen;
+        dlg.CarryUnits.Active = prefs.carryUnits === true;
         dlg.RecentCount.Value = prefs.recent;
         const decimal = MathSyntax.normalizeDecimal(prefs.decimalSymbol);
         const argument = MathSyntax.normalizeArgument(decimal, prefs.argumentSeparator);
@@ -71,6 +72,7 @@ export class PreferencesForm extends Form {
             precision: Document.precisionValue(DefaultPrecision.Value),
             sidebar: ShowSidebar.Active === true,
             reopen: ReopenLast.Active === true,
+            carryUnits: CarryUnits.Active === true,
             recent: Math.round(RecentCount.Value),
             resultFormat: resultFormat,
             decimalSymbol: decimalSymbol,

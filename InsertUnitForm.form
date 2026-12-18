@@ -84,29 +84,77 @@
     },
     {
       "type": "Panel",
-      "name": "Buttons",
+      "name": "Footer",
       "properties": {
         "Arrangement": "Horizontal",
-        "Spacing": 8,
-        "HAlign": "End"
+        "Spacing": 8
       },
       "children": [
         {
-          "type": "Button",
-          "name": "BtnCancel",
+          "type": "Panel",
+          "name": "UnitButtons",
           "properties": {
-            "Text": "Cancel",
-            "Cancel": true
-          }
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HExpand": true,
+            "HAlign": "Start"
+          },
+          "children": [
+            {
+              "type": "Button",
+              "name": "BtnNewUnit",
+              "properties": {
+                "Text": "New unit…",
+                "AccessibleName": "New unit"
+              }
+            },
+            {
+              "type": "Button",
+              "name": "BtnEditUnit",
+              "properties": {
+                "Text": "Edit…",
+                "AccessibleName": "Edit unit",
+                "Enabled": false
+              }
+            },
+            {
+              "type": "Button",
+              "name": "BtnDeleteUnit",
+              "properties": {
+                "Text": "Delete",
+                "AccessibleName": "Delete unit",
+                "Enabled": false
+              }
+            }
+          ]
         },
         {
-          "type": "Button",
-          "name": "BtnInsert",
+          "type": "Panel",
+          "name": "Buttons",
           "properties": {
-            "Text": "Insert",
-            "Style": "suggested-action",
-            "Default": true
-          }
+            "Arrangement": "Horizontal",
+            "Spacing": 8,
+            "HAlign": "End"
+          },
+          "children": [
+            {
+              "type": "Button",
+              "name": "BtnCancel",
+              "properties": {
+                "Text": "Cancel",
+                "Cancel": true
+              }
+            },
+            {
+              "type": "Button",
+              "name": "BtnInsert",
+              "properties": {
+                "Text": "Insert",
+                "Style": "suggested-action",
+                "Default": true
+              }
+            }
+          ]
         }
       ]
     }

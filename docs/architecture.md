@@ -1338,7 +1338,14 @@ A small expression parser for the linear source:
   worker receives in the pass's message) and the paper's `1 nudo := …`
   declarations (`Engine.definition`'s `unit`), the paper's winning; the
   units' signature is in every cache key.  A declaration's region shows
-  nothing or its error;
+  nothing or its error.  The person's own are kept in Settings (`units`)
+  and made in Insert > Unit with `UnitForm`; `PaperMenus.keepUnits` saves
+  them, prepares the paper again and recalculates.  `Document.units` is
+  what a paper carries (`Engine.carriedUnits` on save when the preference
+  `carryUnits` is on: the ones its regions name and those their
+  definitions use); `prepare` reads the person's, then the carried (which
+  win), then the declared (which win over both), and `Engine.unitConflicts`
+  names a carried one that differs from the person's;
 - `to` with a name the paper defines (`v to nudo`, `to legua/h`) is
   `NumericRun.convert`'s paper target: the target evaluated as a quantity,
   its dimensions checked, and the value shown over it beside the target's

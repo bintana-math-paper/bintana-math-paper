@@ -63,6 +63,7 @@ bintana-gui /path/to/bintana-math-papper paper.mpaper
 | `guidesVisible` | boolean | `true` | show the custom guides (hidden guides do not snap) |
 | `baselineGrid` | object | hidden, 12 pt | `{ show, step }`; screen-only lines every `step` points inside the margins |
 | `snap` | object | all on | `{ margins, objects, grid, guides }` booleans; `grid` covers squared paper and baseline |
+| `units` | array | absent | the person's own units the paper carries, `{ symbol, definition, name?, quantity? }`, written when the preference asks; they win over the reader's units of the same symbol, and a `1 sym := …` declaration wins over them |
 | `textStyles` | object | body/heading/title | named text styles; see [Styles](#styles) |
 | `mathStyles` | object | STIX Two Math | equation fonts, colour and multiplication sign |
 | `regionStyles` | object | `{}` | custom named frame styles (built-ins are always available); see [Frame styles](#regionstyles) |

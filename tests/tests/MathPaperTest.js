@@ -739,6 +739,45 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* The person's units a paper carries: the ones it uses and those their
+     * definitions use, written only when there are some; a carried unit
+     * wins over the person's of its symbol (and says so), a declared one
+     * over both. */
+    testCarriedUnits() {
+        const saved = Engine.globalUnits;
+        Engine.globalUnits = [{ symbol: "legua", definition: "5572.7 m" },
+                              { symbol: "leguas", definition: "2 legua" },
+                              { symbol: "CV", definition: "735.49875 W" },
+                              { symbol: "nudo", definition: "1852 m/h" }];
+        try {
+            const document = this.doc();
+            this.math(document, "d := 3 leguas");
+            document.regions.push({ type: "plot", expression: "x * nudo", xmin: 0, xmax: 1 });
+            document.regions.push({ type: "text", source: "CV is not used here" });
+            const carried = Engine.carriedUnits(document).map((u) => u.symbol);
+            this.Eq(carried.join(","), "legua,leguas,nudo");
+            this.Check(!("units" in this.doc().toData()), "a paper without carried units writes none");
+            document.units = Engine.carriedUnits(document);
+            const back = Document.parse(document.toJSON());
+            this.Eq(back.units.map((u) => u.symbol).join(","), "legua,leguas,nudo");
+
+            Engine.globalUnits = [{ symbol: "legua", definition: "5000 m" }];
+            const paper = this.doc();
+            paper.units = [{ symbol: "legua", definition: "5572.7 m" },
+                           { symbol: "nudo", definition: "1852 m/h" }];
+            this.math(paper, "1 nudo := 2 km/h");
+            this.math(paper, "1 legua to m =");
+            this.math(paper, "1 nudo to km/h =");
+            this.engine.evaluateDocument(paper);
+            this.Eq(paper.regions[1].result, "5572.7 m", "the carried legua wins over the person's");
+            this.Eq(paper.regions[2].result, "2 km ∕ h", "the declared nudo wins over the carried");
+            this.Eq(Engine.unitConflicts(paper).join(","), "legua");
+        } finally {
+            Engine.globalUnits = saved;
+            Units.defineUnits([]);
+        }
+    }
+
     /* GiAC's path reads a letter as the numeric one does: `5 * t` is five
      * times the name t (only `5 t` is five tonnes), and `2t` in a function
      * of t is twice its parameter, so k(t) and a dsolve solution in t are
