@@ -1669,6 +1669,34 @@ class MathPaperTest extends Test {
                 JSON.stringify(csv), "the table is the file");
     }
 
+    /* examples/robot-arm.mpaper: a magazine-style tutorial whose figures are
+     * plots of the paper's own numbers; every formula evaluates, the two
+     * postures reach the target, and every figure draws. */
+    testRobotArmExample() {
+        const path = Path.Join(Application.Directory, "..", "examples", "robot-arm.mpaper");
+        const document = Document.parse(File.Load(path));
+        this.engine.evaluateDocument(document);
+        const math = document.regions.filter((r) => r.type === "math");
+        for (const region of math)
+            this.Eq(region.error, "", region.source);
+        const number = (source) => {
+            const r = math.find((m) => m.source === source);
+            return Number(String(r ? r.result : "").replace("≈", "").replace("°", "").split("−").join("-").trim());
+        };
+        this.Eq(number("r ="), 50);
+        this.Check(Math.abs(number("θ1 rad to ° =") - 14.538) < 1e-3, String(number("θ1 rad to ° =")));
+        this.Check(Math.abs(number("θ1b rad to ° =") - 59.202) < 1e-3, String(number("θ1b rad to ° =")));
+        this.Eq(number("xcalc ="), 40);
+        this.Eq(number("ycalc ="), 30);
+        const plots = document.regions.filter((r) => r.type === "plot");
+        this.Eq(plots.length, 4);
+        for (const plot of plots) {
+            const layout = Plane.layout(480, 300, this.engine, plot.curves, plot.xmin, plot.xmax, "x", "y",
+                                        Plot.regionOptions(plot));
+            this.Eq(layout.errors.join("; "), "");
+        }
+    }
+
     /* examples/odes.mpaper: the nine dsolve exercises evaluate without an
      * error, the two curves sample the functions they define, and the PDF
      * keeps the paper's pages. */

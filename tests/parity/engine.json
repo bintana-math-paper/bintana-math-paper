@@ -4152,6 +4152,250 @@
       },
       "source": "mag = -(-10 cm)/(5 cm) ="
     },
+    "examples/robot-arm.mpaper#10": {
+      "result": "30",
+      "error": "",
+      "linear": "30",
+      "si": {
+        "value": 30,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "L1 := 30"
+    },
+    "examples/robot-arm.mpaper#11": {
+      "result": "25",
+      "error": "",
+      "linear": "25",
+      "si": {
+        "value": 25,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "L2 := 25"
+    },
+    "examples/robot-arm.mpaper#12": {
+      "result": "40",
+      "error": "",
+      "linear": "40",
+      "si": {
+        "value": 40,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "xP := 40"
+    },
+    "examples/robot-arm.mpaper#13": {
+      "result": "30",
+      "error": "",
+      "linear": "30",
+      "si": {
+        "value": 30,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "yP := 30"
+    },
+    "examples/robot-arm.mpaper#22": {
+      "result": "50",
+      "error": "",
+      "linear": "50",
+      "si": {
+        "value": 50,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "r := sqrt(xP^2 + yP^2)"
+    },
+    "examples/robot-arm.mpaper#23": {
+      "result": "50",
+      "error": "",
+      "linear": "50",
+      "si": {
+        "value": 50,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "r ="
+    },
+    "examples/robot-arm.mpaper#25": {
+      "result": "0.6435",
+      "error": "",
+      "linear": "0.6435",
+      "si": {
+        "value": 0.6435,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "α := atan2(yP, xP)"
+    },
+    "examples/robot-arm.mpaper#26": {
+      "result": "36.87°",
+      "error": "",
+      "linear": "36.87 °",
+      "si": {
+        "value": 0.6435028952103092,
+        "dims": "0 0 0 0 0 0 0 1"
+      },
+      "source": "α rad to ° ="
+    },
+    "examples/robot-arm.mpaper#34": {
+      "result": "[30; 25.981; 51.683]",
+      "error": "",
+      "linear": "[30; 25.981; 51.683]",
+      "source": "hx := L1 cos(shoulder π/180) + L2 cos((shoulder + elbow) π/180)"
+    },
+    "examples/robot-arm.mpaper#35": {
+      "result": "[25; 40; 1.7101]",
+      "error": "",
+      "linear": "[25; 40; 1.7101]",
+      "source": "hy := L1 sin(shoulder π/180) + L2 sin((shoulder + elbow) π/180)"
+    },
+    "examples/robot-arm.mpaper#36": {
+      "result": "[30; 25.981; 51.683]",
+      "error": "",
+      "linear": "[30; 25.981; 51.683]",
+      "source": "hx ="
+    },
+    "examples/robot-arm.mpaper#37": {
+      "result": "[25; 40; 1.7101]",
+      "error": "",
+      "linear": "[25; 40; 1.7101]",
+      "source": "hy ="
+    },
+    "examples/robot-arm.mpaper#41": {
+      "result": "0.65",
+      "error": "",
+      "linear": "0.65",
+      "si": {
+        "value": 0.65,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "c2 := (r^2 - L1^2 - L2^2)/(2*L1*L2)"
+    },
+    "examples/robot-arm.mpaper#42": {
+      "result": "0.86321",
+      "error": "",
+      "linear": "0.86321",
+      "si": {
+        "value": 0.86321,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "θ2 := acos(c2)"
+    },
+    "examples/robot-arm.mpaper#43": {
+      "result": "49.458°",
+      "error": "",
+      "linear": "49.458 °",
+      "si": {
+        "value": 0.8632049414513555,
+        "dims": "0 0 0 0 0 0 0 1"
+      },
+      "source": "θ2 rad to ° ="
+    },
+    "examples/robot-arm.mpaper#45": {
+      "result": "0.38976",
+      "error": "",
+      "linear": "0.38976",
+      "si": {
+        "value": 0.38976,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "β := atan2(L2*sin(θ2), L1 + L2*cos(θ2))"
+    },
+    "examples/robot-arm.mpaper#46": {
+      "result": "0.25374",
+      "error": "",
+      "linear": "0.25374",
+      "si": {
+        "value": 0.25374,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "θ1 := α - β"
+    },
+    "examples/robot-arm.mpaper#47": {
+      "result": "14.538°",
+      "error": "",
+      "linear": "14.538 °",
+      "si": {
+        "value": 0.25373596665493564,
+        "dims": "0 0 0 0 0 0 0 1"
+      },
+      "source": "θ1 rad to ° ="
+    },
+    "examples/robot-arm.mpaper#50": {
+      "result": "1.0333",
+      "error": "",
+      "linear": "1.0333",
+      "si": {
+        "value": 1.0333,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "θ1b := α + β"
+    },
+    "examples/robot-arm.mpaper#51": {
+      "result": "59.202°",
+      "error": "",
+      "linear": "59.202 °",
+      "si": {
+        "value": 1.033269823765683,
+        "dims": "0 0 0 0 0 0 0 1"
+      },
+      "source": "θ1b rad to ° ="
+    },
+    "examples/robot-arm.mpaper#56": {
+      "result": "40",
+      "error": "",
+      "linear": "40",
+      "si": {
+        "value": 40,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "xcalc := L1*cos(θ1) + L2*cos(θ1 + θ2)"
+    },
+    "examples/robot-arm.mpaper#57": {
+      "result": "30",
+      "error": "",
+      "linear": "30",
+      "si": {
+        "value": 30,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "ycalc := L1*sin(θ1) + L2*sin(θ1 + θ2)"
+    },
+    "examples/robot-arm.mpaper#58": {
+      "result": "40",
+      "error": "",
+      "linear": "40",
+      "si": {
+        "value": 40,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "xcalc ="
+    },
+    "examples/robot-arm.mpaper#59": {
+      "result": "30",
+      "error": "",
+      "linear": "30",
+      "si": {
+        "value": 30,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "ycalc ="
+    },
+    "examples/robot-arm.mpaper#63": {
+      "result": "55",
+      "error": "",
+      "linear": "55",
+      "si": {
+        "value": 55,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "L1 + L2 ="
+    },
+    "examples/robot-arm.mpaper#64": {
+      "result": "5",
+      "error": "",
+      "linear": "5",
+      "si": {
+        "value": 5,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "abs(L1 - L2) ="
+    },
     "examples/ranges.mpaper#2": {
       "result": "[0; 0.25; 0.5; 0.75; 1]",
       "error": "",

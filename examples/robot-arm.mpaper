@@ -1,0 +1,686 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "How a Robot Reaches Out",
+  "author": "Bintana Math Papper",
+  "subject": "Trigonometry and inverse kinematics of a two-link robot arm, as a magazine tutorial",
+  "keywords": "trigonometry, SOH-CAH-TOA, inverse kinematics, robot arm, tutorial",
+  "precision": 5,
+  "page": {
+    "size": "a4",
+    "orientation": "portrait"
+  },
+  "margins": {
+    "top": 56,
+    "right": 48,
+    "bottom": 48,
+    "left": 48
+  },
+  "header": {
+    "enabled": true,
+    "text": "{title}",
+    "align": "right"
+  },
+  "footer": {
+    "enabled": true,
+    "text": "Page {page} of {pages}",
+    "align": "center"
+  },
+  "textStyles": {
+    "body": {
+      "family": "Cantarell",
+      "size": 11.5,
+      "bold": false,
+      "italic": false
+    },
+    "heading": {
+      "family": "Cantarell",
+      "size": 17,
+      "bold": true,
+      "italic": false
+    },
+    "title": {
+      "family": "Cantarell",
+      "size": 30,
+      "bold": true,
+      "italic": false
+    },
+    "kicker": {
+      "base": "body",
+      "size": 10,
+      "bold": true
+    },
+    "deck": {
+      "base": "body",
+      "size": 15,
+      "italic": true
+    },
+    "lede": {
+      "base": "body",
+      "size": 13
+    },
+    "pull": {
+      "base": "body",
+      "size": 15,
+      "italic": true,
+      "bold": true
+    },
+    "box": {
+      "base": "body",
+      "size": 10.5
+    },
+    "caption": {
+      "base": "body",
+      "size": 9.5,
+      "italic": true
+    },
+    "note": {
+      "base": "body",
+      "size": 9.5
+    }
+  },
+  "regions": [
+    {
+      "type": "text",
+      "source": "[color=#1c71d8]MATH AT WORK  ·  ROBOTICS[/color]",
+      "style": "kicker",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "How a Robot Reaches Out",
+      "style": "title"
+    },
+    {
+      "type": "text",
+      "source": "Two sticks, one hinge, and the right triangle you met in school",
+      "style": "deck"
+    },
+    {
+      "type": "text",
+      "source": "Reach for the cup on your desk. You will not think about it: your brain solves the problem in a blink. A robot arm has no such gift. Somebody has to tell every joint exactly how far to turn. And the surprise is how little that takes. The whole job comes down to **one triangle with a square corner**.",
+      "style": "lede",
+      "rich": true
+    },
+    {
+      "type": "plot",
+      "height": 300,
+      "curves": [
+        {
+          "kind": "region",
+          "conditions": [
+            "x^2 + y^2 <= (L1 + L2)^2",
+            "x^2 + y^2 >= (L1 - L2)^2"
+          ],
+          "name": "everything the arm can reach",
+          "color": "#c0bfbc"
+        },
+        {
+          "kind": "points",
+          "x": "[0; L1*cos(θ1); xP]",
+          "y": "[0; L1*sin(θ1); yP]",
+          "joined": true,
+          "name": "the arm",
+          "color": "#1c71d8",
+          "width": 5
+        },
+        {
+          "kind": "points",
+          "x": "[0]",
+          "y": "[0]",
+          "joined": false,
+          "name": "shoulder",
+          "color": "#5e5c64",
+          "width": 3
+        },
+        {
+          "kind": "points",
+          "x": "[xP]",
+          "y": "[yP]",
+          "joined": false,
+          "name": "target",
+          "color": "#c01c28",
+          "width": 3
+        }
+      ],
+      "legend": "top-right",
+      "equal": true,
+      "xmin": -12,
+      "xmax": 80,
+      "ymin": -12,
+      "ymax": 48,
+      "xlabel": "cm",
+      "ylabel": "cm"
+    },
+    {
+      "type": "text",
+      "source": "The arm of this article: a 30 cm upper arm, a 25 cm forearm, and a hand that has to land on the red target.",
+      "style": "caption",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "“Every joint angle in these pages comes from the same triangle.”",
+      "style": "pull",
+      "rich": true,
+      "frame": {
+        "padding": 6,
+        "top": {
+          "width": 2,
+          "color": "#1c71d8"
+        },
+        "bottom": {
+          "width": 2,
+          "color": "#1c71d8"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "source": "**How to read these pages.**  Everything here is alive. The four numbers in the next section drive every figure and every result. Change one and the page recalculates: make the forearm longer, move the target, and watch the pictures follow.",
+      "style": "box",
+      "rich": true,
+      "frame": {
+        "fill": "#eef4fc",
+        "padding": 9,
+        "left": {
+          "width": 4,
+          "color": "#1c71d8"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "source": "[color=#1c71d8]1[/color]  Meet the arm",
+      "style": "heading",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "The shoulder sits at the origin, the corner of our map. The upper arm is **30 cm** long and the forearm **25 cm**. The hand has to reach a point **40 cm to the right and 30 cm up**. We know the lengths and we know where to go. What we do not know is the part the motors need: how far to turn the shoulder, and how far to bend the elbow.",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "L1 := 30"
+    },
+    {
+      "type": "math",
+      "source": "L2 := 25"
+    },
+    {
+      "type": "math",
+      "source": "xP := 40"
+    },
+    {
+      "type": "math",
+      "source": "yP := 30"
+    },
+    {
+      "type": "text",
+      "source": "**Jargon buster.**  A **link** is one rigid piece of the arm. A **joint** is a hinge between two links, and that is where the motor lives. The **hand** is the tip that does the work (engineers say *end effector*). **Kinematics** is the geometry of motion, with no worry about weight or force.",
+      "style": "box",
+      "rich": true,
+      "frame": {
+        "fill": "#f3f2f0",
+        "padding": 9,
+        "left": {
+          "width": 4,
+          "color": "#5e5c64"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "source": "[color=#1c71d8]2[/color]  The one triangle you need",
+      "style": "heading",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "Lean a ladder against a wall. The ladder, the wall and the ground make a triangle with a square corner. The ladder is the long slanted side, the **hypotenuse**. Stand at its foot and look up: the wall is **opposite** you and the ground is **adjacent**. That is the whole vocabulary.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "Three ratios tie those sides to the angle θ. Schools teach them with a chant, **SOH-CAH-TOA**:",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "- **SOH**:  sine of the angle = opposite ÷ hypotenuse\n- **CAH**:  cosine of the angle = adjacent ÷ hypotenuse\n- **TOA**:  tangent of the angle = opposite ÷ adjacent",
+      "rich": true
+    },
+    {
+      "type": "plot",
+      "height": 230,
+      "curves": [
+        {
+          "kind": "points",
+          "x": "[0; xP]",
+          "y": "[0; 0]",
+          "joined": true,
+          "name": "adjacent: 40 across",
+          "color": "#26a269",
+          "width": 4
+        },
+        {
+          "kind": "points",
+          "x": "[xP; xP]",
+          "y": "[0; yP]",
+          "joined": true,
+          "name": "opposite: 30 up",
+          "color": "#e66100",
+          "width": 4
+        },
+        {
+          "kind": "points",
+          "x": "[0; xP]",
+          "y": "[0; yP]",
+          "joined": true,
+          "name": "hypotenuse: the line to the target",
+          "color": "#1c71d8",
+          "width": 4
+        }
+      ],
+      "legend": "top-left",
+      "equal": true,
+      "xmin": -6,
+      "xmax": 70,
+      "ymin": -6,
+      "ymax": 36,
+      "xlabel": "cm",
+      "ylabel": "cm"
+    },
+    {
+      "type": "text",
+      "source": "Seen from the shoulder, the target is a triangle: 40 across, 30 up, and the straight line to it as the hypotenuse.",
+      "style": "caption",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "How far away is the target? Pythagoras answers: the hypotenuse squared is the sum of the other two squared.",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "r := sqrt(xP^2 + yP^2)"
+    },
+    {
+      "type": "math",
+      "source": "r ="
+    },
+    {
+      "type": "text",
+      "source": "Exactly 50. This is the famous 3-4-5 triangle, ten times larger. And in which direction must the arm point from the shoulder? The angle whose opposite side is 30 and whose adjacent side is 40:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "α := atan2(yP, xP)"
+    },
+    {
+      "type": "math",
+      "source": "α rad to ° ="
+    },
+    {
+      "type": "text",
+      "source": "**Degrees or radians?**  People think in degrees (a full turn is 360). Mathematicians prefer radians (a full turn is 2π). The page calculates in radians and converts with *to °* wherever a result is shown. A quick check: 180° is π radians.",
+      "style": "box",
+      "rich": true,
+      "frame": {
+        "fill": "#f3f2f0",
+        "padding": 9,
+        "left": {
+          "width": 4,
+          "color": "#5e5c64"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "source": "[color=#1c71d8]3[/color]  From joints to hand",
+      "style": "heading",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "Start with the easy direction. Somebody tells you the joints, and you say where the hand ends up. Treat each link as the slanted side of its own triangle: it goes **across** by its length times cos, and **up** by its length times sin. Add the two links and you have the hand. The table lists three poses, angles in degrees:",
+      "rich": true
+    },
+    {
+      "type": "table",
+      "name": "poses",
+      "header": true,
+      "columns": [
+        {
+          "align": "right"
+        },
+        {
+          "align": "right"
+        }
+      ],
+      "rows": [
+        [
+          "shoulder",
+          "elbow"
+        ],
+        [
+          "0",
+          "90"
+        ],
+        [
+          "30",
+          "60"
+        ],
+        [
+          "20",
+          "-40"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "source": "Edit the table and everything below follows. Each pose is one row; each entry of the results is where that pose puts the hand.",
+      "style": "caption",
+      "rich": true
+    },
+    {
+      "type": "plot",
+      "height": 270,
+      "curves": [
+        {
+          "kind": "points",
+          "x": "[0; L1*cos(shoulder[1]*π/180); hx[1]]",
+          "y": "[0; L1*sin(shoulder[1]*π/180); hy[1]]",
+          "joined": true,
+          "name": "pose 1: 0°, 90°",
+          "color": "#1c71d8",
+          "width": 4
+        },
+        {
+          "kind": "points",
+          "x": "[0; L1*cos(shoulder[2]*π/180); hx[2]]",
+          "y": "[0; L1*sin(shoulder[2]*π/180); hy[2]]",
+          "joined": true,
+          "name": "pose 2: 30°, 60°",
+          "color": "#e66100",
+          "width": 4
+        },
+        {
+          "kind": "points",
+          "x": "[0; L1*cos(shoulder[3]*π/180); hx[3]]",
+          "y": "[0; L1*sin(shoulder[3]*π/180); hy[3]]",
+          "joined": true,
+          "name": "pose 3: 20°, −40°",
+          "color": "#26a269",
+          "width": 4
+        }
+      ],
+      "legend": "top-right",
+      "equal": true,
+      "xmin": -10,
+      "xmax": 66,
+      "ymin": -4,
+      "ymax": 46,
+      "xlabel": "cm",
+      "ylabel": "cm"
+    },
+    {
+      "type": "text",
+      "source": "The three poses of the table. Same sum, different angles, three different places for the hand.",
+      "style": "caption",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "hx := L1 cos(shoulder π/180) + L2 cos((shoulder + elbow) π/180)"
+    },
+    {
+      "type": "math",
+      "source": "hy := L1 sin(shoulder π/180) + L2 sin((shoulder + elbow) π/180)"
+    },
+    {
+      "type": "math",
+      "source": "hx ="
+    },
+    {
+      "type": "math",
+      "source": "hy ="
+    },
+    {
+      "type": "text",
+      "source": "[color=#1c71d8]4[/color]  The real problem: from hand to joints",
+      "style": "heading",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "Now the other way round, the one robots actually need. We know where the hand must go. Which angles will do it? Here is the trick. Look at the shoulder, the elbow and the target: they are the corners of a triangle whose three sides we already know. **30** (the upper arm), **25** (the forearm) and **50** (the straight line to the target, our r).",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "That triangle has no square corner, but it has its own version of Pythagoras, the *law of cosines*, and it hands us the elbow bend directly:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "c2 := (r^2 - L1^2 - L2^2)/(2*L1*L2)"
+    },
+    {
+      "type": "math",
+      "source": "θ2 := acos(c2)"
+    },
+    {
+      "type": "math",
+      "source": "θ2 rad to ° ="
+    },
+    {
+      "type": "text",
+      "source": "The elbow bends **49.46°**. For the shoulder, start from the direction of the target (36.87°) and take away the small extra tilt that the bent forearm adds:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "β := atan2(L2*sin(θ2), L1 + L2*cos(θ2))"
+    },
+    {
+      "type": "math",
+      "source": "θ1 := α - β"
+    },
+    {
+      "type": "math",
+      "source": "θ1 rad to ° ="
+    },
+    {
+      "type": "text",
+      "source": "The shoulder rises **14.54°**, and that is the answer. Two numbers, and the hand lands on the target.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "**Why are there two answers?**  Reach for a door handle and notice that you can do it with the elbow low or with the elbow high. The hand lands in the same spot; only the elbow moves. The math finds both: flip the sign of the elbow bend (−49.46°) and the shoulder angle becomes α + β instead of α − β.",
+      "style": "box",
+      "rich": true,
+      "frame": {
+        "fill": "#fff7e0",
+        "padding": 9,
+        "left": {
+          "width": 4,
+          "color": "#e66100"
+        }
+      }
+    },
+    {
+      "type": "math",
+      "source": "θ1b := α + β"
+    },
+    {
+      "type": "math",
+      "source": "θ1b rad to ° ="
+    },
+    {
+      "type": "plot",
+      "height": 300,
+      "curves": [
+        {
+          "kind": "region",
+          "conditions": [
+            "x^2 + y^2 <= (L1 + L2)^2",
+            "x^2 + y^2 >= (L1 - L2)^2"
+          ],
+          "name": "reachable ring",
+          "color": "#c0bfbc"
+        },
+        {
+          "kind": "points",
+          "x": "[0; L1*cos(θ1); xP]",
+          "y": "[0; L1*sin(θ1); yP]",
+          "joined": true,
+          "name": "elbow down",
+          "color": "#1c71d8",
+          "width": 5
+        },
+        {
+          "kind": "points",
+          "x": "[0; L1*cos(θ1b); xP]",
+          "y": "[0; L1*sin(θ1b); yP]",
+          "joined": true,
+          "name": "elbow up",
+          "color": "#e66100",
+          "width": 5,
+          "style": "dashed"
+        },
+        {
+          "kind": "points",
+          "x": "[xP]",
+          "y": "[yP]",
+          "joined": false,
+          "name": "target",
+          "color": "#c01c28",
+          "width": 3
+        }
+      ],
+      "legend": "top-right",
+      "equal": true,
+      "xmin": -12,
+      "xmax": 80,
+      "ymin": -12,
+      "ymax": 48,
+      "xlabel": "cm",
+      "ylabel": "cm"
+    },
+    {
+      "type": "text",
+      "source": "Two postures, one target. The grey ring is everything this arm can reach.",
+      "style": "caption",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "[color=#1c71d8]5[/color]  Does it work?",
+      "style": "heading",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "A good engineer always checks. Feed the angles back through the easy direction of section 3 and see where the hand lands:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "xcalc := L1*cos(θ1) + L2*cos(θ1 + θ2)"
+    },
+    {
+      "type": "math",
+      "source": "ycalc := L1*sin(θ1) + L2*sin(θ1 + θ2)"
+    },
+    {
+      "type": "math",
+      "source": "xcalc ="
+    },
+    {
+      "type": "math",
+      "source": "ycalc ="
+    },
+    {
+      "type": "text",
+      "source": "**40 and 30**: the target, to the last digit. The other posture lands there too: put α + β and the negative bend into the same two formulas and try it.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "[color=#1c71d8]6[/color]  How far can it reach?",
+      "style": "heading",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "No arm reaches everywhere. Stretched out straight it reaches the two lengths added; folded back on itself, only their difference:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "L1 + L2 ="
+    },
+    {
+      "type": "math",
+      "source": "abs(L1 - L2) ="
+    },
+    {
+      "type": "text",
+      "source": "So the hand can go anywhere in a ring between **5 cm** and **55 cm** from the shoulder: the grey band in the figure. Ask for a point outside it and the math refuses, politely. The elbow formula would need a cosine bigger than 1, and no angle has one.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "[color=#1c71d8]7[/color]  Try it yourself",
+      "style": "heading",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "1. Send the hand to **(0, 50)**. What are r, the elbow bend and the two shoulder angles?\n2. Make the forearm **35 cm**. How far can the arm reach now, and what is the closest point it can reach?\n3. Ask for **(60, 0)**. What happens, and why?",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "**Answers.**  (1) r = 50 cm, elbow ±49.46°, shoulder 67.67° or 112.33°. (2) Farthest 30 + 35 = 65 cm, closest 5 cm. (3) The point is 60 cm away, beyond the 55 cm reach: the elbow formula needs a cosine of 1.38, which does not exist.",
+      "style": "box",
+      "rich": true,
+      "frame": {
+        "fill": "#eef7f0",
+        "padding": 9,
+        "left": {
+          "width": 4,
+          "color": "#26a269"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "source": "[color=#1c71d8]What to remember[/color]\n- A right triangle turns lengths into angles: **SOH-CAH-TOA**.\n- Joints to hand has one answer. Hand to joints has two, or one, or none.\n- The same two formulas run a robot, a camera crane and a game character.",
+      "rich": true,
+      "frame": {
+        "padding": 9,
+        "top": {
+          "width": 2,
+          "color": "#1c71d8"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "source": "**Where next?**  Add a rotating base and the same triangle works in three dimensions: first turn toward the target, then solve the flat problem in the vertical slice that is left. Drones, robot legs and film cranes use exactly this trick.",
+      "style": "note",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "Written with Bintana Math Papper. Every figure and result on these pages is calculated from the numbers in section 1 and the table in section 3.",
+      "style": "note",
+      "rich": true
+    }
+  ]
+}
