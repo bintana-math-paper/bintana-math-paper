@@ -1524,7 +1524,9 @@ header and name as asked) or a math region `name := [ … ]`
 (`Tabular.matrixSource`, which names the first cell that is no number).
 A long table goes on in linked frames (`Tabular.resolve` gives each frame a
 view, `_eff`, of its slice of the head's rows, which every `Tabular`
-function reads; `Tabular.paginate` makes the frames); it is called from
+function reads; `Tabular.paginate` makes the frames; `TableFrame` is a frame as `TableEdit`
+edits it -- its slice of the head's rows, written back by `sync` -- and
+`TableRegion` hops to the next or previous frame at an edge); it is called from
 `TextFlow.resolve`, so it runs wherever the paper is laid out.
 A table imported from a file keeps `origin` (`PaperMenus.originPath`,
 `Tabular.originRange`); `PaperMenus.reloadTable` reads it again

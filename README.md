@@ -814,7 +814,11 @@ solve-block and symbolic diagnostics are still being translated.  The
   text does: its menu's **Continue on the next pages** cuts it to what fits
   under it and adds a frame a page for the rest, linked in a chain, the
   heading repeated in each.  It stays one table -- one name, one set of
-  vectors -- and nothing is lost when printing.
+  vectors -- and nothing is lost when printing.  A table imported with more
+  rows than fit its page is laid out in frames at once.  A frame is edited on
+  the sheet as its slice of the one table: the heading it repeats is not
+  edited there, a row added or removed is the table's, and the cursor goes on
+  into the next frame past the last row of one (Up from the first row, back).
 - **Drag and drop**: a `.mpaper` dropped on the sheet opens it, a table or
   a workbook is imported as above, and a PNG, JPEG, WebP, BMP or TIFF is an
   image.  **Ctrl+V** on the sheet does the same for a picture copied from

@@ -172,10 +172,6 @@ export class SheetEditor {
         const table = region.type === "table";
         if (!text && !table && region.type !== "math")
             return;
-        if (table && region._eff) {
-            form.Status.Text = Locale.Text("A table in several frames is not edited on the sheet yet");
-            return;
-        }
 
         /* Text and formula editors draw at the sheet's zoom, so what is
          * edited is what prints; the MathCanvas below scales its own draw. */
@@ -197,7 +193,9 @@ export class SheetEditor {
             view.TableCanvas.VExpand = true;
             view.zoom = form.sheetZoom();
             view.textStyles = form.file.document.textStyles;
-            view.Load(region);
+            /* a frame of a long table is edited as its slice of the rows */
+            Tabular.resolve(form.file.document);
+            view.Load(Tabular.editable(form.file.document, index));
             view.startEditing();
         } else if (text) {
             /* The form asks for 84 pixels; on the sheet `placeSheetEditor`
@@ -274,6 +272,22 @@ export class SheetEditor {
                 SheetGeometry.fitTable(form, region);
                 form.placeEditRing();
             };
+            /* the cursor went on into another frame of the table: the
+             * editing follows, to the row and column it was on */
+            view.onHop = (target, row, column) => Timer.After(0, () => {
+                view.hopping = false;
+                if (!form.session.edit || form.session.edit.view !== view)
+                    return;
+                if (!form.finishSheetEdit())
+                    return;
+                form.startSheetEdit(target);
+                const next = form.session.edit;
+                if (next && next.table && next.view.edit) {
+                    const e = next.view.edit;
+                    e.moveTo(row < 0 ? e.height - 1 : e.minRow + row, column);
+                    next.view.TableCanvas.Redraw();
+                }
+            });
             view.onResize = () => form.placeSheetEditor();
             view.onContextMenu = (x, y) => form.openTableMenu(x, y);
         } else if (!text) {

@@ -48,14 +48,25 @@ class TableRegion extends Component {
             this.changed();
         this.stopBlink();
         this.edit = null;
+        /* a frame of a chain was edited as its slice: the region again */
+        if (this.data && this.data.region)
+            this.data = this.data.region;
     }
 
-    /* How tall the table is, in points. */
+    /* How tall the table is, in points; a frame that goes on in another
+     * keeps the height it was given. */
     contentHeight() {
-        return Tabular.height(this.data, 0, this.textStyles);
+        const height = Tabular.height(this.data, 0, this.textStyles);
+        return this.data && this.data.next >= 0 && this.data.height > 0 ? this.data.height : height;
     }
 
+    /* A frame's rows are the head's: what the edit changed is written back
+     * there, and the cursor goes on into the next frame when it has gone
+     * past the rows this one holds. */
     changed() {
+        if (this.data && this.data.sync)
+            this.data.sync();
+        this.hopIfPast();
         TableCanvas.Redraw();
         if (this.onChange)
             this.onChange();
@@ -359,6 +370,8 @@ class TableRegion extends Component {
             case "Delete": e.deleteForward(); break;
             case "Up":
             case "Down": {
+                if (this.hopAtEdge(key, e, true))
+                    return true;
                 const changed = e.commit();
                 e.move(key === "Up" ? -1 : 1, 0);
                 this.after(changed);
@@ -371,6 +384,8 @@ class TableRegion extends Component {
             TableCanvas.Redraw();
             return true;
         }
+        if (!shift && this.hopAtEdge(key, e))
+            return true;
         switch (key) {
         case "Left": e.move(0, -1, shift); break;
         case "Right": e.move(0, 1, shift); break;
@@ -402,8 +417,50 @@ class TableRegion extends Component {
     after(changed) {
         if (changed)
             this.changed();
-        else
+        else {
+            this.hopIfPast();
             TableCanvas.Redraw();
+        }
+    }
+
+    /* Up from a frame's first row goes to the last row of the one before
+     * it, Down from its last to the first of the one after. */
+    hopAtEdge(key, e, writing) {
+        const f = this.data;
+        if (!f || !f.sync)
+            return false;
+        if (key === "Down" && f.next >= 0 && e.row >= f.lead + Math.min(f.count, f.capacity) - 1) {
+            if (writing)
+                e.commit();
+            this.hop(f.next, 0, e.column);
+            return true;
+        }
+        if (key === "Up" && f.prev >= 0 && e.row <= f.lead) {
+            if (writing)
+                e.commit();
+            this.hop(f.prev, -1, e.column);
+            return true;
+        }
+        return false;
+    }
+
+    /* Past the last row a frame holds, the cursor is on the next frame's
+     * first row: the editing goes there. */
+    hopIfPast() {
+        const f = this.data, e = this.edit;
+        if (!f || !f.sync || !e || f.next < 0 || this.hopping)
+            return;
+        const past = e.row - (f.lead + f.capacity);
+        if (past >= 0)
+            this.hop(f.next, past, e.column);
+    }
+
+    /* Edit goes on in another frame, `row` rows into its body. */
+    hop(target, row, column) {
+        if (!this.onHop)
+            return;
+        this.hopping = true;
+        this.onHop(target, row, column);
     }
 
     /* ------------------------------------------------ the menu's commands */

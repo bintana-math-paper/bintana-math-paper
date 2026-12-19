@@ -7981,6 +7981,12 @@ msgstr "un ajuste de plano necesita {0} puntos que no estén todos en una recta"
 msgid "a quadratic fit needs {0} points spread over the plane"
 msgstr "un ajuste cuadrático necesita {0} puntos repartidos en el plano"
 
+msgid "Imported a table of {0} rows, in {1} frames: it does not fit a page"
+msgstr "Se importó una tabla de {0} filas, en {1} marcos: no cabe en una página"
+
+msgid "The table is already in {0} frames"
+msgstr "La tabla ya está en {0} marcos"
+
 msgid "Continue on the next pages"
 msgstr "Continuar en las páginas siguientes"
 

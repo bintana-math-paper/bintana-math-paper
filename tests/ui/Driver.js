@@ -2602,6 +2602,7 @@ function* phaseXlsx(form) {
           JSON.stringify(form.file.document.regions.filter((r) => r.type === "table").map((r) => r.origin)));
     if (!lab) return;
     eq("its range is open at the bottom", lab.origin.range, "A1:B");
+    eq("a table that fits is one frame", lab.next, undefined);
     eq("its columns of numbers line up on the right",
        JSON.stringify(lab.columns.map((c) => c.align)), JSON.stringify(["right", "right"]));
     lab.rows[1][1] = { text: "1,5", bold: true };
@@ -4419,6 +4420,7 @@ const phases = [
     ["plot2d", phasePlot2d],
     ["plot3dKinds", phasePlot3dKinds],
     ["plot3dData", phasePlot3dData],
+    ["tableFrames", phaseTableFrames],
     ["table", phaseTable],
     ["matrix", phaseMatrix]
 ];
@@ -4539,6 +4541,81 @@ function* phasePlot3dData(form) {
     check("the fit and the joined points are the region's", saved.surfaces.length === 1 &&
           saved.surfaces[0].kind === "fit" && saved.data[0].joined === true, JSON.stringify(saved.data));
     form.newDocument(makeDocument("After 3D data", []), "");
+    yield;
+}
+
+/* A long table in frames: Continue on the next pages cuts it and adds the
+ * frames; a frame is edited as its slice of the one table, the cursor goes
+ * on into the next frame past its last row, and a row added spills over. */
+function* phaseTableFrames(form) {
+    const path = scratchPath("table-frames.mpaper");
+    const rows = [["t", "v"]];
+    for (let i = 0; i < 100; i++)
+        rows.push([String(i), String(i * 2)]);
+    form.newDocument(makeDocument("Table frames", [
+        { type: "table", name: "big", header: true, rows: rows, page: 1, x: 48, y: 120, width: 200, height: 100 },
+        { type: "math", source: "mean(v) =", page: 1, x: 320, y: 120, width: 200, height: 30 }
+    ]), path);
+    yield;
+    form.pageSelection = regionIndex(form, "table");
+    form.MnuTblContinue_Click();
+    yield;
+    const tables = () => form.file.document.regions.filter((r) => r.type === "table");
+    check("Continue on the next pages adds frames", tables().length >= 3, String(tables().length));
+    const shown = () => tables().map((t) => Tabular.rows(t).length);
+    eq("every row is shown once", shown().reduce((a, b) => a + b, 0) - (tables().length - 1), 101);
+    const regionAt = (k) => form.file.document.regions.indexOf(tables()[k]);
+    const math = form.file.document.regions.find((r) => r.type === "math");
+    yield* until(() => !Engine.passing && math.result, 200);
+    eq("the vectors are the whole table's", math.result.replace("≈ ", "").trim().slice(0, 2), "99");
+
+    /* edit the second frame: its first body row is the head's next one */
+    form.startSheetEdit(regionAt(1));
+    yield;
+    let edit = form.session.edit;
+    check("a frame opens on the sheet", !!edit && edit.table, form.Status.Text);
+    if (!edit || !edit.table) return;
+    let view = edit.view;
+    const second = Tabular.rows(tables()[1]);
+    eq("on its first body row, the heading above not editable", view.edit.row, 1);
+    const firstOf2 = second[1][0];
+    view.TableCanvas_TextInput("X");
+    view.TableCanvas_KeyPress("Return", false, false, false);
+    const headRows = form.file.document.regions[regionAt(0)].rows;
+    check("a cell written is the head's row", headRows.some((row) => Tabular.text(row[0]) === "X") &&
+          !headRows.some((row) => Tabular.text(row[0]) === firstOf2), firstOf2 + " " + JSON.stringify(headRows.slice(25, 32)));
+    /* Up from the first row goes to the last of the frame before */
+    view.edit.moveTo(1, 0);
+    view.TableCanvas_KeyPress("Up", false, false, false);
+    yield;
+    yield* until(() => !!form.session.edit && form.session.edit.index === regionAt(0), 100);
+    check("Up from the first row goes on in the frame before", form.session.edit && form.session.edit.index === regionAt(0),
+          String(form.session.edit && form.session.edit.index));
+    const before = form.session.edit.view.edit.height;
+    eq("on its last row", form.session.edit.view.edit.row, before - 1);
+    /* Down from the last row goes into the next */
+    form.session.edit.view.TableCanvas_KeyPress("Down", false, false, false);
+    yield;
+    yield* until(() => !!form.session.edit && form.session.edit.index === regionAt(1), 100);
+    check("Down from the last row goes on in the next frame", form.session.edit && form.session.edit.index === regionAt(1),
+          String(form.session.edit && form.session.edit.index));
+    /* a row added at the end of a full frame spills into the next */
+    const total = tables()[0].rows.length;
+    form.session.edit.view.edit.moveTo(1, 0);
+    form.session.edit.view.run((e) => e.insertRows(1, 1));
+    yield;
+    eq("a row added is a row of the table", tables()[0].rows.length, total + 1);
+    form.finishSheetEdit();
+    yield;
+    eq("and the frames show every row still", shown().reduce((a, b) => a + b, 0) - (tables().length - 1), 102);
+    /* an import that does not fit a page makes its frames */
+    form.newDocument(makeDocument("Import frames", []), scratchPath("import-frames.mpaper"));
+    yield;
+    PaperMenus.importRegion(form, { as: "table", name: "long", header: true, rows: rows }, null, "Import a table");
+    yield;
+    check("a long import is laid out in frames", tables().length >= 3 && !!tables()[0].next,
+          String(tables().length));
+    form.newDocument(makeDocument("After frames", []), "");
     yield;
 }
 

@@ -509,6 +509,13 @@ export class PaperMenus {
         form.file.document.regions.push(region);
         if (!point)
             form.placeNewRegion(region);
+        /* a table longer than its page goes on in frames, a page each, as a
+         * long text does */
+        let frames = [];
+        if (result.as !== "matrix") {
+            frames = Tabular.paginate(form.file.document, form.file.document.regions.indexOf(region));
+            form.file.document.regions.push(...frames);
+        }
         form.rebuild();
         form.recalculate();
         form.file.dirty = true;
@@ -519,6 +526,9 @@ export class PaperMenus {
         form.revealRegion(at);
         form.Status.Text = result.as === "matrix"
             ? Locale.Text("Imported the matrix {0}", result.name)
+            : frames.length
+            ? Locale.Text("Imported a table of {0} rows, in {1} frames: it does not fit a page",
+                          result.rows.length, frames.length + 1)
             : Locale.Plural("Imported a table of {0} row", "Imported a table of {0} rows",
                             result.rows.length);
     }
