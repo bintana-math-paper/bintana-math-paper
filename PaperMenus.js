@@ -379,8 +379,81 @@ export class PaperMenus {
             Message.Error("Could not read {0}: {1}", Path.Name(path), error.message);
             return;
         }
-        ImportForm.open(source, (result) =>
-            PaperMenus.importRegion(form, result, point, "Import a table"));
+        ImportForm.open(source, (result) => {
+            /* a table remembers its file, to Reload it */
+            if (result.as === "table")
+                result.origin = { path: PaperMenus.originPath(form, path), sheet: result.sheet,
+                                  range: result.range };
+            PaperMenus.importRegion(form, result, point, "Import a table");
+        });
+    }
+
+    /* A file as a table keeps it: relative to the paper's folder when it is
+     * in it, so the two move together; absolute otherwise. */
+    static originPath(form, path) {
+        const paper = form.file.path;
+        if (paper) {
+            const folder = Path.Parent(paper);
+            if (Path.Within(path, folder))
+                return Path.Relative(path, folder);
+        }
+        return path;
+    }
+
+    /* The file a table's origin names, for this paper. */
+    static originFile(form, origin) {
+        if (Path.IsAbsolute(origin.path))
+            return origin.path;
+        return form.file.path ? Path.Join(Path.Parent(form.file.path), origin.path) : origin.path;
+    }
+
+    /* A table read again from its file: the same sheet and range, the
+     * cells as written; a cell that had a look keeps it with its new text,
+     * and the columns keep theirs. */
+    static reloadTable(form, index) {
+        const region = form.file.document.regions[index];
+        if (!region || region.type !== "table" || !region.origin)
+            return;
+        const file = PaperMenus.originFile(form, region.origin);
+        let rows;
+        try {
+            if (!File.Exists(file))
+                throw new Error(Locale.Text("the file is not there any more"));
+            if (Path.Extension(file).toLowerCase() === "xlsx") {
+                const names = Xlsx.Sheets(file);
+                const which = region.origin.sheet ? names.indexOf(region.origin.sheet) : 0;
+                if (which < 0)
+                    throw new Error(Locale.Text("the workbook has no sheet {0}", region.origin.sheet));
+                rows = PaperMenus.sheetRows(file, which);
+            } else {
+                rows = Data.records(File.Load(file)).rows;
+            }
+            const range = Tabular.parseRange(region.origin.range, rows.length, Tabular.columns(rows));
+            if (!range)
+                throw new Error(Locale.Text("{0} is no longer a range of the file", region.origin.range));
+            const cells = Tabular.cut(rows, range);
+            region.rows = cells.map((row, r) => row.map((text, c) => {
+                const old = region.rows[r] ? region.rows[r][c] : undefined;
+                if (old && typeof old === "object") {
+                    const kept = Tabular.look(old);
+                    kept.text = text;
+                    return Tabular.cellValue(kept);
+                }
+                return text;
+            }));
+        } catch (error) {
+            Message.Error("Could not reload {0}: {1}", region.origin.path, Engine.message(error));
+            return;
+        }
+        form.fitSheetGeometry();
+        form.rebuild();
+        form.recalculate();
+        form.file.dirty = true;
+        form.commit("Reload a table");
+        form.pageSelection = form.file.document.regions.indexOf(region);
+        form.renderPageView();
+        form.Status.Text = Locale.Plural("Reloaded {0} row from {1}", "Reloaded {0} rows from {1}",
+                                         region.rows.length, Path.Name(file));
     }
 
     /* A sheet's cells as rows of strings, every row as it is. */
@@ -410,7 +483,7 @@ export class PaperMenus {
             region = { type: "math", source: result.source };
         } else {
             region = Tabular.value({ type: "table", rows: result.rows, header: result.header,
-                                     name: result.name || undefined });
+                                     name: result.name || undefined, origin: result.origin });
             const width = page.width - margins.left - margins.right;
             region.width = width;
             region.height = Tabular.height(region, width, form.file.document.textStyles);

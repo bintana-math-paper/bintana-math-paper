@@ -115,6 +115,13 @@ export class PaperFiles {
                     .filter((u) => !carried.some((c) => c.symbol === u.symbol));
                 form.file.document.units = kept.concat(carried);
             }
+            /* a table's file is found again from the paper's new folder */
+            for (const region of form.file.document.regions)
+                if (region.type === "table" && region.origin) {
+                    const file = PaperMenus.originFile(form, region.origin);
+                    const folder = Path.Parent(path);
+                    region.origin.path = Path.Within(file, folder) ? Path.Relative(file, folder) : file;
+                }
             File.Save(path, form.file.document.toJSON());
             form.file.path = path;
             if (form.file.readOnly) {

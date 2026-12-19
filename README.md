@@ -794,7 +794,13 @@ solve-block and symbolic diagnostics are still being translated.  The
   row names the columns, and it comes in as a **table** (its cells as they
   are written, `1,5` included, with an optional name that makes it part of
   the paper) or as a **matrix of numbers** under a name, refused when a cell
-  is no number.  Nothing is added: no summary, no fit, no chart.
+  is no number.  Nothing is added: no summary, no fit, no chart.  A table
+  imported from a file remembers it (beside the paper, its path relative,
+  so the two move together; **Save as** elsewhere finds it again), and its
+  menu's **Reload from …** reads the same sheet and range again -- a range
+  that reached the last row takes the rows the file has gained -- keeping
+  each cell's look and the columns'.  Table settings show the file and can
+  forget it.
 - **Drag and drop**: a `.mpaper` dropped on the sheet opens it, a table or
   a workbook is imported as above, and a PNG, JPEG, WebP, BMP or TIFF is an
   image.  **Ctrl+V** on the sheet does the same for a picture copied from

@@ -319,7 +319,9 @@ export class ImportForm extends Form {
                 return null;
             }
         }
-        return { as: "table", name: name, header: header, rows: rows };
+        return { as: "table", name: name, header: header, rows: rows,
+                 range: Tabular.originRange(this.range, this.height),
+                 sheet: (this.source.sheets || []).length ? this.source.sheets[this.SheetList.Index] : "" };
     }
 
     BtnImport_Click() {

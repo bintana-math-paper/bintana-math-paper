@@ -11921,6 +11921,14 @@ class MathPaperTest extends Test {
         this.Eq(Tabular.parseRange("A1:E1", 5, 4), null, "outside the sheet");
         this.Eq(Tabular.parseRange("1A", 5, 4), null);
         this.Eq(Tabular.rangeText({ top: 1, left: 0, bottom: 9, right: 2 }), "A2:C10");
+        /* a range kept for Reload is open at the bottom when it reached the
+         * last row, so the rows a file gains come in */
+        this.Eq(Tabular.originRange({ top: 1, left: 0, bottom: 9, right: 2 }, 10), "A2:C");
+        this.Eq(Tabular.originRange({ top: 1, left: 0, bottom: 5, right: 2 }, 10), "A2:C6");
+        this.Eq(JSON.stringify(Tabular.parseRange("A2:C", 12, 3)), "{\"top\":1,\"bottom\":11,\"left\":0,\"right\":2}");
+        const kept = Document.regionData({ type: "table", rows: [["a"]], origin: { path: "data/lab.xlsx", sheet: "Hoja1", range: "A1:B", junk: 1 } });
+        this.Eq(JSON.stringify(kept.origin), "{\"path\":\"data/lab.xlsx\",\"range\":\"A1:B\",\"sheet\":\"Hoja1\"}");
+        this.Eq(Document.regionData({ type: "table", rows: [["a"]], origin: { path: "" } }).origin, undefined);
         const cut = Tabular.cut(csv.rows, Tabular.parseRange("A2:B3", 3, 3));
         this.Eq(JSON.stringify(cut), JSON.stringify([["0", "1,5"], ["1", "2,5"]]));
         this.Eq(Tabular.matrixSource("M", cut), "M := [0, 1.5; 1, 2.5]");

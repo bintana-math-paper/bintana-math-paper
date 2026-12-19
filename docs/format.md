@@ -546,6 +546,7 @@ A grid of raw cells, edited on the sheet.
 | `columns` | array | one `{}` a column | each column's `align` (`left`, `center`, `right`) and `width` in points (none fits the text); the table is as wide as its columns, narrowed to the region's width when they do not fit |
 | `header` | boolean | `false` | the first row names the columns, drawn bold |
 | `name` | string | absent | a name of the paper: the table is the matrix of its cells below the heading when every one is a number, and with `header` each column whose cells are all numbers is a vector named by its heading |
+| `origin` | object | absent | where an imported table came from, for **Reload**: `path` (relative to the paper's folder when the file is in it, absolute otherwise), `sheet` (a workbook's sheet by name) and `range` (`A1:C20`, or open at the bottom, `A1:C`, when it reached the last row, so rows the file gains come in) |
 | `align` | string | `"left"` | the alignment of a cell that says none and whose column says none |
 | `border` | boolean | `true` | draw the grid lines |
 | `style` | string | `"body"` | a name from `textStyles` |

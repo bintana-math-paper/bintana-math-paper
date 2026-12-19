@@ -1518,7 +1518,11 @@ library (`PaperMenus.sheetRows`) -- on a grid with spreadsheet headings, a
 range chosen by a drag or written (`Tabular.parseRange`, `rangeText`,
 `cut`), and `PaperMenus.importRegion` puts in a `table` region (raw cells,
 header and name as asked) or a math region `name := [ … ]`
-(`Tabular.matrixSource`, which names the first cell that is no number).  The icon
+(`Tabular.matrixSource`, which names the first cell that is no number).
+A table imported from a file keeps `origin` (`PaperMenus.originPath`,
+`Tabular.originRange`); `PaperMenus.reloadTable` reads it again
+(`originFile` resolves a relative path against the paper's folder) and
+`PaperFiles.save` rewrites the path when the paper moves.  The icon
 toolbar below it uses names from the desktop icon theme
 (`document-save-symbolic`, `folder-open-symbolic`, `edit-undo-symbolic`, ...),
 with tooltips and the shortcuts the buttons declare; the app does not ship a

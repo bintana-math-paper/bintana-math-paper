@@ -38,6 +38,15 @@ export class TableForm extends Form {
         this.StyleList.Items = Document.textStyleLabels(names);
         let style = names.indexOf(region.style || "body");
         this.StyleList.Index = style < 0 ? Math.max(0, names.indexOf("body")) : style;
+
+        /* an imported table's file: kept for Reload, or forgotten */
+        const origin = region.origin;
+        this.LblOrigin.Visible = this.KeepOrigin.Visible = !!origin;
+        if (origin) {
+            this.KeepOrigin.Text = Locale.Text("Reload from {0}", origin.path) +
+                (origin.sheet ? " · " + origin.sheet : "") + (origin.range ? " · " + origin.range : "");
+            this.KeepOrigin.Active = true;
+        }
     }
 
     BtnOk_Click() {
@@ -58,6 +67,8 @@ export class TableForm extends Form {
         this.region.border = this.Borders.Active === true;
         this.region.align = this.alignNames[this.AlignList.Index] || "left";
         this.region.style = this.styleNames[this.StyleList.Index] || "body";
+        if (this.region.origin && this.KeepOrigin.Active !== true)
+            delete this.region.origin;
         if (this.onChanged)
             this.onChanged();
         this.Close();

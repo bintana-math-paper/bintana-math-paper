@@ -7897,3 +7897,26 @@ msgstr "ajuste: un polinomio de grado {0} necesita {1} puntos"
 
 msgid "fit: the points do not determine the polynomial"
 msgstr "ajuste: los puntos no determinan el polinomio"
+
+msgid "Reload from {0}"
+msgstr "Recargar desde {0}"
+
+msgid "Could not reload {0}: {1}"
+msgstr "No se pudo recargar {0}: {1}"
+
+msgid "the file is not there any more"
+msgstr "el archivo ya no está"
+
+msgid "the workbook has no sheet {0}"
+msgstr "el libro no tiene la hoja {0}"
+
+msgid "{0} is no longer a range of the file"
+msgstr "{0} ya no es un rango del archivo"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "Reloaded {0} row from {1}"
+msgid_plural "Reloaded {0} rows from {1}"
+msgstr[0] "Se recargó {0} fila de {1}"
+msgstr[1] "Se recargaron {0} filas de {1}"

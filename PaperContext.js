@@ -49,7 +49,7 @@ export class PaperContext {
             /* a table's rows, columns and cells, at the cell clicked */
             if (region.type === "table") {
                 items.push({ name: "MnuTblEdit", text: Locale.Text("Edit in place") });
-                for (const item of PaperContext.tableItems(false))
+                for (const item of PaperContext.tableItems(false, region))
                     items.push(item);
                 items.push({ separator: true });
             }
@@ -1035,7 +1035,7 @@ export class PaperContext {
 
     /* A table's commands; `editing` adds the clipboard's, which the sheet's
      * own Copy and Paste are when the table is only selected. */
-    static tableItems(editing) {
+    static tableItems(editing, region) {
         const items = [
             { name: "MnuTblRowAbove", text: Locale.Text("Insert a row above") },
             { name: "MnuTblRowBelow", text: Locale.Text("Insert a row below") },
@@ -1074,6 +1074,10 @@ export class PaperContext {
             { name: "MnuTblSettings", text: Locale.Text("Table settings…") }
         ];
         items.splice(items.length - 1, 0, { name: "MnuTblPlot", text: Locale.Text("Plot the columns") });
+        const reload = region && region.origin
+            ? { name: "MnuTblReload", text: Locale.Text("Reload from {0}", Path.Name(region.origin.path)) } : null;
+        if (reload)
+            items.splice(items.length - 1, 0, reload);
         if (editing)
             return items;
         /* on the sheet's menu, beside the region's own items: three
@@ -1089,7 +1093,7 @@ export class PaperContext {
                       "MnuTblPlain"]) },
             pick(["MnuTblExport"])[0],
             { name: "MnuTblPlot", text: Locale.Text("Plot the columns") }
-        ];
+        ].concat(reload ? [reload] : []);
     }
 
     static openTableMenu(form, x, y) {
@@ -1098,7 +1102,7 @@ export class PaperContext {
             return;
         /* the sheet's canvas holds the menu: a popup from the editor's
          * panel, over the page, opened away from the pointer */
-        form.PageCanvas.Menu = PaperContext.tableItems(true);
+        form.PageCanvas.Menu = PaperContext.tableItems(true, form.file.document.regions[edit.index]);
         form.PageCanvas.PopupMenu(edit.host.X + x, edit.host.Y + y);
     }
 

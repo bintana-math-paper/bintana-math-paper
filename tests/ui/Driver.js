@@ -2559,6 +2559,30 @@ function* phaseXlsx(form) {
     yield* backTo(form);
     const matrix = form.file.document.regions.find((r) => r.type === "math" && String(r.source).indexOf("M :=") === 0);
     eq("and takes the numbers under the heading", matrix ? matrix.source : "none", "M := [1, 2; 3, 4]");
+
+    /* a CSV beside the paper: the table remembers it, relative, and Reload
+     * reads it again -- the row it gained comes in, a look stays */
+    const csv = scratchPath("lab.csv");
+    File.Save(csv, "t;v\n0;1,5\n1;2,5\n");
+    form.file.path = path;
+    form.dropFiles([csv], form.dropPoint());
+    dlg = yield* nextForm(form);
+    if (!dlg) return;
+    dlg.BtnImport.Click();
+    yield* backTo(form);
+    const lab = form.file.document.regions.find((r) => r.type === "table" && r.origin && r.origin.path === "lab.csv");
+    check("a table remembers its file, beside the paper", !!lab,
+          JSON.stringify(form.file.document.regions.filter((r) => r.type === "table").map((r) => r.origin)));
+    if (!lab) return;
+    eq("its range is open at the bottom", lab.origin.range, "A1:B");
+    lab.rows[1][1] = { text: "1,5", bold: true };
+    File.Save(csv, "t;v\n0;1,7\n1;2,5\n2;3,5\n");
+    form.pageSelection = form.file.document.regions.indexOf(lab);
+    form.MnuTblReload_Click();
+    yield;
+    eq("Reload reads the file again", JSON.stringify(lab.rows.map((r) => r.map((c) => Tabular.text(c)))),
+       JSON.stringify([["t", "v"], ["0", "1,7"], ["1", "2,5"], ["2", "3,5"]]));
+    check("and a cell keeps its look", Tabular.look(lab.rows[1][1]).bold === true, JSON.stringify(lab.rows[1]));
 }
 
 /* Insert > 3D plot opens its settings: S2 translucent and with normals, a

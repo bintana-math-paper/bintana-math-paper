@@ -845,6 +845,8 @@ more column, not a row of its own.
 - Done: a plot's `fit` (the curve and its 95% band) and `errorbars` kinds,
   and a table's Plot the columns (`testPlotFitAndErrors`, UI phases
   `plot2d` and `table`).
+- Done: an imported table remembers its file and Reloads it
+  (`testImportRaw`, UI phase `xlsx`).
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
 says what the data region said.  (Holds.)

@@ -114,6 +114,24 @@
             "AccessibleName": "Table text style",
             "HExpand": true
           }
+        },
+        {
+          "type": "Label",
+          "name": "LblOrigin",
+          "properties": {
+            "Text": "File",
+            "VAlign": "Center",
+            "Visible": false
+          }
+        },
+        {
+          "type": "CheckButton",
+          "name": "KeepOrigin",
+          "properties": {
+            "Text": "",
+            "HAlign": "Start",
+            "Visible": false
+          }
         }
       ]
     },
