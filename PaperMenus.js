@@ -411,6 +411,8 @@ export class PaperMenus {
      * cells as written; a cell that had a look keeps it with its new text,
      * and the columns keep theirs. */
     static reloadTable(form, index) {
+        if (!form.canEdit())
+            return;
         const region = form.file.document.regions[index];
         if (!region || region.type !== "table" || !region.origin)
             return;

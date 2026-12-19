@@ -1,0 +1,523 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Datos, ajustes y gráficos",
+  "precision": 6,
+  "regions": [
+    {
+      "type": "text",
+      "source": "Datos, ajustes y gráficos",
+      "style": "title"
+    },
+    {
+      "type": "text",
+      "source": "Los datos de este papel están en **tablas con nombre**: la primera fila nombra las columnas, así que cada columna de números es un vector del papel y las fórmulas la usan. Una tabla se edita en la hoja como una planilla, **Archivo > Importar una tabla…** trae un CSV o una hoja de cálculo tal como está escrita, y las celdas pueden llevar coma decimal.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "1. Enfriamiento de un café",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "La temperatura de una taza cada 3 minutos, con el ambiente a 20 °C. La tabla viene de **enfriamiento-cafe.csv**, al lado de este papel: su menú tiene **Recargar desde enfriamiento-cafe.csv**, que vuelve a leer el archivo con las filas que haya ganado.",
+      "rich": true
+    },
+    {
+      "type": "table",
+      "name": "cafe",
+      "header": true,
+      "columns": [
+        {
+          "width": 70,
+          "align": "right"
+        },
+        {
+          "width": 70,
+          "align": "right"
+        }
+      ],
+      "origin": {
+        "path": "enfriamiento-cafe.csv",
+        "range": "A1:B"
+      },
+      "rows": [
+        [
+          "t",
+          "T"
+        ],
+        [
+          "0",
+          "89,8"
+        ],
+        [
+          "3",
+          "75,4"
+        ],
+        [
+          "6",
+          "63,2"
+        ],
+        [
+          "9",
+          "53,9"
+        ],
+        [
+          "12",
+          "46,2"
+        ],
+        [
+          "15",
+          "41,0"
+        ],
+        [
+          "18",
+          "37,3"
+        ],
+        [
+          "21",
+          "33,3"
+        ],
+        [
+          "24",
+          "30,9"
+        ],
+        [
+          "27",
+          "28,2"
+        ],
+        [
+          "30",
+          "26,6"
+        ]
+      ]
+    },
+    {
+      "type": "math",
+      "source": "mean(T) ="
+    },
+    {
+      "type": "text",
+      "source": "La ley de Newton dice que lo que la taza tiene de más sobre el ambiente decae como una exponencial:"
+    },
+    {
+      "type": "math",
+      "source": "u := T - 20"
+    },
+    {
+      "type": "math",
+      "source": "c := expfit(t, u)"
+    },
+    {
+      "type": "math",
+      "source": "f(s) := 20 + c[1] exp(c[2] s)"
+    },
+    {
+      "type": "text",
+      "source": "Cada coeficiente con su error estándar e intervalo del 95 %, y n, grados de libertad, r², r² ajustado y la desviación residual:"
+    },
+    {
+      "type": "math",
+      "source": "expfitc(t, u) ="
+    },
+    {
+      "type": "math",
+      "source": "expfitstat(t, u) ="
+    },
+    {
+      "type": "text",
+      "source": "A los 40 minutos, y lo que el ajuste da para u ahí con sus intervalos de confianza y de predicción:"
+    },
+    {
+      "type": "math",
+      "source": "f(40) ="
+    },
+    {
+      "type": "math",
+      "source": "expfitband(t, u, 40) ="
+    },
+    {
+      "type": "plot",
+      "xmin": 0,
+      "xmax": 40,
+      "legend": "top-right",
+      "xlabel": "t [min]",
+      "ylabel": "T [°C]",
+      "curves": [
+        {
+          "kind": "errorbars",
+          "x": "t",
+          "y": "T",
+          "dy": "0.5",
+          "name": "medido, ± 0,5 °C"
+        },
+        {
+          "kind": "function",
+          "f": "f(x)",
+          "name": "ajuste"
+        },
+        {
+          "kind": "function",
+          "f": "20",
+          "name": "ambiente",
+          "style": "dashed"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "source": "El ajuste sobre u, que es lo que expfit ajusta. El eje x va según los datos. Con medidas tan parejas sus bandas del 95 % son más finas que la línea: el resorte, más abajo, las muestra."
+    },
+    {
+      "type": "plot",
+      "xmin": 0,
+      "xmax": 30,
+      "xauto": true,
+      "legend": "top-right",
+      "xlabel": "t [min]",
+      "ylabel": "u = T − 20 [°C]",
+      "curves": [
+        {
+          "kind": "fit",
+          "x": "t",
+          "y": "u",
+          "model": "exp",
+          "name": "exponencial"
+        },
+        {
+          "kind": "errorbars",
+          "x": "t",
+          "y": "u",
+          "dy": "0.5",
+          "name": "medido"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "source": "Los residuos, lo que el ajuste deja de cada punto:"
+    },
+    {
+      "type": "math",
+      "source": "r := T - f(t)"
+    },
+    {
+      "type": "math",
+      "source": "stdev(r) ="
+    },
+    {
+      "type": "plot",
+      "xmin": 0,
+      "xmax": 30,
+      "xauto": true,
+      "xlabel": "t [min]",
+      "ylabel": "T − f(t) [°C]",
+      "curves": [
+        {
+          "kind": "points",
+          "x": "t",
+          "y": "r",
+          "joined": false
+        },
+        {
+          "kind": "function",
+          "f": "0",
+          "style": "dotted"
+        }
+      ]
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "2. Un resorte",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Fuerza para estirar un resorte x centímetros, cada una con su error. La ley de Hooke es una recta por el origen; la pendiente es la constante del resorte."
+    },
+    {
+      "type": "table",
+      "name": "resorte",
+      "header": true,
+      "columns": [
+        {
+          "width": 60,
+          "align": "right"
+        },
+        {
+          "width": 60,
+          "align": "right"
+        },
+        {
+          "width": 60,
+          "align": "right"
+        }
+      ],
+      "rows": [
+        [
+          "x",
+          "F",
+          "eF"
+        ],
+        [
+          "0",
+          "0,3",
+          "0,4"
+        ],
+        [
+          "2",
+          "4,6",
+          "0,4"
+        ],
+        [
+          "4",
+          "10,4",
+          "0,5"
+        ],
+        [
+          "6",
+          "14,6",
+          "0,5"
+        ],
+        [
+          "8",
+          "20,5",
+          "0,6"
+        ],
+        [
+          "10",
+          "24,6",
+          "0,6"
+        ]
+      ]
+    },
+    {
+      "type": "math",
+      "source": "k := polyfit(x, F, 1)"
+    },
+    {
+      "type": "math",
+      "source": "polyfitc(x, F, 1) ="
+    },
+    {
+      "type": "text",
+      "source": "La segunda fila es la pendiente en N/cm con su error estándar e intervalo del 95 %. El ajuste a 12 cm, fuera de lo medido, con sus intervalos de confianza y de predicción:"
+    },
+    {
+      "type": "math",
+      "source": "polyfitband(x, F, 1, 12) ="
+    },
+    {
+      "type": "plot",
+      "xmin": 0,
+      "xmax": 12,
+      "xauto": true,
+      "legend": "top-left",
+      "xlabel": "x [cm]",
+      "ylabel": "F [N]",
+      "curves": [
+        {
+          "kind": "errorbars",
+          "x": "x",
+          "y": "F",
+          "dy": "eF",
+          "name": "medido"
+        },
+        {
+          "kind": "fit",
+          "x": "x",
+          "y": "F",
+          "model": "poly",
+          "degree": 1,
+          "band": "both",
+          "name": "recta, confianza y predicción"
+        }
+      ]
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "3. Dos péndulos, la misma g",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Dieciséis medidas de g con cada péndulo, en m/s²."
+    },
+    {
+      "type": "table",
+      "name": "pendulos",
+      "header": true,
+      "columns": [
+        {
+          "width": 70,
+          "align": "right"
+        },
+        {
+          "width": 70,
+          "align": "right"
+        }
+      ],
+      "rows": [
+        [
+          "gA",
+          "gB"
+        ],
+        [
+          "9,8",
+          "9,98"
+        ],
+        [
+          "9,71",
+          "9,88"
+        ],
+        [
+          "9,83",
+          "9,94"
+        ],
+        [
+          "9,82",
+          "9,77"
+        ],
+        [
+          "9,81",
+          "9,76"
+        ],
+        [
+          "9,71",
+          "10,25"
+        ],
+        [
+          "9,7",
+          "9,82"
+        ],
+        [
+          "9,75",
+          "9,89"
+        ],
+        [
+          "9,77",
+          "9,85"
+        ],
+        [
+          "9,81",
+          "9,79"
+        ],
+        [
+          "9,79",
+          "9,74"
+        ],
+        [
+          "9,82",
+          "9,78"
+        ],
+        [
+          "9,76",
+          "9,94"
+        ],
+        [
+          "9,81",
+          "9,76"
+        ],
+        [
+          "9,81",
+          "9,85"
+        ],
+        [
+          "9,76",
+          "9,87"
+        ]
+      ]
+    },
+    {
+      "type": "math",
+      "source": "mean(gA) ="
+    },
+    {
+      "type": "math",
+      "source": "mean(gB) ="
+    },
+    {
+      "type": "math",
+      "source": "stdev(gA) ="
+    },
+    {
+      "type": "math",
+      "source": "stdev(gB) ="
+    },
+    {
+      "type": "text",
+      "source": "¿Miden lo mismo? Prueba t de Welch, [t, valor p]:"
+    },
+    {
+      "type": "math",
+      "source": "ttest2(gA, gB) ="
+    },
+    {
+      "type": "text",
+      "source": "Los dos histogramas comparten sus clases, así se comparan barra a barra:"
+    },
+    {
+      "type": "plot",
+      "xmin": 9.6,
+      "xmax": 10.3,
+      "xauto": true,
+      "legend": "top-right",
+      "xlabel": "g [m/s²]",
+      "ylabel": "medidas",
+      "palette": "cool",
+      "curves": [
+        {
+          "kind": "histogram",
+          "data": "gA",
+          "bins": 6,
+          "name": "péndulo A"
+        },
+        {
+          "kind": "histogram",
+          "data": "gB",
+          "bins": 6,
+          "name": "péndulo B"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "source": "Las cajas muestran la mediana, los cuartiles y los bigotes hasta 1,5 veces el rango intercuartil; el punto suelto de B es un valor atípico."
+    },
+    {
+      "type": "plot",
+      "xmin": 0,
+      "xmax": 3,
+      "legend": "top-left",
+      "xlabel": "péndulo",
+      "ylabel": "g [m/s²]",
+      "palette": "cool",
+      "curves": [
+        {
+          "kind": "box",
+          "data": "gA",
+          "at": "1",
+          "name": "A"
+        },
+        {
+          "kind": "box",
+          "data": "gB",
+          "at": "2",
+          "name": "B"
+        },
+        {
+          "kind": "function",
+          "f": "9.80665",
+          "name": "g estándar",
+          "style": "dashed"
+        }
+      ]
+    }
+  ]
+}

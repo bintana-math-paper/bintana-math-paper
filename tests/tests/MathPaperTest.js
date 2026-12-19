@@ -1637,6 +1637,38 @@ class MathPaperTest extends Test {
         });
     }
 
+    /* examples/data-and-fits.mpaper: every formula evaluates, the fits give
+     * what the data were made of (70 e^(-0.08 t) over 20 °C, a spring of
+     * 2.5 N/cm), every plot draws, and the café table is the CSV beside it,
+     * cell for cell, so Reload finds what the paper shows. */
+    testDataFitsExample() {
+        const dir = Path.Join(Application.Directory, "..", "examples");
+        const document = Document.parse(File.Load(Path.Join(dir, "data-and-fits.mpaper")));
+        this.engine.evaluateDocument(document);
+        const math = document.regions.filter((r) => r.type === "math");
+        this.Check(math.length >= 15, String(math.length));
+        for (const region of math)
+            this.Eq(region.error, "", region.source);
+        const result = (source) => (math.find((r) => r.source === source) || {}).result || "";
+        const c = result("c := expfit(t, u)").split("−").join("-").replace("[", "").replace("]", "")
+                     .split(" ").filter((s) => s).map(Number);
+        this.Check(Math.abs(c[0] - 70) < 1 && Math.abs(c[1] + 0.08) < 0.002, JSON.stringify(c));
+        const k = result("k := polyfit(x, F, 1)").replace("[", "").replace("]", "").split(" ")
+                     .filter((s) => s).map(Number);
+        this.Check(Math.abs(k[1] - 2.5) < 0.1, JSON.stringify(k));
+        for (const plot of document.regions.filter((r) => r.type === "plot")) {
+            const layout = Plane.layout(480, 300, this.engine, plot.curves, plot.xmin, plot.xmax, "x", "y",
+                                        Plot.regionOptions(plot));
+            if (layout)
+                this.Eq(layout.errors.join("; "), "", JSON.stringify(plot.curves.map((x) => x.kind)));
+        }
+        const cafe = document.regions.find((r) => r.type === "table" && r.name === "cafe");
+        this.Check(!!cafe && !!cafe.origin, "the café table remembers its file");
+        const csv = Data.records(File.Load(Path.Join(dir, cafe.origin.path))).rows;
+        this.Eq(JSON.stringify(cafe.rows.map((row) => row.map((cell) => Tabular.text(cell)))),
+                JSON.stringify(csv), "the table is the file");
+    }
+
     /* examples/odes.mpaper: the nine dsolve exercises evaluate without an
      * error, the two curves sample the functions they define, and the PDF
      * keeps the paper's pages. */

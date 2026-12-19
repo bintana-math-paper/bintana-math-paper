@@ -4,6 +4,7 @@
 # answers, and freeze them with `./tests/parity.sh update`.  A paper that is
 # still being written does not break the suite just by sitting in examples/.
 examples/3d-plots.mpaper
+examples/data-and-fits.mpaper
 examples/guide-examples.mpaper
 examples/odes.mpaper
 examples/parametric-surfaces.mpaper

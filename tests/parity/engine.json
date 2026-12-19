@@ -3551,6 +3551,141 @@
         "w[2] is used before it is defined"
       ]
     },
+    "examples/data-and-fits.mpaper#5": {
+      "result": "47.8",
+      "error": "",
+      "linear": "47.8",
+      "si": {
+        "value": 47.8,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "mean(T) ="
+    },
+    "examples/data-and-fits.mpaper#7": {
+      "result": "[69.8; 55.4; 43.2; 33.9; 26.2; 21; 17.3; 13.3; 10.9; 8.2; 6.6]",
+      "error": "",
+      "linear": "[69.8; 55.4; 43.2; 33.9; 26.2; 21; 17.3; 13.3; 10.9; 8.2; 6.6]",
+      "source": "u := T - 20"
+    },
+    "examples/data-and-fits.mpaper#8": {
+      "result": "[69.7889  −0.0793578]",
+      "error": "",
+      "linear": "[69.7889 - 0.0793578]",
+      "source": "c := expfit(t, u)"
+    },
+    "examples/data-and-fits.mpaper#9": {
+      "result": "",
+      "error": "",
+      "source": "f(s) := 20 + c[1] exp(c[2] s)"
+    },
+    "examples/data-and-fits.mpaper#11": {
+      "result": "[69.7889  0.32149  69.1587  70.419; −0.0793578  0.000617778  −0.0805686  −0.0781469]",
+      "error": "",
+      "linear": "[69.7889 0.32149 69.1587 70.419; -0.0793578 0.000617778 - 0.0805686 - 0.0781469]",
+      "source": "expfitc(t, u) ="
+    },
+    "examples/data-and-fits.mpaper#12": {
+      "result": "[11  9  0.999661  0.999623  0.401982]",
+      "error": "",
+      "linear": "[11 9 0.999661 0.999623 0.401982]",
+      "source": "expfitstat(t, u) ="
+    },
+    "examples/data-and-fits.mpaper#14": {
+      "result": "22.9188",
+      "error": "",
+      "linear": "22.9188",
+      "si": {
+        "value": 22.9188,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "f(40) ="
+    },
+    "examples/data-and-fits.mpaper#15": {
+      "result": "[2.91877  2.79252  3.04503  2.12084  3.71671]",
+      "error": "",
+      "linear": "[2.91877 2.79252 3.04503 2.12084 3.71671]",
+      "source": "expfitband(t, u, 40) ="
+    },
+    "examples/data-and-fits.mpaper#20": {
+      "result": "[0.0111; 0.396239; −0.150931; −0.266812; −0.728397; −0.223477; 0.572826; 0.116564; 0.509543; 0.0108151; 0.145736]",
+      "error": "",
+      "linear": "[0.0111; 0.396239; -0.150931; -0.266812; -0.728397; -0.223477; 0.572826; 0.116564; 0.509543; 0.0108151; 0.145736]",
+      "source": "r := T - f(t)"
+    },
+    "examples/data-and-fits.mpaper#21": {
+      "result": "0.379507",
+      "error": "",
+      "linear": "0.379507",
+      "si": {
+        "value": 0.379507,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "stdev(r) ="
+    },
+    "examples/data-and-fits.mpaper#27": {
+      "result": "[0.114286  2.47714]",
+      "error": "",
+      "linear": "[0.114286 2.47714]",
+      "source": "k := polyfit(x, F, 1)"
+    },
+    "examples/data-and-fits.mpaper#28": {
+      "result": "[0.114286  0.351489  −0.574632  0.803203; 2.47714  0.0580464  2.36337  2.59091]",
+      "error": "",
+      "linear": "[0.114286 0.351489 - 0.574632 0.803203; 2.47714 0.0580464 2.36337 2.59091]",
+      "source": "polyfitc(x, F, 1) ="
+    },
+    "examples/data-and-fits.mpaper#30": {
+      "result": "[29.84  28.9539  30.7261  28.5395  31.1405]",
+      "error": "",
+      "linear": "[29.84 28.9539 30.7261 28.5395 31.1405]",
+      "source": "polyfitband(x, F, 1, 12) ="
+    },
+    "examples/data-and-fits.mpaper#36": {
+      "result": "9.77875",
+      "error": "",
+      "linear": "9.77875",
+      "si": {
+        "value": 9.77875,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "mean(gA) ="
+    },
+    "examples/data-and-fits.mpaper#37": {
+      "result": "9.86688",
+      "error": "",
+      "linear": "9.86688",
+      "si": {
+        "value": 9.86688,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "mean(gB) ="
+    },
+    "examples/data-and-fits.mpaper#38": {
+      "result": "0.043031",
+      "error": "",
+      "linear": "0.043031",
+      "si": {
+        "value": 0.043031,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "stdev(gA) ="
+    },
+    "examples/data-and-fits.mpaper#39": {
+      "result": "0.125311",
+      "error": "",
+      "linear": "0.125311",
+      "si": {
+        "value": 0.125311,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "stdev(gB) ="
+    },
+    "examples/data-and-fits.mpaper#41": {
+      "result": "[−2.6605  0.0156879]",
+      "error": "",
+      "linear": "[-2.6605 0.0156879]",
+      "source": "ttest2(gA, gB) ="
+    },
     "examples/guide-examples.mpaper#12": {
       "result": "",
       "error": "",

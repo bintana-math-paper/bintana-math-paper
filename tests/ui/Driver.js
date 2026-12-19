@@ -450,6 +450,33 @@ function* phaseExample(form) {
     eq("View > Squared paper does not edit a read-only example",
        JSON.stringify(Document.gridOf(form.file.document)), gridBefore);
     eq("nor mark it dirty", form.file.dirty, false);
+
+    /* data-and-fits: its café table reads the CSV beside the example; read
+     * only, Reload is refused; in the copy, which has no folder, the file
+     * is written whole, so Reload still reads it */
+    const data = Path.Join(Application.Directory, "examples", "data-and-fits.mpaper");
+    if (File.Exists(data)) {
+        form.open(data);
+        yield* until(() => !!form.file.document && form.file.readOnly);
+        let cafe = form.file.document.regions.findIndex((r) => r.type === "table" && r.name === "cafe");
+        form.pageSelection = cafe;
+        const rows = JSON.stringify(form.file.document.regions[cafe].rows);
+        form.MnuTblReload_Click();
+        yield;
+        check("Reload is refused in a read-only example", form.Status.Text.indexOf("read-only") >= 0 &&
+              !form.file.dirty, form.Status.Text);
+        form.BtnEditExample.Click();
+        yield* until(() => !form.file.readOnly);
+        cafe = form.file.document.regions.findIndex((r) => r.type === "table" && r.name === "cafe");
+        const origin = form.file.document.regions[cafe].origin;
+        check("the copy keeps the table's file, whole", !!origin && Path.IsAbsolute(origin.path) &&
+              File.Exists(origin.path), JSON.stringify(origin));
+        form.pageSelection = cafe;
+        form.MnuTblReload_Click();
+        yield;
+        eq("and Reload reads it", JSON.stringify(form.file.document.regions[cafe].rows), rows);
+        check("saying how many rows", form.Status.Text.indexOf("12") >= 0, form.Status.Text);
+    }
     form.newDocument(makeDocument("After example", []), "");
     yield;
 }

@@ -106,7 +106,10 @@ solve-block and symbolic diagnostics are still being translated.  The
   course, with drawings, live graphs and an English text; `inline-math.mpaper`
   is a one-page tour of `$…$` in paragraphs, headings, lists and colours;
   `ranges.mpaper` puts ranges, indices, Euler's method by hand and its plot
-  beside the exact solution together.
+  beside the exact solution together; `data-and-fits.mpaper` (in Spanish)
+  is data in named tables -- one of them read from the CSV beside it, to
+  Reload -- with fits and their errors, error bars, fit bands, residuals,
+  histograms, box plots and a t test.
 - A **sidebar with three tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Multivariable, Matrix, Functions,
   Units, Greek, Graph, Boolean, Programming, Symbolic), built from `Catalog`; a

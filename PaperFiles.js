@@ -58,6 +58,11 @@ export class PaperFiles {
         if (!form.file.readOnly || !form.file.document)
             return;
         const copy = Document.parse(form.file.document.toJSON());
+        /* the copy has no folder yet: a table's file is found from the
+         * example's, so Reload still reads it */
+        for (const region of copy.regions)
+            if (region.type === "table" && region.origin)
+                region.origin.path = PaperMenus.originFile(form, region.origin);
         form.newDocument(copy, "");
         form.file.readOnly = false;
         form.file.examplePath = "";
