@@ -116,8 +116,8 @@
         },
         {
           "kind": "points",
-          "x": "[0; L1*cos(θ1b); xP]",
-          "y": "[0; L1*sin(θ1b); yP]",
+          "x": "[0; L1*cos(θ1); xP]",
+          "y": "[0; L1*sin(θ1); yP]",
           "joined": true,
           "name": "the arm, elbow up",
           "color": "#1c71d8",
@@ -575,7 +575,7 @@
     },
     {
       "type": "text",
-      "source": "The elbow bends **49.46°**. For the shoulder, start from the direction of the target (36.87°) and take away the small extra tilt that the bent forearm adds:",
+      "source": "The elbow bends **49.46°**. Robot arms usually work with the elbow **up**, so the forearm bends downward from the upper arm. For the shoulder, start from the direction of the target (36.87°) and add the small extra tilt β that the bent forearm calls for:",
       "rich": true
     },
     {
@@ -584,7 +584,7 @@
     },
     {
       "type": "math",
-      "source": "θ1 := α - β"
+      "source": "θ1 := α + β"
     },
     {
       "type": "math",
@@ -592,12 +592,12 @@
     },
     {
       "type": "text",
-      "source": "The shoulder rises **14.54°**, and that is the answer. Two numbers, and the hand lands on the target.",
+      "source": "The shoulder rises **59.20°**, and that is the answer: the elbow bends −49.46° (downward) and the hand lands on the target. Two numbers.",
       "rich": true
     },
     {
       "type": "text",
-      "source": "**Why are there two answers?**  Reach for a door handle and notice that you can do it with the elbow low or with the elbow high. The hand lands in the same spot; only the elbow moves. The math finds both: flip the sign of the elbow bend (−49.46°) and the shoulder angle becomes α + β instead of α − β.",
+      "source": "**Why are there two answers?**  Reach for a door handle and notice that you can do it with the elbow low or with the elbow high. The hand lands in the same spot; only the elbow moves. The math finds both: flip the sign of the elbow bend (+49.46°, elbow down) and the shoulder angle becomes α − β instead of α + β.",
       "style": "box",
       "rich": true,
       "frame": {
@@ -611,11 +611,11 @@
     },
     {
       "type": "math",
-      "source": "θ1b := α + β"
+      "source": "θ1d := α - β"
     },
     {
       "type": "math",
-      "source": "θ1b rad to ° ="
+      "source": "θ1d rad to ° ="
     },
     {
       "type": "plot",
@@ -632,8 +632,8 @@
         },
         {
           "kind": "points",
-          "x": "[0; L1*cos(θ1b); xP]",
-          "y": "[0; L1*sin(θ1b); yP]",
+          "x": "[0; L1*cos(θ1); xP]",
+          "y": "[0; L1*sin(θ1); yP]",
           "joined": true,
           "name": "elbow up",
           "color": "#1c71d8",
@@ -641,8 +641,8 @@
         },
         {
           "kind": "points",
-          "x": "[0; L1*cos(θ1); xP]",
-          "y": "[0; L1*sin(θ1); yP]",
+          "x": "[0; L1*cos(θ1d); xP]",
+          "y": "[0; L1*sin(θ1d); yP]",
           "joined": true,
           "name": "elbow down",
           "color": "#e66100",
@@ -687,11 +687,11 @@
     },
     {
       "type": "math",
-      "source": "xcalc := L1*cos(θ1) + L2*cos(θ1 + θ2)"
+      "source": "xcalc := L1*cos(θ1) + L2*cos(θ1 - θ2)"
     },
     {
       "type": "math",
-      "source": "ycalc := L1*sin(θ1) + L2*sin(θ1 + θ2)"
+      "source": "ycalc := L1*sin(θ1) + L2*sin(θ1 - θ2)"
     },
     {
       "type": "math",
@@ -703,7 +703,7 @@
     },
     {
       "type": "text",
-      "source": "**40 and 30**: the target, to the last digit. The other posture lands there too: put α + β and the negative bend into the same two formulas and try it.",
+      "source": "**40 and 30**: the target, to the last digit. The other posture lands there too: put θ1d and the bend +θ2 (elbow down) into the same two formulas and try it.",
       "rich": true
     },
     {

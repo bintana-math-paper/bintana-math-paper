@@ -4297,26 +4297,6 @@
       "source": "β := atan2(L2*sin(θ2), L1 + L2*cos(θ2))"
     },
     "examples/robot-arm.mpaper#54": {
-      "result": "0.25374",
-      "error": "",
-      "linear": "0.25374",
-      "si": {
-        "value": 0.25374,
-        "dims": "0 0 0 0 0 0 0 0"
-      },
-      "source": "θ1 := α - β"
-    },
-    "examples/robot-arm.mpaper#55": {
-      "result": "14.538°",
-      "error": "",
-      "linear": "14.538 °",
-      "si": {
-        "value": 0.25373596665493564,
-        "dims": "0 0 0 0 0 0 0 1"
-      },
-      "source": "θ1 rad to ° ="
-    },
-    "examples/robot-arm.mpaper#58": {
       "result": "1.0333",
       "error": "",
       "linear": "1.0333",
@@ -4324,9 +4304,9 @@
         "value": 1.0333,
         "dims": "0 0 0 0 0 0 0 0"
       },
-      "source": "θ1b := α + β"
+      "source": "θ1 := α + β"
     },
-    "examples/robot-arm.mpaper#59": {
+    "examples/robot-arm.mpaper#55": {
       "result": "59.202°",
       "error": "",
       "linear": "59.202 °",
@@ -4334,7 +4314,27 @@
         "value": 1.033269823765683,
         "dims": "0 0 0 0 0 0 0 1"
       },
-      "source": "θ1b rad to ° ="
+      "source": "θ1 rad to ° ="
+    },
+    "examples/robot-arm.mpaper#58": {
+      "result": "0.25374",
+      "error": "",
+      "linear": "0.25374",
+      "si": {
+        "value": 0.25374,
+        "dims": "0 0 0 0 0 0 0 0"
+      },
+      "source": "θ1d := α - β"
+    },
+    "examples/robot-arm.mpaper#59": {
+      "result": "14.538°",
+      "error": "",
+      "linear": "14.538 °",
+      "si": {
+        "value": 0.25373596665493564,
+        "dims": "0 0 0 0 0 0 0 1"
+      },
+      "source": "θ1d rad to ° ="
     },
     "examples/robot-arm.mpaper#64": {
       "result": "40",
@@ -4344,7 +4344,7 @@
         "value": 40,
         "dims": "0 0 0 0 0 0 0 0"
       },
-      "source": "xcalc := L1*cos(θ1) + L2*cos(θ1 + θ2)"
+      "source": "xcalc := L1*cos(θ1) + L2*cos(θ1 - θ2)"
     },
     "examples/robot-arm.mpaper#65": {
       "result": "30",
@@ -4354,7 +4354,7 @@
         "value": 30,
         "dims": "0 0 0 0 0 0 0 0"
       },
-      "source": "ycalc := L1*sin(θ1) + L2*sin(θ1 + θ2)"
+      "source": "ycalc := L1*sin(θ1) + L2*sin(θ1 - θ2)"
     },
     "examples/robot-arm.mpaper#66": {
       "result": "40",

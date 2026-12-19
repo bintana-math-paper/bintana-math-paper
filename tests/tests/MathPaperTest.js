@@ -1684,8 +1684,8 @@ class MathPaperTest extends Test {
             return Number(String(r ? r.result : "").replace("≈", "").replace("°", "").split("−").join("-").trim());
         };
         this.Eq(number("r ="), 50);
-        this.Check(Math.abs(number("θ1 rad to ° =") - 14.538) < 1e-3, String(number("θ1 rad to ° =")));
-        this.Check(Math.abs(number("θ1b rad to ° =") - 59.202) < 1e-3, String(number("θ1b rad to ° =")));
+        this.Check(Math.abs(number("θ1d rad to ° =") - 14.538) < 1e-3, String(number("θ1d rad to ° =")));
+        this.Check(Math.abs(number("θ1 rad to ° =") - 59.202) < 1e-3, String(number("θ1 rad to ° =")));
         this.Eq(number("xcalc ="), 40);
         this.Eq(number("ycalc ="), 30);
         const plots = document.regions.filter((r) => r.type === "plot");
