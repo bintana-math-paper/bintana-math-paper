@@ -852,6 +852,9 @@ more column, not a row of its own.
 - Done: `examples/data-and-fits.mpaper`, all of the above on a cooling cup,
   a spring and two pendulums, its coffee table read from the CSV beside it
   (`testDataFitsExample`, the parity corpus, UI phase `example`).
+- Done: data in 3D plots -- points of three vectors, a plane or quadratic
+  fit drawn as its z = f(x, y) with residuals, the range from the data, and a
+  table's Plot the columns in 3D (`testPlot3dData`, UI phase `plot3dData`).
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
 says what the data region said.  (Holds.)

@@ -296,7 +296,7 @@ solve-block and symbolic diagnostics are still being translated.  The
   units upright (as ISO prints them) and, with Units chosen, the color row
   gives them their own color.  A unit is what the formula writes as one:
   after its number (`2 kg`), under a quantity (`60 km/h`) or after `to`.
-- **Text, math, data, matrix, plot, 3D plot, solve and ODE regions** placed on a
+- **Text, math, table, plot, 3D plot, solve and ODE regions** placed on a
   sheet.  The sheet is the editor: click selects, drag moves (anywhere on the
   page: a formula or a paragraph laid out to the margin gives up the width
   it does not draw in as it nears the right edge), a formula is boxed by its
@@ -1204,6 +1204,18 @@ A whole line written in the equation, as the guides write it, is split into
 its kind's fields: `X = (cos(u), sin(u), v), 0 <= u <= 2pi, 0 <= v <= 1`
 becomes a parametric surface and `x^2 + y^2 <= 1, 0 <= z <= 2` a body of
 three rows; the paper keeps the pieces, never the line.
+Data come into a 3D plot as they come into a 2D one.  **Data points** are an
+object of the list: three vectors of the paper of one length, a dot each (an
+open ring where an opaque surface covers it), joined in their order when
+asked.  A surface's kind may be a **fit to data**: z fitted on x and y by
+least squares, a plane `a + b x + c y` or the quadratic with `x²`, `x y` and
+`y²` too, drawn as the `z = f(x, y)` it gives -- so its level curves, cuts,
+intersections and tangent planes are any surface's -- with the formula and
+r² in the key and, when asked, its **residuals**, a thin line from each point
+to the surface.  The Scene tab's range can be **from the data**: the points'
+and fits' own, z taking in the fitted surfaces, with a little room.  A named
+table's menu has **Plot the columns in 3D**: the first two columns of
+numbers are x and y, each other one a set of points over them.
 A surface is the equation as it is written: `x + y + z = 5`, `z = sqrt(x^2 + y^2)`,
 `x^2/4 + y^2 = 2y`.  One written `z = f(x, y)` is read as it stands; one with
 `z` elsewhere is solved for `z` by GiAC, each root checked in the equation

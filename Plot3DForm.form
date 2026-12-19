@@ -101,6 +101,7 @@
                           "Surface",
                           "Point",
                           "Curve X = g(t)",
+                          "Data points (three vectors)",
                           "Intersection of two surfaces",
                           "Tangent plane",
                           "Panel: level curves",
@@ -233,7 +234,8 @@
                                     "Items": [
                                       "Equation in x, y, z",
                                       "Parametric X(u, v)",
-                                      "Body (inequalities)"
+                                      "Body (inequalities)",
+                                      "Fit to data (three vectors)"
                                     ],
                                     "Index": 0,
                                     "HExpand": true,
@@ -523,6 +525,111 @@
                             },
                             {
                               "type": "Grid",
+                              "name": "SurfFitFields",
+                              "properties": {
+                                "Columns": 2,
+                                "RowSpacing": 8,
+                                "ColumnSpacing": 12,
+                                "HExpand": true
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblFitX",
+                                  "properties": {
+                                    "Text": "x vector",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "FitX",
+                                  "properties": {
+                                    "Placeholder": "a vector of the paper",
+                                    "AccessibleName": "Fit x vector",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblFitY",
+                                  "properties": {
+                                    "Text": "y vector",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "FitY",
+                                  "properties": {
+                                    "Placeholder": "a vector of the paper",
+                                    "AccessibleName": "Fit y vector",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblFitZ",
+                                  "properties": {
+                                    "Text": "z vector",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "FitZ",
+                                  "properties": {
+                                    "Placeholder": "a vector of the paper",
+                                    "AccessibleName": "Fit z vector",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblFitModel",
+                                  "properties": {
+                                    "Text": "Model",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "ComboBox",
+                                  "name": "FitModel",
+                                  "properties": {
+                                    "Items": [
+                                      "Plane  a + b x + c y",
+                                      "Quadratic  … + d x² + e x y + f y²"
+                                    ],
+                                    "Index": 0,
+                                    "HExpand": true,
+                                    "AccessibleName": "Fit model"
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblFitSpacer",
+                                  "properties": {
+                                    "Text": "",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "CheckButton",
+                                  "name": "ChkResiduals",
+                                  "properties": {
+                                    "Text": "Residuals",
+                                    "HAlign": "Start",
+                                    "Tooltip": "A thin line from each point to the fitted surface"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Grid",
                               "name": "SurfCommonFields",
                               "properties": {
                                 "Columns": 2,
@@ -719,6 +826,129 @@
                                       }
                                     }
                                   ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Panel",
+                          "name": "DataPanel",
+                          "properties": {
+                            "Arrangement": "Vertical",
+                            "Spacing": 8,
+                            "HExpand": true,
+                            "Visible": false
+                          },
+                          "children": [
+                            {
+                              "type": "Label",
+                              "name": "LblData",
+                              "properties": {
+                                "Text": "Points of data: three vectors of the paper of one length, a point a row -- a named table's columns, for one.",
+                                "Style": "dim-label",
+                                "Wrap": true,
+                                "HAlign": "Fill",
+                                "HExpand": true
+                              }
+                            },
+                            {
+                              "type": "Grid",
+                              "name": "DataFields",
+                              "properties": {
+                                "Columns": 2,
+                                "RowSpacing": 8,
+                                "ColumnSpacing": 12,
+                                "HExpand": true
+                              },
+                              "children": [
+                                {
+                                  "type": "Label",
+                                  "name": "LblDataLabel",
+                                  "properties": {
+                                    "Text": "Legend name",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "DataLabel",
+                                  "properties": {
+                                    "Placeholder": "data",
+                                    "AccessibleName": "Data legend name",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblDataX",
+                                  "properties": {
+                                    "Text": "x vector",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "DataX",
+                                  "properties": {
+                                    "Placeholder": "a vector of the paper",
+                                    "AccessibleName": "Data x vector",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblDataY",
+                                  "properties": {
+                                    "Text": "y vector",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "DataY",
+                                  "properties": {
+                                    "Placeholder": "a vector of the paper",
+                                    "AccessibleName": "Data y vector",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblDataZ",
+                                  "properties": {
+                                    "Text": "z vector",
+                                    "VAlign": "Center",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "TextBox",
+                                  "name": "DataZ",
+                                  "properties": {
+                                    "Placeholder": "a vector of the paper",
+                                    "AccessibleName": "Data z vector",
+                                    "HExpand": true
+                                  }
+                                },
+                                {
+                                  "type": "Label",
+                                  "name": "LblDataSpacer",
+                                  "properties": {
+                                    "Text": "",
+                                    "Width": 110
+                                  }
+                                },
+                                {
+                                  "type": "CheckButton",
+                                  "name": "ChkJoined",
+                                  "properties": {
+                                    "Text": "Joined in order",
+                                    "HAlign": "Start"
+                                  }
                                 }
                               ]
                             }
@@ -1567,6 +1797,15 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "CheckButton",
+                  "name": "ChkAutoRange",
+                  "properties": {
+                    "Text": "From the data",
+                    "HAlign": "Start",
+                    "Tooltip": "The range of the data points and fits, with a little room"
+                  }
                 },
                 {
                   "type": "Label",

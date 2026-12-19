@@ -11948,6 +11948,59 @@ class MathPaperTest extends Test {
                    "an unnamed table is not plotted");
     }
 
+    /* Data in a 3D plot: points of three vectors, a plane or a quadratic
+     * fitted to them and drawn as the z = f(x, y) it is (its residuals a
+     * stick each), and a range from the data that takes in the fit; kept
+     * when saved, and a table's columns plotted in 3D. */
+    testPlot3dData() {
+        const document = this.doc();
+        this.math(document, "px := [0; 1; 2; 0; 1; 2; 0; 1; 2]");
+        this.math(document, "py := [0; 0; 0; 1; 1; 1; 2; 2; 2]");
+        this.math(document, "pz := 1 + 2 px - py");
+        this.engine.evaluateDocument(document);
+        const spec = Document.plot3dValue({
+            type: "plot3d", autorange: true, panels: [{ kind: "levels", of: 0 }],
+            surfaces: [{ kind: "fit", x: "px", y: "py", z: "pz", residuals: true, junk: 1 }],
+            data: [{ label: "measured", x: "px", y: "py", z: "pz", joined: true }, { x: "" }]
+        });
+        this.Eq(JSON.stringify(spec.surfaces[0]),
+                JSON.stringify({ kind: "fit", x: "px", y: "py", z: "pz", model: "plane", residuals: true, label: "" }));
+        this.Eq(spec.data.length, 1, "a set with no vector is dropped");
+        this.Eq(spec.autorange, true);
+        const scene = new Scene3D(spec).build();
+        this.Eq(scene.errors.join("; "), "");
+        const plane = scene.surfaces[0];
+        this.Eq(plane.equation, "z = 1 + 2 x - y");
+        this.Eq(plane.kind, "z", "drawn as any z = f(x, y)");
+        this.Check(Math.abs(plane.fit.r2 - 1) < 1e-12, String(plane.fit.r2));
+        this.Eq(plane.residuals.length, 9);
+        this.Eq(scene.levelSets.length, 1, "its level curves, as any explicit surface's");
+        this.Eq(scene.dataSets[0].points.length, 9);
+        this.Eq(scene.dataSets[0].joined, true);
+        this.Eq(JSON.stringify([scene.x, scene.y]), "[[-0.1,2.1],[-0.1,2.1]]");
+        /* z takes in the plane over the whole x, y range: 1 - 2 to 1 + 4 */
+        this.Check(scene.z[0] <= -1 && scene.z[1] >= 5, JSON.stringify(scene.z));
+        const curved = Scene3D.surfaceFit([[0, 0, 1], [1, 0, 2], [0, 1, 3], [1, 1, 5], [2, 0, 5], [0, 2, 9], [2, 2, 14]],
+                                          "quadratic");
+        this.Check(curved.source.indexOf("x^2") >= 0 && curved.source.indexOf("y^2") >= 0, curved.source);
+        let few = "";
+        try {
+            Scene3D.surfaceFit([[0, 0, 1], [1, 1, 2]], "plane");
+        } catch (error) {
+            few = error.message;
+        }
+        this.Check(few.indexOf("3 points") >= 0, few);
+        const uneven = new Scene3D(Document.plot3dValue({ type: "plot3d",
+            data: [{ x: "px", y: "[1; 2]", z: "pz" }] })).build();
+        this.Check(uneven.errors.join("").indexOf("one length") >= 0, uneven.errors.join("; "));
+        const three = Tabular.plot3dOf({ type: "table", name: "lab", header: true,
+                                         rows: [["a", "b", "c", "d"], ["0", "1", "2", "3"], ["1", "2", "3", "5"]] });
+        this.Eq(JSON.stringify(three.data.map((d) => [d.x, d.y, d.z])), JSON.stringify([["a", "b", "c"], ["a", "b", "d"]]));
+        this.Eq(three.autorange, true);
+        this.Check(!!Tabular.plot3dOf({ type: "table", name: "lab", header: true,
+                                         rows: [["a", "b"], ["0", "1"]] }).problem, "two columns are not 3D");
+    }
+
     testImportRaw() {
         const csv = Data.records('t;x;note\n0;1,5;"a; b"\n1;2,5\n\n');
         this.Eq(csv.separator, ";");

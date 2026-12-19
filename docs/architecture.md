@@ -130,7 +130,10 @@ questions to GiAC sharing one server between `GiacFlow.Begin` and `End`) is:
 4. Answer the definitions in graph order (`Engine.ownDefinition`).
 5. Evaluate solve regions in document order.
 6. Evaluate ODE regions in document order.
-7. Build the scene of each 3D plot (`Scene3D`), so a surface sees the
+7. Build the scene of each 3D plot (`Scene3D`; its data and fits read
+   the paper's columns through `Compiled.paperColumn`, with the names of
+   the last paper prepared, `Engine.sceneNames`, and a worker is sent them
+   by `Engine.sceneRequest`), so a surface sees the
    definitions.
 8. Evaluate remaining math expressions in document order.
 

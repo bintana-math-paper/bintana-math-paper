@@ -469,7 +469,10 @@ the file never holds such a line.
 |---|---|---|---|
 | `title` | string | `""` | drawn at the figure's top left when not empty |
 | `surfaces` | array | `[]` | up to twelve, `Document.plot3dMaxSurfaces` (more are dropped); each has a `kind` and that kind's pieces; one whose pieces are all empty is dropped |
-| `surfaces[].kind` | string | `"equation"` | `equation`, `parametric` or `body` |
+| `surfaces[].kind` | string | `"equation"` | `equation`, `parametric`, `body` or `fit` |
+| `surfaces[].x`, `.y`, `.z` of a `fit` | strings | required | three vectors of the paper of one length: z fitted on x and y by least squares, drawn as the `z = f(x, y)` it gives |
+| `surfaces[].model` | string | `"plane"` | a `fit`'s: `plane` (a + b x + c y) or `quadratic` (and x², x y, y²) |
+| `surfaces[].residuals` | boolean | absent | a `fit`'s: a line from each point to the surface |
 | `surfaces[].equation` | string | required | an `equation`'s, in `x`, `y`, `z`; written `z = f(x, y)` it is read as it stands; with `z` elsewhere it is solved for `z` by GiAC (the optional `giacflow` library), each root checked; without `z` it is a cylinder `G(x, y) = 0`; with two branches of `z`, or no root GiAC checks, it is implicit when it compiles |
 | `surfaces[].x`, `.y`, `.z`, `.u`, `.v` | strings; two-string arrays | required | a `parametric` surface X(u, v) = (x, y, z), u from `u[0]` to `u[1]` and v from `v[0]` to `v[1]` (u between two numbers, v between expressions in u).  The components may use the paper's definitions (a function written out, a name's value when it is a plain number); the ranges and `cut` stay plain arithmetic |
 | `surfaces[].cut` | string | `""` | for a parametric surface, an equation in `x, y, z` whose G cuts the surfaces it crosses |
@@ -487,6 +490,8 @@ the file never holds such a line.
 | `range` | object | x −3..3, y −3..3, z 0..6 | `{ x: [min, max], y: [...], z: [...] }`; a pair that is not two numbers with min < max takes its default |
 | `points` | array | `[]` | `{ label, at }`, `at` being `["x", "y", "z"]`; one with no coordinate is dropped |
 | `paths` | array | absent | curves X = g(t), `{ label, x, y, z, t }`: three components in `t` and `t: [from, to]`, run from `from` to `to` (downwards when `from` is the larger); written only when there is one |
+| `data` | array | absent | points of data, `{ label, x, y, z, joined, color }`: three vectors of the paper of one length, a dot each, joined in order when `joined`; written only when there is one |
+| `autorange` | boolean | absent | the range is the data's and the fits' (z taking in the fitted surfaces) with 5% on each side; `range` stays for when it is turned off |
 | `references` | object | see below | what the figure marks |
 | `panels` | array | `[{ kind: "projection" }]` | the panels drawn beside the figure, one over the other, in this order: `{ kind: "projection" }` (the curves on the xy plane, once; drawn only with a curve), `{ kind: "cut-y0" }` (the cut with y = 0, once) and `{ kind: "levels", of, values, gradient, critical, gradientField, boundary }` (the level curves of `surfaces[of]`, which must be `z = f(x, y)` in one piece; as many as there are surfaces, a panel that names none is dropped).  Without the field a paper has the projection; `[]` has no panel.  The cut of surfaces z = f(x) with no y is titled as their projection on the xz plane; z in the cut is drawn at the figure's ratio |
 | `levels.values` | array | `[]` | the values of `c` (expressions in numbers and the paper's names); empty for five to eleven round values inside the z range |

@@ -1073,7 +1073,8 @@ export class PaperContext {
             ] },
             { name: "MnuTblSettings", text: Locale.Text("Table settings…") }
         ];
-        items.splice(items.length - 1, 0, { name: "MnuTblPlot", text: Locale.Text("Plot the columns") });
+        items.splice(items.length - 1, 0, { name: "MnuTblPlot", text: Locale.Text("Plot the columns") },
+                     { name: "MnuTblPlot3D", text: Locale.Text("Plot the columns in 3D") });
         const reload = region && region.origin
             ? { name: "MnuTblReload", text: Locale.Text("Reload from {0}", Path.Name(region.origin.path)) } : null;
         if (reload)
@@ -1092,7 +1093,8 @@ export class PaperContext {
                 pick(["MnuTblBold", "MnuTblItalic", "MnuTblAlign", "MnuTblColor", "MnuTblBackground",
                       "MnuTblPlain"]) },
             pick(["MnuTblExport"])[0],
-            { name: "MnuTblPlot", text: Locale.Text("Plot the columns") }
+            { name: "MnuTblPlot", text: Locale.Text("Plot the columns") },
+            { name: "MnuTblPlot3D", text: Locale.Text("Plot the columns in 3D") }
         ].concat(reload ? [reload] : []);
     }
 
@@ -1108,13 +1110,13 @@ export class PaperContext {
 
     /* A plot of the table's columns, under it when the room is free and
      * at the end of the paper otherwise. */
-    static plotTable(form) {
+    static plotTable(form, three) {
         const edit = form.session.edit;
         const index = edit && edit.table ? edit.index : form.pageSelection;
         const table = form.file.document.regions[index];
         if (!table || table.type !== "table")
             return;
-        const plot = Tabular.plotOf(table);
+        const plot = three ? Tabular.plot3dOf(table) : Tabular.plotOf(table);
         if (plot.problem) {
             form.Status.Text = plot.problem;
             return;
@@ -1124,7 +1126,7 @@ export class PaperContext {
         const geometry = Document.geometryOf(table);
         const page = form.pageSize(), margins = form.pageMargins();
         const width = page.width - margins.left - margins.right;
-        const height = 226;
+        const height = three ? Math.round(width * 0.6) : 226;
         let placed = false;
         if (geometry) {
             const y = geometry.y + geometry.height + 12;

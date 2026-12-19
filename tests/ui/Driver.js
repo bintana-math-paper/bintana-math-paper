@@ -2698,7 +2698,7 @@ function* phasePlot3d(form) {
           helix.x === "2cos(t)" && helix.y === "2sin(t)" && helix.z === "t/2" &&
           helix.t.join(",") === "0,2pi" && dlg.PathTTo.Text === "2pi",
           JSON.stringify(helix));
-    dlg.AddKind.Index = 5;
+    dlg.AddKind.Index = 6;
     dlg.AddKind.Emit("Select");
     dlg.ChkTangentNormal.Active = true;
     dlg.ChkTangentNormal.Emit("Click");
@@ -2725,7 +2725,7 @@ function* phasePlot3d(form) {
     typeEquation(dlg, "z = 1");
     check("a plot is not limited to three surfaces", dlg.read().surfaces.length === 4,
           String(dlg.read().surfaces.length));
-    dlg.AddKind.Index = 5;
+    dlg.AddKind.Index = 6;
     dlg.AddKind.Emit("Select");
     dlg.TangentAt.Text = "0, 1";
     dlg.TangentAt.Emit("Change");
@@ -2737,22 +2737,22 @@ function* phasePlot3d(form) {
     dlg.BtnRemove.Click();
     /* what names a surface goes with it; the rest stays */
     const levelPanels = () => dlg.read().panels.filter((panel) => panel.kind === "levels");
-    dlg.AddKind.Index = 6;
+    dlg.AddKind.Index = 7;
     dlg.AddKind.Emit("Select");
     dlg.LevelsOf.Index = 2;
     dlg.LevelsOf.Emit("Select");
     check("level curves name the third surface",
           levelPanels().length === 1 && levelPanels()[0].of === 2, JSON.stringify(dlg.read().panels));
     /* a plot has as many level panels as it likes, and one projection */
-    dlg.AddKind.Index = 6;
+    dlg.AddKind.Index = 7;
     dlg.AddKind.Emit("Select");
     dlg.LevelsOf.Index = 0;
     dlg.LevelsOf.Emit("Select");
     check("a plot may have several level panels", levelPanels().length === 2 &&
           levelPanels()[1].of === 0, JSON.stringify(dlg.read().panels));
-    dlg.AddKind.Index = 7;
+    dlg.AddKind.Index = 8;
     dlg.AddKind.Emit("Select");
-    dlg.AddKind.Index = 7;
+    dlg.AddKind.Index = 8;
     dlg.AddKind.Emit("Select");
     check("the projection panel is one",
           dlg.read().panels.filter((panel) => panel.kind === "projection").length === 1,
@@ -4416,6 +4416,7 @@ const phases = [
     ["units", phaseUnits],
     ["plot2d", phasePlot2d],
     ["plot3dKinds", phasePlot3dKinds],
+    ["plot3dData", phasePlot3dData],
     ["table", phaseTable],
     ["matrix", phaseMatrix]
 ];
@@ -4459,6 +4460,78 @@ function* phaseMatrix(form) {
     }
     eq("the four numbers fill it", v.Input.Text, "[1, 2; 3, 4]");
     form.finishSheetEdit();
+    yield;
+}
+
+/* A named table's columns plotted in 3D, then in the settings a plane
+ * fitted to them with its residuals; the range from the data. */
+function* phasePlot3dData(form) {
+    const path = scratchPath("plot3d-data.mpaper");
+    form.newDocument(makeDocument("3D data test", [
+        { type: "table", name: "lab", header: true, page: 1, x: 48, y: 120, width: 300, height: 160,
+          rows: [["px", "py", "pz"], ["0", "0", "1"], ["1", "0", "1.6"], ["0", "1", "1.7"],
+                 ["1", "1", "2.4"], ["2", "1", "2.8"], ["2", "2", "3.7"]] }
+    ]), path);
+    yield;
+    form.recalculate();
+    yield* until(() => !Engine.passing, 200);
+    form.pageSelection = regionIndex(form, "table");
+    form.MnuTblPlot3D_Click();
+    yield;
+    const at = regionIndex(form, "plot3d");
+    check("Plot the columns in 3D adds a 3D plot", at >= 0, form.Status.Text);
+    if (at < 0) return;
+    const region = form.file.document.regions[at];
+    eq("of pz over px and py, the range the data's",
+       JSON.stringify([region.data, region.autorange]),
+       JSON.stringify([[{ label: "pz", x: "px", y: "py", z: "pz" }], true]));
+    yield* until(() => !Engine.passing && !!region.scene, 400);
+    check("its scene has the six points", !!region.scene && region.scene.dataSets.length === 1 &&
+          region.scene.dataSets[0].points.length === 6, region.error || "no scene");
+    check("in a range about them", !!region.scene && region.scene.x[0] < 0 && region.scene.x[1] > 2 &&
+          region.scene.x[1] < 2.5, JSON.stringify(region.scene && region.scene.x));
+
+    form.openRegionSettings(at);
+    const dlg = yield* nextForm(form);
+    check("its settings open", !!dlg && !!dlg.fields, dlg ? dlg.Text : "no dialog");
+    if (!dlg || !dlg.fields) return;
+    check("the data are an object of the list, the range from the data",
+          dlg.items.some((item) => item.kind === "data") && dlg.ChkAutoRange.Active && !dlg.XMin.Enabled,
+          JSON.stringify(dlg.items.map((item) => item.kind)));
+    dlg.AddKind.Index = 1;
+    dlg.AddKind.Emit("Select");
+    dlg.SurfKind.Index = 3;
+    dlg.SurfKind.Emit("Select");
+    check("a fit is a kind of surface, with its own fields", dlg.SurfFitFields.Visible &&
+          !dlg.SurfEqFields.Visible && !dlg.ToolsHost.Visible, "fields");
+    for (const [box, text] of [[dlg.FitX, "px"], [dlg.FitY, "py"], [dlg.FitZ, "pz"]]) {
+        box.Text = text;
+        box.Emit("Change");
+    }
+    dlg.ChkResiduals.Active = true;
+    dlg.ChkResiduals.Emit("Click");
+    const written = dlg.read();
+    eq("written as the region keeps it", JSON.stringify(written.surfaces[0]),
+       JSON.stringify({ kind: "fit", x: "px", y: "py", z: "pz", model: "plane", residuals: true, label: "" }));
+    dlg.preview();
+    const fitted = dlg.data && dlg.data.scene ? dlg.data.scene.surfaces[0] : null;
+    check("the preview draws the plane it fits", !!fitted && fitted.kind === "z" &&
+          fitted.equation.indexOf("z = ") === 0 && !!fitted.residuals && fitted.residuals.length === 6,
+          dlg.PreviewStatus.Text);
+    check("the selected surface is what the preview marks",
+          JSON.stringify(dlg.highlight()) === '{"kind":"surface","index":0}', JSON.stringify(dlg.highlight()));
+    dlg.Objects.Index = dlg.items.findIndex((item) => item.kind === "data");
+    dlg.Objects.Emit("Select");
+    check("and the data, theirs", dlg.DataPanel.Visible && dlg.DataZ.Text === "pz" &&
+          JSON.stringify(dlg.highlight()) === '{"kind":"data","index":0}', JSON.stringify(dlg.highlight()));
+    dlg.ChkJoined.Active = true;
+    dlg.ChkJoined.Emit("Click");
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    const saved = form.file.document.regions[at];
+    check("the fit and the joined points are the region's", saved.surfaces.length === 1 &&
+          saved.surfaces[0].kind === "fit" && saved.data[0].joined === true, JSON.stringify(saved.data));
+    form.newDocument(makeDocument("After 3D data", []), "");
     yield;
 }
 

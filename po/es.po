@@ -7926,3 +7926,57 @@ msgstr "según los datos"
 
 msgid "The x range is the points', bars', fits', histograms' and boxes' own, with a little room"
 msgstr "El rango x es el de los puntos, barras, ajustes, histogramas y cajas, con un margen"
+
+msgid "Data points (three vectors)"
+msgstr "Puntos de datos (tres vectores)"
+
+msgid "Fit to data (three vectors)"
+msgstr "Ajuste a datos (tres vectores)"
+
+msgid "z vector"
+msgstr "vector z"
+
+msgid "a vector of the paper"
+msgstr "un vector del papel"
+
+msgid "Plane  a + b x + c y"
+msgstr "Plano  a + b x + c y"
+
+msgid "Quadratic  … + d x² + e x y + f y²"
+msgstr "Cuadrático  … + d x² + e x y + f y²"
+
+msgid "A thin line from each point to the fitted surface"
+msgstr "Una línea fina de cada punto a la superficie ajustada"
+
+msgid "Points of data: three vectors of the paper of one length, a point a row -- a named table's columns, for one."
+msgstr "Puntos de datos: tres vectores del papel del mismo largo, un punto por fila; por ejemplo, las columnas de una tabla con nombre."
+
+msgid "Joined in order"
+msgstr "Unidos en orden"
+
+msgid "From the data"
+msgstr "Según los datos"
+
+msgid "The range of the data points and fits, with a little room"
+msgstr "El rango de los puntos de datos y los ajustes, con un margen"
+
+msgid "z fitted on x and y by least squares, three vectors of the paper of one length; drawn as the z = f(x, y) it gives."
+msgstr "z ajustada sobre x e y por mínimos cuadrados, tres vectores del papel del mismo largo; se dibuja como la z = f(x, y) que resulta."
+
+msgid "Plot the columns in 3D"
+msgstr "Graficar las columnas en 3D"
+
+msgid "The table needs three columns of numbers to plot in 3D"
+msgstr "La tabla necesita tres columnas de números para graficar en 3D"
+
+msgid "{0} is empty: data are three vectors of the paper"
+msgstr "{0} está vacío: los datos son tres vectores del papel"
+
+msgid "({0}, {1}, {2}) needs three columns of one length: {3}, {4} and {5}"
+msgstr "({0}, {1}, {2}) necesita tres columnas del mismo largo: {3}, {4} y {5}"
+
+msgid "a plane fit needs {0} points that are not all on one line"
+msgstr "un ajuste de plano necesita {0} puntos que no estén todos en una recta"
+
+msgid "a quadratic fit needs {0} points spread over the plane"
+msgstr "un ajuste cuadrático necesita {0} puntos repartidos en el plano"
