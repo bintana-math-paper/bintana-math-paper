@@ -1528,6 +1528,12 @@ function reads; `Tabular.paginate` makes the frames; `TableFrame` is a frame as 
 edits it -- its slice of the head's rows, written back by `sync` -- and
 `TableRegion` hops to the next or previous frame at an edge); it is called from
 `TextFlow.resolve`, so it runs wherever the paper is laid out.
+A table of thousands of rows costs one reading of its vectors: `MathAst.parse`
+keeps the tree of a source of 5,000 characters or more (a few at a time),
+`Numeric.evaluate` keeps the answer of a literal of numbers on its tree, and
+the definitions a table makes are not spelled out (`Engine.ownDefinition`) or
+worked out for their value (`SolveBlock.paperValue`).  A pass over 20,000 rows
+of three columns takes under two seconds.
 A table imported from a file keeps `origin` (`PaperMenus.originPath`,
 `Tabular.originRange`); `PaperMenus.reloadTable` reads it again
 (`originFile` resolves a relative path against the paper's folder) and

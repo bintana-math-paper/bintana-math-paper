@@ -12080,6 +12080,36 @@ class MathPaperTest extends Test {
         this.Eq(Tabular.paginate(small, 0).length, 0);
     }
 
+    /* A table of thousands of rows: its vectors are read once (the tree of a
+     * source that long is kept, a literal of numbers answers once, and a
+     * table's own definitions are not spelled out), and the answers are the
+     * same as a short table's -- negative cells included. */
+    testBigTable() {
+        const rows = [["t", "v"]];
+        let sum = 0;
+        for (let i = 0; i < 3000; i++) {
+            const v = (i % 7) - 3.5;
+            sum += v;
+            rows.push([String(i), String(v)]);
+        }
+        const document = Document.parse(JSON.stringify({ format: "bintana-mathpaper/1", regions: [
+            { type: "table", name: "big", header: true, rows: rows, page: 1, x: 48, y: 100, width: 200, height: 100 },
+            { type: "math", source: "mean(v) =" }, { type: "math", source: "big[3000, 2] =" },
+            { type: "math", source: "c := polyfit(t, v, 1)" }] }));
+        this.engine.evaluateDocument(document);
+        const math = document.regions.filter((r) => r.type === "math");
+        for (const region of math)
+            this.Eq(region.error, "", region.source);
+        const number = (text) => Number(text.replace("≈", "").split("−").join("-").trim());
+        this.Check(Math.abs(number(math[0].result) - sum / 3000) < 1e-3, math[0].result);
+        this.Eq(number(math[1].result), ((2999) % 7) - 3.5);
+        this.Eq(this.engine.columnValues("v").length, 3000);
+        /* the same source is the same tree, once */
+        const source = "[" + rows.slice(1).map((r) => r[1]).join("; ") + "]";
+        this.Check(MathAst.parse(source) === MathAst.parse(source), "a long source is read once");
+        this.Check(MathAst.parse("[1; 2]") !== MathAst.parse("[1; 2]"), "a short one is read afresh");
+    }
+
     testImportRaw() {
         const csv = Data.records('t;x;note\n0;1,5;"a; b"\n1;2,5\n\n');
         this.Eq(csv.separator, ";");

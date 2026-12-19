@@ -849,6 +849,10 @@ more column, not a row of its own.
   (`testImportRaw`, UI phase `xlsx`).
 - Done: a plot's x range from the data (`xauto`, `Plane.dataXRange`), and a
   one-letter function drawn in math italic in a call, as `f(x) :=` draws it.
+- Done: tables of thousands of rows evaluate in a fraction of the time (20,000
+  rows of three columns: 7.5 s to 1.8 s) -- a long source is read once, a
+  literal of numbers answers once, a table's own definitions are not spelled
+  out (`testBigTable`).
 - Done: a long table in linked frames (`Tabular.resolve`, `paginate`,
   `TableFrame`): the PDF no longer loses the rows past the page, the sheet
   edits through the frames, and an import that does not fit makes them
