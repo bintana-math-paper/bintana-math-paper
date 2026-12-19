@@ -11954,6 +11954,21 @@ class MathPaperTest extends Test {
         this.Check(File.Info(path).Size > 0, "the plot drew");
         File.Delete(path);
 
+        /* histograms in one plot share their bins; data is all inside the
+         * automatic y range, a constant line does not squeeze it */
+        this.math(document, "w := [10; 11; 12; 13]");
+        this.engine.evaluateDocument(document);
+        const shared = Plane.layout(480, 300, this.engine,
+            [{ kind: "histogram", data: "y", bins: 4 }, { kind: "histogram", data: "w" }], 0, 14, "", "", {});
+        const edges = (g) => g.fills.map((poly) => poly[0][0]);
+        this.Eq(JSON.stringify(edges(shared.geometry[0]).concat(edges(shared.geometry[1]))),
+                JSON.stringify([1, 4, 10]),
+                "one set of edges, from 1 to 13 in 4 bins: y in the first two, w in the last");
+        const boxes = Plane.layout(480, 300, this.engine,
+            [{ kind: "box", data: "w" }, { kind: "function", f: "11.5" }], 0, 3, "", "", {});
+        this.Check(boxes.box.y[0] < 10 && boxes.box.y[0] > 9.5 && boxes.box.y[1] > 13 && boxes.box.y[1] < 13.5,
+                   JSON.stringify(boxes.box.y));
+
         /* a plot's palette: kept when it is one, the curves take it in turn */
         const plot = Document.regionData({ type: "plot", curves: [{ kind: "function", f: "x" }], palette: "warm" });
         this.Eq(plot.palette, "warm");

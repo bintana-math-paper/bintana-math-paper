@@ -1134,7 +1134,9 @@ beside the exact solution; a **histogram** of a vector, with a number of
 bins or Sturges' (⌈log₂ n⌉ + 1); and a **box plot** of a vector at an x
 (the median, the quartiles as medians of the halves, whiskers to the
 furthest values within 1.5 IQR and the values past them as dots), so data
-in a table is drawn as the data region drew it.  `histogram(y, 8)` and
+in a table is drawn as the data region drew it.  Histograms in one plot
+share their bins, and an automatic y range holds every value of points,
+bars and boxes.  `histogram(y, 8)` and
 `box(y, 2)` pasted as a line are split the same way.  A whole line written as a function, as an
 exercise writes it -- `(cos(t), sin(2t)), 0 <= t <= 2pi`,
 `x^2 + 4y^2 = C, C = 1, 2, 4`, `field (2y - x, x) through (1, 0), (0, 1)`
