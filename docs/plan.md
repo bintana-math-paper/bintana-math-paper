@@ -855,6 +855,10 @@ more column, not a row of its own.
 - Done: data in 3D plots -- points of three vectors, a plane or quadratic
   fit drawn as its z = f(x, y) with residuals, the range from the data, and a
   table's Plot the columns in 3D (`testPlot3dData`, UI phase `plot3dData`).
+- Done: the LaTeX and MathML exports keep a table's alignment, rules, name
+  and cell looks (`Tabular.alignAt`, the sheet's rule) and describe the data
+  and fits of plots; a coloured run in LaTeX is xcolor's `RGB` model, 0 to
+  255, not `rgb`.
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
 says what the data region said.  (Holds.)

@@ -4175,6 +4175,23 @@ class MathPaperTest extends Test {
         this.Check(html.indexOf("<table") > 0 &&
                    html.indexOf("<th") > 0, "the table is HTML");
 
+        /* the exports keep what the sheet shows: each column's alignment, a
+         * cell's own and its look, the rules, and the table's name */
+        const looked = { type: "table", name: "lab", header: true, border: true,
+                         columns: [{}, { align: "right" }],
+                         rows: [["t", "v"], ["0", { text: "1.5", bold: true, color: "#ff0000" }],
+                                [{ text: "1", align: "center" }, "2.5"]] };
+        const tex = Latex.region(looked);
+        this.Check(tex.indexOf("\\begin{tabular}{|l|r|}") >= 0, tex);
+        this.Check(tex.indexOf("\\textcolor[RGB]{255,0,0}{\\textbf{1.5}}") >= 0, tex);
+        this.Check(tex.indexOf("\\multicolumn{1}{|c|}{1}") >= 0, "a cell aligned apart: " + tex);
+        this.Check(tex.indexOf("\\textit{lab}") >= 0, "the name");
+        const page = Mathml.region(looked);
+        this.Check(page.indexOf("text-align:right;font-weight:bold;color:#ff0000;") >= 0, page);
+        this.Check(page.indexOf("text-align:center;\">1<") >= 0, page);
+        this.Check(Mathml.region({ type: "table", border: false, rows: [["a"]] }).indexOf("border:1px") < 0,
+                   "no rules, none in the HTML");
+
         const png = Path.Join(Application.CacheDirectory,
                               "math-table-draw.png");
         Drawing.Save(png, 300, 80, (p, width, height) => {
@@ -6329,7 +6346,7 @@ class MathPaperTest extends Test {
         const formatsTex = Latex.document(formatsDocument);
         this.Check(formatsTex.indexOf("\\underline{under}") > 0, formatsTex);
         this.Check(formatsTex.indexOf("\\sout{gone}") > 0, formatsTex);
-        this.Check(formatsTex.indexOf("\\textcolor[rgb]{255,0,0}{red}") > 0,
+        this.Check(formatsTex.indexOf("\\textcolor[RGB]{255,0,0}{red}") > 0,
                    formatsTex);
         this.Check(formatsTex.indexOf("\\textsuperscript{2}") > 0, formatsTex);
         this.Check(formatsTex.indexOf("\\textsubscript{i}") > 0, formatsTex);
@@ -11993,6 +12010,16 @@ class MathPaperTest extends Test {
         const uneven = new Scene3D(Document.plot3dValue({ type: "plot3d",
             data: [{ x: "px", y: "[1; 2]", z: "pz" }] })).build();
         this.Check(uneven.errors.join("").indexOf("one length") >= 0, uneven.errors.join("; "));
+        /* the exports describe them, the fit by what it fitted */
+        const region3 = spec;
+        region3.scene = scene;
+        const described = Plot3D.describe(region3).join("\n");
+        this.Check(described.indexOf("S1: z = 1 + 2 x - y (plane fit of (px, py, pz), r² = 1.0000, with its residuals)") >= 0,
+                   described);
+        this.Check(described.indexOf("measured: points (px, py, pz), 9 of them, joined") >= 0, described);
+        this.Check(described.indexOf("(from the data)") >= 0, described);
+        this.Eq(Plot.heading({ curves: [{ kind: "points", x: "t", y: "v" }], xauto: true, xmin: 0, xmax: 1 }),
+                "(t, v) over the data's x range");
         const three = Tabular.plot3dOf({ type: "table", name: "lab", header: true,
                                          rows: [["a", "b", "c", "d"], ["0", "1", "2", "3"], ["1", "2", "3", "5"]] });
         this.Eq(JSON.stringify(three.data.map((d) => [d.x, d.y, d.z])), JSON.stringify([["a", "b", "c"], ["a", "b", "d"]]));

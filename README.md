@@ -749,7 +749,13 @@ solve-block and symbolic diagnostics are still being translated.  The
   conversion (**From LaTeX…**), **From MathML…**, and **Linear source…** to
   edit the source as text.  **Copy result as LaTeX** and **File > Export
   LaTeX** write a result from its tree: `6\,\mathrm{N}`,
-  `\frac{\sqrt{2}}{3}`.
+  `\frac{\sqrt{2}}{3}`.  A table exports as the sheet shows it, in LaTeX
+  and MathML alike: its name above it, each column's alignment (a cell
+  aligned apart is a `\multicolumn`), its rules, and each cell's bold,
+  italic, colour and background.  A plot exports as words: its curves, a fit
+  by its model, a 3D fit by the formula it found and its r², the data sets
+  and the range drawn -- "over the data's x range", or a 3D range "(from
+  the data)".
 - **Numeric solve blocks**: linear systems, weighted least squares, nonlinear
   systems with multiple roots, a line search for Newton/Gauss-Newton, optional
   guess and bounds, scalar definitions, a one-equation units fallback, and a
