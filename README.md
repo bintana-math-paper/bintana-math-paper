@@ -315,7 +315,7 @@ solve-block and symbolic diagnostics are still being translated.  The
   snaps by its visible outer edge (frame padding plus half the border's
   stroke width), so the border meets the guide instead of protruding past
   it; resizing any edge snaps it the same way to its margin, the other
-  regions' matching edges and the guides, and **Shift** resizes freely.  A region repeated
+  regions' matching edges and the guides, and **Shift** resizes freely (an image keeps its proportions unless Shift is held).  A region repeated
   on every page is a snap target on every page, and the status bar marks a
   selected repeated region.  **View > Guides**
   adds vertical/horizontal guides (in mm from the page edge), clears them and

@@ -509,6 +509,29 @@ export class SheetInput {
             if (guides.length)
                 form.snapGuides = { page: resize.page, guides: guides };
         }
+        /* An image keeps its proportions unless Shift is held: the width
+         * the pointer chose (the height, for a top or bottom grip) sets the
+         * other side, from the corner or edge opposite the grip, and the
+         * page and the smallest box bound it. */
+        if (region.type === "image" && !shift && resize.height > 0) {
+            const ratio = resize.width / resize.height;
+            const pageBox = form.pageSize();
+            const vertical = handle === "n" || handle === "s";
+            let w = vertical ? (bottom - top) * ratio : right - left;
+            const roomX = handle.indexOf("w") >= 0 ? right : pageBox.width - left;
+            const roomY = handle.indexOf("n") >= 0 ? bottom : pageBox.height - top;
+            w = Math.min(w, roomX, roomY * ratio);
+            w = Math.max(w, 80, minHeight * ratio);
+            const h = w / ratio;
+            if (handle.indexOf("w") >= 0)
+                left = right - w;
+            else
+                right = left + w;
+            if (handle.indexOf("n") >= 0)
+                top = bottom - h;
+            else
+                bottom = top + h;
+        }
         /* A resize keeps the box on its page: the left/top never goes above
          * zero and the right/bottom never past the sheet, whatever snap
          * setting or pointer position pulled the other edge. */

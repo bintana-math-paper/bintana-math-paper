@@ -1087,6 +1087,69 @@ function* phaseAlignMath(form) {
 
 /* Format > Borders and shading: per-side width and colour plus a fill on
  * the selected regions, from the menu and from the kept context menu. */
+/* An image resizes in proportion, from any grip, unless Shift is held. */
+function* phaseImageResize(form) {
+    const dot = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    const made = makeDocument("Image resize", [
+        { type: "image", data: dot, pixelWidth: 1, pixelHeight: 1,
+          crop: { x: 0, y: 0, width: 1, height: 1 }, alt: "dot",
+          page: 1, x: 100, y: 120, width: 200, height: 100 }
+    ]);
+    form.newDocument(made, scratchPath("image-resize.mpaper"));
+    yield;
+    yield* until(() => !form.timer && !form.runner.passJob);
+    const at = regionIndex(form, "image");
+    const region = form.file.document.regions[at];
+    form.pageSelection = at;
+    form.renderPageView();
+    yield;
+    check("the image starts at the box drawn",
+          region.width === 200 && region.height === 100,
+          JSON.stringify(Document.geometryOf(region)));
+    const zoom = form.sheetZoom();
+    const dragFrom = (name, dx, dy, shift) => {
+        const grip = SheetGeometry.sheetHandlePoints(form, at)
+            .find((g) => g.name === name);
+        form.PageCanvas_MouseDown(grip.x, grip.y, 1, false, false);
+        form.PageCanvas_MouseMove(grip.x + dx * zoom, grip.y + dy * zoom, 1,
+                                  false, shift === true);
+        form.PageCanvas_MouseUp(grip.x + dx * zoom, grip.y + dy * zoom, 1,
+                                false, shift === true);
+    };
+    const reset = () => {
+        region.x = 100; region.y = 120; region.width = 200; region.height = 100;
+        form.renderPageView();
+    };
+    dragFrom("se", 60, 5);
+    yield;
+    check("a corner keeps the image's proportions",
+          Math.abs(region.width / region.height - 2) < 0.03 &&
+          region.width > 240, region.width + "x" + region.height);
+    reset();
+    yield;
+    dragFrom("e", -80, 0);
+    yield;
+    check("a side grip scales the height with the width",
+          Math.abs(region.width / region.height - 2) < 0.03 &&
+          region.width < 130, region.width + "x" + region.height);
+    reset();
+    yield;
+    dragFrom("nw", -40, -10);
+    yield;
+    check("the top-left grip keeps the opposite corner fixed",
+          Math.abs(region.x + region.width - 300) < 1.5 &&
+          Math.abs(region.y + region.height - 220) < 1.5 &&
+          Math.abs(region.width / region.height - 2) < 0.03,
+          JSON.stringify([region.x, region.y, region.width, region.height]));
+    reset();
+    yield;
+    dragFrom("se", 60, 5, true);
+    yield;
+    check("Shift resizes freely",
+          Math.abs(region.width - 260) < 1.5 && Math.abs(region.height - 105) < 1.5,
+          region.width + "x" + region.height);
+}
+
 function* phaseFrame(form) {
     const path = scratchPath("frame.mpaper");
     form.newDocument(makeDocument("Frame test", [
@@ -4422,6 +4485,7 @@ const phases = [
     ["align", phaseAlign],
     ["alignMath", phaseAlignMath],
     ["frame", phaseFrame],
+    ["imageResize", phaseImageResize],
     ["regionTools", phaseRegionTools],
     ["regionStyles", phaseRegionStyles],
     ["tags", phaseTags],
