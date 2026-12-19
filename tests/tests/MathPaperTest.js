@@ -1689,7 +1689,7 @@ class MathPaperTest extends Test {
         this.Eq(number("xcalc ="), 40);
         this.Eq(number("ycalc ="), 30);
         const plots = document.regions.filter((r) => r.type === "plot");
-        this.Eq(plots.length, 4);
+        this.Eq(plots.length, 5);
         for (const plot of plots) {
             const layout = Plane.layout(480, 300, this.engine, plot.curves, plot.xmin, plot.xmax, "x", "y",
                                         Plot.regionOptions(plot));

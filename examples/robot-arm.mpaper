@@ -456,12 +456,104 @@
     },
     {
       "type": "text",
-      "source": "Now the other way round, the one robots actually need. We know where the hand must go. Which angles will do it? Here is the trick. Look at the shoulder, the elbow and the target: they are the corners of a triangle whose three sides we already know. **30** (the upper arm), **25** (the forearm) and **50** (the straight line to the target, our r).",
+      "source": "Now the other way round, the one robots actually need. We know where the hand must go. Which angles will do it? Look at the shoulder, the elbow and the target. They are the corners of a triangle whose three sides we already know: **30** (the upper arm), **25** (the forearm) and **50** (the straight line to the target, our r). That triangle has no square corner, so SOH-CAH-TOA cannot touch it yet. Let us build one.",
       "rich": true
     },
     {
       "type": "text",
-      "source": "That triangle has no square corner, but it has its own version of Pythagoras, the *law of cosines*, and it hands us the elbow bend directly:",
+      "source": "Tilt your head until the upper arm lies flat, pointing right. The forearm leaves the elbow at the bend angle, which we call **θ2**. The forearm is the slanted side of a small right triangle, so SOH and CAH tell us how far it goes in each direction: **along** the upper arm by L2 × cos(θ2), and **sideways** by L2 × sin(θ2).",
+      "rich": true
+    },
+    {
+      "type": "plot",
+      "height": 240,
+      "curves": [
+        {
+          "kind": "points",
+          "x": "[0; L1]",
+          "y": "[0; 0]",
+          "joined": true,
+          "name": "upper arm",
+          "color": "#1c71d8",
+          "width": 5
+        },
+        {
+          "kind": "points",
+          "x": "[L1; L1 + L2*cos(θ2)]",
+          "y": "[0; L2*sin(θ2)]",
+          "joined": true,
+          "name": "forearm, bent by θ2",
+          "color": "#e66100",
+          "width": 5
+        },
+        {
+          "kind": "points",
+          "x": "[L1; L1 + L2*cos(θ2)]",
+          "y": "[0; 0]",
+          "joined": true,
+          "name": "along: L2 cos θ2",
+          "color": "#26a269",
+          "width": 3,
+          "style": "dashed"
+        },
+        {
+          "kind": "points",
+          "x": "[L1 + L2*cos(θ2); L1 + L2*cos(θ2)]",
+          "y": "[0; L2*sin(θ2)]",
+          "joined": true,
+          "name": "sideways: L2 sin θ2",
+          "color": "#5e5c64",
+          "width": 3,
+          "style": "dashed"
+        },
+        {
+          "kind": "points",
+          "x": "[0; L1 + L2*cos(θ2)]",
+          "y": "[0; L2*sin(θ2)]",
+          "joined": true,
+          "name": "distance to the target, r",
+          "color": "#c01c28",
+          "width": 3
+        }
+      ],
+      "legend": "top-right",
+      "equal": true,
+      "xmin": -8,
+      "xmax": 62,
+      "ymin": -6,
+      "ymax": 26,
+      "xlabel": "along the upper arm (cm)",
+      "ylabel": "sideways (cm)"
+    },
+    {
+      "type": "text",
+      "source": "The arm with its upper arm laid flat. The forearm's “along” and “sideways” steps close a right triangle with the straight line r to the target.",
+      "style": "caption",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "Now look at the **big** right triangle from the shoulder to the hand. Its flat side is the whole upper arm plus the forearm's “along” step, **L1 + L2 cos(θ2)**. Its upright side is the “sideways” step, **L2 sin(θ2)**. Its slanted side is r. Pythagoras says that the slanted side squared is the sum of the other two squared:",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "$r^2 = (L1 + L2*cos(θ2))^2 + (L2*sin(θ2))^2$",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "Multiply the brackets out. The cross term is 2 · L1 · L2 · cos(θ2). The two squares that carry L2 combine into L2² (cos² + sin²), and for any angle cos² + sin² is exactly 1, because it is Pythagoras again on a triangle with hypotenuse 1. What is left is a tidy rule:",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "$r^2 = L1^2 + L2^2 + 2*L1*L2*cos(θ2)$",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "Now ask the rule for the bend. Move everything except the cosine to the other side:",
       "rich": true
     },
     {
@@ -475,6 +567,11 @@
     {
       "type": "math",
       "source": "θ2 rad to ° ="
+    },
+    {
+      "type": "text",
+      "source": "Engineers call that rule the *law of cosines*. You have just derived it from nothing more than SOH-CAH-TOA and Pythagoras.",
+      "rich": true
     },
     {
       "type": "text",

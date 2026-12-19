@@ -4256,7 +4256,7 @@
       "linear": "[25; 40; 1.7101]",
       "source": "hy ="
     },
-    "examples/robot-arm.mpaper#41": {
+    "examples/robot-arm.mpaper#48": {
       "result": "0.65",
       "error": "",
       "linear": "0.65",
@@ -4266,7 +4266,7 @@
       },
       "source": "c2 := (r^2 - L1^2 - L2^2)/(2*L1*L2)"
     },
-    "examples/robot-arm.mpaper#42": {
+    "examples/robot-arm.mpaper#49": {
       "result": "0.86321",
       "error": "",
       "linear": "0.86321",
@@ -4276,7 +4276,7 @@
       },
       "source": "θ2 := acos(c2)"
     },
-    "examples/robot-arm.mpaper#43": {
+    "examples/robot-arm.mpaper#50": {
       "result": "49.458°",
       "error": "",
       "linear": "49.458 °",
@@ -4286,7 +4286,7 @@
       },
       "source": "θ2 rad to ° ="
     },
-    "examples/robot-arm.mpaper#45": {
+    "examples/robot-arm.mpaper#53": {
       "result": "0.38976",
       "error": "",
       "linear": "0.38976",
@@ -4296,7 +4296,7 @@
       },
       "source": "β := atan2(L2*sin(θ2), L1 + L2*cos(θ2))"
     },
-    "examples/robot-arm.mpaper#46": {
+    "examples/robot-arm.mpaper#54": {
       "result": "0.25374",
       "error": "",
       "linear": "0.25374",
@@ -4306,7 +4306,7 @@
       },
       "source": "θ1 := α - β"
     },
-    "examples/robot-arm.mpaper#47": {
+    "examples/robot-arm.mpaper#55": {
       "result": "14.538°",
       "error": "",
       "linear": "14.538 °",
@@ -4316,7 +4316,7 @@
       },
       "source": "θ1 rad to ° ="
     },
-    "examples/robot-arm.mpaper#50": {
+    "examples/robot-arm.mpaper#58": {
       "result": "1.0333",
       "error": "",
       "linear": "1.0333",
@@ -4326,7 +4326,7 @@
       },
       "source": "θ1b := α + β"
     },
-    "examples/robot-arm.mpaper#51": {
+    "examples/robot-arm.mpaper#59": {
       "result": "59.202°",
       "error": "",
       "linear": "59.202 °",
@@ -4336,7 +4336,7 @@
       },
       "source": "θ1b rad to ° ="
     },
-    "examples/robot-arm.mpaper#56": {
+    "examples/robot-arm.mpaper#64": {
       "result": "40",
       "error": "",
       "linear": "40",
@@ -4346,7 +4346,7 @@
       },
       "source": "xcalc := L1*cos(θ1) + L2*cos(θ1 + θ2)"
     },
-    "examples/robot-arm.mpaper#57": {
+    "examples/robot-arm.mpaper#65": {
       "result": "30",
       "error": "",
       "linear": "30",
@@ -4356,7 +4356,7 @@
       },
       "source": "ycalc := L1*sin(θ1) + L2*sin(θ1 + θ2)"
     },
-    "examples/robot-arm.mpaper#58": {
+    "examples/robot-arm.mpaper#66": {
       "result": "40",
       "error": "",
       "linear": "40",
@@ -4366,7 +4366,7 @@
       },
       "source": "xcalc ="
     },
-    "examples/robot-arm.mpaper#59": {
+    "examples/robot-arm.mpaper#67": {
       "result": "30",
       "error": "",
       "linear": "30",
@@ -4376,7 +4376,7 @@
       },
       "source": "ycalc ="
     },
-    "examples/robot-arm.mpaper#63": {
+    "examples/robot-arm.mpaper#71": {
       "result": "55",
       "error": "",
       "linear": "55",
@@ -4386,7 +4386,7 @@
       },
       "source": "L1 + L2 ="
     },
-    "examples/robot-arm.mpaper#64": {
+    "examples/robot-arm.mpaper#72": {
       "result": "5",
       "error": "",
       "linear": "5",
