@@ -1141,6 +1141,30 @@
                             "AccessibleName": "Plot legend position",
                             "Width": 130
                           }
+                        },
+                        {
+                          "type": "Label",
+                          "name": "PaletteLabel",
+                          "properties": {
+                            "Text": "Colors",
+                            "VAlign": "Center"
+                          }
+                        },
+                        {
+                          "type": "ComboBox",
+                          "name": "PaletteList",
+                          "properties": {
+                            "Items": [
+                              "Default",
+                              "Warm",
+                              "Cool",
+                              "Gray"
+                            ],
+                            "Index": 0,
+                            "HExpand": true,
+                            "AccessibleName": "Plot colors",
+                            "Width": 130
+                          }
                         }
                       ]
                     },

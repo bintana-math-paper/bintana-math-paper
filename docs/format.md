@@ -414,6 +414,7 @@ right column.  It is display-only; MathML export marks the table with
 | `equal` | boolean | absent | `true`: the same scale on both axes |
 | `xlabel`, `ylabel` | string | `""` | axis labels; with no `ylabel` a plot of functions alone is labelled with the first one |
 | `legend` | string | `"none"` | `top-left`, `top-right`, `bottom-left`, `bottom-right` or `none` |
+| `palette` | string | absent | the colours the curves take in turn: `warm`, `cool` or `mono` (absent: the default); a curve's own `color` wins |
 
 The kinds and their pieces, every string one formula, one line of the
 paper's source as a math region or `$…$` in prose keeps it, and a list of

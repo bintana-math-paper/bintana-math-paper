@@ -41,6 +41,7 @@ class PlotRegion extends Component {
                           .indexOf(data.legend || "none");
         if (LegendPos.Index < 0)
             LegendPos.Index = 4;
+        PaletteList.Index = Math.max(0, PlotRegion.palettes.indexOf(data.palette || ""));
         const variable = data.xname || "x";
         FromLabel.Text = Locale.Text("{0} range", variable);
         XLabel.Placeholder = Locale.Text(
@@ -516,6 +517,7 @@ class PlotRegion extends Component {
     }
 
     LegendPos_Select()   { this.styleChanged(); }
+    PaletteList_Select() { this.styleChanged(); }
 
     styleChanged() {
         if (!this.data)
@@ -523,6 +525,10 @@ class PlotRegion extends Component {
         this.data.legend = ["top-left", "top-right", "bottom-left",
                             "bottom-right", "none"]
                            [LegendPos.Index || 0] || "none";
+        if (PaletteList.Index > 0)
+            this.data.palette = PlotRegion.palettes[PaletteList.Index];
+        else
+            delete this.data.palette;
         Canvas.Redraw();
         if (this.onChange)
             this.onChange();
@@ -704,6 +710,8 @@ class PlotRegion extends Component {
 
 /* the line choices of a curve, by combo index (colour 0 is automatic) */
 PlotRegion.styles = ["solid", "dashed", "dotted"];
+/* the plot's colours, by the Colors list's index */
+PlotRegion.palettes = ["", "warm", "cool", "mono"];
 /* The kinds of the Kind and Add… lists, in their order. */
 PlotRegion.kinds = ["function", "function-y", "parametric", "polar", "implicit",
                     "family", "region", "field", "points", "histogram", "box"];

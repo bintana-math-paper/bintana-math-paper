@@ -4576,6 +4576,13 @@ function* phasePlot2d(form) {
           region().curves[3].kind === "box" && region().curves[3].at === "2",
           JSON.stringify(region().curves[3]));
     view.BtnRemoveCurve.Click();
+    /* the plot's colours */
+    view.PaletteList.Index = 2;
+    view.PaletteList.Emit("Select");
+    eq("Colors gives the plot a palette", region().palette, "cool");
+    view.PaletteList.Index = 0;
+    view.PaletteList.Emit("Select");
+    eq("and Default takes it away", region().palette, undefined);
     const cancel = buttonWithText(dlg, "Cancel");
     if (cancel) cancel.Click();
     yield* backTo(form);

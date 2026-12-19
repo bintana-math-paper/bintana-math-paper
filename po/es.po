@@ -7771,3 +7771,12 @@ msgstr "{0} no tiene números"
 
 msgid "a box plot stands at a number, not {0}"
 msgstr "un diagrama de caja va en un número, no en {0}"
+
+msgid "Colors"
+msgstr "Colores"
+
+msgid "Gray"
+msgstr "Grises"
+
+msgid "Plot colors"
+msgstr "Colores del gráfico"

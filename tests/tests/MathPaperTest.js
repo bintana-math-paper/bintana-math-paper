@@ -11953,6 +11953,14 @@ class MathPaperTest extends Test {
                       0, 6, 240, "y", "count", {}));
         this.Check(File.Info(path).Size > 0, "the plot drew");
         File.Delete(path);
+
+        /* a plot's palette: kept when it is one, the curves take it in turn */
+        const plot = Document.regionData({ type: "plot", curves: [{ kind: "function", f: "x" }], palette: "warm" });
+        this.Eq(plot.palette, "warm");
+        this.Eq(Document.regionData({ type: "plot", curves: [], palette: "pink" }).palette, undefined);
+        this.Eq(Plot.palette({ Dark: false }, "warm")[0], "#e01b24");
+        this.Eq(Plot.palette({ Dark: true }, "nothing")[0], "#78aeed", "an unknown palette is the default");
+        this.Eq(Plot.lineOf(Plot.regionOptions(plot), 1, Plot.palette({ Dark: false }, "mono")).color, "#77767b");
     }
 
     testImportRaw() {
