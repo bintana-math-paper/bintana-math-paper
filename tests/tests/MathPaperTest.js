@@ -1672,6 +1672,28 @@ class MathPaperTest extends Test {
     /* examples/robot-arm.mpaper: a magazine-style tutorial whose figures are
      * plots of the paper's own numbers; every formula evaluates, the two
      * postures reach the target, and every figure draws. */
+    /* A frame reaches outside its content box: the flow keeps the border
+     * box between the margins and clear of the regions around it. */
+    testFramedRegionsFlow() {
+        const frame = { fill: "#eeeeee", padding: 9,
+                        left: { width: 4, color: "#1c71d8" } };
+        const text = (source, framed) => ({
+            type: "text", source: source, ...(framed ? { frame: frame } : {}) });
+        const document = Document.parse(JSON.stringify({
+            format: "bintana-mathpaper/1", title: "t",
+            margins: { top: 56, right: 48, bottom: 48, left: 48 },
+            regions: [text("one", true), text("two", true), text("three", false)] }));
+        Document.placeFlow(document);
+        const [a, b, c] = document.regions.map((r) => Document.geometryOf(r));
+        const margins = Document.marginsOf(document);
+        const page = Document.pageOf(document);
+        this.Check(a.x - 9 >= margins.left, "the border starts at the margin");
+        this.Check(a.x + a.width + 9 <= page.width - margins.right,
+                   "the border ends at the margin");
+        this.Check(a.y + a.height + 9 < b.y - 9, "framed regions do not overlap");
+        this.Check(b.y + b.height + 9 < c.y, "the next region clears the border");
+    }
+
     testRobotArmExample() {
         const path = Path.Join(Application.Directory, "..", "examples", "robot-arm.mpaper");
         const document = Document.parse(File.Load(path));

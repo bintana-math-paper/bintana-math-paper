@@ -213,7 +213,10 @@ normalises them to `#rrggbb`.  Padding alone without a fill or any side is
 not a frame and is dropped.  The frame is saved and cloned with the region
 but is display-only: it never changes evaluation, the result cache or
 whether a result is stale.  The sheet and the PDF draw the fill under the
-content and the border lines over it, expanded by `padding`.  **Format >
+content and the border lines over it, expanded by `padding`.  A paper
+with no geometry (placed by flow) keeps that whole border box between the
+margins and clear of its neighbours: the content gets the room left inside.
+**Format >
 Borders and shading…** (**Ctrl+Shift+B**) and the region's context menu edit
 the frame of the selected regions with a **live preview on the sheet**:
 Cancel restores the previous frames, OK keeps one undo step, and presets
