@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A file dropped on the sheet: a table is placed, a paper is opened.
+# A file dropped on the sheet: a table is imported raw, a paper is opened.
 #
 # The app's `--drop=<path>` hands the same paths as the desktop drop does
 # (FileDrop), so the test does not need a file manager.
@@ -68,14 +68,16 @@ if ! xdotool search --name "Math Papper" >/dev/null 2>&1; then
     cat "$TMP/app.log" >&2 || true
     exit 1
 fi
+# the import dialog: Enter imports the whole sheet as a table
+xdotool key --clearmodifiers Return; sleep 1.5
 save
-if ! grep -q '"type": "data"' "$PAPER"; then
-    echo "drop: the CSV did not become a data region" >&2
+if ! grep -q '"type": "table"' "$PAPER"; then
+    echo "drop: the CSV did not become a table" >&2
     cat "$PAPER" >&2
     exit 1
 fi
-if ! grep -q '1,5; 2' "$PAPER"; then
-    echo "drop: the table lost the dropped text" >&2
+if ! grep -q '"1,5"' "$PAPER"; then
+    echo "drop: the table lost the dropped cells as written" >&2
     cat "$PAPER" >&2
     exit 1
 fi

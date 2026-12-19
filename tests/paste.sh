@@ -2,7 +2,7 @@
 # Paste a table and a picture on the sheet.
 #
 # The clipboard is filled with xclip: first a semicolon table, then a PNG.
-# Ctrl+V on the sheet makes the first a data region and the second an image.
+# Ctrl+V on the sheet imports the first as a table and makes the second an image.
 #
 #   ./tests/paste.sh
 set -euo pipefail
@@ -75,9 +75,11 @@ fi
 printf 'x; y\n1,5; 2\n2,5; 5\n' | xclip -selection clipboard
 xdotool mousemove 700 308 click 1; sleep 0.5
 xdotool key --clearmodifiers ctrl+v; sleep 1.5
+# the import dialog: Enter imports it as a table
+xdotool key --clearmodifiers Return; sleep 1.5
 save
-if ! grep -q '"type": "data"' "$PAPER"; then
-    echo "paste: the table did not become a data region" >&2
+if ! grep -q '"type": "table"' "$PAPER"; then
+    echo "paste: the table did not become a table region" >&2
     cat "$PAPER" >&2
     exit 1
 fi

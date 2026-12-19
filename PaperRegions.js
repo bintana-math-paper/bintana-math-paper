@@ -548,8 +548,8 @@ export class PaperRegions {
                               ? "" : text);
         if (!source.trim())
             return false;
-        const table = Data.parse(source.split("\t").join(","));
-        return table.headers.length > 1 && table.rows.length > 0;
+        const rows = Data.records(source).rows;
+        return rows.length > 1 && Tabular.columns(rows) > 1;
     }
 
     static pasteTextPayload(form, text) {
@@ -561,9 +561,7 @@ export class PaperRegions {
         }
         if (!regions || !regions.length) {
             if (form.looksLikeTable(text)) {
-                form.insertDataSource(text.split("\t").join(","),
-                                      form.pastePoint(), "Paste a table");
-                form.Status.Text = Locale.Text("Pasted a table");
+                form.importText(text, form.pastePoint());
                 return;
             }
             form.Status.Text = Locale.Text("The clipboard does not hold a Math Papper region");

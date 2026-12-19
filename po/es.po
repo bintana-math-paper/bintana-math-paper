@@ -7472,3 +7472,68 @@ msgstr "ninguno: la tabla solo se muestra"
 
 msgid "{0} is not a name the paper can use."
 msgstr "{0} no es un nombre que el papel pueda usar."
+
+msgid "A matrix needs a name."
+msgstr "Una matriz necesita un nombre."
+
+msgid "A matrix of numbers"
+msgstr "Una matriz de números"
+
+msgid "A table"
+msgstr "Una tabla"
+
+msgid "Drag over the cells to choose the range, or write it; every cell comes in as it is written."
+msgstr "Arrastre sobre las celdas para elegir el rango, o escríbalo; cada celda entra tal como está escrita."
+
+msgid "Every cell"
+msgstr "Todas las celdas"
+
+msgid "Import a table"
+msgstr "Importar una tabla"
+
+msgid "Import a table…"
+msgstr "Importar una tabla…"
+
+msgid "Import as"
+msgstr "Importar como"
+
+msgid "Imported the matrix {0}"
+msgstr "Se importó la matriz {0}"
+
+msgid "Sheet"
+msgstr "Hoja"
+
+msgid "Tables and workbooks"
+msgstr "Tablas y libros"
+
+msgid "The cells of the file"
+msgstr "Las celdas del archivo"
+
+msgid "The clipboard"
+msgstr "El portapapeles"
+
+msgid "The first row of the range names the columns"
+msgstr "La primera fila del rango nombra las columnas"
+
+msgid "The first {0} of {1} rows are shown; a written range reaches every one."
+msgstr "Se muestran las primeras {0} de {1} filas; un rango escrito llega a todas."
+
+msgid "There are no cells to import."
+msgstr "No hay celdas para importar."
+
+msgid "a matrix takes numbers only, and cell {0} is \"{1}\""
+msgstr "una matriz admite solo números, y la celda {0} es \"{1}\""
+
+msgid "the range is empty"
+msgstr "el rango está vacío"
+
+msgid "{0} is no range of this sheet, which has {1} rows and columns A to {2}"
+msgstr "{0} no es un rango de esta hoja, que tiene {1} filas y columnas de A a {2}"
+
+msgid "{0} rows × {1} columns"
+msgstr "{0} filas × {1} columnas"
+
+msgid "Imported a table of {0} row"
+msgid_plural "Imported a table of {0} rows"
+msgstr[0] "Se importó una tabla de {0} fila"
+msgstr[1] "Se importó una tabla de {0} filas"

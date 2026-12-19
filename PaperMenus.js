@@ -344,12 +344,8 @@ export class PaperMenus {
                 form.insertImage(path, point);
                 continue;
             }
-            if (["csv", "tsv", "txt"].indexOf(ext) >= 0) {
-                form.insertDataFile(path, point);
-                continue;
-            }
-            if (ext === "xlsx") {
-                form.importXlsx(path, point);
+            if (["csv", "tsv", "txt", "xlsx"].indexOf(ext) >= 0) {
+                form.importFile(path, point);
                 continue;
             }
             Message.Warning("This file is not a paper, a table, a spreadsheet or an image: {0}",
@@ -357,154 +353,93 @@ export class PaperMenus {
         }
     }
 
-    /* An `.xlsx` becomes the CSV source of a data region: the first row is
-     * the header, every row padded to the sheet's width.  A workbook with
-     * several sheets asks which one. */
-    static importXlsx(form, path, point) {
+    /* A CSV, TSV or `.xlsx` into the paper, raw: the import dialog shows
+     * its cells (a workbook's sheets to choose from) and brings a range in
+     * as a table or a matrix (`importRegion`). */
+    static importFile(form, path, point) {
         if (!form.canEdit())
             return;
+        let source;
         try {
-            if (typeof Xlsx === "undefined" || !Xlsx.Available)
-                throw new Error("this build of Bintana has no libxml2, " +
-                                "which reading a workbook needs");
-            const names = Xlsx.Sheets(path);
-            if (!names.length) {
-                form.Status.Text = Locale.Text("The workbook has no sheets");
-                return;
+            if (Path.Extension(path).toLowerCase() === "xlsx") {
+                if (typeof Xlsx === "undefined" || !Xlsx.Available)
+                    throw new Error("this build of Bintana has no libxml2, " +
+                                    "which reading a workbook needs");
+                const names = Xlsx.Sheets(path);
+                if (!names.length) {
+                    form.Status.Text = Locale.Text("The workbook has no sheets");
+                    return;
+                }
+                source = { title: Path.Name(path), sheets: names,
+                           read: (which) => PaperMenus.sheetRows(path, which) };
+            } else {
+                const rows = Data.records(File.Load(path)).rows;
+                source = { title: Path.Name(path), sheets: [], read: () => rows };
             }
-            if (names.length === 1)
-                form.readXlsxSheet(path, 0, point);
-            else
-                form.chooseXlsxSheet(path, names, point);
         } catch (error) {
-            Message.Error("Could not read {0}: {1}", Path.Name(path),
-                          error.message);
+            Message.Error("Could not read {0}: {1}", Path.Name(path), error.message);
+            return;
         }
+        ImportForm.open(source, (result) =>
+            PaperMenus.importRegion(form, result, point, "Import a table"));
     }
 
-    static readXlsxSheet(form, path, which, point) {
+    /* A sheet's cells as rows of strings, every row as it is. */
+    static sheetRows(path, which) {
+        return Tabular.sheetRows(Xlsx.ReadSheet(path, which, {
+            MaxRows: 5000, MaxColumns: 100, FillMerges: true
+        }));
+    }
+
+    /* Cells copied from a spreadsheet or a CSV, through the same dialog. */
+    static importText(form, text, point) {
         if (!form.canEdit())
             return;
-        try {
-            const sheet = Xlsx.ReadSheet(path, which, {
-                MaxRows: 5000, MaxColumns: 100, FillMerges: true
-            });
-            const text = Data.sheetCsv(sheet);
-            if (!text) {
-                form.Status.Text = Locale.Text("The sheet is empty");
-                return;
-            }
-            form.insertDataSource(text, point, "Import a spreadsheet");
-            let done = Locale.Plural(
-                "Imported {1} · {0} row", "Imported {1} · {0} rows",
-                sheet.Rows.length, sheet.Name);
-            if (sheet.Truncated)
-                done = Locale.Text("{0} (the first 5000)", done);
-            form.Status.Text = done;
-        } catch (error) {
-            Message.Error("Could not read the sheet: {0}", error.message);
-        }
+        const rows = Data.records(text).rows;
+        ImportForm.open({ title: Locale.Text("The clipboard"), sheets: [], read: () => rows },
+                        (result) => PaperMenus.importRegion(form, result, point, "Paste a table"));
     }
 
-    static chooseXlsxSheet(form, path, names, point) {
-        const dlg = new Form();
-        dlg.Text = Locale.Text("Import a spreadsheet");
-        dlg.Modal = true;
-        dlg.Width = 440;
-        dlg.Height = 200;
-        const panel = new Panel();
-        panel.X = 0;
-        panel.Y = 0;
-        panel.Width = 440;
-        panel.Height = 200;
-        panel.Arrangement = "Vertical";
-        panel.Spacing = 8;
-        panel.Margin = 12;
-        panel.HAlign = "Fill";
-        const label = new Label();
-        label.Text = Locale.Text("Sheet from {0}", Path.Name(path));
-        label.Wrap = true;
-        label.HAlign = "Fill";
-        panel.Add(label);
-        const combo = new ComboBox();
-        combo.Items = names;
-        combo.Index = 0;
-        combo.HExpand = true;
-        panel.Add(combo);
-        const row = new Panel();
-        row.Arrangement = "Horizontal";
-        row.Spacing = 8;
-        row.HAlign = "End";
-        const cancel = new Button();
-        cancel.Text = Locale.Text("Cancel");
-        cancel.Width = 100;
-        cancel.Height = 32;
-        cancel.Cancel = true;
-        cancel.On("Click", () => dlg.Close());
-        row.Add(cancel);
-        const ok = new Button();
-        ok.Text = Locale.Text("Import");
-        ok.Width = 100;
-        ok.Height = 32;
-        ok.On("Click", () => {
-            const index = combo.Index;
-            dlg.Close();
-            form.readXlsxSheet(path, index, point);
-        });
-        row.Add(ok);
-        panel.Add(row);
-        dlg.Add(panel);
-        dlg.Show();
-    }
-
-    static insertDataFile(form, path, point) {
-        if (!form.canEdit()) return;
-        try {
-            let text = File.Load(path);
-            if (Path.Extension(path).toLowerCase() === "tsv")
-                text = text.split("\t").join(",");
-            form.insertDataSource(text, point, "Drop a data file");
-            form.Status.Text = Locale.Text("Dropped {0}", Path.Name(path));
-        } catch (error) {
-            Message.Error("Could not insert {0}: {1}", path, error.message);
-        }
-    }
-
-    static insertDataSource(form, text, point, label) {
+    /* What the import dialog answered, on the sheet: a table region (its
+     * cells raw, the first row naming the columns when asked, a name when
+     * given) or a math region defining the matrix. */
+    static importRegion(form, result, point, label) {
         const page = form.pageSize();
         const margins = form.pageMargins();
-        const width = page.width - margins.left - margins.right;
-        const height = 280;
-        const table = Data.parse(text);
-        const data = {
-            type: "data", source: text, xcolumn: "", ycolumn: "",
-            chart: "scatter", degree: 1, bins: 0,
-            model: "polynomial", palette: "default", band: "none"
-        };
-        if (table.headers.length >= 2) {
-            data.xcolumn = table.headers[0];
-            data.ycolumn = table.headers[1];
-        } else if (table.headers.length) {
-            data.xcolumn = table.headers[0];
+        let region;
+        if (result.as === "matrix") {
+            region = { type: "math", source: result.source };
+        } else {
+            region = Tabular.value({ type: "table", rows: result.rows, header: result.header,
+                                     name: result.name || undefined });
+            const width = page.width - margins.left - margins.right;
+            region.width = width;
+            region.height = Tabular.height(region, width, form.file.document.textStyles);
         }
         if (point) {
-            data.page = point.page;
-            data.x = Math.max(0, Math.min(page.width - width, point.x));
-            data.y = Math.max(0, Math.min(page.height - height, point.y));
-            data.width = width;
-            data.height = height;
+            region.page = point.page;
+            region.x = Math.max(0, Math.min(page.width - (region.width || 200), point.x));
+            region.y = Math.max(0, point.y);
+            if (!region.width) {
+                region.width = page.width - margins.left - margins.right;
+                region.height = 30;
+            }
         }
-        form.file.document.regions.push(data);
+        form.file.document.regions.push(region);
         if (!point)
-            form.placeNewRegion(data);
+            form.placeNewRegion(region);
         form.rebuild();
         form.recalculate();
         form.file.dirty = true;
         form.commit(label);
-        const at = form.file.document.regions.indexOf(data);
+        const at = form.file.document.regions.indexOf(region);
         form.pageSelection = at;
         form.renderPageView();
         form.revealRegion(at);
+        form.Status.Text = result.as === "matrix"
+            ? Locale.Text("Imported the matrix {0}", result.name)
+            : Locale.Plural("Imported a table of {0} row", "Imported a table of {0} rows",
+                            result.rows.length);
     }
 
     static insertImage(form, path, point) {

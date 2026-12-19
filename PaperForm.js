@@ -1653,20 +1653,11 @@ class PaperForm extends Form {
     dropFiles(paths, point) {
         return PaperMenus.dropFiles(this, paths, point);
     }
-    importXlsx(path, point) {
-        return PaperMenus.importXlsx(this, path, point);
+    importFile(path, point) {
+        return PaperMenus.importFile(this, path, point);
     }
-    readXlsxSheet(path, which, point) {
-        return PaperMenus.readXlsxSheet(this, path, which, point);
-    }
-    chooseXlsxSheet(path, names, point) {
-        return PaperMenus.chooseXlsxSheet(this, path, names, point);
-    }
-    insertDataFile(path, point) {
-        return PaperMenus.insertDataFile(this, path, point);
-    }
-    insertDataSource(text, point, label) {
-        return PaperMenus.insertDataSource(this, text, point, label);
+    importText(text, point) {
+        return PaperMenus.importText(this, text, point);
     }
     insertImage(path, point) {
         return PaperMenus.insertImage(this, path, point);
@@ -2535,10 +2526,10 @@ class PaperForm extends Form {
     }
 
     MnuFileImport_Click() {
-        Dialog.OpenFile("Import a spreadsheet",
-                        { Filters: [["Excel workbook", "*.xlsx"],
+        Dialog.OpenFile("Import a table",
+                        { Filters: [["Tables and workbooks", "*.csv *.tsv *.txt *.xlsx"],
                                     ["All files", "*"]] },
-                        (path) => this.importXlsx(path));
+                        (path) => this.importFile(path));
     }
 
     BtnSave_Click() {

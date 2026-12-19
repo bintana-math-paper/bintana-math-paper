@@ -53,6 +53,7 @@
     "SeparatorRegion.js",
     "TableRegion.js",
     "TableForm.js",
+    "ImportForm.js",
     "RegionFormatForm.js",
     "ImageRegion.js",
     "ImageForm.js",

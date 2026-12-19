@@ -22,6 +22,7 @@ Read, in this order, before changing anything:
 | `MathField.js` | the 2D editor as a dialog's formula field, and `MathTools`, one bar of tools for several (the plot dialogs) |
 | `TextRegion.form`, `TextRegion.js` | prose, edited on its own drawing of the page |
 | `TableRegion.form`, `TableRegion.js`, `TableForm` | a table, edited on the sheet like a spreadsheet (`lib/mathpaper/TableEdit.js`), and its settings: a name makes it part of the paper |
+| `ImportForm.form`, `ImportForm.js` | File > Import a table…, a dropped CSV/TSV/xlsx and pasted cells: a range of the raw cells into a table or a matrix |
 | `InsertFunctionForm`, `InsertUnitForm` | Insert > Function and Unit, over `lib/mathpaper/Catalog.js`; Insert > Unit keeps the person's own units (`UnitForm`) |
 | `PreferencesForm`, `ShortcutsForm` | Edit > Preferences (kept in `Settings`) and Help > Keyboard shortcuts |
 | `DataRegion.form`, `DataRegion.js` | CSV table, summary and scatter |

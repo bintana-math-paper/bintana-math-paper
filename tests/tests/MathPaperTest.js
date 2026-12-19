@@ -3308,8 +3308,8 @@ class MathPaperTest extends Test {
 
     /* A data table as an Excel sheet: an identifier with a leading zero
      * stays text, a numeric column becomes numbers. */
-    /* A workbook read back, and its first sheet as the CSV of a data region:
-     * padded to its width, commas quoted. */
+    /* A workbook read back, and its first sheet as the import dialog reads
+     * it: every cell as the workbook has it. */
     testXlsxImport() {
         const path = Path.Join(Application.CacheDirectory,
                                "math-xlsx-import.xlsx");
@@ -3319,11 +3319,11 @@ class MathPaperTest extends Test {
         const sheets = Xlsx.Read(path);
         this.Eq(sheets.length, 1);
         this.Eq(sheets[0].Name, "Data");
-        const csv = Data.sheetCsv(sheets[0]);
-        this.Eq(csv, "x,y,note\n1,2,a\n3,4,\n\"5,0\",true,\n");
-        const table = Data.parse(csv);
-        this.Eq(table.headers.join(","), "x,y,note");
-        this.Eq(table.rows.length, 3);
+        const rows = Tabular.sheetRows(sheets[0]);
+        this.Eq(rows[0].join("|"), "x|y|note");
+        this.Eq(rows[3].slice(0, 2).join("|"), "5,0|true", "a cell as it was written");
+        this.Eq(JSON.stringify(Tabular.cut(rows, { top: 2, left: 0, bottom: 2, right: 2 })),
+                JSON.stringify([["3", "4", ""]]), "a short row is padded when it is cut");
         File.Delete(path);
     }
 
@@ -12213,6 +12213,40 @@ class MathPaperTest extends Test {
         e.clear();
         this.Eq(region.rows.every((r) => r.every((c) => Tabular.text(c) === "")), true, "Delete empties");
         this.Eq(Tabular.look(region.rows[0][0]).background, "#ffeeaa", "the looks stay");
+    }
+
+    /* Importing is raw: the cells as written (a quoted comma, a decimal
+     * comma, a short row padded), a range in a spreadsheet's words, and a
+     * matrix only from numbers. */
+    testImportRaw() {
+        const csv = Data.records('t;x;note\n0;1,5;"a; b"\n1;2,5\n\n');
+        this.Eq(csv.separator, ";");
+        this.Eq(JSON.stringify(csv.rows), JSON.stringify([["t", "x", "note"], ["0", "1,5", "a; b"], ["1", "2,5"]]),
+                "nothing read into the cells");
+        this.Eq(Data.records("a\tb\n1\t2").separator, "\t", "a tab is a TSV");
+        this.Eq(Data.parse('t;x\n0;1,5').rows[0][1], "1.5", "the data region still reads a decimal comma");
+        this.Eq(Tabular.columnName(0) + Tabular.columnName(25) + Tabular.columnName(26) + Tabular.columnName(701),
+                "AZAAZZ");
+        this.Eq(Tabular.columnIndex("AB"), 27);
+        this.Eq(JSON.stringify(Tabular.parseRange("b2:c3", 5, 4)), "{\"top\":1,\"bottom\":2,\"left\":1,\"right\":2}");
+        this.Eq(JSON.stringify(Tabular.parseRange("B2:D", 5, 4)), "{\"top\":1,\"bottom\":4,\"left\":1,\"right\":3}",
+                "to the last row");
+        this.Eq(JSON.stringify(Tabular.parseRange("A:B", 5, 4)), "{\"top\":0,\"bottom\":4,\"left\":0,\"right\":1}");
+        this.Eq(JSON.stringify(Tabular.parseRange("C4", 5, 4)), "{\"top\":3,\"bottom\":3,\"left\":2,\"right\":2}");
+        this.Eq(Tabular.parseRange("A1:E1", 5, 4), null, "outside the sheet");
+        this.Eq(Tabular.parseRange("1A", 5, 4), null);
+        this.Eq(Tabular.rangeText({ top: 1, left: 0, bottom: 9, right: 2 }), "A2:C10");
+        const cut = Tabular.cut(csv.rows, Tabular.parseRange("A2:B3", 3, 3));
+        this.Eq(JSON.stringify(cut), JSON.stringify([["0", "1,5"], ["1", "2,5"]]));
+        this.Eq(Tabular.matrixSource("M", cut), "M := [0, 1.5; 1, 2.5]");
+        let why = "";
+        try {
+            Tabular.matrixSource("M", Tabular.cut(csv.rows, Tabular.parseRange("B2:C3", 3, 3)),
+                                 Tabular.parseRange("B2:C3", 3, 3));
+        } catch (error) {
+            why = error.message;
+        }
+        this.Check(why.indexOf("C2") >= 0, why);
     }
 
     testPlotMultiple() {

@@ -56,7 +56,7 @@ solve-block and symbolic diagnostics are still being translated.  The
 
 ## What works
 
-- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, templates, examples, Open…, Import spreadsheet…, Save
+- A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, templates, examples, Open…, Import a table…, Save
   as, Export ▸ LaTeX/MathML/PNG of this page, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, Math palette, Pages,
@@ -741,9 +741,7 @@ solve-block and symbolic diagnostics are still being translated.  The
   in a semicolon-separated table a comma is a decimal point, so `1,5` is one
   number) with per-column count, mean, sample
   standard deviation, median, min and max; **Import** and **Export** move the
-  table to and from a `.csv` file; **File > Import spreadsheet…** reads a
-  sheet of an `.xlsx` (the first row is the header, every row is padded to
-  its width), and **Excel** writes the table as an `.xlsx` workbook (a column
+  table to and from a `.csv` file, and **Excel** writes the table as an `.xlsx` workbook (a column
   stays text when a cell such as `001` would lose its leading zero); the `x column`/`y column` fields choose a
   scatter with a least-squares polynomial of degree 0–5, or exponential,
   power or logistic models, with r², coefficient standard errors, 95%
@@ -777,11 +775,20 @@ solve-block and symbolic diagnostics are still being translated.  The
   graph, text, formula, table, matrix, solve/ODE block or image on the
   clipboard as a PNG (a data region is its chart, not its table).  Each is
   undoable.
-- **Drag and drop**: a `.mpaper` dropped on the sheet opens it; a CSV or TSV
-  becomes a data region where it fell, with its first two columns chosen, an
-  `.xlsx` becomes a data region from its first sheet, and a PNG, JPEG, WebP,
-  BMP or TIFF an image.  **Ctrl+V** on the sheet does the
-  same for a table or a picture copied from another program.
+- **Importing a table** is raw: **File > Import a table…**, a CSV, TSV or
+  `.xlsx` dropped on the sheet, or cells copied from a spreadsheet and pasted
+  with **Ctrl+V** open one dialog that shows the cells as a spreadsheet does
+  (columns A, B, …, rows from 1, a workbook's sheets to choose from).  A
+  drag over them -- or a heading, for whole columns or rows -- or a range
+  written as `A2:C20` chooses what comes in, a check says whether its first
+  row names the columns, and it comes in as a **table** (its cells as they
+  are written, `1,5` included, with an optional name that makes it part of
+  the paper) or as a **matrix of numbers** under a name, refused when a cell
+  is no number.  Nothing is added: no summary, no fit, no chart.
+- **Drag and drop**: a `.mpaper` dropped on the sheet opens it, a table or
+  a workbook is imported as above, and a PNG, JPEG, WebP, BMP or TIFF is an
+  image.  **Ctrl+V** on the sheet does the same for a picture copied from
+  another program.
 - **Save/open** `.mpaper` (JSON, no hidden state), with each region's page and
   rectangle saved beside its source; **PDF export** draws those same
   coordinates, with wrapped text, 2D source, solve blocks, ODE curves and

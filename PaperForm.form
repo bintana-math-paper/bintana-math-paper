@@ -1195,7 +1195,7 @@
         },
         {
           "name": "MnuFileImport",
-          "text": "Import spreadsheet…"
+          "text": "Import a table…"
         },
         {
           "name": "MnuFileRecent",

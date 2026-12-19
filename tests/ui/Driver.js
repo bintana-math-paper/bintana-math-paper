@@ -2501,8 +2501,9 @@ function* phaseGuides(form) {
           form.Status.Text);
 }
 
-/* An .xlsx dropped on the sheet becomes a data region: its first sheet is
- * read and its first row is the header. */
+/* An .xlsx dropped on the sheet opens the import dialog on its first sheet:
+ * a drag or a written range chooses the cells, the first row names the
+ * columns, and it comes in raw as a table with a name, or as a matrix. */
 function* phaseXlsx(form) {
     const xlsx = Environment.Get("MATH_UI_XLSX") || "";
     if (!xlsx || !File.Exists(xlsx))
@@ -2513,25 +2514,51 @@ function* phaseXlsx(form) {
     ]), path);
     yield;
     form.dropFiles([xlsx], form.dropPoint());
-    yield;
-    let data = null;
+    let dlg = yield* nextForm(form);
+    check("the workbook opens the import dialog", !!dlg && dlg.Text === "Import a table",
+          dlg ? dlg.Text : "no dialog");
+    if (!dlg) return;
+    eq("its cells are the sheet's, as written", JSON.stringify(dlg.rows.slice(0, 3)),
+       JSON.stringify([["x", "y"], ["1", "2"], ["3", "4"]]));
+    eq("every cell is chosen", dlg.TxtRange.Text, "A1:B" + dlg.rows.length);
+    check("a first row of words names the columns", dlg.ChkHeader.Active, "no header");
+    /* a drag over the grid chooses a range */
+    const W = ImportForm.cellWidth, H = ImportForm.cellHeight, L = ImportForm.rowHead;
+    dlg.Cells_MouseDown(L + W + 5, H + 5, 1, false, false);
+    dlg.Cells_MouseMove(L + W + 5, 3 * H + 5);
+    dlg.Cells_MouseUp(L + W + 5, 3 * H + 5);
+    eq("a drag chooses the range", dlg.TxtRange.Text, "B1:B3");
+    dlg.TxtRange.Text = "A1:B3";
+    dlg.TxtRange.Emit("Change");
+    dlg.TxtName.Text = "sheet";
+    dlg.TxtName.Emit("Change");
+    dlg.BtnImport.Click();
+    yield* backTo(form);
+    let table = null;
     for (const region of form.file.document.regions)
-        if (region.type === "data") data = region;
-    check("the workbook becomes one data region", !!data, form.Status.Text);
-    if (!data) return;
-    const source = String(data.source || "");
-    check("its first row is the header and the rows are the cells",
-          source.indexOf("x,y") === 0 && source.indexOf("1,2") >= 0 &&
-          source.indexOf("3,4") >= 0, source);
-    form.BtnSave.Click();
-    yield* until(() => File.Exists(path));
-    const saved = JSON.parse(File.Load(path));
-    let savedData = null;
-    for (const region of saved.regions)
-        if (region.type === "data") savedData = region;
-    check("the saved paper keeps the imported sheet",
-          !!savedData && String(savedData.source || "").indexOf("x,y") >= 0,
-          savedData ? savedData.source : "missing");
+        if (region.type === "table") table = region;
+    check("it comes in as a table", !!table, form.Status.Text);
+    if (!table) return;
+    eq("raw, the range's cells", JSON.stringify(table.rows), JSON.stringify([["x", "y"], ["1", "2"], ["3", "4"]]));
+    check("with its name and header", table.name === "sheet" && table.header === true, JSON.stringify(table));
+    /* again, as a matrix: words are refused, numbers come in */
+    form.dropFiles([xlsx], form.dropPoint());
+    dlg = yield* nextForm(form);
+    if (!dlg) return;
+    dlg.AsList.Index = 1;
+    dlg.AsList.Emit("Select");
+    dlg.ChkHeader.Active = false;
+    dlg.TxtRange.Text = "A1:B3";
+    dlg.TxtRange.Emit("Change");
+    dlg.BtnImport.Click();
+    check("a matrix refuses a word", dlg.LblProblem.Visible &&
+          dlg.LblProblem.Text.indexOf("A1") >= 0, dlg.LblProblem.Text);
+    dlg.ChkHeader.Active = true;
+    dlg.TxtName.Text = "M";
+    dlg.BtnImport.Click();
+    yield* backTo(form);
+    const matrix = form.file.document.regions.find((r) => r.type === "math" && String(r.source).indexOf("M :=") === 0);
+    eq("and takes the numbers under the heading", matrix ? matrix.source : "none", "M := [1, 2; 3, 4]");
 }
 
 /* Insert > 3D plot opens its settings: S2 translucent and with normals, a

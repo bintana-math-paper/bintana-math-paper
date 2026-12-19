@@ -1513,9 +1513,16 @@ one.  **File > Templates** opens a `templates/*.mpaper` as an untitled paper
 `tangentplane`);
 **File > Examples** opens the shipped papers read-only (`readOnly`), a bar
 between the toolbars and the paper says so, and its **Edit a copy** button
-makes an untitled copy (`editExampleCopy`).  **File >
-Import spreadsheet…** reads the chosen sheet of an `.xlsx` through the `xlsx`
-library as a data region, and dropping a workbook does the same.  The icon
+makes an untitled copy (`editExampleCopy`).  **File > Import a table…**,
+a dropped CSV, TSV or workbook and a pasted block of cells all open
+`ImportForm` (`PaperMenus.importFile`, `importText`): the cells as read --
+`Data.records`, which reads a CSV's cells as they are written (the
+separator a tab, a semicolon or a comma), or a sheet through the `xlsx`
+library (`PaperMenus.sheetRows`) -- on a grid with spreadsheet headings, a
+range chosen by a drag or written (`Tabular.parseRange`, `rangeText`,
+`cut`), and `PaperMenus.importRegion` puts in a `table` region (raw cells,
+header and name as asked) or a math region `name := [ … ]`
+(`Tabular.matrixSource`, which names the first cell that is no number).  The icon
 toolbar below it uses names from the desktop icon theme
 (`document-save-symbolic`, `folder-open-symbolic`, `edit-undo-symbolic`, ...),
 with tooltips and the shortcuts the buttons declare; the app does not ship a
