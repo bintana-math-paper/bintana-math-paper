@@ -390,28 +390,53 @@ right column.  It is display-only; MathML export marks the table with
 
 ### `plot`
 
+```json
+{
+  "type": "plot",
+  "curves": [
+    { "kind": "function", "f": "2 exp(x) - x - 1", "name": "exact solution" },
+    { "kind": "points", "x": "x", "y": "y", "name": "Euler, h = 0.25" },
+    { "kind": "parametric", "x": "cos(t)", "y": "sin(2t)", "variable": "t",
+      "range": ["0", "2pi"], "style": "dashed" }
+  ],
+  "xmin": 0, "xmax": 1, "legend": "top-left"
+}
+```
+
 | field | type | default | meaning |
 |---|---|---|---|
-| `expression` | string | `"sin(x)"` | one expression per line or semicolon |
+| `curves` | array | `[]` | the curves, each its `kind` and that kind's pieces (below); one with nothing in it is dropped |
+| `curves[].name` | string | the curve's formula | its name in the legend; a comma is part of it |
+| `curves[].style`, `.width`, `.color` | string, number, string | `solid`, `2`, the palette | `dashed` or `dotted`; 1–6; `#rrggbb` |
 | `xname` | string | `"x"` | independent variable substituted by the sampler |
 | `xmin`, `xmax` | number | `0`, `1` | range; equal values become `xmin + 1` |
 | `ymin`, `ymax` | number | absent | the y range, kept only as two numbers, lower first; absent fits the curves |
 | `equal` | boolean | absent | `true`: the same scale on both axes |
-| `labels` | string | `""` | one comma-separated legend label per curve |
-| `xlabel`, `ylabel` | string | `""` | axis labels |
-| `style` | string | `"solid"` | `solid`, `dashed` or `dotted` |
-| `lineWidth` | number | `2` | 1–6 |
-| `color` | string | `""` | a colour name or `#rrggbb`; empty uses the palette |
+| `xlabel`, `ylabel` | string | `""` | axis labels; with no `ylabel` a plot of functions alone is labelled with the first one |
 | `legend` | string | `"none"` | `top-left`, `top-right`, `bottom-left`, `bottom-right` or `none` |
 
-Each curve is a line of `expression`; they share the range.  `labels` gives
-the curves their names, falling back to the expression text.  A line is read
-by its shape: a graph `y = f(x)` or `x = g(y)`, a parametric curve
-`(x(t), y(t)), a <= t <= b`, a polar curve `r = f(θ), a <= θ <= b`, an implicit
-curve `F(x, y) = G(x, y)`, a family `F(x, y) = C, C = 1, 2, 4`, a region given
-by inequalities, a field `field (P, Q)` with `through (x0, y0), …`, or two
-columns of the paper `(x, y)` (a line through the points, a dot on each) or
-`points (x, y)` (the dots).
+The kinds and their pieces, every string one formula, one line of the
+paper's source as a math region or `$…$` in prose keeps it, and a list of
+them an array:
+
+| kind | pieces |
+|---|---|
+| `function` | `f`, y = f(x); with `of: "y"`, x = f(y) |
+| `parametric` | `x`, `y` in `variable` (default `t`), `range: [from, to]` |
+| `polar` | `r` in `variable` (default `θ`), `range: [from, to]` |
+| `implicit` | `equation`, F(x, y) = G(x, y) |
+| `family` | `equation` in the `parameter` (default `C`), one curve per entry of `values` |
+| `region` | `conditions`, one inequality each, shaded where all hold |
+| `field` | `p`, `q`, the field (P, Q), and `through`, the points `[x0, y0]` its lines go through |
+| `points` | `x`, `y`, two vectors of the paper of one length: a line through the points with a dot on each, or the dots alone with `joined: false` |
+
+A range runs from its first end to its second, downwards when the first is
+the larger.  The functions alone are drawn by their samples; any other kind
+puts the plot in the plane, with both ranges.  The dialog splits a whole
+line written as people write it -- `(cos(t), sin(t)), 0 <= t <= 2pi`,
+`x^2 + y^2 = C, C = 1, 2, 4`, `x^2 + y^2 <= 4, 0 <= y <= 1`,
+`field (y, -x) through (1, 0)` -- into these pieces (`Plot.curvePieces`);
+the file never holds such a line.
 
 ### `plot3d`
 

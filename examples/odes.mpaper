@@ -154,11 +154,15 @@
     },
     {
       "type": "plot",
-      "expression": "Y(x)",
       "xmin": 0,
       "xmax": 8,
-      "labels": "",
-      "legend": "none"
+      "legend": "none",
+      "curves": [
+        {
+          "kind": "function",
+          "f": "Y(x)"
+        }
+      ]
     },
     {
       "type": "text",
@@ -186,12 +190,16 @@
     },
     {
       "type": "plot",
-      "expression": "X(t)",
       "xmin": 0,
       "xmax": 3,
       "xname": "t",
-      "labels": "",
-      "legend": "none"
+      "legend": "none",
+      "curves": [
+        {
+          "kind": "function",
+          "f": "X(t)"
+        }
+      ]
     },
     {
       "type": "text",

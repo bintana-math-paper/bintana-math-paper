@@ -261,7 +261,7 @@ function* phaseCommands(form) {
           width: 300, height: 30 },
         { type: "math", source: "x^2 - 1 =", page: 1, x: 48, y: 144,
           width: 300, height: 30 },
-        { type: "plot", expression: "x^2 + y^2 <= 4, y >= x",
+        { type: "plot", curves: [{ kind: "region", conditions: ["x^2 + y^2 <= 4", "y >= x"] }],
           xmin: -3, xmax: 3, ymin: -3, ymax: 3, equal: true,
           page: 1, x: 48, y: 204, width: 300, height: 220 }
     ]), path);
@@ -733,7 +733,7 @@ function* phaseFacts(form) {
     check("Plot inserts a plot region", plotIndex >= 0, form.Status.Text);
     if (plotIndex >= 0) {
         const plot = form.file.document.regions[plotIndex];
-        eq("the plot's expression is the formula's", plot.expression, "x^3");
+        eq("the plot's curve is the formula", plot.curves[0].f, "x^3");
         eq("and it lands under the formula", plot.y, 120);
     }
 }
@@ -3319,7 +3319,7 @@ function* phasePagesOps(form) {
 function* phaseFramePanel(form) {
     const path = scratchPath("frame-panel.mpaper");
     form.newDocument(makeDocument("Frame panel test", [
-        { type: "plot", expression: "sin(x)", xmin: 0, xmax: 6,
+        { type: "plot", curves: [{ kind: "function", f: "sin(x)" }], xmin: 0, xmax: 6,
           ymin: -1, ymax: 1, page: 1, x: 48, y: 200, width: 300,
           height: 226 },
         { type: "text", source: "Frame panel prose", style: "body",
@@ -4408,8 +4408,9 @@ function* phasePlot3dKinds(form) {
 function* phasePlot2d(form) {
     const path = scratchPath("plot2d.mpaper");
     form.newDocument(makeDocument("2D plot test", [
-        { type: "plot", expression: "sin(x)\ncos(x)", labels: "s, c", xmin: 0, xmax: 6,
-          page: 1, x: 48, y: 120, width: 300, height: 226 }
+        { type: "plot", curves: [{ kind: "function", f: "sin(x)", name: "s" },
+                                 { kind: "function", f: "cos(x)", name: "c" }],
+          xmin: 0, xmax: 6, page: 1, x: 48, y: 120, width: 300, height: 226 }
     ]), path);
     yield;
     const index = regionIndex(form, "plot");
@@ -4420,43 +4421,62 @@ function* phasePlot2d(form) {
     const view = form.settingsView;
     check("the 2D plot settings open", !!dlg && !!view, dlg ? dlg.Text : "no dialog");
     if (!dlg || !view) return;
+    const region = () => form.file.document.regions[index];
+    const kinds = () => region().curves.map((c) => c.kind).join(",");
     eq("the curves are a list", view.CurveList.Items.join(" | "), "s | c");
     eq("the first curve is selected", view.CurveList.Index, 0);
-    check("its formula is in the 2D editor", view.formula.view.mode === "2d" &&
-          view.formula.Text === "sin(x)", view.formula.Text);
-    view.AddKind.Index = 2;
+    check("a function's formula is in the 2D editor", view.fields.func.view.mode === "2d" &&
+          view.fields.func.Text === "sin(x)", view.fields.func.Text);
+    /* Add… writes an example of the kind chosen, in its fields */
+    view.AddKind.Index = 3;
     view.AddKind.Emit("Select");
-    const region = () => form.file.document.regions[index];
-    eq("Add… writes a parametric curve", region().expression.split("\n")[2],
-       "(cos(t), sin(t)), 0 <= t <= 2*pi");
+    eq("Add… adds a parametric curve", kinds(), "function,function,parametric");
     eq("and selects it", view.CurveList.Index, 2);
-    check("a list stays the linear source", view.formula.view.mode === "text",
-          view.formula.view.mode);
-    view.CurveName.Text = "circle";
+    check("its fields are the parametric ones", view.ParamFields.Visible && !view.FuncFields.Visible &&
+          view.fields.paramX.Text === "cos(t)" && view.ParamTo.Text === "2*pi", view.ParamTo.Text);
+    typeFormula(view.fields.paramY, "sin(2t)");
+    eq("a component is written as its piece", region().curves[2].y, "sin(2t)");
+    view.CurveName.Text = "loop";
     view.CurveName.Emit("Change");
-    eq("its legend name is written", region().labels, "s, c, circle");
+    eq("its legend name is written", region().curves[2].name, "loop");
     view.BtnCurveUp.Click();
-    eq("▲ moves it before the cosine", view.CurveList.Items.join(" | "), "s | circle | c");
-    eq("and the region follows", region().labels, "s, circle, c");
+    eq("▲ moves it before the cosine", view.CurveList.Items.join(" | "), "s | loop | c");
+    eq("and the region follows", kinds(), "function,parametric,function");
+    /* a whole line written as a function is split into its kind */
     view.CurveList.Index = 0;
     view.CurveList.Emit("Select");
-    view.formula.view.caretToEnd();
-    view.formula.view.MathCanvas_TextInput("^");
-    view.formula.view.MathCanvas_TextInput("2");
-    eq("a key typed in 2D reaches the curve",
-       region().expression.split("\n")[0].split(" ").join(""), "sin(x^2)");
+    typeFormula(view.fields.func, "x^2 + y^2 <= 4, 0 <= y <= 1");
+    check("a pasted region becomes a region, one row an inequality",
+          region().curves[0].kind === "region" && view.conditionRows.length === 3 &&
+          view.RegionFields.Visible, JSON.stringify(region().curves[0]));
+    eq("its name stays", region().curves[0].name, "s");
+    view.dropCondition(1);
+    eq("− takes an inequality away", region().curves[0].conditions.join(" | "), "x^2 + y^2 <= 4 | y <= 1");
+    /* the kind changes and keeps what the other kinds had */
+    view.CurveKind.Index = 0;
+    view.CurveKind.Emit("Select");
+    typeFormula(view.fields.func, "x/2");
+    check("back to a function", region().curves[0].kind === "function" &&
+          region().curves[0].f === "x/2", kinds());
+    view.CurveKind.Index = 6;
+    view.CurveKind.Emit("Select");
+    eq("and to the region, its rows still there", region().curves[0].conditions.join(" | "),
+       "x^2 + y^2 <= 4 | y <= 1");
     view.CurveStyle.Index = 1;
     view.CurveStyle.Emit("Select");
-    eq("its line is its own", JSON.stringify(region().lines), "[{\"style\":\"dashed\"}]");
-    view.CurveList.Index = 2;
-    view.CurveList.Emit("Select");
+    eq("its line is its own", region().curves[0].style, "dashed");
+    /* the points of two vectors stay a kind of the plot */
+    view.AddKind.Index = 9;
+    view.AddKind.Emit("Select");
+    check("points of two vectors are a kind", view.PointsFields.Visible &&
+          region().curves[3].kind === "points" && region().curves[3].x === "x", kinds());
     view.BtnRemoveCurve.Click();
-    eq("Remove takes the selected curve", view.CurveList.Items.join(" | "), "s | circle");
+    eq("Remove takes the selected curve", region().curves.length, 3);
     const cancel = buttonWithText(dlg, "Cancel");
     if (cancel) cancel.Click();
     yield* backTo(form);
-    eq("Cancel puts the plot back", form.file.document.regions[index].expression,
-       "sin(x)\ncos(x)");
+    eq("Cancel puts the plot back", form.file.document.regions[index].curves.map((c) => c.f).join(","),
+       "sin(x),cos(x)");
 }
 
 /* A unit of the person's own, through Insert > Unit: New unit… checks what

@@ -38,14 +38,20 @@
     },
     {
       "type": "plot",
-      "expression": "(x+1)*(y-2x) > 0",
       "xmin": -3,
       "xmax": 3,
       "ymin": -3,
       "ymax": 3,
-      "labels": "",
       "legend": "none",
-      "equal": true
+      "equal": true,
+      "curves": [
+        {
+          "kind": "region",
+          "conditions": [
+            "(x+1)*(y-2x) > 0"
+          ]
+        }
+      ]
     },
     {
       "type": "text",
@@ -69,14 +75,38 @@
     },
     {
       "type": "plot",
-      "expression": "x^2 + 4y^2 = C, C = 1, 2, 4, 8\ny = C*x^4, C = -2, -0.5, 0.5, 2",
       "xmin": -3,
       "xmax": 3,
       "ymin": -2,
       "ymax": 2,
-      "labels": "x² + 4y² = C₁, y = C₂ x⁴",
       "legend": "top-left",
-      "equal": true
+      "equal": true,
+      "curves": [
+        {
+          "kind": "family",
+          "equation": "x^2 + 4y^2 = C",
+          "parameter": "C",
+          "values": [
+            "1",
+            "2",
+            "4",
+            "8"
+          ],
+          "name": "x² + 4y² = C₁"
+        },
+        {
+          "kind": "family",
+          "equation": "y = C*x^4",
+          "parameter": "C",
+          "values": [
+            "-2",
+            "-0.5",
+            "0.5",
+            "2"
+          ],
+          "name": "y = C₂ x⁴"
+        }
+      ]
     },
     {
       "type": "text",
@@ -100,14 +130,22 @@
     },
     {
       "type": "plot",
-      "expression": "x^2 + y^2 <= 4, x^2 + y^2 >= 2x, x >= 0",
       "xmin": -2.5,
       "xmax": 2.5,
       "ymin": -2.5,
       "ymax": 2.5,
-      "labels": "",
       "legend": "none",
-      "equal": true
+      "equal": true,
+      "curves": [
+        {
+          "kind": "region",
+          "conditions": [
+            "x^2 + y^2 <= 4",
+            "x^2 + y^2 >= 2x",
+            "x >= 0"
+          ]
+        }
+      ]
     },
     {
       "type": "text",
@@ -131,14 +169,24 @@
     },
     {
       "type": "plot",
-      "expression": "(u - u^2, u - u^4), 0 <= u <= 1",
       "xmin": -0.05,
       "xmax": 0.3,
       "ymin": -0.05,
       "ymax": 0.55,
-      "labels": "",
       "legend": "none",
-      "equal": true
+      "equal": true,
+      "curves": [
+        {
+          "kind": "parametric",
+          "x": "u - u^2",
+          "y": "u - u^4",
+          "variable": "u",
+          "range": [
+            "0",
+            "1"
+          ]
+        }
+      ]
     },
     {
       "type": "text",
@@ -162,14 +210,50 @@
     },
     {
       "type": "plot",
-      "expression": "field (2y - x, x) through (1, 0), (0, 1), (-1, 1), (1, -1)\n(x - y)*(x + 2y)^2 = K, K = 1, -4, -2, 2",
       "xmin": -3,
       "xmax": 3,
       "ymin": -3,
       "ymax": 3,
-      "labels": "field lines, (x − y)(x + 2y)² = K",
       "legend": "bottom-right",
-      "equal": true
+      "equal": true,
+      "curves": [
+        {
+          "kind": "field",
+          "p": "2y - x",
+          "q": "x",
+          "through": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "-1",
+              "1"
+            ],
+            [
+              "1",
+              "-1"
+            ]
+          ],
+          "name": "field lines"
+        },
+        {
+          "kind": "family",
+          "equation": "(x - y)*(x + 2y)^2 = K",
+          "parameter": "K",
+          "values": [
+            "1",
+            "-4",
+            "-2",
+            "2"
+          ],
+          "name": "(x − y)(x + 2y)² = K"
+        }
+      ]
     },
     {
       "type": "text",
@@ -193,14 +277,30 @@
     },
     {
       "type": "plot",
-      "expression": "(3cos(t), 3sin(t)), 0 <= t <= pi\nfield (y, -x)",
       "xmin": -4,
       "xmax": 4,
       "ymin": -1,
       "ymax": 4,
-      "labels": "",
       "legend": "none",
-      "equal": true
+      "equal": true,
+      "curves": [
+        {
+          "kind": "parametric",
+          "x": "3cos(t)",
+          "y": "3sin(t)",
+          "variable": "t",
+          "range": [
+            "0",
+            "pi"
+          ]
+        },
+        {
+          "kind": "field",
+          "p": "y",
+          "q": "-x",
+          "through": []
+        }
+      ]
     },
     {
       "type": "text",

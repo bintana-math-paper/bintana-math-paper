@@ -14,7 +14,9 @@
 
 class PlotRegion extends Component {
 
-    get Formula() { return this.data ? this.data.expression : ""; }
+    get Formula() {
+        return this.data ? (this.data.curves || []).map((c) => Plot.curveText(c)).join("\n") : "";
+    }
 
     Load(data) {
         /* Keep `this.data` null while the fields raise Change. */
@@ -22,7 +24,7 @@ class PlotRegion extends Component {
         this.pan = null;
         this.pointerX = null;
         this.adjusting = false;
-        this.loadCurves(data.expression || "", data.labels || "", data.lines || []);
+        this.loadCurves(data.curves || []);
         XLabel.Text = data.xlabel || "";
         YLabel.Text = data.ylabel || "";
         /* a bound written as a formula comes back as written */
@@ -58,39 +60,119 @@ class PlotRegion extends Component {
     }
 
     SetFocusHere() {
-        if (this.current())
-            this.formula.SetFocus();
+        const curve = this.current();
+        if (curve)
+            this.firstField(curve).SetFocus();
         else
             AddKind.SetFocus();
     }
 
     /* ------------------------------------------------------------- curves
      * A list of curves, as the 3D plot's objects are: the selected one's
-     * formula (in the paper's 2D editor), its name in the legend and its
-     * line below the list.  The region keeps the same two strings as ever
-     * -- one formula per line and the names, comma separated, in the same
-     * order -- so a curve with no formula is not written, and a comma in a
-     * name is a space. */
+     * kind and that kind's fields, each formula in the paper's 2D editor
+     * under one bar of tools, its name in the legend and its line.  The
+     * region keeps each curve as its kind's pieces (`Plot.curveValue`). */
 
-    loadCurves(expression, labels, lines) {
-        if (!this.formula) {
-            this.formula = new MathField(
-                { mathStyles: this.mathStyles, textStyles: this.textStyles },
-                { onChange: () => this.editCurve() });
-            FormulaHost.Add(this.formula.view);
+    /* A formula field of this dialog, under the shared bar. */
+    mathField() {
+        return new MathField({ mathStyles: this.mathStyles, textStyles: this.textStyles },
+                             { tools: this.tools, onChange: () => this.editCurve(),
+                               onEscape: () => {
+                                   if (this.onEscape)
+                                       this.onEscape();
+                               } });
+    }
+
+    loadCurves(curves) {
+        if (!this.fields) {
+            this.tools = new MathTools();
+            ToolsHost.Add(this.tools.bar);
+            this.fields = {};
+            const hosts = { func: FuncHost, paramX: ParamXHost, paramY: ParamYHost,
+                            polarR: PolarRHost, implicit: ImplicitHost, family: FamilyHost,
+                            fieldP: FieldPHost, fieldQ: FieldQHost };
+            for (const entry of Dictionary.Entries(hosts)) {
+                const field = this.mathField();
+                this.fields[entry.Key] = field;
+                entry.Value.Add(field.view);
+            }
+            this.conditionRows = [];
         }
-        const list = Plot.expressions(expression);
-        const names = labels ? labels.split(",") : [];
-        this.curves = list.map((formula, i) => {
-            const look = lines[i] || {};
-            const name = i < names.length ? names[i].trim() : "";
-            return { formula: formula, name: name, named: name !== "",
-                     style: Math.max(0, PlotRegion.styles.indexOf(look.style)),
-                     width: look.width || 2,
-                     color: Math.max(0, PlotRegion.colors.indexOf(look.color)),
-                     problem: "" };
-        });
+        this.curves = curves.map((c) => PlotRegion.curveItem(c));
         this.list(this.curves.length ? 0 : -1);
+    }
+
+    /* A curve as the dialog edits it: every kind's pieces, so changing the
+     * kind keeps what was written for the others. */
+    static curveItem(c) {
+        const two = (list) => [(list || [])[0] || "", (list || [])[1] || ""];
+        const kind = c.kind === "function" && c.of === "y" ? "function-y" : c.kind || "function";
+        const item = {
+            shape: kind, f: c.f || "",
+            x: c.kind === "parametric" ? c.x : "", y: c.kind === "parametric" ? c.y : "",
+            variable: c.kind === "parametric" ? c.variable || "t" : "t",
+            range: c.kind === "parametric" ? two(c.range) : ["0", "2*pi"],
+            r: c.r || "", angle: c.kind === "polar" ? c.variable || "θ" : "θ",
+            angles: c.kind === "polar" ? two(c.range) : ["0", "2*pi"],
+            equation: c.equation || "", parameter: c.parameter || "C",
+            values: (c.values || []).join(", "),
+            conditions: (c.conditions || []).slice(),
+            p: c.p || "", q: c.q || "",
+            through: (c.through || []).map((q) => "(" + q.join(", ") + ")").join(", "),
+            px: c.kind === "points" ? c.x : "", py: c.kind === "points" ? c.y : "",
+            joined: c.joined !== false,
+            name: c.name || "", named: !!c.name,
+            style: Math.max(0, PlotRegion.styles.indexOf(c.style)),
+            width: c.width || 2,
+            color: Math.max(0, PlotRegion.colors.indexOf(c.color)),
+            problem: ""
+        };
+        return item;
+    }
+
+    /* A curve as the region keeps it: its kind's pieces and its look. */
+    static curveData(item) {
+        let out;
+        switch (item.shape) {
+        case "function-y":
+            out = { kind: "function", f: item.f, of: "y" };
+            break;
+        case "parametric":
+            out = { kind: "parametric", x: item.x, y: item.y, variable: item.variable,
+                    range: item.range };
+            break;
+        case "polar":
+            out = { kind: "polar", r: item.r, variable: item.angle, range: item.angles };
+            break;
+        case "implicit":
+            out = { kind: "implicit", equation: item.equation };
+            break;
+        case "family":
+            out = { kind: "family", equation: item.equation, parameter: item.parameter,
+                    values: Scene3D.tuple(item.values) };
+            break;
+        case "region":
+            out = { kind: "region", conditions: item.conditions };
+            break;
+        case "field":
+            out = { kind: "field", p: item.p, q: item.q,
+                    through: Scene3D.splitTop(item.through, (t, i) => t[i] === "," ? 1 : 0)
+                             .map((one) => Scene3D.tuple(one)).filter((one) => one.length) };
+            break;
+        case "points":
+            out = { kind: "points", x: item.px, y: item.py, joined: item.joined };
+            break;
+        default:
+            out = { kind: "function", f: item.f };
+        }
+        out.name = item.name;
+        if (item.style > 0)
+            out.style = PlotRegion.styles[item.style];
+        if (item.width !== 2)
+            out.width = item.width;
+        if (item.color > 0)
+            out.color = PlotRegion.colors[item.color];
+        return Plot.curveValue(out);
     }
 
     current() {
@@ -99,25 +181,32 @@ class PlotRegion extends Component {
     }
 
     /* A curve's row: its legend name, or its formula, and a warning sign
-     * when the formula cannot be read. */
+     * when it cannot be read. */
     row(curve) {
-        const text = curve.name.trim() || curve.formula.trim() ||
+        const data = PlotRegion.curveData(curve);
+        const text = curve.name.trim() || (data ? Plot.curveText(data) : "") ||
                      Locale.Text("Curve {0}", this.curves.indexOf(curve) + 1);
         return (curve.problem ? "⚠ " : "") + text;
+    }
+
+    problemOf(curve) {
+        const data = PlotRegion.curveData(curve);
+        return data ? Plot.curveProblem(data) : "";
     }
 
     /* Rebuild the list and select a curve (an index, -1 for none). */
     list(select) {
         this.adjusting = true;
         for (const curve of this.curves)
-            curve.problem = Plot.lineProblem(curve.formula);
+            curve.problem = this.problemOf(curve);
         CurveList.Items = this.curves.map((curve) => this.row(curve));
         CurveList.Index = select;
         this.adjusting = false;
         this.show();
     }
 
-    /* Show the selected curve's fields, and only when there is one. */
+    /* Show the selected curve's fields: those of its kind, and only when
+     * there is one. */
     show() {
         const curve = this.current();
         const at = CurveList.Index;
@@ -125,20 +214,122 @@ class PlotRegion extends Component {
         BtnCurveUp.Enabled = !!curve && at > 0;
         BtnCurveDown.Enabled = !!curve && at < this.curves.length - 1;
         CurveFields.Visible = !!curve;
+        const shape = curve ? curve.shape : "";
+        ToolsHost.Visible = !!curve && shape !== "points";
+        FuncFields.Visible = shape === "function" || shape === "function-y";
+        ParamFields.Visible = shape === "parametric";
+        PolarFields.Visible = shape === "polar";
+        ImplicitFields.Visible = shape === "implicit";
+        FamilyFields.Visible = shape === "family";
+        RegionFields.Visible = shape === "region";
+        FieldFields.Visible = shape === "field";
+        PointsFields.Visible = shape === "points";
+        PointsJoined.Visible = shape === "points";
+        KindsHint.Visible = !curve;
         const was = this.adjusting;
         this.adjusting = true;
         if (curve) {
-            this.formula.Text = curve.formula;
+            CurveKind.Index = Math.max(0, PlotRegion.kinds.indexOf(shape));
+            LblFunc.Text = shape === "function-y" ? "x =" : "y =";
+            this.fields.func.Text = curve.f;
+            this.fields.paramX.Text = curve.x;
+            this.fields.paramY.Text = curve.y;
+            LblParamX.Text = "x(" + (curve.variable || "t") + ")";
+            LblParamY.Text = "y(" + (curve.variable || "t") + ")";
+            ParamVar.Text = curve.variable;
+            ParamFrom.Text = curve.range[0];
+            ParamTo.Text = curve.range[1];
+            this.fields.polarR.Text = curve.r;
+            LblPolarR.Text = "r(" + (curve.angle || "θ") + ")";
+            PolarVar.Text = curve.angle;
+            PolarFrom.Text = curve.angles[0];
+            PolarTo.Text = curve.angles[1];
+            this.fields.implicit.Text = curve.equation;
+            this.fields.family.Text = curve.equation;
+            FamilyParam.Text = curve.parameter;
+            FamilyValues.Text = curve.values;
+            this.showConditions(curve);
+            this.fields.fieldP.Text = curve.p;
+            this.fields.fieldQ.Text = curve.q;
+            FieldThrough.Text = curve.through;
+            PointsX.Text = curve.px;
+            PointsY.Text = curve.py;
+            PointsJoined.Active = curve.joined;
             CurveName.Text = curve.name;
             CurveStyle.Index = curve.style;
             CurveWidth.Value = curve.width;
             CurveColor.Index = curve.color;
+            this.tools.use(this.firstField(curve));
         }
         this.adjusting = was;
         this.showProblems();
     }
 
-    /* the current curve's formula that cannot be read says why */
+    /* The field a curve of this kind is written in first. */
+    firstField(curve) {
+        switch (curve.shape) {
+        case "parametric": return this.fields.paramX;
+        case "polar": return this.fields.polarR;
+        case "implicit": return this.fields.implicit;
+        case "family": return this.fields.family;
+        case "region": return this.conditionRows[0].field;
+        case "field": return this.fields.fieldP;
+        case "points": return PointsX;
+        default: return this.fields.func;
+        }
+    }
+
+    /* A region's inequalities, a row each with its 2D editor and a − to
+     * take it away; an empty region shows one empty row to write in. */
+    showConditions(curve) {
+        const list = curve.conditions.length ? curve.conditions : [""];
+        while (this.conditionRows.length < list.length) {
+            const row = new Panel();
+            row.Arrangement = "Horizontal";
+            row.Spacing = 6;
+            row.HExpand = true;
+            const field = this.mathField();
+            field.view.HExpand = true;
+            row.Add(field.view);
+            const drop = new Button();
+            drop.Text = "−";
+            drop.Style = "flat";
+            drop.VAlign = "Start";
+            drop.Tooltip = Locale.Text("Remove this condition");
+            const entry = { panel: row, field: field };
+            drop.On("Click", () => this.dropCondition(this.conditionRows.indexOf(entry)));
+            row.Add(drop);
+            RegionRows.Add(row);
+            this.conditionRows.push(entry);
+        }
+        while (this.conditionRows.length > list.length)
+            this.conditionRows.pop().panel.Remove();
+        list.forEach((text, i) => this.conditionRows[i].field.Text = text);
+    }
+
+    dropCondition(at) {
+        const curve = this.current();
+        if (!curve || at < 0)
+            return;
+        curve.conditions = this.conditionRows.map((row) => row.field.Text.trim());
+        curve.conditions.splice(at, 1);
+        this.show();
+        this.editCurve();
+    }
+
+    BtnAddCondition_Click() {
+        const curve = this.current();
+        if (!curve)
+            return;
+        curve.conditions = this.conditionRows.map((row) => row.field.Text.trim());
+        curve.conditions.push("");
+        this.show();
+        const last = this.conditionRows[this.conditionRows.length - 1];
+        if (last)
+            Timer.After(0, () => last.field.SetFocus());
+    }
+
+    /* the current curve that cannot be read says why */
     showProblems() {
         const curve = this.current();
         const shown = curve ? curve.problem : "";
@@ -151,7 +342,27 @@ class PlotRegion extends Component {
         const curve = this.current();
         if (!curve || this.adjusting)
             return;
-        curve.formula = this.formula.Text.split("\n").join(" ");
+        curve.shape = PlotRegion.kinds[CurveKind.Index] || "function";
+        curve.f = this.fields.func.Text.trim();
+        curve.x = this.fields.paramX.Text.trim();
+        curve.y = this.fields.paramY.Text.trim();
+        curve.variable = ParamVar.Text.trim() || "t";
+        curve.range = [ParamFrom.Text.trim(), ParamTo.Text.trim()];
+        curve.r = this.fields.polarR.Text.trim();
+        curve.angle = PolarVar.Text.trim() || "θ";
+        curve.angles = [PolarFrom.Text.trim(), PolarTo.Text.trim()];
+        curve.equation = (curve.shape === "family" ? this.fields.family : this.fields.implicit).Text.trim();
+        curve.parameter = FamilyParam.Text.trim() || "C";
+        curve.values = FamilyValues.Text;
+        curve.conditions = this.conditionRows.map((row) => row.field.Text.trim());
+        curve.p = this.fields.fieldP.Text.trim();
+        curve.q = this.fields.fieldQ.Text.trim();
+        curve.through = FieldThrough.Text;
+        curve.px = PointsX.Text.trim();
+        curve.py = PointsY.Text.trim();
+        curve.joined = PointsJoined.Active === true;
+        if (this.paste(curve))
+            return;
         /* the first name a plot gets is worth showing: a legend that is
          * off turns on, once; the person can turn it off again */
         const name = CurveName.Text;
@@ -163,42 +374,92 @@ class PlotRegion extends Component {
         curve.style = CurveStyle.Index;
         curve.width = CurveWidth.Value;
         curve.color = CurveColor.Index;
-        curve.problem = Plot.lineProblem(curve.formula);
+        curve.problem = this.problemOf(curve);
+        this.refreshRow();
+        this.changed();
+    }
+
+    refreshRow() {
         const at = CurveList.Index;
         this.adjusting = true;
         CurveList.Items = this.curves.map((one) => this.row(one));
         CurveList.Index = at;
         this.adjusting = false;
         this.showProblems();
+    }
+
+    /* A whole line written as a function -- "(cos(t), sin(t)), 0 <= t <=
+     * 2pi", "x^2 + y^2 <= 4, y >= x", "field (y, -x)" -- is split into its
+     * kind's fields (`Plot.curvePieces`). */
+    paste(curve) {
+        if (curve.shape !== "function" || !new Regex(/[,<>=≤≥]|^field\b|^points\b/).IsMatch(curve.f))
+            return false;
+        let pieces = null;
+        try {
+            pieces = Plot.curvePieces(curve.f);
+        } catch (error) {
+            return false;
+        }
+        if (pieces.kind === "function" && pieces.of !== "y")
+            return false;
+        const look = { name: curve.name, named: curve.named, style: curve.style,
+                       width: curve.width, color: curve.color };
+        const fresh = PlotRegion.curveItem(pieces);
+        for (const entry of Dictionary.Entries(fresh))
+            curve[entry.Key] = entry.Value;
+        for (const entry of Dictionary.Entries(look))
+            curve[entry.Key] = entry.Value;
+        curve.problem = this.problemOf(curve);
+        this.show();
+        this.refreshRow();
         this.changed();
+        return true;
     }
 
     CurveList_Select() {
         if (!this.adjusting)
             this.show();
     }
+    CurveKind_Select() {
+        if (this.adjusting)
+            return;
+        this.editCurve();
+        this.show();
+    }
     CurveName_Change()   { this.editCurve(); }
     CurveStyle_Select()  { this.editCurve(); }
     CurveWidth_Change()  { this.editCurve(); }
     CurveColor_Select()  { this.editCurve(); }
+    ParamVar_Change()    { this.editCurve(); }
+    ParamFrom_Change()   { this.editCurve(); }
+    ParamTo_Change()     { this.editCurve(); }
+    PolarVar_Change()    { this.editCurve(); }
+    PolarFrom_Change()   { this.editCurve(); }
+    PolarTo_Change()     { this.editCurve(); }
+    FamilyParam_Change() { this.editCurve(); }
+    FamilyValues_Change() { this.editCurve(); }
+    FieldThrough_Change() { this.editCurve(); }
+    PointsX_Change()     { this.editCurve(); }
+    PointsY_Change()     { this.editCurve(); }
+    PointsJoined_Click() { this.editCurve(); }
 
     /* Add…: a curve of that kind, written as an example to change. */
     AddKind_Select() {
         if (this.adjusting)
             return;
-        const formula = PlotRegion.templates[AddKind.Index];
+        const kind = PlotRegion.kinds[AddKind.Index - 1];
         this.adjusting = true;
         AddKind.Index = 0;
         this.adjusting = false;
-        if (!formula)
+        if (!kind)
             return;
-        this.curves.push({ formula: formula, name: "", named: false,
-                           style: 0, width: 2, color: 0, problem: "" });
+        this.curves.push(PlotRegion.curveItem(PlotRegion.templates[kind]));
         if (this.curves.length === 2)
             this.legendOn();
         this.list(this.curves.length - 1);
         this.changed();
-        Timer.After(0, () => this.formula.SetFocus());
+        const curve = this.current();
+        Timer.After(0, () => this.firstField(curve).SetFocus());
     }
 
     BtnRemoveCurve_Click() {
@@ -256,32 +517,8 @@ class PlotRegion extends Component {
     changed() {
         if (!this.data || this.adjusting)
             return;
-        const formulas = [], names = [], lines = [];
-        for (const curve of this.curves) {
-            const text = curve.formula.trim();
-            if (!text)
-                continue;
-            formulas.push(text);
-            names.push(curve.name.split(",").join(" ").trim());
-            const line = {};
-            if (curve.color > 0)
-                line.color = PlotRegion.colors[curve.color];
-            if (curve.style > 0)
-                line.style = PlotRegion.styles[curve.style];
-            if (curve.width !== 2)
-                line.width = curve.width;
-            lines.push(line);
-        }
-        while (lines.length && lines[lines.length - 1].color === undefined &&
-               lines[lines.length - 1].style === undefined &&
-               lines[lines.length - 1].width === undefined)
-            lines.pop();
-        if (lines.length)
-            this.data.lines = lines;
-        else
-            delete this.data.lines;
-        this.data.expression = formulas.join("\n");
-        this.data.labels = names.some((name) => name) ? names.join(", ") : "";
+        this.data.curves = this.curves.map((curve) => PlotRegion.curveData(curve))
+                                      .filter((c) => c);
         this.data.xlabel = XLabel.Text;
         this.data.ylabel = YLabel.Text;
         this.data.xmin = this.bound(Min.Text, "xminText");
@@ -369,12 +606,9 @@ class PlotRegion extends Component {
             p.Text("No calculation engine", 12, 20);
             return;
         }
-        const list = Plot.expressions(this.data.expression || "");
-        Plot.draw(p, width, height, this.engine,
-                  this.data.expression || "", this.data.xmin, this.data.xmax,
-                  this.pan ? 80 : 240, this.data.labels || "",
-                  this.data.xlabel || this.data.xname || "x",
-                  this.data.ylabel || (list[0] || ""),
+        Plot.draw(p, width, height, this.engine, this.data.curves || [],
+                  this.data.xmin, this.data.xmax, this.pan ? 80 : 240,
+                  this.data.xlabel || this.data.xname || "x", this.data.ylabel || "",
                   Plot.regionOptions(this.data));
     }
 
@@ -448,10 +682,22 @@ class PlotRegion extends Component {
 
 /* the line choices of a curve, by combo index (colour 0 is automatic) */
 PlotRegion.styles = ["solid", "dashed", "dotted"];
-/* What Add… writes for each kind, in the order of its items. */
-PlotRegion.templates = [null, "sin(x)", "(cos(t), sin(t)), 0 <= t <= 2*pi",
-                        "r = 1 + cos(θ), 0 <= θ <= 2*pi", "x^2 + y^2 = 4",
-                        "x^2 + y^2 = C, C = 1, 2, 4", "x^2 + y^2 <= 4, y >= x",
-                        "field (y, -x)"];
+/* The kinds of the Kind and Add… lists, in their order. */
+PlotRegion.kinds = ["function", "function-y", "parametric", "polar", "implicit",
+                    "family", "region", "field", "points"];
+/* What Add… writes for each kind: an example to change. */
+PlotRegion.templates = {
+    "function": { kind: "function", f: "sin(x)" },
+    "function-y": { kind: "function", f: "y^2 - 1", of: "y" },
+    "parametric": { kind: "parametric", x: "cos(t)", y: "sin(t)", variable: "t",
+                    range: ["0", "2*pi"] },
+    "polar": { kind: "polar", r: "1 + cos(θ)", variable: "θ", range: ["0", "2*pi"] },
+    "implicit": { kind: "implicit", equation: "x^2 + y^2 = 4" },
+    "family": { kind: "family", equation: "x^2 + y^2 = C", parameter: "C",
+                values: ["1", "2", "4"] },
+    "region": { kind: "region", conditions: ["x^2 + y^2 <= 4", "y >= x"] },
+    "field": { kind: "field", p: "y", q: "-x", through: [["1", "0"]] },
+    "points": { kind: "points", x: "x", y: "y" }
+};
 PlotRegion.colors = ["", "#3584e4", "#e5a50a", "#2ec27e", "#c64600",
                      "#813d9c", "#1a1a1a"];

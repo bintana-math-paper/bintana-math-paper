@@ -143,12 +143,14 @@
                             "Items": [
                               "Add…",
                               "Function y = f(x)",
+                              "Function x = g(y)",
                               "Parametric curve (x(t), y(t))",
                               "Polar curve r = f(θ)",
                               "Implicit curve F(x, y) = 0",
                               "Family of curves F(x, y) = C",
                               "Region (inequalities)",
-                              "Vector field (P, Q)"
+                              "Vector field (P, Q)",
+                              "Points of two vectors (x, y)"
                             ],
                             "Index": 0,
                             "AccessibleName": "Add a curve",
@@ -210,6 +212,15 @@
                           },
                           "children": [
                             {
+                              "type": "Panel",
+                              "name": "ToolsHost",
+                              "properties": {
+                                "Arrangement": "Vertical",
+                                "HExpand": true,
+                                "Visible": false
+                              }
+                            },
+                            {
                               "type": "Label",
                               "name": "KindsHint",
                               "properties": {
@@ -221,123 +232,644 @@
                               }
                             },
                             {
-                              "type": "Grid",
+                              "type": "Panel",
                               "name": "CurveFields",
                               "properties": {
-                                "Columns": 2,
-                                "RowSpacing": 8,
-                                "ColumnSpacing": 12,
+                                "Arrangement": "Vertical",
+                                "Spacing": 8,
                                 "HExpand": true
                               },
                               "children": [
                                 {
-                                  "type": "Label",
-                                  "name": "LblFormula",
+                                  "type": "Grid",
+                                  "name": "CurveKindFields",
                                   "properties": {
-                                    "Text": "Formula",
-                                    "VAlign": "Start"
-                                  }
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblCurveKind",
+                                      "properties": {
+                                        "Text": "Kind",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "ComboBox",
+                                      "name": "CurveKind",
+                                      "properties": {
+                                        "Items": [
+                                          "Function y = f(x)",
+                                          "Function x = g(y)",
+                                          "Parametric curve (x(t), y(t))",
+                                          "Polar curve r = f(θ)",
+                                          "Implicit curve F(x, y) = 0",
+                                          "Family of curves F(x, y) = C",
+                                          "Region (inequalities)",
+                                          "Vector field (P, Q)",
+                                          "Points of two vectors (x, y)"
+                                        ],
+                                        "Index": 0,
+                                        "HExpand": true,
+                                        "AccessibleName": "Kind of curve"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "FuncFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblFunc",
+                                      "properties": {
+                                        "Text": "y =",
+                                        "VAlign": "Start",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "FuncHost",
+                                      "properties": {
+                                        "Arrangement": "Vertical",
+                                        "HExpand": true
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "ParamFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblParamX",
+                                      "properties": {
+                                        "Text": "x(t)",
+                                        "VAlign": "Start",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "ParamXHost",
+                                      "properties": {
+                                        "Arrangement": "Vertical",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblParamY",
+                                      "properties": {
+                                        "Text": "y(t)",
+                                        "VAlign": "Start",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "ParamYHost",
+                                      "properties": {
+                                        "Arrangement": "Vertical",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblParamRange",
+                                      "properties": {
+                                        "Text": "Parameter",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "ParamRange",
+                                      "properties": {
+                                        "Arrangement": "Horizontal",
+                                        "Spacing": 8,
+                                        "HExpand": true
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "TextBox",
+                                          "name": "ParamVar",
+                                          "properties": {
+                                            "Placeholder": "t",
+                                            "AccessibleName": "Parameter name",
+                                            "Width": 60
+                                          }
+                                        },
+                                        {
+                                          "type": "Label",
+                                          "name": "LblParamFrom",
+                                          "properties": {
+                                            "Text": "from",
+                                            "VAlign": "Center"
+                                          }
+                                        },
+                                        {
+                                          "type": "TextBox",
+                                          "name": "ParamFrom",
+                                          "properties": {
+                                            "Placeholder": "from",
+                                            "AccessibleName": "Parameter from",
+                                            "Width": 80
+                                          }
+                                        },
+                                        {
+                                          "type": "Label",
+                                          "name": "LblParamTo",
+                                          "properties": {
+                                            "Text": "to",
+                                            "VAlign": "Center"
+                                          }
+                                        },
+                                        {
+                                          "type": "TextBox",
+                                          "name": "ParamTo",
+                                          "properties": {
+                                            "Placeholder": "to",
+                                            "AccessibleName": "Parameter to",
+                                            "Width": 80
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "PolarFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblPolarR",
+                                      "properties": {
+                                        "Text": "r(θ)",
+                                        "VAlign": "Start",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "PolarRHost",
+                                      "properties": {
+                                        "Arrangement": "Vertical",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblPolarRange",
+                                      "properties": {
+                                        "Text": "Angle",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "PolarRange",
+                                      "properties": {
+                                        "Arrangement": "Horizontal",
+                                        "Spacing": 8,
+                                        "HExpand": true
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "TextBox",
+                                          "name": "PolarVar",
+                                          "properties": {
+                                            "Placeholder": "θ",
+                                            "AccessibleName": "Angle name",
+                                            "Width": 60
+                                          }
+                                        },
+                                        {
+                                          "type": "Label",
+                                          "name": "LblPolarFrom",
+                                          "properties": {
+                                            "Text": "from",
+                                            "VAlign": "Center"
+                                          }
+                                        },
+                                        {
+                                          "type": "TextBox",
+                                          "name": "PolarFrom",
+                                          "properties": {
+                                            "Placeholder": "from",
+                                            "AccessibleName": "Angle from",
+                                            "Width": 80
+                                          }
+                                        },
+                                        {
+                                          "type": "Label",
+                                          "name": "LblPolarTo",
+                                          "properties": {
+                                            "Text": "to",
+                                            "VAlign": "Center"
+                                          }
+                                        },
+                                        {
+                                          "type": "TextBox",
+                                          "name": "PolarTo",
+                                          "properties": {
+                                            "Placeholder": "to",
+                                            "AccessibleName": "Angle to",
+                                            "Width": 80
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "ImplicitFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblImplicit",
+                                      "properties": {
+                                        "Text": "Equation",
+                                        "VAlign": "Start",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "ImplicitHost",
+                                      "properties": {
+                                        "Arrangement": "Vertical",
+                                        "HExpand": true
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "FamilyFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblFamily",
+                                      "properties": {
+                                        "Text": "Equation",
+                                        "VAlign": "Start",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "FamilyHost",
+                                      "properties": {
+                                        "Arrangement": "Vertical",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblFamilyParam",
+                                      "properties": {
+                                        "Text": "Values",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "FamilyRow",
+                                      "properties": {
+                                        "Arrangement": "Horizontal",
+                                        "Spacing": 8,
+                                        "HExpand": true
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "TextBox",
+                                          "name": "FamilyParam",
+                                          "properties": {
+                                            "Placeholder": "C",
+                                            "AccessibleName": "Family parameter",
+                                            "Width": 60
+                                          }
+                                        },
+                                        {
+                                          "type": "Label",
+                                          "name": "LblFamilyEq",
+                                          "properties": {
+                                            "Text": "=",
+                                            "VAlign": "Center"
+                                          }
+                                        },
+                                        {
+                                          "type": "TextBox",
+                                          "name": "FamilyValues",
+                                          "properties": {
+                                            "Placeholder": "1, 2, 4",
+                                            "AccessibleName": "Family values",
+                                            "HExpand": true
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "Panel",
-                                  "name": "FormulaHost",
+                                  "name": "RegionFields",
                                   "properties": {
                                     "Arrangement": "Vertical",
-                                    "HExpand": true,
-                                    "Tooltip": "e.g. sin(x), or (cos(t), sin(t)), or x^2 + y^2 = 1"
-                                  }
-                                },
-                                {
-                                  "type": "Label",
-                                  "name": "LblCurveName",
-                                  "properties": {
-                                    "Text": "Legend name",
-                                    "VAlign": "Center"
-                                  }
-                                },
-                                {
-                                  "type": "TextBox",
-                                  "name": "CurveName",
-                                  "properties": {
-                                    "HExpand": true,
-                                    "Placeholder": "optional; the formula by default",
-                                    "AccessibleName": "Curve legend name"
-                                  }
-                                },
-                                {
-                                  "type": "Label",
-                                  "name": "LblLine",
-                                  "properties": {
-                                    "Text": "Line",
-                                    "VAlign": "Center"
-                                  }
-                                },
-                                {
-                                  "type": "Panel",
-                                  "name": "LineRow",
-                                  "properties": {
-                                    "Arrangement": "Horizontal",
                                     "Spacing": 8,
                                     "HExpand": true
                                   },
                                   "children": [
                                     {
-                                      "type": "ComboBox",
-                                      "name": "CurveStyle",
+                                      "type": "Panel",
+                                      "name": "RegionRows",
                                       "properties": {
-                                        "Items": [
-                                          "Solid",
-                                          "Dashed",
-                                          "Dotted"
-                                        ],
-                                        "Index": 0,
-                                        "AccessibleName": "Curve line style"
+                                        "Arrangement": "Vertical",
+                                        "Spacing": 6,
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Button",
+                                      "name": "BtnAddCondition",
+                                      "properties": {
+                                        "Text": "Add a condition",
+                                        "HAlign": "Start",
+                                        "Tooltip": "One more inequality of the region"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "FieldFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblFieldP",
+                                      "properties": {
+                                        "Text": "P(x, y)",
+                                        "VAlign": "Start",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "FieldPHost",
+                                      "properties": {
+                                        "Arrangement": "Vertical",
+                                        "HExpand": true
                                       }
                                     },
                                     {
                                       "type": "Label",
-                                      "name": "LblWidth",
+                                      "name": "LblFieldQ",
                                       "properties": {
-                                        "Text": "width",
-                                        "VAlign": "Center"
+                                        "Text": "Q(x, y)",
+                                        "VAlign": "Start",
+                                        "Width": 110
                                       }
                                     },
                                     {
-                                      "type": "SpinBox",
-                                      "name": "CurveWidth",
+                                      "type": "Panel",
+                                      "name": "FieldQHost",
                                       "properties": {
-                                        "Min": 1,
-                                        "Max": 6,
-                                        "Value": 2,
-                                        "Width": 64,
-                                        "AccessibleName": "Curve line width"
+                                        "Arrangement": "Vertical",
+                                        "HExpand": true
                                       }
                                     },
                                     {
                                       "type": "Label",
-                                      "name": "LblColor",
+                                      "name": "LblFieldThrough",
                                       "properties": {
-                                        "Text": "color",
-                                        "VAlign": "Center"
+                                        "Text": "Lines through",
+                                        "VAlign": "Center",
+                                        "Width": 110
                                       }
                                     },
                                     {
-                                      "type": "ComboBox",
-                                      "name": "CurveColor",
+                                      "type": "TextBox",
+                                      "name": "FieldThrough",
                                       "properties": {
-                                        "Items": [
-                                          "Automatic",
-                                          "Blue",
-                                          "Orange",
-                                          "Green",
-                                          "Red",
-                                          "Purple",
-                                          "Black"
-                                        ],
-                                        "Index": 0,
+                                        "Placeholder": "(1, 0), (0, 1)",
+                                        "AccessibleName": "Field lines through",
+                                        "HExpand": true
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "PointsFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblPointsX",
+                                      "properties": {
+                                        "Text": "x vector",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "PointsX",
+                                      "properties": {
+                                        "Placeholder": "x",
+                                        "AccessibleName": "x vector",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblPointsY",
+                                      "properties": {
+                                        "Text": "y vector",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "PointsY",
+                                      "properties": {
+                                        "Placeholder": "y",
+                                        "AccessibleName": "y vector",
+                                        "HExpand": true
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "CheckButton",
+                                  "name": "PointsJoined",
+                                  "properties": {
+                                    "Text": "Join the points with a line",
+                                    "HAlign": "Start",
+                                    "Active": true
+                                  }
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "CommonFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblCurveName",
+                                      "properties": {
+                                        "Text": "Legend name",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "CurveName",
+                                      "properties": {
                                         "HExpand": true,
-                                        "AccessibleName": "Curve line color"
+                                        "Placeholder": "optional; the formula by default",
+                                        "AccessibleName": "Curve legend name"
                                       }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblLine",
+                                      "properties": {
+                                        "Text": "Line",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "Panel",
+                                      "name": "LineRow",
+                                      "properties": {
+                                        "Arrangement": "Horizontal",
+                                        "Spacing": 8,
+                                        "HExpand": true
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "ComboBox",
+                                          "name": "CurveStyle",
+                                          "properties": {
+                                            "Items": [
+                                              "Solid",
+                                              "Dashed",
+                                              "Dotted"
+                                            ],
+                                            "Index": 0,
+                                            "AccessibleName": "Curve line style"
+                                          }
+                                        },
+                                        {
+                                          "type": "Label",
+                                          "name": "LblWidth",
+                                          "properties": {
+                                            "Text": "width",
+                                            "VAlign": "Center"
+                                          }
+                                        },
+                                        {
+                                          "type": "SpinBox",
+                                          "name": "CurveWidth",
+                                          "properties": {
+                                            "Min": 1,
+                                            "Max": 6,
+                                            "Value": 2,
+                                            "Width": 64,
+                                            "AccessibleName": "Curve line width"
+                                          }
+                                        },
+                                        {
+                                          "type": "Label",
+                                          "name": "LblColor",
+                                          "properties": {
+                                            "Text": "color",
+                                            "VAlign": "Center"
+                                          }
+                                        },
+                                        {
+                                          "type": "ComboBox",
+                                          "name": "CurveColor",
+                                          "properties": {
+                                            "Items": [
+                                              "Automatic",
+                                              "Blue",
+                                              "Orange",
+                                              "Green",
+                                              "Red",
+                                              "Purple",
+                                              "Black"
+                                            ],
+                                            "Index": 0,
+                                            "HExpand": true,
+                                            "AccessibleName": "Curve line color"
+                                          }
+                                        }
+                                      ]
                                     }
                                   ]
                                 }

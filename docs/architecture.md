@@ -21,7 +21,7 @@ PaperForm
   ├── SnippetSaveForm name and description of a saved selection
   ├── Latex           the paper as a LaTeX document
   ├── MathRegion      linear source + 2D canvas + result
-  ├── PlotRegion      expression + range + plot
+  ├── PlotRegion      curves + range + plot
   ├── PlaneTask       a plane plot traced in a worker (Task)
   ├── EvalTask        the paper evaluated in a worker (Task)
   ├── SceneTask       a 3D scene built in a worker (Task)
@@ -1365,8 +1365,7 @@ A small expression parser for the linear source:
 - with automatic calculation, a result whose own region changed is not drawn
   until its pass (`Pdf.hideStale`, set by `PaperMenus`); without it, it is
   drawn amber until Calculate;
-- a plot line `(x, y)` with no parameter range is `Plane.classify`'s `data`
-  (`points (x, y)` without the line): `Engine.columnPoints` reads both
+- a plot's `points` curve (`joined: false` without the line) is `Plane.item`'s `data`: `Engine.columnPoints` reads both
   columns with `Numeric.column` (a range, a vector, a formula over ranges,
   in SI) and `Plane.drawGeometry` draws a dot on each point.  A worker has
   no paper's vectors, so such a plot is the window's (`Compiled.unresolved`
@@ -1620,9 +1619,12 @@ selected plot; double-clicking the graph (or one of its axis labels) opens
 the plot settings dialog, which embeds the same `PlotRegion` with its live
 `Canvas`, so an expression or a range is drawn as it is typed and Cancel
 restores the region.  It is laid out as the 3D plot's dialog: a list of
-curves with Add… (`PlotRegion.templates`), Remove and ▲▼, the selected
-curve's formula in a `MathField`, its legend name and line, an Axes tab, and
-the preview on the right.
+curves with Add… (an example of each kind, `PlotRegion.templates`), Remove
+and ▲▼; the selected curve's kind and that kind's fields, each formula a
+`MathField` under one `MathTools` bar, a region one inequality a row; its
+legend name and line; an Axes tab; and the preview on the right.  A whole
+line written as a function is split into its kind (`PlotRegion.paste`,
+`Plot.curvePieces`).
 
 ### Keyboard syntax
 
@@ -1880,10 +1882,16 @@ data and never enter `regionData`.
 
 ### `Plot.js`
 
-`Plot.sample` asks `Engine` for formula samples.  `Plot.expressions` splits a
-region's text into one expression per line or semicolon; `Plot.curveNames`
-pairs those with the region's comma-separated labels, falling back to the
-expression.  `Plot.draw` samples each and draws them through
+`Plot.sample` asks `Engine` for formula samples.  A region keeps its
+`curves` as pieces: `Plot.curveValue` normalises one by its kind (dropping
+what holds nothing), `Plot.curveText` writes it as one line for a legend
+entry with no name and the exports, `Plot.curveFormulas` lists its
+formulas for Find, and `Plot.curveShape` is it without its look, the key
+of a traced plane.  The splitter -- `Plot.curvePieces` (a line through
+`Plane.classify`) and `Plot.split` (one a line or semicolon) -- turns a line
+pasted into the dialog into pieces; the region never keeps one.
+`Plot.curveNames` is each curve's name, or its line.  `Plot.draw` samples
+the functions and draws them through
 `Plot.drawSeries`, which owns the frame, grid, axes, labels and legend.  It also takes optional event markers (`{ x, values }`)
 drawn as dots.  The ODE region and PDF use the same series path.  The curve
 colors are chosen from the theme's dark/light ink.  A plot with any line
@@ -1891,8 +1899,9 @@ that is not y = f(x) (`Plane.needed`) is drawn by `Plane.draw` instead.
 
 ### `Plane.js`
 
-The 2D plane: `Plane.classify` reads a plot's line by its shape (in this
-order): `field (P, Q) through (x0, y0), …`; a vector with one range,
+The 2D plane: `Plane.item` reads a curve's pieces into the item the plane
+draws, and `Plane.classify`, the splitter's reading, reads a line by its
+shape into the same item (in this order): `field (P, Q) through (x0, y0), …`; a vector with one range,
 `(x(t), y(t)), a <= t <= b` (`Scene3D.vectorAndRanges`, two components);
 `r = f(θ), a <= θ <= b` (`Scene3D.rangeOf`); a line with `<`, `>`, `≤` or
 `≥`, a region (`Scene3D.bodyConstraints`, which keeps whether each is
@@ -1918,7 +1927,7 @@ with three arrows the way it runs.
 ### `RegionBounds.js`
 
 The iterated integral of a plot's region of inequalities.  `RegionBounds.plotRegion`
-finds the one region line (`Plane.classify`) and `RegionBounds.integral`
+finds the one region curve (`Plane.item`) and `RegionBounds.integral`
 returns the bounds for `inner` `"y"` or `"x"`, or the order with fewer
 pieces: `{ inner, outer, intervals, count, source }`, the source ending in
 `=` so the paper evaluates it.  Each constraint's boundary equation is solved

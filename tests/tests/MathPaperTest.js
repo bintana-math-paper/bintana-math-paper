@@ -599,7 +599,8 @@ class MathPaperTest extends Test {
                          "y[i + 1] := y[i] + h*(x[i] + y[i])", "w := [1, 2]"])
             this.math(document, s);
         this.engine.evaluateDocument(document);
-        const layout = Plane.layout(400, 300, this.engine, ["(x, y)", "points (x, x^2)", "2 exp(x) - x - 1"],
+        const layout = Plane.layout(400, 300, this.engine,
+                                    this.curves(["(x, y)", "points (x, x^2)", "2 exp(x) - x - 1"]),
                                     0, 1, "", "", {});
         this.Eq(layout.errors.length, 0, JSON.stringify(layout.errors));
         const euler = layout.geometry[0].lines[0];
@@ -609,14 +610,14 @@ class MathPaperTest extends Test {
         this.Eq(layout.geometry[1].lines[0].points.length, 0, "points draw no line");
         this.Eq(layout.geometry[1].lines[0].dots[2][1], 0.25);
         this.Check(layout.box.y[1] >= 2.8828125, "the y range holds the points");
-        const short = Plane.layout(400, 300, this.engine, ["(x, w)"], 0, 1, "", "", {});
+        const short = Plane.layout(400, 300, this.engine, this.curves("(x, w)"), 0, 1, "", "", {});
         this.Eq(short.errors[0], "(x, w) needs two columns of one length: 5 and 2");
         Compiled.unresolved = false;
         Plane.geometry(Plane.classify("(x, y)"), { x: [0, 1], y: [0, 3] },
                        { sample() { return []; } });
         this.Check(Compiled.unresolved, "a worker hands a plot of columns to the window");
         Compiled.unresolved = false;
-        const request = Plane.request(400, 300, ["(x, y)"], 0, 1, "", "", {});
+        const request = Plane.request(400, 300, this.curves("(x, y)"), 0, 1, "", "", {});
         const saved = Compiled.functions;
         const answer = Plane.work(JSON.parse(JSON.stringify(request)));
         Compiled.functions = saved;
@@ -752,7 +753,8 @@ class MathPaperTest extends Test {
         try {
             const document = this.doc();
             this.math(document, "d := 3 leguas");
-            document.regions.push({ type: "plot", expression: "x * nudo", xmin: 0, xmax: 1 });
+            document.regions.push({ type: "plot", curves: [{ kind: "function", f: "x * nudo" }],
+                                    xmin: 0, xmax: 1 });
             document.regions.push({ type: "text", source: "CV is not used here" });
             const carried = Engine.carriedUnits(document).map((u) => u.symbol);
             this.Eq(carried.join(","), "legua,leguas,nudo");
@@ -1433,7 +1435,8 @@ class MathPaperTest extends Test {
                  "r = 1 + cos(θ), 0 <= θ <= 2pi", "x^2 + 4y^2 = 4", "x^2 + 4y^2 = C, C = 1, 2",
                  "(x+1)*(y-2x) > 0", "field (2y - x, x) through (1, 0)"].map(kind).join(" "),
                 "explicit graph graph parametric polar implicit implicit region field");
-        this.Check(!Plane.needed(["sin(x)", "x^2"]) && Plane.needed(["sin(x)", "x^2 + y^2 = 1"]),
+        this.Check(!Plane.needed(this.curves(["sin(x)", "x^2"])) &&
+                   Plane.needed(this.curves(["sin(x)", "x^2 + y^2 = 1"])),
                    "only a plane line needs the plane");
         const box = { x: [-3, 3], y: [-3, 3] };
         const off = (lines, f) => {
@@ -1483,8 +1486,8 @@ class MathPaperTest extends Test {
         this.Check(message.indexOf("field (P(x, y), Q(x, y))") >= 0, message);
         /* the region keeps a y range and equal units only when given */
         const plot = Document.parse(JSON.stringify({ format: "bintana-mathpaper/1", regions: [
-            { type: "plot", expression: "x^2 + y^2 = 1", xmin: -2, xmax: 2, ymin: -1, ymax: 1, equal: true },
-            { type: "plot", expression: "sin(x)", xmin: 0, xmax: 1, ymin: 2, ymax: 1 }] })).regions;
+            { type: "plot", curves: [{ kind: "implicit", equation: "x^2 + y^2 = 1" }], xmin: -2, xmax: 2, ymin: -1, ymax: 1, equal: true },
+            { type: "plot", curves: [{ kind: "function", f: "sin(x)" }], xmin: 0, xmax: 1, ymin: 2, ymax: 1 }] })).regions;
         this.Check(plot[0].ymin === -1 && plot[0].ymax === 1 && plot[0].equal === true, JSON.stringify(plot[0]));
         this.Check(plot[1].ymin === undefined && plot[1].equal === undefined, JSON.stringify(plot[1]));
         /* a range end is a formula: its value, and the text kept beside it */
@@ -1493,14 +1496,18 @@ class MathPaperTest extends Test {
         this.Check(Plot.bound("1,5") === 1.5 && Plot.bound("−3") === -3, "plain numbers");
         this.Check(Number.isNaN(Plot.bound("")) && Number.isNaN(Plot.bound("two")), "not a number");
         const texts = Document.parse(JSON.stringify({ format: "bintana-mathpaper/1", regions: [
-            { type: "plot", expression: "sin(x)", xmin: 0, xmax: 6.28, xmaxText: " 2*pi ", ymin: -1, ymax: 1, ymaxText: "1" }] })).regions[0];
+            { type: "plot", curves: [{ kind: "function", f: "sin(x)" }], xmin: 0, xmax: 6.28, xmaxText: " 2*pi ", ymin: -1, ymax: 1, ymaxText: "1" }] })).regions[0];
         this.Check(texts.xmaxText === "2*pi" && texts.xminText === undefined && texts.ymaxText === "1", JSON.stringify(texts));
-        /* a line that cannot be read says why; a good one, or none, says nothing */
-        this.Check(Plot.lineProblem("sin(x)") === "" && Plot.lineProblem("") === "" &&
-                   Plot.lineProblem("x^2 + y^2 = 1") === "", "good lines");
-        for (const bad of ["field (1", "(cos(t), sin(t), 3), 0 <= t <= 1", "x^2 + y^2 = 1, 1"]) {
-            const why = Plot.lineProblem(bad);
-            this.Check(why !== "", "no problem reported for " + bad + ": " + why);
+        /* a curve that cannot be read says why; a good one says nothing */
+        this.Check(Plot.curveProblem({ kind: "function", f: "sin(x)" }) === "" &&
+                   Plot.curveProblem({ kind: "implicit", equation: "x^2 + y^2 = 1" }) === "",
+                   "good curves");
+        for (const bad of [{ kind: "field", p: "1", q: "" },
+                           { kind: "parametric", x: "cos(t)", y: "sin(t)", range: ["0", ""] },
+                           { kind: "family", equation: "x^2 + y^2 = C", values: [] },
+                           { kind: "implicit", equation: "x^2 + y^2" }]) {
+            const why = Plot.curveProblem(bad);
+            this.Check(why !== "", "no problem reported for " + JSON.stringify(bad) + ": " + why);
         }
         /* the x axis in radians */
         const pt = Plot.piTicks(0, 2 * Math.PI, 5);
@@ -1509,29 +1516,29 @@ class MathPaperTest extends Test {
                    Plot.piText(1.5) === "1.5", "piText");
         this.Check(Plot.piTicks(0, 0.5, 5) === null, "a narrow span keeps the plain marks");
         const radians = Document.parse(JSON.stringify({ format: "bintana-mathpaper/1", regions: [
-            { type: "plot", expression: "sin(x)", xmin: 0, xmax: 6.28, xpi: true }] })).regions[0];
+            { type: "plot", curves: [{ kind: "function", f: "sin(x)" }], xmin: 0, xmax: 6.28, xpi: true }] })).regions[0];
         this.Check(radians.xpi === true && Plot.regionOptions(radians).xpi === true, JSON.stringify(radians));
         const png = Drawing.ToPng(400, 300, (p, w, h) =>
-            Plot.draw(p, w, h, this.engine, "x^2 + y^2 <= 4, y >= x\nfield (-y, x) through (1, 0)", -3, 3,
-                      240, "", "x", "", Plot.regionOptions(plot[0])));
+            Plot.draw(p, w, h, this.engine, this.curves("x^2 + y^2 <= 4, y >= x\nfield (-y, x) through (1, 0)"),
+                      -3, 3, 240, "x", "", Plot.regionOptions(plot[0])));
         this.Check(png.Length > 3000, "drawn: " + png.Length);
     }
 
     /* A planar region's iterated integral: the bounds read off its
      * inequalities in either order, exact, and refused when unbounded. */
     testRegionIntegralBounds() {
-        this.Check(!RegionBounds.hasRegion("sin(x)") &&
-                   RegionBounds.hasRegion("x^2 + y^2 <= 4, y >= x"),
+        this.Check(!RegionBounds.hasRegion(this.curves("sin(x)")) &&
+                   RegionBounds.hasRegion(this.curves("x^2 + y^2 <= 4, y >= x")),
                    "a region line is recognized");
         const area = (line, inner) => {
-            const bounds = RegionBounds.integral(line, inner, this.engine);
+            const bounds = RegionBounds.integral(this.curves(line), inner, this.engine);
             const document = this.doc();
             this.math(document, bounds.source);
             this.engine.evaluateDocument(document);
             this.Eq(document.regions[0].error, "", bounds.source);
             return document.regions[0].result;
         };
-        const rectangle = RegionBounds.integral("0 <= x <= 2, 0 <= y <= 3", null,
+        const rectangle = RegionBounds.integral(this.curves("0 <= x <= 2, 0 <= y <= 3"), null,
                                                 this.engine);
         this.Eq(rectangle.inner, "y");
         this.Eq(rectangle.count, 1);
@@ -1539,27 +1546,27 @@ class MathPaperTest extends Test {
                 "integrate(integrate(1, 0, 3, y), 0, 2, x) =");
         this.Eq(area("0 <= x <= 2, 0 <= y <= 3", null), "6");
         this.Eq(area("x^2 + y^2 <= 4, y >= x", "y"), "6.283185307");
-        this.Eq(RegionBounds.integral("x^2 + y^2 <= 4, y >= x", null,
+        this.Eq(RegionBounds.integral(this.curves("x^2 + y^2 <= 4, y >= x"), null,
                                       this.engine).count, 2);
         this.Eq(area("x^2 + y^2 <= 4, y >= x", "x"), "6.283185307");
         /* unit 9 item 01f: x first is one piece, y first two */
-        const lens = RegionBounds.integral("x^2 + y^2 <= 4, x + y^2 <= 2", null,
+        const lens = RegionBounds.integral(this.curves("x^2 + y^2 <= 4, x + y^2 <= 2"), null,
                                            this.engine);
         this.Eq(lens.inner, "x");
         this.Eq(lens.count, 1);
         this.Eq(area("x^2 + y^2 <= 4, x + y^2 <= 2", null), "9.384942627");
-        this.Eq(RegionBounds.integral("x^2 + y^2 <= 4, x + y^2 <= 2", "y",
+        this.Eq(RegionBounds.integral(this.curves("x^2 + y^2 <= 4, x + y^2 <= 2"), "y",
                                       this.engine).count, 2);
         /* two bands in one x interval: the half disc without the small disc */
         const annulus = RegionBounds.integral(
-            "x^2 + y^2 <= 4, x^2 + y^2 >= 2x, x >= 0", "y", this.engine);
+            this.curves("x^2 + y^2 <= 4, x^2 + y^2 >= 2x, x >= 0"), "y", this.engine);
         this.Eq(annulus.intervals.length, 1);
         this.Eq(annulus.count, 2);
         this.Eq(area("x^2 + y^2 <= 4, x^2 + y^2 >= 2x, x >= 0", "y"),
                 "3.141592654");
         for (const line of ["0 <= x <= 2, y >= 0", "(x+1)*(y-2x) > 0"]) {
             let why = "";
-            try { RegionBounds.integral(line, null, this.engine); }
+            try { RegionBounds.integral(this.curves(line), null, this.engine); }
             catch (error) { why = String(error.message || error); }
             this.Check(why.indexOf("unbounded") >= 0, line + ": " + why);
         }
@@ -1614,12 +1621,12 @@ class MathPaperTest extends Test {
             this.Eq(document.regions[at - 1].type, "text");
             this.Check(document.regions[at + 1].source.indexOf("The figure:") === 0 &&
                        document.regions[at + 2].source.indexOf("Solution sketch:") === 0,
-                       "explained: " + plot.expression);
+                       "explained: " + Plot.heading(plot));
             const box = { x: [plot.xmin, plot.xmax], y: [plot.ymin, plot.ymax] };
-            for (const line of Plot.expressions(plot.expression))
-                Plane.geometry(Plane.classify(line), box, this.engine);
+            for (const curve of plot.curves)
+                Plane.geometry(Plane.item(curve), box, this.engine);
         }
-        const field = Plane.geometry(Plane.classify(Plot.expressions(plots[4].expression)[0]),
+        const field = Plane.geometry(Plane.item(plots[4].curves[0]),
                                      { x: [-3, 3], y: [-3, 3] }, this.engine);
         const K = [1, -4, -2, 2];
         field.lines.forEach((line, k) => {
@@ -1652,11 +1659,11 @@ class MathPaperTest extends Test {
         const plots = document.regions.filter((r) => r.type === "plot");
         this.Eq(plots.length, 2);
         for (const plot of plots) {
-            const samples = this.engine.sample(plot.expression, plot.xmin,
+            const samples = this.engine.sample(plot.curves[0].f, plot.xmin,
                                                plot.xmax, 40,
                                                plot.xname || "x");
             this.Check(samples.some((value) => value !== null),
-                       "drawn: " + plot.expression);
+                       "drawn: " + plot.curves[0].f);
         }
 
         const pdf = Path.Join(Application.CacheDirectory,
@@ -4657,7 +4664,7 @@ class MathPaperTest extends Test {
                                 constraints: "x <= 2" });
         document.regions.push({ type: "ode", expression: "-y", x0: "0",
                                 y0: "1", x1: "1", steps: "20" });
-        document.regions.push({ type: "plot", expression: "sin(x)",
+        document.regions.push({ type: "plot", curves: [{ kind: "function", f: "sin(x)" }],
                                 xmin: 0, xmax: 6.283185307 });
         document.regions.push({ type: "image", data: "", alt: "a picture" });
         this.engine.evaluateDocument(document);
@@ -8394,7 +8401,7 @@ class MathPaperTest extends Test {
         const document = this.doc();
         this.math(document, "mass := 2 kg");
         document.regions.push({ type: "text", source: "Prose" });
-        document.regions.push({ type: "plot", expression: "sin(x)",
+        document.regions.push({ type: "plot", curves: [{ kind: "function", f: "sin(x)" }],
                                 xmin: 0, xmax: 6 });
 
         /* An old paper has no region geometry until it is opened.  The
@@ -8511,9 +8518,13 @@ class MathPaperTest extends Test {
         this.Eq(Document.regionData({ type: "nope" }), null,
                 "an unknown kind has no cache key");
 
-        const plot = Document.regionData({ type: "plot", expression: 5,
+        const plot = Document.regionData({ type: "plot", curves: 5,
                                            xmin: "x", xmax: "x" });
-        this.Eq(plot.expression, "sin(x)", "a non-string expression falls back");
+        this.Eq(plot.curves.length, 0, "curves that are no list are none");
+        this.Eq(Document.regionData({ type: "plot", curves: [{ kind: "nope" }, { kind: "function", f: " " },
+                                                             { kind: "function", f: "x", name: "a, b" }] })
+                    .curves.map((c) => c.name).join("|"), "a, b",
+                "an unknown kind and an empty function are dropped; a name keeps its comma");
         this.Eq(plot.xmin, 0, "a bad range starts at zero");
         this.Eq(plot.xmax, 1, "an empty range has a width");
         const text = Document.regionData({ type: "text", source: 7 });
@@ -8608,7 +8619,7 @@ class MathPaperTest extends Test {
         wide.regions.push({ type: "table", rows: [["a", "b"], ["1", "2"]],
                             header: true, align: "center", border: true,
                             style: "body" });
-        wide.regions.push({ type: "plot", expression: "sin(x)", xmin: 0,
+        wide.regions.push({ type: "plot", curves: [{ kind: "function", f: "sin(x)" }], xmin: 0,
                             xmax: 1, ymin: -1, ymax: 1, equal: true });
         wide.regions.push({ type: "solve", equations: "x = 2", variables: "x",
                             mode: "minerr", constraints: "x <= 2" });
@@ -9661,6 +9672,12 @@ class MathPaperTest extends Test {
             for (const entry of Dictionary.Entries(extra))
                 region[entry.Key] = entry.Value;
         return Document.plot3dValue(this.lines3d(region));
+    }
+
+    /* A 2D plot's curves written as people write their lines, one a line,
+     * put in pieces by the library's splitter (`Plot.split`). */
+    curves(lines) {
+        return Plot.split(Array.isArray(lines) ? lines.join("\n") : lines);
     }
 
     /* A 3D plot written as people write its lines -- a surface
@@ -11744,8 +11761,8 @@ class MathPaperTest extends Test {
         const png = Path.Join(Application.CacheDirectory,
                               "math-plot-range.png");
         Drawing.Save(png, 200, 120, (p, w, h) =>
-            Plot.draw(p, w, h, this.engine, "sin(x)", NaN, 1, 20,
-                      "", "x", "y", {}));
+            Plot.draw(p, w, h, this.engine, this.curves("sin(x)"), NaN, 1, 20,
+                      "x", "y", {}));
         this.Check(File.Info(png).Size > 0, "a bad range draws a message");
         File.Delete(png);
 
@@ -11755,8 +11772,8 @@ class MathPaperTest extends Test {
         let drew = false;
         Drawing.Save(planar, 200, 120, (p, w, h) => {
             Plot.draw(p, w, h, this.engine,
-                      "x = cos(t), y = sin(t), 0 <= t <= 6.28",
-                      NaN, 1, 20, "", "x", "y", {});
+                      [{ kind: "parametric", x: "cos(t)", y: "sin(t)", range: ["0", "6.28"] }],
+                      NaN, 1, 20, "x", "y", {});
             drew = true;
         });
         this.Check(drew && File.Info(planar).Size > 0,
@@ -11911,7 +11928,7 @@ class MathPaperTest extends Test {
             format: "bintana-mathpaper/1",
             regions: [{ type: "math", source: "a := 2" },
                       { type: "math", source: "g(x, y) := x^2 + a*y^2" }] })));
-        const lines = ["g(x, y) = 4", "x^2 + y^2 <= a"];
+        const lines = this.curves(["g(x, y) = 4", "x^2 + y^2 <= a"]);
         const options = { equal: true };
         const local = Plane.layout(600, 300, this.engine, lines, -3, 3,
                                    "x", "y", options);
@@ -11926,7 +11943,7 @@ class MathPaperTest extends Test {
             this.Eq(local.errors.length, 0);
 
             const sampled = Plane.work(JSON.parse(JSON.stringify(
-                Plane.request(600, 300, ["x^2 + y^2 = 1", "y = Ei(x)"],
+                Plane.request(600, 300, this.curves(["x^2 + y^2 = 1", "x = Ei(y)"]),
                               -3, 3, "x", "y", {}))));
             this.Check(!!sampled.layout, "a graph the closures sample is traced in the worker");
         } finally {
@@ -11981,10 +11998,12 @@ class MathPaperTest extends Test {
 
         const document = this.doc();
         document.regions.push({
-            type: "plot", expression: "t^2", xname: "t",
-            xmin: 0, xmax: 2, labels: "Squared", xlabel: "", ylabel: "",
+            type: "plot", xname: "t",
+            curves: [{ kind: "function", f: "t^2", name: "Squared", style: "dashed", width: 3,
+                       color: "#c64600" },
+                     { kind: "function", f: "t", color: "red", style: "wavy", width: 9 }],
+            xmin: 0, xmax: 2, xlabel: "", ylabel: "",
             ymin: -1, ymax: 5, equal: true,
-            lines: [{ style: "dashed", width: 3, color: "#c64600" }, { color: "red" }, {}],
             legend: "bottom-right"
         });
         const parsed = Document.parse(document.toJSON());
@@ -11993,8 +12012,11 @@ class MathPaperTest extends Test {
         this.Eq(plot.ymin, -1);
         this.Eq(plot.ymax, 5);
         this.Eq(plot.equal, true);
-        this.Eq(JSON.stringify(plot.lines),
-                JSON.stringify([{ color: "#c64600", style: "dashed", width: 3 }]));
+        this.Eq(JSON.stringify(plot.curves),
+                JSON.stringify([{ kind: "function", f: "t^2", name: "Squared", style: "dashed",
+                                  width: 3, color: "#c64600" },
+                                { kind: "function", f: "t" }]),
+                "a look that is not one is dropped");
         const look = Plot.regionOptions(plot).lines[0];
         this.Check(look.color === "#c64600" && look.width === 3 && look.dash.length > 0,
                    JSON.stringify(look));
@@ -12016,9 +12038,8 @@ class MathPaperTest extends Test {
         const png = Path.Join(Application.CacheDirectory,
                               "math-plot-format-test.png");
         Drawing.Save(png, 320, 180, (p, width, height) => {
-            Plot.draw(p, width, height, this.engine, "t^2", 0, 2, 80,
-                      "Squared", "t", "t^2",
-                      Plot.regionOptions(plot));
+            Plot.draw(p, width, height, this.engine, plot.curves, 0, 2, 80,
+                      "t", "t^2", Plot.regionOptions(plot));
         });
         this.Check(File.Info(png).Size > 0, "the styled plot drew a PNG");
         File.Delete(png);
@@ -12040,34 +12061,75 @@ class MathPaperTest extends Test {
         File.Delete(print);
     }
 
-    testPlotMultiple() {
-        const list = Plot.expressions("sin(x)\ncos(x); x");
-        this.Eq(list.length, 3);
-        this.Eq(list[0], "sin(x)");
-        this.Eq(list[1], "cos(x)");
-        this.Eq(list[2], "x");
+    /* A 2D plot keeps its curves as pieces, each one line of the paper's
+     * source: the splitter reads every kind of line into them, `Plane.item`
+     * reads them back as the line would be read, and a range written
+     * downwards runs from its first end. */
+    testPlotPieces() {
+        const lines = ["sin(x)", "y = x^2", "x = y^2 - 1", "(cos(t), sin(t)), 0 <= t <= 2pi",
+                       "r = 1 + cos(θ), 0 <= θ <= pi", "x^2 + y^2 = 4",
+                       "x^2 + y^2 = C, C = 1, 2", "x^2 + y^2 <= 4, 0 <= y <= 1",
+                       "field (y, -x) through (1, 0), (0, 1)", "(x, y)", "points (x, w)",
+                       "(t, t^2), 1 >= t >= -1"];
+        const curves = Plot.split(lines.join("\n"));
+        this.Eq(curves.map((c) => c.kind).join(" "),
+                "function function function parametric polar implicit family region field points points parametric");
+        this.Eq(curves[2].of, "y");
+        this.Eq(curves[4].range.join(","), "0,pi");
+        this.Eq(JSON.stringify(curves[6].values), JSON.stringify(["1", "2"]));
+        this.Eq(curves[7].conditions.join(" | "), "x^2 + y^2 <= 4 | 0 <= y | y <= 1", "a chain is two rows");
+        this.Eq(JSON.stringify(curves[8].through), JSON.stringify([["1", "0"], ["0", "1"]]));
+        this.Eq(curves[10].joined, false);
+        this.Eq(curves[11].range.join(","), "1,-1", "downwards, from its first end");
+        /* read back as the lines are read */
+        for (let i = 0; i < lines.length; i++) {
+            const a = Plane.classify(lines[i]), b = Plane.item(Plot.curveValue(curves[i]));
+            if (a.kind === "graph" && a.of === "x")
+                this.Eq(b.kind, "explicit", lines[i]);
+            else if (a.kind === "region")
+                this.Eq(JSON.stringify(b.constraints), JSON.stringify(a.constraints), lines[i]);
+            else
+                this.Eq(JSON.stringify(b), JSON.stringify(a), lines[i]);
+        }
+        /* the region keeps what is a curve, its look only when it is one */
+        const kept = Document.regionData({ type: "plot", curves: [
+            { kind: "parametric", x: "", y: "" }, { kind: "region", conditions: ["", " "] },
+            { kind: "field", p: "y", q: "-x", through: [["1", ""], ["", ""]] },
+            { kind: "points", x: "a", y: "b", joined: true, style: "dotted", color: "#123456" }] }).curves;
+        this.Eq(kept.length, 2, "an empty parametric and an empty region are dropped");
+        this.Eq(JSON.stringify(kept[0].through), JSON.stringify([["1", ""]]));
+        this.Eq(JSON.stringify(kept[1]),
+                "{\"kind\":\"points\",\"x\":\"a\",\"y\":\"b\",\"style\":\"dotted\",\"color\":\"#123456\"}");
+        this.Eq(Plot.curveText(kept[0]), "field (y, -x) through (1, )");
+        this.Check(Plot.curveProblem(kept[0]).indexOf("through points") >= 0, Plot.curveProblem(kept[0]));
+        this.Eq(Plot.formulas({ curves: [curves[3], curves[8]] }).join(" | "),
+                "cos(t) | sin(t) | 0 | 2pi | y | -x | 1 | 0 | 0 | 1");
+    }
 
-        const names = Plot.curveNames(list, "velocity, position");
-        this.Eq(names[0], "velocity");
-        this.Eq(names[1], "position");
-        this.Eq(names[2], "x");
-        const partial = Plot.curveNames(["sin(x)", "cos(x)"], "velocity");
-        this.Eq(partial[1], "cos(x)");
+    testPlotMultiple() {
+        const list = Plot.split("sin(x)\ncos(x); x");
+        this.Eq(list.map((c) => c.f).join(" | "), "sin(x) | cos(x) | x",
+                "the splitter reads a line a curve");
+        list[0].name = "velocity";
+        list[1].name = "position";
+        const names = Plot.curveNames(list);
+        this.Eq(names.join(" | "), "velocity | position | x", "an unnamed curve is its formula");
+        const curves = [{ kind: "function", f: "sin(x)", name: "velocity" },
+                        { kind: "function", f: "cos(x)", name: "position" }];
 
         const path = Path.Join(Application.CacheDirectory,
                                "math-plot-multiple-test.png");
         Drawing.Save(path, 320, 180, (p, width, height) => {
-            Plot.draw(p, width, height, this.engine, "sin(x)\ncos(x)",
-                      0, 6.283185307, 120, "velocity, position",
-                      "time [s]", "position [m]");
+            Plot.draw(p, width, height, this.engine, curves,
+                      0, 6.283185307, 120, "time [s]", "position [m]");
         });
         this.Check(File.Info(path).Size > 0, "the multiple plot drew a PNG");
         File.Delete(path);
 
         const document = this.doc();
         document.regions.push({
-            type: "plot", expression: "sin(x)\ncos(x)",
-            xmin: 0, xmax: 6.283185307, labels: "velocity, position",
+            type: "plot", curves: curves,
+            xmin: 0, xmax: 6.283185307,
             xlabel: "time [s]", ylabel: "position [m]"
         });
         const pdf = Path.Join(Application.CacheDirectory,
@@ -12078,7 +12140,7 @@ class MathPaperTest extends Test {
         File.Delete(pdf);
 
         const parsed = Document.parse(document.toJSON());
-        this.Eq(parsed.regions[0].labels, "velocity, position");
+        this.Eq(parsed.regions[0].curves.map((c) => c.name).join(", "), "velocity, position");
         this.Eq(parsed.regions[0].xlabel, "time [s]");
         this.Eq(parsed.regions[0].ylabel, "position [m]");
     }
@@ -12312,7 +12374,7 @@ class MathPaperTest extends Test {
      * asked for; a PNG when saved. */
     testRegionBitmap() {
         const document = this.doc();
-        document.regions.push({ type: "plot", expression: "sin(x)",
+        document.regions.push({ type: "plot", curves: [{ kind: "function", f: "sin(x)" }],
                                 xmin: 0, xmax: 6, ymin: -1, ymax: 1,
                                 width: 400, height: 260, xname: "x" });
         document.regions.push({ type: "text", source: "A paragraph",

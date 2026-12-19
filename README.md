@@ -242,9 +242,10 @@ solve-block and symbolic diagnostics are still being translated.  The
   **Format > Result format…** brings the result card into view;
   **Format > Plot format…** opens the plot settings dialog, laid out as the
   3D plot's: a list of curves (Add… writes an example of a function, a
-  parametric, polar, implicit curve, a family, a region or a field) with the
-  selected one's formula in the 2D editor, its legend name and its line below
-  it, an Axes tab, and the preview on the right.  Its x and y
+  parametric, polar, implicit curve, a family, a region, a field or the
+  points of two vectors) with the selected one's kind and its fields below
+  it, each formula in the 2D editor, its legend name and its line, an Axes
+  tab, and the preview on the right.  Its x and y
   range ends take a number or a formula (`2*pi`, `-π/2`) and whose x axis can be
   marked in multiples of π; **Format >
   Equation format…** and **Text > Text styles…** open the style dialogs.  **File >
@@ -1098,21 +1099,24 @@ count in adaptive mode).  It is the stable choice for an equation such as
 
 ### Plots
 
-A plot region has one expression per line (or semicolon) and its x range; each
-line is a curve with its own color and legend entry.  A line is read by its
-shape, as an exercise writes it: `sin(x)` or `y = x^2/4` (a graph),
-`x = y^2 - 1` (a graph in y), `(cos(t), sin(2t)), 0 <= t <= 2pi` (a
-parametric curve with arrows the way t runs; `1 >= t >= 0` runs it
-backwards), `r = 1 + cos(θ), 0 <= θ <= 2pi` (polar), `x^2 + 4y^2 = 4`
-(implicit), `x^2 + 4y^2 = C, C = 1, 2, 4` (a family), `x^2 + y^2 <= 4,
-y >= x` (a region, shaded where every inequality holds, its edge dashed where
-one is strict, as the natural domain of a function or an integration region
-is drawn), `field (2y - x, x) through (1, 0), (0, 1)` (a direction field
-and its field lines through those points, oriented by the field), and
-`(x, y)` with no parameter range: two columns of the paper (ranges, vectors,
-a vector defined by its elements), a line through the points with a dot on
-each, or the dots alone with `points (x, y)`, so Euler's method by hand is
-drawn beside the exact solution.  The columns are in SI and of one length;
+A plot region has its curves and an x range; each curve has a kind, its
+own color and line and a legend entry, and its formulas are pieces the
+settings dialog edits in the paper's 2D editor, under one bar of tools:
+a **function** y = f(x) such as `sin(x)` (or x = g(y)); a **parametric**
+curve, x(t) and y(t) with t from one value to another, drawn with arrows
+the way t runs (from 1 to 0 runs it backwards); a **polar** curve r(θ); an
+**implicit** curve `x^2 + 4y^2 = 4`; a **family** `x^2 + 4y^2 = C` for
+C = 1, 2, 4; a **region**, one inequality a row (`x^2 + y^2 <= 4`,
+`y >= x`), shaded where every one holds, its edge dashed where one is
+strict, as the natural domain of a function or an integration region is
+drawn; a **vector field** (P, Q) and its field lines through given points,
+oriented by the field; and the **points of two vectors** of the paper
+(ranges, vectors, a vector defined by its elements), a line through them
+with a dot on each or the dots alone, so Euler's method by hand is drawn
+beside the exact solution.  A whole line written as a function, as an
+exercise writes it -- `(cos(t), sin(2t)), 0 <= t <= 2pi`,
+`x^2 + 4y^2 = C, C = 1, 2, 4`, `field (2y - x, x) through (1, 0), (0, 1)`
+-- is split into its kind's fields.  The columns are in SI and of one length;
 the x range is still the plot's own.  A plot
 with a region has **Iterated integral** in its context menu: **Integrate in
 y first (dy dx)** or **Integrate in x first (dx dy)** reads that region's

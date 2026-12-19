@@ -37,13 +37,28 @@
     },
     {
       "type": "plot",
-      "expression": "2y - x^2 = C, C = -8, -6, -4, -2, 0, 2, 4, 6",
       "xmin": -2,
       "xmax": 2,
-      "labels": "",
       "legend": "none",
       "ymin": -3,
-      "ymax": 3
+      "ymax": 3,
+      "curves": [
+        {
+          "kind": "family",
+          "equation": "2y - x^2 = C",
+          "parameter": "C",
+          "values": [
+            "-8",
+            "-6",
+            "-4",
+            "-2",
+            "0",
+            "2",
+            "4",
+            "6"
+          ]
+        }
+      ]
     },
     {
       "type": "text",
@@ -69,13 +84,35 @@
     },
     {
       "type": "plot",
-      "expression": "h(x, y) = C, C = -20, -10, 0, 25, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600",
       "xmin": -5,
       "xmax": 5,
-      "labels": "",
       "legend": "none",
       "ymin": -25,
-      "ymax": 25
+      "ymax": 25,
+      "curves": [
+        {
+          "kind": "family",
+          "equation": "h(x, y) = C",
+          "parameter": "C",
+          "values": [
+            "-20",
+            "-10",
+            "0",
+            "25",
+            "50",
+            "100",
+            "150",
+            "200",
+            "250",
+            "300",
+            "350",
+            "400",
+            "450",
+            "500",
+            "600"
+          ]
+        }
+      ]
     },
     {
       "type": "text",
@@ -156,13 +193,23 @@
     },
     {
       "type": "plot",
-      "expression": "(t, t^2), -1 <= t <= 2",
       "xmin": -1,
       "xmax": 2,
-      "labels": "",
       "legend": "none",
       "ymin": -0.2,
-      "ymax": 4.2
+      "ymax": 4.2,
+      "curves": [
+        {
+          "kind": "parametric",
+          "x": "t",
+          "y": "t^2",
+          "variable": "t",
+          "range": [
+            "-1",
+            "2"
+          ]
+        }
+      ]
     },
     {
       "type": "text",
@@ -499,14 +546,57 @@
     },
     {
       "type": "plot",
-      "expression": "y = C*e^x, C = -2, -1.6, -1.2, -0.8, -0.4, -0.2, -0.12, -0.04, 0.04, 0.12, 0.2, 0.4, 0.8, 1.2, 1.6, 2\ny^2 = 2(k - x), k = -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4",
       "xmin": -1,
       "xmax": 4,
-      "labels": "y = C eˣ, y² = 2(k − x)",
       "legend": "top-right",
       "ymin": -2,
       "ymax": 2,
-      "equal": true
+      "equal": true,
+      "curves": [
+        {
+          "kind": "family",
+          "equation": "y = C*e^x",
+          "parameter": "C",
+          "values": [
+            "-2",
+            "-1.6",
+            "-1.2",
+            "-0.8",
+            "-0.4",
+            "-0.2",
+            "-0.12",
+            "-0.04",
+            "0.04",
+            "0.12",
+            "0.2",
+            "0.4",
+            "0.8",
+            "1.2",
+            "1.6",
+            "2"
+          ],
+          "name": "y = C eˣ"
+        },
+        {
+          "kind": "family",
+          "equation": "y^2 = 2(k - x)",
+          "parameter": "k",
+          "values": [
+            "-1",
+            "-0.5",
+            "0",
+            "0.5",
+            "1",
+            "1.5",
+            "2",
+            "2.5",
+            "3",
+            "3.5",
+            "4"
+          ],
+          "name": "y² = 2(k − x)"
+        }
+      ]
     },
     {
       "type": "text",

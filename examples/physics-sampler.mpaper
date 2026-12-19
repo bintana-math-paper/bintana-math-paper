@@ -90,14 +90,19 @@
     },
     {
       "type": "plot",
-      "expression": "x*tan(pi/4) - 10*x^2/(2*20^2*cos(pi/4)^2)",
       "xmin": 0,
       "xmax": 40,
       "ymin": 0,
       "ymax": 11,
       "xlabel": "x (m)",
       "ylabel": "y (m)",
-      "labels": "trajectory"
+      "curves": [
+        {
+          "kind": "function",
+          "f": "x*tan(pi/4) - 10*x^2/(2*20^2*cos(pi/4)^2)",
+          "name": "trajectory"
+        }
+      ]
     },
     {
       "type": "text",
@@ -247,14 +252,19 @@
     },
     {
       "type": "plot",
-      "expression": "0.1*cos(10*x)",
       "xmin": 0,
       "xmax": 1,
       "ymin": -0.12,
       "ymax": 0.12,
       "xlabel": "t (s)",
       "ylabel": "x (m)",
-      "labels": "x(t)"
+      "curves": [
+        {
+          "kind": "function",
+          "f": "0.1*cos(10*x)",
+          "name": "x(t)"
+        }
+      ]
     },
     {
       "type": "text",
@@ -302,15 +312,25 @@
     },
     {
       "type": "plot",
-      "expression": "10*sin(0.02*pi*x)\n7.071*sin(0.02*pi*x)",
       "xmin": 0,
       "xmax": 200,
       "ymin": -11,
       "ymax": 11,
       "xlabel": "x (cm)",
       "ylabel": "y (mm)",
-      "labels": "t = 0, t = T/8",
-      "legend": "top-right"
+      "legend": "top-right",
+      "curves": [
+        {
+          "kind": "function",
+          "f": "10*sin(0.02*pi*x)",
+          "name": "t = 0"
+        },
+        {
+          "kind": "function",
+          "f": "7.071*sin(0.02*pi*x)",
+          "name": "t = T/8"
+        }
+      ]
     },
     {
       "type": "text",
@@ -358,14 +378,19 @@
     },
     {
       "type": "plot",
-      "expression": "2*sqrt(x*(1-x))",
       "xmin": 0,
       "xmax": 1,
       "ymin": 0,
       "ymax": 1.1,
       "xlabel": "h (m)",
       "ylabel": "x (m)",
-      "labels": "range"
+      "curves": [
+        {
+          "kind": "function",
+          "f": "2*sqrt(x*(1-x))",
+          "name": "range"
+        }
+      ]
     },
     {
       "type": "text",

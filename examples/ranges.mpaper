@@ -95,13 +95,24 @@
     },
     {
       "type": "plot",
-      "expression": "(x, y)\n2 exp(x) - x - 1",
       "xmin": 0,
       "xmax": 1,
-      "labels": "Euler, h = 0.25, exact solution",
       "legend": "top-left",
       "xlabel": "x",
-      "ylabel": "y"
+      "ylabel": "y",
+      "curves": [
+        {
+          "kind": "points",
+          "x": "x",
+          "y": "y",
+          "name": "Euler, h = 0.25"
+        },
+        {
+          "kind": "function",
+          "f": "2 exp(x) - x - 1",
+          "name": "exact solution"
+        }
+      ]
     },
     {
       "type": "text",

@@ -7343,3 +7343,60 @@ msgstr "v desde"
 
 msgid "v to"
 msgstr "v hasta"
+
+msgid "Angle from"
+msgstr "Ángulo desde"
+
+msgid "Angle name"
+msgstr "Nombre del ángulo"
+
+msgid "Angle to"
+msgstr "Ángulo hasta"
+
+msgid "Family parameter"
+msgstr "Parámetro de la familia"
+
+msgid "Family values"
+msgstr "Valores de la familia"
+
+msgid "Field lines through"
+msgstr "Líneas del campo por"
+
+msgid "Function x = g(y)"
+msgstr "Función x = g(y)"
+
+msgid "Join the points with a line"
+msgstr "Unir los puntos con una línea"
+
+msgid "Kind of curve"
+msgstr "Tipo de curva"
+
+msgid "Lines through"
+msgstr "Líneas por"
+
+msgid "One more inequality of the region"
+msgstr "Una desigualdad más de la región"
+
+msgid "Parameter"
+msgstr "Parámetro"
+
+msgid "Parameter from"
+msgstr "Parámetro desde"
+
+msgid "Parameter name"
+msgstr "Nombre del parámetro"
+
+msgid "Parameter to"
+msgstr "Parámetro hasta"
+
+msgid "Points of two vectors (x, y)"
+msgstr "Puntos de dos vectores (x, y)"
+
+msgid "Values"
+msgstr "Valores"
+
+msgid "x vector"
+msgstr "vector x"
+
+msgid "y vector"
+msgstr "vector y"

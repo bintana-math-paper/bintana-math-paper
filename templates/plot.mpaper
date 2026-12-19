@@ -3,8 +3,27 @@
   "title": "A plot",
   "precision": 10,
   "regions": [
-    { "type": "text", "style": "title", "source": "A plot" },
-    { "type": "text", "source": "One expression per line, or a parametric, polar, implicit or field curve." },
-    { "type": "plot", "expression": "sin(x)", "xmin": 0, "xmax": 6.283185307, "xmaxText": "2*pi", "xpi": true }
+    {
+      "type": "text",
+      "style": "title",
+      "source": "A plot"
+    },
+    {
+      "type": "text",
+      "source": "One expression per line, or a parametric, polar, implicit or field curve."
+    },
+    {
+      "type": "plot",
+      "xmin": 0,
+      "xmax": 6.283185307,
+      "xmaxText": "2*pi",
+      "xpi": true,
+      "curves": [
+        {
+          "kind": "function",
+          "f": "sin(x)"
+        }
+      ]
+    }
   ]
 }

@@ -55,7 +55,7 @@ export class PaperContext {
                 items.push({ name: "MnuCtxEdit", text: Locale.Text("Edit in place") });
             else if (region.type === "plot") {
                 items.push({ name: "MnuCtxPlot", text: Locale.Text("Plot settings…") });
-                if (RegionBounds.hasRegion(region.expression)) {
+                if (RegionBounds.hasRegion(region.curves)) {
                     items.push({ name: "MnuCtxRegionIntegral",
                                  text: Locale.Text("Iterated integral"), children: [
                         { name: "MnuCtxIntegralY", text: Locale.Text("Integrate in y first (dy dx)") },
@@ -292,7 +292,7 @@ export class PaperContext {
         if (!region || region.type !== "plot")
             return;
         try {
-            const bounds = RegionBounds.integral(region.expression || "", inner,
+            const bounds = RegionBounds.integral(region.curves || [], inner,
                                                  form.engine);
             PaperContext.addMathFrom(form, bounds.source, "Iterated integral", region);
             form.Status.Text = Locale.Text("Inserted the iterated integral");
@@ -543,7 +543,7 @@ export class PaperContext {
         if (!form.canEdit())
             return;
         const data = PaperForm.regionDefaults.get("plot")();
-        data.expression = expression;
+        data.curves = [{ kind: "function", f: expression }];
         data.xmin = -10;
         data.xmax = 10;
         if (region) {
@@ -1491,8 +1491,8 @@ export class PaperContext {
         row.Add(cancel);
         /* Escape in a curve's 2D editor is the dialog's Cancel, as in the 3D
          * plot's */
-        if (plot && view.formula)
-            view.formula.view.onBareEscape = () => {
+        if (plot)
+            view.onEscape = () => {
                 cancelled = true;
                 dlg.Close();
             };

@@ -79,7 +79,7 @@ if [[ -n $giac ]]; then
   "regions": [
     { "type": "math", "source": "Y(x) := dsolve(diff(y, x) = y, 1, 0)" },
     { "type": "math", "source": "Y(1) = " },
-    { "type": "plot", "expression": "Y(x)", "xmin": 0, "xmax": 1 }
+    { "type": "plot", "curves": [{ "kind": "function", "f": "Y(x)" }], "xmin": 0, "xmax": 1 }
   ] }
 JSON
     if ! timeout 60 "$GUI" "$ROOT" "$PAPER" --no-sidebar --pdf="$OUT" \
