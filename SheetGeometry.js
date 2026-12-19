@@ -88,6 +88,19 @@ export class SheetGeometry {
      * before the first paint, Pdf.mathInkSize estimates it.  Three points of
      * air, and no more: a formula is boxed as it is set. */
     static regionContent(form, region) {
+        /* a table is as wide as its columns, not the room it was given */
+        if (region.type === "table") {
+            const geometry = Document.geometryOf(region);
+            if (!geometry)
+                return null;
+            try {
+                return { width: Math.min(geometry.width,
+                                         Tabular.width(region, geometry.width, form.file.document.textStyles)),
+                         height: geometry.height };
+            } catch (error) {
+                return null;
+            }
+        }
         if (region.type !== "math")
             return null;
         try {

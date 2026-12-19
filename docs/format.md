@@ -557,7 +557,7 @@ A grid of raw cells, edited on the sheet.
 | field | type | default | meaning |
 |---|---|---|---|
 | `rows` | array | `[]` | the rows, each as long as the widest (a shorter one is padded with empty cells); a cell is its text, or `{ text, bold, italic, color, background, align }` when it has a look of its own, which goes with it when rows or columns move |
-| `columns` | array | one `{}` a column | each column's `align` (`left`, `center`, `right`) and `width` in points (none fits the text) |
+| `columns` | array | one `{}` a column | each column's `align` (`left`, `center`, `right`) and `width` in points (none fits the text); the table is as wide as its columns, narrowed to the region's width when they do not fit |
 | `header` | boolean | `false` | the first row names the columns, drawn bold |
 | `name` | string | absent | a name of the paper: the table is the matrix of its cells below the heading when every one is a number, and with `header` each column whose cells are all numbers is a vector named by its heading |
 | `align` | string | `"left"` | the alignment of a cell that says none and whose column says none |

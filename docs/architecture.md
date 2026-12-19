@@ -288,8 +288,11 @@ the table as `name := [ … ]` -- which `Engine.definers` hands the pass as
 math regions of the table's own (their first error is the table's).
 `Tabular.csv` and `Tabular.xlsxSheet` are its Export (the table's menu,
 `PaperContext.exportTable`).
-`Tabular.layout` measures the columns (a column's own width, the rest
-sharing the region's), the rows and the fonts; `draw` paints backgrounds,
+`Tabular.layout` measures the columns (a column's own width or its widest
+text's, with a painter or `Text.Width`; narrowed to the region when they do
+not fit, never stretched to it), the rows and the fonts; `Tabular.width` is
+the drawn width, which `SheetGeometry.regionContent` makes the region's
+box, its hit area and its editing ring, as a formula's ink is; `draw` paints backgrounds,
 grid lines and cells with it, and the editor finds a cell with `cellAt` and
 `cellBox`.  `Tabular.height` is the flow height from the text style's line
 height.  A header row is bold.
