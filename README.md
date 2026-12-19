@@ -1130,7 +1130,12 @@ drawn; a **vector field** (P, Q) and its field lines through given points,
 oriented by the field; and the **points of two vectors** of the paper
 (ranges, vectors, a vector defined by its elements), a line through them
 with a dot on each or the dots alone, so Euler's method by hand is drawn
-beside the exact solution.  A whole line written as a function, as an
+beside the exact solution; a **histogram** of a vector, with a number of
+bins or Sturges' (⌈log₂ n⌉ + 1); and a **box plot** of a vector at an x
+(the median, the quartiles as medians of the halves, whiskers to the
+furthest values within 1.5 IQR and the values past them as dots), so data
+in a table is drawn as the data region drew it.  `histogram(y, 8)` and
+`box(y, 2)` pasted as a line are split the same way.  A whole line written as a function, as an
 exercise writes it -- `(cos(t), sin(2t)), 0 <= t <= 2pi`,
 `x^2 + 4y^2 = C, C = 1, 2, 4`, `field (2y - x, x) through (1, 0), (0, 1)`
 -- is split into its kind's fields.  The columns are in SI and of one length;
@@ -1150,7 +1155,8 @@ a function with no compiled form keeps the calculator.  `examples/plane.mpaper` 
 this way: a natural domain, orthogonal families, two areas by Green's
 theorem, field lines and a circulation along a half circle.  The optional **labels**
 field takes one comma-separated label per curve, so `velocity, position` names
-the two curves above.  **Drag** the canvas to pan and **scroll** over it to
+the two curves above.  The legend's swatch is a line, a dot for points
+not joined, or a filled square for bars and boxes.  **Drag** the canvas to pan and **scroll** over it to
 zoom around the pointer; the range fields follow and are saved with the
 document.  The plot's **settings** (Ctrl+click the region, or its menu) carry
 the same canvas as a **live preview**: an expression or a range takes effect

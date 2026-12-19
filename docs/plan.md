@@ -833,6 +833,8 @@ more column, not a row of its own.
   compiles, so a fit is a plot's function.
 - Done: `/` and `^` on a vector are cell by cell (`testVectorCells`), so
   the residuals are `y - f(x)`, a plot's points.
+- Done: `histogram` and `box` kinds of a 2D plot's curve
+  (`testPlotStatistics`); the legend's swatch follows the kind.
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
 says what the data region said.  (Holds.)

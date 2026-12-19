@@ -120,6 +120,8 @@ class PlotRegion extends Component {
             p: c.p || "", q: c.q || "",
             through: (c.through || []).map((q) => "(" + q.join(", ") + ")").join(", "),
             px: c.kind === "points" ? c.x : "", py: c.kind === "points" ? c.y : "",
+            data: c.data || "", bins: c.kind === "histogram" && c.bins ? String(c.bins) : "",
+            at: c.kind === "box" ? c.at || "" : "",
             joined: c.joined !== false,
             name: c.name || "", named: !!c.name,
             style: Math.max(0, PlotRegion.styles.indexOf(c.style)),
@@ -161,6 +163,12 @@ class PlotRegion extends Component {
             break;
         case "points":
             out = { kind: "points", x: item.px, y: item.py, joined: item.joined };
+            break;
+        case "histogram":
+            out = { kind: "histogram", data: item.data, bins: item.bins };
+            break;
+        case "box":
+            out = { kind: "box", data: item.data, at: item.at };
             break;
         default:
             out = { kind: "function", f: item.f };
@@ -215,7 +223,8 @@ class PlotRegion extends Component {
         BtnCurveDown.Enabled = !!curve && at < this.curves.length - 1;
         CurveFields.Visible = !!curve;
         const shape = curve ? curve.shape : "";
-        ToolsHost.Visible = !!curve && shape !== "points";
+        const stat = shape === "histogram" || shape === "box";
+        ToolsHost.Visible = !!curve && shape !== "points" && !stat;
         FuncFields.Visible = shape === "function" || shape === "function-y";
         ParamFields.Visible = shape === "parametric";
         PolarFields.Visible = shape === "polar";
@@ -225,6 +234,7 @@ class PlotRegion extends Component {
         FieldFields.Visible = shape === "field";
         PointsFields.Visible = shape === "points";
         PointsJoined.Visible = shape === "points";
+        StatFields.Visible = stat;
         KindsHint.Visible = !curve;
         const was = this.adjusting;
         this.adjusting = true;
@@ -255,6 +265,10 @@ class PlotRegion extends Component {
             PointsX.Text = curve.px;
             PointsY.Text = curve.py;
             PointsJoined.Active = curve.joined;
+            StatData.Text = curve.data;
+            LblStatExtra.Text = shape === "box" ? Locale.Text("At x") : Locale.Text("Bins");
+            StatExtra.Placeholder = shape === "box" ? "1" : Locale.Text("automatic");
+            StatExtra.Text = shape === "box" ? curve.at : curve.bins;
             CurveName.Text = curve.name;
             CurveStyle.Index = curve.style;
             CurveWidth.Value = curve.width;
@@ -275,6 +289,7 @@ class PlotRegion extends Component {
         case "region": return this.conditionRows[0].field;
         case "field": return this.fields.fieldP;
         case "points": return PointsX;
+        case "histogram": case "box": return StatData;
         default: return this.fields.func;
         }
     }
@@ -361,6 +376,11 @@ class PlotRegion extends Component {
         curve.px = PointsX.Text.trim();
         curve.py = PointsY.Text.trim();
         curve.joined = PointsJoined.Active === true;
+        curve.data = StatData.Text.trim();
+        if (curve.shape === "box")
+            curve.at = StatExtra.Text.trim();
+        else if (curve.shape === "histogram")
+            curve.bins = StatExtra.Text.trim();
         if (this.paste(curve))
             return;
         /* the first name a plot gets is worth showing: a legend that is
@@ -442,6 +462,8 @@ class PlotRegion extends Component {
     PointsX_Change()     { this.editCurve(); }
     PointsY_Change()     { this.editCurve(); }
     PointsJoined_Click() { this.editCurve(); }
+    StatData_Change()    { this.editCurve(); }
+    StatExtra_Change()   { this.editCurve(); }
 
     /* Add…: a curve of that kind, written as an example to change. */
     AddKind_Select() {
@@ -684,7 +706,7 @@ class PlotRegion extends Component {
 PlotRegion.styles = ["solid", "dashed", "dotted"];
 /* The kinds of the Kind and Add… lists, in their order. */
 PlotRegion.kinds = ["function", "function-y", "parametric", "polar", "implicit",
-                    "family", "region", "field", "points"];
+                    "family", "region", "field", "points", "histogram", "box"];
 /* What Add… writes for each kind: an example to change. */
 PlotRegion.templates = {
     "function": { kind: "function", f: "sin(x)" },
@@ -697,7 +719,9 @@ PlotRegion.templates = {
                 values: ["1", "2", "4"] },
     "region": { kind: "region", conditions: ["x^2 + y^2 <= 4", "y >= x"] },
     "field": { kind: "field", p: "y", q: "-x", through: [["1", "0"]] },
-    "points": { kind: "points", x: "x", y: "y" }
+    "points": { kind: "points", x: "x", y: "y" },
+    "histogram": { kind: "histogram", data: "y" },
+    "box": { kind: "box", data: "y" }
 };
 PlotRegion.colors = ["", "#3584e4", "#e5a50a", "#2ec27e", "#c64600",
                      "#813d9c", "#1a1a1a"];

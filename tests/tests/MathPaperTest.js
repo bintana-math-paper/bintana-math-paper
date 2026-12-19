@@ -11912,6 +11912,49 @@ class MathPaperTest extends Test {
         this.Check(r[12].error !== "", "vectors of different sizes");
     }
 
+    /* A histogram and a box plot are kinds of a 2D plot's curve, of a
+     * vector of the paper: Sturges' bins or the asked number, Tukey's
+     * quartiles and whiskers, the pasted line read, the plot drawn. */
+    testPlotStatistics() {
+        const h = Plane.bins([1, 2, 2, 3, 3, 3, 4, 4, 5], 0);
+        this.Eq(h.counts.length, 5, "Sturges: ⌈log₂ 9⌉ + 1");
+        this.Eq(h.counts.join(","), "1,2,3,2,1");
+        this.Eq(Plane.bins([1, 2, 3, 4], 2).counts.join(","), "2,2", "the last bin is closed");
+        this.Eq(Plane.bins([7, 7], 3).counts.join(","), "0,2,0", "one value is a bin about it");
+        const q = Plane.quartiles([1, 2, 3, 4, 5, 6, 7, 8, 100]);
+        this.Eq([q.median, q.q1, q.q3, q.low, q.high].join(","), "5,2.5,7.5,1,8");
+        this.Eq(q.outliers.join(","), "100");
+        this.Eq(JSON.stringify(Plot.curvePieces("histogram(y, 8)")), "{\"kind\":\"histogram\",\"data\":\"y\",\"bins\":8}");
+        this.Eq(JSON.stringify(Plot.curvePieces("box(y, 2)")), "{\"kind\":\"box\",\"data\":\"y\",\"at\":\"2\"}");
+        this.Eq(JSON.stringify(Plot.curveValue({ kind: "histogram", data: "y", bins: "x" })),
+                "{\"kind\":\"histogram\",\"data\":\"y\"}", "bins that are no number are automatic");
+        this.Eq(Plot.curveText({ kind: "box", data: "y" }), "box(y)");
+
+        const document = this.doc();
+        this.math(document, "y := [1; 2; 2; 3; 3; 3; 4; 4; 5]");
+        this.engine.evaluateDocument(document);
+        const geometry = Plane.geometry(Plane.item({ kind: "histogram", data: "y" }),
+                                        { x: [0, 6], y: [0, 4] }, this.engine);
+        this.Eq(geometry.fills.length, 5, "a bar a bin");
+        this.Eq(Math.max(...geometry.ys), 3);
+        const box = Plane.geometry(Plane.item({ kind: "box", data: "y", at: "2" }),
+                                   { x: [0, 4], y: [0, 6] }, this.engine);
+        this.Eq(box.fills[0].map((p) => p[0]).join(","), "1.84,2.16,2.16,1.84", "the box about x = 2");
+        let missing = "";
+        try {
+            Plane.geometry(Plane.item({ kind: "box", data: "w" }), { x: [0, 4], y: [0, 6] }, this.engine);
+        } catch (error) {
+            missing = error.message;
+        }
+        this.Check(missing !== "", "an unknown vector is the curve's error");
+        const path = Path.Join(Application.CacheDirectory, "math-plot-statistics.png");
+        Drawing.Save(path, 480, 300, (p, w, h) =>
+            Plot.draw(p, w, h, this.engine, [{ kind: "histogram", data: "y" }, { kind: "box", data: "y", at: "5.5" }],
+                      0, 6, 240, "y", "count", {}));
+        this.Check(File.Info(path).Size > 0, "the plot drew");
+        File.Delete(path);
+    }
+
     testImportRaw() {
         const csv = Data.records('t;x;note\n0;1,5;"a; b"\n1;2,5\n\n');
         this.Eq(csv.separator, ";");

@@ -1360,7 +1360,9 @@ A small expression parser for the linear source:
   drawn amber until Calculate;
 - a plot's `points` curve (`joined: false` without the line) is `Plane.item`'s `data`: `Engine.columnPoints` reads both
   columns with `Numeric.column` (a range, a vector, a formula over ranges,
-  in SI) and `Plane.drawGeometry` draws a dot on each point.  A worker has
+  in SI) and `Plane.drawGeometry` draws a dot on each point; a `histogram`
+  or `box` curve reads one column (`Engine.columnValues`) and is fills,
+  lines and dots like any other (`Plane.bins`, `Plane.quartiles`).  A worker has
   no paper's vectors, so such a plot is the window's (`Compiled.unresolved`
   in `Plane.geometry`, then `Plane.work` answers `{ window: true }`);
 - a relation written before its expression (`≈ 6.283×10^2 mm`) is a `unary`

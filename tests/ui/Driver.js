@@ -4560,6 +4560,22 @@ function* phasePlot2d(form) {
           region().curves[3].kind === "points" && region().curves[3].x === "x", kinds());
     view.BtnRemoveCurve.Click();
     eq("Remove takes the selected curve", region().curves.length, 3);
+    /* a histogram and a box plot of a vector: its data and bins, or its x */
+    view.AddKind.Index = 10;
+    view.AddKind.Emit("Select");
+    view.StatExtra.Text = "6";
+    view.StatExtra.Emit("Change");
+    check("a histogram is a kind, its bins its own", view.StatFields.Visible &&
+          view.LblStatExtra.Text === "Bins" && region().curves[3].kind === "histogram" &&
+          region().curves[3].bins === 6, JSON.stringify(region().curves[3]));
+    view.CurveKind.Index = 10;
+    view.CurveKind.Emit("Select");
+    view.StatExtra.Text = "2";
+    view.StatExtra.Emit("Change");
+    check("a box plot stands at an x", view.LblStatExtra.Text === "At x" &&
+          region().curves[3].kind === "box" && region().curves[3].at === "2",
+          JSON.stringify(region().curves[3]));
+    view.BtnRemoveCurve.Click();
     const cancel = buttonWithText(dlg, "Cancel");
     if (cancel) cancel.Click();
     yield* backTo(form);

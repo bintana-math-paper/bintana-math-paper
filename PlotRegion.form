@@ -150,7 +150,9 @@
                               "Family of curves F(x, y) = C",
                               "Region (inequalities)",
                               "Vector field (P, Q)",
-                              "Points of two vectors (x, y)"
+                              "Points of two vectors (x, y)",
+                              "Histogram of a vector",
+                              "Box plot of a vector"
                             ],
                             "Index": 0,
                             "AccessibleName": "Add a curve",
@@ -272,7 +274,9 @@
                                           "Family of curves F(x, y) = C",
                                           "Region (inequalities)",
                                           "Vector field (P, Q)",
-                                          "Points of two vectors (x, y)"
+                                          "Points of two vectors (x, y)",
+                                          "Histogram of a vector",
+                                          "Box plot of a vector"
                                         ],
                                         "Index": 0,
                                         "HExpand": true,
@@ -764,6 +768,54 @@
                                     "HAlign": "Start",
                                     "Active": true
                                   }
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "StatFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblStatData",
+                                      "properties": {
+                                        "Text": "Data vector",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "StatData",
+                                      "properties": {
+                                        "Placeholder": "y",
+                                        "AccessibleName": "Data vector",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblStatExtra",
+                                      "properties": {
+                                        "Text": "Bins",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "StatExtra",
+                                      "properties": {
+                                        "Placeholder": "automatic",
+                                        "AccessibleName": "Bins",
+                                        "HExpand": true
+                                      }
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "Grid",
