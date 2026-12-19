@@ -999,7 +999,7 @@ class MathPaperTest extends Test {
         this.Check(Worked.topics.linearalgebra.operations.join(",") ===
                    "rref,rank,trace,nullspace,eigenvalues,eigenvectors," +
                    "characteristicpoly,gramschmidt,columnspace,rowspace,lu,qr," +
-                   "cholesky,linsolve,diagonalize",
+                   "cholesky,linsolve,diagonalize,svd,svds",
                    "the linear algebra topic lists its operations");
         this.Check(Worked.topics.precalculus.operations.join(",") ===
                    "midpoint,slope,distance,completesquare",
@@ -11893,6 +11893,35 @@ class MathPaperTest extends Test {
 
     /* ^ and / on a vector are cell by cell (it has no other meaning), so
      * a fit's residuals are y − f(x); a square matrix's power stays one. */
+    /* What the matrix region did is formulas now: the linear algebra on a
+     * matrix the paper names, complex eigenvalues, the residual of a
+     * solve, and the SVD. */
+    testMatrixFormulas() {
+        const document = this.doc();
+        for (const source of ["A := [2, 1; 1, 3]", "b := [3; 5]", "eigenvalues(A) =", "trace(A) =",
+                              "rank(A) =", "x := linsolve(A, b)", "A*x - b =", "eigenvalues([0, -1; 1, 0]) =",
+                              "U, S, V := svd([3, 0; 4, 5])", "U*S*transpose(V) =", "svds([3, 0; 4, 5]) =",
+                              "det(A) =", "A^-1 ="])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        const answers = r.map((x) => x.error ? "ERR " + x.error : x.result);
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        this.Eq(answers[2], "[(√(5) + 5) ∕ 2  (−√(5) + 5) ∕ 2]", "eigenvalues of a named matrix");
+        this.Eq(answers[3], "5");
+        this.Eq(answers[4], "2");
+        this.Eq(answers[5], "[0.8; 1.4]", "x has b's shape");
+        this.Eq(answers[6], "[0; 0]", "the residual");
+        this.Eq(answers[7], "[−i  i]", "complex eigenvalues, checked against the spectrum");
+        this.Eq(answers[9], "[3  0; 4  5]", "U S Vᵀ is the matrix");
+        this.Eq(answers[10], "[6.708203932  2.236067977]");
+        this.Eq(answers[11], "5");
+        this.Eq(answers[12], "[0.6  −0.2; −0.2  0.4]");
+    }
+
     testVectorCells() {
         const document = this.doc();
         for (const source of ["x := [1; 2; 3; 4]", "x^2 =", "1 / x =", "x / x =", "2^x =",
@@ -12869,6 +12898,8 @@ class MathPaperTest extends Test {
             "ztest2([1, 2, 3], [2, 3, 4], 1, 1)",
             "ttestpaired([1, 2, 3], [2, 4, 5])",
             "cholesky([4, 2; 2, 3])",
+            "svd([3, 0; 4, 5])",
+            "svds([3, 0; 4, 5])",
             "polyfit([1, 2, 3, 4], [2, 4, 5, 9], 1)",
             "polyfitband([1, 2, 3, 4], [2, 4, 5, 9], 1, 2)",
             "expfitc([1, 2, 3, 4], [2.7, 7.4, 20, 55])",
@@ -13158,7 +13189,7 @@ class MathPaperTest extends Test {
                             "richardson", "adaptive", "heun", "cubicspline",
                             "linsolve", "diagonalize", "anova1", "linregtest",
                             "fpdf", "fcdf", "fquantile", "cholesky", "ztest2",
-                            "ttestpaired", "polyfit", "polyfitc", "polyfitstat", "polyfitband", "expfit", "expfitc", "expfitstat", "expfitband", "powerfit", "powerfitc", "powerfitstat", "powerfitband", "logisticfit", "logisticfitc", "logisticfitstat", "logisticfitband", "regress", "regressc", "regressstat", "regressband"]) {
+                            "ttestpaired", "svd", "svds", "polyfit", "polyfitc", "polyfitstat", "polyfitband", "expfit", "expfitc", "expfitstat", "expfitband", "powerfit", "powerfitc", "powerfitstat", "powerfitband", "logisticfit", "logisticfitc", "logisticfitstat", "logisticfitband", "regress", "regressc", "regressstat", "regressband"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);
