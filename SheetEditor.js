@@ -182,7 +182,12 @@ export class SheetEditor {
         view.Margin = 0;
         view.Spacing = 0;
         view.Border = "";
-        view.Background = "#ffffff";
+        /* a framed region is edited on its own fill; the frame itself is
+         * drawn under the editor (`edit.frame`) */
+        const frame = Document.frameValue(region.frame);
+        const fill = frame && frame.fill ? frame.fill : "#ffffff";
+        view.Background = fill;
+        view.background = fill;
         view.Cursor = "Text";
         view.HAlign = "Fill";
         view.HExpand = true;
@@ -244,8 +249,15 @@ export class SheetEditor {
         host.Spacing = 0;
         host.Margin = 0;
         host.Border = "";
-        host.Background = "#ffffff";
+        host.Background = fill;
         host.Add(view);
+        let frameArea = null;
+        if (frame) {
+            frameArea = new DrawingArea();
+            frameArea.Focusable = false;
+            frameArea.On("Draw", (p) => form.drawEditFrame(p, frameArea));
+            form.PageSurface.Add(frameArea);
+        }
         form.PageSurface.Add(host);
 
         /* The page does not draw a region it is editing, so the selection
@@ -263,7 +275,8 @@ export class SheetEditor {
         }
 
         form.session.edit = { index: index, host: host, view: view, text: text,
-                           table: table, ring: ring, box: null };
+                           table: table, ring: ring, box: null,
+                           frame: frameArea };
         form.updateSelectionInfo();
         view.onBareEscape = () => form.finishSheetEdit();
         if (table) {
@@ -598,6 +611,18 @@ export class SheetEditor {
          * height. */
         if (edit.text || edit.table)
             rect.height = Math.max(rect.height, edit.host.Height - 2);
+        if (edit.frame) {
+            const out = Document.frameOutsets(
+                form.file.document.regions[edit.index]);
+            const zoom = form.sheetZoom();
+            edit.frame.X = Math.round(rect.x - out.left * zoom);
+            edit.frame.Y = Math.round(rect.y - out.top * zoom);
+            edit.frame.Width = Math.round(rect.width +
+                                          (out.left + out.right) * zoom);
+            edit.frame.Height = Math.round(rect.height +
+                                           (out.top + out.bottom) * zoom);
+            edit.frame.Redraw();
+        }
         const box = form.selectionBox(rect);
         edit.box = box;
         const bands = form.selectionBands(box);
@@ -609,6 +634,30 @@ export class SheetEditor {
             bars[i].Height = bands[i].height;
             bars[i].Redraw();
         }
+    }
+
+    /* The frame of the region being edited, as the page draws it, under the
+     * editor: its fill and lines on the content box grown by the padding,
+     * inside an area that also holds half of each line. */
+    static drawEditFrame(form, p, area) {
+        const edit = form.session.edit;
+        if (!edit)
+            return;
+        const region = form.file.document.regions[edit.index];
+        const frame = Document.frameValue(region.frame);
+        if (!frame)
+            return;
+        const out = Document.frameOutsets(region);
+        const pad = frame.padding || 0;
+        const zoom = form.sheetZoom();
+        p.Push();
+        p.Scale(zoom);
+        const x = out.left - pad, y = out.top - pad;
+        const width = area.Width / zoom - x - (out.right - pad);
+        const height = area.Height / zoom - y - (out.bottom - pad);
+        Pdf.drawFrameFill(p, frame, x, y, width, height);
+        Pdf.drawFrameLines(p, frame, x, y, width, height);
+        p.Pop();
     }
 
     /* The green box, with the same rectangle and the same 1.5px stroke the
@@ -764,6 +813,8 @@ export class SheetEditor {
         edit.view.onBareEscape = null;
         edit.view.Remove();
         edit.host.Remove();
+        if (edit.frame)
+            edit.frame.Remove();
         if (edit.ring)
             for (let i = 0; i < edit.ring.length; i++)
                 edit.ring[i].Remove();

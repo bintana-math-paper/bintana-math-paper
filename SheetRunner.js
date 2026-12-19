@@ -176,6 +176,8 @@ export class SheetRunner {
             edit.view.onBareEscape = null;
             edit.view.Remove();
             edit.host.Remove();
+            if (edit.frame)
+                edit.frame.Remove();
             if (edit.ring)
                 for (let i = 0; i < edit.ring.length; i++)
                     edit.ring[i].Remove();

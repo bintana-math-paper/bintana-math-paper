@@ -1266,6 +1266,29 @@ function* phaseFrame(form) {
     check("the saved paper still has the earlier frame until saved again",
           saved.regions.some((r) => r.frame && r.frame.fill === "#fff2cc"),
           path);
+
+    /* editing a framed paragraph keeps its frame and fill under the editor */
+    form.file.document.regions[title].frame = {
+        fill: "#fff2cc", padding: 6, left: { width: 4, color: "#1c71d8" } };
+    form.startSheetEdit(title, false);
+    yield;
+    const editing = form.session.edit;
+    check("editing a framed region draws its frame under the editor",
+          !!editing && !!editing.frame &&
+          editing.host.Background === "#fff2cc" &&
+          editing.frame.Width > editing.host.Width - 8,
+          editing ? [!!editing.frame, editing.host.Background,
+                     editing.frame && editing.frame.Width, editing.host.Width].join("/")
+                  : "no edit");
+    form.finishSheetEdit();
+    delete form.file.document.regions[title].frame;
+    form.startSheetEdit(title, false);
+    yield;
+    check("an unframed region is edited on white, with no frame area",
+          !!form.session.edit && !form.session.edit.frame &&
+          form.session.edit.host.Background === "#ffffff",
+          form.session.edit ? String(form.session.edit.host.Background) : "no edit");
+    form.finishSheetEdit();
 }
 
 /* Format-bar alignment buttons for a multi-selection, the multi-selection

@@ -193,7 +193,7 @@ class TextRegion extends Component {
         this.lastLayout = layout;
 
         p.Push();
-        p.Color = "#ffffff";
+        p.Color = this.background || "#ffffff";
         p.Rectangle(0, 0, width, height);
         p.Fill();
         p.Scale(zoom);

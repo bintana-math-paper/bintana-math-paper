@@ -1206,6 +1206,10 @@ class PaperForm extends Form {
     placeEditRing() {
         return SheetEditor.placeEditRing(this);
     }
+    drawEditFrame(p, area) {
+        return SheetEditor.drawEditFrame(this, p, area);
+    }
+
     drawEditRing(p, bar) {
         return SheetEditor.drawEditRing(this, p, bar);
     }
