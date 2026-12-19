@@ -3439,21 +3439,6 @@ class MathPaperTest extends Test {
         this.Eq(SolveBlock.formatSolveValue(1e-13, 1e-13), "1e-13");
         this.Eq(SolveBlock.formatSolveValue(1e-15, 1e-13), "1e-15");
         this.Eq(SolveBlock.formatSolveValue(1e-15, 1), "0");
-
-        const tiny = "1e-13, 0\n0, 1e-13";
-        this.Check(LinearAlgebra.summary(tiny, "determinant").indexOf("1e-26") >= 0,
-                   LinearAlgebra.summary(tiny, "determinant"));
-        const inverse = LinearAlgebra.summary(tiny, "inverse");
-        this.Check(inverse.indexOf("10000000000000") >= 0 ||
-                   inverse.indexOf("1e13") >= 0, inverse);
-        this.Check(LinearAlgebra.summary(tiny, "eigenvalues").indexOf("1e-13") >= 0,
-                   LinearAlgebra.summary(tiny, "eigenvalues"));
-        this.Check(LinearAlgebra.summary(tiny, "trace").indexOf("2e-13") >= 0,
-                   LinearAlgebra.summary(tiny, "trace"));
-
-        const small = LinearAlgebra.summary("1, 0\n0, 1", "solve",
-                                            "1e-13, 0");
-        this.Check(small.indexOf("1e-13") >= 0, small);
     }
 
     /* Every file under templates/ is a paper that opens and evaluates
@@ -4285,8 +4270,7 @@ class MathPaperTest extends Test {
         this.math(document, "mass := 2 kg");
         this.math(document, "mass*3 =");
         document.regions.push({ type: "table", header: true, rows: [["x", "y"], ["1", "2"], ["2", "4"]] });
-        document.regions.push({ type: "matrix", source: "1, 2\n3, 4",
-                                operation: "inverse" });
+        this.math(document, "inverse([1, 2; 3, 4]) =");
         document.regions.push({ type: "solve",
                                 equations: "x + y = 3\nx - y = 1",
                                 variables: "x, y", mode: "minerr",
@@ -4323,150 +4307,6 @@ class MathPaperTest extends Test {
                                "math-latex-test.tex");
         File.Save(path, tex);
         this.Check(File.Info(path).Size > 0, "the LaTeX file was written");
-        File.Delete(path);
-    }
-
-    testMatrix() {
-        this.Eq(LinearAlgebra.summary("1, 2\n3, 4", "determinant"),
-                "det = -2");
-        this.Eq(LinearAlgebra.summary("1, 2\n3, 4", "inverse"),
-                "inverse = [[-2, 1], [1.5, -0.5]]");
-        this.Eq(LinearAlgebra.summary("2, 1\n1, 2", "eigenvalues"),
-                "eigenvalues = 1, 3");
-        this.Eq(LinearAlgebra.summary("1, 2\n3, 4", "trace"), "trace = 5");
-        this.Eq(LinearAlgebra.summary("1, 2\n2, 4", "rank"), "rank = 1");
-        this.Eq(LinearAlgebra.summary("1, 2\n3, 4", "transpose"),
-                "transpose = [[1, 3], [2, 4]]");
-        this.Eq(LinearAlgebra.summary("2, 1\n1, 3", "solve", "3, 5"),
-                "solution = [0.8, 1.4]");
-        this.Eq(LinearAlgebra.summary("1, 2\n3, 4", "multiply",
-                                      "5, 6\n7, 8"),
-                "product = [[19, 22], [43, 50]]");
-        this.Eq(LinearAlgebra.summary("2, 1\n1, 3", "residual", "3, 5"),
-                "solution = [0.8, 1.4], residual = 0");
-        this.Eq(LinearAlgebra.summary("0, -1\n1, 0", "eigenvalues"),
-                "eigenvalues = 0 - 1i, 0 + 1i");
-        this.Eq(LinearAlgebra.summary("1, 1\n0, 2", "eigenvalues"),
-                "eigenvalues = 1, 2");
-        this.Eq(LinearAlgebra.summary("pi, 0\n0, 1/2", "determinant"),
-                "det = 1.570796327");
-        this.Check(LinearAlgebra.summary("2, 1\n1, 3", "solve", "pi, 5").indexOf(
-                   "solution = [0.8849555") === 0,
-                   LinearAlgebra.summary("2, 1\n1, 3", "solve", "pi, 5"));
-        this.Check(Math.abs(LinearAlgebra.determinant(
-                       [[1e-13, 0], [0, 1e-13]]) - 1e-26) < 1e-40,
-                   "a tiny matrix has its determinant");
-        this.Eq(LinearAlgebra.rank([[1e-13, 0], [0, 1e-13]]), 2,
-                "a tiny matrix has rank 2");
-        this.Check(LinearAlgebra.isSymmetric(
-                       [[1e9, 1e-8], [1e-8, 1e9]]),
-                   "symmetry is relative to the matrix scale");
-        const tinyInverse = LinearAlgebra.inverse([[1e-13, 0], [0, 1e-13]]);
-        this.Check(Math.abs(tinyInverse[0][0] - 1e13) < 1,
-                   "a tiny matrix has its inverse");
-        const tinyQr = LinearAlgebra.qr([[1e-13, 2e-13], [3e-13, 4e-13]]);
-        this.Check(this.matrixClose(
-                       LinearAlgebra.multiply(tinyQr.Q, tinyQr.R),
-                       [[1e-13, 2e-13], [3e-13, 4e-13]], 1e-24),
-                   "QR keeps the scale of a tiny matrix");
-        const tinySvd = LinearAlgebra.svd([[1e-13, 2e-13], [3e-13, 4e-13]]);
-        this.Check(Math.abs(tinySvd.S[0] - 5.464985704e-13) < 1e-21 &&
-                   Math.abs(tinySvd.S[1] - 3.659661906e-14) < 1e-22,
-                   "SVD keeps the singular values of a tiny matrix: " +
-                   JSON.stringify(tinySvd.S));
-        const tinySolve = SolveBlock.solveGaussian(
-            [[2e-13, 1e-13], [1e-13, 3e-13]], [3e-13, 5e-13]);
-        this.Check(tinySolve !== null &&
-                   Math.abs(tinySolve[0] - 0.8) < 1e-9 &&
-                   Math.abs(tinySolve[1] - 1.4) < 1e-9,
-                   "Gaussian solve keeps a tiny matrix solvable: " +
-                   JSON.stringify(tinySolve));
-
-        const symmetric = LinearAlgebra.spectrum([[2, 1], [1, 2]]);
-        this.Check(Math.abs(symmetric[0].re - 1) < 1e-9 &&
-                   Math.abs(symmetric[1].re - 3) < 1e-9,
-                   "a symmetric matrix has its spectrum");
-        const tinySpectrum = LinearAlgebra.spectrum(
-            [[2e-13, 1e-13], [1e-13, 2e-13]]);
-        this.Check(Math.abs(tinySpectrum[0].re - 1e-13) < 1e-22 &&
-                   Math.abs(tinySpectrum[1].re - 3e-13) < 1e-22,
-                   "a tiny symmetric matrix keeps its spectrum");
-        const rotation = LinearAlgebra.spectrum([[0, -1], [1, 0]]);
-        this.Check(Math.abs(rotation[0].im + 1) < 1e-9 &&
-                   Math.abs(rotation[1].im - 1) < 1e-9,
-                   "a rotation has its complex pair");
-        const defective = LinearAlgebra.spectrum([[1, 1], [0, 1]]);
-        this.Check(defective[0].im === 0 && defective[1].im === 0 &&
-                   Math.abs(defective[0].re - 1) < 1e-6,
-                   "a defective matrix reports its real root, not noise");
-        const clustered = LinearAlgebra.spectrum([[1, 1e6], [0, 2]]);
-        this.Check(Math.abs(clustered[0].re - 1) < 1e-6 &&
-                   Math.abs(clustered[1].re - 2) < 1e-6,
-                   "a clustered non-symmetric matrix keeps its roots");
-        this.Eq(LinearAlgebra.errorOf("1, 2\n3, 4", "determinant", ""), "");
-        this.Check(LinearAlgebra.errorOf("1, 2\n3", "determinant", "").indexOf(
-                   "same number") >= 0,
-                   LinearAlgebra.errorOf("1, 2\n3", "determinant", ""));
-
-        const source = [[1, 2], [3, 4]];
-        const qr = LinearAlgebra.qr(source);
-        this.Check(this.matrixClose(
-                       LinearAlgebra.multiply(qr.Q, qr.R), source, 1e-9),
-                   "Q*R is A");
-        this.Check(this.matrixClose(
-                       LinearAlgebra.multiply(
-                           LinearAlgebra.transpose(qr.Q), qr.Q),
-                       LinearAlgebra.identity(2), 1e-9),
-                   "Q is orthogonal");
-
-        const svd = LinearAlgebra.svd(source);
-        this.Check(Math.abs(svd.S[0] - 5.464985704) < 1e-8, String(svd.S[0]));
-        this.Check(Math.abs(svd.S[1] - 0.3659661906) < 1e-8,
-                   String(svd.S[1]));
-        const sigma = LinearAlgebra.zeros(2, 2);
-        sigma[0][0] = svd.S[0];
-        sigma[1][1] = svd.S[1];
-        this.Check(this.matrixClose(
-                       LinearAlgebra.multiply(
-                           LinearAlgebra.multiply(svd.U, sigma),
-                           LinearAlgebra.transpose(svd.V)),
-                       source, 1e-9),
-                   "U*S*V^T is A");
-        this.Check(this.matrixClose(
-                       LinearAlgebra.multiply(
-                           LinearAlgebra.transpose(svd.U), svd.U),
-                       LinearAlgebra.identity(2), 1e-9),
-                   "U is orthogonal");
-        this.Check(this.matrixClose(
-                       LinearAlgebra.multiply(
-                           LinearAlgebra.transpose(svd.V), svd.V),
-                       LinearAlgebra.identity(2), 1e-9),
-                   "V is orthogonal");
-
-        const lu = LinearAlgebra.summary("4, 3\n6, 3", "lu");
-        this.Check(lu.indexOf("L = [[1, 0], [0.6666666667, 1]]") === 0, lu);
-        this.Check(lu.indexOf("U = [[6, 3], [0, 1]]") > 0, lu);
-        this.Check(lu.indexOf("P = [[0, 1], [1, 0]]") > 0, lu);
-        const matrix = LinearAlgebra.parse("[1, 2; 3, 4]");
-        this.Eq(matrix.length, 2);
-        this.Eq(matrix[1][0], 3);
-        const singular = this.Throws(() =>
-            LinearAlgebra.summary("1, 2\n2, 4", "inverse"));
-        this.Check(String(singular).indexOf("singular") >= 0, String(singular));
-
-        const document = this.doc();
-        document.regions.push({ type: "matrix", source: "2, 1\n1, 3",
-                                operation: "solve", right: "3, 5" });
-        const parsed = Document.parse(document.toJSON());
-        this.Eq(parsed.regions[0].type, "matrix");
-        this.Eq(parsed.regions[0].operation, "solve");
-        this.Eq(parsed.regions[0].right, "3, 5");
-
-        const path = Path.Join(Application.CacheDirectory,
-                               "math-matrix-test.pdf");
-        const pages = Pdf.write(path, document, this.engine);
-        this.Check(pages >= 1, "the matrix PDF has a page");
-        this.Check(File.Info(path).Size > 0, "the matrix PDF was written");
         File.Delete(path);
     }
 
@@ -5542,23 +5382,6 @@ class MathPaperTest extends Test {
         this.Check(Pdf.odeLift({ expression: "-y/(1 + x^2)", order: 2 }, styles) > 0,
                    "a fraction moves the curve down");
         this.Eq(Pdf.odeLift({ expression: "-y" }, styles), 0);
-
-        /* a matrix region in a textbook's notation */
-        const matrix = (operation, right) => Pdf.matrixRows(
-            { type: "matrix", source: "1, 2\n3, 4", operation: operation,
-              right: right || "" }, styles);
-        this.Eq(matrix("determinant")[0].text, "A = [1, 2; 3, 4]");
-        this.Eq(matrix("determinant")[1].pieces, ["det(A) = -2"]);
-        this.Eq(matrix("inverse")[1].pieces, ["A^-1 = [-2, 1; 1.5, -0.5]"]);
-        this.Eq(matrix("eigenvalues")[1].pieces,
-                ["λ₁ = -0.3722813233", "λ₂ = 5.372281323"]);
-        this.Eq(matrix("solve", "5, 6").map((row) => row.text || row.pieces[0]),
-                ["A = [1, 2; 3, 4]", "b = [5; 6]", "x = [-4; 4.5]"]);
-        this.Eq(matrix("lu").length, 4, "A, then L, U and P");
-        const singular = Pdf.matrixRows({ type: "matrix", source: "1, 2\n2, 4",
-                                          operation: "inverse" }, styles);
-        this.Eq(singular[0].kind, "math", "the matrix is set though it failed");
-        this.Eq(singular[1].kind, "result");
     }
 
     /* Units wear a style of their own only when the paper gives them one:
@@ -8105,8 +7928,7 @@ class MathPaperTest extends Test {
      * nothing.  An unknown type is dropped, not guessed at. */
     testRegionKinds() {
         const types = ["math", "text", "pagebreak", "separator",
-                       "matrix", "table", "image", "plot", "plot3d", "solve",
-                       "ode"];
+                       "table", "image", "plot", "plot3d", "solve", "ode"];
         this.Eq(Document.kinds.size, types.length,
                 "every region kind is registered");
         this.Eq(Pdf.kinds.size, types.length,
@@ -8241,8 +8063,6 @@ class MathPaperTest extends Test {
         wide.regions.push({ type: "text", source: "Prose", rich: true,
                             style: "body" });
         wide.regions.push({ type: "math", source: "x := 2" });
-        wide.regions.push({ type: "matrix", source: "1, 2\n3, 4",
-                            operation: "inverse", right: "" });
         wide.regions.push({ type: "table", rows: [["a", "b"], ["1", "2"]],
                             header: true, align: "center", border: true,
                             style: "body" });

@@ -259,7 +259,7 @@ class PaperForm extends Form {
             "MnuViewZoom",
             "MnuInsertMath", "MnuInsertText", "MnuInsertPlot",
             "MnuInsertPlot3d", "MnuInsertTable",
-            "MnuInsertImage", "MnuInsertMatrix",
+            "MnuInsertImage",
             "MnuInsertMatrixFormula", "MnuInsertSolve",
             "MnuInsertOde", "MnuInsertFunction", "MnuInsertUnit",
             "MnuInsertGreek", "MnuInsertPage",
@@ -1665,9 +1665,6 @@ class PaperForm extends Form {
     insertImageBytes(bytes, alt, point, label, settings) {
         return PaperMenus.insertImageBytes(this, bytes, alt, point, label, settings);
     }
-    MnuInsertMatrix_Click() {
-        return PaperMenus.MnuInsertMatrix_Click(this);
-    }
     MnuInsertMatrixFormula_Click() {
         return PaperMenus.MnuInsertMatrixFormula_Click(this);
     }
@@ -2373,26 +2370,7 @@ class PaperForm extends Form {
     }
 
     regionError(region) {
-        if (!region)
-            return "";
-        if (region.error)
-            return region.error;
-        if (region.type !== "matrix")
-            return "";
-        const key = Document.resultKey(region);
-        if (region.errorKey === key)
-            return region.errorText || "";
-        let error = "";
-        try {
-            error = LinearAlgebra.errorOf(region.source || "",
-                                          region.operation || "determinant",
-                                          region.right || "");
-        } catch (failure) {
-            error = Engine.message(failure);
-        }
-        region.errorKey = key;
-        region.errorText = error;
-        return error;
+        return region && region.error ? region.error : "";
     }
 
     updateStatus() {
@@ -2581,7 +2559,7 @@ class PaperForm extends Form {
     BtnText_Click() { this.addRegion("text"); }
     BtnPageBreak_Click() { this.addNewPage(); }
     BtnTable_Click() { this.addRegion("table"); }
-    BtnMatrix_Click() { this.addRegion("matrix"); }
+    BtnMatrix_Click() { this.insertMatrix(); }
     BtnPlot_Click() { this.addRegion("plot"); }
     BtnSolve_Click() { this.addRegion("solve"); }
     BtnOde_Click() { this.addRegion("ode"); }
@@ -2649,7 +2627,7 @@ PaperForm.viewClasses = null;
 PaperForm.viewTypes = [];
 PaperForm.regionLabels = new Map([
     ["math", "Math"], ["text", "Text"], ["plot", "Plot"],
-    ["plot3d", "3D plot"], ["matrix", "Matrix"],
+    ["plot3d", "3D plot"],
     ["table", "Table"], ["image", "Image"], ["solve", "Solve"],
     ["ode", "ODE"], ["pagebreak", "New page"],
     ["separator", "Separator"]
@@ -2659,8 +2637,6 @@ PaperForm.regionDefaults = new Map([
     ["text", () => ({ type: "text", source: "" })],
     ["pagebreak", () => ({ type: "pagebreak" })],
     ["separator", () => ({ type: "separator" })],
-    ["matrix", () => ({ type: "matrix", source: "1, 2\n3, 4",
-                        operation: "determinant", right: "" })],
     ["table", () => ({ type: "table",
                        rows: [[Locale.Text("Column 1"), Locale.Text("Column 2")],
                               ["", ""]],

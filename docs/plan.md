@@ -838,6 +838,10 @@ more column, not a row of its own.
 - Done: a plot's `palette` (warm, cool, mono) for its curves.
 - Done: a table's Export as CSV or as an Excel workbook (`testTableExport`,
   UI phase `table`).
+- Done: the matrix region is gone, as the data region went: a matrix is a
+  formula, and what the region did is formulas over it (`testMatrixFormulas`:
+  the linear algebra on a named matrix, complex eigenvalues, the residual
+  of `linsolve`, `svd` and `svds`).
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
 says what the data region said.  (Holds.)

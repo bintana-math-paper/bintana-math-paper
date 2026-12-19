@@ -48,7 +48,7 @@ cat > "$BAD" <<'JSON'
   "precision": 10, "margin": 48,
   "regions": [
     { "type": "text", "source": "A bad paper", "style": "title" },
-    { "type": "matrix", "source": "1, 2\n3" },
+    { "type": "math", "source": "1/0 =" },
     { "type": "not-a-region" }
   ] }
 JSON
@@ -74,8 +74,8 @@ if [[ $STATUS -ne 1 ]]; then
     cat "$OUT" >&2 || true
     exit 1
 fi
-if ! grep -q "Region 2 (Matrix):" "$OUT"; then
-    echo "check: the matrix error was not named" >&2
+if ! grep -q "Region 2 (Math):" "$OUT"; then
+    echo "check: the formula's error was not named" >&2
     cat "$OUT" >&2 || true
     exit 1
 fi

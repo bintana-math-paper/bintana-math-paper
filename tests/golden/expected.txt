@@ -1,1 +1,1 @@
-Math Papper Golden paper A fixed paper for the golden check. mass := 2 kg mass · 3 = 6 kg 𝐴= 1 2 3 4 det 𝐴 = −2 x y 1 2 2 4 3 6 polyfit 𝑥 , 𝑦 , 1 = ≈ 0 2 Page 1 of 1
+Math Papper Golden paper A fixed paper for the golden check. mass := 2 kg mass · 3 = 6 kg 𝐴 := 1 2 3 4 det 𝐴 = −2 x y 1 2 2 4 3 6 polyfit 𝑥 , 𝑦 , 1 = ≈ 0 2 Page 1 of 1

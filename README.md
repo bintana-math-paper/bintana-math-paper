@@ -761,14 +761,14 @@ solve-block and symbolic diagnostics are still being translated.  The
   `stdev`, `median`, `min`, `max`, the fit functions with their errors,
   intervals and bands, and a 2D plot of the points with the fitted curve
   (**File > Templates > Data and a fit**).
-- **Matrix regions**: a dense matrix (a cell may be an expression such as
-  `pi` or `1/2`) and determinant, inverse, eigenvalues
-  (real or complex), trace, rank, transpose, LU, QR, SVD, matrix
-  multiplication or a linear solve with a residual, with the result drawn in
-  the region and the PDF the way a textbook writes it: `A = [·]` (and `b` or
-  `B`), then `det(A)`, `A⁻¹`, `Aᵀ`, `rank(A)`, `tr(A)`, `λ₁ …`, `x = [·]`,
-  `A B`, or L U P, Q R, S U V, each matrix in brackets.  A failed operation
-  still sets its matrix, with the error under it.
+- **Matrices are formulas**: `A := [2, 1; 1, 3]` (typed in 2D, inserted
+  with **Insert > Matrix…** or the toolbar's matrix button at a chosen size,
+  or imported from a sheet), then `det(A) =`, `A^-1 =`, `transpose(A) =`,
+  `rank(A) =`, `trace(A) =`, `eigenvalues(A) =` (real or complex, each
+  checked against the numeric spectrum), `eigenvectors(A) =`,
+  `P, L, U := lu(A)`, `Q, R := qr(A)`, `U, S, V := svd(A)` and `svds(A) =`,
+  `A*B =`, and `x := linsolve(A, b)` with x in b's shape, so `A*x - b =`
+  is the residual.
 - **Region actions**: duplicate, copy to the system clipboard, paste a region
   or the whole page; with a region selected, **Ctrl+C**, **Ctrl+X**,
   **Ctrl+V** and **Ctrl+D** do the same and **Ctrl+Z**/**Ctrl+Shift+Z** undo
@@ -1473,7 +1473,7 @@ under the header and its rule.  `margin` is still written beside `margins` for a
 reader of the old format; `margin` on a `Document` reads the left margin and
 sets all four.
 
-Regions are `math`, `text`, `matrix`, `table`, `image`, `plot`,
+Regions are `math`, `text`, `table`, `image`, `plot`,
 `plot3d`, `solve`, `ode`, `pagebreak` and `separator`; any region may also
 carry `locked: true` to protect it from edits.  Only source fields are saved; results are recomputed on open.  The
 **Pick** checkbox is runtime selection only.  `Copy` stores a versioned region
@@ -1550,7 +1550,6 @@ LinkForm             the address and tag of a prose selection
 TocForm              the heading of a table of contents
 MathRegion           linear source, 2D canvas and result
 TextRegion           prose, edited on its own drawing
-MatrixRegion         matrix and one linear-algebra operation
 PlotRegion           formula and range
 PlaneTask            a plane plot traced in a worker for the sheet
 EvalTask             the paper evaluated in a worker

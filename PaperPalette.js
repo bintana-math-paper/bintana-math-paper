@@ -198,7 +198,7 @@ export class PaperPalette {
     static newMathWith(form, template) {
         if (!template)
             return;
-        let index;
+        let data;
         if (form.session.insert) {
             const point = form.session.insert;
             form.session.insert = null;
@@ -207,24 +207,26 @@ export class PaperPalette {
             const x = Math.max(0, Math.min(page.width - margins.right - 120, point.x));
             const y = Math.max(Document.contentTop(form.file.document),
                                Math.min(page.height - 80, point.y));
-            const data = form.newMathData({
+            data = form.newMathData({
                 type: "math", source: "", page: point.page, x: x, y: y,
                 width: Math.max(120, page.width - x - margins.right),
                 height: 30 });
             form.flushEdits();
             form.file.document.regions.push(data);
-            index = form.file.document.regions.length - 1;
         } else {
             form.flushEdits();
-            const data = form.placeNewRegion(
+            data = form.placeNewRegion(
                 form.newMathData({ type: "math", source: "" }));
             form.file.document.regions.push(data);
-            index = form.file.document.regions.length - 1;
         }
         form.rebuild();
         form.recalculate();
         form.file.dirty = true;
         form.commit("Add a region");
+        /* found again: the rebuild may have dropped a page anchor before it */
+        const index = form.file.document.regions.indexOf(data);
+        if (index < 0)
+            return;
         form.pageSelection = index;
         form.startSheetEdit(index);
         if (form.session.edit && form.session.edit.view.insertTemplate)

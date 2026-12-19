@@ -660,25 +660,44 @@ export class MathEditUI {
     }
 
     static moveCursor(view, delta, extend) {
-        if (!view.editorBox)
+        if (!view.editorBox && !view.ast)
             return;
-        const slots = [];
-        for (let i = 0; i < view.editorBox.slots.length; i++) {
-            const slot = view.editorBox.slots[i];
-            if (slot.kind === "leaf" || slot.kind === "empty")
-                slots.push(slot);
+        const collect = () => {
+            const out = [];
+            for (let i = 0; i < view.editorBox.slots.length; i++) {
+                const slot = view.editorBox.slots[i];
+                if (slot.kind === "leaf" || slot.kind === "empty")
+                    out.push(slot);
+            }
+            /* row by row: two slots whose middles are within half a height
+             * share a row, whatever their own tops (a written cell and an
+             * empty one are not the same height), and go left to right */
+            out.sort((a, b) => {
+                const ma = a.y + (a.h || 0) / 2, mb = b.y + (b.h || 0) / 2;
+                if (Math.abs(ma - mb) < Math.min(a.h || 1, b.h || 1) / 2)
+                    return a.x - b.x;
+                return ma - mb;
+            });
+            return out;
+        };
+        const find = (list) => {
+            for (let i = 0; i < list.length; i++)
+                if (view.cursor && list[i].node === view.cursor.node &&
+                    list[i].kind === view.cursor.kind)
+                    return i;
+            return -1;
+        };
+        let slots = view.editorBox ? collect() : [];
+        let at = find(slots);
+        /* typed faster than the canvas redraws: the slots are the last
+         * drawing's, without the cell just written; lay it out again */
+        if (at < 0 && view.ast) {
+            view.editorBox = MathLayout.layoutTree(view.ast, undefined, view.mathStyle());
+            slots = view.editorBox ? collect() : [];
+            at = find(slots);
         }
         if (!slots.length)
             return;
-        slots.sort((a, b) => (a.y - b.y) || (a.x - b.x));
-        let at = -1;
-        for (let i = 0; i < slots.length; i++) {
-            if (view.cursor && slots[i].node === view.cursor.node &&
-                slots[i].kind === view.cursor.kind) {
-                at = i;
-                break;
-            }
-        }
         if (at < 0)
             at = 0;
         at += delta;

@@ -1548,9 +1548,7 @@ export class PaperContext {
             return;
         }
         let view = null;
-        if (region.type === "matrix")
-            view = new MatrixRegion();
-        else if (region.type === "solve")
+        if (region.type === "solve")
             view = new SolveRegion();
         else if (region.type === "ode")
             view = new OdeRegion();

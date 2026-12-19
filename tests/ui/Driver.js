@@ -4365,8 +4365,51 @@ const phases = [
     ["units", phaseUnits],
     ["plot2d", phasePlot2d],
     ["plot3dKinds", phasePlot3dKinds],
-    ["table", phaseTable]
+    ["table", phaseTable],
+    ["matrix", phaseMatrix]
 ];
+
+/* A matrix is a formula: the toolbar's matrix button asks for its size and
+ * puts a formula with that many slots where the sheet was clicked, open in
+ * the 2D editor. */
+function* phaseMatrix(form) {
+    const path = scratchPath("matrix.mpaper");
+    /* a page anchor the next edit drops must not move the new formula's
+     * index under it */
+    form.newDocument(makeDocument("Matrix test", [
+        { type: "math", source: "1 + 1 =", page: 2, x: 48, y: 100, width: 200, height: 30 },
+        { type: "pagebreak", page: 2, x: 0, y: 0, width: 1, height: 0 }
+    ]), path);
+    yield;
+    const count = form.file.document.regions.length;
+    form.session.insert = { page: 1, x: 120, y: 200 };
+    form.BtnMatrix.Click();
+    yield;
+    check("the matrix button asks for a size", !!form.matrixPanel, "no panel");
+    form.paletteInsert(Catalog.matrixTemplate(2, 2));
+    yield;
+    check("a formula is added", form.file.document.regions.some((r) => r.type === "math" && r.x === 120),
+          JSON.stringify(form.file.document.regions.map((r) => r.type)));
+    const region = form.file.document.regions.find((r) => r.type === "math" && r.x === 120) || {};
+    check("where the sheet was clicked", region.type === "math" && Math.round(region.x) === 120 && Math.round(region.y) === 200,
+          JSON.stringify(region));
+    const edit = form.session.edit;
+    check("open in the 2D editor", !!edit && !edit.text && !edit.table, "not editing");
+    if (!edit) return;
+    const source = edit.view.Input ? edit.view.Input.Text : "";
+    check("with the matrix's slots", source.indexOf("[") >= 0 && source.indexOf(";") > 0, JSON.stringify(source));
+    /* Tab goes from slot to slot, row by row */
+    const v = edit.view;
+    for (const k of ["1", "Tab", "2", "Tab", "3", "Tab", "4"]) {
+        if (k === "Tab")
+            v.MathCanvas_KeyPress("Tab", false, false, false);
+        else
+            v.MathCanvas_TextInput(k);
+    }
+    eq("the four numbers fill it", v.Input.Text, "[1, 2; 3, 4]");
+    form.finishSheetEdit();
+    yield;
+}
 
 /* A table is edited where it prints: a double click opens it, typing writes
  * over a cell and Tab moves on (past the last cell a new row), the menu

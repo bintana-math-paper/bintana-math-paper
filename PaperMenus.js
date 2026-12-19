@@ -495,7 +495,6 @@ export class PaperMenus {
         if (settings)
             Timer.After(0, () => form.openRegionSettings(at));
     }
-    static MnuInsertMatrix_Click(form) { form.addRegion("matrix"); }
     static MnuInsertMatrixFormula_Click(form) { form.insertMatrix(); }
     static MnuInsertSolve_Click(form) { form.addRegion("solve"); }
     static MnuInsertOde_Click(form) { form.addRegion("ode"); }

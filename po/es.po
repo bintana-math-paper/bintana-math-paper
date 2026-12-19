@@ -7816,3 +7816,27 @@ msgstr "Celdas"
 
 msgid "A table's cells take bold, italic, colours and alignment"
 msgstr "Las celdas de una tabla admiten negrita, cursiva, colores y alineación"
+
+msgid "Insert a matrix"
+msgstr "Insertar una matriz"
+
+msgid "Singular value decomposition"
+msgstr "Descomposición en valores singulares"
+
+msgid "Singular values"
+msgstr "Valores singulares"
+
+msgid "Singular value decomposition M = U S Vᵀ; the answer is [U, S, V]"
+msgstr "Descomposición en valores singulares M = U S Vᵀ; la respuesta es [U, S, V]"
+
+msgid "Singular values, largest first"
+msgstr "Valores singulares, de mayor a menor"
+
+msgid "M = U S Vᵀ, U and V with orthonormal columns, S diagonal; the answer is [U, S, V]"
+msgstr "M = U S Vᵀ, U y V con columnas ortonormales, S diagonal; la respuesta es [U, S, V]"
+
+msgid "the diagonal of S in M = U S Vᵀ, largest first"
+msgstr "la diagonal de S en M = U S Vᵀ, de mayor a menor"
+
+msgid "Result [U, S, V]"
+msgstr "Resultado [U, S, V]"

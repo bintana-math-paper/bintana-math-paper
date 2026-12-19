@@ -684,7 +684,7 @@ export class SheetEditor {
                 SheetGeometry.fitTable(form, region);
             const fits = region.type === "math" || region.type === "text" ||
                          region.type === "table";
-            if (fits || region.type === "matrix" || region.type === "solve") {
+            if (fits || region.type === "solve") {
                 const height = Pdf.height(region, geometry.width,
                                           form.file.document.mathStyles,
                                           form.file.document.textStyles);

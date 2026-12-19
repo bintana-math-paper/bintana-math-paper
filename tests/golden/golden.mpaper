@@ -25,10 +25,12 @@
       "source": "mass*3 ="
     },
     {
-      "type": "matrix",
-      "source": "1, 2\n3, 4",
-      "operation": "determinant",
-      "right": ""
+      "type": "math",
+      "source": "A := [1, 2; 3, 4]"
+    },
+    {
+      "type": "math",
+      "source": "det(A) ="
     },
     {
       "type": "table",

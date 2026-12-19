@@ -354,7 +354,7 @@
                   "type": "Button",
                   "name": "BtnMatrix",
                   "properties": {
-                    "Tooltip": "Add a matrix",
+                    "Tooltip": "Insert a matrix",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 34,
@@ -1519,12 +1519,8 @@
           "text": "Image…"
         },
         {
-          "name": "MnuInsertMatrix",
-          "text": "Matrix block"
-        },
-        {
           "name": "MnuInsertMatrixFormula",
-          "text": "Matrix in a formula…"
+          "text": "Matrix…"
         },
         {
           "name": "MnuInsertSolve",

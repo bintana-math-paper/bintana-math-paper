@@ -9,7 +9,6 @@ curve is a view recomputed from it.
 ```text
 PaperForm
   ├── TextRegion      prose, with inline math in a rich paragraph
-  ├── MatrixRegion    matrix + one operation
   ├── TableRegion     a grid of text cells
   ├── TableForm       a table's name, header, borders, alignment and style
   ├── RegionFormatForm  borders and background fill of selected regions
@@ -92,7 +91,6 @@ The region kinds are:
 |---|---|
 | `math` | `source`, `nameStyles`, `numberStyles`, `evaluate` (`false` is display-only) |
 | `text` | `source`, `style` (a name from `textStyles`), `align`, `rich`; `toc` and `tocTitle` for a generated table of contents; `id` and `next` for a linked continuation |
-| `matrix` | `source`, `operation`, `right` |
 | `table` | `rows` (array of string arrays), `header`, `align`, `border`, `style` |
 | `image` | `data` (base64), `pixelWidth`, `pixelHeight`, `crop`, `alt`; display size in the region geometry |
 | document | `title`, `precision` (1–15, default 10), `margin` (24–96 pt, default 48) |
@@ -1273,18 +1271,17 @@ deterministic and local, not a global optimizer.
 
 ### `LinearAlgebra.js`
 
-`LinearAlgebra.parse` reads rows separated by semicolons or newlines and cells
-by commas.  `determinant`, `inverse` and `solve` use Gaussian elimination,
-`rank` row-reduces, `trace` sums the diagonal, `transpose` swaps rows and
-columns, and `lu` returns L, U and the permutation P.  `qr` builds Q and R by
-Householder reflections, `svd` is a one-sided Jacobi decomposition (thin
-`U`, the singular values and `V`), and `multiply` is the dense product.
-`eigenvalues` uses the symmetric Jacobi routine when the matrix is symmetric
-and otherwise the Faddeev-LeVerrier characteristic polynomial with
-Durand-Kerner roots, so a complex pair is reported as such.  `solve` reads the
-right-hand side as one number per row; `residual` solves and reports the
-infinity norm of `A*x - b`.  The `MatrixRegion` keeps the text, operation and
-right side; the PDF uses the same summary.
+Rows of numbers, for what works in doubles: the fits (`Data`), the worked
+operations' checks (`WorkedLinear`) and the 3D scenes.  `determinant` and
+`inverse` use Gaussian elimination, `rank` row-reduces, `transpose` swaps
+rows and columns, `qr` builds Q and R by Householder reflections, `svd` is a
+one-sided Jacobi decomposition (thin `U`, the singular values and `V`), and
+`multiply` is the dense product.  `spectrum` uses the symmetric Jacobi
+routine when the matrix is symmetric and otherwise the Faddeev-LeVerrier
+characteristic polynomial with Durand-Kerner roots, so a complex pair is
+reported as such; `eigenvalues(A)` checks GiAC's complex answer against it
+(`WorkedLinear.complexSpectrumAgrees`).  There is no matrix region: a
+matrix is a formula.
 
 ### `MathAst.js`
 

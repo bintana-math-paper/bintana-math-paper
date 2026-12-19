@@ -179,8 +179,8 @@ at the same page coordinates on every page instead of only its own; it stays
 one region in the array.  A `pagebreak` region with geometry
 only anchors an empty page there; use `page` on the regions for their place.
 A math or text region's
-height is recomputed from its content after evaluation; a plot, data or
-matrix region keeps the given height.
+height is recomputed from its content after evaluation; a plot keeps the
+given height.
 
 ### Borders and shading (`frame`)
 
@@ -523,22 +523,6 @@ defines), an `implicit` one that does not compile, two cylinders written with un
 or surfaces that do not meet inside the range become the region's `error`;
 the rest of the paper is calculated.  Two plain cylinders meet in vertical
 lines, which are drawn.
-
-### `matrix`
-
-A small matrix and one linear-algebra operation.
-
-| field | type | default | meaning |
-|---|---|---|---|
-| `source` | string | `""` | rows separated by `;` or newlines, cells by commas; square brackets are optional |
-| `operation` | string | `"determinant"` | see below |
-| `right` | string | `""` | the right-hand side for `solve`/`residual`, or the second matrix for `multiply` |
-
-Operations: `determinant`, `inverse`, `eigenvalues`, `trace`, `rank`,
-`transpose`, `solve`, `lu`, `qr`, `svd`, `multiply`, `residual`.  For
-`solve` and `residual`, `right` is one number per row, separated by commas,
-semicolons or newlines; `multiply` reads it as another matrix in the same
-syntax as `source`.  `[1, 2; 3, 4]` and `1, 2\n3, 4` are the same matrix.
 
 ### `table`
 
@@ -887,8 +871,7 @@ BINTANA_LIB_PATH="$PWD/lib:$PWD/../bintana-giac-flow/build/lib" \
 It prints the region count, every math/solve/ODE result or error, and writes
 `paper.pdf` next to the input.  Compare the region count with the file: a
 lower number means a region `type` was misspelled and dropped.  The PDF is
-the final check for data and matrix regions, whose summaries are produced
-while drawing.  `Document.ensureTitleRegion` is what puts the metadata title
+the final check for plots, which are drawn there.  `Document.ensureTitleRegion` is what puts the metadata title
 on the page in a headless render.
 
 The scripts in `tests/` cover the rest: `./tests/capture.sh paper.mpaper

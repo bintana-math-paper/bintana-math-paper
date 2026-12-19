@@ -25,7 +25,6 @@ Read, in this order, before changing anything:
 | `ImportForm.form`, `ImportForm.js` | File > Import a table…, a dropped CSV/TSV/xlsx and pasted cells: a range of the raw cells into a table or a matrix |
 | `InsertFunctionForm`, `InsertUnitForm` | Insert > Function and Unit, over `lib/mathpaper/Catalog.js`; Insert > Unit keeps the person's own units (`UnitForm`) |
 | `PreferencesForm`, `ShortcutsForm` | Edit > Preferences (kept in `Settings`) and Help > Keyboard shortcuts |
-| `MatrixRegion.form`, `MatrixRegion.js` | matrix, operation and right side |
 | `PlotRegion.form`, `PlotRegion.js` | a formula plot |
 | `PlaneTask.js` | a `Task` that traces a plane plot (`Plane.work`) off the window's thread |
 | `EvalTask.js` | a `Task` that evaluates the paper (`Engine.workPass`) off the window's thread |
