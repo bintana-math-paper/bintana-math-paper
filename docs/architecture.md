@@ -1522,6 +1522,10 @@ range chosen by a drag or written (`Tabular.parseRange`, `rangeText`,
 `cut`), and `PaperMenus.importRegion` puts in a `table` region (raw cells,
 header and name as asked) or a math region `name := [ … ]`
 (`Tabular.matrixSource`, which names the first cell that is no number).
+A long table goes on in linked frames (`Tabular.resolve` gives each frame a
+view, `_eff`, of its slice of the head's rows, which every `Tabular`
+function reads; `Tabular.paginate` makes the frames); it is called from
+`TextFlow.resolve`, so it runs wherever the paper is laid out.
 A table imported from a file keeps `origin` (`PaperMenus.originPath`,
 `Tabular.originRange`); `PaperMenus.reloadTable` reads it again
 (`originFile` resolves a relative path against the paper's folder) and

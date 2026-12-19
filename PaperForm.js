@@ -2009,7 +2009,7 @@ class PaperForm extends Form {
         "MnuTblItalic", "MnuTblAlign", "MnuTblAlignLeft", "MnuTblAlignCenter",
         "MnuTblAlignRight", "MnuTblAlignColumn", "MnuTblColor", "MnuTblBackground",
         "MnuTblPlain", "MnuTblCut", "MnuTblCopy", "MnuTblPaste", "MnuTblSettings",
-        "MnuTblExportCsv", "MnuTblExportXlsx", "MnuTblEdit", "MnuTblPlot", "MnuTblPlot3D", "MnuTblReload",
+        "MnuTblExportCsv", "MnuTblExportXlsx", "MnuTblEdit", "MnuTblContinue", "MnuTblPlot", "MnuTblPlot3D", "MnuTblReload",
      */
     /* The context menu and region settings live in PaperContext.js. */
     buildPageMenu() {
@@ -2044,6 +2044,7 @@ class PaperForm extends Form {
     MnuTblPaste_Click()        { PaperContext.tableCommand(this, (v) => v.paste()); }
     MnuTblEdit_Click()         { PaperContext.tableView(this, false); }
     MnuTblPlot_Click()         { PaperContext.plotTable(this, false); }
+    MnuTblContinue_Click()     { PaperContext.continueTable(this); }
     MnuTblPlot3D_Click()       { PaperContext.plotTable(this, true); }
     MnuTblReload_Click() {
         const edit = this.session.edit;

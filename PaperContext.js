@@ -1075,6 +1075,9 @@ export class PaperContext {
         ];
         items.splice(items.length - 1, 0, { name: "MnuTblPlot", text: Locale.Text("Plot the columns") });
         /* in 3D only a table that has three columns */
+        const long = region && Tabular.rows({ rows: region.rows }).length > 12;
+        if (long)
+            items.splice(items.length - 1, 0, { name: "MnuTblContinue", text: Locale.Text("Continue on the next pages") });
         const three = region && Tabular.columns(region.rows || []) >= 3;
         if (three)
             items.splice(items.length - 1, 0, { name: "MnuTblPlot3D", text: Locale.Text("Plot the columns in 3D") });
@@ -1109,6 +1112,34 @@ export class PaperContext {
          * panel, over the page, opened away from the pointer */
         form.PageCanvas.Menu = PaperContext.tableItems(true, form.file.document.regions[edit.index]);
         form.PageCanvas.PopupMenu(edit.host.X + x, edit.host.Y + y);
+    }
+
+    /* A table laid out in frames: the head cut to what fits under it on its
+     * page, and a frame a page for the rest (`Tabular.paginate`). */
+    static continueTable(form) {
+        const edit = form.session.edit;
+        const index = edit && edit.table ? edit.index : form.pageSelection;
+        const document = form.file.document;
+        const table = document.regions[index];
+        if (!table || table.type !== "table")
+            return;
+        if (edit && !form.finishSheetEdit())
+            return;
+        const head = Tabular.chain(document, index)[0];
+        const frames = Tabular.paginate(document, head);
+        if (!frames.length) {
+            form.Status.Text = Locale.Text("The table fits on its page");
+            return;
+        }
+        document.regions.splice(head + 1, 0, ...frames);
+        form.rebuild();
+        form.recalculate();
+        form.file.dirty = true;
+        form.commit("Continue a table");
+        form.pageSelection = head;
+        form.renderPageView();
+        form.Status.Text = Locale.Plural("Continued in {0} more frame", "Continued in {0} more frames",
+                                         frames.length);
     }
 
     /* A plot of the table's columns, under it when the room is free and

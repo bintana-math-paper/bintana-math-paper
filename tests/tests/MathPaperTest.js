@@ -12028,6 +12028,58 @@ class MathPaperTest extends Test {
                                          rows: [["a", "b"], ["0", "1"]] }).problem, "two columns are not 3D");
     }
 
+    /* A long table in frames, as text frames are: the first holds every
+     * row, each shows the rows that fit its height, those that continue it
+     * repeat the heading, the last grows; nothing is lost when printing. */
+    testTableFrames() {
+        const rows = [["t", "v"]];
+        for (let i = 0; i < 100; i++)
+            rows.push([String(i), String(i * 2)]);
+        const document = this.doc();
+        document.regions.push(Document.parse(JSON.stringify({ format: "bintana-mathpaper/1", regions: [
+            { type: "table", name: "big", header: true, rows: rows, page: 1, x: 48, y: 600, width: 200, height: 100 }]
+        })).regions[0]);
+        this.engine.evaluateDocument(document);
+        const head = document.regions[document.regions.length - 1];
+        const at = document.regions.length - 1;
+        const frames = Tabular.paginate(document, at);
+        this.Check(frames.length >= 2, "a long table is laid out in frames: " + frames.length);
+        document.regions.push(...frames);
+        Tabular.resolve(document);
+        const tables = document.regions.filter((r) => r.type === "table");
+        const shown = tables.map((t) => Tabular.rows(t));
+        this.Eq(JSON.stringify(shown[0][0]), '["t","v"]');
+        this.Eq(JSON.stringify(shown[1][0]), '["t","v"]', "the heading is repeated");
+        const body = shown.map((r) => r.slice(1)).reduce((a, b) => a.concat(b), []);
+        this.Eq(body.length, 100, "every row is shown once");
+        this.Eq(JSON.stringify(body[0]) + JSON.stringify(body[99]), '["0","0"]["99","198"]');
+        this.Eq(tables[0].next, tables[1].id, "each names the next");
+        this.Eq(tables[tables.length - 1].next, undefined, "the last has none");
+        this.Eq(tables[1].page, tables[0].page + 1, "a page each");
+        /* the columns are as wide in each frame */
+        this.Eq(Tabular.layout(null, 1000, tables[0], document.textStyles, 1).widths.join(),
+                Tabular.layout(null, 1000, tables[1], document.textStyles, 1).widths.join());
+        /* the vectors are the whole table's, and the frames hold no rows of their own */
+        this.Eq(tables[1].rows.length, 0);
+        this.Eq(this.engine.columnValues("t").length, 100);
+        /* kept when saved, a frame as a table with no rows */
+        const again = Document.parse(document.toJSON());
+        const back = again.regions.filter((r) => r.type === "table");
+        this.Eq(back.length, tables.length);
+        this.Eq(back[0].next, tables[0].next);
+        Tabular.resolve(again);
+        this.Eq(Tabular.rows(back[1]).length, shown[1].length);
+        /* printing keeps every row: the pages of the frames */
+        const out = Path.Join(Application.CacheDirectory, "table-frames.pdf");
+        const pages = Pdf.write(out, document, this.engine);
+        this.Check(pages >= tables.length, "a page for each frame: " + pages);
+        File.Delete(out);
+        /* a table that fits is left alone */
+        const small = Document.parse(JSON.stringify({ format: "bintana-mathpaper/1", regions: [
+            { type: "table", rows: [["a"], ["1"]], page: 1, x: 48, y: 100, width: 100, height: 40 }] }));
+        this.Eq(Tabular.paginate(small, 0).length, 0);
+    }
+
     testImportRaw() {
         const csv = Data.records('t;x;note\n0;1,5;"a; b"\n1;2,5\n\n');
         this.Eq(csv.separator, ";");

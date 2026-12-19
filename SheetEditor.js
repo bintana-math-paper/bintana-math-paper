@@ -172,6 +172,10 @@ export class SheetEditor {
         const table = region.type === "table";
         if (!text && !table && region.type !== "math")
             return;
+        if (table && region._eff) {
+            form.Status.Text = Locale.Text("A table in several frames is not edited on the sheet yet");
+            return;
+        }
 
         /* Text and formula editors draw at the sheet's zoom, so what is
          * edited is what prints; the MathCanvas below scales its own draw. */
@@ -682,6 +686,9 @@ export class SheetEditor {
                 continue;
             if (region.type === "table")
                 SheetGeometry.fitTable(form, region);
+            /* a frame that goes on in another keeps the height it was given */
+            if (region.type === "table" && Document.linkIdValue(region.next))
+                continue;
             const fits = region.type === "math" || region.type === "text" ||
                          region.type === "table";
             if (fits || region.type === "solve") {

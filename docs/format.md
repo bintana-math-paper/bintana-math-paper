@@ -553,6 +553,7 @@ A grid of raw cells, edited on the sheet.
 | `header` | boolean | `false` | the first row names the columns, drawn bold |
 | `name` | string | absent | a name of the paper: the table is the matrix of its cells below the heading when every one is a number, and with `header` each column whose cells are all numbers is a vector named by its heading |
 | `origin` | object | absent | where an imported table came from, for **Reload**: `path` (relative to the paper's folder when the file is in it, absolute otherwise), `sheet` (a workbook's sheet by name) and `range` (`A1:C20`, or open at the bottom, `A1:C`, when it reached the last row, so rows the file gains come in) |
+| `id`, `next` | string | absent | a document-local name for the frame, and the name of the frame that continues it, as a text frame has (`Tabular.resolve`): the first frame holds every row, each shows the rows that fit its height, a frame that continues it repeats the heading row (`header`) and the last shows the rest and grows.  A frame after the first holds no rows of its own and takes the first's columns, name and look |
 | `align` | string | `"left"` | the alignment of a cell that says none and whose column says none |
 | `border` | boolean | `true` | draw the grid lines |
 | `style` | string | `"body"` | a name from `textStyles` |

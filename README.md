@@ -810,7 +810,11 @@ solve-block and symbolic diagnostics are still being translated.  The
   menu's **Reload from …** reads the same sheet and range again -- a range
   that reached the last row takes the rows the file has gained -- keeping
   each cell's look and the columns'.  Table settings show the file and can
-  forget it.
+  forget it.  A table longer than its page goes on in **frames**, as a long
+  text does: its menu's **Continue on the next pages** cuts it to what fits
+  under it and adds a frame a page for the rest, linked in a chain, the
+  heading repeated in each.  It stays one table -- one name, one set of
+  vectors -- and nothing is lost when printing.
 - **Drag and drop**: a `.mpaper` dropped on the sheet opens it, a table or
   a workbook is imported as above, and a PNG, JPEG, WebP, BMP or TIFF is an
   image.  **Ctrl+V** on the sheet does the same for a picture copied from
