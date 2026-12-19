@@ -1639,7 +1639,7 @@ class MathPaperTest extends Test {
 
     /* examples/data-and-fits.mpaper: every formula evaluates, the fits give
      * what the data were made of (70 e^(-0.08 t) over 20 °C, a spring of
-     * 2.5 N/cm), every plot draws, and the café table is the CSV beside it,
+     * 2.5 N/cm), every plot draws, and the coffee table is the CSV beside it,
      * cell for cell, so Reload finds what the paper shows. */
     testDataFitsExample() {
         const dir = Path.Join(Application.Directory, "..", "examples");
@@ -1662,8 +1662,8 @@ class MathPaperTest extends Test {
             if (layout)
                 this.Eq(layout.errors.join("; "), "", JSON.stringify(plot.curves.map((x) => x.kind)));
         }
-        const cafe = document.regions.find((r) => r.type === "table" && r.name === "cafe");
-        this.Check(!!cafe && !!cafe.origin, "the café table remembers its file");
+        const cafe = document.regions.find((r) => r.type === "table" && r.name === "coffee");
+        this.Check(!!cafe && !!cafe.origin, "the coffee table remembers its file");
         const csv = Data.records(File.Load(Path.Join(dir, cafe.origin.path))).rows;
         this.Eq(JSON.stringify(cafe.rows.map((row) => row.map((cell) => Tabular.text(cell)))),
                 JSON.stringify(csv), "the table is the file");

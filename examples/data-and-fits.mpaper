@@ -1,31 +1,31 @@
 {
   "format": "bintana-mathpaper/1",
-  "title": "Datos, ajustes y gráficos",
+  "title": "Data, fits and plots",
   "precision": 6,
   "regions": [
     {
       "type": "text",
-      "source": "Datos, ajustes y gráficos",
+      "source": "Data, fits and plots",
       "style": "title"
     },
     {
       "type": "text",
-      "source": "Los datos de este papel están en **tablas con nombre**: la primera fila nombra las columnas, así que cada columna de números es un vector del papel y las fórmulas la usan. Una tabla se edita en la hoja como una planilla, **Archivo > Importar una tabla…** trae un CSV o una hoja de cálculo tal como está escrita, y las celdas pueden llevar coma decimal.",
+      "source": "The data of this paper are in **named tables**: the first row names the columns, so each column of numbers is a vector of the paper and the formulas use it. A table is edited on the sheet like a spreadsheet, **File > Import a table…** brings in a CSV or a worksheet as it is written (a cell may write 2,5 for 2.5).",
       "rich": true
     },
     {
       "type": "text",
-      "source": "1. Enfriamiento de un café",
+      "source": "1. A cooling cup of coffee",
       "style": "heading"
     },
     {
       "type": "text",
-      "source": "La temperatura de una taza cada 3 minutos, con el ambiente a 20 °C. La tabla viene de **enfriamiento-cafe.csv**, al lado de este papel: su menú tiene **Recargar desde enfriamiento-cafe.csv**, que vuelve a leer el archivo con las filas que haya ganado.",
+      "source": "The temperature of a cup every 3 minutes, in a 20 °C room. The table comes from **coffee-cooling.csv**, beside this paper: its menu has **Reload from coffee-cooling.csv**, which reads the file again with whatever rows it has gained.",
       "rich": true
     },
     {
       "type": "table",
-      "name": "cafe",
+      "name": "coffee",
       "header": true,
       "columns": [
         {
@@ -38,7 +38,7 @@
         }
       ],
       "origin": {
-        "path": "enfriamiento-cafe.csv",
+        "path": "coffee-cooling.csv",
         "range": "A1:B"
       },
       "rows": [
@@ -48,47 +48,47 @@
         ],
         [
           "0",
-          "89,8"
+          "89.8"
         ],
         [
           "3",
-          "75,4"
+          "75.4"
         ],
         [
           "6",
-          "63,2"
+          "63.2"
         ],
         [
           "9",
-          "53,9"
+          "53.9"
         ],
         [
           "12",
-          "46,2"
+          "46.2"
         ],
         [
           "15",
-          "41,0"
+          "41.0"
         ],
         [
           "18",
-          "37,3"
+          "37.3"
         ],
         [
           "21",
-          "33,3"
+          "33.3"
         ],
         [
           "24",
-          "30,9"
+          "30.9"
         ],
         [
           "27",
-          "28,2"
+          "28.2"
         ],
         [
           "30",
-          "26,6"
+          "26.6"
         ]
       ]
     },
@@ -98,7 +98,7 @@
     },
     {
       "type": "text",
-      "source": "La ley de Newton dice que lo que la taza tiene de más sobre el ambiente decae como una exponencial:"
+      "source": "Newton's law of cooling says that what the cup has above the room decays as an exponential:"
     },
     {
       "type": "math",
@@ -114,7 +114,7 @@
     },
     {
       "type": "text",
-      "source": "Cada coeficiente con su error estándar e intervalo del 95 %, y n, grados de libertad, r², r² ajustado y la desviación residual:"
+      "source": "Each coefficient with its standard error and 95% interval; then n, degrees of freedom, r², adjusted r² and the residual deviation:"
     },
     {
       "type": "math",
@@ -126,7 +126,7 @@
     },
     {
       "type": "text",
-      "source": "A los 40 minutos, y lo que el ajuste da para u ahí con sus intervalos de confianza y de predicción:"
+      "source": "At 40 minutes, and what the fit gives for u there, with its confidence and prediction intervals:"
     },
     {
       "type": "math",
@@ -149,24 +149,24 @@
           "x": "t",
           "y": "T",
           "dy": "0.5",
-          "name": "medido, ± 0,5 °C"
+          "name": "measured, ± 0.5 °C"
         },
         {
           "kind": "function",
           "f": "f(x)",
-          "name": "ajuste"
+          "name": "fit"
         },
         {
           "kind": "function",
           "f": "20",
-          "name": "ambiente",
+          "name": "room",
           "style": "dashed"
         }
       ]
     },
     {
       "type": "text",
-      "source": "El ajuste sobre u, que es lo que expfit ajusta. El eje x va según los datos. Con medidas tan parejas sus bandas del 95 % son más finas que la línea: el resorte, más abajo, las muestra."
+      "source": "The fit of u, which is what expfit fits. The x axis follows the data. With measurements this regular its 95% bands are thinner than the line: the spring, further down, shows them."
     },
     {
       "type": "plot",
@@ -182,20 +182,20 @@
           "x": "t",
           "y": "u",
           "model": "exp",
-          "name": "exponencial"
+          "name": "exponential"
         },
         {
           "kind": "errorbars",
           "x": "t",
           "y": "u",
           "dy": "0.5",
-          "name": "medido"
+          "name": "measured"
         }
       ]
     },
     {
       "type": "text",
-      "source": "Los residuos, lo que el ajuste deja de cada punto:"
+      "source": "The residuals, what the fit leaves of each point:"
     },
     {
       "type": "math",
@@ -231,12 +231,12 @@
     },
     {
       "type": "text",
-      "source": "2. Un resorte",
+      "source": "2. A spring",
       "style": "heading"
     },
     {
       "type": "text",
-      "source": "Fuerza para estirar un resorte x centímetros, cada una con su error. La ley de Hooke es una recta por el origen; la pendiente es la constante del resorte."
+      "source": "The force that stretches a spring x centimetres, each with its error. Hooke's law is a line through the origin; its slope is the spring constant."
     },
     {
       "type": "table",
@@ -264,33 +264,33 @@
         ],
         [
           "0",
-          "0,3",
-          "0,4"
+          "0.3",
+          "0.4"
         ],
         [
           "2",
-          "4,6",
-          "0,4"
+          "4.6",
+          "0.4"
         ],
         [
           "4",
-          "10,4",
-          "0,5"
+          "10.4",
+          "0.5"
         ],
         [
           "6",
-          "14,6",
-          "0,5"
+          "14.6",
+          "0.5"
         ],
         [
           "8",
-          "20,5",
-          "0,6"
+          "20.5",
+          "0.6"
         ],
         [
           "10",
-          "24,6",
-          "0,6"
+          "24.6",
+          "0.6"
         ]
       ]
     },
@@ -304,7 +304,7 @@
     },
     {
       "type": "text",
-      "source": "La segunda fila es la pendiente en N/cm con su error estándar e intervalo del 95 %. El ajuste a 12 cm, fuera de lo medido, con sus intervalos de confianza y de predicción:"
+      "source": "The second row is the slope in N/cm, with its standard error and 95% interval. The fit at 12 cm, beyond what was measured, with its confidence and prediction intervals:"
     },
     {
       "type": "math",
@@ -324,7 +324,7 @@
           "x": "x",
           "y": "F",
           "dy": "eF",
-          "name": "medido"
+          "name": "measured"
         },
         {
           "kind": "fit",
@@ -333,7 +333,7 @@
           "model": "poly",
           "degree": 1,
           "band": "both",
-          "name": "recta, confianza y predicción"
+          "name": "line, confidence and prediction"
         }
       ]
     },
@@ -342,12 +342,12 @@
     },
     {
       "type": "text",
-      "source": "3. Dos péndulos, la misma g",
+      "source": "3. Two pendulums, the same g",
       "style": "heading"
     },
     {
       "type": "text",
-      "source": "Dieciséis medidas de g con cada péndulo, en m/s²."
+      "source": "Sixteen measurements of g with each pendulum, in m/s²."
     },
     {
       "type": "table",
@@ -369,68 +369,68 @@
           "gB"
         ],
         [
-          "9,8",
-          "9,98"
+          "9.8",
+          "9.98"
         ],
         [
-          "9,71",
-          "9,88"
+          "9.71",
+          "9.88"
         ],
         [
-          "9,83",
-          "9,94"
+          "9.83",
+          "9.94"
         ],
         [
-          "9,82",
-          "9,77"
+          "9.82",
+          "9.77"
         ],
         [
-          "9,81",
-          "9,76"
+          "9.81",
+          "9.76"
         ],
         [
-          "9,71",
-          "10,25"
+          "9.71",
+          "10.25"
         ],
         [
-          "9,7",
-          "9,82"
+          "9.7",
+          "9.82"
         ],
         [
-          "9,75",
-          "9,89"
+          "9.75",
+          "9.89"
         ],
         [
-          "9,77",
-          "9,85"
+          "9.77",
+          "9.85"
         ],
         [
-          "9,81",
-          "9,79"
+          "9.81",
+          "9.79"
         ],
         [
-          "9,79",
-          "9,74"
+          "9.79",
+          "9.74"
         ],
         [
-          "9,82",
-          "9,78"
+          "9.82",
+          "9.78"
         ],
         [
-          "9,76",
-          "9,94"
+          "9.76",
+          "9.94"
         ],
         [
-          "9,81",
-          "9,76"
+          "9.81",
+          "9.76"
         ],
         [
-          "9,81",
-          "9,85"
+          "9.81",
+          "9.85"
         ],
         [
-          "9,76",
-          "9,87"
+          "9.76",
+          "9.87"
         ]
       ]
     },
@@ -452,7 +452,7 @@
     },
     {
       "type": "text",
-      "source": "¿Miden lo mismo? Prueba t de Welch, [t, valor p]:"
+      "source": "Do they measure the same? Welch's t test, [t, p-value]:"
     },
     {
       "type": "math",
@@ -460,7 +460,7 @@
     },
     {
       "type": "text",
-      "source": "Los dos histogramas comparten sus clases, así se comparan barra a barra:"
+      "source": "The two histograms share their bins, so they compare bar by bar:"
     },
     {
       "type": "plot",
@@ -469,33 +469,33 @@
       "xauto": true,
       "legend": "top-right",
       "xlabel": "g [m/s²]",
-      "ylabel": "medidas",
+      "ylabel": "measurements",
       "palette": "cool",
       "curves": [
         {
           "kind": "histogram",
           "data": "gA",
           "bins": 6,
-          "name": "péndulo A"
+          "name": "pendulum A"
         },
         {
           "kind": "histogram",
           "data": "gB",
           "bins": 6,
-          "name": "péndulo B"
+          "name": "pendulum B"
         }
       ]
     },
     {
       "type": "text",
-      "source": "Las cajas muestran la mediana, los cuartiles y los bigotes hasta 1,5 veces el rango intercuartil; el punto suelto de B es un valor atípico."
+      "source": "The boxes show the median, the quartiles and whiskers out to 1.5 times the interquartile range; B's lone point is an outlier."
     },
     {
       "type": "plot",
       "xmin": 0,
       "xmax": 3,
       "legend": "top-left",
-      "xlabel": "péndulo",
+      "xlabel": "pendulum",
       "ylabel": "g [m/s²]",
       "palette": "cool",
       "curves": [
@@ -514,7 +514,7 @@
         {
           "kind": "function",
           "f": "9.80665",
-          "name": "g estándar",
+          "name": "standard g",
           "style": "dashed"
         }
       ]

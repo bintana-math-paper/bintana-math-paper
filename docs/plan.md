@@ -850,7 +850,7 @@ more column, not a row of its own.
 - Done: a plot's x range from the data (`xauto`, `Plane.dataXRange`), and a
   one-letter function drawn in math italic in a call, as `f(x) :=` draws it.
 - Done: `examples/data-and-fits.mpaper`, all of the above on a cooling cup,
-  a spring and two pendulums, its café table read from the CSV beside it
+  a spring and two pendulums, its coffee table read from the CSV beside it
   (`testDataFitsExample`, the parity corpus, UI phase `example`).
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot

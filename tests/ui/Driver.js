@@ -451,14 +451,14 @@ function* phaseExample(form) {
        JSON.stringify(Document.gridOf(form.file.document)), gridBefore);
     eq("nor mark it dirty", form.file.dirty, false);
 
-    /* data-and-fits: its café table reads the CSV beside the example; read
+    /* data-and-fits: its coffee table reads the CSV beside the example; read
      * only, Reload is refused; in the copy, which has no folder, the file
      * is written whole, so Reload still reads it */
     const data = Path.Join(Application.Directory, "examples", "data-and-fits.mpaper");
     if (File.Exists(data)) {
         form.open(data);
         yield* until(() => !!form.file.document && form.file.readOnly);
-        let cafe = form.file.document.regions.findIndex((r) => r.type === "table" && r.name === "cafe");
+        let cafe = form.file.document.regions.findIndex((r) => r.type === "table" && r.name === "coffee");
         form.pageSelection = cafe;
         const rows = JSON.stringify(form.file.document.regions[cafe].rows);
         form.MnuTblReload_Click();
@@ -467,7 +467,7 @@ function* phaseExample(form) {
               !form.file.dirty, form.Status.Text);
         form.BtnEditExample.Click();
         yield* until(() => !form.file.readOnly);
-        cafe = form.file.document.regions.findIndex((r) => r.type === "table" && r.name === "cafe");
+        cafe = form.file.document.regions.findIndex((r) => r.type === "table" && r.name === "coffee");
         const origin = form.file.document.regions[cafe].origin;
         check("the copy keeps the table's file, whole", !!origin && Path.IsAbsolute(origin.path) &&
               File.Exists(origin.path), JSON.stringify(origin));
