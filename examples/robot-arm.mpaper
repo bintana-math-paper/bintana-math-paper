@@ -116,10 +116,10 @@
         },
         {
           "kind": "points",
-          "x": "[0; L1*cos(θ1); xP]",
-          "y": "[0; L1*sin(θ1); yP]",
+          "x": "[0; L1*cos(θ1b); xP]",
+          "y": "[0; L1*sin(θ1b); yP]",
           "joined": true,
-          "name": "the arm",
+          "name": "the arm, elbow up",
           "color": "#1c71d8",
           "width": 5
         },
@@ -148,12 +148,12 @@
       "xmax": 80,
       "ymin": -12,
       "ymax": 48,
-      "xlabel": "cm",
-      "ylabel": "cm"
+      "xlabel": "forward (cm)",
+      "ylabel": "up (cm)"
     },
     {
       "type": "text",
-      "source": "The arm of this article: a 30 cm upper arm, a 25 cm forearm, and a hand that has to land on the red target.",
+      "source": "Side view of the arm of this article: a 30 cm upper arm, a 25 cm forearm, and a hand that has to land on the red target. The elbow points up, the way most robot arms hold it.",
       "style": "caption",
       "rich": true
     },
@@ -288,8 +288,8 @@
       "xmax": 70,
       "ymin": -6,
       "ymax": 36,
-      "xlabel": "cm",
-      "ylabel": "cm"
+      "xlabel": "forward (cm)",
+      "ylabel": "up (cm)"
     },
     {
       "type": "text",
@@ -423,8 +423,8 @@
       "xmax": 66,
       "ymin": -4,
       "ymax": 46,
-      "xlabel": "cm",
-      "ylabel": "cm"
+      "xlabel": "forward (cm)",
+      "ylabel": "up (cm)"
     },
     {
       "type": "text",
@@ -535,19 +535,19 @@
         },
         {
           "kind": "points",
-          "x": "[0; L1*cos(θ1); xP]",
-          "y": "[0; L1*sin(θ1); yP]",
+          "x": "[0; L1*cos(θ1b); xP]",
+          "y": "[0; L1*sin(θ1b); yP]",
           "joined": true,
-          "name": "elbow down",
+          "name": "elbow up",
           "color": "#1c71d8",
           "width": 5
         },
         {
           "kind": "points",
-          "x": "[0; L1*cos(θ1b); xP]",
-          "y": "[0; L1*sin(θ1b); yP]",
+          "x": "[0; L1*cos(θ1); xP]",
+          "y": "[0; L1*sin(θ1); yP]",
           "joined": true,
-          "name": "elbow up",
+          "name": "elbow down",
           "color": "#e66100",
           "width": 5,
           "style": "dashed"
@@ -568,8 +568,8 @@
       "xmax": 80,
       "ymin": -12,
       "ymax": 48,
-      "xlabel": "cm",
-      "ylabel": "cm"
+      "xlabel": "forward (cm)",
+      "ylabel": "up (cm)"
     },
     {
       "type": "text",
