@@ -1134,7 +1134,14 @@ beside the exact solution; a **histogram** of a vector, with a number of
 bins or Sturges' (⌈log₂ n⌉ + 1); and a **box plot** of a vector at an x
 (the median, the quartiles as medians of the halves, whiskers to the
 furthest values within 1.5 IQR and the values past them as dots), so data
-in a table is drawn as the data region drew it.  Histograms in one plot
+in a table is drawn as the data region drew it; a **fit** of two vectors
+(a polynomial of degree 0 to 5, exponential, power or logistic, by the fit
+functions' least squares) drawn across the plot with, if asked, its 95%
+confidence band, prediction band or both shaded around it; and **points
+with error bars**, ± y a vector of the paper or one number, ± x if given.
+Shading is drawn under every curve's lines and dots, whatever their order.
+A named table's menu has **Plot the columns**: each column of numbers as
+points against the first, in a plot under the table.  Histograms in one plot
 share their bins, and an automatic y range holds every value of points,
 bars and boxes.  `histogram(y, 8)` and
 `box(y, 2)` pasted as a line are split the same way.  A whole line written as a function, as an

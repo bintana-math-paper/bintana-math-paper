@@ -122,6 +122,12 @@ class PlotRegion extends Component {
             through: (c.through || []).map((q) => "(" + q.join(", ") + ")").join(", "),
             px: c.kind === "points" ? c.x : "", py: c.kind === "points" ? c.y : "",
             data: c.data || "", bins: c.kind === "histogram" && c.bins ? String(c.bins) : "",
+            fx: c.kind === "fit" ? c.x : "", fy: c.kind === "fit" ? c.y : "",
+            model: c.kind === "fit" ? c.model || "poly" : "poly",
+            degree: c.kind === "fit" && c.degree !== undefined ? c.degree : 1,
+            band: c.kind === "fit" ? c.band || "" : "",
+            ex: c.kind === "errorbars" ? c.x : "", ey: c.kind === "errorbars" ? c.y : "",
+            dy: c.dy || "", dx: c.dx || "",
             at: c.kind === "box" ? c.at || "" : "",
             joined: c.joined !== false,
             name: c.name || "", named: !!c.name,
@@ -167,6 +173,13 @@ class PlotRegion extends Component {
             break;
         case "histogram":
             out = { kind: "histogram", data: item.data, bins: item.bins };
+            break;
+        case "fit":
+            out = { kind: "fit", x: item.fx, y: item.fy, model: item.model, degree: item.degree,
+                    band: item.band };
+            break;
+        case "errorbars":
+            out = { kind: "errorbars", x: item.ex, y: item.ey, dy: item.dy, dx: item.dx };
             break;
         case "box":
             out = { kind: "box", data: item.data, at: item.at };
@@ -225,7 +238,8 @@ class PlotRegion extends Component {
         CurveFields.Visible = !!curve;
         const shape = curve ? curve.shape : "";
         const stat = shape === "histogram" || shape === "box";
-        ToolsHost.Visible = !!curve && shape !== "points" && !stat;
+        const data = stat || shape === "points" || shape === "fit" || shape === "errorbars";
+        ToolsHost.Visible = !!curve && !data;
         FuncFields.Visible = shape === "function" || shape === "function-y";
         ParamFields.Visible = shape === "parametric";
         PolarFields.Visible = shape === "polar";
@@ -236,6 +250,8 @@ class PlotRegion extends Component {
         PointsFields.Visible = shape === "points";
         PointsJoined.Visible = shape === "points";
         StatFields.Visible = stat;
+        FitFields.Visible = shape === "fit";
+        ErrFields.Visible = shape === "errorbars";
         KindsHint.Visible = !curve;
         const was = this.adjusting;
         this.adjusting = true;
@@ -270,6 +286,16 @@ class PlotRegion extends Component {
             LblStatExtra.Text = shape === "box" ? Locale.Text("At x") : Locale.Text("Bins");
             StatExtra.Placeholder = shape === "box" ? "1" : Locale.Text("automatic");
             StatExtra.Text = shape === "box" ? curve.at : curve.bins;
+            FitX.Text = curve.fx;
+            FitY.Text = curve.fy;
+            FitModel.Index = Math.max(0, PlotRegion.models.indexOf(curve.model));
+            FitDegree.Value = curve.degree;
+            LblFitDegree.Visible = FitDegree.Visible = curve.model === "poly";
+            FitBand.Index = Math.max(0, PlotRegion.bands.indexOf(curve.band));
+            ErrX.Text = curve.ex;
+            ErrY.Text = curve.ey;
+            ErrDy.Text = curve.dy;
+            ErrDx.Text = curve.dx;
             CurveName.Text = curve.name;
             CurveStyle.Index = curve.style;
             CurveWidth.Value = curve.width;
@@ -291,6 +317,8 @@ class PlotRegion extends Component {
         case "field": return this.fields.fieldP;
         case "points": return PointsX;
         case "histogram": case "box": return StatData;
+        case "fit": return FitX;
+        case "errorbars": return ErrX;
         default: return this.fields.func;
         }
     }
@@ -378,6 +406,16 @@ class PlotRegion extends Component {
         curve.py = PointsY.Text.trim();
         curve.joined = PointsJoined.Active === true;
         curve.data = StatData.Text.trim();
+        curve.fx = FitX.Text.trim();
+        curve.fy = FitY.Text.trim();
+        curve.model = PlotRegion.models[FitModel.Index] || "poly";
+        curve.degree = Math.round(FitDegree.Value);
+        curve.band = PlotRegion.bands[FitBand.Index] || "";
+        LblFitDegree.Visible = FitDegree.Visible = curve.shape === "fit" && curve.model === "poly";
+        curve.ex = ErrX.Text.trim();
+        curve.ey = ErrY.Text.trim();
+        curve.dy = ErrDy.Text.trim();
+        curve.dx = ErrDx.Text.trim();
         if (curve.shape === "box")
             curve.at = StatExtra.Text.trim();
         else if (curve.shape === "histogram")
@@ -465,6 +503,15 @@ class PlotRegion extends Component {
     PointsJoined_Click() { this.editCurve(); }
     StatData_Change()    { this.editCurve(); }
     StatExtra_Change()   { this.editCurve(); }
+    FitX_Change()        { this.editCurve(); }
+    FitY_Change()        { this.editCurve(); }
+    FitModel_Select()    { this.editCurve(); }
+    FitDegree_Change()   { this.editCurve(); }
+    FitBand_Select()     { this.editCurve(); }
+    ErrX_Change()        { this.editCurve(); }
+    ErrY_Change()        { this.editCurve(); }
+    ErrDy_Change()       { this.editCurve(); }
+    ErrDx_Change()       { this.editCurve(); }
 
     /* Add…: a curve of that kind, written as an example to change. */
     AddKind_Select() {
@@ -714,7 +761,10 @@ PlotRegion.styles = ["solid", "dashed", "dotted"];
 PlotRegion.palettes = ["", "warm", "cool", "mono"];
 /* The kinds of the Kind and Add… lists, in their order. */
 PlotRegion.kinds = ["function", "function-y", "parametric", "polar", "implicit",
-                    "family", "region", "field", "points", "histogram", "box"];
+                    "family", "region", "field", "points", "histogram", "box", "fit", "errorbars"];
+/* a fit's models and bands, by their lists' index */
+PlotRegion.models = ["poly", "exp", "power", "logistic"];
+PlotRegion.bands = ["", "confidence", "prediction", "both"];
 /* What Add… writes for each kind: an example to change. */
 PlotRegion.templates = {
     "function": { kind: "function", f: "sin(x)" },
@@ -729,7 +779,9 @@ PlotRegion.templates = {
     "field": { kind: "field", p: "y", q: "-x", through: [["1", "0"]] },
     "points": { kind: "points", x: "x", y: "y" },
     "histogram": { kind: "histogram", data: "y" },
-    "box": { kind: "box", data: "y" }
+    "box": { kind: "box", data: "y" },
+    "fit": { kind: "fit", x: "x", y: "y", model: "poly", degree: 1, band: "confidence" },
+    "errorbars": { kind: "errorbars", x: "x", y: "y", dy: "0.1" }
 };
 PlotRegion.colors = ["", "#3584e4", "#e5a50a", "#2ec27e", "#c64600",
                      "#813d9c", "#1a1a1a"];

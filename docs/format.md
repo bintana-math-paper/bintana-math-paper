@@ -432,6 +432,8 @@ them an array:
 | `points` | `x`, `y`, two vectors of the paper of one length: a line through the points with a dot on each, or the dots alone with `joined: false` |
 | `histogram` | `data`, a vector of the paper; `bins`, 1 to 100 (absent: Sturges' ⌈log₂ n⌉ + 1), from the least value to the greatest, the last bin closed |
 | `box` | `data`, a vector of the paper; `at`, the x it stands at (absent: 1): Tukey's box, whiskers to 1.5 IQR, the values past them as dots |
+| `fit` | `x`, `y`, two vectors of the paper; `model`, `poly` (with `degree` 0–5, absent 1), `exp`, `power` or `logistic`; `band`, `confidence`, `prediction` or `both` (absent: none) -- the fitted curve across the plot and the 95% band shaded |
+| `errorbars` | `x`, `y`, two vectors; `dy`, the error of y, a vector as long or one number; `dx`, the same for x (absent: none) |
 
 A range runs from its first end to its second, downwards when the first is
 the larger.  The functions alone are drawn by their samples; any other kind

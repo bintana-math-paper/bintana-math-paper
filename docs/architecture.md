@@ -1364,7 +1364,13 @@ A small expression parser for the linear source:
   columns with `Numeric.column` (a range, a vector, a formula over ranges,
   in SI) and `Plane.drawGeometry` draws a dot on each point; a `histogram`
   or `box` curve reads one column (`Engine.columnValues`) and is fills,
-  lines and dots like any other (`Plane.bins`, `Plane.quartiles`).  A worker has
+  lines and dots like any other (`Plane.bins`, `Plane.quartiles`); a `fit`
+  curve fits the two columns with `Data.modelFit` (the fit functions' least
+  squares) and samples the curve and its band across the plot
+  (`Plane.fitCurve`), and `errorbars` draws a bar and caps for each point
+  (`Plane.errorBars`).  `Plane.draw` paints every curve's fills before any
+  line, so shading stays under the curves.  `Tabular.plotOf` is a named
+  table's Plot the columns.  A worker has
   no paper's vectors, so such a plot is the window's (`Compiled.unresolved`
   in `Plane.geometry`, then `Plane.work` answers `{ window: true }`);
 - a relation written before its expression (`≈ 6.283×10^2 mm`) is a `unary`

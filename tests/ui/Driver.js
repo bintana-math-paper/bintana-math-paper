@@ -4523,6 +4523,17 @@ function* phaseTable(form) {
     check("a table's width is its drawn width", region().width < 200, String(region().width));
     /* a name makes it part of the paper */
     region().name = "lab";
+    /* and Plot the columns draws them, under the table */
+    const regionsBefore = form.file.document.regions.length;
+    form.pageSelection = index;
+    form.MnuTblPlot_Click();
+    yield;
+    const plot = form.file.document.regions.find((r) => r.type === "plot");
+    check("Plot the columns adds a plot of v against t", form.file.document.regions.length === regionsBefore + 1 &&
+          !!plot && plot.curves.length === 1 && plot.curves[0].x === "t" && plot.curves[0].y === "v",
+          JSON.stringify(plot));
+    check("under the table", !!plot && plot.page === region().page && plot.y > region().y + region().height,
+          JSON.stringify([plot && plot.y, region().y, region().height]));
     form.recalculate();
     yield;
     const mean = () => form.file.document.regions[regionIndex(form, "math", "mean(v) =")];
@@ -4674,6 +4685,33 @@ function* phasePlot2d(form) {
     view.StatExtra.Emit("Change");
     check("a box plot stands at an x", view.LblStatExtra.Text === "At x" &&
           region().curves[3].kind === "box" && region().curves[3].at === "2",
+          JSON.stringify(region().curves[3]));
+    view.BtnRemoveCurve.Click();
+    /* a fit with its band, and points with error bars */
+    view.AddKind.Index = 12;
+    view.AddKind.Emit("Select");
+    view.FitModel.Index = 0;
+    view.FitDegree.Value = 2;
+    view.FitDegree.Emit("Change");
+    view.FitBand.Index = 2;
+    view.FitBand.Emit("Select");
+    check("a fit is a kind: its model, degree and band", view.FitFields.Visible &&
+          region().curves[3].kind === "fit" && region().curves[3].degree === 2 &&
+          region().curves[3].band === "prediction", JSON.stringify(region().curves[3]));
+    view.FitModel.Index = 1;
+    view.FitModel.Emit("Select");
+    check("an exponential has no degree", !view.FitDegree.Visible && region().curves[3].model === "exp",
+          JSON.stringify(region().curves[3]));
+    view.CurveKind.Index = 12;
+    view.CurveKind.Emit("Select");
+    view.ErrX.Text = "x";
+    view.ErrX.Emit("Change");
+    view.ErrY.Text = "y";
+    view.ErrY.Emit("Change");
+    view.ErrDy.Text = "0.2";
+    view.ErrDy.Emit("Change");
+    check("error bars are a kind, ± y their own", view.ErrFields.Visible &&
+          region().curves[3].kind === "errorbars" && region().curves[3].dy === "0.2",
           JSON.stringify(region().curves[3]));
     view.BtnRemoveCurve.Click();
     /* the plot's colours */

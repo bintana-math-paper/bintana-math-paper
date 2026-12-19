@@ -7840,3 +7840,60 @@ msgstr "la diagonal de S en M = U S Vᵀ, de mayor a menor"
 
 msgid "Result [U, S, V]"
 msgstr "Resultado [U, S, V]"
+
+msgid "Fit of two vectors, with its band"
+msgstr "Ajuste de dos vectores, con su banda"
+
+msgid "Points with error bars"
+msgstr "Puntos con barras de error"
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "Exponential  a e^(b x)"
+msgstr "Exponencial  a e^(b x)"
+
+msgid "Power  a x^b"
+msgstr "Potencial  a x^b"
+
+msgid "Degree"
+msgstr "Grado"
+
+msgid "Band (95%)"
+msgstr "Banda (95 %)"
+
+msgid "± y"
+msgstr "± y"
+
+msgid "± x"
+msgstr "± x"
+
+msgid "a vector or a number"
+msgstr "un vector o un número"
+
+msgid "Error of y"
+msgstr "Error de y"
+
+msgid "Error of x"
+msgstr "Error de x"
+
+msgid "Plot the columns"
+msgstr "Graficar las columnas"
+
+msgid "Plotted the columns of {0}"
+msgstr "Se graficaron las columnas de {0}"
+
+msgid "Give the table a name and a heading row first (Table settings…)"
+msgstr "Primero dele a la tabla un nombre y una fila de encabezados (Ajustes de la tabla…)"
+
+msgid "The table needs two columns of numbers to plot"
+msgstr "La tabla necesita dos columnas de números para graficar"
+
+msgid "{0} is neither a vector as long as the points nor a number"
+msgstr "{0} no es un vector tan largo como los puntos ni un número"
+
+msgid "fit: a polynomial of degree {0} needs {1} points"
+msgstr "ajuste: un polinomio de grado {0} necesita {1} puntos"
+
+msgid "fit: the points do not determine the polynomial"
+msgstr "ajuste: los puntos no determinan el polinomio"

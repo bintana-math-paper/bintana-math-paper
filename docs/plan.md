@@ -842,6 +842,9 @@ more column, not a row of its own.
   formula, and what the region did is formulas over it (`testMatrixFormulas`:
   the linear algebra on a named matrix, complex eigenvalues, the residual
   of `linsolve`, `svd` and `svds`).
+- Done: a plot's `fit` (the curve and its 95% band) and `errorbars` kinds,
+  and a table's Plot the columns (`testPlotFitAndErrors`, UI phases
+  `plot2d` and `table`).
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
 says what the data region said.  (Holds.)

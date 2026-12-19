@@ -11851,6 +11851,59 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A fit and error bars are kinds of a plot's curve: the fitted curve
+     * through the points, its 95% band around it (the prediction band the
+     * wider), bars ± a vector or one number with caps; a named table plots
+     * its columns against the first. */
+    testPlotFitAndErrors() {
+        const document = this.doc();
+        this.math(document, "t := [0; 1; 2; 3; 4; 5]");
+        this.math(document, "v := [1.2; 2.1; 2.9; 4.2; 4.8; 6.1]");
+        this.math(document, "e := [0.1; 0.15; 0.1; 0.2; 0.15; 0.2]");
+        this.engine.evaluateDocument(document);
+        const box = { x: [0, 5], y: [0, 7] };
+        const fit = Plane.geometry(Plane.item({ kind: "fit", x: "t", y: "v", model: "poly", degree: 1, band: "both" }),
+                                   box, this.engine);
+        const line = fit.lines[fit.lines.length - 1].points;
+        const c = Data.polynomial([1.2, 2.1, 2.9, 4.2, 4.8, 6.1].map((y, x) => ({ x: x, y: y })), 1);
+        this.Check(Math.abs(line[0][1] - c.coefficients[0]) < 1e-9, "the line starts at the intercept: " + line[0][1]);
+        this.Eq(fit.fills.length, 2, "both bands");
+        const width = (poly) => { const n = poly.length / 2; return poly[2 * n - 1][1] < poly[0][1] ? poly[0][1] - poly[2 * n - 1][1] : 0; };
+        this.Check(width(fit.fills[0]) > width(fit.fills[1]), "the prediction band is the wider");
+        const curve = Plane.geometry(Plane.item({ kind: "fit", x: "t", y: "v", model: "exp" }), box, this.engine);
+        this.Eq(curve.fills.length, 0, "no band unless asked");
+        let short = "";
+        try {
+            Plane.geometry(Plane.item({ kind: "fit", x: "t", y: "v", model: "poly", degree: 5, band: "confidence" }),
+                           box, this.engine);
+            Plane.geometry(Plane.item({ kind: "fit", x: "[1; 2]", y: "[1; 2]", model: "logistic" }), box, this.engine);
+        } catch (error) {
+            short = error.message;
+        }
+        this.Check(short.indexOf("logistic") >= 0, short);
+        const bars = Plane.geometry(Plane.item({ kind: "errorbars", x: "t", y: "v", dy: "e", dx: "0.05" }), box, this.engine);
+        this.Eq(bars.lines.filter((l) => l.capY).length, 6);
+        this.Eq(bars.lines.filter((l) => l.capX).length, 6);
+        this.Eq(JSON.stringify(bars.lines[0].points.map((q) => q.map((v) => Math.round(v * 1e9) / 1e9))),
+                JSON.stringify([[0, 1.1], [0, 1.3]]));
+        let long = "";
+        try {
+            Plane.geometry(Plane.item({ kind: "errorbars", x: "t", y: "v", dy: "[1; 2]" }), box, this.engine);
+        } catch (error) {
+            long = error.message;
+        }
+        this.Check(long !== "", "an error vector of another length is the curve's error");
+        this.Eq(JSON.stringify(Plot.curveValue({ kind: "fit", x: "t", y: "v", model: "nope", degree: 9, band: "x" })),
+                "{\"kind\":\"fit\",\"x\":\"t\",\"y\":\"v\",\"model\":\"poly\",\"degree\":1}");
+
+        const plot = Tabular.plotOf({ type: "table", name: "lab", header: true,
+                                      rows: [["t", "v", "note"], ["0", "1,2", "a"], ["10", "2", "b"]] });
+        this.Eq(JSON.stringify(plot.curves), JSON.stringify([{ kind: "points", x: "t", y: "v", joined: false, name: "v" }]));
+        this.Eq(plot.xmin + " " + plot.xmax, "-0.5 10.5");
+        this.Check(!!Tabular.plotOf({ type: "table", header: true, rows: [["t", "v"], ["0", "1"]] }).problem,
+                   "an unnamed table is not plotted");
+    }
+
     testImportRaw() {
         const csv = Data.records('t;x;note\n0;1,5;"a; b"\n1;2,5\n\n');
         this.Eq(csv.separator, ";");

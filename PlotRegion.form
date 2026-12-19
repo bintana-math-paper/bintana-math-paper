@@ -152,7 +152,9 @@
                               "Vector field (P, Q)",
                               "Points of two vectors (x, y)",
                               "Histogram of a vector",
-                              "Box plot of a vector"
+                              "Box plot of a vector",
+                              "Fit of two vectors, with its band",
+                              "Points with error bars"
                             ],
                             "Index": 0,
                             "AccessibleName": "Add a curve",
@@ -276,7 +278,9 @@
                                           "Vector field (P, Q)",
                                           "Points of two vectors (x, y)",
                                           "Histogram of a vector",
-                                          "Box plot of a vector"
+                                          "Box plot of a vector",
+                                          "Fit of two vectors, with its band",
+                                          "Points with error bars"
                                         ],
                                         "Index": 0,
                                         "HExpand": true,
@@ -812,6 +816,207 @@
                                       "properties": {
                                         "Placeholder": "automatic",
                                         "AccessibleName": "Bins",
+                                        "HExpand": true
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "FitFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblFitX",
+                                      "properties": {
+                                        "Text": "x vector",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "FitX",
+                                      "properties": {
+                                        "Placeholder": "x",
+                                        "AccessibleName": "x vector",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblFitY",
+                                      "properties": {
+                                        "Text": "y vector",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "FitY",
+                                      "properties": {
+                                        "Placeholder": "y",
+                                        "AccessibleName": "y vector",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblFitModel",
+                                      "properties": {
+                                        "Text": "Model",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "ComboBox",
+                                      "name": "FitModel",
+                                      "properties": {
+                                        "Items": [
+                                          "Polynomial",
+                                          "Exponential  a e^(b x)",
+                                          "Power  a x^b",
+                                          "Logistic"
+                                        ],
+                                        "Index": 0,
+                                        "HExpand": true,
+                                        "AccessibleName": "Model"
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblFitDegree",
+                                      "properties": {
+                                        "Text": "Degree",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "SpinBox",
+                                      "name": "FitDegree",
+                                      "properties": {
+                                        "Min": 0,
+                                        "Max": 5,
+                                        "Value": 1,
+                                        "Decimals": 0,
+                                        "HExpand": true,
+                                        "AccessibleName": "Degree"
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblFitBand",
+                                      "properties": {
+                                        "Text": "Band (95%)",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "ComboBox",
+                                      "name": "FitBand",
+                                      "properties": {
+                                        "Items": [
+                                          "None",
+                                          "Confidence",
+                                          "Prediction",
+                                          "Both"
+                                        ],
+                                        "Index": 0,
+                                        "HExpand": true,
+                                        "AccessibleName": "Band"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "ErrFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblErrX",
+                                      "properties": {
+                                        "Text": "x vector",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ErrX",
+                                      "properties": {
+                                        "Placeholder": "x",
+                                        "AccessibleName": "x vector",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblErrY",
+                                      "properties": {
+                                        "Text": "y vector",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ErrY",
+                                      "properties": {
+                                        "Placeholder": "y",
+                                        "AccessibleName": "y vector",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblErrDy",
+                                      "properties": {
+                                        "Text": "± y",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ErrDy",
+                                      "properties": {
+                                        "Placeholder": "a vector or a number",
+                                        "AccessibleName": "Error of y",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblErrDx",
+                                      "properties": {
+                                        "Text": "± x",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ErrDx",
+                                      "properties": {
+                                        "Placeholder": "optional",
+                                        "AccessibleName": "Error of x",
                                         "HExpand": true
                                       }
                                     }

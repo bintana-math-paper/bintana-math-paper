@@ -1073,6 +1073,7 @@ export class PaperContext {
             ] },
             { name: "MnuTblSettings", text: Locale.Text("Table settings…") }
         ];
+        items.splice(items.length - 1, 0, { name: "MnuTblPlot", text: Locale.Text("Plot the columns") });
         if (editing)
             return items;
         /* on the sheet's menu, beside the region's own items: three
@@ -1086,7 +1087,8 @@ export class PaperContext {
             { name: "MnuTblCells", text: Locale.Text("Cells"), children:
                 pick(["MnuTblBold", "MnuTblItalic", "MnuTblAlign", "MnuTblColor", "MnuTblBackground",
                       "MnuTblPlain"]) },
-            pick(["MnuTblExport"])[0]
+            pick(["MnuTblExport"])[0],
+            { name: "MnuTblPlot", text: Locale.Text("Plot the columns") }
         ];
     }
 
@@ -1098,6 +1100,57 @@ export class PaperContext {
          * panel, over the page, opened away from the pointer */
         form.PageCanvas.Menu = PaperContext.tableItems(true);
         form.PageCanvas.PopupMenu(edit.host.X + x, edit.host.Y + y);
+    }
+
+    /* A plot of the table's columns, under it when the room is free and
+     * at the end of the paper otherwise. */
+    static plotTable(form) {
+        const edit = form.session.edit;
+        const index = edit && edit.table ? edit.index : form.pageSelection;
+        const table = form.file.document.regions[index];
+        if (!table || table.type !== "table")
+            return;
+        const plot = Tabular.plotOf(table);
+        if (plot.problem) {
+            form.Status.Text = plot.problem;
+            return;
+        }
+        if (edit && !form.finishSheetEdit())
+            return;
+        const geometry = Document.geometryOf(table);
+        const page = form.pageSize(), margins = form.pageMargins();
+        const width = page.width - margins.left - margins.right;
+        const height = 226;
+        let placed = false;
+        if (geometry) {
+            const y = geometry.y + geometry.height + 12;
+            const free = y + height <= page.height - margins.bottom &&
+                form.file.document.regions.every((other) => {
+                    const g = Document.geometryOf(other);
+                    return !g || other === table || g.page !== geometry.page ||
+                           g.y + g.height <= y || g.y >= y + height;
+                });
+            if (free) {
+                plot.page = geometry.page;
+                plot.x = margins.left;
+                plot.y = y;
+                plot.width = width;
+                plot.height = height;
+                placed = true;
+            }
+        }
+        if (!placed)
+            form.placeNewRegion(plot);
+        form.file.document.regions.push(plot);
+        form.rebuild();
+        form.recalculate();
+        form.file.dirty = true;
+        form.commit("Plot a table");
+        const at = form.file.document.regions.indexOf(plot);
+        form.pageSelection = at;
+        form.renderPageView();
+        form.revealRegion(at);
+        form.Status.Text = Locale.Text("Plotted the columns of {0}", table.name);
     }
 
     /* The table a command acts on, being edited: the one being edited, or
