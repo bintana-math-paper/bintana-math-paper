@@ -2426,7 +2426,15 @@ written; `TableEdit` (in `lib/mathpaper`) is the editing -- the current cell
 and its anchor, the draft and its caret, rows, columns, looks, a
 spreadsheet's clipboard and an undo step per change -- writing into the
 region itself.  A secondary click opens `PaperContext.openTableMenu`, whose
-`MnuTbl…` items call the view's commands.
+`MnuTbl…` items call the view's commands; on a table that is only
+selected the sheet's menu holds them in **Rows and columns** and **Cells**
+(`PaperContext.tableItems`), and `PaperContext.tableView` opens the table
+at the cell clicked first (`SheetGeometry.tableCellAt`); the format bar
+goes through `PaperFormat.tableBar`, every cell when the table is not
+being edited.  `SheetGeometry.fitTable` keeps a table's region as wide as
+the table is drawn, so a move is not held back by room it does not use; a
+side handle scales every column (`SheetInput`), and a drag on a column's
+edge in the editor sets that column (`TableRegion.edgeAt`).
 `ImageRegion` is the same kind of hidden view for `Raster`; `ImageForm` edits
 the crop, display rectangle and alternative text, and **Insert > Image…**
 stores the file as base64 and opens it.  The image context menu's **Crop…**, **Region > Crop image…** or the `C`

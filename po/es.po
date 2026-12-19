@@ -7807,3 +7807,12 @@ msgstr "Libro de Excel"
 
 msgid "CSV"
 msgstr "CSV"
+
+msgid "Rows and columns"
+msgstr "Filas y columnas"
+
+msgid "Cells"
+msgstr "Celdas"
+
+msgid "A table's cells take bold, italic, colours and alignment"
+msgstr "Las celdas de una tabla admiten negrita, cursiva, colores y alineación"

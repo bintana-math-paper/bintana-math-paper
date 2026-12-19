@@ -265,7 +265,11 @@ export class SheetEditor {
         form.updateSelectionInfo();
         view.onBareEscape = () => form.finishSheetEdit();
         if (table) {
-            view.onChange = () => { form.file.dirty = true; };
+            view.onChange = () => {
+                form.file.dirty = true;
+                SheetGeometry.fitTable(form, region);
+                form.placeEditRing();
+            };
             view.onResize = () => form.placeSheetEditor();
             view.onContextMenu = (x, y) => form.openTableMenu(x, y);
         } else if (!text) {
@@ -301,6 +305,12 @@ export class SheetEditor {
         else if (text && point && point.page === geometry.page)
             view.caretAtPoint(point.x - geometry.x, point.y - geometry.y);
         if (table) {
+            /* the cell clicked is the current one */
+            const cell = point ? SheetGeometry.tableCellAt(form, region, point) : null;
+            if (cell && view.edit) {
+                view.edit.moveTo(cell.row, cell.column);
+                view.TableCanvas.Redraw();
+            }
             form.Status.Text = Locale.Text(
                 "Editing table {0} on the sheet · type in a cell, Enter or F2 to write into it, the menu for rows and columns, Esc when done",
                 index + 1);
@@ -670,6 +680,8 @@ export class SheetEditor {
                 (region.heightMode === "fixed" ||
                  (region._flow && !region._flow.last)))
                 continue;
+            if (region.type === "table")
+                SheetGeometry.fitTable(form, region);
             const fits = region.type === "math" || region.type === "text" ||
                          region.type === "table";
             if (fits || region.type === "matrix" || region.type === "solve") {

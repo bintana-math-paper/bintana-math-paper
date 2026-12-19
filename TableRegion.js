@@ -167,10 +167,31 @@ class TableRegion extends Component {
         return this.lastLayout ? Tabular.cellAt(this.lastLayout, x / zoom, y / zoom) : null;
     }
 
+    /* The column whose right edge is under a point, within five pixels,
+     * or -1: there a drag sets the column's width. */
+    edgeAt(x) {
+        const layout = this.lastLayout, zoom = this.zoom || 1;
+        if (!layout)
+            return -1;
+        for (let c = 0; c < layout.columns; c++)
+            if (Math.abs((layout.lefts[c] + layout.widths[c]) * zoom - x) <= 5)
+                return c;
+        return -1;
+    }
+
     TableCanvas_MouseDown(x, y, button, ctrl, shift) {
         if (!this.edit)
             return;
         TableCanvas.SetFocus();
+        const edge = button === 1 ? this.edgeAt(x) : -1;
+        if (edge >= 0) {
+            if (this.edit.commit())
+                this.changed();
+            this.edit.remember();
+            /* the layout is in page points, the pointer in pixels */
+            this.widening = { column: edge, startX: x, width: this.lastLayout.widths[edge] };
+            return;
+        }
         const at = this.cellAt(x, y);
         if (!at)
             return;
@@ -220,6 +241,19 @@ class TableRegion extends Component {
     }
 
     TableCanvas_MouseMove(x, y) {
+        if (this.widening && this.edit) {
+            const zoom = this.zoom || 1, w = this.widening;
+            const columns = Array.isArray(this.data.columns) ? this.data.columns.slice() : [];
+            while (columns.length <= w.column)
+                columns.push({});
+            columns[w.column] = { ...columns[w.column],
+                                  width: Math.max(12, Math.round(w.width + (x - w.startX) / zoom)) };
+            this.data.columns = columns;
+            this.changed();
+            return;
+        }
+        if (this.edit && !this.dragging)
+            TableCanvas.Cursor = this.edgeAt(x) >= 0 ? "ResizeColumn" : "Cell";
         if (!this.dragging || !this.edit)
             return;
         const at = this.cellAt(x, y);
@@ -231,6 +265,7 @@ class TableRegion extends Component {
 
     TableCanvas_MouseUp(x, y) {
         this.dragging = false;
+        this.widening = null;
     }
 
     /* A double click writes into the cell, the caret where it points. */
@@ -392,6 +427,8 @@ class TableRegion extends Component {
     look(key, value)    { this.run((e) => e.setLook(key, value)); }
     plain()             { this.run((e) => e.plain()); }
     columnAlign(align)  { this.run((e) => e.setColumn("align", align)); }
+    /* the table's text style, an undo step of its own */
+    setStyle(name)      { this.run((e) => e.setStyle(name)); }
 
     undo() {
         if (this.edit && this.edit.undo())

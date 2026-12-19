@@ -1489,7 +1489,15 @@ Delete empties it, Ctrl+C/X/V copy and paste it as a spreadsheet does (a
 block pasted from one fills as many cells, the table growing to hold it),
 Ctrl+B and Ctrl+I make it bold or italic and Ctrl+Z undoes.  Its context
 menu inserts rows and columns, removes and moves them, and gives the
-selected cells an alignment, a text colour and a background, and **Export**
+selected cells an alignment, a text colour and a background; a drag on a
+column's right edge sets that column's width.  A table that is only
+selected is a region like the others: it moves anywhere on the page, its
+side handles widen or narrow it (every column in proportion, its height
+the rows'), the format bar's text style, bold, italic, colours and
+alignment apply to all its cells (to the selected ones while it is
+edited), and its context menu has **Rows and columns** and **Cells**,
+which open it at the cell clicked.  A table is as wide as its columns,
+and its region with it.  **Export**
 writes the table as a CSV (its cells as written) or an Excel workbook (the
 first row the headings, numbers where a column holds only numbers, `007`
 kept as text), which imports back as the same cells.  The cells are

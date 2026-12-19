@@ -423,6 +423,9 @@ class PaperForm extends Form {
         }
         Scroll.ScrollY = 0;
         this.recalculate();
+        /* measured before the history starts, so the first step is not a
+         * width or a height nobody changed */
+        this.fitSheetGeometry();
         this.file.dirty = false;
         this.updateTitle();
 
@@ -2009,7 +2012,7 @@ class PaperForm extends Form {
         "MnuTblItalic", "MnuTblAlign", "MnuTblAlignLeft", "MnuTblAlignCenter",
         "MnuTblAlignRight", "MnuTblAlignColumn", "MnuTblColor", "MnuTblBackground",
         "MnuTblPlain", "MnuTblCut", "MnuTblCopy", "MnuTblPaste", "MnuTblSettings",
-        "MnuTblExportCsv", "MnuTblExportXlsx",
+        "MnuTblExportCsv", "MnuTblExportXlsx", "MnuTblEdit",
      */
     /* The context menu and region settings live in PaperContext.js. */
     buildPageMenu() {
@@ -2042,12 +2045,16 @@ class PaperForm extends Form {
     MnuTblCut_Click()          { PaperContext.tableCommand(this, (v) => v.cut()); }
     MnuTblCopy_Click()         { PaperContext.tableCommand(this, (v) => v.copy()); }
     MnuTblPaste_Click()        { PaperContext.tableCommand(this, (v) => v.paste()); }
+    MnuTblEdit_Click()         { PaperContext.tableView(this, false); }
     MnuTblExportCsv_Click()    { PaperContext.exportTable(this, "csv"); }
     MnuTblExportXlsx_Click()   { PaperContext.exportTable(this, "xlsx"); }
     MnuTblSettings_Click() {
         const edit = this.session.edit;
-        if (!edit || !edit.table)
+        if (!edit || !edit.table) {
+            if (this.pageSelection >= 0)
+                this.openRegionSettings(this.pageSelection);
             return;
+        }
         const index = edit.index;
         if (this.finishSheetEdit())
             this.openRegionSettings(index);

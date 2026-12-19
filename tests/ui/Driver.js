@@ -4434,9 +4434,50 @@ function* phaseTable(form) {
     eq("Export as CSV is named after nothing yet", asked, "table.csv");
     eq("and writes the cells", File.Exists(csvPath) ? File.Load(csvPath) : "missing",
        "t,v\n0,3\n1,5\n");
+    /* a drag on a column's right edge sets its width, the region follows */
+    view.TableCanvas.Redraw();
+    yield* until(() => !!view.lastLayout, 50);
+    const zoom = view.zoom || 1, layout = view.lastLayout;
+    const edgeX = (layout.lefts[0] + layout.widths[0]) * zoom;
+    const before = layout.widths[0], wideBefore = region().width;
+    view.TableCanvas_MouseDown(edgeX, 10, 1, false, false);
+    view.TableCanvas_MouseMove(edgeX + 40 * zoom, 10);
+    view.TableCanvas_MouseUp(edgeX + 40 * zoom, 10);
+    check("a column's edge dragged widens it", region().columns && Math.abs(region().columns[0].width - (before + 40)) <= 1,
+          JSON.stringify(region().columns));
+    check("and the region is as wide as the table", region().width > wideBefore + 35, region().width + " " + wideBefore);
+    view.TableCanvas_KeyPress("z", true, false, false);
+    check("Ctrl+Z takes the width back", !region().columns || !region().columns[0] ||
+          region().columns[0].width === undefined, JSON.stringify(region().columns));
     key("Escape");
     yield;
     check("Escape ends the edit", !form.session.edit, "still editing");
+    /* selected, not edited: the format bar acts on every cell, and the
+     * table's menu on the cell clicked; nothing else on the paper moves */
+    const count = form.file.document.regions.length;
+    form.pageSelection = index;
+    form.updateSelectionInfo();
+    form.updatePalette();
+    check("the format bar takes a selected table", form.FmtBold.Enabled && form.FmtStyle.Enabled, "disabled");
+    form.FmtBold.Click();
+    yield;
+    check("Bold makes every cell bold", region().rows.every((row) => row.every((c) => Tabular.look(c).bold === true)),
+          JSON.stringify(region().rows));
+    eq("and leaves the other regions", form.file.document.regions.length, count);
+    check("and the table is not left open", !form.session.edit, "editing");
+    form.session.tableCell = { index: index, cell: { row: 1, column: 0 } };
+    form.MnuTblRowBelow_Click();
+    yield;
+    eq("the menu inserts a row below the cell clicked", JSON.stringify(region().rows.map((r) => Tabular.text(r[0]))),
+       JSON.stringify(["t", "0", "", "1"]));
+    form.MnuTblRemoveRows_Click();
+    eq("and Remove the rows takes it away", region().rows.length, 3);
+    form.finishSheetEdit();
+    yield;
+    eq("still every region", form.file.document.regions.length, count);
+    /* its width is the drawn width, so it moves to the right margin */
+    const page = form.pageSize(), margins = form.pageMargins();
+    check("a table's width is its drawn width", region().width < 200, String(region().width));
     /* a name makes it part of the paper */
     region().name = "lab";
     form.recalculate();

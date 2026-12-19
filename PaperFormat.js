@@ -17,6 +17,13 @@ export class PaperFormat {
             return;
         const index = form.session.edit ? form.session.edit.index : form.pageSelection;
         const region = form.file.document.regions[index];
+        if (region && region.type === "table") {
+            if (form.refuseLocked(region))
+                return;
+            const names = Document.textStyleNames(form.file.document.textStyles);
+            PaperFormat.tableBar(form, (view) => view.setStyle(names[form.FmtStyle.Index || 0] || "body"));
+            return;
+        }
         if (!region || region.type !== "text")
             return;
         if (form.refuseLocked(region))
@@ -82,9 +89,46 @@ export class PaperFormat {
         form.textColor("bg", value);
     }
 
+    /* A format bar command on a table: on the cells selected while it is
+     * edited; on all of them, opened and closed again, when it is only
+     * selected. */
+    static tableBar(form, action) {
+        const edit = form.session.edit;
+        const index = edit ? edit.index : form.pageSelection;
+        const region = form.file.document.regions[index];
+        if (!region || region.type !== "table" || form.refuseLocked(region))
+            return false;
+        if (edit && edit.table) {
+            action(edit.view);
+            edit.view.SetFocusHere();
+            form.updatePalette();
+            return true;
+        }
+        const view = PaperContext.tableView(form, true);
+        if (!view)
+            return true;
+        action(view);
+        form.finishSheetEdit();
+        form.pageSelection = index;
+        form.updateSelectionInfo();
+        form.renderPageView();
+        return true;
+    }
+
+    static isTable(form) {
+        const edit = form.session.edit;
+        const index = edit ? edit.index : form.pageSelection;
+        const region = form.file.document && form.file.document.regions[index];
+        return !!region && region.type === "table";
+    }
+
     static alignFromBar(form, align) {
         if (!form.canEdit())
             return;
+        if (PaperFormat.isTable(form)) {
+            PaperFormat.tableBar(form, (view) => view.look("align", align === "justify" ? "" : align));
+            return;
+        }
         if (form.session.edit && form.session.edit.text) {
             const index = form.session.edit.index;
             const region = form.file.document.regions[index];
@@ -359,6 +403,13 @@ export class PaperFormat {
         if (!form.canEdit()) return;
         if (!form.file.document)
             return;
+        if (PaperFormat.isTable(form)) {
+            if (kind === "bold" || kind === "italic")
+                PaperFormat.tableBar(form, (view) => view.look(kind));
+            else
+                form.Status.Text = Locale.Text("A table's cells take bold, italic, colours and alignment");
+            return;
+        }
         if (form.session.edit && form.session.edit.text) {
             form.session.edit.view.formatAction(kind);
             form.session.edit.view.SetFocusHere();
@@ -387,6 +438,10 @@ export class PaperFormat {
     static textColor(form, kind, value) {
         if (!form.canEdit() || !form.file.document)
             return;
+        if (PaperFormat.isTable(form)) {
+            PaperFormat.tableBar(form, (view) => view.look(kind === "bg" ? "background" : "color", value || ""));
+            return;
+        }
         if (form.session.edit && form.session.edit.text) {
             form.session.edit.view.colorAction(kind, value);
             form.colorBar(kind, value);

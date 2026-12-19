@@ -242,15 +242,32 @@ export class PaperPalette {
                      ? form.file.document.regions[index] : null;
         const text = !!region && region.type === "text";
         const math = !!region && region.type === "math";
+        /* a table takes a text style, bold, italic, colours and alignment:
+         * its selected cells while it is edited, all of them otherwise */
+        const table = !!region && region.type === "table" && form.canEdit();
         form.syncingFormatBar = true;
-        form.FmtStyle.Enabled = text;
+        form.FmtStyle.Enabled = text || table;
         for (const button of [form.FmtBold, form.FmtItalic, form.FmtUnderline, form.FmtStrike,
                               form.FmtSuperscript, form.FmtSubscript,
                               form.FmtList, form.FmtNumbers, form.FmtMath, form.FmtColor,
                               form.FmtHighlight, form.FmtLink, form.FmtAlignLeft, form.FmtAlignCenter,
                               form.FmtAlignRight, form.FmtAlignJustify])
             button.Enabled = text;
-        if (text) {
+        if (table) {
+            for (const button of [form.FmtBold, form.FmtItalic, form.FmtColor, form.FmtHighlight,
+                                  form.FmtAlignLeft, form.FmtAlignCenter, form.FmtAlignRight])
+                button.Enabled = true;
+            const names = Document.textStyleNames(form.file.document.textStyles);
+            form.FmtStyle.Items = Document.textStyleLabels(names);
+            const at = names.indexOf(region.style || "body");
+            form.FmtStyle.Index = at >= 0 ? at : names.indexOf("body");
+            const edit = form.session.edit && form.session.edit.table && form.session.edit.view
+                       ? form.session.edit.view.edit : null;
+            const cell = edit && edit.rows[edit.row] ? edit.rows[edit.row][edit.column] : null;
+            const look = Tabular.look(cell);
+            form.FmtColor.Value = look.color || "";
+            form.FmtHighlight.Value = look.background || "";
+        } else if (text) {
             const names = Document.textStyleNames(form.file.document.textStyles);
             form.FmtStyle.Items = Document.textStyleLabels(names);
             const at = names.indexOf(region.style || "body");

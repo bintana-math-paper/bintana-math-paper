@@ -46,6 +46,13 @@ export class PaperContext {
              * edit or tune it, ask about it, take its result.  Everything
              * else belongs to a named submenu, so a formula's menu does not
              * grow into a column taller than the sheet. */
+            /* a table's rows, columns and cells, at the cell clicked */
+            if (region.type === "table") {
+                items.push({ name: "MnuTblEdit", text: Locale.Text("Edit in place") });
+                for (const item of PaperContext.tableItems(false))
+                    items.push(item);
+                items.push({ separator: true });
+            }
             if (text && region.toc === true) {
                 items.push({ name: "MnuCtxToc",
                              text: Locale.Text("Table of contents…") });
@@ -1004,9 +1011,10 @@ export class PaperContext {
      * one sheet named as the table. */
     static exportTable(form, as) {
         const edit = form.session.edit;
-        if (!edit || !edit.table)
+        const index = edit && edit.table ? edit.index : form.pageSelection;
+        const region = form.file.document.regions[index];
+        if (!region || region.type !== "table")
             return;
-        const region = form.file.document.regions[edit.index];
         const name = region.name || Locale.Text("table");
         const csv = as === "csv";
         Dialog.SaveFile(csv ? "Export the table as CSV" : "Export the table as an Excel workbook",
@@ -1025,10 +1033,9 @@ export class PaperContext {
         });
     }
 
-    static openTableMenu(form, x, y) {
-        const edit = form.session.edit;
-        if (!edit || !edit.table)
-            return;
+    /* A table's commands; `editing` adds the clipboard's, which the sheet's
+     * own Copy and Paste are when the table is only selected. */
+    static tableItems(editing) {
         const items = [
             { name: "MnuTblRowAbove", text: Locale.Text("Insert a row above") },
             { name: "MnuTblRowBelow", text: Locale.Text("Insert a row below") },
@@ -1066,22 +1073,72 @@ export class PaperContext {
             ] },
             { name: "MnuTblSettings", text: Locale.Text("Table settings…") }
         ];
-        edit.host.Menu = items;
-        edit.host.PopupMenu(x, y);
+        if (editing)
+            return items;
+        /* on the sheet's menu, beside the region's own items: three
+         * submenus, so the menu stays shorter than the sheet */
+        const pick = (names) => items.filter((item) => names.indexOf(item.name) >= 0);
+        return [
+            { name: "MnuTblRowsColumns", text: Locale.Text("Rows and columns"), children:
+                pick(["MnuTblRowAbove", "MnuTblRowBelow", "MnuTblColumnLeft", "MnuTblColumnRight"])
+                .concat([{ separator: true }],
+                        pick(["MnuTblRemoveRows", "MnuTblRemoveColumns", "MnuTblMove"])) },
+            { name: "MnuTblCells", text: Locale.Text("Cells"), children:
+                pick(["MnuTblBold", "MnuTblItalic", "MnuTblAlign", "MnuTblColor", "MnuTblBackground",
+                      "MnuTblPlain"]) },
+            pick(["MnuTblExport"])[0]
+        ];
     }
 
-    /* A command on the table being edited, by its view's method. */
-    static tableCommand(form, action) {
+    static openTableMenu(form, x, y) {
+        const edit = form.session.edit;
+        if (!edit || !edit.table)
+            return;
+        /* the sheet's canvas holds the menu: a popup from the editor's
+         * panel, over the page, opened away from the pointer */
+        form.PageCanvas.Menu = PaperContext.tableItems(true);
+        form.PageCanvas.PopupMenu(edit.host.X + x, edit.host.Y + y);
+    }
+
+    /* The table a command acts on, being edited: the one being edited, or
+     * the selected one, opened at the cell its menu was asked on (every
+     * cell, with `all`).  The view, or null. */
+    static tableView(form, all) {
         const edit = form.session.edit;
         if (edit && edit.table)
-            action(edit.view);
+            return edit.view;
+        const index = form.pageSelection;
+        const region = form.file.document && form.file.document.regions[index];
+        if (!region || region.type !== "table")
+            return null;
+        form.startSheetEdit(index);
+        const now = form.session.edit;
+        if (!now || !now.table || !now.view.edit)
+            return null;
+        const e = now.view.edit;
+        const asked = form.session.tableCell;
+        if (all) {
+            e.moveTo(0, 0);
+            e.moveTo(e.rows.length - 1, Tabular.columns(e.rows) - 1, true);
+        } else if (asked && asked.index === index && asked.cell) {
+            e.moveTo(asked.cell.row, asked.cell.column);
+        }
+        return now.view;
+    }
+
+    /* A command on the table, by its view's method: on the one being
+     * edited, or on the selected one opened at the cell asked on. */
+    static tableCommand(form, action) {
+        const view = PaperContext.tableView(form, false);
+        if (view)
+            action(view);
     }
 
     static tableColor(form, key, title) {
-        const edit = form.session.edit;
-        if (!edit || !edit.table || !edit.view.edit)
+        const view = PaperContext.tableView(form, false);
+        if (!view || !view.edit)
             return;
-        const e = edit.view.edit;
+        const e = view.edit;
         const current = Tabular.look(e.rows[e.row][e.column])[key] || "";
         Dialog.Color(title, { Current: current }, (value) => {
             PaperContext.tableCommand(form, (view) => view.look(key, Rich.color(value)));

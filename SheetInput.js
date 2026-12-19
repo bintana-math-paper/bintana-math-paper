@@ -72,6 +72,10 @@ export class SheetInput {
         if (button === 3) {
             form.session.insert = null;
             const hit = form.pageHit(x, y);
+            /* the table menu's commands act on the cell clicked */
+            const table = hit ? form.file.document.regions[hit.index] : null;
+            form.session.tableCell = table && table.type === "table" && clicked
+                ? { index: hit.index, cell: SheetGeometry.tableCellAt(form, table, clicked) } : null;
             if (hit && form.selected && form.selected.contains(hit.index)) {
                 form.selected.primary = hit.index;
             } else {
@@ -457,8 +461,14 @@ export class SheetInput {
          * resizes to choose how many lines it takes, and a fixed-height
          * standalone does too; the last auto-height frame follows its text,
          * so only its width changes. */
-        const resizeHeight = region.type !== "text" ||
-            SheetGeometry.fixedTextHeight(form, resize.index);
+        const resizeHeight = region.type === "table" ? false
+            : region.type !== "text" || SheetGeometry.fixedTextHeight(form, resize.index);
+        /* a table's columns, measured once, are what its width scales */
+        if (region.type === "table" && !resize.columns) {
+            const layout = Tabular.layout(null, 100000, region, form.file.document.textStyles, 1);
+            resize.columns = layout.widths.slice();
+            resize.given = Array.isArray(region.columns) ? region.columns.map((c) => ({ ...c })) : [];
+        }
         if (!shift) {
             if (!resize.snap)
                 resize.snap = form.snapContext(resize.index);
@@ -521,6 +531,14 @@ export class SheetInput {
         const nextTop = Math.round(top), nextBottom = Math.round(bottom);
         region.x = nextLeft;
         region.width = Math.max(1, nextRight - nextLeft);
+        if (region.type === "table" && resize.columns) {
+            const total = resize.columns.reduce((s, w) => s + w, 0);
+            const scale = (region.width - 1) / total;
+            region.columns = resize.columns.map((w, c) =>
+                ({ ...(resize.given[c] || {}), width: Math.max(12, Math.round(w * scale)) }));
+            SheetGeometry.fitTable(form, region);
+            region.height = Tabular.height(region, region.width, form.file.document.textStyles);
+        }
         if (resizeHeight) {
             region.y = nextTop;
             region.height = Math.max(1, nextBottom - nextTop);
@@ -607,6 +625,8 @@ export class SheetInput {
             form.session.drag = null;
             if (!drag.moved)
                 return;
+            form.fitSheetGeometry();
+            form.renderPageView();
             form.commit("Move a region");
             form.file.dirty = true;
             form.updateStatus();

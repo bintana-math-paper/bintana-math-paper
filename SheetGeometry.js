@@ -87,6 +87,32 @@ export class SheetGeometry {
      * Pdf.mathInk), so the box, the drawing and the hit area are one shape;
      * before the first paint, Pdf.mathInkSize estimates it.  Three points of
      * air, and no more: a formula is boxed as it is set. */
+    /* A table's width is the width it is drawn: its columns, narrowed to
+     * the room to the right margin when they do not fit.  Kept in the
+     * region, so a move, a snap and the status all see the table. */
+    static fitTable(form, region) {
+        const geometry = Document.geometryOf(region);
+        if (!geometry || region.type !== "table")
+            return;
+        const page = form.pageSize(), margins = form.pageMargins();
+        const room = Math.max(60, page.width - margins.right - geometry.x,
+                              Math.min(geometry.width, page.width - geometry.x));
+        try {
+            region.width = Math.max(24, Tabular.width(region, room, form.file.document.textStyles));
+        } catch (error) {
+            /* a width it cannot measure stays as it was */
+        }
+    }
+
+    /* The cell of a table under a point of its page, `{ row, column }`. */
+    static tableCellAt(form, region, point) {
+        const geometry = Document.geometryOf(region);
+        if (!geometry || !point || point.page !== geometry.page)
+            return null;
+        const layout = Tabular.layout(null, geometry.width, region, form.file.document.textStyles, 1);
+        return Tabular.cellAt(layout, point.x - geometry.x, point.y - geometry.y);
+    }
+
     static regionContent(form, region) {
         /* a table is as wide as its columns, not the room it was given */
         if (region.type === "table") {
@@ -421,7 +447,7 @@ export class SheetGeometry {
         return region && region.locked !== true &&
                (region.type === "plot" || region.type === "text" ||
                 region.type === "image" || region.type === "plot3d" ||
-                region.type === "separator");
+                region.type === "separator" || region.type === "table");
     }
 
     /* Whether a text frame keeps a height the person resizes: a fixed-height
@@ -462,8 +488,9 @@ export class SheetGeometry {
             { name: "s",  x: midX,   y: rect.y + rect.height },
             { name: "w",  x: rect.x, y: midY }
         ];
-        if (region.type === "text" &&
-            !SheetGeometry.fixedTextHeight(form, index))
+        /* a table's height is its rows': its width alone changes */
+        if (region.type === "table" || (region.type === "text" &&
+            !SheetGeometry.fixedTextHeight(form, index)))
             return handles.filter((handle) =>
                 handle.name !== "n" && handle.name !== "s");
         return handles;
