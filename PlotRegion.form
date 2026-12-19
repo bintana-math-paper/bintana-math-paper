@@ -1224,6 +1224,14 @@
                                 "Text": "in multiples of π",
                                 "Tooltip": "Mark the x axis as 0, π/2, π, 3π/2, 2π… for angles in radians"
                               }
+                            },
+                            {
+                              "type": "CheckButton",
+                              "name": "XAuto",
+                              "properties": {
+                                "Text": "from the data",
+                                "Tooltip": "The x range is the points', bars', fits', histograms' and boxes' own, with a little room"
+                              }
                             }
                           ]
                         },

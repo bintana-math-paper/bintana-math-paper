@@ -11818,6 +11818,18 @@ class MathPaperTest extends Test {
         this.Check(boxes.box.y[0] < 10 && boxes.box.y[0] > 9.5 && boxes.box.y[1] > 13 && boxes.box.y[1] < 13.5,
                    JSON.stringify(boxes.box.y));
 
+        /* an x range from the data: the histogram's whole spread, a box's
+         * room about its x, kept when saved */
+        const auto = Plane.layout(480, 300, this.engine, [{ kind: "histogram", data: "y" }], 100, 200, "", "",
+                                  { xauto: true });
+        this.Check(Math.abs(auto.box.x[0] - 0.8) < 1e-9 && Math.abs(auto.box.x[1] - 5.2) < 1e-9,
+                   JSON.stringify(auto.box.x));
+        const fixed = Plane.layout(480, 300, this.engine, [{ kind: "histogram", data: "y" }], 100, 200, "", "", {});
+        this.Eq(JSON.stringify(fixed.box.x), "[100,200]", "without it the range is the plot's");
+        this.Eq(JSON.stringify(Plane.dataXRange([{ kind: "box", data: "y", at: "2" }], this.engine)), "[1.45,2.55]");
+        this.Eq(Plane.dataXRange([{ kind: "function", f: "x" }], this.engine), null, "no data, no range");
+        this.Eq(Document.regionData({ type: "plot", curves: [], xauto: true }).xauto, true);
+
         /* a plot's palette: kept when it is one, the curves take it in turn */
         const plot = Document.regionData({ type: "plot", curves: [{ kind: "function", f: "x" }], palette: "warm" });
         this.Eq(plot.palette, "warm");

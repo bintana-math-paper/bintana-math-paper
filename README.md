@@ -1173,6 +1173,9 @@ field takes one comma-separated label per curve, so `velocity, position` names
 the two curves above.  The legend's swatch is a line, a dot for points
 not joined, or a filled square for bars and boxes, and **Colors** gives
 the plot a palette the curves take in turn (default, warm, cool or gray).
+The x range can be **from the data**: the points', bars', fits',
+histograms' and boxes' own, with a little room (a pan or a zoom makes it
+the person's again); Plot the columns starts that way.
 **Drag** the canvas to pan and **scroll** over it to
 zoom around the pointer; the range fields follow and are saved with the
 document.  The plot's **settings** (Ctrl+click the region, or its menu) carry

@@ -36,6 +36,8 @@ class PlotRegion extends Component {
                     (Engine.finite(data.ymax) ? String(data.ymax) : "");
         Equal.Active = data.equal === true;
         XPi.Active = data.xpi === true;
+        XAuto.Active = data.xauto === true;
+        Min.Enabled = Max.Enabled = data.xauto !== true;
         LegendPos.Index = ["top-left", "top-right", "bottom-left",
                            "bottom-right", "none"]
                           .indexOf(data.legend || "none");
@@ -588,6 +590,7 @@ class PlotRegion extends Component {
     YMax_Change()        { this.changed(); }
     Equal_Click()        { this.changed(); }
     XPi_Click()          { this.changed(); }
+    XAuto_Click()        { this.changed(); }
 
     changed() {
         if (!this.data || this.adjusting)
@@ -630,6 +633,11 @@ class PlotRegion extends Component {
             this.data.equal = true;
         else
             delete this.data.equal;
+        if (XAuto.Active)
+            this.data.xauto = true;
+        else
+            delete this.data.xauto;
+        Min.Enabled = Max.Enabled = XAuto.Active !== true;
         if (XPi.Active)
             this.data.xpi = true;
         else
@@ -661,6 +669,12 @@ class PlotRegion extends Component {
     setRange(xmin, xmax) {
         if (!Engine.finite(xmin) || !Engine.finite(xmax) || xmin >= xmax)
             return;
+        /* a pan or a zoom makes the range the person's own again */
+        if (this.data && this.data.xauto) {
+            delete this.data.xauto;
+            XAuto.Active = false;
+            Min.Enabled = Max.Enabled = true;
+        }
         this.adjusting = true;
         Min.Text = this.rangeText(xmin);
         Max.Text = this.rangeText(xmax);
@@ -687,10 +701,17 @@ class PlotRegion extends Component {
                   Plot.regionOptions(this.data));
     }
 
+    /* The x range shown: the data's when it is automatic. */
+    shownRange() {
+        const range = this.data.xauto ? Plane.dataXRange(this.data.curves || [], this.engine) : null;
+        return range ? { xmin: range[0], xmax: range[1] } : { xmin: this.data.xmin, xmax: this.data.xmax };
+    }
+
     Canvas_MouseDown(x, y, button) {
         if (button !== 1 || !this.data)
             return;
-        this.pan = { x: x, xmin: this.data.xmin, xmax: this.data.xmax };
+        const shown = this.shownRange();
+        this.pan = { x: x, xmin: shown.xmin, xmax: shown.xmax };
     }
 
     Canvas_MouseMove(x, y) {
@@ -719,17 +740,17 @@ class PlotRegion extends Component {
     Canvas_MouseWheel(dx, dy, touch) {
         if (!this.data)
             return false;
-        const span = this.data.xmax - this.data.xmin;
+        const shown = this.shownRange();
+        const span = shown.xmax - shown.xmin;
         if (!(span > 0))
             return false;
         const width = Math.max(1, Canvas.Width);
         const plotWidth = Math.max(1, width - 58);
         const at = this.pointerX === null ? width / 2 : this.pointerX;
         const t = Math.max(0, Math.min(1, (at - 46) / plotWidth));
-        const center = this.data.xmin + span * t;
+        const center = shown.xmin + span * t;
         const factor = dy > 0 ? 1.25 : 0.8;
-        const range = Plot.zoomRange(this.data.xmin, this.data.xmax,
-                                    center, factor);
+        const range = Plot.zoomRange(shown.xmin, shown.xmax, center, factor);
         this.setRange(range.xmin, range.xmax);
         return true;
     }

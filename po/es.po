@@ -7920,3 +7920,9 @@ msgid "Reloaded {0} row from {1}"
 msgid_plural "Reloaded {0} rows from {1}"
 msgstr[0] "Se recargó {0} fila de {1}"
 msgstr[1] "Se recargaron {0} filas de {1}"
+
+msgid "from the data"
+msgstr "según los datos"
+
+msgid "The x range is the points', bars', fits', histograms' and boxes' own, with a little room"
+msgstr "El rango x es el de los puntos, barras, ajustes, histogramas y cajas, con un margen"

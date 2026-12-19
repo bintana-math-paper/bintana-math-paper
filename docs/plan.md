@@ -847,6 +847,8 @@ more column, not a row of its own.
   `plot2d` and `table`).
 - Done: an imported table remembers its file and Reloads it
   (`testImportRaw`, UI phase `xlsx`).
+- Done: a plot's x range from the data (`xauto`, `Plane.dataXRange`), and a
+  one-letter function drawn in math italic in a call, as `f(x) :=` draws it.
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
 says what the data region said.  (Holds.)

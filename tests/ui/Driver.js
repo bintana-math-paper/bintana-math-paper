@@ -4738,6 +4738,14 @@ function* phasePlot2d(form) {
           region().curves[3].kind === "errorbars" && region().curves[3].dy === "0.2",
           JSON.stringify(region().curves[3]));
     view.BtnRemoveCurve.Click();
+    /* the x range from the data */
+    view.XAuto.Active = true;
+    view.XAuto.Emit("Click");
+    check("x from the data is kept, the bounds off", region().xauto === true && !view.Min.Enabled,
+          JSON.stringify([region().xauto, view.Min.Enabled]));
+    view.setRange(0, 4);
+    check("and a pan makes it the person's own again", region().xauto === undefined && view.Min.Enabled &&
+          !view.XAuto.Active, JSON.stringify(region().xauto));
     /* the plot's colours */
     view.PaletteList.Index = 2;
     view.PaletteList.Emit("Select");
