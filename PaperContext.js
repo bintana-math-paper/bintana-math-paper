@@ -1000,6 +1000,31 @@ export class PaperContext {
      * The menu a secondary click on a table opens while it is edited: rows,
      * columns, the selected cells' look, the clipboard and the settings.
      * Each item calls the table's view (`TableRegion`). */
+    /* The table being edited, written to a file: a CSV or a workbook of
+     * one sheet named as the table. */
+    static exportTable(form, as) {
+        const edit = form.session.edit;
+        if (!edit || !edit.table)
+            return;
+        const region = form.file.document.regions[edit.index];
+        const name = region.name || Locale.Text("table");
+        const csv = as === "csv";
+        Dialog.SaveFile(csv ? "Export the table as CSV" : "Export the table as an Excel workbook",
+                        { Name: name + (csv ? ".csv" : ".xlsx"),
+                          Filters: csv ? [["CSV", "*.csv"]] : [["Excel workbook", "*.xlsx"]] },
+                        (path) => {
+            try {
+                if (csv)
+                    File.Save(path, Tabular.csv(region));
+                else
+                    Xlsx.Write(path, [Tabular.xlsxSheet(region, name)]);
+                form.Status.Text = Locale.Text("Exported {0}", Path.Name(path));
+            } catch (error) {
+                Message.Error("Could not export {0}: {1}", Path.Name(path), error.message);
+            }
+        });
+    }
+
     static openTableMenu(form, x, y) {
         const edit = form.session.edit;
         if (!edit || !edit.table)
@@ -1035,6 +1060,10 @@ export class PaperContext {
             { name: "MnuTblCopy", text: Locale.Text("Copy") },
             { name: "MnuTblPaste", text: Locale.Text("Paste") },
             { separator: true },
+            { name: "MnuTblExport", text: Locale.Text("Export"), children: [
+                { name: "MnuTblExportCsv", text: Locale.Text("As CSV…") },
+                { name: "MnuTblExportXlsx", text: Locale.Text("As an Excel workbook…") }
+            ] },
             { name: "MnuTblSettings", text: Locale.Text("Table settings…") }
         ];
         edit.host.Menu = items;

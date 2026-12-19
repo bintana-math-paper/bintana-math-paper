@@ -1487,7 +1487,10 @@ Delete empties it, Ctrl+C/X/V copy and paste it as a spreadsheet does (a
 block pasted from one fills as many cells, the table growing to hold it),
 Ctrl+B and Ctrl+I make it bold or italic and Ctrl+Z undoes.  Its context
 menu inserts rows and columns, removes and moves them, and gives the
-selected cells an alignment, a text colour and a background.  The cells are
+selected cells an alignment, a text colour and a background, and **Export**
+writes the table as a CSV (its cells as written) or an Excel workbook (the
+first row the headings, numbers where a column holds only numbers, `007`
+kept as text), which imports back as the same cells.  The cells are
 kept raw, as they were written; a unit is a cell like any other.
 **Settings…** gives the table a **name**: it is then part of the paper, the
 matrix of its numbers under that name, and with the first row naming the

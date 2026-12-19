@@ -4418,6 +4418,22 @@ function* phaseTable(form) {
     view.edit.moveTo(1, 2);
     form.MnuTblRemoveColumns_Click();
     eq("the column goes", region().rows[0].length, 2);
+    /* Export: the save dialog answered with a path, the file is the table */
+    const csvPath = scratchPath("table-export.csv");
+    const saveFile = Dialog.SaveFile;
+    let asked = "";
+    Dialog.SaveFile = (title, options, then) => {
+        asked = options && options.Name;
+        then(csvPath);
+    };
+    try {
+        form.MnuTblExportCsv_Click();
+    } finally {
+        Dialog.SaveFile = saveFile;
+    }
+    eq("Export as CSV is named after nothing yet", asked, "table.csv");
+    eq("and writes the cells", File.Exists(csvPath) ? File.Load(csvPath) : "missing",
+       "t,v\n0,3\n1,5\n");
     key("Escape");
     yield;
     check("Escape ends the edit", !form.session.edit, "still editing");

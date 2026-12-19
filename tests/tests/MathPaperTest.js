@@ -11963,6 +11963,30 @@ class MathPaperTest extends Test {
         this.Eq(Plot.lineOf(Plot.regionOptions(plot), 1, Plot.palette({ Dark: false }, "mono")).color, "#77767b");
     }
 
+    /* A table exported: a CSV of its cells as written, and a workbook
+     * whose first row is the headings, numbers where a column holds only
+     * numbers, an identifier with a leading zero kept as text; imported
+     * back, the same cells. */
+    testTableExport() {
+        const region = { type: "table", header: true,
+                         rows: [["id", "x", "note"], ["007", "1,5", "a, b"],
+                                ["12", { text: "2", bold: true }, ""], ["13", "", "say \"hi\""]] };
+        this.Eq(Tabular.csv(region), 'id,x,note\n007,"1,5","a, b"\n12,2,\n13,,"say ""hi"""\n');
+        this.Eq(JSON.stringify(Data.records(Tabular.csv(region)).rows),
+                JSON.stringify([["id", "x", "note"], ["007", "1,5", "a, b"], ["12", "2", ""], ["13", "", "say \"hi\""]]),
+                "the CSV reads back as the cells");
+        const sheet = Tabular.xlsxSheet(region, "lab");
+        this.Eq(sheet.Columns.map((c) => c.Text + ":" + c.Kind).join(","), "id:text,x:number,note:text");
+        this.Eq(JSON.stringify(sheet.Rows[0]), JSON.stringify(["007", 1.5, "a, b"]));
+        const path = Path.Join(Application.CacheDirectory, "math-table-export.xlsx");
+        Xlsx.Write(path, [sheet]);
+        const back = Tabular.sheetRows(Xlsx.Read(path)[0]);
+        this.Eq(JSON.stringify(Tabular.cut(back, { top: 0, left: 0, bottom: 2, right: 2 })),
+                JSON.stringify([["id", "x", "note"], ["007", "1.5", "a, b"], ["12", "2", ""]]),
+                "the workbook reads back as the cells, a decimal a point");
+        File.Delete(path);
+    }
+
     testImportRaw() {
         const csv = Data.records('t;x;note\n0;1,5;"a; b"\n1;2,5\n\n');
         this.Eq(csv.separator, ";");

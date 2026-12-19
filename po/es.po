@@ -7780,3 +7780,30 @@ msgstr "Grises"
 
 msgid "Plot colors"
 msgstr "Colores del gráfico"
+
+msgid "As CSV…"
+msgstr "Como CSV…"
+
+msgid "As an Excel workbook…"
+msgstr "Como libro de Excel…"
+
+msgid "Exported {0}"
+msgstr "Se exportó {0}"
+
+msgid "table"
+msgstr "tabla"
+
+msgid "Could not export {0}: {1}"
+msgstr "No se pudo exportar {0}: {1}"
+
+msgid "Export the table as CSV"
+msgstr "Exportar la tabla como CSV"
+
+msgid "Export the table as an Excel workbook"
+msgstr "Exportar la tabla como libro de Excel"
+
+msgid "Excel workbook"
+msgstr "Libro de Excel"
+
+msgid "CSV"
+msgstr "CSV"

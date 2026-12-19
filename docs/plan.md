@@ -836,6 +836,8 @@ more column, not a row of its own.
 - Done: `histogram` and `box` kinds of a 2D plot's curve
   (`testPlotStatistics`); the legend's swatch follows the kind.
 - Done: a plot's `palette` (warm, cool, mono) for its curves.
+- Done: a table's Export as CSV or as an Excel workbook (`testTableExport`,
+  UI phase `table`).
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
 says what the data region said.  (Holds.)

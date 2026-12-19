@@ -286,6 +286,8 @@ when it is one the paper can use (`nameOk`).  `Tabular.definitions` is what
 a named table defines -- each all-number column as `heading := [a; b; …]`,
 the table as `name := [ … ]` -- which `Engine.definers` hands the pass as
 math regions of the table's own (their first error is the table's).
+`Tabular.csv` and `Tabular.xlsxSheet` are its Export (the table's menu,
+`PaperContext.exportTable`).
 `Tabular.layout` measures the columns (a column's own width, the rest
 sharing the region's), the rows and the fonts; `draw` paints backgrounds,
 grid lines and cells with it, and the editor finds a cell with `cellAt` and
