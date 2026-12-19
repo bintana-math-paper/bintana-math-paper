@@ -797,7 +797,8 @@ solve-block and symbolic diagnostics are still being translated.  The
   row names the columns, and it comes in as a **table** (its cells as they
   are written, `1,5` included, with an optional name that makes it part of
   the paper) or as a **matrix of numbers** under a name, refused when a cell
-  is no number.  Nothing is added: no summary, no fit, no chart.  A table
+  is no number.  Nothing is added: no summary, no fit, no chart; a column
+  whose cells are all numbers lines up on the right.  A table
   imported from a file remembers it (beside the paper, its path relative,
   so the two move together; **Save as** elsewhere finds it again), and its
   menu's **Reload from …** reads the same sheet and range again -- a range
@@ -1150,7 +1151,9 @@ confidence band, prediction band or both shaded around it; and **points
 with error bars**, ± y a vector of the paper or one number, ± x if given.
 Shading is drawn under every curve's lines and dots, whatever their order.
 A named table's menu has **Plot the columns**: each column of numbers as
-points against the first, in a plot under the table.  Histograms in one plot
+points against the first, in a plot under the table.  A fit, error bars, a
+histogram or a box added to a plot that already draws points takes their
+vectors to start with.  Histograms in one plot
 share their bins, and an automatic y range holds every value of points,
 bars and boxes.  `histogram(y, 8)` and
 `box(y, 2)` pasted as a line are split the same way.  A whole line written as a function, as an

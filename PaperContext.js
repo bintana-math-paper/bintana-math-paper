@@ -1073,8 +1073,11 @@ export class PaperContext {
             ] },
             { name: "MnuTblSettings", text: Locale.Text("Table settings…") }
         ];
-        items.splice(items.length - 1, 0, { name: "MnuTblPlot", text: Locale.Text("Plot the columns") },
-                     { name: "MnuTblPlot3D", text: Locale.Text("Plot the columns in 3D") });
+        items.splice(items.length - 1, 0, { name: "MnuTblPlot", text: Locale.Text("Plot the columns") });
+        /* in 3D only a table that has three columns */
+        const three = region && Tabular.columns(region.rows || []) >= 3;
+        if (three)
+            items.splice(items.length - 1, 0, { name: "MnuTblPlot3D", text: Locale.Text("Plot the columns in 3D") });
         const reload = region && region.origin
             ? { name: "MnuTblReload", text: Locale.Text("Reload from {0}", Path.Name(region.origin.path)) } : null;
         if (reload)
@@ -1093,9 +1096,9 @@ export class PaperContext {
                 pick(["MnuTblBold", "MnuTblItalic", "MnuTblAlign", "MnuTblColor", "MnuTblBackground",
                       "MnuTblPlain"]) },
             pick(["MnuTblExport"])[0],
-            { name: "MnuTblPlot", text: Locale.Text("Plot the columns") },
-            { name: "MnuTblPlot3D", text: Locale.Text("Plot the columns in 3D") }
-        ].concat(reload ? [reload] : []);
+            { name: "MnuTblPlot", text: Locale.Text("Plot the columns") }
+        ].concat(three ? [{ name: "MnuTblPlot3D", text: Locale.Text("Plot the columns in 3D") }] : [])
+         .concat(reload ? [reload] : []);
     }
 
     static openTableMenu(form, x, y) {

@@ -484,8 +484,15 @@ export class PaperMenus {
         if (result.as === "matrix") {
             region = { type: "math", source: result.source };
         } else {
+            /* a column of numbers lines up on the right, as a spreadsheet's */
+            const body = result.header ? result.rows.slice(1) : result.rows;
+            const columns = [];
+            for (let c = 0; c < Tabular.columns(result.rows); c++)
+                columns.push(body.length && body.every((row) => Tabular.number(Tabular.text(row[c])) !== null)
+                             ? { align: "right" } : {});
             region = Tabular.value({ type: "table", rows: result.rows, header: result.header,
-                                     name: result.name || undefined, origin: result.origin });
+                                     name: result.name || undefined, origin: result.origin,
+                                     columns: columns });
             const width = page.width - margins.left - margins.right;
             region.width = width;
             region.height = Tabular.height(region, width, form.file.document.textStyles);

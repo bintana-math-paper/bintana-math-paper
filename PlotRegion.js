@@ -525,13 +525,30 @@ class PlotRegion extends Component {
         this.adjusting = false;
         if (!kind)
             return;
-        this.curves.push(PlotRegion.curveItem(PlotRegion.templates[kind]));
+        this.curves.push(PlotRegion.curveItem(PlotRegion.seeded(kind, this.curves)));
         if (this.curves.length === 2)
             this.legendOn();
         this.list(this.curves.length - 1);
         this.changed();
         const curve = this.current();
         Timer.After(0, () => this.firstField(curve).SetFocus());
+    }
+
+    /* A new curve of `kind`: the template, and for one that draws data the
+     * vectors the plot already draws, so a fit or error bars added to a
+     * table's points are of those points. */
+    static seeded(kind, curves) {
+        const out = JSON.parse(JSON.stringify(PlotRegion.templates[kind]));
+        const shown = curves.map((c) => PlotRegion.curveData(c)).filter((c) => c);
+        const pair = shown.find((c) => ["points", "fit", "errorbars"].indexOf(c.kind) >= 0 && c.x && c.y);
+        const column = shown.find((c) => (c.kind === "histogram" || c.kind === "box") && c.data);
+        if (["points", "fit", "errorbars"].indexOf(kind) >= 0 && pair) {
+            out.x = pair.x;
+            out.y = pair.y;
+        } else if ((kind === "histogram" || kind === "box") && (pair || column)) {
+            out.data = pair ? pair.y : column.data;
+        }
+        return out;
     }
 
     BtnRemoveCurve_Click() {

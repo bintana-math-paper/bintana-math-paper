@@ -2602,6 +2602,8 @@ function* phaseXlsx(form) {
           JSON.stringify(form.file.document.regions.filter((r) => r.type === "table").map((r) => r.origin)));
     if (!lab) return;
     eq("its range is open at the bottom", lab.origin.range, "A1:B");
+    eq("its columns of numbers line up on the right",
+       JSON.stringify(lab.columns.map((c) => c.align)), JSON.stringify(["right", "right"]));
     lab.rows[1][1] = { text: "1,5", bold: true };
     File.Save(csv, "t;v\n0;1,7\n1;2,5\n2;3,5\n");
     form.pageSelection = form.file.document.regions.indexOf(lab);
@@ -4475,6 +4477,11 @@ function* phasePlot3dData(form) {
     yield;
     form.recalculate();
     yield* until(() => !Engine.passing, 200);
+    const menuNames = (rows) => PaperContext.tableItems(false, { type: "table", rows: rows })
+        .map((item) => item.name);
+    check("Plot the columns in 3D is offered for three columns, not two",
+          menuNames([["a", "b", "c"]]).indexOf("MnuTblPlot3D") >= 0 &&
+          menuNames([["a", "b"]]).indexOf("MnuTblPlot3D") < 0, menuNames([["a", "b"]]).join(","));
     form.pageSelection = regionIndex(form, "table");
     form.MnuTblPlot3D_Click();
     yield;
@@ -4838,6 +4845,12 @@ function* phasePlot2d(form) {
           region().curves[3].kind === "errorbars" && region().curves[3].dy === "0.2",
           JSON.stringify(region().curves[3]));
     view.BtnRemoveCurve.Click();
+    /* a new data curve takes the vectors the plot draws */
+    const shown = [PlotRegion.curveItem({ kind: "points", x: "t", y: "T" })];
+    const seeded = PlotRegion.seeded("fit", shown);
+    check("a fit added to points is of those points", seeded.x === "t" && seeded.y === "T" &&
+          PlotRegion.seeded("histogram", shown).data === "T" &&
+          PlotRegion.seeded("fit", []).x === "x", JSON.stringify(seeded));
     /* the x range from the data */
     view.XAuto.Active = true;
     view.XAuto.Emit("Click");
