@@ -81,7 +81,6 @@ export class SheetRunner {
             ["text", TextRegion],
             ["pagebreak", PageBreakRegion],
             ["separator", SeparatorRegion],
-            ["data", DataRegion],
             ["matrix", MatrixRegion],
             ["plot", PlotRegion],
             ["plot3d", Plot3DRegion],
@@ -311,7 +310,7 @@ export class SheetRunner {
         view.stale = false;
         const type = view.data.type;
         if (type === "math" || type === "solve" || type === "ode" ||
-            type === "data" || type === "matrix")
+            type === "matrix")
             view.Present(view.data);
         else if (type === "plot")
             view.Redraw();

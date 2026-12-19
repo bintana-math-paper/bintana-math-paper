@@ -7747,3 +7747,6 @@ msgstr "Desviación estándar residual"
 
 msgid "r²"
 msgstr "r²"
+
+msgid "Add a table"
+msgstr "Agregar una tabla"

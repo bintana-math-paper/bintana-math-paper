@@ -45,7 +45,7 @@ export class FactsForm extends Form {
     static kindOf(type) {
         const names = {
             math: Locale.Text("Math"), text: Locale.Text("Text"),
-            data: Locale.Text("Data table"), matrix: Locale.Text("Matrix"),
+            matrix: Locale.Text("Matrix"),
             table: Locale.Text("Table"), image: Locale.Text("Image"),
             plot: Locale.Text("Plot"), plot3d: Locale.Text("3D plot"),
             solve: Locale.Text("Solve block"),
@@ -55,8 +55,6 @@ export class FactsForm extends Form {
     }
 
     static sourceOf(region) {
-        if (region.type === "data")
-            return Locale.Text("CSV table");
         if (region.type === "image")
             return region.alt || Locale.Text("Image");
         if (region.type === "table")

@@ -382,9 +382,7 @@ export class PaperRegions {
         const geometry = Document.geometryOf(region);
         let width = geometry ? geometry.width : 480;
         let height = geometry ? geometry.height : 300;
-        if (region.type === "data")
-            height = 280;
-        else if (region.type === "ode")
+        if (region.type === "ode")
             height = 260;
         else if (!(height > 0))
             height = 300;

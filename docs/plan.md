@@ -809,7 +809,7 @@ subscript, because `v_0` is already a name with a literal subscript.
 **Acceptance:** Euler's method written by hand over a range gives the same
 table as `euler(…)`.
 
-### 8. Data as tables, fits as functions (in progress)
+### 8. Data as tables, fits as functions (done)
 
 **Goal:** data is a table or a matrix of the paper, and what was the data
 region's -- fits, their errors, bands, plots -- is formulas over it, as in
@@ -827,11 +827,16 @@ more column, not a row of its own.
   `drop.sh`, `paste.sh`).
 - Done: `polyfit`, `expfit`, `powerfit`, `logisticfit`, `regress` with
   `…c`, `…stat` and `…band` (`testFitFunctions`).
-- Next: remove the data region; its examples and templates become a table,
-  fit formulas and a 2D plot.
+- Done: the data region is gone; the data template is a named table,
+  `mean`/`stdev`/`median`, `polyfit` with its errors and band, and a 2D plot
+  of the points and the line.  An element of a paper's vector (`c[2]`)
+  compiles, so a fit is a plot's function.
+- Not carried over: the histogram, the box plot and the residual chart (a
+  2D plot kind each, when asked), a multi-series palette, and CSV/Excel
+  export of a table.
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
-says what the data region said.
+says what the data region said.  (Holds.)
 
 ## Plan: the Análisis Matemático II exercise guide
 

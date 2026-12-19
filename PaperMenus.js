@@ -297,7 +297,6 @@ export class PaperMenus {
     static MnuInsertText_Click(form) { form.addRegion("text"); }
     static MnuInsertPlot_Click(form) { form.addRegion("plot"); }
     static MnuInsertPlot3d_Click(form) { form.addRegion("plot3d"); }
-    static MnuInsertData_Click(form) { form.addRegion("data"); }
     static MnuInsertTable_Click(form) {
         form.addRegion("table");
     }

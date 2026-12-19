@@ -9,7 +9,6 @@ curve is a view recomputed from it.
 ```text
 PaperForm
   ├── TextRegion      prose, with inline math in a rich paragraph
-  ├── DataRegion      CSV table + summary
   ├── MatrixRegion    matrix + one operation
   ├── TableRegion     a grid of text cells
   ├── TableForm       a table's name, header, borders, alignment and style
@@ -93,7 +92,6 @@ The region kinds are:
 |---|---|
 | `math` | `source`, `nameStyles`, `numberStyles`, `evaluate` (`false` is display-only) |
 | `text` | `source`, `style` (a name from `textStyles`), `align`, `rich`; `toc` and `tocTitle` for a generated table of contents; `id` and `next` for a linked continuation |
-| `data` | `source` (CSV text), `xcolumn`, `ycolumn`, `chart` |
 | `matrix` | `source`, `operation`, `right` |
 | `table` | `rows` (array of string arrays), `header`, `align`, `border`, `style` |
 | `image` | `data` (base64), `pixelWidth`, `pixelHeight`, `crop`, `alt`; display size in the region geometry |
@@ -265,37 +263,19 @@ has no answer, and everything `Numeric` reads still does.
 ### `Data.js`
 
 `Data.records` reads a CSV's or TSV's cells as they are written, the
-import's reader.  The fits below are also the paper's fit functions
+import's reader.  The rest is least squares for the paper's fit functions
 (`polyfit`, `expfit`, `powerfit`, `logisticfit`, `regress` and their
-`…c`/`…stat`/`…band`, in `WorkedStatistics.fit`): `Data.multipleFit` is
-the least squares of `[{ xs, y }]` and `Data.bandRow` a linear fit's
-confidence or prediction interval at a design row.
-`Data.parse` reads a small CSV with quoted cells (a comma, semicolon or
-newline inside quotes), a comma or semicolon separator, a first row that is a
-header unless every cell is numeric, and ignores rows with the wrong cell
-count.  `Data.csv` writes the table back with the same quoting.
-`Data.columns` extracts finite numeric values; `Data.summary` writes count,
-mean, sample standard deviation, median, min and max per column, and a linear
-fit with r² for the chosen x/y columns.  `Data.pairs` resolves those columns
-by header name (empty means the first two); `Data.polynomial` fits degree
-0–5 through a QR least-squares solve and `Data.draw` draws the scatter and
-the fitted curve.  A comma-separated `x column` goes through `Data.multiple`
-instead, a design matrix of `[1, x1, x2, ...]` solved by the same QR path;
-the scatter shows the first x column and the summary names every coefficient.
+`…c`/`…stat`/`…band`, in `WorkedStatistics.fit`), on points
+`[{ x, y }]` (or `[{ xs, y }]`): `Data.polynomial` fits degree 0–5 through
+a QR solve, `Data.multipleFit` a design `[1, x1, x2, …]` the same way, and
 `Data.nonlinear` fits `a exp(b x)`, `a x^b` or a logistic curve by
-Gauss-Newton with Levenberg-Marquardt damping and a line search; it
-linearizes the final Jacobian for parameter errors and bands.  `Data.diagnostics`
-turns the QR triangle into coefficient standard errors,
-95% normal intervals, the full coefficient covariance and the residual
-standard deviation; the summary prints the errors and intervals, and
-`Data.band` and `Data.prediction` use the covariance to draw the 95%
-confidence or prediction band around a polynomial fit; the region's `band`
-field chooses none, confidence, prediction or both.
-`Data.drawHistogram` bins the x column with the region's `bins` (0 means
-automatic), and `Data.quartiles`/`Data.drawBox` draw the median, quartiles,
-whiskers and outliers of the y column.  The region's `chart` field selects one
-for the region and the PDF, and `degree`/`bins` are saved with it.  `DataRegion` keeps the CSV text and
-recomputes both.
+Gauss-Newton with Levenberg-Marquardt damping and a line search from fixed
+starts (`Data.modelStarts`), linearizing the final Jacobian for the
+covariance.  `Data.diagnostics` turns a linear fit's QR triangle into
+standard errors, 95% normal intervals, the covariance and the residual
+standard deviation, and `Data.bandRow` is the confidence or prediction
+interval at a design row.  There is no data region: a table holds the data
+(`Tabular`), formulas fit it and a 2D plot draws it.
 
 ### `Tabular.js`
 
@@ -329,7 +309,7 @@ that copy after a crash; `save` and a clean close remove it.
 Export), drawn with `Drawing.ToBitmap` when the runtime has it.
 `Pdf.regionBitmap` is one region instead — a graph, text, formula, table,
 matrix or solve/ODE block — and `Edit > Copy the region as an image` puts
-its PNG on the clipboard; a data region is its chart, not the table above.
+its PNG on the clipboard.
 
 `Pdf.pageMap` is now the **old flow's** layout: it computes the page, y and
 `startsPage` of every region from natural heights, and `Document.placeFlow`

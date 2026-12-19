@@ -752,20 +752,11 @@ solve-block and symbolic diagnostics are still being translated.  The
   Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff equations,
   units in x and the states, events that stop or record, final values and
   solution curves in the PDF.
-- **Data regions**: a small CSV table (quoted cells, commas or semicolons;
-  in a semicolon-separated table a comma is a decimal point, so `1,5` is one
-  number) with per-column count, mean, sample
-  standard deviation, median, min and max; **Import** and **Export** move the
-  table to and from a `.csv` file, and **Excel** writes the table as an `.xlsx` workbook (a column
-  stays text when a cell such as `001` would lose its leading zero); the `x column`/`y column` fields choose a
-  scatter with a least-squares polynomial of degree 0–5, or exponential,
-  power or logistic models, with r², coefficient standard errors, 95%
-  intervals and an optional 95% confidence or prediction band (or both), or
-  several x columns for a multiple
-  regression, or several y columns for a multi-series chart with a color
-  palette, or the `chart` selector draws a histogram
-  of the x column with a chosen number of bins (0 chooses automatically) or a
-  Tukey box plot of the y column.
+- **Data** is a table: imported raw or typed on the sheet, a name makes its
+  columns vectors of the paper, and formulas do the rest -- `mean`,
+  `stdev`, `median`, `min`, `max`, the fit functions with their errors,
+  intervals and bands, and a 2D plot of the points with the fitted curve
+  (**File > Templates > Data and a fit**).
 - **Matrix regions**: a dense matrix (a cell may be an expression such as
   `pi` or `1/2`) and determinant, inverse, eigenvalues
   (real or complex), trace, rank, transpose, LU, QR, SVD, matrix
@@ -788,7 +779,7 @@ solve-block and symbolic diagnostics are still being translated.  The
   or a column and a **Function** submenu for a parameter.  **Edit > Copy the region as an
   image** puts the selected
   graph, text, formula, table, matrix, solve/ODE block or image on the
-  clipboard as a PNG (a data region is its chart, not its table).  Each is
+  clipboard as a PNG.  Each is
   undoable.
 - **Importing a table** is raw: **File > Import a table…**, a CSV, TSV or
   `.xlsx` dropped on the sheet, or cells copied from a spreadsheet and pasted
@@ -1148,9 +1139,7 @@ math region the paper evaluates; a region with no finite bounds is refused
 rather than clipped to the plot's range.  Beside the
 x range a plot takes a **y range** (empty fits the curves and ends on round
 values) and **equal units**, so a circle is round.  The grid lines fall on
-round values (1, 2 or 5 times a power of ten) and both axes write them; a
-data region's scatter does the same, so its fitted line reaches the last
-point.  Every line but a graph is plain arithmetic
+round values (1, 2 or 5 times a power of ten) and both axes write them.  Every line but a graph is plain arithmetic
 with the paper's constants.  A graph written in that plain arithmetic is
 sampled by its compiled form, not one calculator call per point; a unit or
 a function with no compiled form keeps the calculator.  `examples/plane.mpaper` has six exercises drawn
@@ -1470,7 +1459,7 @@ under the header and its rule.  `margin` is still written beside `margins` for a
 reader of the old format; `margin` on a `Document` reads the left margin and
 sets all four.
 
-Regions are `math`, `text`, `data`, `matrix`, `table`, `image`, `plot`,
+Regions are `math`, `text`, `matrix`, `table`, `image`, `plot`,
 `plot3d`, `solve`, `ode`, `pagebreak` and `separator`; any region may also
 carry `locked: true` to protect it from edits.  Only source fields are saved; results are recomputed on open.  The
 **Pick** checkbox is runtime selection only.  `Copy` stores a versioned region
@@ -1536,7 +1525,6 @@ LinkForm             the address and tag of a prose selection
 TocForm              the heading of a table of contents
 MathRegion           linear source, 2D canvas and result
 TextRegion           prose, edited on its own drawing
-DataRegion           CSV table and its summary
 MatrixRegion         matrix and one linear-algebra operation
 PlotRegion           formula and range
 PlaneTask            a plane plot traced in a worker for the sheet

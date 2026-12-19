@@ -4,7 +4,22 @@
   "precision": 10,
   "regions": [
     { "type": "text", "style": "title", "source": "Data and a fit" },
-    { "type": "text", "source": "The first row names the columns; a semicolon or a decimal comma is read too." },
-    { "type": "data", "source": "x, y\n1, 2\n2, 4.1\n3, 5.9\n4, 8.2\n5, 9.8", "xcolumn": "x", "ycolumn": "y", "chart": "scatter", "degree": 1, "model": "polynomial" }
+    { "type": "text", "source": "The table is named lab and its first row names the columns, so x and y are vectors of the paper. Double-click it to edit it as a spreadsheet; File > Import a table… brings in a CSV or a sheet the same way." },
+    { "type": "table", "name": "lab", "header": true, "columns": [{ "width": 90 }, { "width": 90 }], "rows": [["x", "y"], ["1", "2"], ["2", "4.1"], ["3", "5.9"], ["4", "8.2"], ["5", "9.8"]] },
+    { "type": "text", "style": "heading", "source": "Summary" },
+    { "type": "math", "source": "mean(y) =" },
+    { "type": "math", "source": "stdev(y) =" },
+    { "type": "math", "source": "median(y) =" },
+    { "type": "text", "style": "heading", "source": "A straight line" },
+    { "type": "math", "source": "c := polyfit(x, y, 1)" },
+    { "type": "math", "source": "f(x) := c[1] + c[2] x" },
+    { "type": "text", "source": "Each coefficient with its standard error and 95% interval, then n, degrees of freedom, r², adjusted r² and the residual standard deviation:" },
+    { "type": "math", "source": "polyfitc(x, y, 1) =" },
+    { "type": "math", "source": "polyfitstat(x, y, 1) =" },
+    { "type": "text", "source": "The line at x = 6 with its confidence and prediction intervals:" },
+    { "type": "math", "source": "polyfitband(x, y, 1, 6) =" },
+    { "type": "plot", "xmin": 0, "xmax": 6, "legend": "top-left", "xlabel": "x", "ylabel": "y",
+      "curves": [{ "kind": "points", "x": "x", "y": "y", "joined": false, "name": "lab" },
+                 { "kind": "function", "f": "f(x)", "name": "fit" }] }
   ]
 }

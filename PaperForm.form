@@ -340,9 +340,9 @@
                 },
                 {
                   "type": "Button",
-                  "name": "BtnData",
+                  "name": "BtnTable",
                   "properties": {
-                    "Tooltip": "Add a data table",
+                    "Tooltip": "Add a table",
                     "Focusable": false,
                     "Style": "flat",
                     "Width": 34,
@@ -1509,10 +1509,6 @@
         {
           "name": "MnuInsertPlot3d",
           "text": "3D plot (surfaces)"
-        },
-        {
-          "name": "MnuInsertData",
-          "text": "Data table"
         },
         {
           "name": "MnuInsertTable",

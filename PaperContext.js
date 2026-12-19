@@ -1462,9 +1462,7 @@ export class PaperContext {
             return;
         }
         let view = null;
-        if (region.type === "data")
-            view = new DataRegion();
-        else if (region.type === "matrix")
+        if (region.type === "matrix")
             view = new MatrixRegion();
         else if (region.type === "solve")
             view = new SolveRegion();
@@ -1501,8 +1499,7 @@ export class PaperContext {
         dlg.Text = Locale.Text("{0} settings", form.regionLabel(region));
         dlg.Modal = true;
         /* a plot and an ODE have a preview to see: the larger dialog */
-        const wide = region.type === "plot" || region.type === "ode" ||
-                     region.type === "data";
+        const wide = region.type === "plot" || region.type === "ode";
         /* a plot is laid out as the 3D plot's dialog: its curves and axes
          * on the left, the preview on the right */
         const plot = region.type === "plot";

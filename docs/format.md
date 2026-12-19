@@ -521,31 +521,6 @@ or surfaces that do not meet inside the range become the region's `error`;
 the rest of the paper is calculated.  Two plain cylinders meet in vertical
 lines, which are drawn.
 
-### `data`
-
-A CSV table with a statistical summary and a chart.
-
-| field | type | default | meaning |
-|---|---|---|---|
-| `source` | string | `""` | the CSV text |
-| `xcolumn` | string | `""` | header name; a comma-separated list of names selects multiple regression |
-| `ycolumn` | string | `""` | header name; empty uses the second column |
-| `chart` | string | `"scatter"` | `scatter`, `histogram`, `box` or `residuals` |
-| `degree` | number | `1` | polynomial degree 0–5 |
-| `model` | string | `"polynomial"` | `polynomial`, `exponential`, `power` or `logistic` |
-| `palette` | string | `"default"` | `default`, `warm`, `cool` or `mono` |
-| `band` | string | `"none"` | `none`, `confidence`, `prediction` or `both` |
-| `bins` | number | `0` | histogram bins, 0 means automatic, up to 50 |
-
-The CSV reader accepts comma or semicolon separators, quoted cells (a comma,
-semicolon or newline inside quotes), and a first row that is a header unless
-every cell is numeric.  Rows with the wrong number of cells are ignored.
-Headers are matched case-insensitively.  An empty `xcolumn`/`ycolumn` means
-the first/second column; names that do not exist select nothing.  A
-comma-separated `xcolumn` selects a multiple linear regression on those
-columns and draws the first one.  `chart` selects the plot; `bins` applies to
-the histogram, `degree`/`model`/`band` to a fit, and `palette` to a scatter.
-
 ### `matrix`
 
 A small matrix and one linear-algebra operation.
@@ -844,7 +819,7 @@ on only these guarantees:
 - **Missing fields take the defaults** in the tables above.
 - **Out-of-range values are normalised.**  `precision` 1–15, margins 12–144
   pt, grid 2–25 mm, text sizes 6–96 pt (6–72 in math styles), plot width 1–6,
-  data degree 0–5, histogram bins 0–50, ODE order 1–6, result places 0–12 and
+  ODE order 1–6, result places 0–12 and
   threshold 0–15, a 3D view's elevation 0–180° and turn modulo 360°; a page dimension outside 200–2000 pt falls back to the
   preset.
 - **The reader does not validate semantics.**  A bad formula, matrix or solve
@@ -939,12 +914,14 @@ window; the console project above does not.
     { "type": "math", "source": "stiffness := 8 N/m" },
     { "type": "math", "source": "omega := sqrt(stiffness/mass)" },
     { "type": "math", "source": "omega =", "format": { "mode": "decimal", "places": 4 } },
-    { "type": "data", "source": "t, x\n0, 1.00\n0.5, 0.72\n1.0, 0.31\n1.5, 0.02",
-      "xcolumn": "t", "ycolumn": "x", "chart": "scatter", "degree": 1 },
+    { "type": "table", "name": "decay", "header": true,
+      "rows": [["t", "x"], ["0", "1.00"], ["0.5", "0.72"], ["1.0", "0.31"], ["1.5", "0.02"]] },
+    { "type": "math", "source": "polyfit(t, x, 1) =" },
     { "type": "matrix", "source": "[2, 1; 1, 3]", "operation": "eigenvalues" },
     { "type": "solve", "equations": "x + y = 3\nx - y = 1", "variables": "x, y" },
-    { "type": "plot", "expression": "sin(x)", "xmin": 0, "xmax": 6.283185307,
-      "xlabel": "x", "ylabel": "sin(x)", "legend": "bottom-right" },
+    { "type": "plot", "curves": [{ "kind": "function", "f": "sin(x)" }],
+      "xmin": 0, "xmax": 6.283185307, "xlabel": "x", "ylabel": "sin(x)",
+      "legend": "bottom-right" },
     { "type": "ode", "expression": "-y", "x0": "0", "y0": "1", "x1": "2",
       "steps": "40", "event": "record down: y - 0.5" },
     { "type": "pagebreak" },

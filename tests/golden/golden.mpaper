@@ -31,15 +31,14 @@
       "right": ""
     },
     {
-      "type": "data",
-      "source": "x, y\n1, 2\n2, 4\n3, 6",
-      "xcolumn": "x",
-      "ycolumn": "y",
-      "chart": "scatter",
-      "degree": 1,
-      "bins": 0,
-      "palette": "default",
-      "band": "none"
+      "type": "table",
+      "name": "lab",
+      "header": true,
+      "rows": [["x", "y"], ["1", "2"], ["2", "4"], ["3", "6"]]
+    },
+    {
+      "type": "math",
+      "source": "polyfit(x, y, 1) ="
     }
   ]
 }

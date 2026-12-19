@@ -47,7 +47,6 @@
     "Plot3DForm.js",
     "SolveRegion.js",
     "OdeRegion.js",
-    "DataRegion.js",
     "MatrixRegion.js",
     "PageBreakRegion.js",
     "SeparatorRegion.js",

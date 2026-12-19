@@ -4895,7 +4895,7 @@ function* phaseLanguage(form) {
     eq("a prefixed unit name is translated",
        Catalog.units.find((unit) => unit.symbol === "km").name, "kilómetro");
     eq("unit hover help is translated", Catalog.help("m"), "metro · Longitud");
-    eq("a data summary is translated", Data.summary("", "", ""), "Sin datos");
+    eq("a fit's refusal is translated", Data.nonlinearProblem([], "power").indexOf("potencia") >= 0, true);
     let division = "";
     try {
         Numeric.evaluate(MathAst.parse("1/0"));

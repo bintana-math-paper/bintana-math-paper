@@ -258,7 +258,7 @@ class PaperForm extends Form {
             "MnuViewZoomWidth", "MnuViewPage", "MnuViewProblems",
             "MnuViewZoom",
             "MnuInsertMath", "MnuInsertText", "MnuInsertPlot",
-            "MnuInsertPlot3d", "MnuInsertData", "MnuInsertTable",
+            "MnuInsertPlot3d", "MnuInsertTable",
             "MnuInsertImage", "MnuInsertMatrix",
             "MnuInsertMatrixFormula", "MnuInsertSolve",
             "MnuInsertOde", "MnuInsertFunction", "MnuInsertUnit",
@@ -1635,9 +1635,6 @@ class PaperForm extends Form {
     MnuInsertPlot3d_Click() {
         return PaperMenus.MnuInsertPlot3d_Click(this);
     }
-    MnuInsertData_Click() {
-        return PaperMenus.MnuInsertData_Click(this);
-    }
     MnuInsertTable_Click() {
         return PaperMenus.MnuInsertTable_Click(this);
     }
@@ -2370,20 +2367,16 @@ class PaperForm extends Form {
             return "";
         if (region.error)
             return region.error;
-        if (region.type !== "matrix" && region.type !== "data")
+        if (region.type !== "matrix")
             return "";
         const key = Document.resultKey(region);
         if (region.errorKey === key)
             return region.errorText || "";
         let error = "";
         try {
-            if (region.type === "matrix")
-                error = LinearAlgebra.errorOf(region.source || "",
-                                              region.operation || "determinant",
-                                              region.right || "");
-            else
-                Data.summary(region.source || "", region.xcolumn || "",
-                             region.ycolumn || "", region.degree, region.model);
+            error = LinearAlgebra.errorOf(region.source || "",
+                                          region.operation || "determinant",
+                                          region.right || "");
         } catch (failure) {
             error = Engine.message(failure);
         }
@@ -2577,7 +2570,7 @@ class PaperForm extends Form {
     BtnMath_Click() { this.addRegion("math"); }
     BtnText_Click() { this.addRegion("text"); }
     BtnPageBreak_Click() { this.addNewPage(); }
-    BtnData_Click() { this.addRegion("data"); }
+    BtnTable_Click() { this.addRegion("table"); }
     BtnMatrix_Click() { this.addRegion("matrix"); }
     BtnPlot_Click() { this.addRegion("plot"); }
     BtnSolve_Click() { this.addRegion("solve"); }
@@ -2646,7 +2639,7 @@ PaperForm.viewClasses = null;
 PaperForm.viewTypes = [];
 PaperForm.regionLabels = new Map([
     ["math", "Math"], ["text", "Text"], ["plot", "Plot"],
-    ["plot3d", "3D plot"], ["data", "Data"], ["matrix", "Matrix"],
+    ["plot3d", "3D plot"], ["matrix", "Matrix"],
     ["table", "Table"], ["image", "Image"], ["solve", "Solve"],
     ["ode", "ODE"], ["pagebreak", "New page"],
     ["separator", "Separator"]
@@ -2656,10 +2649,6 @@ PaperForm.regionDefaults = new Map([
     ["text", () => ({ type: "text", source: "" })],
     ["pagebreak", () => ({ type: "pagebreak" })],
     ["separator", () => ({ type: "separator" })],
-    ["data", () => ({ type: "data", source: "x, y\n1, 2\n2, 4\n3, 5",
-                      xcolumn: "", ycolumn: "", chart: "scatter",
-                      degree: 1, bins: 0, model: "polynomial",
-                      palette: "default", band: "none" })],
     ["matrix", () => ({ type: "matrix", source: "1, 2\n3, 4",
                         operation: "determinant", right: "" })],
     ["table", () => ({ type: "table",

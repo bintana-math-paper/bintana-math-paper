@@ -2881,416 +2881,66 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
-    testData() {
-        const source = "x, y\n1, 2\n2, 4\n3, 6";
-        const table = Data.parse(source);
-        this.Eq(table.headers.length, 2);
-        this.Eq(table.headers[0], "x");
-        this.Eq(table.rows.length, 3);
-        const columns = Data.columns(source);
-        this.Eq(columns[0].values.length, 3);
-        this.Eq(columns[1].values[2], 6);
-        const pairs = Data.pairs(source);
-        this.Eq(pairs.values.length, 3);
-        this.Eq(pairs.x, "x");
-        this.Eq(pairs.y, "y");
-        const summary = Data.summary(source);
-        this.Check(summary.indexOf(
-                   "x: n = 3, mean = 2, sd = 1, median = 2, min = 1, max = 3") === 0,
-                   summary);
-        this.Check(summary.indexOf("fit y = 0 + 2 x, r² = 1") > 0,
-                   summary);
+    /* The least squares under the fit functions: exact models recovered,
+     * the refusals, a noisy logistic that only the fixed starts get out of
+     * its worse basin, and the covariance the errors and bands come from. */
+    testDataFits() {
+        const pts = (pairs) => pairs.map(([x, y]) => ({ x: x, y: y }));
+        const quadratic = pts([[0, 1], [1, 2], [2, 5], [3, 10]]);
+        const exact = Data.polynomial(quadratic, 2);
+        this.Check(exact.coefficients.every((c, i) => Math.abs(c - [1, 0, 1][i]) < 1e-9),
+                   JSON.stringify(exact.coefficients));
+        this.Check(Math.abs(exact.r2 - 1) < 1e-12, String(exact.r2));
+        this.Eq(Data.polynomial(pts([[0, 1], [1, 2]]), 3).degree, 1, "the degree the points allow");
 
-        const quoted = Data.parse('name, value\n"a,b", 1\n"say ""hi""", 2');
-        this.Eq(quoted.headers[0], "name");
-        this.Eq(quoted.rows[0][0], "a,b");
-        this.Eq(quoted.rows[1][0], 'say "hi"');
-        const multiline = Data.parse('text, n\n"one\ntwo", 3');
-        this.Eq(multiline.rows[0][0], "one\ntwo");
-        const semicolon = Data.parse('name; value\n"a,b"; 1');
-        this.Eq(semicolon.rows[0][0], "a,b");
-        const decimal = Data.parse("x; y\n1,5; 2,5\n2,5; 5,0");
-        this.Eq(decimal.rows[0][0], "1.5");
-        this.Eq(decimal.rows[1][1], "5.0");
-        this.Check(Data.summary("x; y\n1,5; 2,5\n2,5; 5,0").indexOf(
-                   "x: n = 2, mean = 2") === 0,
-                   Data.summary("x; y\n1,5; 2,5\n2,5; 5,0"));
-        const csv = Data.csv('name, value\n"a,b", 1\n"say ""hi""", 2');
-        const roundTrip = Data.parse(csv);
-        this.Eq(roundTrip.rows.length, 2);
-        this.Eq(roundTrip.rows[0][0], "a,b");
-        this.Eq(roundTrip.rows[1][0], 'say "hi"');
-        this.Check(csv.indexOf('"a,b"') > 0, csv);
-
-        const selectedSource = "x, y, z\n1, 10, 2\n2, 20, 4\n3, 30, 6";
-        const selected = Data.pairs(selectedSource, "z", "y");
-        this.Eq(selected.values.length, 3);
-        this.Eq(selected.values[0].x, 2);
-        this.Eq(selected.values[0].y, 10);
-        const selectedSummary = Data.summary(selectedSource, "z", "y");
-        this.Check(selectedSummary.indexOf("fit y = 0 + 5 z, r² = 1") > 0,
-                   selectedSummary);
-
-        const quadraticSource = "x, y\n-2, 4\n-1, 1\n0, 0\n1, 1\n2, 4";
-        const quadraticPairs = Data.pairs(quadraticSource);
-        const quadratic = Data.polynomial(quadraticPairs, 2);
-        this.Eq(quadratic.degree, 2);
-        this.Check(Math.abs(quadratic.coefficients[0]) < 1e-9,
-                   String(quadratic.coefficients[0]));
-        this.Check(Math.abs(quadratic.coefficients[1]) < 1e-9,
-                   String(quadratic.coefficients[1]));
-        this.Check(Math.abs(quadratic.coefficients[2] - 1) < 1e-9,
-                   String(quadratic.coefficients[2]));
-        this.Check(Math.abs(quadratic.r2 - 1) < 1e-9,
-                   String(quadratic.r2));
-        const quadraticSummary = Data.summary(quadraticSource, "", "", 2);
-        this.Check(quadraticSummary.indexOf(
-                   "fit y = 0 + 0 x + 1 x^2, r² = 1") > 0,
-                   quadraticSummary);
-        const straight = Data.polynomial(quadraticPairs, 1);
-        this.Check(Math.abs(straight.r2) < 1e-9, String(straight.r2));
-
-        const expSource = "x, y\n0, 2\n1, 5.436563657\n2, 14.7781122\n" +
-                          "3, 40.17107385\n4, 109.1963001";
-        const expFit = Data.nonlinear(Data.pairs(expSource), "exponential");
-        this.Check(expFit !== null, "the exponential model fits");
-        this.Check(Math.abs(expFit.coefficients[0] - 2) < 1e-6,
-                   String(expFit.coefficients[0]));
-        this.Check(Math.abs(expFit.coefficients[1] - 1) < 1e-6,
-                   String(expFit.coefficients[1]));
-        this.Check(Math.abs(expFit.r2 - 1) < 1e-9, String(expFit.r2));
-        const expSummary = Data.summary(expSource, "", "", 1, "exponential");
-        this.Check(expSummary.indexOf("exp(1 x)") > 0, expSummary);
-        this.Check(expSummary.indexOf("r² = 1") > 0, expSummary);
-
-        const powerSource = "x, y\n1, 3\n2, 12\n3, 27\n4, 48";
-        const powerFit = Data.nonlinear(Data.pairs(powerSource), "power");
-        this.Check(powerFit !== null, "the power model fits");
-        this.Check(Math.abs(powerFit.coefficients[0] - 3) < 1e-6,
-                   String(powerFit.coefficients[0]));
-        this.Check(Math.abs(powerFit.coefficients[1] - 2) < 1e-6,
-                   String(powerFit.coefficients[1]));
-        this.Check(Math.abs(powerFit.r2 - 1) < 1e-9, String(powerFit.r2));
-        const shortLogistic = Data.summary("x, y\n0, 1\n1, 2\n2, 3",
-                                           "", "", 1, "logistic");
-        this.Check(shortLogistic.indexOf("needs more than 3 points") > 0,
-                   shortLogistic);
-        const negativePower = Data.summary("x, y\n-1, 2\n1, 3\n2, 5\n3, 8",
-                                           "", "", 1, "power");
-        this.Check(negativePower.indexOf("needs positive x and y") > 0,
-                   negativePower);
-
-        const logisticSource = "x, y\n0, 1.192029221\n1, 2.689414214\n" +
-                               "2, 5\n3, 7.310585786\n4, 8.807970779";
-        const logisticFit = Data.nonlinear(Data.pairs(logisticSource),
-                                           "logistic");
-        this.Check(logisticFit !== null, "the logistic model fits");
-        this.Check(Math.abs(logisticFit.coefficients[0] - 10) < 1e-6,
-                   String(logisticFit.coefficients[0]));
-        this.Check(Math.abs(logisticFit.coefficients[1] - 1) < 1e-6,
-                   String(logisticFit.coefficients[1]));
-        this.Check(Math.abs(logisticFit.coefficients[2] - 2) < 1e-6,
-                   String(logisticFit.coefficients[2]));
-        this.Check(Math.abs(logisticFit.r2 - 1) < 1e-9,
-                   String(logisticFit.r2));
+        const expFit = Data.nonlinear(pts([[0, 2], [1, 5.436563657], [2, 14.7781122],
+                                           [3, 40.17107385], [4, 109.1963001]]), "exponential");
+        this.Check(expFit && Math.abs(expFit.coefficients[0] - 2) < 1e-6 &&
+                   Math.abs(expFit.coefficients[1] - 1) < 1e-6, "the exponential model fits");
+        const powerFit = Data.nonlinear(pts([[1, 3], [2, 12], [3, 27], [4, 48]]), "power");
+        this.Check(powerFit && Math.abs(powerFit.coefficients[0] - 3) < 1e-6 &&
+                   Math.abs(powerFit.coefficients[1] - 2) < 1e-6, "the power model fits");
+        const logisticFit = Data.nonlinear(pts([[0, 1.192029221], [1, 2.689414214], [2, 5],
+                                                [3, 7.310585786], [4, 8.807970779]]), "logistic");
+        this.Check(logisticFit && Math.abs(logisticFit.coefficients[0] - 10) < 1e-6 &&
+                   Math.abs(logisticFit.coefficients[1] - 1) < 1e-6 &&
+                   Math.abs(logisticFit.coefficients[2] - 2) < 1e-6, "the logistic model fits");
+        this.Check(Data.nonlinearProblem(pts([[0, 1], [1, 2], [2, 3]]), "logistic")
+                       .indexOf("needs more than 3 points") > 0, "a short logistic");
+        this.Check(Data.nonlinearProblem(pts([[-1, 2], [1, 3], [2, 5], [3, 8]]), "power")
+                       .indexOf("needs positive x") > 0, "a power model through x < 0");
 
         /* a noisy decreasing logistic table has several local minima: the
-         * first guess alone reaches sse 31.9 (L = 3.06, k = 116, x0 = -9087);
-         * the deterministic starts find the better basin, sse 8.41 */
-        const noisyLogistic = Data.pairs(
-            "x, y\n-0.4713, 5.1085\n-0.0007, 3.3972\n0.1332, 5.4399\n" +
-            "0.2168, 3.1212\n0.6437, 6.2591\n2.9343, 2.435\n3.0966, 2.0712\n" +
-            "3.4304, 1.652\n3.8652, 1.7873\n4.6112, 1.183\n4.8656, 1.2602");
-        this.Check(Data.modelStarts(noisyLogistic.values, "logistic").length === 8,
-                   "the logistic starts are fixed");
+         * first guess alone reaches sse 31.9; the deterministic starts find
+         * the better basin, sse 8.41 */
+        const noisyLogistic = pts([[-0.4713, 5.1085], [-0.0007, 3.3972], [0.1332, 5.4399],
+            [0.2168, 3.1212], [0.6437, 6.2591], [2.9343, 2.435], [3.0966, 2.0712],
+            [3.4304, 1.652], [3.8652, 1.7873], [4.6112, 1.183], [4.8656, 1.2602]]);
+        this.Eq(Data.modelStarts(noisyLogistic, "logistic").length, 8, "the logistic starts are fixed");
         const noisyFit = Data.nonlinear(noisyLogistic, "logistic");
         const pinnedFit = Data.nonlinear(noisyLogistic, "logistic",
-            Data.modelInitial(noisyLogistic.values, "logistic"));
-        this.Check(noisyFit !== null && noisyFit.sse < 9,
-                   noisyFit ? String(noisyFit.sse) : "no fit");
-        this.Check(pinnedFit !== null && pinnedFit.sse > 25,
-                   "the first guess alone stays in its worse basin");
+                                         Data.modelInitial(noisyLogistic, "logistic"));
+        this.Check(noisyFit !== null && noisyFit.sse < 9, noisyFit ? String(noisyFit.sse) : "no fit");
+        this.Check(pinnedFit !== null && pinnedFit.sse > 25, "the first guess alone stays in its worse basin");
         this.Check(Math.abs(noisyFit.coefficients[0] - 5.113) < 0.02 &&
                    Math.abs(noisyFit.coefficients[1] + 0.798) < 0.01 &&
-                   Math.abs(noisyFit.coefficients[2] - 2.911) < 0.02,
-                   JSON.stringify(noisyFit.coefficients));
+                   Math.abs(noisyFit.coefficients[2] - 2.911) < 0.02, JSON.stringify(noisyFit.coefficients));
 
-        const expChart = Path.Join(Application.CacheDirectory,
-                                   "math-data-exp-test.png");
-        Drawing.Save(expChart, 320, 200, (p, width, height) => {
-            Data.draw(p, width, height, expSource, "x", "y", 1,
-                      "default", "confidence", "exponential");
-        });
-        this.Check(File.Info(expChart).Size > 0,
-                   "the exponential fit drew a PNG");
-        File.Delete(expChart);
-
-        const nlDocument = this.doc();
-        nlDocument.regions.push({ type: "data", source: expSource,
-                                  xcolumn: "x", ycolumn: "y",
-                                  chart: "scatter", degree: 1,
-                                  model: "exponential",
-                                  band: "confidence" });
-        const nlParsed = Document.parse(nlDocument.toJSON());
-        this.Eq(nlParsed.regions[0].model, "exponential");
-        const nlPath = Path.Join(Application.CacheDirectory,
-                                 "math-data-exp-test.pdf");
-        const nlPages = Pdf.write(nlPath, nlDocument, this.engine);
-        this.Check(nlPages >= 1, "the exponential PDF has a page");
-        this.Check(File.Info(nlPath).Size > 0,
-                   "the exponential PDF was written");
-        File.Delete(nlPath);
-
-        const quadraticResiduals = Data.residuals(quadraticSource, "", "", 2);
-        this.Eq(quadraticResiduals.points.length, 5);
-        for (let i = 0; i < quadraticResiduals.points.length; i++)
-            this.Check(Math.abs(quadraticResiduals.points[i].residual) < 1e-9,
-                       String(quadraticResiduals.points[i].residual));
-        const residualChart = Path.Join(Application.CacheDirectory,
-                                        "math-data-residuals-test.png");
-        Drawing.Save(residualChart, 320, 200, (p, width, height) => {
-            Data.drawResiduals(p, width, height, quadraticSource, "", "", 2);
-        });
-        this.Check(File.Info(residualChart).Size > 0,
-                   "the residual chart drew a PNG");
-        File.Delete(residualChart);
-
-        const quadraticDiagnostics = Data.diagnostics(quadratic);
-        this.Check(quadraticDiagnostics !== null, "the quadratic has diagnostics");
-        const chartA = Data.chartModel(quadraticSource, "", "", 2, "polynomial");
-        const chartB = Data.chartModel(quadraticSource, "", "", 2, "polynomial");
-        this.Check(chartA === chartB, "a chart model is reused across repaints");
-        let inverseCalls = 0;
-        const realInverse = LinearAlgebra.inverse;
-        LinearAlgebra.inverse = function (matrix) {
-            inverseCalls++;
-            return realInverse(matrix);
-        };
-        try {
-            Data.band(chartA.fit, 0);
-            Data.band(chartA.fit, 1);
-            Data.band(chartA.fit, 2);
-        } finally {
-            LinearAlgebra.inverse = realInverse;
-        }
-        this.Eq(inverseCalls, 1,
-                "a fit's covariance is inverted once for every band point");
-        this.Check(Math.abs(quadraticDiagnostics.residualSd) < 1e-9,
-                   String(quadraticDiagnostics.residualSd));
-        for (let i = 0; i < quadraticDiagnostics.standardErrors.length; i++) {
-            this.Check(quadraticDiagnostics.standardErrors[i] < 1e-9,
-                       String(quadraticDiagnostics.standardErrors[i]));
-            this.Check(Math.abs(
-                quadraticDiagnostics.intervals[i][0] -
-                quadratic.coefficients[i]) < 1e-9,
-                "the interval is the coefficient");
-        }
-
-        const noisySource = "x, y\n1, 2.1\n2, 3.9\n3, 6.2\n4, 7.8";
-        const noisy = Data.polynomial(Data.pairs(noisySource), 1);
-        const noisyDiagnostics = Data.diagnostics(noisy);
-        this.Check(noisyDiagnostics.residualSd > 0,
-                   String(noisyDiagnostics.residualSd));
-        this.Check(noisyDiagnostics.standardErrors[1] > 0,
-                   String(noisyDiagnostics.standardErrors[1]));
-        this.Check(noisyDiagnostics.intervals[1][0] < noisy.coefficients[1] &&
-                   noisyDiagnostics.intervals[1][1] > noisy.coefficients[1],
+        const noisy = Data.polynomial(pts([[1, 2.1], [2, 3.9], [3, 6.2], [4, 7.8]]), 1);
+        const d = Data.diagnostics(noisy);
+        this.Check(d.residualSd > 0 && d.standardErrors[1] > 0, JSON.stringify(d.standardErrors));
+        this.Check(d.intervals[1][0] < noisy.coefficients[1] && d.intervals[1][1] > noisy.coefficients[1],
                    "the slope is inside its interval");
-        this.Eq(noisyDiagnostics.covariance.length, 2);
-        this.Check(noisyDiagnostics.covariance[0][0] > 0,
-                   "the intercept has a variance");
-        const centerBand = Data.band(noisy, 2.5);
-        const edgeBand = Data.band(noisy, 1);
-        this.Check(centerBand !== null && centerBand.low < centerBand.value &&
-                   centerBand.value < centerBand.high,
-                   "the band surrounds the fit");
-        this.Check(edgeBand.width > centerBand.width,
-                   "the band is wider at the edge: edge " + edgeBand.width +
-                   " center " + centerBand.width);
-        const prediction = Data.prediction(noisy, 2.5);
-        this.Check(prediction.width > centerBand.width,
+        const center = Data.bandRow(noisy, [1, 2.5], false), edge = Data.bandRow(noisy, [1, 1], false);
+        const predicted = Data.bandRow(noisy, [1, 2.5], true);
+        this.Check(center.low < center.value && center.value < center.high, "the band surrounds the fit");
+        this.Check(edge.high - edge.low > center.high - center.low, "the band is wider at the edge");
+        this.Check(predicted.high - predicted.low > center.high - center.low,
                    "the prediction interval is wider than the confidence band");
-        const noisySummary = Data.summary(noisySource);
-        this.Check(noisySummary.indexOf("se = [") > 0, noisySummary);
-        this.Check(noisySummary.indexOf("95% = [") > 0, noisySummary);
-        const noisyResiduals = Data.residuals(noisySource, "", "", 1);
-        let residualSum = 0;
-        for (let i = 0; i < noisyResiduals.points.length; i++)
-            residualSum += noisyResiduals.points[i].residual;
-        this.Check(Math.abs(residualSum) < 1e-9, String(residualSum));
-
-        const histogram = Data.histogram(source, "x", 4);
-        this.Eq(histogram.name, "x");
-        this.Eq(histogram.counts.length, 4);
-        let total = 0;
-        for (let i = 0; i < histogram.counts.length; i++)
-            total += histogram.counts[i];
-        this.Eq(total, 3);
-        this.Eq(Data.histogram(source, "x", 0).counts.length, 5);
-
-        const multiSource = "x, y1, y2\n1, 2, 3\n2, 4, 6\n3, 6, 9";
-        const multi = Data.series(multiSource, "x", "y1, y2");
-        this.Eq(multi.names.length, 2);
-        this.Eq(multi.names[0], "y1");
-        this.Eq(multi.names[1], "y2");
-        this.Eq(multi.series[0].length, 3);
-        this.Eq(multi.series[1][2].y, 9);
-        const multiSummary = Data.summary(multiSource, "x", "y1, y2");
-        this.Check(multiSummary.indexOf("fit ") < 0, multiSummary);
-        this.Eq(Data.palette("warm", false)[0], "#e01b24");
-        this.Eq(Data.palette("unknown", false).length, 5);
-
-        const multiChart = Path.Join(Application.CacheDirectory,
-                                     "math-data-multi-test.png");
-        Drawing.Save(multiChart, 320, 200, (p, width, height) => {
-            Data.draw(p, width, height, multiSource, "x", "y1, y2",
-                      1, "warm");
-        });
-        this.Check(File.Info(multiChart).Size > 0,
-                   "the multi-series chart drew a PNG");
-        File.Delete(multiChart);
-
-        const multiDocument = this.doc();
-        multiDocument.regions.push({ type: "data", source: multiSource,
-                                     xcolumn: "x", ycolumn: "y1, y2",
-                                     chart: "scatter", palette: "cool" });
-        const multiParsed = Document.parse(multiDocument.toJSON());
-        this.Eq(multiParsed.regions[0].ycolumn, "y1, y2");
-        this.Eq(multiParsed.regions[0].palette, "cool");
-        const multiPath = Path.Join(Application.CacheDirectory,
-                                    "math-data-multi-test.pdf");
-        const multiPages = Pdf.write(multiPath, multiDocument, this.engine);
-        this.Check(multiPages >= 1, "the multi-series PDF has a page");
-        this.Check(File.Info(multiPath).Size > 0,
-                   "the multi-series PDF was written");
-        File.Delete(multiPath);
-
-        const boxSource = "x, y\n1, 2\n2, 4\n3, 5\n4, 8\n5, 9\n" +
-                          "6, 12\n7, 13\n8, 14\n9, 15\n10, 100";
-        const multipleSource = "x1, x2, y\n1, 2, 9\n2, 1, 8\n3, 3, 16\n" +
-                               "4, 2, 15\n5, 4, 23";
-        const multiple = Data.multiple(multipleSource, "x1, x2", "y");
-        this.Eq(multiple.coefficients.length, 3);
-        this.Check(Math.abs(multiple.coefficients[0] - 1) < 1e-9,
-                   String(multiple.coefficients[0]));
-        this.Check(Math.abs(multiple.coefficients[1] - 2) < 1e-9,
-                   String(multiple.coefficients[1]));
-        this.Check(Math.abs(multiple.coefficients[2] - 3) < 1e-9,
-                   String(multiple.coefficients[2]));
-        this.Check(Math.abs(multiple.r2 - 1) < 1e-9, String(multiple.r2));
-        const multipleDiagnostics = Data.diagnostics(multiple);
-        this.Check(multipleDiagnostics !== null,
-                   "the multiple fit has diagnostics");
-        this.Check(Math.abs(multipleDiagnostics.residualSd) < 1e-9,
-                   String(multipleDiagnostics.residualSd));
-        const multipleSummary = Data.summary(multipleSource, "x1, x2", "y");
-        this.Check(multipleSummary.indexOf(
-                   "fit y = 1 + 2 x1 + 3 x2, r² = 1") > 0,
-                   multipleSummary);
-
-        const box = Data.quartiles(Data.columnValues(boxSource, "y").values);
-        this.Eq(box.q1, 5);
-        this.Eq(box.median, 10.5);
-        this.Eq(box.q3, 14);
-        this.Eq(box.lowWhisker, 2);
-        this.Eq(box.highWhisker, 15);
-        this.Eq(box.outliers.length, 1);
-        this.Eq(box.outliers[0], 100);
-
-        const document = this.doc();
-        document.regions.push({ type: "data", source: selectedSource,
-                                xcolumn: "z", ycolumn: "y",
-                                chart: "histogram", degree: 2, bins: 6,
-                                band: "both" });
-        const parsed = Document.parse(document.toJSON());
-        this.Eq(parsed.regions[0].type, "data");
-        this.Eq(parsed.regions[0].source, selectedSource);
-        this.Eq(parsed.regions[0].xcolumn, "z");
-        this.Eq(parsed.regions[0].ycolumn, "y");
-        this.Eq(parsed.regions[0].chart, "histogram");
-        this.Eq(parsed.regions[0].degree, 2);
-        this.Eq(parsed.regions[0].bins, 6);
-        this.Eq(parsed.regions[0].band, "both");
-
-        const residualDocument = this.doc();
-        residualDocument.regions.push({ type: "data", source: quadraticSource,
-                                        xcolumn: "x", ycolumn: "y",
-                                        chart: "residuals", degree: 2 });
-        const residualParsed = Document.parse(residualDocument.toJSON());
-        this.Eq(residualParsed.regions[0].chart, "residuals");
-        const residualPath = Path.Join(Application.CacheDirectory,
-                                       "math-data-residuals-test.pdf");
-        const residualPages = Pdf.write(residualPath, residualDocument,
-                                        this.engine);
-        this.Check(residualPages >= 1, "the residual PDF has a page");
-        this.Check(File.Info(residualPath).Size > 0,
-                   "the residual PDF was written");
-        File.Delete(residualPath);
-
-        const boxDocument = this.doc();
-        boxDocument.regions.push({ type: "data", source: boxSource,
-                                   xcolumn: "x", ycolumn: "y",
-                                   chart: "box" });
-        const boxParsed = Document.parse(boxDocument.toJSON());
-        this.Eq(boxParsed.regions[0].chart, "box");
-        const boxPath = Path.Join(Application.CacheDirectory,
-                                  "math-data-box-test.pdf");
-        const boxPages = Pdf.write(boxPath, boxDocument, this.engine);
-        this.Check(boxPages >= 1, "the box PDF has a page");
-        this.Check(File.Info(boxPath).Size > 0, "the box PDF was written");
-        File.Delete(boxPath);
-
-        const bandChart = Path.Join(Application.CacheDirectory,
-                                    "math-data-band-test.png");
-        Drawing.Save(bandChart, 320, 200, (p, width, height) => {
-            Data.draw(p, width, height, noisySource, "", "", 1,
-                      "default", "both");
-        });
-        this.Check(File.Info(bandChart).Size > 0,
-                   "the confidence band drew a PNG");
-        File.Delete(bandChart);
-
-        const chart = Path.Join(Application.CacheDirectory,
-                                "math-data-chart-test.png");
-        Drawing.Save(chart, 320, 200, (p, width, height) => {
-            Data.draw(p, width, height, source);
-        });
-        this.Check(File.Info(chart).Size > 0, "the data scatter drew a PNG");
-        File.Delete(chart);
-
-        const quadraticChart = Path.Join(Application.CacheDirectory,
-                                         "math-data-quadratic-test.png");
-        Drawing.Save(quadraticChart, 320, 200, (p, width, height) => {
-            Data.draw(p, width, height, quadraticSource, "", "", 2);
-        });
-        this.Check(File.Info(quadraticChart).Size > 0,
-                   "the quadratic fit drew a PNG");
-        File.Delete(quadraticChart);
-
-        const boxChart = Path.Join(Application.CacheDirectory,
-                                   "math-data-box-test.png");
-        Drawing.Save(boxChart, 320, 200, (p, width, height) => {
-            Data.drawBox(p, width, height, boxSource, "y");
-        });
-        this.Check(File.Info(boxChart).Size > 0,
-                   "the box plot drew a PNG");
-        File.Delete(boxChart);
-
-        const histogramPath = Path.Join(Application.CacheDirectory,
-                                        "math-data-histogram-test.png");
-        Drawing.Save(histogramPath, 320, 200, (p, width, height) => {
-            Data.drawHistogram(p, width, height, source, "x");
-        });
-        this.Check(File.Info(histogramPath).Size > 0,
-                   "the data histogram drew a PNG");
-        File.Delete(histogramPath);
-
-        const path = Path.Join(Application.CacheDirectory,
-                               "math-data-test.pdf");
-        const pages = Pdf.write(path, document, this.engine);
-        this.Check(pages >= 1, "the data PDF has a page");
-        this.Check(File.Info(path).Size > 0, "the data PDF was written");
-        File.Delete(path);
+        const plane = Data.multipleFit([{ xs: [1, 0], y: 3 }, { xs: [2, 1], y: 8 },
+                                        { xs: [3, 0], y: 7 }, { xs: [4, 1], y: 12 }]);
+        this.Check(plane.coefficients.every((c, i) => Math.abs(c - [1, 2, 3][i]) < 1e-9),
+                   JSON.stringify(plane.coefficients));
     }
 
     matrixClose(left, right, tolerance) {
@@ -3324,26 +2974,6 @@ class MathPaperTest extends Test {
         this.Eq(rows[3].slice(0, 2).join("|"), "5,0|true", "a cell as it was written");
         this.Eq(JSON.stringify(Tabular.cut(rows, { top: 2, left: 0, bottom: 2, right: 2 })),
                 JSON.stringify([["3", "4", ""]]), "a short row is padded when it is cut");
-        File.Delete(path);
-    }
-
-    testDataXlsx() {
-        const sheet = Data.xlsxSheet("id, x\n001, 2\nA, 3", "Rows");
-        this.Eq(sheet.Name, "Rows");
-        this.Eq(sheet.Columns[0].Kind, "text", "001 is an identifier");
-        this.Eq(sheet.Columns[1].Kind, "number", "1, 2 is a numeric column");
-        this.Eq(sheet.Rows[0][0], "001");
-        this.Eq(sheet.Rows[0][1], 2, "the numeric column keeps numbers");
-        this.Eq(sheet.Rows[1][0], "A");
-        this.Eq(Data.numericCell("0.5"), true);
-        this.Eq(Data.numericCell("-0.5"), true);
-        this.Eq(Data.numericCell("-007"), false);
-        this.Eq(Data.numericCell("1e3"), true);
-        this.Eq(Data.numericCell(""), false);
-        const path = Path.Join(Application.CacheDirectory, "math-data.xlsx");
-        this.Eq(Xlsx.Write(path, [sheet]), 1, "the workbook is written");
-        const info = File.Info(path);
-        this.Check(info !== null && info.Size > 0, "and it has bytes");
         File.Delete(path);
     }
 
@@ -3753,8 +3383,7 @@ class MathPaperTest extends Test {
                     "^2^ ~i~ and [a link](https://example.com)\n1. one\n2. two"
         });
         this.math(document, "1/2 + sqrt(x)");
-        document.regions.push({ type: "data", source: "x, y\n1, 2\n2, 4",
-                                xcolumn: "x", ycolumn: "y" });
+        document.regions.push({ type: "table", header: true, rows: [["x", "y"], ["1", "2"], ["2", "4"]] });
         this.engine.evaluateDocument(document);
         const imported = this.doc();
         this.math(imported, Mathml.source(Mathml.math("1/2 + 1/3")));
@@ -3791,7 +3420,7 @@ class MathPaperTest extends Test {
                    "a link is HTML");
         this.Check(html.indexOf("<section class=\"region\">MathML paper") < 0,
                    "the title is not body prose");
-        this.Check(html.indexOf("<pre>") > 0, "the data is there");
+        this.Check(html.indexOf("<table") > 0, "the table is there");
         this.Check(html.indexOf("</html>") > 0, "the document ends");
 
         const path = Path.Join(Application.CacheDirectory,
@@ -4655,7 +4284,7 @@ class MathPaperTest extends Test {
         document.regions.push({ type: "text", source: "50% of $x_1$" });
         this.math(document, "mass := 2 kg");
         this.math(document, "mass*3 =");
-        document.regions.push({ type: "data", source: "x, y\n1, 2\n2, 4" });
+        document.regions.push({ type: "table", header: true, rows: [["x", "y"], ["1", "2"], ["2", "4"]] });
         document.regions.push({ type: "matrix", source: "1, 2\n3, 4",
                                 operation: "inverse" });
         document.regions.push({ type: "solve",
@@ -8475,7 +8104,7 @@ class MathPaperTest extends Test {
      * region opens with its defaults and normalizing it twice changes
      * nothing.  An unknown type is dropped, not guessed at. */
     testRegionKinds() {
-        const types = ["math", "text", "pagebreak", "separator", "data",
+        const types = ["math", "text", "pagebreak", "separator",
                        "matrix", "table", "image", "plot", "plot3d", "solve",
                        "ode"];
         this.Eq(Document.kinds.size, types.length,
@@ -8612,8 +8241,6 @@ class MathPaperTest extends Test {
         wide.regions.push({ type: "text", source: "Prose", rich: true,
                             style: "body" });
         wide.regions.push({ type: "math", source: "x := 2" });
-        wide.regions.push({ type: "data", source: "x, y\n1, 2\n2, 4",
-                            xcolumn: "x", ycolumn: "y", chart: "scatter" });
         wide.regions.push({ type: "matrix", source: "1, 2\n3, 4",
                             operation: "inverse", right: "" });
         wide.regions.push({ type: "table", rows: [["a", "b"], ["1", "2"]],
@@ -12233,7 +11860,8 @@ class MathPaperTest extends Test {
             "l := [0.8317269649392237; 2.3147521650098235; 5.0; 7.685247834990176; 9.168273035060777]", "logisticfit(x, l) =",
             "regress([1, 0; 2, 1; 3, 0; 4, 1; 5, 0], 1 + 2 x) =",
             "c := polyfit(x, y, 2)", "c[3] =",
-            "polyfit(x, y, 9) =", "powerfit(x - 3, y) =", "polyfit(x, y, 4) ="])
+            "polyfit(x, y, 9) =", "powerfit(x - 3, y) =", "polyfit(x, y, 4) =",
+            "d := polyfit(x, y, 1)", "g(s) := d[1] + d[2] s"])
             this.math(document, source);
         this.engine.evaluateDocument(document);
         const answers = document.regions;
@@ -12258,6 +11886,9 @@ class MathPaperTest extends Test {
         this.Check(String(answers[15].error).indexOf("0 to 5") >= 0, answers[15].error);
         this.Check(String(answers[16].error).indexOf("positive") >= 0, answers[16].error);
         this.Check(!!answers[17].result && !answers[17].error, "a degree 4 through 5 points has no spare");
+        /* a plot draws the fit: an element of the paper's vector compiles */
+        this.Eq(JSON.stringify(this.engine.sampleNow("g(x)", 0, 2, 3, "x").map((v) => Math.round(v * 1e9) / 1e9)),
+                "[0.09,2.06,4.03]", "the fit as a plot's function");
     }
 
     testImportRaw() {
@@ -12266,7 +11897,6 @@ class MathPaperTest extends Test {
         this.Eq(JSON.stringify(csv.rows), JSON.stringify([["t", "x", "note"], ["0", "1,5", "a; b"], ["1", "2,5"]]),
                 "nothing read into the cells");
         this.Eq(Data.records("a\tb\n1\t2").separator, "\t", "a tab is a TSV");
-        this.Eq(Data.parse('t;x\n0;1,5').rows[0][1], "1.5", "the data region still reads a decimal comma");
         this.Eq(Tabular.columnName(0) + Tabular.columnName(25) + Tabular.columnName(26) + Tabular.columnName(701),
                 "AZAAZZ");
         this.Eq(Tabular.columnIndex("AB"), 27);
