@@ -835,6 +835,7 @@ more column, not a row of its own.
   the residuals are `y - f(x)`, a plot's points.
 - Done: `histogram` and `box` kinds of a 2D plot's curve
   (`testPlotStatistics`); the legend's swatch follows the kind.
+- Done: a plot's `palette` (warm, cool, mono) for its curves.
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
 says what the data region said.  (Holds.)

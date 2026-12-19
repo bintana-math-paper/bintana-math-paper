@@ -1156,7 +1156,9 @@ this way: a natural domain, orthogonal families, two areas by Green's
 theorem, field lines and a circulation along a half circle.  The optional **labels**
 field takes one comma-separated label per curve, so `velocity, position` names
 the two curves above.  The legend's swatch is a line, a dot for points
-not joined, or a filled square for bars and boxes.  **Drag** the canvas to pan and **scroll** over it to
+not joined, or a filled square for bars and boxes, and **Colors** gives
+the plot a palette the curves take in turn (default, warm, cool or gray).
+**Drag** the canvas to pan and **scroll** over it to
 zoom around the pointer; the range fields follow and are saved with the
 document.  The plot's **settings** (Ctrl+click the region, or its menu) carry
 the same canvas as a **live preview**: an expression or a range takes effect
