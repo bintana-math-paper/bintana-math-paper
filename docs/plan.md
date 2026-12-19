@@ -809,6 +809,30 @@ subscript, because `v_0` is already a name with a literal subscript.
 **Acceptance:** Euler's method written by hand over a range gives the same
 table as `euler(…)`.
 
+### 8. Data as tables, fits as functions (in progress)
+
+**Goal:** data is a table or a matrix of the paper, and what was the data
+region's -- fits, their errors, bands, plots -- is formulas over it, as in
+Mathcad and MATLAB.
+
+Decided: an import is raw (no summary columns, a range chosen at import
+time); it lands in a table or a matrix, the person's choice; a unit is one
+more column, not a row of its own.
+
+- Done: a table edited on the sheet as a spreadsheet; a name makes its
+  numbers a matrix and each column of numbers a vector by its heading
+  (`testTableNamed`, `testTableEdit`, UI phase `table`).
+- Done: File > Import a table…, a dropped CSV/TSV/xlsx and pasted cells
+  through one dialog with a range (`testImportRaw`, UI phase `xlsx`,
+  `drop.sh`, `paste.sh`).
+- Done: `polyfit`, `expfit`, `powerfit`, `logisticfit`, `regress` with
+  `…c`, `…stat` and `…band` (`testFitFunctions`).
+- Next: remove the data region; its examples and templates become a table,
+  fit formulas and a 2D plot.
+
+**Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
+says what the data region said.
+
 ## Plan: the Análisis Matemático II exercise guide
 
 A pass over a university exercise guide of Análisis Matemático II (twelve

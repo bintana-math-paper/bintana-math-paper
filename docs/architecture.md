@@ -264,6 +264,12 @@ has no answer, and everything `Numeric` reads still does.
 
 ### `Data.js`
 
+`Data.records` reads a CSV's or TSV's cells as they are written, the
+import's reader.  The fits below are also the paper's fit functions
+(`polyfit`, `expfit`, `powerfit`, `logisticfit`, `regress` and their
+`…c`/`…stat`/`…band`, in `WorkedStatistics.fit`): `Data.multipleFit` is
+the least squares of `[{ xs, y }]` and `Data.bandRow` a linear fit's
+confidence or prediction interval at a design row.
 `Data.parse` reads a small CSV with quoted cells (a comma, semicolon or
 newline inside quotes), a comma or semicolon separator, a first row that is a
 header unless every cell is numeric, and ignores rows with the wrong cell

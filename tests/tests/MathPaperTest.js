@@ -12218,6 +12218,48 @@ class MathPaperTest extends Test {
     /* Importing is raw: the cells as written (a quoted comma, a decimal
      * comma, a short row padded), a range in a spreadsheet's words, and a
      * matrix only from numbers. */
+    /* The fit functions on the paper's vectors: coefficients a reference
+     * (numpy's lstsq) agrees with, the errors and band from the same
+     * covariance, the models recovered from exact data, and refusals. */
+    testFitFunctions() {
+        const document = this.doc();
+        for (const source of [
+            "x := [1; 2; 3; 4; 5]", "y := [2; 4.1; 5.9; 8.2; 9.8]",
+            "polyfit(x, y, 1) =", "polyfitc(x, y, 1) =", "polyfitstat(x, y, 1) =",
+            "polyfitband(x, y, 1, 3) =",
+            "e := 2 exp(0.5 x)", "expfit(x, e) =",
+            "p := 3 exp(1.5 ln(x))", "powerfit(x, p) =",
+            /* 10 ∕ (1 + e^(−1.2 (x − 3))): a vector is not divided cell by cell */
+            "l := [0.8317269649392237; 2.3147521650098235; 5.0; 7.685247834990176; 9.168273035060777]", "logisticfit(x, l) =",
+            "regress([1, 0; 2, 1; 3, 0; 4, 1; 5, 0], 1 + 2 x) =",
+            "c := polyfit(x, y, 2)", "c[3] =",
+            "polyfit(x, y, 9) =", "powerfit(x - 3, y) =", "polyfit(x, y, 4) ="])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const answers = document.regions;
+        const near = (text, want, tol) => {
+            const got = String(text).split("−").join("-").split(" ").filter((s) => s && s !== "[" && s !== "]")
+                .map((s) => Number(s.split("[").join("").split("]").join("").split(";").join("")));
+            return got.length === want.length && got.every((v, i) => Math.abs(v - want[i]) <= tol);
+        };
+        this.Check(near(answers[2].result, [0.09, 1.97], 1e-9), answers[2].result);
+        this.Check(near(answers[3].result, [0.09, 0.18266545, 0.09 - 1.96 * 0.18266545, 0.09 + 1.96 * 0.18266545,
+                                             1.97, 0.05507571, 1.97 - 1.96 * 0.05507571, 1.97 + 1.96 * 0.05507571], 1e-7),
+                   answers[3].result);
+        this.Check(near(answers[4].result, [5, 3, 0.99766066838, 1 - (1 - 0.99766066838) * 4 / 3, 0.174164673], 1e-8),
+                   answers[4].result);
+        this.Check(near(answers[5].result, [6, 6 - 0.152662067, 6 + 0.152662067, 6 - 0.373944167, 6 + 0.373944167], 1e-7),
+                   answers[5].result);
+        this.Check(near(answers[7].result, [2, 0.5], 1e-6), "expfit " + answers[7].result + answers[7].error);
+        this.Check(near(answers[9].result, [3, 1.5], 1e-6), "powerfit " + answers[9].result + answers[9].error);
+        this.Check(near(answers[11].result, [10, 1.2, 3], 1e-5), "logisticfit " + answers[11].result + answers[11].error);
+        this.Check(near(answers[12].result, [1, 2, 0], 1e-9), "regress " + answers[12].result + answers[12].error);
+        this.Check(near(answers[14].result, [-0.03571428571], 1e-9), "a fit is a vector the paper indexes");
+        this.Check(String(answers[15].error).indexOf("0 to 5") >= 0, answers[15].error);
+        this.Check(String(answers[16].error).indexOf("positive") >= 0, answers[16].error);
+        this.Check(!!answers[17].result && !answers[17].error, "a degree 4 through 5 points has no spare");
+    }
+
     testImportRaw() {
         const csv = Data.records('t;x;note\n0;1,5;"a; b"\n1;2,5\n\n');
         this.Eq(csv.separator, ";");
@@ -13085,7 +13127,11 @@ class MathPaperTest extends Test {
             "fquantile(0.95, 4, 6)",
             "ztest2([1, 2, 3], [2, 3, 4], 1, 1)",
             "ttestpaired([1, 2, 3], [2, 4, 5])",
-            "cholesky([4, 2; 2, 3])"
+            "cholesky([4, 2; 2, 3])",
+            "polyfit([1, 2, 3, 4], [2, 4, 5, 9], 1)",
+            "polyfitband([1, 2, 3, 4], [2, 4, 5, 9], 1, 2)",
+            "expfitc([1, 2, 3, 4], [2.7, 7.4, 20, 55])",
+            "regressstat([1, 0; 2, 1; 3, 0; 4, 1; 5, 0], [2, 4.1, 5.9, 8.2, 9.8])"
         ]) {
             const steps = Worked.steps(source);
             this.Check(steps && steps.ok && steps.steps.length >= 2,
@@ -13371,7 +13417,7 @@ class MathPaperTest extends Test {
                             "richardson", "adaptive", "heun", "cubicspline",
                             "linsolve", "diagonalize", "anova1", "linregtest",
                             "fpdf", "fcdf", "fquantile", "cholesky", "ztest2",
-                            "ttestpaired"]) {
+                            "ttestpaired", "polyfit", "polyfitc", "polyfitstat", "polyfitband", "expfit", "expfitc", "expfitstat", "expfitband", "powerfit", "powerfitc", "powerfitstat", "powerfitband", "logisticfit", "logisticfitc", "logisticfitstat", "logisticfitband", "regress", "regressc", "regressstat", "regressband"]) {
             const ast = MathAst.parse(name + "(x, y)");
             const top = ast.type === "eval" ? ast.value : ast;
             const card = Worked.formulaCard(top);

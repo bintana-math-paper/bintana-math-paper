@@ -7537,3 +7537,213 @@ msgid "Imported a table of {0} row"
 msgid_plural "Imported a table of {0} rows"
 msgstr[0] "Se importó una tabla de {0} fila"
 msgstr[1] "Se importó una tabla de {0} filas"
+
+msgid "Polynomial fit"
+msgstr "Ajuste polinómico"
+
+msgid "Polynomial fit: coefficients"
+msgstr "Ajuste polinómico: coeficientes"
+
+msgid "Polynomial fit: statistics"
+msgstr "Ajuste polinómico: estadísticas"
+
+msgid "Polynomial fit: band"
+msgstr "Ajuste polinómico: banda"
+
+msgid "y = c₀ + c₁ x + … + cₙ xⁿ by least squares (QR); the answer is the coefficients"
+msgstr "y = c₀ + c₁ x + … + cₙ xⁿ por mínimos cuadrados (QR); la respuesta son los coeficientes"
+
+msgid "y = c₀ + c₁ x + … + cₙ xⁿ by least squares (QR); a row per coefficient: [value, SE, 95% low, 95% high], 95% = ±1.96 SE"
+msgstr "y = c₀ + c₁ x + … + cₙ xⁿ por mínimos cuadrados (QR); una fila por coeficiente: [valor, EE, 95% inferior, 95% superior], 95% = ±1,96 EE"
+
+msgid "y = c₀ + c₁ x + … + cₙ xⁿ by least squares (QR); the answer is [n, df, r², adjusted r², residual sd], df = n − p"
+msgstr "y = c₀ + c₁ x + … + cₙ xⁿ por mínimos cuadrados (QR); la respuesta es [n, gl, r², r² ajustado, de residual], gl = n − p"
+
+msgid "y = c₀ + c₁ x + … + cₙ xⁿ by least squares (QR); at x₀ the answer is [ŷ, confidence low, high, prediction low, high], ±1.96 SE"
+msgstr "y = c₀ + c₁ x + … + cₙ xⁿ por mínimos cuadrados (QR); en x₀ la respuesta es [ŷ, confianza inferior, superior, predicción inferior, superior], ±1,96 EE"
+
+msgid "y = a e^(b x) by Gauss-Newton with damping; the answer is the coefficients"
+msgstr "y = a e^(b x) por Gauss-Newton amortiguado; la respuesta son los coeficientes"
+
+msgid "y = a e^(b x) by Gauss-Newton with damping; a row per coefficient: [value, SE, 95% low, 95% high], 95% = ±1.96 SE"
+msgstr "y = a e^(b x) por Gauss-Newton amortiguado; una fila por coeficiente: [valor, EE, 95% inferior, 95% superior], 95% = ±1,96 EE"
+
+msgid "y = a e^(b x) by Gauss-Newton with damping; the answer is [n, df, r², adjusted r², residual sd], df = n − p"
+msgstr "y = a e^(b x) por Gauss-Newton amortiguado; la respuesta es [n, gl, r², r² ajustado, de residual], gl = n − p"
+
+msgid "y = a e^(b x) by Gauss-Newton with damping; at x₀ the answer is [ŷ, confidence low, high, prediction low, high], ±1.96 SE"
+msgstr "y = a e^(b x) por Gauss-Newton amortiguado; en x₀ la respuesta es [ŷ, confianza inferior, superior, predicción inferior, superior], ±1,96 EE"
+
+msgid "y = a x^b by Gauss-Newton with damping, x > 0; the answer is the coefficients"
+msgstr "y = a x^b por Gauss-Newton amortiguado, x > 0; la respuesta son los coeficientes"
+
+msgid "y = a x^b by Gauss-Newton with damping, x > 0; a row per coefficient: [value, SE, 95% low, 95% high], 95% = ±1.96 SE"
+msgstr "y = a x^b por Gauss-Newton amortiguado, x > 0; una fila por coeficiente: [valor, EE, 95% inferior, 95% superior], 95% = ±1,96 EE"
+
+msgid "y = a x^b by Gauss-Newton with damping, x > 0; the answer is [n, df, r², adjusted r², residual sd], df = n − p"
+msgstr "y = a x^b por Gauss-Newton amortiguado, x > 0; la respuesta es [n, gl, r², r² ajustado, de residual], gl = n − p"
+
+msgid "y = a x^b by Gauss-Newton with damping, x > 0; at x₀ the answer is [ŷ, confidence low, high, prediction low, high], ±1.96 SE"
+msgstr "y = a x^b por Gauss-Newton amortiguado, x > 0; en x₀ la respuesta es [ŷ, confianza inferior, superior, predicción inferior, superior], ±1,96 EE"
+
+msgid "y = L ∕ (1 + e^(−k (x − x₀))) by Gauss-Newton with damping; the answer is the coefficients"
+msgstr "y = L ∕ (1 + e^(−k (x − x₀))) por Gauss-Newton amortiguado; la respuesta son los coeficientes"
+
+msgid "y = L ∕ (1 + e^(−k (x − x₀))) by Gauss-Newton with damping; a row per coefficient: [value, SE, 95% low, 95% high], 95% = ±1.96 SE"
+msgstr "y = L ∕ (1 + e^(−k (x − x₀))) por Gauss-Newton amortiguado; una fila por coeficiente: [valor, EE, 95% inferior, 95% superior], 95% = ±1,96 EE"
+
+msgid "y = L ∕ (1 + e^(−k (x − x₀))) by Gauss-Newton with damping; the answer is [n, df, r², adjusted r², residual sd], df = n − p"
+msgstr "y = L ∕ (1 + e^(−k (x − x₀))) por Gauss-Newton amortiguado; la respuesta es [n, gl, r², r² ajustado, de residual], gl = n − p"
+
+msgid "y = L ∕ (1 + e^(−k (x − x₀))) by Gauss-Newton with damping; at x₀ the answer is [ŷ, confidence low, high, prediction low, high], ±1.96 SE"
+msgstr "y = L ∕ (1 + e^(−k (x − x₀))) por Gauss-Newton amortiguado; en x₀ la respuesta es [ŷ, confianza inferior, superior, predicción inferior, superior], ±1,96 EE"
+
+msgid "y = b₀ + b₁ x₁ + … + bₖ xₖ, a column of X for each x, by least squares (QR); the answer is the coefficients"
+msgstr "y = b₀ + b₁ x₁ + … + bₖ xₖ, una columna de X por cada x, por mínimos cuadrados (QR); la respuesta son los coeficientes"
+
+msgid "y = b₀ + b₁ x₁ + … + bₖ xₖ, a column of X for each x, by least squares (QR); a row per coefficient: [value, SE, 95% low, 95% high], 95% = ±1.96 SE"
+msgstr "y = b₀ + b₁ x₁ + … + bₖ xₖ, una columna de X por cada x, por mínimos cuadrados (QR); una fila por coeficiente: [valor, EE, 95% inferior, 95% superior], 95% = ±1,96 EE"
+
+msgid "y = b₀ + b₁ x₁ + … + bₖ xₖ, a column of X for each x, by least squares (QR); the answer is [n, df, r², adjusted r², residual sd], df = n − p"
+msgstr "y = b₀ + b₁ x₁ + … + bₖ xₖ, una columna de X por cada x, por mínimos cuadrados (QR); la respuesta es [n, gl, r², r² ajustado, de residual], gl = n − p"
+
+msgid "y = b₀ + b₁ x₁ + … + bₖ xₖ, a column of X for each x, by least squares (QR); at x₀ the answer is [ŷ, confidence low, high, prediction low, high], ±1.96 SE"
+msgstr "y = b₀ + b₁ x₁ + … + bₖ xₖ, una columna de X por cada x, por mínimos cuadrados (QR); en x₀ la respuesta es [ŷ, confianza inferior, superior, predicción inferior, superior], ±1,96 EE"
+
+msgid "Exponential fit"
+msgstr "Ajuste exponencial"
+
+msgid "Exponential fit: coefficients"
+msgstr "Ajuste exponencial: coeficientes"
+
+msgid "Exponential fit: statistics"
+msgstr "Ajuste exponencial: estadísticas"
+
+msgid "Exponential fit: band"
+msgstr "Ajuste exponencial: banda"
+
+msgid "Power fit"
+msgstr "Ajuste potencial"
+
+msgid "Power fit: coefficients"
+msgstr "Ajuste potencial: coeficientes"
+
+msgid "Power fit: statistics"
+msgstr "Ajuste potencial: estadísticas"
+
+msgid "Power fit: band"
+msgstr "Ajuste potencial: banda"
+
+msgid "Logistic fit"
+msgstr "Ajuste logístico"
+
+msgid "Logistic fit: coefficients"
+msgstr "Ajuste logístico: coeficientes"
+
+msgid "Logistic fit: statistics"
+msgstr "Ajuste logístico: estadísticas"
+
+msgid "Logistic fit: band"
+msgstr "Ajuste logístico: banda"
+
+msgid "Multiple regression"
+msgstr "Regresión múltiple"
+
+msgid "Multiple regression: coefficients"
+msgstr "Regresión múltiple: coeficientes"
+
+msgid "Multiple regression: statistics"
+msgstr "Regresión múltiple: estadísticas"
+
+msgid "Multiple regression: band"
+msgstr "Regresión múltiple: banda"
+
+msgid "Least-squares fit of a polynomial of degree n (0 to 5); the answer is its coefficients"
+msgstr "Ajuste por mínimos cuadrados de un polinomio de grado n (0 a 5); la respuesta son sus coeficientes"
+
+msgid "Least-squares fit of y = a e^(b x); the answer is its coefficients"
+msgstr "Ajuste por mínimos cuadrados de y = a e^(b x); la respuesta son sus coeficientes"
+
+msgid "Least-squares fit of y = a x^b, x > 0; the answer is its coefficients"
+msgstr "Ajuste por mínimos cuadrados de y = a x^b, x > 0; la respuesta son sus coeficientes"
+
+msgid "Least-squares fit of y = L / (1 + e^(-k (x - x0))); the answer is its coefficients"
+msgstr "Ajuste por mínimos cuadrados de y = L / (1 + e^(-k (x - x0))); la respuesta son sus coeficientes"
+
+msgid "Least-squares fit of y = b0 + b1 x1 + ..., a column of X for each x; the answer is its coefficients"
+msgstr "Ajuste por mínimos cuadrados de y = b0 + b1 x1 + ..., una columna de X por cada x; la respuesta son sus coeficientes"
+
+msgid "The coefficients of polyfit with their standard errors and 95% intervals, a row each"
+msgstr "Los coeficientes de polyfit con sus errores estándar e intervalos del 95%, una fila cada uno"
+
+msgid "The statistics of polyfit: [n, degrees of freedom, r², adjusted r², residual sd]"
+msgstr "Las estadísticas de polyfit: [n, grados de libertad, r², r² ajustado, de residual]"
+
+msgid "The fit of polyfit at x0 with its 95% confidence and prediction intervals: [ŷ, low, high, low, high]"
+msgstr "El ajuste de polyfit en x0 con sus intervalos del 95% de confianza y de predicción: [ŷ, inferior, superior, inferior, superior]"
+
+msgid "The coefficients of expfit with their standard errors and 95% intervals, a row each"
+msgstr "Los coeficientes de expfit con sus errores estándar e intervalos del 95%, una fila cada uno"
+
+msgid "The statistics of expfit: [n, degrees of freedom, r², adjusted r², residual sd]"
+msgstr "Las estadísticas de expfit: [n, grados de libertad, r², r² ajustado, de residual]"
+
+msgid "The fit of expfit at x0 with its 95% confidence and prediction intervals: [ŷ, low, high, low, high]"
+msgstr "El ajuste de expfit en x0 con sus intervalos del 95% de confianza y de predicción: [ŷ, inferior, superior, inferior, superior]"
+
+msgid "The coefficients of powerfit with their standard errors and 95% intervals, a row each"
+msgstr "Los coeficientes de powerfit con sus errores estándar e intervalos del 95%, una fila cada uno"
+
+msgid "The statistics of powerfit: [n, degrees of freedom, r², adjusted r², residual sd]"
+msgstr "Las estadísticas de powerfit: [n, grados de libertad, r², r² ajustado, de residual]"
+
+msgid "The fit of powerfit at x0 with its 95% confidence and prediction intervals: [ŷ, low, high, low, high]"
+msgstr "El ajuste de powerfit en x0 con sus intervalos del 95% de confianza y de predicción: [ŷ, inferior, superior, inferior, superior]"
+
+msgid "The coefficients of logisticfit with their standard errors and 95% intervals, a row each"
+msgstr "Los coeficientes de logisticfit con sus errores estándar e intervalos del 95%, una fila cada uno"
+
+msgid "The statistics of logisticfit: [n, degrees of freedom, r², adjusted r², residual sd]"
+msgstr "Las estadísticas de logisticfit: [n, grados de libertad, r², r² ajustado, de residual]"
+
+msgid "The fit of logisticfit at x0 with its 95% confidence and prediction intervals: [ŷ, low, high, low, high]"
+msgstr "El ajuste de logisticfit en x0 con sus intervalos del 95% de confianza y de predicción: [ŷ, inferior, superior, inferior, superior]"
+
+msgid "The coefficients of regress with their standard errors and 95% intervals, a row each"
+msgstr "Los coeficientes de regress con sus errores estándar e intervalos del 95%, una fila cada uno"
+
+msgid "The statistics of regress: [n, degrees of freedom, r², adjusted r², residual sd]"
+msgstr "Las estadísticas de regress: [n, grados de libertad, r², r² ajustado, de residual]"
+
+msgid "The fit of regress at x0 with its 95% confidence and prediction intervals: [ŷ, low, high, low, high]"
+msgstr "El ajuste de regress en x0 con sus intervalos del 95% de confianza y de predicción: [ŷ, inferior, superior, inferior, superior]"
+
+msgid "Curve fitting"
+msgstr "Ajuste de curvas"
+
+msgid "Polynomial least-squares fit"
+msgstr "Ajuste polinómico por mínimos cuadrados"
+
+msgid "Exponential fit y = a e^(b x)"
+msgstr "Ajuste exponencial y = a e^(b x)"
+
+msgid "Power fit y = a x^b"
+msgstr "Ajuste potencial y = a x^b"
+
+msgid "Multiple linear regression"
+msgstr "Regresión lineal múltiple"
+
+msgid "Coefficients with standard errors and 95% intervals"
+msgstr "Coeficientes con errores estándar e intervalos del 95%"
+
+msgid "n, degrees of freedom, r², adjusted r², residual sd"
+msgstr "n, grados de libertad, r², r² ajustado, de residual"
+
+msgid "Fitted value with confidence and prediction intervals"
+msgstr "Valor ajustado con intervalos de confianza y de predicción"
+
+msgid "Residual standard deviation"
+msgstr "Desviación estándar residual"
+
+msgid "r²"
+msgstr "r²"

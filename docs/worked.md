@@ -109,6 +109,15 @@ and `reduceorder`, over `dsolve`/`OdeSolve`.  The Statistics topic adds
 `chisquarequantile`, `poissonpdf`, `poissoncdf`, `poissonquantile`,
 `ztest`, `ttest`, `ttest2`, `ttestpaired`, `ztest2`, `chi2test`,
 `chi2independence`, `anova1`, `linregtest`, `fpdf`, `fcdf` and `fquantile`;
+the Curve fitting topic adds `polyfit`, `expfit`, `powerfit`, `logisticfit`
+and `regress`, each with its `…c` (coefficients with standard errors and
+95% intervals), `…stat` (n, degrees of freedom, r², adjusted r², residual
+sd) and `…band` (the fit at x₀ with its confidence and prediction
+intervals), over `Data`'s least squares (QR for the linear ones,
+Gauss-Newton with damping for the others) and checked by the normal
+equations (`WorkedStatistics.fitChecks`); a list argument that is no
+written vector is read as the column the paper computes
+(`Numeric.column`), so a table's column or `2 exp(0.5 x)` is one;
 the Numerical analysis topic adds `trapezoid`, `simpson`,
 `richardson`, `adaptive`, `heun` and `cubicspline`,
 `bisection`, `newton`, `secant`, `interpolate`, `euler` and `rungekutta`.
@@ -181,6 +190,8 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Statistics | `ztest`, `ttest`, `ttest2`, `ttestpaired`, `ztest2`, `chi2test`, `chi2independence` | yes | yes |
 | Statistics | `anova1`, `linregtest` | yes | yes |
 | Statistics | `fpdf`, `fcdf`, `fquantile` | yes | yes |
+| Curve fitting | `polyfit`, `expfit`, `powerfit`, `logisticfit`, `regress` | yes | yes |
+| Curve fitting | the same with `c`, `stat` and `band` | yes | yes |
 | Numerical | `trapezoid`, `simpson`, `richardson`, `adaptive` | yes | yes |
 | Numerical | `bisection`, `newton`, `secant` | yes | yes |
 | Numerical | `interpolate`, `cubicspline` | yes | yes |

@@ -562,6 +562,21 @@ solve-block and symbolic diagnostics are still being translated.  The
   larger formula is answered first, with every digit its double has, and
   the rest is worked out as usual: `y[5] - euler(…) =`,
   `2*ttest(data, 5)[2] =` (the test's p-value, doubled).
+  **Curve fitting** is a function of two columns, so a fit reads a named
+  table's columns, an imported matrix's or any vector the paper computes:
+  `polyfit(x, y, n)` (degree 0 to 5), `expfit(x, y)` (y = a e^(b x)),
+  `powerfit(x, y)` (y = a x^b, x > 0), `logisticfit(x, y)`
+  (y = L ∕ (1 + e^(−k (x − x₀)))) and `regress(X, y)` (y = b₀ + b₁x₁ + …,
+  a column of X for each x) answer the coefficients, a vector to index:
+  `c := polyfit(t, v, 2)` then `f(x) := c[1] + c[2] x + c[3] x^2`, and a
+  plot draws the points `(t, v)` beside `f(x)`.  Each has three companions
+  of the same arguments: `…c` a row per coefficient [value, standard error,
+  95% low, 95% high]; `…stat` [n, degrees of freedom, r², adjusted r²,
+  residual sd]; and `…band` with one more argument x₀ (a vector for
+  `regressband`) [ŷ, confidence low, high, prediction low, high].  The
+  intervals are the normal ±1.96 standard errors the solve block also
+  gives, and a fit is shown only when its residuals check orthogonal to the
+  model (the normal equations).
   A **range** is a column of values: `i := 1..5`, `x := 0, 0.25..1` (the
   second value sets the step; `5..1` counts down; with units the step is
   written, `0 s, 0.5 s..2 s`).  A formula that uses a range is worked out
