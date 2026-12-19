@@ -209,7 +209,7 @@ export class SheetView {
                 continue;
             if (form.session.edit && form.session.edit.index === index)
                 continue;
-            const rect = form.sheetRect(index);
+            const rect = SheetGeometry.shownRect(form, index);
             if (!rect)
                 continue;
             const box = form.selectionBox(rect);
@@ -289,7 +289,7 @@ export class SheetView {
     /* A subtle dashed box marks every other frame of a story while one of
      * them is selected or being edited; screen-only, no label. */
     static drawStoryHighlight(p, form, index) {
-        const rect = form.sheetRect(index);
+        const rect = SheetGeometry.shownRect(form, index);
         if (!rect)
             return;
         const box = form.selectionBox(rect);
@@ -465,8 +465,12 @@ export class SheetView {
             /* a formula is a line of ink: a few points of reach around it,
              * so the click does not have to land on a glyph */
             const reach = region.type === "math" ? 4 : 0;
-            if (lx >= rect.x - reach && lx <= rect.x + rect.width + reach &&
-                ly >= rect.y - reach && ly <= rect.y + rect.height + reach)
+            /* and the frame is part of the region */
+            const out = Document.frameOutsets(region);
+            if (lx >= rect.x - reach - out.left &&
+                lx <= rect.x + rect.width + reach + out.right &&
+                ly >= rect.y - reach - out.top &&
+                ly <= rect.y + rect.height + reach + out.bottom)
                 return { index: i, geometry: geometry };
         }
         /* The page break is a zero-height rule; its label above the line is

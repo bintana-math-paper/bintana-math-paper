@@ -1134,6 +1134,22 @@ function* phaseFrame(form) {
           previewTitle.padding === 5 && previewMath.top.width === 3 &&
           form.file.dirty === false,
           JSON.stringify([previewTitle, previewMath, form.file.dirty]));
+    /* selected, a framed region is marked to its border, the edge snapping
+     * aims at; the grips sit on it too */
+    {
+        const inner = form.sheetRect(title);
+        const shown = SheetGeometry.shownRect(form, title);
+        const grips = SheetGeometry.sheetHandlePoints(form, title);
+        const nw = grips.find((g) => g.name === "nw");
+        const reach = 5 * form.sheetZoom();
+        check("the selection marks the frame, not the text",
+              Math.abs(shown.x - (inner.x - reach)) < 0.01 &&
+              Math.abs(shown.width - (inner.width + 2 * reach)) < 0.01,
+              JSON.stringify([inner, shown]));
+        check("the grips sit on the border",
+              !!nw && Math.abs(nw.x - shown.x) < 0.01 &&
+              Math.abs(nw.y - shown.y) < 0.01, JSON.stringify(nw));
+    }
     dlg.PresetRule.Click();
     yield;
     const ruleFrame = form.file.document.regions[title].frame;

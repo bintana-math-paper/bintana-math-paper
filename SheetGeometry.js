@@ -325,6 +325,20 @@ export class SheetGeometry {
         };
     }
 
+    /* The screen rectangle a selected region is marked with: `sheetRect`
+     * plus how far its frame reaches (padding and half its lines), the
+     * edge snapping aims at.  The editing ring keeps the content box. */
+    static shownRect(form, index) {
+        const rect = SheetGeometry.sheetRect(form, index);
+        if (!rect)
+            return null;
+        const out = Document.frameOutsets(form.file.document.regions[index]);
+        const zoom = form.sheetZoom();
+        return { x: rect.x - out.left * zoom, y: rect.y - out.top * zoom,
+                 width: rect.width + (out.left + out.right) * zoom,
+                 height: rect.height + (out.top + out.bottom) * zoom };
+    }
+
     /* The box a selected region is drawn with -- two pixels out from its
      * rectangle, a 1.5px stroke -- and the four bands that fill the same
      * edge.  The page strokes the box under the region's editor; the editing
@@ -472,7 +486,7 @@ export class SheetGeometry {
         const region = form.file.document.regions[index];
         if (!region || !SheetGeometry.sheetResizable(form, region))
             return [];
-        const rect = form.sheetRect(index);
+        const rect = SheetGeometry.shownRect(form, index);
         if (!rect)
             return [];
         const midX = rect.x + rect.width / 2;
