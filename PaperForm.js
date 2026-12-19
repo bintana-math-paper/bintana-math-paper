@@ -1244,18 +1244,18 @@ class PaperForm extends Form {
             return null;
         const key = Engine.baseName(name);
         let found = null;
-        for (let i = 0; i < this.file.document.regions.length; i++) {
-            const region = this.file.document.regions[i];
-            if (region.type !== "math")
-                continue;
+        /* a table's columns are defined where the table is */
+        for (const definer of Engine.definers(this.file.document)) {
             let definition = null;
             try {
-                definition = Engine.definition(String(region.source || ""));
+                definition = Engine.definition(String(definer.source || ""));
             } catch (error) {
                 continue;
             }
+            const region = definer.owner || definer;
             if (definition && Engine.baseName(definition.name) === key)
-                found = { region: region, index: i, definition: definition };
+                found = { region: region, index: this.file.document.regions.indexOf(region),
+                          definition: definition };
         }
         return found;
     }
@@ -2014,10 +2014,52 @@ class PaperForm extends Form {
         "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
         "MnuCtxTextStyles", "MnuCtxToc", "MnuCtxTocUpdate", "MnuCtxUnderline",
         "MnuCtxTextSeparate", "MnuCtxTextUnlink", "MnuCtxTextJoin",
+     * and the table's, in PaperContext.openTableMenu:
+        "MnuTblRowAbove", "MnuTblRowBelow", "MnuTblColumnLeft", "MnuTblColumnRight",
+        "MnuTblRemoveRows", "MnuTblRemoveColumns", "MnuTblMove", "MnuTblRowsUp",
+        "MnuTblRowsDown", "MnuTblColumnsLeft", "MnuTblColumnsRight", "MnuTblBold",
+        "MnuTblItalic", "MnuTblAlign", "MnuTblAlignLeft", "MnuTblAlignCenter",
+        "MnuTblAlignRight", "MnuTblAlignColumn", "MnuTblColor", "MnuTblBackground",
+        "MnuTblPlain", "MnuTblCut", "MnuTblCopy", "MnuTblPaste", "MnuTblSettings",
      */
     /* The context menu and region settings live in PaperContext.js. */
     buildPageMenu() {
         return PaperContext.buildPageMenu(this);
+    }
+
+    /* A table edited on the sheet: its own menu (`PaperContext.openTableMenu`). */
+    openTableMenu(x, y) {
+        return PaperContext.openTableMenu(this, x, y);
+    }
+    MnuTblRowAbove_Click()     { PaperContext.tableCommand(this, (v) => v.insertRowAbove()); }
+    MnuTblRowBelow_Click()     { PaperContext.tableCommand(this, (v) => v.insertRowBelow()); }
+    MnuTblColumnLeft_Click()   { PaperContext.tableCommand(this, (v) => v.insertColumnLeft()); }
+    MnuTblColumnRight_Click()  { PaperContext.tableCommand(this, (v) => v.insertColumnRight()); }
+    MnuTblRemoveRows_Click()   { PaperContext.tableCommand(this, (v) => v.removeRows()); }
+    MnuTblRemoveColumns_Click() { PaperContext.tableCommand(this, (v) => v.removeColumns()); }
+    MnuTblRowsUp_Click()       { PaperContext.tableCommand(this, (v) => v.moveRows(-1)); }
+    MnuTblRowsDown_Click()     { PaperContext.tableCommand(this, (v) => v.moveRows(1)); }
+    MnuTblColumnsLeft_Click()  { PaperContext.tableCommand(this, (v) => v.moveColumns(-1)); }
+    MnuTblColumnsRight_Click() { PaperContext.tableCommand(this, (v) => v.moveColumns(1)); }
+    MnuTblBold_Click()         { PaperContext.tableCommand(this, (v) => v.look("bold")); }
+    MnuTblItalic_Click()       { PaperContext.tableCommand(this, (v) => v.look("italic")); }
+    MnuTblAlignLeft_Click()    { PaperContext.tableCommand(this, (v) => v.look("align", "left")); }
+    MnuTblAlignCenter_Click()  { PaperContext.tableCommand(this, (v) => v.look("align", "center")); }
+    MnuTblAlignRight_Click()   { PaperContext.tableCommand(this, (v) => v.look("align", "right")); }
+    MnuTblAlignColumn_Click()  { PaperContext.tableCommand(this, (v) => v.look("align", "")); }
+    MnuTblColor_Click()        { PaperContext.tableColor(this, "color", Locale.Text("Text color")); }
+    MnuTblBackground_Click()   { PaperContext.tableColor(this, "background", Locale.Text("Background")); }
+    MnuTblPlain_Click()        { PaperContext.tableCommand(this, (v) => v.plain()); }
+    MnuTblCut_Click()          { PaperContext.tableCommand(this, (v) => v.cut()); }
+    MnuTblCopy_Click()         { PaperContext.tableCommand(this, (v) => v.copy()); }
+    MnuTblPaste_Click()        { PaperContext.tableCommand(this, (v) => v.paste()); }
+    MnuTblSettings_Click() {
+        const edit = this.session.edit;
+        if (!edit || !edit.table)
+            return;
+        const index = edit.index;
+        if (this.finishSheetEdit())
+            this.openRegionSettings(index);
     }
     MnuCtxPaste_Click() {
         return PaperContext.MnuCtxPaste_Click(this);

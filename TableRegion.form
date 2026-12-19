@@ -2,7 +2,7 @@
   "format": "bintana-form/1",
   "class": "TableRegion",
   "properties": {
-    "Arrangement": "Horizontal",
+    "Arrangement": "Vertical",
     "Spacing": 4,
     "Margin": 4,
     "Style": "frame",
@@ -10,56 +10,78 @@
   },
   "children": [
     {
-      "type": "Label",
-      "name": "Kind",
+      "type": "Panel",
+      "name": "Header",
       "properties": {
-        "Text": "Table",
-        "Style": "dim-label",
+        "Arrangement": "Horizontal",
+        "Spacing": 4,
+        "HAlign": "Fill"
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "Kind",
+          "properties": {
+            "Text": "Table",
+            "Style": "dim-label",
+            "HExpand": true,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "CheckButton",
+          "name": "Pick",
+          "properties": {
+            "Text": "Pick",
+            "Tooltip": "Include this region in Copy picked",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnCopyRegion",
+          "properties": {
+            "Text": "⎘",
+            "Tooltip": "Copy this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnDuplicate",
+          "properties": {
+            "Text": "⧉",
+            "Tooltip": "Duplicate this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnRemove",
+          "properties": {
+            "Text": "×",
+            "Tooltip": "Remove this region",
+            "Style": "flat",
+            "Focusable": false,
+            "VAlign": "Center"
+          }
+        }
+      ]
+    },
+    {
+      "type": "DrawingArea",
+      "name": "TableCanvas",
+      "properties": {
+        "Focusable": true,
+        "Height": 84,
         "HExpand": true,
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "CheckButton",
-      "name": "Pick",
-      "properties": {
-        "Text": "Pick",
-        "Tooltip": "Include this region in Copy picked",
-        "Focusable": false,
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "Button",
-      "name": "BtnCopyRegion",
-      "properties": {
-        "Text": "⎘",
-        "Tooltip": "Copy this region",
-        "Style": "flat",
-        "Focusable": false,
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "Button",
-      "name": "BtnDuplicate",
-      "properties": {
-        "Text": "⧉",
-        "Tooltip": "Duplicate this region",
-        "Style": "flat",
-        "Focusable": false,
-        "VAlign": "Center"
-      }
-    },
-    {
-      "type": "Button",
-      "name": "BtnRemove",
-      "properties": {
-        "Text": "×",
-        "Tooltip": "Remove this region",
-        "Style": "flat",
-        "Focusable": false,
-        "VAlign": "Center"
+        "Cursor": "Cell",
+        "AccessibleName": "Table editor"
       }
     }
   ]

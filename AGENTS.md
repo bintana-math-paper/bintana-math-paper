@@ -21,6 +21,7 @@ Read, in this order, before changing anything:
 | `MathRegion.form`, `MathRegion.js` | one math source, its 2D editor and result |
 | `MathField.js` | the 2D editor as a dialog's formula field, and `MathTools`, one bar of tools for several (the plot dialogs) |
 | `TextRegion.form`, `TextRegion.js` | prose, edited on its own drawing of the page |
+| `TableRegion.form`, `TableRegion.js`, `TableForm` | a table, edited on the sheet like a spreadsheet (`lib/mathpaper/TableEdit.js`), and its settings: a name makes it part of the paper |
 | `InsertFunctionForm`, `InsertUnitForm` | Insert > Function and Unit, over `lib/mathpaper/Catalog.js`; Insert > Unit keeps the person's own units (`UnitForm`) |
 | `PreferencesForm`, `ShortcutsForm` | Edit > Preferences (kept in `Settings`) and Help > Keyboard shortcuts |
 | `DataRegion.form`, `DataRegion.js` | CSV table, summary and scatter |

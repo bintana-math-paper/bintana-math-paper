@@ -1455,11 +1455,21 @@ carry `locked: true` to protect it from edits.  Only source fields are saved; re
 payload; `Copy picked` or `Copy all` stores a page payload.  PDF export uses
 the same 2D typesetter and plot code as the screen.
 
-A `table` region stores `rows` (an array of arrays of strings), a `header`
-flag, an alignment and a text style.  The sheet and the PDF draw the same
-grid; a cell is plain text, so symbols that are not math notation can be
-written directly.  Double-click a table (or use **Settings…**) to edit its
-rows, one per line with `|` between cells.
+A **table** is edited where it prints, as a spreadsheet is: a double click
+(or **Insert > Table**) opens it on the sheet; on a cell the arrows move and
+typing writes over it, Enter, F2 or a double click write into it, Enter and
+Tab keep what was written and move on (Tab past the last cell adds a row)
+and Escape gives it up; Shift with the arrows or a drag selects a block,
+Delete empties it, Ctrl+C/X/V copy and paste it as a spreadsheet does (a
+block pasted from one fills as many cells, the table growing to hold it),
+Ctrl+B and Ctrl+I make it bold or italic and Ctrl+Z undoes.  Its context
+menu inserts rows and columns, removes and moves them, and gives the
+selected cells an alignment, a text colour and a background.  The cells are
+kept raw, as they were written; a unit is a cell like any other.
+**Settings…** gives the table a **name**: it is then part of the paper, the
+matrix of its numbers under that name, and with the first row naming the
+columns each column of numbers is a vector by its heading, so
+`mean(v) =` and a plot of the points `(t, v)` read it.
 
 **Insert > Image…** reads a PNG, JPEG, WebP, BMP or TIFF, stores its bytes as
 base64 in the `.mpaper`, and opens the image dialog.  The crop and display

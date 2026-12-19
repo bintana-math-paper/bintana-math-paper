@@ -12106,6 +12106,115 @@ class MathPaperTest extends Test {
                 "cos(t) | sin(t) | 0 | 2pi | y | -x | 1 | 0 | 0 | 1");
     }
 
+    /* A table keeps its cells raw, every row as long as the widest, a look
+     * only on the cells that have one.  With a name it is part of the paper:
+     * each column of numbers a vector named by its heading, and the table a
+     * matrix when every cell is a number; a column of words is only shown. */
+    testTableNamed() {
+        const t = Tabular.value({ type: "table", name: " datos ", header: true,
+            rows: [["t", "x", "note"], ["0", "1,5", "start"],
+                   ["1", { text: "2.5", bold: true, color: "red", align: "middle" }], "nope"],
+            columns: [{ align: "right", width: 40 }, { width: 3 }] });
+        this.Eq(t.name, "datos");
+        this.Eq(t.rows.length, 3, "a row that is no list is dropped");
+        this.Eq(t.rows[2].length, 3, "every row as long as the widest");
+        this.Eq(JSON.stringify(t.rows[2][1]), "{\"text\":\"2.5\",\"bold\":true}",
+                "a look keeps what is one");
+        this.Eq(JSON.stringify(t.columns), "[{\"align\":\"right\",\"width\":40},{},{}]");
+        this.Eq(Tabular.value({ name: "2x", rows: [] }).name, undefined, "no name that is no name");
+        this.Eq(Tabular.definitions(t).map((d) => d.source).join(" | "), "t := [0; 1] | x := [1.5; 2.5]",
+                "the columns of numbers; a column of words keeps the matrix away");
+        const plain = Tabular.value({ name: "M", rows: [["1", "2"], ["3", "4"]] });
+        this.Eq(Tabular.definitions(plain).map((d) => d.source).join(" | "), "M := [1, 2; 3, 4]");
+        this.Eq(Tabular.definitions(Tabular.value({ rows: [["1"]] })).length, 0, "no name, nothing defined");
+        /* the paper uses them */
+        const document = this.doc();
+        document.regions.push(Tabular.value({ type: "table", name: "lab", header: true,
+            rows: [["s", "v"], ["0", "1"], ["1", "3"], ["2", "5"]] }));
+        this.math(document, "mean(v) =");
+        this.math(document, "lab[3, 2] =");
+        this.math(document, "v := 7");
+        this.engine.evaluateDocument(document);
+        this.Eq(document.regions[1].result, "3", "the mean of the column v");
+        this.Eq(document.regions[2].result, "5", "the table is a matrix");
+        this.Check(Engine.redefinitions(document).some((r) => r.name === "v" && r.first.index === 0),
+                   "a name the table already gives is a redefinition");
+        /* the page draws a look and the editor finds the cells */
+        const png = Path.Join(Application.CacheDirectory, "math-table-named.png");
+        let layout = null;
+        Drawing.Save(png, 300, 120, (p, w, h) => { layout = Tabular.draw(p, w, h, t, null, 1); });
+        this.Check(File.Info(png).Size > 0, "drawn");
+        this.Eq(layout.columns, 3);
+        this.Eq(layout.widths[0], 40, "a column's own width");
+        const at = Tabular.cellAt(layout, layout.lefts[1] + 2, layout.tops[2] + 2);
+        this.Eq(JSON.stringify(at), "{\"row\":2,\"column\":1}");
+    }
+
+    /* A table edited on the sheet: typing writes over a cell and Enter or
+     * Tab keeps it, Tab past the last cell adds a row, rows and columns go
+     * in and out and move, a look goes on the selection and stays with its
+     * cell, a spreadsheet's copy pastes into as many cells as it has, and
+     * every change is one undo step. */
+    testTableEdit() {
+        const region = { type: "table", rows: [["a", "b"], ["1", "2"]] };
+        const e = new TableEdit(region);
+        this.Eq(JSON.stringify(region.columns), "[{},{}]");
+        e.moveTo(1, 1);
+        e.type("4");
+        e.type("2");
+        this.Eq(e.cellText(1, 1), "2", "a draft is not the cell yet");
+        e.backspace();
+        e.type("0");
+        e.tab();
+        this.Eq(e.cellText(1, 1), "40", "Tab keeps it");
+        this.Eq(region.rows.length, 3, "and past the last cell adds a row");
+        this.Eq(e.row + "," + e.column, "2,0");
+        e.begin();
+        e.type("x");
+        e.cancel();
+        this.Eq(e.cellText(2, 0), "", "Escape gives the draft up");
+        /* a column before the second, a row away */
+        e.moveTo(0, 1);
+        e.insertColumns(1, 1);
+        this.Eq(region.rows.map((r) => r.join("|")).join(" / "), "a||b / 1||40 / ||");
+        this.Eq(e.column, 2, "the cursor stays on its cell");
+        e.moveTo(2, 0);
+        this.Check(e.removeRows(), "a row goes");
+        this.Eq(region.rows.length, 2);
+        /* a look on a selection, and it moves with its cells */
+        e.moveTo(0, 0);
+        e.moveTo(1, 0, true);
+        e.setLook("bold");
+        this.Eq(JSON.stringify(region.rows[1][0]), "{\"text\":\"1\",\"bold\":true}");
+        e.setLook("bold");
+        this.Eq(region.rows[1][0], "1", "bold again on bold cells takes it away");
+        e.setLook("background", "#ffeeaa");
+        e.moveTo(0, 0);
+        e.moveTo(0, 2, true);
+        e.moveTo(1, 0);
+        this.Check(e.moveRows(-1), "a row moves up");
+        this.Eq(Tabular.text(region.rows[0][0]), "1");
+        this.Eq(Tabular.look(region.rows[0][0]).background, "#ffeeaa", "its look with it");
+        /* a spreadsheet's copy */
+        e.moveTo(1, 1);
+        e.paste("p\tq\tr\ns\tt\tu\n");
+        this.Eq(region.rows.length, 3, "the table grows to hold it");
+        this.Eq(Tabular.columns(region.rows), 4);
+        this.Eq(region.columns.length, 4);
+        this.Eq(e.copy(), "p\tq\tr\ns\tt\tu", "the pasted block is the selection");
+        /* undo and redo, a step each */
+        this.Check(e.undo(), "undo");
+        this.Eq(region.rows.length, 2, "the paste is undone");
+        this.Check(e.redo(), "redo");
+        this.Eq(region.rows.length, 3);
+        e.moveTo(0, 0);
+        e.moveTo(2, 3, true);
+        this.Check(!e.removeRows() && !e.removeColumns(), "a table keeps one row and one column");
+        e.clear();
+        this.Eq(region.rows.every((r) => r.every((c) => Tabular.text(c) === "")), true, "Delete empties");
+        this.Eq(Tabular.look(region.rows[0][0]).background, "#ffeeaa", "the looks stay");
+    }
+
     testPlotMultiple() {
         const list = Plot.split("sin(x)\ncos(x); x");
         this.Eq(list.map((c) => c.f).join(" | "), "sin(x) | cos(x) | x",

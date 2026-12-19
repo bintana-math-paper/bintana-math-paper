@@ -7400,3 +7400,75 @@ msgstr "vector x"
 
 msgid "y vector"
 msgstr "vector y"
+
+msgid "As its column"
+msgstr "Como su columna"
+
+msgid "Background…"
+msgstr "Fondo…"
+
+msgid "Columns left"
+msgstr "Columnas a la izquierda"
+
+msgid "Columns right"
+msgstr "Columnas a la derecha"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Cut"
+msgstr "Cortar"
+
+msgid "Editing table {0} on the sheet · type in a cell, Enter or F2 to write into it, the menu for rows and columns, Esc when done"
+msgstr "Editando la tabla {0} en la hoja · escriba en una celda, Enter o F2 para escribir dentro, el menú para filas y columnas, Esc al terminar"
+
+msgid "Insert a column to the left"
+msgstr "Insertar una columna a la izquierda"
+
+msgid "Insert a column to the right"
+msgstr "Insertar una columna a la derecha"
+
+msgid "Insert a row above"
+msgstr "Insertar una fila arriba"
+
+msgid "Insert a row below"
+msgstr "Insertar una fila abajo"
+
+msgid "Paste"
+msgstr "Pegar"
+
+msgid "Plain look"
+msgstr "Aspecto sin formato"
+
+msgid "Remove the columns"
+msgstr "Quitar las columnas"
+
+msgid "Remove the rows"
+msgstr "Quitar las filas"
+
+msgid "Rows down"
+msgstr "Filas abajo"
+
+msgid "Rows up"
+msgstr "Filas arriba"
+
+msgid "Table editor"
+msgstr "Editor de la tabla"
+
+msgid "Table name"
+msgstr "Nombre de la tabla"
+
+msgid "Table settings…"
+msgstr "Ajustes de la tabla…"
+
+msgid "The first row names the columns"
+msgstr "La primera fila nombra las columnas"
+
+msgid "With a name the table is part of the paper: the name is the matrix of its numbers, and with the first row naming the columns each column of numbers is a vector by its heading."
+msgstr "Con un nombre la tabla es parte del papel: el nombre es la matriz de sus números y, si la primera fila nombra las columnas, cada columna de números es un vector con su encabezado."
+
+msgid "none: the table is only shown"
+msgstr "ninguno: la tabla solo se muestra"
+
+msgid "{0} is not a name the paper can use."
+msgstr "{0} no es un nombre que el papel pueda usar."

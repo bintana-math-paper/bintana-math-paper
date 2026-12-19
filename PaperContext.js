@@ -572,8 +572,8 @@ export class PaperContext {
         const names = new Set();
         if (!form.file.document)
             return names;
-        for (const region of form.file.document.regions) {
-            if (region.type !== "math" || !region.source)
+        for (const region of Engine.definers(form.file.document)) {
+            if (!region.source)
                 continue;
             let definition = null;
             try {
@@ -996,6 +996,69 @@ export class PaperContext {
     static MnuCtxSubscript_Click(form) { form.MnuFormatSubscript_Click(); }
     static MnuCtxBullets_Click(form) { form.MnuFormatList_Click(); }
     static MnuCtxNumbers_Click(form) { form.MnuFormatNumbers_Click(); }
+    /* ----------------------------------------------- a table being edited
+     * The menu a secondary click on a table opens while it is edited: rows,
+     * columns, the selected cells' look, the clipboard and the settings.
+     * Each item calls the table's view (`TableRegion`). */
+    static openTableMenu(form, x, y) {
+        const edit = form.session.edit;
+        if (!edit || !edit.table)
+            return;
+        const items = [
+            { name: "MnuTblRowAbove", text: Locale.Text("Insert a row above") },
+            { name: "MnuTblRowBelow", text: Locale.Text("Insert a row below") },
+            { name: "MnuTblColumnLeft", text: Locale.Text("Insert a column to the left") },
+            { name: "MnuTblColumnRight", text: Locale.Text("Insert a column to the right") },
+            { separator: true },
+            { name: "MnuTblRemoveRows", text: Locale.Text("Remove the rows") },
+            { name: "MnuTblRemoveColumns", text: Locale.Text("Remove the columns") },
+            { name: "MnuTblMove", text: Locale.Text("Move"), children: [
+                { name: "MnuTblRowsUp", text: Locale.Text("Rows up") },
+                { name: "MnuTblRowsDown", text: Locale.Text("Rows down") },
+                { name: "MnuTblColumnsLeft", text: Locale.Text("Columns left") },
+                { name: "MnuTblColumnsRight", text: Locale.Text("Columns right") }
+            ] },
+            { separator: true },
+            { name: "MnuTblBold", text: Locale.Text("Bold") },
+            { name: "MnuTblItalic", text: Locale.Text("Italic") },
+            { name: "MnuTblAlign", text: Locale.Text("Align"), children: [
+                { name: "MnuTblAlignLeft", text: Locale.Text("Left") },
+                { name: "MnuTblAlignCenter", text: Locale.Text("Center") },
+                { name: "MnuTblAlignRight", text: Locale.Text("Right") },
+                { name: "MnuTblAlignColumn", text: Locale.Text("As its column") }
+            ] },
+            { name: "MnuTblColor", text: Locale.Text("Text color…") },
+            { name: "MnuTblBackground", text: Locale.Text("Background…") },
+            { name: "MnuTblPlain", text: Locale.Text("Plain look") },
+            { separator: true },
+            { name: "MnuTblCut", text: Locale.Text("Cut") },
+            { name: "MnuTblCopy", text: Locale.Text("Copy") },
+            { name: "MnuTblPaste", text: Locale.Text("Paste") },
+            { separator: true },
+            { name: "MnuTblSettings", text: Locale.Text("Table settings…") }
+        ];
+        edit.host.Menu = items;
+        edit.host.PopupMenu(x, y);
+    }
+
+    /* A command on the table being edited, by its view's method. */
+    static tableCommand(form, action) {
+        const edit = form.session.edit;
+        if (edit && edit.table)
+            action(edit.view);
+    }
+
+    static tableColor(form, key, title) {
+        const edit = form.session.edit;
+        if (!edit || !edit.table || !edit.view.edit)
+            return;
+        const e = edit.view.edit;
+        const current = Tabular.look(e.rows[e.row][e.column])[key] || "";
+        Dialog.Color(title, { Current: current }, (value) => {
+            PaperContext.tableCommand(form, (view) => view.look(key, Rich.color(value)));
+        });
+    }
+
     static MnuCtxColor_Click(form) { form.MnuFormatColor_Click(); }
     static MnuCtxHighlight_Click(form) { form.MnuFormatHighlight_Click(); }
     static MnuCtxNoColor_Click(form) { form.MnuFormatNoColor_Click(); }

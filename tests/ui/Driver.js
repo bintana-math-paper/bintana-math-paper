@@ -3118,23 +3118,20 @@ function* phaseRegions(form) {
         yield;
     }
 
-    /* Insert > Table owns its settings dialog once, not twice. */
+    /* Insert > Table opens the table on the sheet, no dialog. */
     const tablePath = scratchPath("table-dialog.mpaper");
     form.newDocument(makeDocument("Table dialog test", []), tablePath);
     yield;
     form.MnuInsertTable.Click();
-    let tableDlg = yield* nextForm(form);
-    check("Insert > Table opens its settings dialog",
-          !!tableDlg && tableDlg.Text === "Table settings",
-          tableDlg ? tableDlg.Text : "no active form");
-    if (tableDlg) {
-        tableDlg.BtnCancel.Click();
-        yield* backTo(form);
-    }
-    yield;
-    check("and only one dialog is left open",
-          Application.ActiveForm() === form,
+    yield* until(() => !!form.session.edit && form.session.edit.table, 100);
+    check("Insert > Table edits the new table on the sheet",
+          !!form.session.edit && form.session.edit.table, form.Status.Text);
+    check("and opens no dialog", Application.ActiveForm() === form,
           Application.ActiveForm() ? Application.ActiveForm().Text : "none");
+    if (form.session.edit) {
+        form.finishSheetEdit();
+        yield;
+    }
     const newTable = form.file.document.regions.find((r) => r.type === "table");
     check("a new table starts with English column headers",
           !!newTable && newTable.rows[0][0] === "Column 1" &&
@@ -4340,8 +4337,72 @@ const phases = [
     ["homeEnd", phaseHomeEnd],
     ["units", phaseUnits],
     ["plot2d", phasePlot2d],
-    ["plot3dKinds", phasePlot3dKinds]
+    ["plot3dKinds", phasePlot3dKinds],
+    ["table", phaseTable]
 ];
+
+/* A table is edited where it prints: a double click opens it, typing writes
+ * over a cell and Tab moves on (past the last cell a new row), the menu
+ * inserts and removes rows and columns and gives the selection a look, and
+ * the settings give it a name the paper then uses. */
+function* phaseTable(form) {
+    const path = scratchPath("table.mpaper");
+    form.newDocument(makeDocument("Table test", [
+        { type: "table", rows: [["t", "v"], ["0", "1"]], header: true,
+          page: 1, x: 48, y: 120, width: 300, height: 60 },
+        { type: "math", source: "mean(v) =", page: 1, x: 48, y: 300, width: 200, height: 30 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "table");
+    form.startSheetEdit(index);
+    yield;
+    const edit = form.session.edit;
+    check("a table opens on the sheet", !!edit && edit.table, form.Status.Text);
+    if (!edit || !edit.table) return;
+    const view = edit.view;
+    const key = (k, shift) => view.TableCanvas_KeyPress(k, false, !!shift, false);
+    const region = () => form.file.document.regions[index];
+    key("Down");
+    key("Right");
+    view.TableCanvas_TextInput("3");
+    eq("typing writes over the cell, as a draft", region().rows[1][1], "1");
+    key("Tab");
+    eq("Tab keeps it", region().rows[1][1], "3");
+    eq("and past the last cell adds a row", region().rows.length, 3);
+    view.TableCanvas_TextInput("1");
+    key("Tab");
+    view.TableCanvas_TextInput("5");
+    key("Return");
+    eq("Enter keeps it too", JSON.stringify(region().rows), JSON.stringify([["t", "v"], ["0", "3"], ["1", "5"]]));
+    /* the menu: a column to the right, a look, a row away */
+    view.edit.moveTo(0, 1);
+    form.MnuTblColumnRight_Click();
+    eq("a column is inserted to the right", region().rows[0].length, 3);
+    view.TableCanvas_TextInput("note");
+    key("Return");
+    view.edit.moveTo(1, 0);
+    view.edit.moveTo(2, 1, true);
+    form.MnuTblBold_Click();
+    check("the selection is bold", Tabular.look(region().rows[2][1]).bold === true,
+          JSON.stringify(region().rows[2]));
+    view.TableCanvas_KeyPress("z", true, false, false);
+    check("Ctrl+Z takes the look back", Tabular.look(region().rows[2][1]).bold !== true,
+          JSON.stringify(region().rows[2]));
+    view.edit.moveTo(1, 2);
+    form.MnuTblRemoveColumns_Click();
+    eq("the column goes", region().rows[0].length, 2);
+    key("Escape");
+    yield;
+    check("Escape ends the edit", !form.session.edit, "still editing");
+    /* a name makes it part of the paper */
+    region().name = "lab";
+    form.recalculate();
+    yield;
+    const mean = () => form.file.document.regions[regionIndex(form, "math", "mean(v) =")];
+    yield* until(() => !form.runner.passJob, 300);
+    yield* until(() => mean().result === "4", 100);
+    eq("its column is a vector of the paper", mean().result, "4");
+}
 
 /* A surface is an equation, X(u, v) or a body, each kind its own fields:
  * a whole parametric line written as the equation is split, the kind keeps

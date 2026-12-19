@@ -25,6 +25,7 @@
     "TextFlow.js",
     "Data.js",
     "Tabular.js",
+    "TableEdit.js",
     "RegionSelection.js",
     "History.js",
     "SheetViews.js",

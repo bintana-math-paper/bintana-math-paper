@@ -3,8 +3,8 @@
   "class": "TableForm",
   "properties": {
     "Text": "Table settings",
-    "Width": 620,
-    "Height": 560,
+    "Width": 520,
+    "Height": 360,
     "Resizable": false,
     "Arrangement": "Vertical",
     "Padding": 20,
@@ -12,53 +12,55 @@
   },
   "children": [
     {
-      "type": "Label",
-      "name": "LblRows",
+      "type": "Grid",
+      "name": "Fields",
       "properties": {
-        "Text": "Rows",
-        "VAlign": "Center",
-        "Style": "heading",
-        "HAlign": "Start"
-      }
-    },
-    {
-      "type": "TextEditor",
-      "name": "RowsText",
-      "properties": {
-        "Wrap": false,
-        "Font": "Monospace 11",
-        "AccessibleName": "Table rows",
-        "Style": "frame",
-        "HExpand": true,
-        "VExpand": true
-      }
-    },
-    {
-      "type": "Label",
-      "name": "LblRowsHint",
-      "properties": {
-        "Text": "One row per line; separate the cells with |  (for example: Name | Mass | Speed)",
-        "Style": "dim-label",
-        "Wrap": true,
-        "HAlign": "Fill",
+        "Columns": 2,
+        "RowSpacing": 10,
+        "ColumnSpacing": 12,
         "HExpand": true
-      }
-    },
-    {
-      "type": "Panel",
-      "name": "Options",
-      "properties": {
-        "Arrangement": "Horizontal",
-        "Spacing": 12,
-        "HAlign": "Fill"
       },
       "children": [
+        {
+          "type": "Label",
+          "name": "LblName",
+          "properties": {
+            "Text": "Name",
+            "VAlign": "Center",
+            "Width": 110
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "TxtName",
+          "properties": {
+            "Placeholder": "none: the table is only shown",
+            "HExpand": true,
+            "AccessibleName": "Table name"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblSpacer",
+          "properties": {
+            "Text": "",
+            "Width": 110
+          }
+        },
         {
           "type": "CheckButton",
           "name": "Header",
           "properties": {
-            "Text": "Header row",
+            "Text": "The first row names the columns",
             "AccessibleName": "Header row"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblSpacer2",
+          "properties": {
+            "Text": "",
+            "Width": 110
           }
         },
         {
@@ -74,7 +76,8 @@
           "name": "LblAlign",
           "properties": {
             "Text": "Align",
-            "VAlign": "Center"
+            "VAlign": "Center",
+            "Width": 110
           }
         },
         {
@@ -87,7 +90,8 @@
               "Right"
             ],
             "Index": 0,
-            "AccessibleName": "Table alignment"
+            "AccessibleName": "Table alignment",
+            "HExpand": true
           }
         },
         {
@@ -95,7 +99,8 @@
           "name": "LblStyle",
           "properties": {
             "Text": "Style",
-            "VAlign": "Center"
+            "VAlign": "Center",
+            "Width": 110
           }
         },
         {
@@ -106,10 +111,41 @@
               "Body"
             ],
             "Index": 0,
-            "AccessibleName": "Table text style"
+            "AccessibleName": "Table text style",
+            "HExpand": true
           }
         }
       ]
+    },
+    {
+      "type": "Label",
+      "name": "LblNameHint",
+      "properties": {
+        "Text": "With a name the table is part of the paper: the name is the matrix of its numbers, and with the first row naming the columns each column of numbers is a vector by its heading.",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblProblem",
+      "properties": {
+        "Text": "",
+        "Style": "error",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true,
+        "Visible": false
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Room",
+      "properties": {
+        "VExpand": true
+      }
     },
     {
       "type": "Panel",

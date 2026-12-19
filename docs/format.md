@@ -564,19 +564,33 @@ syntax as `source`.  `[1, 2; 3, 4]` and `1, 2\n3, 4` are the same matrix.
 
 ### `table`
 
-A grid of plain text cells.
+A grid of raw cells, edited on the sheet.
+
+```json
+{
+  "type": "table",
+  "name": "lab",
+  "header": true,
+  "rows": [["t", "x"], ["0", "0"], ["1", { "text": "1.1", "bold": true }]],
+  "columns": [{ "align": "right" }, { "width": 60 }]
+}
+```
 
 | field | type | default | meaning |
 |---|---|---|---|
-| `rows` | array | `[]` | array of rows; each row is an array of strings |
-| `header` | boolean | `false` | draw the first row as a header |
-| `align` | string | `"left"` | `left`, `center` or `right` |
+| `rows` | array | `[]` | the rows, each as long as the widest (a shorter one is padded with empty cells); a cell is its text, or `{ text, bold, italic, color, background, align }` when it has a look of its own, which goes with it when rows or columns move |
+| `columns` | array | one `{}` a column | each column's `align` (`left`, `center`, `right`) and `width` in points (none fits the text) |
+| `header` | boolean | `false` | the first row names the columns, drawn bold |
+| `name` | string | absent | a name of the paper: the table is the matrix of its cells below the heading when every one is a number, and with `header` each column whose cells are all numbers is a vector named by its heading |
+| `align` | string | `"left"` | the alignment of a cell that says none and whose column says none |
 | `border` | boolean | `true` | draw the grid lines |
 | `style` | string | `"body"` | a name from `textStyles` |
 
-Cells are plain text; numbers are stored as strings too.  A cell may contain
-Unicode symbols (`₂`, `∞`, `≥`, ...), but not a typeset formula: use an
-`align` block or a math region when the table must contain live math.
+Cells are kept as written: a number is its text (`1,5` reads as 1.5 when the
+table is used), and a unit is a cell like any other, so a column of units is
+one more column.  A heading that is no name of the paper (`2x`, `v (m/s)`)
+defines nothing; a name the table defines and a math region defines again is
+a redefinition, as two math regions would be.
 
 ### `image`
 

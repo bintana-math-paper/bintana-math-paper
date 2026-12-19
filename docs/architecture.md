@@ -12,7 +12,7 @@ PaperForm
   ├── DataRegion      CSV table + summary
   ├── MatrixRegion    matrix + one operation
   ├── TableRegion     a grid of text cells
-  ├── TableForm       edit a table's rows, header, alignment and style
+  ├── TableForm       a table's name, header, borders, alignment and style
   ├── RegionFormatForm  borders and background fill of selected regions
   ├── ImageRegion     a base64 picture
   ├── ImageForm       crop and display size of an image
@@ -293,12 +293,19 @@ recomputes both.
 
 ### `Tabular.js`
 
-`Tabular.rows` validates a table region's array of string rows; `columns`
-answers the widest row.  `Tabular.height` is the flow height from the text
-style's line height, and `Tabular.draw` paints the grid lines and the cells in
-page points or canvas units.  A header row is bold, the alignment is the
-region's, and column widths grow to the region's width or shrink to fit it.
-The `table` region keeps only `rows`, `header`, `align`, `border` and `style`;
+`Tabular.value` is a table region as it is kept: every row as long as the
+widest, a cell its text or `{ text, … }` with its look (`Tabular.text`,
+`Tabular.look`, `cellValue`), a `columns` entry per column, and a `name` only
+when it is one the paper can use (`nameOk`).  `Tabular.definitions` is what
+a named table defines -- each all-number column as `heading := [a; b; …]`,
+the table as `name := [ … ]` -- which `Engine.definers` hands the pass as
+math regions of the table's own (their first error is the table's).
+`Tabular.layout` measures the columns (a column's own width, the rest
+sharing the region's), the rows and the fonts; `draw` paints backgrounds,
+grid lines and cells with it, and the editor finds a cell with `cellAt` and
+`cellBox`.  `Tabular.height` is the flow height from the text style's line
+height.  A header row is bold.
+The `table` region keeps `rows`, `columns`, `header`, `name`, `align`, `border` and `style`;
 a table added from the menu starts with localized *Column 1* / *Column 2*
 headers.
 the sheet and the PDF call the same draw.
@@ -2412,8 +2419,14 @@ starts a call.
 `SolveRegion` owns equations, variables, guess, bounds, weights and the result
 label.  `OdeRegion` owns the right-hand side(s), x0/y0/x1/steps/tolerance/event,
 the result, the recorded-event lines and a curve canvas.  `TextRegion` and `PlotRegion` remain small.
-`TableRegion` is a header and a hidden view; the sheet and the PDF draw the
-grid with `Tabular`, and the cells are written in the region's `rows`.
+`TableRegion` is the table edited on the sheet, as `TextRegion` is prose: a
+canvas the region's size at the sheet's scale that draws with `Tabular.draw`
+and adds the selection, the current cell and the caret of the cell being
+written; `TableEdit` (in `lib/mathpaper`) is the editing -- the current cell
+and its anchor, the draft and its caret, rows, columns, looks, a
+spreadsheet's clipboard and an undo step per change -- writing into the
+region itself.  A secondary click opens `PaperContext.openTableMenu`, whose
+`MnuTbl…` items call the view's commands.
 `ImageRegion` is the same kind of hidden view for `Raster`; `ImageForm` edits
 the crop, display rectangle and alternative text, and **Insert > Image…**
 stores the file as base64 and opens it.  The image context menu's **Crop…**, **Region > Crop image…** or the `C`
@@ -2421,9 +2434,8 @@ key sets `PaperForm.sheetCrop`; `PageCanvas` draws the box with eight handles an
 `PageCanvas_MouseMove` resizes or moves it.  **Enter** maps it into the current
 source crop and makes the box the region's rectangle, so the picture keeps
 its place and scale and only the box remains.  Esc cancels.
-`TableForm` edits them one line per row with `|` between cells, plus header,
-alignment and style; the dialog updates the region and the paper re-measures
-it.  `RegionFormatForm` edits the selected region's (or regions') `frame`
+`TableForm` edits what belongs to the whole table: its name (refused when
+it is no name of the paper), the header row, borders, alignment and style.  `RegionFormatForm` edits the selected region's (or regions') `frame`
 and reusable frame style with a live preview: a checkbox, width and colour for
 each side, an optional background fill, padding, presets and a frame style
 list with **Save style** / **Delete**.  `PaperContext.openRegionFrameDialog`

@@ -1,11 +1,11 @@
 /*
- * TableForm -- edit a table region's rows, header, alignment and style.
+ * TableForm -- a table region's settings: its name, whether the first row
+ * names the columns, borders, alignment and text style.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * One line in the editor is one row; cells are separated by `|`.  The
- * region keeps `rows` as an array of string arrays, so a table can also be
- * written directly in the document.
+ * The cells are edited on the sheet (`TableRegion`); this is what belongs
+ * to the whole table.
  */
 "use strict";
 
@@ -19,18 +19,17 @@ export class TableForm extends Form {
         dlg.Modal = true;
         dlg.fill(region, textStyles);
         dlg.Show();
-        dlg.RowsText.SetFocus();
+        dlg.TxtName.SetFocus();
         return dlg;
     }
 
     fill(region, textStyles) {
-        const rows = region.rows || [];
-        this.RowsText.Text = rows.map((row) => row.join(" | ")).join("\n");
+        this.TxtName.Text = region.name || "";
         this.Header.Active = region.header === true;
         this.Borders.Active = region.border !== false;
 
         this.alignNames = ["left", "center", "right"];
-        this.AlignList.Items = ["Left", "Center", "Right"];
+        this.AlignList.Items = [Locale.Text("Left"), Locale.Text("Center"), Locale.Text("Right")];
         let align = this.alignNames.indexOf(region.align);
         this.AlignList.Index = align < 0 ? 0 : align;
 
@@ -44,14 +43,17 @@ export class TableForm extends Form {
     BtnOk_Click() {
         if (!this.region)
             return;
-        const lines = String(this.RowsText.Text || "").split("\n");
-        const rows = [];
-        for (let i = 0; i < lines.length; i++) {
-            if (!lines[i].length)
-                continue;
-            rows.push(lines[i].split("|").map((cell) => cell.trim()));
+        const name = String(this.TxtName.Text || "").trim();
+        if (name && !Tabular.nameOk(name)) {
+            this.LblProblem.Text = Locale.Text("{0} is not a name the paper can use.", name);
+            this.LblProblem.Visible = true;
+            this.TxtName.SetFocus();
+            return;
         }
-        this.region.rows = rows;
+        if (name)
+            this.region.name = name;
+        else
+            delete this.region.name;
         this.region.header = this.Header.Active === true;
         this.region.border = this.Borders.Active === true;
         this.region.align = this.alignNames[this.AlignList.Index] || "left";
@@ -59,6 +61,10 @@ export class TableForm extends Form {
         if (this.onChanged)
             this.onChanged();
         this.Close();
+    }
+
+    TxtName_Change() {
+        this.LblProblem.Visible = false;
     }
 
     BtnCancel_Click() {

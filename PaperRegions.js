@@ -67,7 +67,7 @@ export class PaperRegions {
         form.pageSelection = index;
         form.renderPageView();
         form.revealRegion(index);
-        if ((data.type === "math" || data.type === "text") && index >= 0)
+        if ((data.type === "math" || data.type === "text" || data.type === "table") && index >= 0)
             Timer.After(0, () => form.startSheetEdit(index));
         else if (data.type === "plot" && index >= 0)
             Timer.After(0, () => form.openRegionSettings(index));

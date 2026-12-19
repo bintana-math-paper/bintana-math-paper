@@ -275,7 +275,7 @@ export class SheetInput {
         }
         if (region.type === "separator" || region.type === "pagebreak")
             return;
-        if (region.type === "math" || region.type === "text") {
+        if (region.type === "math" || region.type === "text" || region.type === "table") {
             form.startSheetEdit(hit.index, false, form.sheetPoint(x, y));
         } else {
             form.pageSelection = hit.index;

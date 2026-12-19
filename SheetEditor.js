@@ -169,7 +169,8 @@ export class SheetEditor {
         if (view.stale)
             form.presentView(view);
         const text = region.type === "text";
-        if (!text && region.type !== "math")
+        const table = region.type === "table";
+        if (!text && !table && region.type !== "math")
             return;
 
         /* Text and formula editors draw at the sheet's zoom, so what is
@@ -186,7 +187,15 @@ export class SheetEditor {
         view.HAlign = "Fill";
         view.HExpand = true;
         view.Header.Visible = false;
-        if (text) {
+        if (table) {
+            /* the canvas is the table, at the sheet's scale
+             * (`placeSheetEditor`) */
+            view.TableCanvas.VExpand = true;
+            view.zoom = form.sheetZoom();
+            view.textStyles = form.file.document.textStyles;
+            view.Load(region);
+            view.startEditing();
+        } else if (text) {
             /* The form asks for 84 pixels; on the sheet `placeSheetEditor`
              * makes the canvas exactly the region, as tall as its text. */
             view.TextCanvas.VExpand = true;
@@ -252,10 +261,14 @@ export class SheetEditor {
         }
 
         form.session.edit = { index: index, host: host, view: view, text: text,
-                           ring: ring, box: null };
+                           table: table, ring: ring, box: null };
         form.updateSelectionInfo();
         view.onBareEscape = () => form.finishSheetEdit();
-        if (!text) {
+        if (table) {
+            view.onChange = () => { form.file.dirty = true; };
+            view.onResize = () => form.placeSheetEditor();
+            view.onContextMenu = (x, y) => form.openTableMenu(x, y);
+        } else if (!text) {
             view.onCommit = () => form.commitSheetEdit();
             view.onToText = () => form.mathToText(index);
         } else {
@@ -287,6 +300,12 @@ export class SheetEditor {
             view.caretToEnd();
         else if (text && point && point.page === geometry.page)
             view.caretAtPoint(point.x - geometry.x, point.y - geometry.y);
+        if (table) {
+            form.Status.Text = Locale.Text(
+                "Editing table {0} on the sheet · type in a cell, Enter or F2 to write into it, the menu for rows and columns, Esc when done",
+                index + 1);
+            return;
+        }
         const linear = !text && view.mode === "text";
         const hint = linear
             ? Locale.Text("linear source, Enter or click away when done")
@@ -496,7 +515,18 @@ export class SheetEditor {
         const y0 = size.pad + (geometry.page - 1) *
                              (size.height * zoom + size.gap);
         const edit = form.session.edit;
-        if (edit.text) {
+        if (edit.table) {
+            const tall = Math.max(edit.view.contentHeight(), 12);
+            const width = Math.round(geometry.width * zoom) + 3;
+            const height = Math.round(tall * zoom) + 2;
+            edit.view.zoom = zoom;
+            edit.view.TableCanvas.Height = height;
+            edit.host.X = Math.round(x0 + geometry.x * zoom);
+            edit.host.Y = Math.round(y0 + geometry.y * zoom);
+            edit.host.Width = width;
+            edit.host.Height = height;
+            edit.view.TableCanvas.Redraw();
+        } else if (edit.text) {
             /* The canvas is the region itself: it draws the paragraph with the
              * page's code at the sheet's scale, so it sits exactly where the
              * region prints, as tall as its text, and three pixels wider so
@@ -538,7 +568,7 @@ export class SheetEditor {
         /* A paragraph grows as it is typed, before the sheet re-measures it:
          * the box follows the editor, which is taller than the region's old
          * height. */
-        if (edit.text)
+        if (edit.text || edit.table)
             rect.height = Math.max(rect.height, edit.host.Height - 2);
         const box = form.selectionBox(rect);
         edit.box = box;
@@ -695,6 +725,8 @@ export class SheetEditor {
                 edit.view.onTextEdit = null;
             edit.view.stopEditing();
         }
+        if (edit.table)
+            edit.view.stopEditing();
         form.session.edit = null;
         edit.view.onBareEscape = null;
         edit.view.Remove();
@@ -713,8 +745,8 @@ export class SheetEditor {
         form.pageSelection = edit.index;
         form.updateSelectionInfo();
         form.PageCanvas.Redraw();
-        form.commit(edit.view.data && edit.view.data.type === "text"
-                    ? "Edit text" : "Edit a region");
+        form.commit(edit.view.data && edit.view.data.type === "text" ? "Edit text"
+                    : edit.table ? "Edit a table" : "Edit a region");
         form.Status.Text = Locale.Text("Region {0} back on the sheet",
                                        edit.index + 1);
         form.PageCanvas.SetFocus();
