@@ -582,7 +582,11 @@ solve-block and symbolic diagnostics are still being translated.  The
   written, `0 s, 0.5 s..2 s`).  A formula that uses a range is worked out
   once per value and answers the column, so `f(x) =` is a table of values,
   `[x, f(x)] =` a two-column table, and `y := x^2` is a range of its own.
-  Ranges in one formula run together and must have the same length.  An
+  Ranges in one formula run together and must have the same length.  On a
+  vector, `+`, `−`, a number's `*` and the functions are cell by cell, and
+  so are `/` and `^`, which have no other meaning there (`1 ∕ v`, `v ∕ w`,
+  `v^2`, `2^v`); `v*w` is the matrix product, and a square matrix's power
+  is the matrix power.  An
   index and a function of vectors take the whole column: `x[2]`,
   `mean(x^2)`, `max(x)`, `dimension(x)`.  At most 10,000 values; a long
   table draws its first 12 rows, `⋮` and its last (copying the result

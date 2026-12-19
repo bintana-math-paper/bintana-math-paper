@@ -4206,6 +4206,12 @@
       "linear": "[11.91 11.55197572 12.26802428 11.41531837 12.40468163]",
       "source": "polyfitband(x, y, 1, 6) ="
     },
+    "templates/data.mpaper#17": {
+      "result": "[−0.06; 0.07; −0.1; 0.23; −0.14]",
+      "error": "",
+      "linear": "[-0.06; 0.07; -0.1; 0.23; -0.14]",
+      "source": "r := y - f(x)"
+    },
     "templates/ode.mpaper#2": {
       "result": "y(2) = 0.1353352979",
       "error": "",

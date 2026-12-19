@@ -831,9 +831,8 @@ more column, not a row of its own.
   `mean`/`stdev`/`median`, `polyfit` with its errors and band, and a 2D plot
   of the points and the line.  An element of a paper's vector (`c[2]`)
   compiles, so a fit is a plot's function.
-- Not carried over: the histogram, the box plot and the residual chart (a
-  2D plot kind each, when asked), a multi-series palette, and CSV/Excel
-  export of a table.
+- Done: `/` and `^` on a vector are cell by cell (`testVectorCells`), so
+  the residuals are `y - f(x)`, a plot's points.
 
 **Acceptance:** the data template rebuilt with a table, `polyfit` and a plot
 says what the data region said.  (Holds.)

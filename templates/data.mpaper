@@ -20,6 +20,11 @@
     { "type": "math", "source": "polyfitband(x, y, 1, 6) =" },
     { "type": "plot", "xmin": 0, "xmax": 6, "legend": "top-left", "xlabel": "x", "ylabel": "y",
       "curves": [{ "kind": "points", "x": "x", "y": "y", "joined": false, "name": "lab" },
-                 { "kind": "function", "f": "f(x)", "name": "fit" }] }
+                 { "kind": "function", "f": "f(x)", "name": "fit" }] },
+    { "type": "text", "source": "The residuals, what the line leaves of each point:" },
+    { "type": "math", "source": "r := y - f(x)" },
+    { "type": "plot", "xmin": 0, "xmax": 6, "xlabel": "x", "ylabel": "y − f(x)",
+      "curves": [{ "kind": "points", "x": "x", "y": "r", "joined": false },
+                 { "kind": "function", "f": "0" }] }
   ]
 }

@@ -11891,6 +11891,27 @@ class MathPaperTest extends Test {
                 "[0.09,2.06,4.03]", "the fit as a plot's function");
     }
 
+    /* ^ and / on a vector are cell by cell (it has no other meaning), so
+     * a fit's residuals are y − f(x); a square matrix's power stays one. */
+    testVectorCells() {
+        const document = this.doc();
+        for (const source of ["x := [1; 2; 3; 4]", "x^2 =", "1 / x =", "x / x =", "2^x =",
+                              "[1 m; 2 m]^2 =", "M := [1, 2; 3, 4]", "M^2 =",
+                              "y := [2; 4.1; 5.9; 8.2]", "c := polyfit(x, y, 1)",
+                              "f(t) := c[1] + c[2] t", "y - f(x) =", "x / [1; 2] ="])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const r = document.regions;
+        this.Eq(r[1].result, "[1; 4; 9; 16]");
+        this.Eq(r[2].result, "[1; 0.5; 0.3333333333; 0.25]");
+        this.Eq(r[3].result, "[1; 1; 1; 1]");
+        this.Eq(r[4].result, "[2; 4; 8; 16]");
+        this.Eq(r[5].result, "[(1 m²); (4 m²)]");
+        this.Eq(r[7].result, "[7  10; 15  22]", "a square matrix's power");
+        this.Eq(r[11].result, "[0.01; 0.07; −0.17; 0.09]", "the residuals");
+        this.Check(r[12].error !== "", "vectors of different sizes");
+    }
+
     testImportRaw() {
         const csv = Data.records('t;x;note\n0;1,5;"a; b"\n1;2,5\n\n');
         this.Eq(csv.separator, ";");

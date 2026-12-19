@@ -467,7 +467,9 @@ class NumericTest extends Test {
         this.Check(third.approximate, "a rounded element marks the matrix ≈");
         this.Eq(third.ast.type, "matrix");
         /* what it does not read is the calculator's, not an error of its own */
-        for (const source of ["inverse([1, 2; 2, 4])", "[1, 2] * [3, 4]", "2 / [2, 4]",
+        /* a number over a vector is cell by cell */
+        this.Eq(this.value("2 / [2, 4]").text, "[1  0.5]");
+        for (const source of ["inverse([1, 2; 2, 4])", "[1, 2] * [3, 4]", "2 / [1, 2; 3, 4]",
                               "[1, 2; 3, 4] + [1, 2]", "det([2 m, 0; 0, 4 m])",
                               "[1, 2; 3, 4] to cm", "dimension([1, 2; 3, 4])"])
             this.refuses(source, "unsupported");
