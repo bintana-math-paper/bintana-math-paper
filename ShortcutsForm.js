@@ -25,7 +25,7 @@ export class ShortcutsForm extends Form {
                 ["Double-click", Locale.Text("Edit a region where it is")],
                 ["Right-click", Locale.Text("The region's menu: source, LaTeX, MathML, page, result")],
                 ["Drag", Locale.Text("Move a region; a handle on an edge or corner resizes it")],
-                ["Ctrl (while dragging)", Locale.Text("Move or resize without being drawn to margins and regions")],
+                ["Ctrl+drag", Locale.Text("Move or resize without being drawn to margins and regions")],
                 ["Shift+drag", Locale.Text("Move along one axis; resize an image freely, a plot in proportion")],
                 ["Shift+click", Locale.Text("Add a region to the selection")],
                 ["C", Locale.Text("Crop the selected image")],

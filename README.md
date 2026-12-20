@@ -311,7 +311,7 @@ solve-block and symbolic diagnostics are still being translated.  The
   regions' left and right edges, to the tops of those beside it and to the
   places just above or below those in its column, to the squared paper's
   lines, to custom page guides and to the baseline grid when shown; a dashed
-  guide shows the line it met, and **Ctrl**, pressed while dragging, moves freely (**Shift** keeps the move on one axis).  A framed region
+  guide shows the line it met, and **Ctrl**, held before or during the drag, moves freely (a Ctrl+click that does not move still opens the settings) (**Shift** keeps the move on one axis).  A framed region
   snaps by its visible outer edge (frame padding plus half the border's
   stroke width), so the border meets the guide instead of protruding past
   it; resizing any edge snaps it the same way to its margin, the other

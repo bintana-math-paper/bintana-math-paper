@@ -1167,6 +1167,31 @@ function* phaseImageResize(form) {
     check("Ctrl resizes past the guide with no snap",
           Math.abs(region.x + region.width - 338) < 1.5,
           region.width + "x" + region.height);
+    /* Ctrl held from the press: a click opens the settings, a drag moves
+     * the image with no snap */
+    reset();
+    form.file.document.guides = [{ axis: "x", at: 130 }];
+    yield;
+    const rect = form.sheetRect(at);
+    const px = rect.x + rect.width / 2, py = rect.y + rect.height / 2;
+    form.PageCanvas_MouseDown(px, py, 1, true, false);
+    form.PageCanvas_MouseMove(px + 27 * zoom, py, 1, true, false);
+    form.PageCanvas_MouseUp(px + 27 * zoom, py, 1, true, false);
+    yield;
+    check("Ctrl pressed before a drag moves with no snap and opens nothing",
+          Math.abs(region.x - 127) < 1.5 && !form.activeForm,
+          String(region.x));
+    reset();
+    yield;
+    form.PageCanvas_MouseDown(px, py, 1, true, false);
+    form.PageCanvas_MouseUp(px, py, 1, true, false);
+    const settings = yield* nextForm(form);
+    check("Ctrl+click without moving still opens the settings",
+          !!settings, "no dialog");
+    if (settings) {
+        settings.BtnCancel.Click();
+        yield* backTo(form);
+    }
 }
 
 function* phaseFrame(form) {

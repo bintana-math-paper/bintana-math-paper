@@ -32,9 +32,6 @@ msgstr " · doble clic para editar"
 msgid " · modified"
 msgstr " · modificado"
 
-msgid " · opening settings"
-msgstr " · abriendo ajustes"
-
 msgid " · protected"
 msgstr " · protegida"
 

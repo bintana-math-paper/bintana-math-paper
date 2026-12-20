@@ -165,8 +165,7 @@ export class SheetInput {
             : "";
         const suffix = picked && picked.locked === true
             ? Locale.Text(" · protected")
-            : ctrl ? Locale.Text(" · opening settings")
-              : problem ? " · " + problem
+            : problem ? " · " + problem
               : separator ? ""
               : pagebreak ? Locale.Text(" · Delete removes the empty page")
               : Locale.Text(" · double-click to edit") +
@@ -207,10 +206,8 @@ export class SheetInput {
             return;
         }
 
-        if (ctrl) {
-            form.openRegionSettings(hit.index);
-            return;
-        }
+        /* Ctrl+click opens the settings when the press ends where it began;
+         * pressed first and dragged, the same Ctrl moves it with no snap. */
         form.flushEdits();
         const group = [];
         for (const index of form.selectedIndices()) {
@@ -236,7 +233,8 @@ export class SheetInput {
             page: hit.geometry.page,
             least: form.regionLeastWidth(form.file.document.regions[hit.index],
                                          hit.geometry.width),
-            moved: false
+            moved: false,
+            settingsOnClick: ctrl === true
         };
     }
 
@@ -663,8 +661,11 @@ export class SheetInput {
         if (form.session.drag) {
             const drag = form.session.drag;
             form.session.drag = null;
-            if (!drag.moved)
+            if (!drag.moved) {
+                if (drag.settingsOnClick)
+                    form.openRegionSettings(drag.index);
                 return;
+            }
             form.fitSheetGeometry();
             form.renderPageView();
             form.commit("Move a region");
