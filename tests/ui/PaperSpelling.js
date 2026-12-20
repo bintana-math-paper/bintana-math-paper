@@ -1,0 +1,1 @@
+../../PaperSpelling.js

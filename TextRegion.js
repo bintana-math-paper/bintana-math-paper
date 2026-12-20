@@ -214,7 +214,7 @@ class TextRegion extends Component {
                 to = Math.min(to, this.flowEnd) - this.flowStart;
             }
             if (to > from) {
-                const boxes = Pdf.textScreenSelection(layout, from, to, zoom);
+                const boxes = PdfText.textScreenSelection(layout, from, to, zoom);
                 for (let i = 0; i < boxes.length; i++) {
                     p.Rectangle(boxes[i].x / zoom, boxes[i].y / zoom,
                                 Math.max(1 / zoom, boxes[i].width / zoom),
@@ -237,7 +237,7 @@ class TextRegion extends Component {
             local = this.localOffset(at);
         }
         const caret = visible
-                    ? Pdf.textScreenCaret(layout, local, zoom) : null;
+                    ? PdfText.textScreenCaret(layout, local, zoom) : null;
         this.caretPoint = caret;
         if (caret && this.blink && TextCanvas.Focused) {
             /* One crisp screen-pixel column, on the pixel the caret's
@@ -388,7 +388,7 @@ class TextRegion extends Component {
 
     /* The checker and the wavy underline: `Spell.Scan` answers the visible
      * model's ranges (UTF-16 indices, the same as the layout's), and each
-     * word's boxes come from `Pdf.textScreenSelection`, so rich text and inline
+     * word's boxes come from `PdfText.textScreenSelection`, so rich text and inline
      * formulas need no separate mapping.  The scan is debounced like the
      * runtime editors' `SpellCheck`; only the visible frame's slice is
      * scanned, and inline formulas (`model.maths`) are never marked. */
@@ -500,7 +500,7 @@ class TextRegion extends Component {
         p.LineWidth = 1.2 / zoom;
         for (let i = 0; i < this.spellRanges.length; i++) {
             const range = this.spellRanges[i];
-            const boxes = Pdf.textScreenSelection(layout, range.Start,
+            const boxes = PdfText.textScreenSelection(layout, range.Start,
                                                   range.End, zoom);
             for (let k = 0; k < boxes.length; k++) {
                 const box = boxes[k];
@@ -542,7 +542,7 @@ class TextRegion extends Component {
             return;
         const zoom = this.zoom || 1;
         const local = Math.max(0, Math.min(text.length,
-            Pdf.textScreenIndexAt(layout, x, y, zoom)));
+            PdfText.textScreenIndexAt(layout, x, y, zoom)));
         const code = this.spellLanguageCode();
         if (this.spellText !== text || this.spellCode !== code)
             this.scanSpell();
@@ -852,13 +852,13 @@ class TextRegion extends Component {
         const layout = this.lastLayout || this.layout();
         const zoom = this.zoom || 1;
         const local = this.localOffset(this.edit.caret);
-        const caret = Pdf.textScreenCaret(layout, local, zoom);
+        const caret = PdfText.textScreenCaret(layout, local, zoom);
         const goal = this.goalX === undefined || this.goalX === null
                    ? caret.x : this.goalX;
         const y = direction < 0 ? caret.y - caret.height / 2
                                 : caret.y + caret.height * 1.5;
         this.edit.moveTo(this.globalOffset(
-            Pdf.textScreenIndexAt(layout, goal, y, zoom)), extend);
+            PdfText.textScreenIndexAt(layout, goal, y, zoom)), extend);
         this.moved();
         this.goalX = goal;
     }
@@ -869,12 +869,12 @@ class TextRegion extends Component {
     lineEdge(end, extend) {
         const layout = this.lastLayout || this.layout();
         const zoom = this.zoom || 1;
-        const caret = Pdf.textScreenCaret(
+        const caret = PdfText.textScreenCaret(
             layout, this.localOffset(this.edit.caret), zoom);
         const y = caret.y + caret.height / 2;
-        let at = Pdf.textScreenIndexAt(layout, end ? 1e6 : -1e6, y, zoom);
+        let at = PdfText.textScreenIndexAt(layout, end ? 1e6 : -1e6, y, zoom);
         if (end && at > 0 &&
-            Pdf.textScreenCaret(layout, at, zoom).y > caret.y + 1)
+            PdfText.textScreenCaret(layout, at, zoom).y > caret.y + 1)
             at--;
         this.edit.moveTo(this.globalOffset(at), extend);
     }
@@ -885,7 +885,7 @@ class TextRegion extends Component {
         const zoom = this.zoom || 1;
         const layout = this.lastLayout || this.layout();
         return this.globalOffset(
-            Pdf.textScreenIndexAt(layout, x, y, zoom));
+            PdfText.textScreenIndexAt(layout, x, y, zoom));
     }
 
     TextCanvas_MouseDown(x, y, button, ctrl, shift) {
@@ -1076,7 +1076,7 @@ class TextRegion extends Component {
         const layout = this.layout();
         const zoom = this.zoom || 1;
         this.edit.moveTo(this.globalOffset(
-            Pdf.textScreenIndexAt(layout, x * zoom, y * zoom, zoom)));
+            PdfText.textScreenIndexAt(layout, x * zoom, y * zoom, zoom)));
         TextCanvas.Redraw();
     }
 

@@ -2,7 +2,7 @@
  * Spelling -- review every prose region against the installed dictionary:
  * occurrences with their page and region, the dictionary's suggestions and
  * Add to dictionary, Ignore or Replace.  The paper changes only on Replace,
- * which goes through `PaperMenus.replaceSpelling` as one undo step.
+ * which goes through `PaperSpelling.replaceSpelling` as one undo step.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */

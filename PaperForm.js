@@ -286,7 +286,7 @@ class PaperForm extends Form {
             else
                 Logger.Warning("math-papper: no menu item " + name);
         }
-        PaperMenus.syncSpellMenu(this);
+        PaperSpelling.syncSpellMenu(this);
     }
 
     /* Close paper, and the window goes back to offering the ways in: the
@@ -1328,7 +1328,7 @@ class PaperForm extends Form {
                                       this.file.document.textStyles, model,
                                       null, this.file.document.mathStyles);
         const zoom = this.sheetZoom();
-        const offset = Pdf.textScreenIndexAt(
+        const offset = PdfText.textScreenIndexAt(
             layout, (point.x - geometry.x) * zoom,
             (point.y - geometry.y) * zoom, zoom);
         for (let i = 0; i < model.links.length; i++) {
@@ -1492,13 +1492,13 @@ class PaperForm extends Form {
         return PaperFormat.MnuFormatText_Click(this);
     }
     MnuSpellCheck_Click(on) {
-        return PaperMenus.MnuSpellCheck_Click(this, on);
+        return PaperSpelling.MnuSpellCheck_Click(this, on);
     }
     MnuSpellLanguage_Click(index) {
-        return PaperMenus.MnuSpellLanguage_Click(this, index);
+        return PaperSpelling.MnuSpellLanguage_Click(this, index);
     }
     MnuSpellReview_Click() {
-        return PaperMenus.MnuSpellReview_Click(this);
+        return PaperSpelling.MnuSpellReview_Click(this);
     }
     MnuFormatFrame_Click() {
         return PaperFormat.MnuFormatFrame_Click(this);

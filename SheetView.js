@@ -115,7 +115,7 @@ export class SheetView {
                                                       form.file.document.textStyles,
                                                       null, null,
                                                       form.file.document.mathStyles);
-                        const boxes = Pdf.textScreenSelection(
+                        const boxes = PdfText.textScreenSelection(
                             layout, form.findState.hit.start,
                             form.findState.hit.end, zoom);
                         p.Color = "rgba(255, 214, 0, 0.40)";

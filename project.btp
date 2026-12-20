@@ -25,6 +25,7 @@
     "SheetEditor.js",
     "PaperFormat.js",
     "PaperSpell.js",
+    "PaperSpelling.js",
     "PaperMenus.js",
     "PaperContext.js",
     "PaperRegions.js",

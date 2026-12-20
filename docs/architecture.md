@@ -450,12 +450,12 @@ the review dialog and the editor never test the global themselves and a build
 without libspelling or a dictionary simply gets empty answers.  `TextRegion`
 asks `PaperSpell.ready`, `scanSpell` scans `layout.model.text` after a 300 ms
 pause (`spellChanged`) and keeps the ranges that do not overlap `model.maths`;
-`drawSpell` maps each range through `Pdf.textScreenSelection` at the editor's
+`drawSpell` maps each range through `PdfText.textScreenSelection` at the editor's
 zoom and strokes a red wavy line with `Painter`, screen-only.  A secondary
-click maps the pointer with `Pdf.textScreenIndexAt`, finds the range under it
+click maps the pointer with `PdfText.textScreenIndexAt`, finds the range under it
 and opens `TextCanvas.Menu` with `PaperSpell.corrections` (a dynamic
 submenu), **Add to dictionary** and **Ignore**; replacing a suggestion is one
-`TextEdit` undo step.  `PaperMenus` fills **Text > Check spelling as you type**
+`TextEdit` undo step.  `PaperSpelling` fills **Text > Check spelling as you type**
 and **Text > Spelling language** from `PaperSpell.languages`, keeps
 `checkSpelling` and `spellLanguage` in `Settings`, and `SheetEditor` passes the
 choice to `TextRegion`; without libspelling or a dictionary the commands are
@@ -463,24 +463,25 @@ disabled.  **Text > Review spelling…** opens `SpellingForm`:
 `SpellingForm.issues(document, language)` scans every text region's model
 (skipping generated contents and `model.maths`) and the dialog lists each
 occurrence with page, region, context and the dictionary's suggestions.  Its
-buttons call `PaperMenus.goToSpelling` (select and reveal the region),
-`PaperMenus.replaceSpelling` (edit the model with `TextEdit`, rebuild and
+buttons call `PaperSpelling.goToSpelling` (select and reveal the region),
+`PaperSpelling.replaceSpelling` (edit the model with `TextEdit`, rebuild and
 commit one undo step), `PaperSpell.add` and `PaperSpell.ignore`.
 `lib/mathpaper` does not know `Spell`.
 The editor's layout is in page points while `Painter.Text` hints the glyphs
 at the painter's zoom, so its advances differ from a point layout scaled by
-the zoom by up to a pixel or more along a line.  `Pdf.scaledFont` makes the
-face string for the zoomed size, and `Pdf.textScreenCaret` /
-`Pdf.textScreenIndexAt` place the caret and answer a pointer through the same
-line slices and `Pdf.textLines` metadata `Pdf.drawText` draws; plain text
+the zoom by up to a pixel or more along a line.  `PdfText.scaledFont` makes
+the face string for the zoomed size, and `PdfText.textScreenCaret` /
+`PdfText.textScreenIndexAt` place the caret and answer a pointer through the
+same line slices and `Pdf.textLines` metadata `Pdf.drawText` draws; plain text
 picks the pixel column between the two neighbouring `Text.Glyph` ink
 outlines.  `TextRegion` draws the caret as one crisp `#3574e2` column from
 those screen helpers and uses them for clicks, Home/End and Up/Down;
-`Pdf.textScreenSelection` places the selection highlight, the spell-check
+`PdfText.textScreenSelection` places the selection highlight, the spell-check
 underlines, the Find highlight and the inline math popover on the same
 metrics, and rich, bold or italic text reads the glyph face from the model's
-marks.  The point-based `Pdf.textCaret` / `Pdf.textIndexAt` stay for the PDF
-and the library.
+marks.  The screen helpers live in `PdfText.js`; the point-based
+`Pdf.textCaret` / `Pdf.textIndexAt` stay in `Pdf.js` for the PDF and the
+library.
 
 ### `Rich.js`
 

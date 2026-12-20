@@ -567,7 +567,7 @@ export class PaperFormat {
             const to = typeof textView.localOffset === "function"
                      ? textView.localOffset(edit.selectionEnd)
                      : edit.selectionEnd;
-            const boxes = Pdf.textScreenSelection(layout, from, to, zoom);
+            const boxes = PdfText.textScreenSelection(layout, from, to, zoom);
             if (boxes.length) {
                 const box = boxes[0];
                 return { X: box.x, Y: box.y,
@@ -577,7 +577,7 @@ export class PaperFormat {
         }
         const local = typeof textView.localOffset === "function"
                     ? textView.localOffset(edit.caret) : edit.caret;
-        const caret = Pdf.textScreenCaret(layout, local, zoom);
+        const caret = PdfText.textScreenCaret(layout, local, zoom);
         return { X: caret.x, Y: caret.y,
                  Width: 1, Height: Math.max(1, caret.height) };
     }

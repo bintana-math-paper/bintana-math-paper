@@ -1655,6 +1655,7 @@ lib/mathpaper/       the widget-free library
   Scene3D.js           3D plot geometry: surfaces, intersection, notable points
   Plot3D.js            3D plot drawing: projection, depth order, labels, panel
   Pdf.js               page flow and Drawing.SavePdf
+  PdfText.js           screen-space text caret, pointer and selection metrics
 tests/                the library's main-project suite
 docs/                 architecture, plan and index
 ```

@@ -5673,7 +5673,7 @@ function* phaseTextCaret(form) {
     const view = form.session.edit.view;
     const zoom = view.zoom || 1;
     let layout = view.layout();
-    const caretAt = (at, i) => Pdf.textScreenCaret(at, i, zoom);
+    const caretAt = (at, i) => PdfText.textScreenCaret(at, i, zoom);
     const c5 = caretAt(layout, 5);
     view.TextCanvas_MouseDown(c5.x + 0.15, c5.y + c5.height / 2,
                               1, false, false);
@@ -5744,7 +5744,7 @@ function* phaseTextCaret(form) {
             const wlayout = wview.layout();
             let bad = [];
             for (const i of [0, 1, 3, 14, 24, 34, 43, 56, wrapped.length]) {
-                const c = Pdf.textScreenCaret(wlayout, i, wzoom);
+                const c = PdfText.textScreenCaret(wlayout, i, wzoom);
                 wview.TextCanvas_MouseDown(c.x + 0.15, c.y + c.height / 2,
                                            1, false, false);
                 wview.TextCanvas_MouseUp(c.x + 0.15, c.y + c.height / 2,
@@ -5754,7 +5754,7 @@ function* phaseTextCaret(form) {
             }
             check("clicks on drawn caret positions hit every wrapped offset",
                   bad.length === 0, bad.join(","));
-            const selection = Pdf.textScreenSelection(wlayout, 0, 10,
+            const selection = PdfText.textScreenSelection(wlayout, 0, 10,
                                                        wzoom);
             check("the selection boxes are measured at the drawn face",
                   selection.length > 0 && selection[0].width > 0 &&
@@ -5825,7 +5825,7 @@ function* phaseSpell(form) {
         typo = "qxzzv";
     }
 
-    const choices = PaperMenus.spellChoices();
+    const choices = PaperSpelling.spellChoices();
     const languageAt = choices.findIndex((one) => one.code === code);
     check("the language submenu lists the installed dictionaries",
           form.MnuSpellLanguage.Enabled &&
@@ -5878,7 +5878,7 @@ function* phaseSpell(form) {
           view.spellRanges[0].End === typo.length,
           JSON.stringify(view.spellRanges));
     const zoom = view.zoom || 1;
-    const boxes = Pdf.textScreenSelection(view.layout(), 0, typo.length,
+    const boxes = PdfText.textScreenSelection(view.layout(), 0, typo.length,
                                           zoom);
     check("the misspelt word has a box for its wavy underline",
           boxes.length > 0 && boxes[0].width > 0 && boxes[0].height > 0,
@@ -6020,7 +6020,7 @@ function* phaseSpellReview(form) {
     if (words.length < 1) {
         return;
     }
-    const choices = PaperMenus.spellChoices();
+    const choices = PaperSpelling.spellChoices();
     const languageAt = choices.findIndex((one) => one.code === code);
     if (languageAt > 0) {
         form.MnuSpellLanguage.Click(languageAt);
