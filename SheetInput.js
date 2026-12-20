@@ -516,14 +516,14 @@ export class SheetInput {
             if (guides.length)
                 form.snapGuides = { page: resize.page, guides: guides };
         }
-        /* An image keeps its proportions, and Shift reverses that: held, an
-         * image resizes freely and a plot or a 3D plot keeps its own.  The
+        /* An image, a plot and a 3D plot keep their proportions, and Shift
+         * frees them.  The
          * width the pointer chose (the height, for a top or bottom grip, or
          * when only the height met a guide) sets the other side, from the
          * corner or edge opposite the grip; the page and the smallest box
          * bound it. */
-        const keeps = region.type === "image" ? !shift
-            : shift && (region.type === "plot" || region.type === "plot3d");
+        const keeps = !shift && (region.type === "image" ||
+            region.type === "plot" || region.type === "plot3d");
         if (keeps && resize.height > 0) {
             const ratio = resize.width / resize.height;
             const pageBox = form.pageSize();

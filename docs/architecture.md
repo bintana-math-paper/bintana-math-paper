@@ -1747,8 +1747,8 @@ width it draws in -- the formula's ink, the paragraph's longest line,
 right; then `Document.snapMove` draws its edges to the margins, the other
 regions, the squared paper, the baseline grid and the custom page guides
 within six screen pixels (twice that for a margin, half for the grid), unless
-Ctrl is held (Shift keeps a move on one axis, and toggles the proportions of a
-resize: an image's by default), and `snapGuides` draws the lines met; `snapContext` is computed
+Ctrl is held (Shift keeps a move on one axis, and frees the proportions of an
+image, a plot or a 3D plot in a resize), and `snapGuides` draws the lines met; `snapContext` is computed
 once per drag and carries the paper's `snap` switches, `guides` and
 `baselineGrid`, with other regions measured by `SheetGeometry.outerRect` so a
 framed region's outer border is what they align to.  A dragged or resized

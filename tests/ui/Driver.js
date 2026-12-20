@@ -1094,7 +1094,9 @@ function* phaseImageResize(form) {
     const made = makeDocument("Image resize", [
         { type: "image", data: dot, pixelWidth: 1, pixelHeight: 1,
           crop: { x: 0, y: 0, width: 1, height: 1 }, alt: "dot",
-          page: 1, x: 100, y: 120, width: 200, height: 100 }
+          page: 1, x: 100, y: 120, width: 200, height: 100 },
+        { type: "plot", curves: [{ kind: "function", expression: "x" }],
+          page: 1, x: 100, y: 400, width: 200, height: 100 }
     ]);
     form.newDocument(made, scratchPath("image-resize.mpaper"));
     yield;
@@ -1167,6 +1169,30 @@ function* phaseImageResize(form) {
     check("Ctrl resizes past the guide with no snap",
           Math.abs(region.x + region.width - 338) < 1.5,
           region.width + "x" + region.height);
+    /* a plot keeps its proportions too, and Shift frees them */
+    const plotAt = regionIndex(form, "plot");
+    const plot = form.file.document.regions[plotAt];
+    form.pageSelection = plotAt;
+    form.renderPageView();
+    yield;
+    for (const free of [false, true]) {
+        plot.width = 200; plot.height = 100;
+        form.renderPageView();
+        yield;
+        const grip = SheetGeometry.sheetHandlePoints(form, plotAt)
+            .find((g) => g.name === "se");
+        form.PageCanvas_MouseDown(grip.x, grip.y, 1, false, false);
+        form.PageCanvas_MouseMove(grip.x + 60 * zoom, grip.y + 5 * zoom, 1, true, free);
+        form.PageCanvas_MouseUp(grip.x + 60 * zoom, grip.y + 5 * zoom, 1, true, free);
+        yield;
+        check(free ? "Shift resizes a plot freely" : "a plot keeps its proportions",
+              free ? Math.abs(plot.height - 105) < 1.5
+                   : Math.abs(plot.width / plot.height - 2) < 0.03,
+              plot.width + "x" + plot.height);
+    }
+    form.pageSelection = at;
+    form.renderPageView();
+    yield;
     /* Ctrl held from the press: a drag moves the image with no snap */
     reset();
     form.file.document.guides = [{ axis: "x", at: 130 }];
