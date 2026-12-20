@@ -168,8 +168,8 @@ export class SheetInput {
             : problem ? " · " + problem
               : separator ? ""
               : pagebreak ? Locale.Text(" · Delete removes the empty page")
-              : Locale.Text(" · double-click to edit") +
-                (settings ? Locale.Text(", Ctrl+click for settings") : "");
+              : settings ? Locale.Text(" · double-click for settings")
+              : Locale.Text(" · double-click to edit");
         form.Status.Text = Locale.Text("{0} · page {1}{2}{3}{4}",
                                        form.regionLabel(picked),
                                        hit.geometry.page,
@@ -206,8 +206,6 @@ export class SheetInput {
             return;
         }
 
-        /* Ctrl+click opens the settings when the press ends where it began;
-         * pressed first and dragged, the same Ctrl moves it with no snap. */
         form.flushEdits();
         const group = [];
         for (const index of form.selectedIndices()) {
@@ -233,8 +231,7 @@ export class SheetInput {
             page: hit.geometry.page,
             least: form.regionLeastWidth(form.file.document.regions[hit.index],
                                          hit.geometry.width),
-            moved: false,
-            settingsOnClick: ctrl === true
+            moved: false
         };
     }
 
@@ -661,11 +658,8 @@ export class SheetInput {
         if (form.session.drag) {
             const drag = form.session.drag;
             form.session.drag = null;
-            if (!drag.moved) {
-                if (drag.settingsOnClick)
-                    form.openRegionSettings(drag.index);
+            if (!drag.moved)
                 return;
-            }
             form.fitSheetGeometry();
             form.renderPageView();
             form.commit("Move a region");

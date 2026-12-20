@@ -1167,8 +1167,7 @@ function* phaseImageResize(form) {
     check("Ctrl resizes past the guide with no snap",
           Math.abs(region.x + region.width - 338) < 1.5,
           region.width + "x" + region.height);
-    /* Ctrl held from the press: a click opens the settings, a drag moves
-     * the image with no snap */
+    /* Ctrl held from the press: a drag moves the image with no snap */
     reset();
     form.file.document.guides = [{ axis: "x", at: 130 }];
     yield;
@@ -1185,9 +1184,12 @@ function* phaseImageResize(form) {
     yield;
     form.PageCanvas_MouseDown(px, py, 1, true, false);
     form.PageCanvas_MouseUp(px, py, 1, true, false);
+    yield;
+    check("a Ctrl+click on the image only selects it",
+          form.pageSelection === at && region.x === 100, String(region.x));
+    form.PageCanvas_DblClick(px, py, 1, false, false);
     const settings = yield* nextForm(form);
-    check("Ctrl+click without moving still opens the settings",
-          !!settings, "no dialog");
+    check("a double-click in the middle opens its settings", !!settings, "no dialog");
     if (settings) {
         settings.BtnCancel.Click();
         yield* backTo(form);

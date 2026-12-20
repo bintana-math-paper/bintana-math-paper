@@ -59,8 +59,8 @@ msgstr "(ninguno todavía)"
 msgid "(type an address)"
 msgstr "(escriba una dirección)"
 
-msgid ", Ctrl+click for settings"
-msgstr ", Ctrl+clic para ajustes"
+msgid " · double-click for settings"
+msgstr " · doble clic para la configuración"
 
 msgid "1 region could not be read and was left out: {0}. The file is unchanged until you save this paper."
 msgstr "1 región no se pudo leer y quedó fuera: {0}. El archivo no cambia hasta que guarde este papel."
