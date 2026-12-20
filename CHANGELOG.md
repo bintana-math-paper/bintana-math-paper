@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- **Text editing: the caret and pointer follow the drawn glyphs at any zoom.**
+  A click no longer turns into a one-character selection from pointer jitter
+  (a 3 px drag threshold keeps the caret where it was clicked while a real
+  drag still selects).  The text region layout lives in page points, but the
+  painter hints glyphs at the zoomed face, so the caret had drifted a pixel
+  or more along a line and appeared inside letters; `Pdf.textScreenCaret` and
+  `Pdf.textScreenIndexAt` now measure the same line slices at the scaled face
+  (`Pdf.scaledFont`), and plain text picks the gap pixel between the two
+  outlines.  The selection highlight, the spell-check underlines, the Find
+  highlight and the inline math popover use `Pdf.textScreenSelection` with
+  the same metrics, and rich/bold/italic text takes the plain gap analysis
+  with each character's glyph face.  The caret is one crisp blue column
+  (`#3574e2`) verified on captured text across wrapped lines;
+  `tests/ui.sh` phase `textCaret`.
+- **Spell checking while editing prose.**  With the runtime's libspelling and
+  an installed dictionary, Text > Check spelling as you type underlines
+  misspelt prose words in red (inline `$…$` formulas are skipped) and a
+  secondary click offers the dictionary's suggestions, Add to dictionary and
+  Ignore; Text > Spelling language picks one of the installed dictionaries or
+  follows the desktop's.  Both choices live in `Settings`, never in the paper,
+  and the commands are disabled when no dictionary is installed.
+- **Review spelling across the paper.**  Text > Review spelling… opens its own
+  dialog listing every misspelt prose occurrence with page, region, context
+  and the dictionary's suggestions: Go to region, Replace in one undo step,
+  Add to dictionary or Ignore.  Inline formulas and generated contents are
+  skipped; `tests/ui.sh` phase `spellReview` covers the flow.
 - **Units of your own, for every paper.**  Insert > Unit has New unit…,
   Edit… and Delete: a symbol, what it is worth, a name and a quantity, what
   it reads shown as it is typed, kept in the settings.  A preference (off by

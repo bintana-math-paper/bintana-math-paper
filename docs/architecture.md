@@ -442,6 +442,45 @@ the other frames of the story while a text frame is being edited or while
 text frames are selected, and `SheetView.drawStoryHighlight` draws a subtle
 dashed blue box around each of them on the sheet; it is screen-only, has no
 label, and the selected or edited frame keeps its own stronger box.
+Prose under edit is checked with the runtime's optional `Spell` global when a
+dictionary is installed.  `PaperSpell` owns that guard — `available`,
+`languages`, `supports`, `language` (the installed code or `""` for the
+desktop's), `ready`, `scan`, `corrections`, `add` and `ignore` — so the window,
+the review dialog and the editor never test the global themselves and a build
+without libspelling or a dictionary simply gets empty answers.  `TextRegion`
+asks `PaperSpell.ready`, `scanSpell` scans `layout.model.text` after a 300 ms
+pause (`spellChanged`) and keeps the ranges that do not overlap `model.maths`;
+`drawSpell` maps each range through `Pdf.textScreenSelection` at the editor's
+zoom and strokes a red wavy line with `Painter`, screen-only.  A secondary
+click maps the pointer with `Pdf.textScreenIndexAt`, finds the range under it
+and opens `TextCanvas.Menu` with `PaperSpell.corrections` (a dynamic
+submenu), **Add to dictionary** and **Ignore**; replacing a suggestion is one
+`TextEdit` undo step.  `PaperMenus` fills **Text > Check spelling as you type**
+and **Text > Spelling language** from `PaperSpell.languages`, keeps
+`checkSpelling` and `spellLanguage` in `Settings`, and `SheetEditor` passes the
+choice to `TextRegion`; without libspelling or a dictionary the commands are
+disabled.  **Text > Review spelling…** opens `SpellingForm`:
+`SpellingForm.issues(document, language)` scans every text region's model
+(skipping generated contents and `model.maths`) and the dialog lists each
+occurrence with page, region, context and the dictionary's suggestions.  Its
+buttons call `PaperMenus.goToSpelling` (select and reveal the region),
+`PaperMenus.replaceSpelling` (edit the model with `TextEdit`, rebuild and
+commit one undo step), `PaperSpell.add` and `PaperSpell.ignore`.
+`lib/mathpaper` does not know `Spell`.
+The editor's layout is in page points while `Painter.Text` hints the glyphs
+at the painter's zoom, so its advances differ from a point layout scaled by
+the zoom by up to a pixel or more along a line.  `Pdf.scaledFont` makes the
+face string for the zoomed size, and `Pdf.textScreenCaret` /
+`Pdf.textScreenIndexAt` place the caret and answer a pointer through the same
+line slices and `Pdf.textLines` metadata `Pdf.drawText` draws; plain text
+picks the pixel column between the two neighbouring `Text.Glyph` ink
+outlines.  `TextRegion` draws the caret as one crisp `#3574e2` column from
+those screen helpers and uses them for clicks, Home/End and Up/Down;
+`Pdf.textScreenSelection` places the selection highlight, the spell-check
+underlines, the Find highlight and the inline math popover on the same
+metrics, and rich, bold or italic text reads the glyph face from the model's
+marks.  The point-based `Pdf.textCaret` / `Pdf.textIndexAt` stay for the PDF
+and the library.
 
 ### `Rich.js`
 
@@ -2596,7 +2635,7 @@ directory and chosen from the desktop's language (`g_get_language_names`, so
 `es_AR` finds `es.po`).  It covers the prose declared in every `.form` file
 — the main window, region editors, all settings dialogs and the shortcut
 sheet — plus every code-built title, label, hint, context menu and dynamic
-status line, wrapped in `Locale.Text` or `Locale.Plural` (2,241 entries and 26 plural forms).  The
+status line, wrapped in `Locale.Text` or `Locale.Plural` (2,680 entries and 30 plurals).  The
 function catalog's categories/descriptions, the palette's group names and
 tips, `UnitCatalog`'s unit names/quantities (base, prefixed and compound),
 data/plot/matrix summary labels, and Engine/Numeric/Units error templates are

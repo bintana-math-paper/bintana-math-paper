@@ -4712,7 +4712,10 @@ const phases = [
     ["plot3dData", phasePlot3dData],
     ["tableFrames", phaseTableFrames],
     ["table", phaseTable],
-    ["matrix", phaseMatrix]
+    ["matrix", phaseMatrix],
+    ["textCaret", phaseTextCaret],
+    ["spell", phaseSpell],
+    ["spellReview", phaseSpellReview]
 ];
 
 /* A matrix is a formula: the toolbar's matrix button asks for its size and
@@ -5586,6 +5589,473 @@ function* phaseLanguage(form) {
        sections[0][1][0][1], "Nuevo papel");
     Locale.Current = previous;
     eq("the previous catalogue is restored", Locale.Current, previous);
+}
+
+/* Typing where the caret is: a click places the caret on the boundary
+ * clicked; one pixel of pointer jitter during a click must not leave a
+ * one-letter selection that the next typed character replaces; a real
+ * drag still selects and the typed character replaces the selection. */
+function* phaseTextCaret(form) {
+    const path = scratchPath("text-caret.mpaper");
+    const source = "Hola mundo";
+    form.newDocument(makeDocument("Text caret test", [
+        { type: "text", source: source, page: 1, x: 48, y: 100,
+          width: 300, height: 40 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "text", source);
+    check("the prose region exists for the caret test", index >= 0,
+          String(index));
+    if (index < 0)
+        return;
+    form.startSheetEdit(index, false);
+    yield;
+    if (!form.session.edit || !form.session.edit.text) {
+        check("the editor opens for the caret test", false, form.Status.Text);
+        return;
+    }
+    const view = form.session.edit.view;
+    const zoom = view.zoom || 1;
+    let layout = view.layout();
+    const caretAt = (at, i) => Pdf.textScreenCaret(at, i, zoom);
+    const c5 = caretAt(layout, 5);
+    view.TextCanvas_MouseDown(c5.x + 0.15, c5.y + c5.height / 2,
+                              1, false, false);
+    view.TextCanvas_MouseUp(c5.x + 0.15, c5.y + c5.height / 2,
+                            1, false, false);
+    eq("a click places the caret on the boundary clicked", view.edit.caret, 5);
+    check("and leaves no selection", !view.edit.hasSelection,
+          JSON.stringify([view.edit.caret, view.edit.anchor]));
+
+    /* The switch between offsets 0 and 1 is the middle of the first letter. */
+    const c0 = caretAt(layout, 0), c1 = caretAt(layout, 1);
+    const midX = (c0.x + c1.x) / 2 + 0.1;
+    const midY = c0.y + c0.height / 2;
+    view.TextCanvas_MouseDown(midX, midY, 1, false, false);
+    eq("a click in the right half of a letter puts the caret after it",
+       view.edit.caret, 1);
+    view.TextCanvas_MouseMove(midX - 1, midY, 1, false, false);
+    view.TextCanvas_MouseUp(midX - 1, midY, 1, false, false);
+    check("one pixel of pointer jitter during a click does not select",
+          !view.edit.hasSelection && view.edit.caret === 1,
+          JSON.stringify([view.edit.caret, view.edit.hasSelection]));
+    view.TextCanvas_TextInput("X");
+    yield;
+    eq("typing after a clicked caret changes no neighbouring letter",
+       view.edit.text, "HXola mundo");
+
+    layout = view.layout();
+    const d0 = caretAt(layout, 0), d4 = caretAt(layout, 4);
+    const dragY = d0.y + d0.height / 2;
+    const dragX0 = d0.x + 0.15;
+    const dragX4 = d4.x + 0.15;
+    view.TextCanvas_MouseDown(dragX0, dragY, 1, false, false);
+    view.TextCanvas_MouseMove(dragX0 + 2, dragY, 1, false, false);
+    check("a tiny motion still does not select", !view.edit.hasSelection,
+          JSON.stringify([view.edit.caret, view.edit.anchor]));
+    view.TextCanvas_MouseMove(dragX4, dragY, 1, false, false);
+    view.TextCanvas_MouseUp(dragX4, dragY, 1, false, false);
+    check("dragging past the threshold selects the range",
+          view.edit.hasSelection && view.edit.selectionStart === 0 &&
+          view.edit.selectionEnd === 4,
+          JSON.stringify([view.edit.selectionStart, view.edit.selectionEnd]));
+    view.TextCanvas_TextInput("Y");
+    yield;
+    eq("typing replaces the dragged selection", view.edit.text, "Ya mundo");
+    form.finishSheetEdit();
+    yield;
+    eq("the saved prose keeps what was typed", form.file.document.regions[index].source,
+       "Ya mundo");
+
+    /* A wrapped rich paragraph: the caret is placed in the hinted line the
+     * sheet actually drew, across lines and accents, and a click there lands
+     * on the same offset. */
+    const wrapped = "El rápido zorro marrón salta sobre el perro perezoso y sigue.";
+    form.newDocument(makeDocument("Wrapped caret test", [
+        { type: "text", rich: true, source: wrapped, page: 1, x: 48, y: 100,
+          width: 130, height: 120 }
+    ]), path);
+    yield;
+    const wrappedIndex = regionIndex(form, "text", wrapped);
+    check("the wrapped paragraph exists", wrappedIndex >= 0,
+          String(wrappedIndex));
+    if (wrappedIndex >= 0) {
+        form.startSheetEdit(wrappedIndex, false);
+        yield;
+        if (form.session.edit && form.session.edit.text) {
+            const wview = form.session.edit.view;
+            const wzoom = wview.zoom || 1;
+            const wlayout = wview.layout();
+            let bad = [];
+            for (const i of [0, 1, 3, 14, 24, 34, 43, 56, wrapped.length]) {
+                const c = Pdf.textScreenCaret(wlayout, i, wzoom);
+                wview.TextCanvas_MouseDown(c.x + 0.15, c.y + c.height / 2,
+                                           1, false, false);
+                wview.TextCanvas_MouseUp(c.x + 0.15, c.y + c.height / 2,
+                                         1, false, false);
+                if (wview.edit.caret !== i)
+                    bad.push(i + "->" + wview.edit.caret);
+            }
+            check("clicks on drawn caret positions hit every wrapped offset",
+                  bad.length === 0, bad.join(","));
+            const selection = Pdf.textScreenSelection(wlayout, 0, 10,
+                                                       wzoom);
+            check("the selection boxes are measured at the drawn face",
+                  selection.length > 0 && selection[0].width > 0 &&
+                  selection[0].height > 0 &&
+                  Math.abs(selection[0].height - 19) <= 1,
+                  JSON.stringify(selection));
+            form.finishSheetEdit();
+            yield;
+        }
+    }
+}
+
+/* The optional libspelling checker in the Text menu and on the prose canvas:
+ * its language submenu follows Spell.Languages, a misspelt prose word is
+ * scanned and marked while an inline formula is skipped, the context menu
+ * on the word offers the dictionary's suggestions and Add/Ignore, and the
+ * choice lives in Settings rather than in the paper.  A machine without
+ * libspelling or a dictionary still passes, with the two menu items off. */
+function* phaseSpell(form) {
+    const path = scratchPath("spell.mpaper");
+    check("Spell is a runtime global", typeof Spell === "object" && !!Spell);
+    if (typeof Spell !== "object" || !Spell)
+        return;
+    const languages = Spell.Languages();
+    check("Spell lists installed dictionaries",
+          Array.isArray(languages) && languages.length > 0,
+          JSON.stringify(languages));
+    check("the Text menu has the spell commands",
+          !!form.MnuSpellCheck && !!form.MnuSpellLanguage &&
+          !!form.MnuSpellReview,
+          "missing MnuSpellCheck/MnuSpellLanguage/MnuSpellReview");
+    if (!Array.isArray(languages) || !languages.length ||
+        !form.MnuSpellCheck || !form.MnuSpellLanguage) {
+        check("with no dictionary both spell commands are disabled",
+              !!form.MnuSpellCheck && !form.MnuSpellCheck.Enabled &&
+              !!form.MnuSpellLanguage && !form.MnuSpellLanguage.Enabled &&
+              !!form.MnuSpellReview && !form.MnuSpellReview.Enabled,
+              "not disabled");
+        return;
+    }
+
+    const candidates = ["helo", "thier", "recieve", "holaa", "mndo",
+                        "papr", "wrld", "speling"];
+    let code = "", typo = "", suggestions = [];
+    for (const language of languages) {
+        if (!language || typeof language.Code !== "string" ||
+            !Spell.Supports(language.Code))
+            continue;
+        for (const candidate of candidates) {
+            if (Spell.Check(candidate, language.Code))
+                continue;
+            const list = Spell.Corrections(candidate, language.Code);
+            if (Array.isArray(list) && list.length) {
+                code = language.Code;
+                typo = candidate;
+                suggestions = list;
+                break;
+            }
+        }
+        if (code)
+            break;
+    }
+    check("an installed dictionary suggests a correction for a misspelling",
+          !!code && suggestions.length > 0,
+          JSON.stringify(languages.map((one) => one.Code)));
+    if (!code) {
+        code = languages[0].Code;
+        typo = "qxzzv";
+    }
+
+    const choices = PaperMenus.spellChoices();
+    const languageAt = choices.findIndex((one) => one.code === code);
+    check("the language submenu lists the installed dictionaries",
+          form.MnuSpellLanguage.Enabled &&
+          form.MnuSpellLanguage.Items.length === choices.length &&
+          languageAt > 0,
+          JSON.stringify([form.MnuSpellLanguage.Enabled,
+                          form.MnuSpellLanguage.Items.length, choices.length]));
+    if (languageAt > 0) {
+        form.MnuSpellLanguage.Click(languageAt);
+        yield;
+        eq("choosing a dictionary keeps it in Settings",
+           Settings.Get("spellLanguage", ""), code);
+        eq("and the menu marks the chosen dictionary",
+           form.MnuSpellLanguage.Value, languageAt);
+    }
+    if (form.spellCheck !== true) {
+        form.MnuSpellCheck.Click();
+        yield;
+    }
+    check("with a dictionary the spell check is on",
+          form.MnuSpellCheck.Enabled && form.MnuSpellCheck.Value === true &&
+          form.spellCheck === true,
+          JSON.stringify([form.MnuSpellCheck.Enabled,
+                          form.MnuSpellCheck.Value, form.spellCheck]));
+
+    const source = typo + " $qxzzv$";
+    form.newDocument(makeDocument("Words test", [
+        { type: "text", rich: true, source: source, page: 1, x: 48, y: 100,
+          width: 300, height: 40 }
+    ]), path);
+    yield;
+    yield* until(() => !form.runner.passJob, 120);
+    const index = regionIndex(form, "text", source);
+    check("the rich text region is there", index >= 0, String(index));
+    if (index < 0)
+        return;
+    form.startSheetEdit(index, false);
+    yield;
+    check("the text editor opens",
+          !!form.session.edit && !!form.session.edit.text,
+          form.Status.Text);
+    if (!form.session.edit || !form.session.edit.text)
+        return;
+    const view = form.session.edit.view;
+    yield* until(() => view.spellRanges && view.spellRanges.length === 1, 60);
+    check("the scan marks the prose word and skips the inline formula",
+          view.spellRanges.length === 1 &&
+          view.spellRanges[0].Word === typo &&
+          view.spellRanges[0].Start === 0 &&
+          view.spellRanges[0].End === typo.length,
+          JSON.stringify(view.spellRanges));
+    const zoom = view.zoom || 1;
+    const boxes = Pdf.textScreenSelection(view.layout(), 0, typo.length,
+                                          zoom);
+    check("the misspelt word has a box for its wavy underline",
+          boxes.length > 0 && boxes[0].width > 0 && boxes[0].height > 0,
+          JSON.stringify(boxes));
+
+    if (boxes.length) {
+        const box = boxes[0];
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        view.TextCanvas_MouseDown(x, y, 3, false, false);
+        yield;
+        check("right-clicking the word opens its correction menu",
+              !!view.spellMenu && view.spellMenu.word === typo &&
+              !!view.MnuSpellAdd && !!view.MnuSpellIgnore,
+              JSON.stringify(view.spellMenu));
+        if (suggestions.length && view.MnuSpellReplace) {
+            eq("the replacement submenu holds the dictionary's suggestions",
+               view.MnuSpellReplace.Items.length, suggestions.length);
+            view.MnuSpellReplace.Click(0);
+            yield;
+            eq("choosing a suggestion replaces the word",
+               view.edit.text.slice(0, suggestions[0].length), suggestions[0]);
+            check("the corrected word is no longer marked",
+                  !view.spellRanges.some((one) => one.Start === 0 &&
+                                                 one.Word === typo),
+                  JSON.stringify(view.spellRanges));
+            form.BtnUndo.Click();
+            yield;
+            eq("Undo puts the misspelling back in one step",
+               view.edit.text.slice(0, typo.length), typo);
+            form.BtnRedo.Click();
+            yield;
+            eq("Redo brings the correction back",
+               view.edit.text.slice(0, suggestions[0].length), suggestions[0]);
+            form.BtnUndo.Click();
+            yield;
+            eq("Undo again leaves the misspelling for the toggle test",
+               view.edit.text.slice(0, typo.length), typo);
+        }
+    }
+
+    /* Toggling from the Text menu changes the open editor at once and is
+     * kept in Settings, not in the paper. */
+    form.MnuSpellCheck.Click();
+    yield;
+    eq("turning the check off is saved in Settings",
+       Settings.Get("checkSpelling", true), false);
+    check("the open editor stops marking words",
+          view.spellEnabled() === false && view.spellRanges.length === 0 &&
+          form.MnuSpellCheck.Value === false,
+          JSON.stringify([view.spellEnabled(), view.spellRanges.length,
+                          form.MnuSpellCheck.Value]));
+    form.MnuSpellCheck.Click();
+    yield;
+    eq("turning it back on is saved too",
+       Settings.Get("checkSpelling", true), true);
+    check("the open editor scans again at once",
+          view.spellEnabled() === true && view.spellRanges.length >= 1 &&
+          form.MnuSpellCheck.Value === true,
+          JSON.stringify([view.spellEnabled(), view.spellRanges.length]));
+
+    /* Ignore stops marking the word for this session. */
+    if (boxes.length && view.spellRanges.length) {
+        const box = boxes[0];
+        view.TextCanvas_MouseDown(box.x + box.width / 2,
+                                  box.y + box.height / 2,
+                                  3, false, false);
+        yield;
+        if (view.spellMenu && view.MnuSpellIgnore) {
+            view.MnuSpellIgnore.Click();
+            yield;
+            check("Ignore stops marking that word",
+                  !view.spellRanges.some((one) =>
+                      one.Word === view.edit.text.slice(0, typo.length) ||
+                      one.Word === typo),
+                  JSON.stringify(view.spellRanges));
+        }
+    }
+
+    form.finishSheetEdit();
+    yield;
+    form.BtnSave.Click();
+    yield* until(() => File.Exists(path), 120);
+    check("the saved paper holds no spelling settings",
+          File.Exists(path) && File.Load(path).toLowerCase().indexOf("spell") < 0,
+          File.Exists(path) ? File.Load(path).slice(0, 200) : "not saved");
+    if (form.MnuSpellLanguage && choices.length > 1)
+        form.MnuSpellLanguage.Click(0);
+    yield;
+}
+
+
+
+/* Review spelling: the dialog scans every prose region (skipping inline
+ * formulas and generated contents), lists the occurrences with page and
+ * region, goes to the word, replaces one in one undo step, adds to the
+ * dictionary and ignores for the session. */
+function* phaseSpellReview(form) {
+    check("Spell is available for the review", typeof Spell === "object" && !!Spell);
+    if (typeof Spell !== "object" || !Spell)
+        return;
+    check("the Text menu offers Review spelling",
+          !!form.MnuSpellReview, "missing MnuSpellReview");
+    const languages = Spell.Languages();
+    if (!Array.isArray(languages) || !languages.length || !form.MnuSpellReview) {
+        if (form.MnuSpellReview)
+            check("Review spelling is disabled with no dictionary",
+                  !form.MnuSpellReview.Enabled, "enabled");
+        return;
+    }
+    const candidates = ["helo", "thier", "recieve", "speling", "holaa",
+                        "mndo", "papr", "casaa", "espanol", "accion",
+                        "calculdora", "graficaa"];
+    let code = "", words = [];
+    for (const language of languages) {
+        if (!language || typeof language.Code !== "string" ||
+            !Spell.Supports(language.Code))
+            continue;
+        const found = [];
+        for (const candidate of candidates) {
+            if (Spell.Check(candidate, language.Code))
+                continue;
+            const suggestions = Spell.Corrections(candidate, language.Code);
+            if (Array.isArray(suggestions) && suggestions.length) {
+                found.push({ word: candidate, suggestions: suggestions });
+                if (found.length >= 2)
+                    break;
+            }
+        }
+        if (found.length >= 2) {
+            code = language.Code;
+            words = found;
+            break;
+        }
+    }
+    check("two misspellings with suggestions are found in a dictionary",
+          words.length >= 2 && !!code,
+          JSON.stringify(words.map((one) => one.word)));
+    if (words.length < 1) {
+        return;
+    }
+    const choices = PaperMenus.spellChoices();
+    const languageAt = choices.findIndex((one) => one.code === code);
+    if (languageAt > 0) {
+        form.MnuSpellLanguage.Click(languageAt);
+        yield;
+    }
+    const first = words[0];
+    const second = words[1] || words[0];
+    const source = first.word + " " + first.word + " " + second.word +
+                   " $zzzz$";
+    const path = scratchPath("spell-review.mpaper");
+    form.newDocument(makeDocument("123", [
+        { type: "text", rich: true, source: source, page: 1, x: 48, y: 100,
+          width: 320, height: 40 }
+    ]), path);
+    yield;
+    yield* until(() => !form.runner.passJob, 120);
+    const index = regionIndex(form, "text", source);
+    check("the review paragraph exists", index >= 0, String(index));
+    if (index < 0)
+        return;
+    check("the review command is enabled with a paper",
+          form.MnuSpellReview.Enabled === true, form.Status.Text);
+    const scanned = SpellingForm.issues(form.file.document, code);
+    check("the scan finds the three prose words and skips the formula",
+          scanned.length === 3 &&
+          scanned.every((one) => one.index === index && one.page === 1 &&
+                                 one.context.length > 0),
+          JSON.stringify(scanned));
+
+    form.MnuSpellReview.Click();
+    let dlg = yield* nextForm(form);
+    check("Text > Review spelling opens its dialog",
+          !!dlg && dlg.Text === "Spelling", dlg ? dlg.Text : "no dialog");
+    if (!dlg)
+        return;
+    eq("the dialog lists the three occurrences", dlg.issues.length, 3);
+    check("the summary counts them", dlg.Summary.Text.indexOf("3") >= 0,
+          dlg.Summary.Text);
+    check("the first issue shows its page and region",
+          dlg.Context.Text.indexOf(first.word) >= 0 &&
+          dlg.Context.Text.indexOf("page 1") >= 0,
+          dlg.Context.Text);
+    check("the suggestion combo has the dictionary's suggestions",
+          dlg.Suggestion.Items.length >= 1 &&
+          dlg.Suggestion.Items[0] === first.suggestions[0] &&
+          dlg.BtnReplace.Enabled, JSON.stringify(dlg.Suggestion.Items));
+
+    /* Go to region closes the dialog and selects the paragraph. */
+    dlg.BtnGo.Click();
+    yield* backTo(form);
+    check("Go to region selects the paragraph",
+          form.pageSelection === index && form.Status.Text.indexOf(first.word) >= 0,
+          form.Status.Text + " / " + form.pageSelection);
+
+    form.MnuSpellReview.Click();
+    dlg = yield* nextForm(form);
+    if (!dlg) {
+        check("the review dialog reopens", false, "no dialog");
+        return;
+    }
+    const suggestion = first.suggestions[0];
+    dlg.BtnReplace.Click();
+    yield;
+    const region = form.file.document.regions[index];
+    check("Replace puts the suggestion in the paragraph",
+          region.source === suggestion + " " + first.word + " " + second.word +
+                           " $zzzz$" &&
+          dlg.issues.length === 2,
+          JSON.stringify([region.source, dlg.issues.length]));
+
+    /* The next issue is the second occurrence of the first word. */
+    dlg.BtnIgnore.Click();
+    yield;
+    check("Ignore drops that word from the session review",
+          dlg.issues.length === 1 && dlg.issues[0].word === second.word &&
+          Spell.Check(first.word, code),
+          JSON.stringify([dlg.issues.map((one) => one.word), dlg.Hint.Text]));
+    dlg.BtnAdd.Click();
+    yield;
+    check("Add to dictionary takes the last word out of the review",
+          dlg.issues.length === 0 && Spell.Check(second.word, code) &&
+          dlg.Summary.Text.indexOf("No misspellings") >= 0,
+          JSON.stringify([dlg.Summary.Text, dlg.Hint.Text]));
+    dlg.BtnClose.Click();
+    yield* backTo(form);
+
+    form.BtnUndo.Click();
+    yield;
+    check("Undo restores the misspelling in one step",
+          form.file.document.regions[index].source === source,
+          form.file.document.regions[index].source);
 }
 
 function report() {

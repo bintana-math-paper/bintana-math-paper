@@ -211,6 +211,8 @@ export class SheetEditor {
              * or a paste may have changed the region since. */
             view.textStyles = form.file.document.textStyles;
             view.mathStyles = form.file.document.mathStyles;
+            view.spellCheck = form.spellCheck !== false;
+            view.spellLanguage = PaperSpell.language(form.spellLanguage);
             let flowHead = null;
             if (typeof TextFlow !== "undefined") {
                 TextFlow.resolve(form.file.document);

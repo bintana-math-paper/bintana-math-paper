@@ -24,6 +24,7 @@
     "SheetSession.js",
     "SheetEditor.js",
     "PaperFormat.js",
+    "PaperSpell.js",
     "PaperMenus.js",
     "PaperContext.js",
     "PaperRegions.js",
@@ -65,6 +66,7 @@
     "LinkForm.js",
     "TocForm.js",
     "ShortcutsForm.js",
+    "SpellingForm.js",
     "StepsForm.js",
     "FactsForm.js",
     "Driver.js"

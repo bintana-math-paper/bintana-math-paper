@@ -64,7 +64,7 @@ solve-block and symbolic diagnostics are still being translated.  The
   and **Snap** (margins, regions, grid and baseline, guides), zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, new page, separator, table of contents, Snippet…), **Text** (text styles, character
-  formatting, lists, colours, links, inline math and text alignment), **Region** (copy/paste region format,
+  formatting, lists, colours, links, inline math, text alignment, spelling while editing, its language and review), **Region** (copy/paste region format,
   crop, tag, *Save selection as snippet…*, *Align and distribute regions*, separate, group/ungroup and stacking), **Format** (borders and
   shading, result, plot and equation formats), **Math** (Calculate now, Automatic
   calculation, Simplify, Expand, Factor) and
@@ -421,7 +421,16 @@ solve-block and symbolic diagnostics are still being translated.  The
   becomes a link pointer over one and the status bar says where it goes.
   The label is drawn blue and underlined in a plain or rich paragraph, with
   the same rectangle as the PDF annotation.  Only `http:`, `https:` and `mailto:` targets become clickable
-  annotations; another scheme is left without a click.  While editing prose,
+  annotations; another scheme is left without a click.  Prose is **checked while it is edited** when
+  the runtime has libspelling and an installed dictionary: misspelt words get a red wavy underline
+  (inline `$…$` formulas are not checked), and a right-click on one offers the dictionary's
+  suggestions, **Add to dictionary** and **Ignore**.  **Text > Check spelling as you type** switches
+  it on and off and **Text > Spelling language** chooses one of the installed dictionaries or follows
+  the desktop's; both are kept in `Settings`, never in the `.mpaper`, and both are unavailable in a
+  build or on a machine without a dictionary.  **Text > Review spelling…** opens its own dialog with
+  every misspelt prose occurrence, its page, region, context and the dictionary's suggestions, to go
+  to the region, **Replace** in one undo step, **Add to dictionary** or **Ignore** (inline formulas
+  and the generated contents are skipped).  While editing prose,
   **Ctrl+Enter** splits the story into a new frame after the current one: the
   text before the caret stays in this frame (sized to those lines), the rest
   continues in the new frame of the same story (a newline is inserted at the
@@ -1593,6 +1602,7 @@ InsertUnitForm       Insert > Unit: search, quantity, value in base units; your 
 UnitForm             a unit of your own: symbol, what it is worth, name, quantity
 PreferencesForm      Edit > Preferences, kept in Settings
 SnippetForm          Insert > Snippet: search, insert or delete snippets
+SpellingForm         Text > Review spelling: occurrences, suggestions, replace/add/ignore
 SnippetSaveForm      name and description of a saved selection
 PaperSnippets        saving, loading and placing snippets on the sheet
 SeparatorRegion      the view class of a horizontal separator

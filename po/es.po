@@ -8003,3 +8003,110 @@ msgstr[1] "Continúa en {0} marcos más"
 
 msgid "Picture: {0} × {1} px"
 msgstr "Imagen: {0} × {1} px"
+
+msgid "Check spelling as you type"
+msgstr "Comprobar ortografía al escribir"
+
+msgid "Spelling language"
+msgstr "Idioma de ortografía"
+
+msgid "Follow the desktop"
+msgstr "Seguir el escritorio"
+
+msgid "No suggestions"
+msgstr "Sin sugerencias"
+
+msgid "Add to dictionary"
+msgstr "Añadir al diccionario"
+
+msgid "Ignore"
+msgstr "Ignorar"
+
+msgid "Spelling while editing is on"
+msgstr "La comprobación ortográfica al escribir está activada"
+
+msgid "Spelling while editing is off"
+msgstr "La comprobación ortográfica al escribir está desactivada"
+
+msgid "No spelling dictionary is installed"
+msgstr "No hay ningún diccionario ortográfico instalado"
+
+msgid "Spelling language: {0}"
+msgstr "Idioma de ortografía: {0}"
+
+msgid "Spelling follows the desktop's language"
+msgstr "La ortografía sigue el idioma del escritorio"
+
+msgid "Review spelling…"
+msgstr "Revisar ortografía…"
+
+msgid "Spelling"
+msgstr "Ortografía"
+
+msgid "Misspelled words"
+msgstr "Palabras con errores"
+
+msgid "Suggestion"
+msgstr "Sugerencia"
+
+msgid "Go to region"
+msgstr "Ir a la región"
+
+msgid "No misspellings found"
+msgstr "No se encontraron errores ortográficos"
+
+msgid "Select a word to review."
+msgstr "Seleccione una palabra para revisar."
+
+msgid "Install libspelling and a dictionary to check spelling."
+msgstr "Instale libspelling y un diccionario para comprobar la ortografía."
+
+msgid "Double-click a word to show its region."
+msgstr "Haga doble clic en una palabra para mostrar su región."
+
+msgid "“{0}” — page {1}, region {2}\n{3}"
+msgstr "«{0}» — página {1}, región {2}\n{3}"
+
+msgid "Added “{0}” to the dictionary"
+msgstr "Se añadió «{0}» al diccionario"
+
+msgid "Ignored “{0}” for this session"
+msgstr "Se ignoró «{0}» durante esta sesión"
+
+msgid "Could not replace the word"
+msgstr "No se pudo reemplazar la palabra"
+
+msgid "Replaced “{0}” with “{1}”"
+msgstr "Se reemplazó «{0}» por «{1}»"
+
+msgid "That word has changed; review spelling again."
+msgstr "Esa palabra cambió; revise la ortografía nuevamente."
+
+msgid "The paragraph is no longer there"
+msgstr "El párrafo ya no está allí"
+
+msgid "Open a paper first"
+msgstr "Abra primero un papel"
+
+msgid "This paper is read-only"
+msgstr "Este papel es de solo lectura"
+
+msgid "Could not finish editing"
+msgstr "No se pudo terminar de editar"
+
+msgid "This region is protected"
+msgstr "Esta región está protegida"
+
+msgid "Region {0}, page {1}: “{2}” — {3}"
+msgstr "Región {0}, página {1}: «{2}» — {3}"
+
+msgid "{0} — page {1}, region {2}"
+msgstr "{0} — página {1}, región {2}"
+
+msgid "Replace spelling"
+msgstr "Reemplazar ortografía"
+
+msgid "{0} word to review"
+msgid_plural "{0} words to review"
+msgstr[0] "Se revisa {0} palabra"
+msgstr[1] "Se revisan {0} palabras"

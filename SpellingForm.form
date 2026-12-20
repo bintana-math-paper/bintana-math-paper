@@ -1,0 +1,140 @@
+{
+  "format": "bintana-form/1",
+  "class": "SpellingForm",
+  "properties": {
+    "Text": "Spelling",
+    "Width": 640,
+    "Height": 560,
+    "Arrangement": "Vertical",
+    "Spacing": 10,
+    "Padding": 20,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "Summary",
+      "properties": {
+        "Text": "",
+        "Style": "heading",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Context",
+      "properties": {
+        "Text": "",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true
+      }
+    },
+    {
+      "type": "ListBox",
+      "name": "Issues",
+      "properties": {
+        "VExpand": true,
+        "HExpand": true,
+        "AccessibleName": "Misspelled words"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblSuggestion",
+      "properties": {
+        "Text": "Suggestion",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "ComboBox",
+      "name": "Suggestion",
+      "properties": {
+        "Items": [
+          "No suggestions"
+        ],
+        "Index": 0,
+        "AccessibleName": "Suggestion",
+        "HExpand": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Hint",
+      "properties": {
+        "Text": "",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Spacer",
+      "properties": {
+        "Text": "",
+        "VExpand": true
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnAdd",
+          "properties": {
+            "Text": "Add to dictionary"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnIgnore",
+          "properties": {
+            "Text": "Ignore"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "BtnSpacer",
+          "properties": {
+            "Text": "",
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnGo",
+          "properties": {
+            "Text": "Go to region"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnReplace",
+          "properties": {
+            "Text": "Replace",
+            "Style": "suggested-action",
+            "Default": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnClose",
+          "properties": {
+            "Text": "Close",
+            "Cancel": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (289 tests).
+- a widget-free `lib/mathpaper` with a console test suite (306 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -242,6 +242,16 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   format (Ctrl+Shift+C/V), and shortcuts for Borders (Ctrl+Shift+B) and
   align/distribute (Ctrl+Alt+…).  `testRegionStyles`, `testRegionFrame` and
   the `frame`, `regionTools` and `regionStyles` UI phases cover it.
+- Done: **spell checking while editing prose**: optional behind the runtime's
+  libspelling `Spell` global and an installed dictionary.  **Text > Check
+  spelling as you type** and **Text > Spelling language** drive it from
+  `Settings`; misspelt words in the edited paragraph get a red wavy underline
+  (inline formulas skipped), and a secondary click offers the dictionary's
+  suggestions, **Add to dictionary** and **Ignore**.  **Text > Review
+  spelling…** lists every occurrence across the paper's prose regions with
+  its page, context and suggestions, and offers Go to region, Replace (one
+  undo step), Add to dictionary and Ignore.  `tests/ui.sh` phases `spell`
+  and `spellReview` cover it and skip the commands without a dictionary.
 - Done: **inline math in prose**: `$…$` in a rich text region is one line of
   math source drawn typeset on the paragraph's baseline at the text style's
   size (`Pdf.layoutMixedBlock`), with `Rich`'s `maths` model, the text editor
@@ -639,8 +649,8 @@ selected, like an inserted derivation.
   `/` splits at the caret, Backspace selects an operator for replacement, `'`
   wraps in parentheses, `\` in a square root, and a group's parentheses go
   as a pair.  `tests/editing.sh` types these cases and checks the document.
-- Done: a Spanish UI catalogue (`po/es.po`, 2,241 entries and 26 plural
-  forms) translates every declared form, menu, dialog, shortcut, context
+- Done: a Spanish UI catalogue (`po/es.po`, 2,680 entries and 30
+  plurals) translates every declared form, menu, dialog, shortcut, context
   menu, dynamic status, JS-built label, function/unit catalog, palette,
   data/plot/matrix summary and Engine/Numeric/Units diagnostic; lower-level
   parser/ODE/solve/symbolic diagnostics remain as the optional extension.

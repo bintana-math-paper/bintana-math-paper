@@ -115,14 +115,16 @@ export class SheetView {
                                                       form.file.document.textStyles,
                                                       null, null,
                                                       form.file.document.mathStyles);
-                        const boxes = Pdf.textSelection(layout, form.findState.hit.start,
-                                                        form.findState.hit.end);
+                        const boxes = Pdf.textScreenSelection(
+                            layout, form.findState.hit.start,
+                            form.findState.hit.end, zoom);
                         p.Color = "rgba(255, 214, 0, 0.40)";
                         for (let b = 0; b < boxes.length; b++) {
-                            p.Rectangle(geometry.x + boxes[b].x,
-                                        geometry.y + boxes[b].y,
-                                        Math.max(1, boxes[b].width),
-                                        boxes[b].height);
+                            p.Rectangle(geometry.x + boxes[b].x / zoom,
+                                        geometry.y + boxes[b].y / zoom,
+                                        Math.max(1 / zoom,
+                                                 boxes[b].width / zoom),
+                                        boxes[b].height / zoom);
                             p.Fill();
                         }
                     }

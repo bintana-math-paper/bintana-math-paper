@@ -559,21 +559,27 @@ export class PaperFormat {
     static inlineMathRect(textView) {
         const layout = textView.lastLayout || textView.layout();
         const edit = textView.edit;
-        let box = null;
-        if (edit.hasSelection) {
-            const boxes = Pdf.textSelection(layout, edit.selectionStart,
-                                            edit.selectionEnd);
-            if (boxes.length)
-                box = boxes[0];
-        }
-        if (!box) {
-            const caret = Pdf.textCaret(layout, edit.caret);
-            box = { x: caret.x, y: caret.y, width: 1, height: caret.height };
-        }
         const zoom = textView.zoom || 1;
-        return { X: box.x * zoom, Y: box.y * zoom,
-                 Width: Math.max(1, box.width * zoom),
-                 Height: Math.max(1, box.height * zoom) };
+        if (edit.hasSelection) {
+            const from = typeof textView.localOffset === "function"
+                       ? textView.localOffset(edit.selectionStart)
+                       : edit.selectionStart;
+            const to = typeof textView.localOffset === "function"
+                     ? textView.localOffset(edit.selectionEnd)
+                     : edit.selectionEnd;
+            const boxes = Pdf.textScreenSelection(layout, from, to, zoom);
+            if (boxes.length) {
+                const box = boxes[0];
+                return { X: box.x, Y: box.y,
+                         Width: Math.max(1, box.width),
+                         Height: Math.max(1, box.height) };
+            }
+        }
+        const local = typeof textView.localOffset === "function"
+                    ? textView.localOffset(edit.caret) : edit.caret;
+        const caret = Pdf.textScreenCaret(layout, local, zoom);
+        return { X: caret.x, Y: caret.y,
+                 Width: 1, Height: Math.max(1, caret.height) };
     }
 
     /* Open the WYSIWYG editor for the selected inline math, the selected

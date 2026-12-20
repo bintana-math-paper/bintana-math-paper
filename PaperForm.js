@@ -286,6 +286,7 @@ class PaperForm extends Form {
             else
                 Logger.Warning("math-papper: no menu item " + name);
         }
+        PaperMenus.syncSpellMenu(this);
     }
 
     /* Close paper, and the window goes back to offering the ways in: the
@@ -1326,8 +1327,10 @@ class PaperForm extends Form {
         const layout = Pdf.textLayout(region, geometry.width,
                                       this.file.document.textStyles, model,
                                       null, this.file.document.mathStyles);
-        const offset = Pdf.textIndexAt(layout, point.x - geometry.x,
-                                       point.y - geometry.y);
+        const zoom = this.sheetZoom();
+        const offset = Pdf.textScreenIndexAt(
+            layout, (point.x - geometry.x) * zoom,
+            (point.y - geometry.y) * zoom, zoom);
         for (let i = 0; i < model.links.length; i++) {
             const link = model.links[i];
             if (link.start <= offset && offset < link.end)
@@ -1487,6 +1490,15 @@ class PaperForm extends Form {
     }
     MnuFormatText_Click() {
         return PaperFormat.MnuFormatText_Click(this);
+    }
+    MnuSpellCheck_Click(on) {
+        return PaperMenus.MnuSpellCheck_Click(this, on);
+    }
+    MnuSpellLanguage_Click(index) {
+        return PaperMenus.MnuSpellLanguage_Click(this, index);
+    }
+    MnuSpellReview_Click() {
+        return PaperMenus.MnuSpellReview_Click(this);
     }
     MnuFormatFrame_Click() {
         return PaperFormat.MnuFormatFrame_Click(this);

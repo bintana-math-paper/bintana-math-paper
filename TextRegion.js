@@ -48,7 +48,14 @@ class TextRegion extends Component {
             this.typedKeys = true;
         }
         this.data = data;
+        this.lastLayout = null;
+        this.dragging = false;
+        this.dragMoved = false;
+        this.stopSpellTimer();
+        this.clearSpell();
         this.applyStyle();
+        if (this.spellEnabled())
+            this.scanSpell();
     }
 
     applyStyle() {
@@ -207,10 +214,11 @@ class TextRegion extends Component {
                 to = Math.min(to, this.flowEnd) - this.flowStart;
             }
             if (to > from) {
-                const boxes = Pdf.textSelection(layout, from, to);
+                const boxes = Pdf.textScreenSelection(layout, from, to, zoom);
                 for (let i = 0; i < boxes.length; i++) {
-                    p.Rectangle(boxes[i].x, boxes[i].y,
-                                Math.max(1, boxes[i].width), boxes[i].height);
+                    p.Rectangle(boxes[i].x / zoom, boxes[i].y / zoom,
+                                Math.max(1 / zoom, boxes[i].width / zoom),
+                                boxes[i].height / zoom);
                     p.Fill();
                 }
             }
@@ -218,6 +226,7 @@ class TextRegion extends Component {
 
         p.Color = this.styleName === "body" ? "#222222" : "#111111";
         Pdf.drawText(p, layout, 0, 0);
+        this.drawSpell(p, layout);
 
         const at = this.edit.caret +
                    (this.preedit && this.preedit.text ? this.preedit.cursor : 0);
@@ -227,19 +236,25 @@ class TextRegion extends Component {
             visible = at >= this.flowStart && at <= this.flowEnd;
             local = this.localOffset(at);
         }
-        const caret = visible ? Pdf.textCaret(layout, local) : null;
+        const caret = visible
+                    ? Pdf.textScreenCaret(layout, local, zoom) : null;
         this.caretPoint = caret;
         if (caret && this.blink && TextCanvas.Focused) {
-            p.Color = "#1c1c1c";
-            p.LineWidth = 1.2 / zoom;
-            p.MoveTo(caret.x + 0.5 / zoom, caret.y);
-            p.LineTo(caret.x + 0.5 / zoom, caret.y + caret.height);
+            /* One crisp screen-pixel column, on the pixel the caret's
+             * boundary falls in; `textScreenCaret` measured the line at the
+             * device face, as `drawText` painted it. */
+            const column = caret.column === undefined
+                         ? Math.floor(caret.x + 0.001) : caret.column;
+            p.Color = "#3574e2";
+            p.LineWidth = 1 / zoom;
+            p.MoveTo((column + 0.5) / zoom, caret.y / zoom);
+            p.LineTo((column + 0.5) / zoom, (caret.y + caret.height) / zoom);
             p.Stroke();
         }
         p.Pop();
         if (!this.typedKeys && caret)
-            TextCanvas.SetCaret(Math.round(caret.x * zoom), Math.round(caret.y * zoom),
-                                1, Math.max(1, Math.round(caret.height * zoom)));
+            TextCanvas.SetCaret(Math.round(caret.x), Math.round(caret.y),
+                                1, Math.max(1, Math.round(caret.height)));
     }
 
     /* The caret blinks while the canvas has the focus, and is shown solid
@@ -251,6 +266,8 @@ class TextRegion extends Component {
     TextCanvas_LostFocus() {
         this.stopBlink();
         this.preedit = null;
+        this.dragging = false;
+        this.dragMoved = false;
         this.closeGroup();
         TextCanvas.Redraw();
     }
@@ -266,8 +283,11 @@ class TextRegion extends Component {
      * step, and nothing keeps ticking. */
     stopEditing() {
         this.stopBlink();
+        this.stopSpellTimer();
+        this.clearSpell();
         this.preedit = null;
         this.dragging = false;
+        this.dragMoved = false;
         this.closeGroup();
     }
 
@@ -326,6 +346,8 @@ class TextRegion extends Component {
                 this.data.rich = this.edit.rich;
             }
         }
+        this.lastLayout = null;
+        this.spellChanged();
         this.restartBlink();
         if (this.onChange)
             this.onChange();
@@ -353,11 +375,266 @@ class TextRegion extends Component {
                 this.data.rich = this.edit.rich;
             }
         }
+        this.lastLayout = null;
+        this.rescanSpellNow();
         this.restartBlink();
         if (this.onFlowChange)
             this.onFlowChange();
         if (this.onResize && !this.onFlowChange)
             this.onResize();
+    }
+
+    /* --------------------------------------------------------- spelling */
+
+    /* The checker and the wavy underline: `Spell.Scan` answers the visible
+     * model's ranges (UTF-16 indices, the same as the layout's), and each
+     * word's boxes come from `Pdf.textScreenSelection`, so rich text and inline
+     * formulas need no separate mapping.  The scan is debounced like the
+     * runtime editors' `SpellCheck`; only the visible frame's slice is
+     * scanned, and inline formulas (`model.maths`) are never marked. */
+    spellLanguageCode() {
+        return typeof this.spellLanguage === "string" ? this.spellLanguage : "";
+    }
+
+    spellEnabled() {
+        return this.spellCheck === true &&
+               PaperSpell.ready(this.spellLanguageCode());
+    }
+
+    clearSpell() {
+        this.spellRanges = [];
+        this.spellText = null;
+        this.spellCode = "";
+        this.spellMenu = null;
+    }
+
+    stopSpellTimer() {
+        if (this.spellTimer) {
+            this.spellTimer.Stop();
+            this.spellTimer = null;
+        }
+    }
+
+    spellChanged(delay) {
+        this.stopSpellTimer();
+        this.clearSpell();
+        if (!this.spellEnabled())
+            return;
+        const wait = delay === undefined ? 300 : delay;
+        if (wait <= 0) {
+            this.scanSpell();
+            return;
+        }
+        this.spellTimer = Timer.After(wait, () => {
+            this.spellTimer = null;
+            this.scanSpell();
+        });
+    }
+
+    rescanSpellNow() {
+        this.stopSpellTimer();
+        this.clearSpell();
+        if (this.spellEnabled())
+            this.scanSpell();
+        else if (TextCanvas && TextCanvas.Redraw)
+            TextCanvas.Redraw();
+    }
+
+    setSpellOptions(check, language) {
+        this.spellCheck = check === true;
+        this.spellLanguage = typeof language === "string" ? language : "";
+        this.rescanSpellNow();
+    }
+
+    scanSpell() {
+        if (!this.spellEnabled()) {
+            this.clearSpell();
+            if (TextCanvas && TextCanvas.Redraw)
+                TextCanvas.Redraw();
+            return;
+        }
+        const layout = this.layout();
+        const model = layout.model || {};
+        const text = typeof model.text === "string" ? model.text : "";
+        const code = this.spellLanguageCode();
+        const found = text ? PaperSpell.scan(text, code) : [];
+        const maths = Array.isArray(model.maths) ? model.maths : [];
+        const ranges = [];
+        for (let i = 0; i < found.length; i++) {
+            const range = found[i];
+            if (!range || typeof range.Start !== "number" ||
+                typeof range.End !== "number" || range.End <= range.Start)
+                continue;
+            let inMath = false;
+            for (let m = 0; m < maths.length; m++) {
+                const span = maths[m];
+                if (span && span.start < range.End && span.end > range.Start) {
+                    inMath = true;
+                    break;
+                }
+            }
+            if (inMath)
+                continue;
+            ranges.push({ Word: String(range.Word === undefined ? "" : range.Word),
+                          Start: range.Start, End: range.End });
+        }
+        this.spellRanges = ranges;
+        this.spellText = text;
+        this.spellCode = code;
+        if (TextCanvas && TextCanvas.Redraw)
+            TextCanvas.Redraw();
+    }
+
+    drawSpell(p, layout) {
+        if (!this.spellEnabled() || !this.spellRanges.length ||
+            this.spellText === null ||
+            this.spellCode !== this.spellLanguageCode())
+            return;
+        const model = layout.model || {};
+        if (model.text !== this.spellText)
+            return;
+        const zoom = this.zoom || 1;
+        let started = false;
+        p.Push();
+        p.Color = "#e01b24";
+        p.LineWidth = 1.2 / zoom;
+        for (let i = 0; i < this.spellRanges.length; i++) {
+            const range = this.spellRanges[i];
+            const boxes = Pdf.textScreenSelection(layout, range.Start,
+                                                  range.End, zoom);
+            for (let k = 0; k < boxes.length; k++) {
+                const box = boxes[k];
+                const width = box.width / zoom;
+                if (!(width > 0.5))
+                    continue;
+                const left = box.x / zoom;
+                const right = box.x / zoom + width;
+                const y = (box.y + box.height) / zoom - 1;
+                const half = Math.min(2, Math.max(1, width / 2));
+                let at = left;
+                let up = true;
+                p.MoveTo(at, y);
+                started = true;
+                while (at < right - 0.01) {
+                    const next = Math.min(right, at + half);
+                    const span = next - at;
+                    const a = at + span * 0.36;
+                    const b = next - span * 0.36;
+                    const crest = up ? y - 0.8 : y + 0.8;
+                    p.CurveTo(a, crest, b, crest, next, y);
+                    at = next;
+                    up = !up;
+                }
+            }
+        }
+        if (started)
+            p.Stroke();
+        p.Pop();
+    }
+
+    showSpellMenu(x, y) {
+        if (!this.edit || !this.spellEnabled())
+            return;
+        const layout = this.layout();
+        const model = layout.model || {};
+        const text = typeof model.text === "string" ? model.text : "";
+        if (!text)
+            return;
+        const zoom = this.zoom || 1;
+        const local = Math.max(0, Math.min(text.length,
+            Pdf.textScreenIndexAt(layout, x, y, zoom)));
+        const code = this.spellLanguageCode();
+        if (this.spellText !== text || this.spellCode !== code)
+            this.scanSpell();
+        let range = null;
+        for (let i = 0; i < this.spellRanges.length; i++) {
+            const one = this.spellRanges[i];
+            if (local >= one.Start && local <= one.End) {
+                range = one;
+                break;
+            }
+        }
+        if (!range) {
+            this.spellMenu = null;
+            if (TextCanvas && TextCanvas.Menu)
+                TextCanvas.Menu = null;
+            return;
+        }
+        const corrections = PaperSpell.corrections(range.Word, code)
+            .filter((one) => typeof one === "string" && one).slice(0, 10);
+        const start = this.globalOffset(range.Start);
+        const end = this.globalOffset(range.End);
+        this.spellMenu = { start: start, end: end, word: range.Word,
+                           text: this.edit.text, corrections: corrections };
+        const items = [];
+        if (corrections.length) {
+            items.push({ name: "MnuSpellReplace",
+                         text: Locale.Text("Replace with"), dynamic: true });
+        } else {
+            items.push({ name: "MnuSpellNone",
+                         text: Locale.Text("No suggestions"), enabled: false });
+        }
+        items.push({ separator: true });
+        items.push({ name: "MnuSpellAdd",
+                     text: Locale.Text("Add to dictionary") });
+        items.push({ name: "MnuSpellIgnore", text: Locale.Text("Ignore") });
+        TextCanvas.Menu = items;
+        if (corrections.length)
+            this.MnuSpellReplace.Items = corrections;
+    }
+
+    MnuSpellReplace_Click(index, text) {
+        const menu = this.spellMenu;
+        if (!menu || !Array.isArray(menu.corrections) ||
+            index < 0 || index >= menu.corrections.length)
+            return;
+        this.applySpellReplacement(menu, menu.corrections[index]);
+    }
+
+    applySpellReplacement(menu, replacement) {
+        if (!this.edit || typeof replacement !== "string" || !replacement)
+            return;
+        if (this.edit.text !== menu.text)
+            return;
+        if (!(menu.start >= 0 && menu.end <= menu.text.length &&
+              menu.end > menu.start) ||
+            menu.text.slice(menu.start, menu.end) !== menu.word)
+            return;
+        this.spellMenu = null;
+        this.closeGroup();
+        this.beginChange();
+        this.edit.moveTo(menu.start);
+        this.edit.moveTo(menu.end, true);
+        this.edit.insert(replacement);
+        this.closeGroup();
+        this.changed();
+        this.rescanSpellNow();
+    }
+
+    MnuSpellAdd_Click() {
+        const menu = this.spellMenu;
+        if (!menu || !this.spellEnabled())
+            return;
+        this.spellMenu = null;
+        try {
+            PaperSpell.add(menu.word, this.spellLanguageCode());
+        } catch (error) {
+            Logger.Warning("math-papper: spelling: " + error.message);
+        }
+        this.rescanSpellNow();
+    }
+
+    MnuSpellIgnore_Click() {
+        const menu = this.spellMenu;
+        if (!menu || !this.spellEnabled())
+            return;
+        this.spellMenu = null;
+        try {
+            PaperSpell.ignore(menu.word, this.spellLanguageCode());
+        } catch (error) {
+            Logger.Warning("math-papper: spelling: " + error.message);
+        }
+        this.rescanSpellNow();
     }
 
     /* ------------------------------------------------------------ typing */
@@ -379,6 +656,7 @@ class TextRegion extends Component {
 
     TextCanvas_Preedit(text, cursor) {
         this.preedit = text ? { text: text, cursor: cursor } : null;
+        this.lastLayout = null;
         TextCanvas.Redraw();
     }
 
@@ -572,14 +850,15 @@ class TextRegion extends Component {
      * paragraph has one. */
     vertical(direction, extend) {
         const layout = this.lastLayout || this.layout();
+        const zoom = this.zoom || 1;
         const local = this.localOffset(this.edit.caret);
-        const caret = Pdf.textCaret(layout, local);
+        const caret = Pdf.textScreenCaret(layout, local, zoom);
         const goal = this.goalX === undefined || this.goalX === null
                    ? caret.x : this.goalX;
         const y = direction < 0 ? caret.y - caret.height / 2
                                 : caret.y + caret.height * 1.5;
-        this.edit.moveTo(this.globalOffset(Pdf.textIndexAt(layout, goal, y)),
-                         extend);
+        this.edit.moveTo(this.globalOffset(
+            Pdf.textScreenIndexAt(layout, goal, y, zoom)), extend);
         this.moved();
         this.goalX = goal;
     }
@@ -589,10 +868,13 @@ class TextRegion extends Component {
      * stops before the break. */
     lineEdge(end, extend) {
         const layout = this.lastLayout || this.layout();
-        const caret = Pdf.textCaret(layout, this.localOffset(this.edit.caret));
+        const zoom = this.zoom || 1;
+        const caret = Pdf.textScreenCaret(
+            layout, this.localOffset(this.edit.caret), zoom);
         const y = caret.y + caret.height / 2;
-        let at = Pdf.textIndexAt(layout, end ? 1e6 : -1e6, y);
-        if (end && at > 0 && Pdf.textCaret(layout, at).y > caret.y + 1)
+        let at = Pdf.textScreenIndexAt(layout, end ? 1e6 : -1e6, y, zoom);
+        if (end && at > 0 &&
+            Pdf.textScreenCaret(layout, at, zoom).y > caret.y + 1)
             at--;
         this.edit.moveTo(this.globalOffset(at), extend);
     }
@@ -603,11 +885,17 @@ class TextRegion extends Component {
         const zoom = this.zoom || 1;
         const layout = this.lastLayout || this.layout();
         return this.globalOffset(
-            Pdf.textIndexAt(layout, x / zoom, y / zoom));
+            Pdf.textScreenIndexAt(layout, x, y, zoom));
     }
 
     TextCanvas_MouseDown(x, y, button, ctrl, shift) {
-        if (!this.edit || button !== 1)
+        if (!this.edit)
+            return;
+        if (button === 3) {
+            this.showSpellMenu(x, y);
+            return;
+        }
+        if (button !== 1)
             return;
         if (this.onInlineClose)
             this.onInlineClose();
@@ -628,9 +916,13 @@ class TextRegion extends Component {
             this.edit.moveTo(paragraph.start);
             this.edit.moveTo(paragraph.end, true);
             this.dragging = false;
+            this.dragMoved = false;
         } else {
             this.edit.moveTo(offset, shift);
             this.dragging = true;
+            this.dragMoved = false;
+            this.dragX = x;
+            this.dragY = y;
         }
         this.goalX = null;
         this.restartBlink();
@@ -668,12 +960,28 @@ class TextRegion extends Component {
             this.hoverAt(x, y);
             return;
         }
+        /* A click is a caret placement, not a selection: a pixel of pointer
+         * jitter across a character boundary must not leave a one-letter
+         * selection that the next typed character replaces. */
+        if (!this.dragMoved) {
+            const dx = x - (this.dragX === undefined ? x : this.dragX);
+            const dy = y - (this.dragY === undefined ? y : this.dragY);
+            if (dx * dx + dy * dy < 9)
+                return;
+            this.dragMoved = true;
+        }
         this.edit.moveTo(this.pointAt(x, y), true);
         this.restartBlink();
     }
 
     TextCanvas_MouseUp(x, y) {
         this.dragging = false;
+        this.dragMoved = false;
+    }
+
+    TextCanvas_MouseCancel(x, y) {
+        this.dragging = false;
+        this.dragMoved = false;
     }
 
     /* --------------------------------------------------------- clipboard */
@@ -766,8 +1074,9 @@ class TextRegion extends Component {
      * points, as the double click that opened the editor did. */
     caretAtPoint(x, y) {
         const layout = this.layout();
+        const zoom = this.zoom || 1;
         this.edit.moveTo(this.globalOffset(
-            Pdf.textIndexAt(layout, x, y)));
+            Pdf.textScreenIndexAt(layout, x * zoom, y * zoom, zoom)));
         TextCanvas.Redraw();
     }
 

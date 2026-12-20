@@ -1682,6 +1682,27 @@
               "text": "Justify"
             }
           ]
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuSpellCheck",
+          "text": "Check spelling as you type",
+          "check": true
+        },
+        {
+          "name": "MnuSpellLanguage",
+          "text": "Spelling language",
+          "dynamic": true,
+          "radio": true
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "MnuSpellReview",
+          "text": "Review spelling…"
         }
       ]
     },
