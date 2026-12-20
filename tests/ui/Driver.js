@@ -1210,6 +1210,26 @@ function* phaseImageResize(form) {
     form.pageSelection = at;
     form.renderPageView();
     yield;
+    /* the settings say the file holds the whole picture and the crop only
+     * chooses what shows */
+    reset();
+    region.pixelWidth = 100;
+    region.pixelHeight = 80;
+    region.crop = { x: 10, y: 5, width: 50, height: 40 };
+    form.openRegionSettings(at);
+    let imageDlg = yield* nextForm(form);
+    check("the image settings tell the file's size from the crop's",
+          !!imageDlg && imageDlg.Natural.Text.indexOf("100 × 80") >= 0 &&
+          imageDlg.Natural.Text.indexOf("50 × 40") >= 0 &&
+          imageDlg.CropW.Text === "50",
+          imageDlg ? imageDlg.Natural.Text : "no dialog");
+    if (imageDlg) {
+        imageDlg.BtnCancel.Click();
+        yield* backTo(form);
+    }
+    region.pixelWidth = 1;
+    region.pixelHeight = 1;
+    region.crop = { x: 0, y: 0, width: 1, height: 1 };
     /* a plot keeps its proportions too, and Shift frees them */
     const plotAt = regionIndex(form, "plot");
     const plot = form.file.document.regions[plotAt];

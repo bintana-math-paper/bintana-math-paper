@@ -35,7 +35,14 @@ export class ImageForm extends Form {
         }
         const crop = region.crop || { x: 0, y: 0,
                                       width: size.width, height: size.height };
-        this.Natural.Text = size.width + " × " + size.height + " px";
+        /* the file keeps the whole picture; the crop only chooses what shows */
+        const cropped = !!region.crop &&
+            (crop.x > 0 || crop.y > 0 ||
+             crop.width < size.width || crop.height < size.height);
+        this.Natural.Text = cropped
+            ? Locale.Text("The file holds {0} × {1} px; the crop shows {2} × {3} px",
+                          size.width, size.height, crop.width, crop.height)
+            : Locale.Text("The file holds {0} × {1} px", size.width, size.height);
         this.CropX.Text = String(crop.x || 0);
         this.CropY.Text = String(crop.y || 0);
         this.CropW.Text = String(crop.width || size.width || 0);
