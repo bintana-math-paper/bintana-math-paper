@@ -17,6 +17,7 @@ export class SheetSession {
         this.drag = null;
         this.resize = null;
         this.crop = null;
+        this.cropPreview = null;
         this.insert = null;
         this.pointer = null;
     }
@@ -27,6 +28,7 @@ export class SheetSession {
         this.drag = null;
         this.resize = null;
         this.crop = null;
+        this.cropPreview = null;
         this.insert = null;
         this.pointer = null;
     }

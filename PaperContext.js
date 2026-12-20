@@ -1612,6 +1612,31 @@ export class PaperContext {
                 form.commit("Image settings");
                 form.updateSelectionInfo();
                 form.updateStatus();
+            }, (box) => {
+                /* the crop the dialog describes, on the sheet: the box in
+                 * source pixels over the picture as it shows now */
+                const geometry = Document.geometryOf(region);
+                if (!box || !geometry) {
+                    form.session.cropPreview = null;
+                } else {
+                    const shown = Raster.crop(region);
+                    const at = (value, origin, span, size) =>
+                        Math.max(origin, Math.min(origin + size,
+                            origin + (value - span.start) / span.length * size));
+                    const sx = { start: shown.x, length: shown.width };
+                    const sy = { start: shown.y, length: shown.height };
+                    form.session.cropPreview = {
+                        page: geometry.page,
+                        box: {
+                            x0: at(box.x, geometry.x, sx, geometry.width),
+                            y0: at(box.y, geometry.y, sy, geometry.height),
+                            x1: at(box.x + box.width, geometry.x, sx, geometry.width),
+                            y1: at(box.y + box.height, geometry.y, sy, geometry.height)
+                        },
+                        geometry: geometry
+                    };
+                }
+                form.PageCanvas.Redraw();
             });
             return;
         }

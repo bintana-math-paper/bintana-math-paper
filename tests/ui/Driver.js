@@ -1222,12 +1222,31 @@ function* phaseImageResize(form) {
           !!imageDlg && imageDlg.Natural.Text.indexOf("4 × 3") >= 0,
           imageDlg ? imageDlg.Natural.Text : "no dialog");
     if (imageDlg) {
-        imageDlg.CropX.Text = "1";
-        imageDlg.CropY.Text = "1";
-        imageDlg.CropW.Text = "2";
-        imageDlg.CropH.Text = "1";
+        check("the crop fields are spin boxes limited by the picture",
+              imageDlg.CropW.Max === 4 && imageDlg.CropH.Max === 3,
+              imageDlg.CropW.Max + "/" + imageDlg.CropH.Max);
+        imageDlg.CropX.Value = 1;
+        imageDlg.CropY.Value = 1;
+        check("a crop field limits the box that is left",
+              imageDlg.CropW.Max === 3 && imageDlg.CropH.Max === 2,
+              imageDlg.CropW.Max + "/" + imageDlg.CropH.Max);
+        imageDlg.CropW.Value = 2;
+        imageDlg.CropH.Value = 1;
+        const preview = form.session.cropPreview;
+        const geometry = Document.geometryOf(region);
+        check("changing the crop outlines it on the sheet",
+              !!preview && Math.abs(preview.box.x0 - (geometry.x + geometry.width / 4)) < 0.6 &&
+              Math.abs(preview.box.x1 - (geometry.x + geometry.width * 3 / 4)) < 0.6 &&
+              Math.abs(preview.box.y0 - (geometry.y + geometry.height / 3)) < 0.6,
+              JSON.stringify(preview && preview.box));
+        check("Keep proportions makes the shown height follow the crop",
+              Math.abs(imageDlg.ImgHeight.Value -
+                       Math.round(imageDlg.ImgWidth.Value / 2)) <= 1,
+              imageDlg.ImgWidth.Value + "x" + imageDlg.ImgHeight.Value);
         imageDlg.BtnOk.Click();
         yield* backTo(form);
+        check("closing the dialog clears the preview",
+              form.session.cropPreview === null, String(form.session.cropPreview));
     }
     check("OK crops for real: the file keeps only the box",
           region.pixelWidth === 2 && region.pixelHeight === 1 &&

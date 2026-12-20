@@ -146,6 +146,23 @@ export class SheetView {
                 Plane.defer = null;
             }
 
+            /* the crop an open Image settings dialog describes: what goes is
+             * dimmed, what stays is outlined */
+            if (form.session.cropPreview && form.session.cropPreview.page === page) {
+                const preview = form.session.cropPreview;
+                const g = preview.geometry, b = preview.box;
+                p.Color = "rgba(0,0,0,0.45)";
+                p.Rectangle(g.x, g.y, g.width, b.y0 - g.y);
+                p.Rectangle(g.x, b.y1, g.width, g.y + g.height - b.y1);
+                p.Rectangle(g.x, b.y0, b.x0 - g.x, b.y1 - b.y0);
+                p.Rectangle(b.x1, b.y0, g.x + g.width - b.x1, b.y1 - b.y0);
+                p.Fill();
+                p.Color = "#e01b24";
+                p.LineWidth = 1.5 / zoom;
+                p.Rectangle(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+                p.Stroke();
+            }
+
             if (form.session.crop && form.session.crop.page === page) {
                 const box = form.session.crop.box;
                 const left = Math.min(box.x0, box.x1);

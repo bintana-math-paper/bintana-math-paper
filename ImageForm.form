@@ -3,7 +3,7 @@
   "class": "ImageForm",
   "properties": {
     "Text": "Image settings",
-    "Width": 620,
+    "Width": 700,
     "Height": 280,
     "Resizable": false,
     "Arrangement": "Vertical",
@@ -59,12 +59,16 @@
               }
             },
             {
-              "type": "TextBox",
+              "type": "SpinBox",
               "name": "CropX",
               "properties": {
-                "Text": "0",
                 "AccessibleName": "Crop left",
-                "Width": 70,
+                "Width": 90,
+                "Min": 0,
+                "Max": 100000,
+                "Step": 1,
+                "Decimals": 0,
+                "Value": 0,
                 "HAlign": "Start"
               }
             },
@@ -77,12 +81,16 @@
               }
             },
             {
-              "type": "TextBox",
+              "type": "SpinBox",
               "name": "CropY",
               "properties": {
-                "Text": "0",
                 "AccessibleName": "Crop top",
-                "Width": 70,
+                "Width": 90,
+                "Min": 0,
+                "Max": 100000,
+                "Step": 1,
+                "Decimals": 0,
+                "Value": 0,
                 "HAlign": "Start"
               }
             },
@@ -95,12 +103,16 @@
               }
             },
             {
-              "type": "TextBox",
+              "type": "SpinBox",
               "name": "CropW",
               "properties": {
-                "Text": "0",
                 "AccessibleName": "Crop width",
-                "Width": 70,
+                "Width": 90,
+                "Min": 0,
+                "Max": 100000,
+                "Step": 1,
+                "Decimals": 0,
+                "Value": 0,
                 "HAlign": "Start"
               }
             },
@@ -113,12 +125,16 @@
               }
             },
             {
-              "type": "TextBox",
+              "type": "SpinBox",
               "name": "CropH",
               "properties": {
-                "Text": "0",
                 "AccessibleName": "Crop height",
-                "Width": 70,
+                "Width": 90,
+                "Min": 0,
+                "Max": 100000,
+                "Step": 1,
+                "Decimals": 0,
+                "Value": 0,
                 "HAlign": "Start"
               }
             }
@@ -150,12 +166,16 @@
               }
             },
             {
-              "type": "TextBox",
+              "type": "SpinBox",
               "name": "ImgWidth",
               "properties": {
-                "Text": "0",
                 "AccessibleName": "Display width",
-                "Width": 70,
+                "Width": 90,
+                "Min": 0,
+                "Max": 100000,
+                "Step": 1,
+                "Decimals": 0,
+                "Value": 0,
                 "HAlign": "Start"
               }
             },
@@ -168,12 +188,16 @@
               }
             },
             {
-              "type": "TextBox",
+              "type": "SpinBox",
               "name": "ImgHeight",
               "properties": {
-                "Text": "0",
                 "AccessibleName": "Display height",
-                "Width": 70,
+                "Width": 90,
+                "Min": 0,
+                "Max": 100000,
+                "Step": 1,
+                "Decimals": 0,
+                "Value": 0,
                 "HAlign": "Start"
               }
             },
