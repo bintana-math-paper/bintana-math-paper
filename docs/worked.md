@@ -244,7 +244,7 @@ the notation and Show steps.
 | Statistics | post-hoc tests | descriptive statistics, normal/binomial/Student t/chi-square/Poisson/F distributions, one- and two-sample tests (z/t), paired t-test, chi-square tests, ANOVA, regression inference and frequency tables are done |
 | Numerical analysis | more ODE methods (Adams, implicit), spline boundary choices | quadrature, Richardson, adaptive Simpson, splines, root finding, interpolation, Euler, Heun and RK4 are done |
 | Core giac-flow | more native chains and corpus coverage | `gcd`, `lcm`, `irem`, `iquo`, `normal` and `simplify` are done; keep giac-flow pure: no student operations |
-| Internationalization | Spanish for the remaining lower-level parser, ODE, solve-block and symbolic diagnostics | the new `Catalog`, palette, formula cards and Worked step titles are translated in `po/es.po` |
+| Internationalization | Spanish for the worked operations' own refusal prose | done for the `Catalog`, palette, formula cards, Worked step titles and the parser/LaTeX/ODE/solve-block/symbolic/matrix/region/special-function diagnostics in `po/es.po` |
 
 The Calculus1 interactive session API (`hint`, `rule`, `undo`) is intentionally
 deferred: a minimal version would add little, and a complete one would open a

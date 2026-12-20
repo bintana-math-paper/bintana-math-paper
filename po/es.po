@@ -8110,3 +8110,798 @@ msgid "{0} word to review"
 msgid_plural "{0} words to review"
 msgstr[0] "Se revisa {0} palabra"
 msgstr[1] "Se revisan {0} palabras"
+
+msgid " (event {0} {1})"
+msgstr " (evento {0} {1})"
+
+msgid " (event {0})"
+msgstr " (evento {0})"
+
+msgid " (event)"
+msgstr " (evento)"
+
+msgid " or "
+msgstr " o "
+
+msgid "\"{0}\" is not a variable name"
+msgstr "\"{0}\" no es un nombre de variable"
+
+msgid "\"{0}\" is repeated"
+msgstr "\"{0}\" está repetido"
+
+msgid "95% normal interval: {0}"
+msgstr "intervalo normal del 95%: {0}"
+
+msgid "Engine: {0}"
+msgstr "Motor: {0}"
+
+msgid "Failure: {0}"
+msgstr "Fallo: {0}"
+
+msgid "GiAC cannot integrate {0} / ({1})"
+msgstr "GiAC no puede integrar {0} / ({1})"
+
+msgid "GiAC could not work out {0}"
+msgstr "GiAC no pudo resolver {0}"
+
+msgid "GiAC could not work this out"
+msgstr "GiAC no pudo resolver esto"
+
+msgid "GiAC crashed while working this out"
+msgstr "GiAC falló al resolver esto"
+
+msgid "GiAC did not finish in time"
+msgstr "GiAC no terminó a tiempo"
+
+msgid "GiAC finds no closed form for this {0}"
+msgstr "GiAC no encuentra una forma cerrada para este {0}"
+
+msgid "GiAC has no answer for this one"
+msgstr "GiAC no tiene respuesta para esto"
+
+msgid "GiAC's answer does not check with numbers, so it is not shown"
+msgstr "la respuesta de GiAC no se comprueba con números, así que no se muestra"
+
+msgid "GiAC's answer is not one the paper reads: {0}"
+msgstr "la respuesta de GiAC no es una que el papel pueda leer: {0}"
+
+msgid "Kind: {0}"
+msgstr "Tipo: {0}"
+
+msgid "Math Papper could not evaluate this formula with GiAC."
+msgstr "Math Papper no pudo evaluar esta fórmula con GiAC."
+
+msgid "Please solve it step by step, without assuming GiAC can evaluate it."
+msgstr "Resuélvala paso a paso, sin suponer que GiAC puede evaluarla."
+
+msgid "a DAE needs one initial value per equation"
+msgstr "una EDA necesita un valor inicial por ecuación"
+
+msgid "a \\left is not closed by \\right"
+msgstr "un \\left no se cierra con \\right"
+
+msgid "a backslash is not followed by a command"
+msgstr "una barra invertida no va seguida de un comando"
+
+msgid "a command argument is missing"
+msgstr "falta el argumento de un comando"
+
+msgid "a command argument is not closed"
+msgstr "el argumento de un comando no está cerrado"
+
+msgid "a component is not one GiAC works out"
+msgstr "un componente no es algo que GiAC resuelva"
+
+msgid "a delimiter is missing"
+msgstr "falta un delimitador"
+
+msgid "a differential equation has a derivative, as diff(y, x)"
+msgstr "una ecuación diferencial tiene una derivada, como diff(y, x)"
+
+msgid "a function call is not closed"
+msgstr "una llamada a función no está cerrada"
+
+msgid "a limit on a temperature scale: °C and °F take a difference or `to`, so write the limits in K"
+msgstr "un límite a escala de temperatura: °C y °F toman una diferencia o `to`, así que escriba los límites en K"
+
+msgid "a matrix cell is not separated"
+msgstr "una celda de la matriz no está separada"
+
+msgid "a matrix is not closed"
+msgstr "una matriz no está cerrada"
+
+msgid "a matrix or a complex value is no real value"
+msgstr "una matriz o un valor complejo no es un valor real"
+
+msgid "a parenthesis is not closed"
+msgstr "un paréntesis no está cerrado"
+
+msgid "a solve bound looks like x: -5..5"
+msgstr "un límite de resolución se escribe x: -5..5"
+
+msgid "a solve bound needs two finite numbers"
+msgstr "un límite de resolución necesita dos números finitos"
+
+msgid "a solve constraint is missing a side"
+msgstr "a una restricción de resolución le falta un lado"
+
+msgid "a solve constraint needs <=, >=, < or >"
+msgstr "una restricción de resolución necesita <=, >=, < o >"
+
+msgid "a stop event ends one run: give the ODE one end in x1"
+msgstr "un evento de parada termina una ejecución: dé a la EDO un solo extremo en x1"
+
+msgid "a system has one variable"
+msgstr "un sistema tiene una sola variable"
+
+msgid "a system is a vector of equations, [eq1; eq2]"
+msgstr "un sistema es un vector de ecuaciones, [eq1; eq2]"
+
+msgid "a system of first-order equations: x'' as a new function v = x'"
+msgstr "un sistema de ecuaciones de primer orden: x'' como una nueva función v = x'"
+
+msgid "a system of {0} functions takes {0} initial values"
+msgstr "un sistema de {0} funciones toma {0} valores iniciales"
+
+msgid "a system takes its initial values as dsolve([eq1; eq2], [x0, y0], t0)"
+msgstr "un sistema toma sus valores iniciales como dsolve([eq1; eq2], [x0, y0], t0)"
+
+msgid "a system takes one equation for each function{0}"
+msgstr "un sistema necesita una ecuación por función{0}"
+
+msgid "a unit"
+msgstr "una unidad"
+
+msgid "a unit in a call's limits"
+msgstr "una unidad en los límites de una llamada"
+
+msgid "a unit in a solve"
+msgstr "una unidad en una resolución"
+
+msgid "a unit in an exponent"
+msgstr "una unidad en un exponente"
+
+msgid "a unit inside a function"
+msgstr "una unidad dentro de una función"
+
+msgid "a unit outside calculus"
+msgstr "una unidad fuera del cálculo"
+
+msgid "a where without =: {0}"
+msgstr "un where sin =: {0}"
+
+msgid "an ODE system needs one initial value per equation"
+msgstr "un sistema de EDO necesita un valor inicial por ecuación"
+
+msgid "an assignment needs a name and an expression"
+msgstr "una asignación necesita un nombre y una expresión"
+
+msgid "an equation is empty"
+msgstr "una ecuación está vacía"
+
+msgid "an equation of order 1 takes 1 initial value: dsolve(equation, y0, x0)"
+msgstr "una ecuación de orden 1 toma 1 valor inicial: dsolve(equation, y0, x0)"
+
+msgid "an equation of order {0} takes {1} initial value: dsolve(equation, y0, x0)"
+msgstr "una ecuación de orden {0} toma {1} valor inicial: dsolve(equation, y0, x0)"
+
+msgid "an equation of order {0} takes {1} initial values: dsolve(equation, [y(x0), y'(x0), …], x0)"
+msgstr "una ecuación de orden {0} toma {1} valores iniciales: dsolve(equation, [y(x0), y'(x0), …], x0)"
+
+msgid "an index is not closed: v[i] or M[i, j]"
+msgstr "un índice no está cerrado: v[i] o M[i, j]"
+
+msgid "an index is v[i] or M[i, j]"
+msgstr "un índice es v[i] o M[i, j]"
+
+msgid "an order from 1 to 6"
+msgstr "un orden de 1 a 6"
+
+msgid "an order-{0} ODE needs one initial value per equation"
+msgstr "una EDO de orden {0} necesita un valor inicial por ecuación"
+
+msgid "an order-{0} ODE needs {1} initial derivatives"
+msgstr "una EDO de orden {0} necesita {1} derivadas iniciales"
+
+msgid "condition: {0}"
+msgstr "condición: {0}"
+
+msgid "covariance: {0}"
+msgstr "covarianza: {0}"
+
+msgid "derivative"
+msgstr "derivada"
+
+msgid "down"
+msgstr "descendente"
+
+msgid "dsolve cannot solve this equation"
+msgstr "dsolve no puede resolver esta ecuación"
+
+msgid "dsolve needs GiAC, the giacflow library, which is not available"
+msgstr "dsolve necesita GiAC, la biblioteca giacflow, que no está disponible"
+
+msgid "dsolve solves equations of higher order with constant coefficients only"
+msgstr "dsolve resuelve ecuaciones de orden superior solo con coeficientes constantes"
+
+msgid "dsolve solves linear equations above first order"
+msgstr "dsolve resuelve ecuaciones lineales de orden superior al primero"
+
+msgid "dsolve solves linear systems with constant coefficients"
+msgstr "dsolve resuelve sistemas lineales con coeficientes constantes"
+
+msgid "dsolve takes one function of one variable"
+msgstr "dsolve toma una función de una variable"
+
+msgid "dsolve(equation) or dsolve(equation, [y(x0), y'(x0), …], x0)"
+msgstr "dsolve(equation) o dsolve(equation, [y(x0), y'(x0), …], x0)"
+
+msgid "eq {0} = {1}{2}"
+msgstr "ecuación {0} = {1}{2}"
+
+msgid "event {0}"
+msgstr "evento {0}"
+
+msgid "every DAE line needs an equation"
+msgstr "cada línea de la EDA necesita una ecuación"
+
+msgid "every solve block line needs an equation"
+msgstr "cada línea del bloque de resolución necesita una ecuación"
+
+msgid "expected {0}"
+msgstr "se esperaba {0}"
+
+msgid "final residual: {0}"
+msgstr "residuo final: {0}"
+
+msgid "index reduction needs one algebraic equation per algebraic variable ({0} equations, {1} variables)"
+msgstr "la reducción de índice necesita una ecuación algebraica por variable algebraica ({0} ecuaciones, {1} variables)"
+
+msgid "integral"
+msgstr "integral"
+
+msgid "iterations: {0}"
+msgstr "iteraciones: {0}"
+
+msgid "limit"
+msgstr "límite"
+
+msgid "max residual {0}"
+msgstr "residuo máximo {0}"
+
+msgid "minerr does not support units; use mode find or remove the unit declaration"
+msgstr "minerr no admite unidades; use el modo find o quite la declaración de unidad"
+
+msgid "names nested too deep"
+msgstr "nombres demasiado anidados"
+
+msgid "no LaTeX token for '{0}'"
+msgstr "no hay símbolo de LaTeX para '{0}'"
+
+msgid "no derivative"
+msgstr "sin derivada"
+
+msgid "no token for '{0}'"
+msgstr "no hay símbolo para '{0}'"
+
+msgid "not Bernoulli"
+msgstr "no es Bernoulli"
+
+msgid "not linear in x"
+msgstr "no es lineal en x"
+
+msgid "product"
+msgstr "producto"
+
+msgid "root {0}: "
+msgstr "raíz {0}: "
+
+msgid "series"
+msgstr "serie"
+
+msgid "singular normal matrix"
+msgstr "matriz normal singular"
+
+msgid "standard errors: {0}"
+msgstr "errores estándar: {0}"
+
+msgid "sum"
+msgstr "suma"
+
+msgid "the DAE"
+msgstr "la EDA"
+
+msgid "the DAE could not be projected onto the algebraic constraints at x = {0} (residual {1}); reduce the step or tolerance"
+msgstr "la EDA no se pudo proyectar sobre las restricciones algebraicas en x = {0} (residuo {1}); reduzca el paso o la tolerancia"
+
+msgid "the DAE could not evaluate {0}"
+msgstr "la EDA no pudo evaluar {0}"
+
+msgid "the DAE did not converge at x = {0}"
+msgstr "la EDA no convergió en x = {0}"
+
+msgid "the DAE did not converge within {0} adaptive attempts"
+msgstr "la EDA no convergió dentro de {0} intentos adaptativos"
+
+msgid "the DAE event uses {0}', but the algebraic constraints do not determine it; index reduction is needed"
+msgstr "el evento de la EDA usa {0}', pero las restricciones algebraicas no lo determinan; se necesita reducción de índice"
+
+msgid "the DAE is singular at x = {0}"
+msgstr "la EDA es singular en x = {0}"
+
+msgid "the DAE left the finite numbers"
+msgstr "la EDA salió de los números finitos"
+
+msgid "the DAE needs an equation"
+msgstr "la EDA necesita una ecuación"
+
+msgid "the DAE needs finite x0 and x1"
+msgstr "la EDA necesita x0 y x1 finitos"
+
+msgid "the DAE needs x0 and x1 in the same unit"
+msgstr "la EDA necesita x0 y x1 en la misma unidad"
+
+msgid "the DAE needs x1 different from x0"
+msgstr "la EDA necesita x1 distinto de x0"
+
+msgid "the DAE residual has the unit {0}, not a plain number"
+msgstr "el residuo de la EDA tiene la unidad {0}, no un número sin unidad"
+
+msgid "the DAE residual is in {0}, not {1}"
+msgstr "el residuo de la EDA está en {0}, no en {1}"
+
+msgid "the DAE residual is unitless; expected {0}"
+msgstr "el residuo de la EDA no tiene unidad; se esperaba {0}"
+
+msgid "the DAE step became too small"
+msgstr "el paso de la EDA se volvió demasiado pequeño"
+
+msgid "the DAE tolerance must be a positive number"
+msgstr "la tolerancia de la EDA debe ser un número positivo"
+
+msgid "the DAE x0"
+msgstr "la EDA x0"
+
+msgid "the DAE x1"
+msgstr "la EDA x1"
+
+msgid "the DAE y0"
+msgstr "la EDA y0"
+
+msgid "the ODE could not evaluate {0}"
+msgstr "la EDO no pudo evaluar {0}"
+
+msgid "the ODE derivative {0}"
+msgstr "la derivada {0} de la EDO"
+
+msgid "the ODE did not converge within {0} adaptive attempts"
+msgstr "la EDO no convergió dentro de {0} intentos adaptativos"
+
+msgid "the ODE event prefix must be stop, record, up or down"
+msgstr "el prefijo de evento de la EDO debe ser stop, record, up o down"
+
+msgid "the ODE left the finite numbers"
+msgstr "la EDO salió de los números finitos"
+
+msgid "the ODE needs a right-hand side"
+msgstr "la EDO necesita un lado derecho"
+
+msgid "the ODE needs finite initial values"
+msgstr "la EDO necesita valores iniciales finitos"
+
+msgid "the ODE needs finite x0 and x1"
+msgstr "la EDO necesita x0 y x1 finitos"
+
+msgid "the ODE needs x0 and x1 in the same unit"
+msgstr "la EDO necesita x0 y x1 en la misma unidad"
+
+msgid "the ODE needs x1 different from x0"
+msgstr "la EDO necesita x1 distinto de x0"
+
+msgid "the ODE right-hand side for {0} has the unit {1}; {0} is unitless"
+msgstr "el lado derecho de la EDO para {0} tiene la unidad {1}; {0} no tiene unidad"
+
+msgid "the ODE right-hand side for {0} is in {1}; expected {2}"
+msgstr "el lado derecho de la EDO para {0} está en {1}; se esperaba {2}"
+
+msgid "the ODE right-hand side for {0} is unitless; {0} is in {1}"
+msgstr "el lado derecho de la EDO para {0} no tiene unidad; {0} está en {1}"
+
+msgid "the ODE step became too small"
+msgstr "el paso de la EDO se volvió demasiado pequeño"
+
+msgid "the ODE tolerance must be a positive number"
+msgstr "la tolerancia de la EDO debe ser un número positivo"
+
+msgid "the ODE x0"
+msgstr "la EDO x0"
+
+msgid "the ODE x1"
+msgstr "la EDO x1"
+
+msgid "the ODE y0"
+msgstr "la EDO y0"
+
+msgid "the algebraic constraints are singular at x = {0}; check their equations"
+msgstr "las restricciones algebraicas son singulares en x = {0}; revise sus ecuaciones"
+
+msgid "the characteristic polynomial's roots were not all found"
+msgstr "no se encontraron todas las raíces del polinomio característico"
+
+msgid "the eigenvalues did not converge"
+msgstr "los autovalores no convergieron"
+
+msgid "the equation {0} has no real value at this point"
+msgstr "la ecuación {0} no tiene un valor real en este punto"
+
+msgid "the expression ends too soon"
+msgstr "la expresión termina demasiado pronto"
+
+msgid "the family cannot be solved for {0}"
+msgstr "la familia no se puede resolver para {0}"
+
+msgid "the family does not use {0}"
+msgstr "la familia no usa {0}"
+
+msgid "the family's equation still has {0}"
+msgstr "la ecuación de la familia todavía tiene {0}"
+
+msgid "the homogeneous solutions are not independent"
+msgstr "las soluciones homogéneas no son independientes"
+
+msgid "the initial values do not fix the constants"
+msgstr "los valores iniciales no fijan las constantes"
+
+msgid "the initial values do not satisfy the algebraic constraints at x = {0} (residual {1}); check y0"
+msgstr "los valores iniciales no satisfacen las restricciones algebraicas en x = {0} (residuo {1}); revise y0"
+
+msgid "the limits have different units: {0} and {1}"
+msgstr "los límites tienen unidades diferentes: {0} y {1}"
+
+msgid "the paper works this one out itself, not GiAC"
+msgstr "el papel resuelve esto por sí mismo, no GiAC"
+
+msgid "the paper's names are nested too deep"
+msgstr "los nombres del papel están demasiado anidados"
+
+msgid "the particular solution needs an integral GiAC cannot do"
+msgstr "la solución particular necesita una integral que GiAC no puede hacer"
+
+msgid "the second differentiation needs an explicit {0}' = f equation"
+msgstr "la segunda diferenciación necesita una ecuación explícita {0}' = f"
+
+msgid "the solution found does not satisfy the equation"
+msgstr "la solución encontrada no satisface la ecuación"
+
+msgid "the solution found does not satisfy the system"
+msgstr "la solución encontrada no satisface el sistema"
+
+msgid "the solve block"
+msgstr "el bloque de resolución"
+
+msgid "the solve block cannot use {0}"
+msgstr "el bloque de resolución no puede usar {0}"
+
+msgid "the solve block could not evaluate {0}"
+msgstr "el bloque de resolución no pudo evaluar {0}"
+
+msgid "the solve block could not infer the unit of {0}; write x [unit] in variables"
+msgstr "el bloque de resolución no pudo inferir la unidad de {0}; escriba x [unidad] en las variables"
+
+msgid "the solve block did not find a minimum"
+msgstr "el bloque de resolución no encontró un mínimo"
+
+msgid "the solve block did not find a solution"
+msgstr "el bloque de resolución no encontró una solución"
+
+msgid "the solve block found no real solution: an equation has no real value where it looked (a guess or bounds inside its domain may help)"
+msgstr "el bloque de resolución no encontró ninguna solución real: una ecuación no tiene un valor real donde se buscó (una aproximación o límites dentro de su dominio pueden ayudar)"
+
+msgid "the solve block guess is outside its bounds"
+msgstr "la aproximación del bloque de resolución está fuera de sus límites"
+
+msgid "the solve block guess needs one number per variable"
+msgstr "la aproximación del bloque de resolución necesita un número por variable"
+
+msgid "the solve block has no variable {0}"
+msgstr "el bloque de resolución no tiene la variable {0}"
+
+msgid "the solve block is singular (no unique solution)"
+msgstr "el bloque de resolución es singular (sin solución única)"
+
+msgid "the solve block needs a scalar expression, got {0}"
+msgstr "el bloque de resolución necesita una expresión escalar, obtuvo {0}"
+
+msgid "the solve block needs at least as many equations as variables"
+msgstr "el bloque de resolución necesita al menos tantas ecuaciones como variables"
+
+msgid "the solve block needs at least one equation and one variable"
+msgstr "el bloque de resolución necesita al menos una ecuación y una variable"
+
+msgid "the solve block needs at least one variable"
+msgstr "el bloque de resolución necesita al menos una variable"
+
+msgid "the solve block needs numbers"
+msgstr "el bloque de resolución necesita números"
+
+msgid "the solve block needs scalar equations, got {0}"
+msgstr "el bloque de resolución necesita ecuaciones escalares, obtuvo {0}"
+
+msgid "the solve block needs scalar equations: {0} has a unit"
+msgstr "el bloque de resolución necesita ecuaciones escalares: {0} tiene una unidad"
+
+msgid "the solve block only handles linear equations"
+msgstr "el bloque de resolución solo resuelve ecuaciones lineales"
+
+msgid "the solve block residual has the unit {0}, not a plain number"
+msgstr "el residuo del bloque de resolución tiene la unidad {0}, no un número sin unidad"
+
+msgid "the solve block residual is in {0}, not {1}"
+msgstr "el residuo del bloque de resolución está en {0}, no en {1}"
+
+msgid "the solve block residual is unitless; expected {0}"
+msgstr "el residuo del bloque de resolución no tiene unidad; se esperaba {0}"
+
+msgid "the solve weight"
+msgstr "el peso de la resolución"
+
+msgid "the solve weight could not be evaluated"
+msgstr "no se pudo evaluar el peso de la resolución"
+
+msgid "the solve weight must be a finite non-negative quantity"
+msgstr "el peso de la resolución debe ser una cantidad finita y no negativa"
+
+msgid "the solve weights and equations do not share a unit"
+msgstr "los pesos de la resolución y las ecuaciones no comparten una unidad"
+
+msgid "the solve weights need one non-negative number per equation"
+msgstr "los pesos de la resolución necesitan un número no negativo por ecuación"
+
+msgid "the solve weights need one per equation"
+msgstr "los pesos de la resolución necesitan uno por ecuación"
+
+msgid "the stiff ODE could not solve its Newton step"
+msgstr "la EDO rígida no pudo resolver su paso de Newton"
+
+msgid "the stiff ODE did not converge"
+msgstr "la EDO rígida no convergió"
+
+msgid "the stiff ODE did not converge within {0} adaptive attempts"
+msgstr "la EDO rígida no convergió dentro de {0} intentos adaptativos"
+
+msgid "the stiff ODE step became too small"
+msgstr "el paso de la EDO rígida se volvió demasiado pequeño"
+
+msgid "the system cannot be solved for its derivatives"
+msgstr "el sistema no se puede resolver para sus derivadas"
+
+msgid "the system's particular solution needs an integral GiAC cannot do"
+msgstr "la solución particular del sistema necesita una integral que GiAC no puede hacer"
+
+msgid "there is more after the expression"
+msgstr "hay más después de la expresión"
+
+msgid "there is no LaTeX"
+msgstr "no hay LaTeX"
+
+msgid "this calculus is not worked out symbolically yet"
+msgstr "este cálculo aún no se resuelve simbólicamente"
+
+msgid "this vector calculus is not worked out symbolically yet"
+msgstr "este cálculo vectorial aún no se resuelve simbólicamente"
+
+msgid "too many names in one equation"
+msgstr "demasiados nombres en una ecuación"
+
+msgid "too many names in one system"
+msgstr "demasiados nombres en un sistema"
+
+msgid "too many wheres"
+msgstr "demasiados where"
+
+msgid "two ends of the ODE go one each side of x0: x1 = a, b with a < x0 < b"
+msgstr "dos extremos de la EDO a cada lado de x0: x1 = a, b con a < x0 < b"
+
+msgid "unexpected {0}"
+msgstr "no se esperaba {0}"
+
+msgid "unexpected {0} in a matrix"
+msgstr "no se esperaba {0} en una matriz"
+
+msgid "unknown command \\{0}"
+msgstr "comando desconocido \\{0}"
+
+msgid "up"
+msgstr "ascendente"
+
+msgid "x in a denominator"
+msgstr "x en un denominador"
+
+msgid "{0} at x = {1}: {2}"
+msgstr "{0} en x = {1}: {2}"
+
+msgid "{0} could not be evaluated"
+msgstr "{0} no se pudo evaluar"
+
+msgid "{0} has no real value at this point"
+msgstr "{0} no tiene un valor real en este punto"
+
+msgid "{0} is empty"
+msgstr "{0} está vacía"
+
+msgid "{0} is not worked out symbolically"
+msgstr "{0} no se resuelve simbólicamente"
+
+msgid "{0}(family, C): an equation in x and y and its constant"
+msgstr "{0}(familia, C): una ecuación en x e y y su constante"
+
+msgid "→ needs GiAC, the giacflow library, which is not available"
+msgstr "→ necesita GiAC, la biblioteca giacflow, que no está disponible"
+
+msgid "→ needs a formula before it"
+msgstr "→ necesita una fórmula antes"
+
+msgid "the ODE"
+msgstr "la EDO"
+
+msgid "vectors of different sizes"
+msgstr "vectores de distinto tamaño"
+
+msgid "Ci of a number not above 0 is not real"
+msgstr "Ci de un número no mayor que 0 no es real"
+
+msgid "Ei has a pole at 0"
+msgstr "Ei tiene un polo en 0"
+
+msgid "MathML prescripts are not supported"
+msgstr "no se admiten prescripts de MathML"
+
+msgid "MathML: a CDATA section is not closed"
+msgstr "MathML: una sección CDATA no está cerrada"
+
+msgid "MathML: a tag is not closed"
+msgstr "MathML: una etiqueta no está cerrada"
+
+msgid "MathML: the identity/congruence sign ≡ has no linear form"
+msgstr "MathML: el signo de identidad/congruencia ≡ no tiene forma lineal"
+
+msgid "MathML: the plus-or-minus sign {0} has no linear form"
+msgstr "MathML: el signo más/menos {0} no tiene forma lineal"
+
+msgid "UnitCatalog: a line needs five columns: {0}"
+msgstr "UnitCatalog: una línea necesita cinco columnas: {0}"
+
+msgid "a region's inequalities must be plain arithmetic"
+msgstr "las desigualdades de una región deben ser aritmética simple"
+
+msgid "airy past |x| = 100"
+msgstr "airy más allá de |x| = 100"
+
+msgid "bessely of a number not above 0 is not real"
+msgstr "bessely de un número no mayor que 0 no es real"
+
+msgid "could not read the boundary {0} as a function of {1}"
+msgstr "no se pudo leer el borde {0} como función de {1}"
+
+msgid "could not solve the region's boundary {0} for {1}"
+msgstr "no se pudo resolver el borde de la región {0} para {1}"
+
+msgid "could not solve the region's edge {0} for {1}"
+msgstr "no se pudo resolver la arista de la región {0} para {1}"
+
+msgid "could not solve where the region's boundaries meet: {0}"
+msgstr "no se pudo resolver dónde se encuentran los bordes de la región: {0}"
+
+msgid "digamma at this precision"
+msgstr "digamma a esta precisión"
+
+msgid "digamma has a pole at {0}"
+msgstr "digamma tiene un polo en {0}"
+
+msgid "eigenvalues need a square matrix"
+msgstr "los autovalores necesitan una matriz cuadrada"
+
+msgid "gamma at this precision"
+msgstr "gamma a esta precisión"
+
+msgid "gamma has a pole at {0}"
+msgstr "gamma tiene un polo en {0}"
+
+msgid "lambertw of a number below −1/e is not real"
+msgstr "lambertw de un número menor que −1/e no es real"
+
+msgid "li has a pole at 1"
+msgstr "li tiene un polo en 1"
+
+msgid "li of a number not above 0 is not real"
+msgstr "li de un número no mayor que 0 no es real"
+
+msgid "multiplying needs the left columns to match the right rows"
+msgstr "la multiplicación necesita que las columnas de la izquierda coincidan con las filas de la derecha"
+
+msgid "reading a region's bounds needs GiAC, the giacflow library"
+msgstr "leer los límites de una región necesita GiAC, la biblioteca giacflow"
+
+msgid "the MathML has an <merror>"
+msgstr "el MathML tiene un <merror>"
+
+msgid "the branch −1 of lambertw takes −1/e < x < 0"
+msgstr "la rama −1 de lambertw toma −1/e < x < 0"
+
+msgid "the determinant needs a square matrix"
+msgstr "el determinante necesita una matriz cuadrada"
+
+msgid "the function has no finite value in the interval"
+msgstr "la función no tiene un valor finito en el intervalo"
+
+msgid "the inverse needs a square matrix"
+msgstr "la inversa necesita una matriz cuadrada"
+
+msgid "the matrix is singular"
+msgstr "la matriz es singular"
+
+msgid "the plot has no region of inequalities to integrate"
+msgstr "la gráfica no tiene una región de desigualdades que integrar"
+
+msgid "the region is empty, or has no finite iterated bounds"
+msgstr "la región está vacía o no tiene límites iterados finitos"
+
+msgid "the region is unbounded or has no finite {0} range"
+msgstr "la región no está acotada o no tiene un rango finito de {0}"
+
+msgid "the region is unbounded, so it has no finite iterated integral"
+msgstr "la región no está acotada, así que no tiene una integral iterada finita"
+
+msgid "the region's bounds change inside {0} = {1} in a way that could not be read"
+msgstr "los límites de la región cambian dentro de {0} = {1} de una forma que no se pudo leer"
+
+msgid "the text has no <math> element"
+msgstr "el texto no tiene un elemento <math>"
+
+msgid "the value is not a number"
+msgstr "el valor no es un número"
+
+msgid "the value is too large"
+msgstr "el valor es demasiado grande"
+
+msgid "this is not a Math Papper document (its JSON does not parse)"
+msgstr "esto no es un documento de Math Papper (su JSON no se puede analizar)"
+
+msgid "this is not a Math Papper document (no bintana-mathpaper/1 regions)"
+msgstr "esto no es un documento de Math Papper (no tiene regiones bintana-mathpaper/1)"
+
+msgid "write the region's inequalities as one region"
+msgstr "escriba las desigualdades de la región como una sola región"
+
+msgid "zeta at this precision"
+msgstr "zeta a esta precisión"
+
+msgid "zeta has a pole at 1"
+msgstr "zeta tiene un polo en 1"
+
+msgid "{0} needs too many terms here"
+msgstr "{0} necesita demasiados términos aquí"
+
+msgid "{0} is also the {1}: in this paper {0} is this value, also after a number"
+msgstr "{0} también es {1}: en este papel {0} es este valor, también después de un número"
+
+msgid "{0} is the paper's {0}, not the {1}"
+msgstr "{0} es el {0} del papel, no el {1}"
+
+msgid "numerically: {0}"
+msgstr "numéricamente: {0}"
+
+msgid "the paper cannot evaluate {0}"
+msgstr "el papel no puede evaluar {0}"
+
+msgid "the formula cannot be read"
+msgstr "la fórmula no se puede leer"
+
+msgid "{0} is not a function the paper knows"
+msgstr "{0} no es una función que el papel conozca"
+
+msgid "{0} are not functions the paper knows"
+msgstr "{0} no son funciones que el papel conozca"
+
+msgid "the paper does not work this out"
+msgstr "el papel no resuelve esto"

@@ -28,6 +28,13 @@
   and the dictionary's suggestions: Go to region, Replace in one undo step,
   Add to dictionary or Ignore.  Inline formulas and generated contents are
   skipped; `tests/ui.sh` phase `spellReview` covers the flow.
+- **Spanish diagnostics throughout the calculation layers.**  The parser and
+  LaTeX reader, ODE/DAE solver, solve blocks and constraint solver, symbolic
+  layer, linear algebra, region bounds, MathML reader, special functions,
+  document errors and the remaining Engine warnings and answers now use
+  `Locale.Text` (2,945 entries and 30 plurals in `po/es.po`); the `language`
+  UI phase samples each layer.  The worked operations' own refusal prose
+  remains English for now.
 - **Units of your own, for every paper.**  Insert > Unit has New unit…,
   Edit… and Delete: a symbol, what it is worth, a name and a quantity, what
   it reads shown as it is typed, kept in the settings.  A preference (off by

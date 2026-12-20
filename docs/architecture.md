@@ -2635,16 +2635,17 @@ directory and chosen from the desktop's language (`g_get_language_names`, so
 `es_AR` finds `es.po`).  It covers the prose declared in every `.form` file
 — the main window, region editors, all settings dialogs and the shortcut
 sheet — plus every code-built title, label, hint, context menu and dynamic
-status line, wrapped in `Locale.Text` or `Locale.Plural` (2,680 entries and 30 plurals).  The
+status line, wrapped in `Locale.Text` or `Locale.Plural` (2,945 entries and 30 plurals).  The
 function catalog's categories/descriptions, the palette's group names and
 tips, `UnitCatalog`'s unit names/quantities (base, prefixed and compound),
-data/plot/matrix summary labels, and Engine/Numeric/Units error templates are
-translated too.  Lower-level parser, ODE, solve-block and symbolic
-diagnostics remain English and can be wrapped as those modules move behind
-`Locale.Text`.  The tests set `LANGUAGE=C` so
-their English assertions stay stable; the `language` UI phase switches
-`Locale.Current` to `es` and checks `Locale.Text`, a dynamic message and a
-plural form, plus a form loaded from the catalogue.
+data/plot/matrix summary labels, Engine/Numeric/Units templates, parser and
+LaTeX messages, ODE/DAE diagnostics, solve-block summaries, symbolic refusals
+and the matrix, region, document and special-function errors are translated
+too.  The worked operations' own refusal sentences remain English for now.
+The tests set `LANGUAGE=C` so their English assertions stay stable; the
+`language` UI phase switches `Locale.Current` to `es` and checks `Locale.Text`,
+dynamic messages, plurals, parser/LaTeX/solve/ODE/symbolic/numeric diagnostics,
+form and catalogue entries.
 
 ## Rendering and evaluation details
 

@@ -5579,6 +5579,62 @@ function* phaseLanguage(form) {
         division = error.message;
     }
     eq("a numeric diagnostic is translated", division, "división por cero");
+    let parserError = "";
+    try {
+        MathAst.parse("1 +");
+    } catch (error) {
+        parserError = error.message;
+    }
+    eq("a parser diagnostic is translated", parserError,
+       "la expresión termina demasiado pronto");
+    let latexError = "";
+    try {
+        MathLatex.parse("\\zzz");
+    } catch (error) {
+        latexError = error.message;
+    }
+    eq("a LaTeX diagnostic is translated", latexError,
+       "comando desconocido \\zzz");
+    let solveError = "";
+    try {
+        SolveBlock.solveLinearValues("x^2 = 1", "x", null, "", null);
+    } catch (error) {
+        solveError = error.message;
+    }
+    eq("a solve-block diagnostic is translated", solveError,
+       "el bloque de resolución solo resuelve ecuaciones lineales");
+    eq("solve-block summaries are translated",
+       SolveBlock.solveIterations({ iterations: [{ Count: 3, Residual: 0.0001 }] }),
+       "iteraciones: 3\nresiduo final: 0.0001");
+    let constraintError = "";
+    try {
+        Minerr.parseConstraints("x", ["x"]);
+    } catch (error) {
+        constraintError = error.message;
+    }
+    eq("a solve constraint diagnostic is translated", constraintError,
+       "una restricción de resolución necesita <=, >=, < o >");
+    let odeError = "";
+    try {
+        OdeSolver.evaluateOdeFrom({ expression: "", x0: "0", x1: "1", y0: "1" });
+    } catch (error) {
+        odeError = error.message;
+    }
+    eq("an ODE diagnostic is translated", odeError,
+       "la EDO necesita un lado derecho");
+    let odeLabel = "";
+    try {
+        OdeSolver.odeConstant("", Locale.Text("the ODE x0"));
+    } catch (error) {
+        odeLabel = error.message;
+    }
+    eq("an ODE diagnostic label is translated", odeLabel,
+       "la EDO x0 está vacía");
+    eq("a symbolic diagnostic is translated", Symbolic.unitRefusal("function"),
+       "una unidad dentro de una función no se resuelve simbólicamente");
+    eq("a special-function diagnostic is translated",
+       Locale.Text("gamma has a pole at {0}", 2),
+       "gamma tiene un polo en 2");
     const sheet = new ShortcutsForm();
     eq("a form built under Spanish translates its title",
        sheet.Text, "Atajos de teclado");

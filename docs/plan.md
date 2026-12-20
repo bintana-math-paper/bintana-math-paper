@@ -649,13 +649,14 @@ selected, like an inserted derivation.
   `/` splits at the caret, Backspace selects an operator for replacement, `'`
   wraps in parentheses, `\` in a square root, and a group's parentheses go
   as a pair.  `tests/editing.sh` types these cases and checks the document.
-- Done: a Spanish UI catalogue (`po/es.po`, 2,680 entries and 30
+- Done: a Spanish UI catalogue (`po/es.po`, 2,945 entries and 30
   plurals) translates every declared form, menu, dialog, shortcut, context
   menu, dynamic status, JS-built label, function/unit catalog, palette,
-  data/plot/matrix summary and Engine/Numeric/Units diagnostic; lower-level
-  parser/ODE/solve/symbolic diagnostics remain as the optional extension.
-  The runtime picks it from the desktop language; the test suite forces
-  `LANGUAGE=C`.
+  data/plot/matrix summary, Engine/Numeric/Units diagnostic and the
+  parser/LaTeX, ODE/DAE, solve-block, symbolic, matrix, region, document and
+  special-function diagnostics; the worked operations' own refusal prose
+  remains English for now.  The runtime picks it from the desktop language;
+  the test suite forces `LANGUAGE=C`.
 - Done: **Result format** per math region: General, Decimal, Scientific or
   Engineering, places, exponential threshold and trailing zeros.  It is saved
   beside the region, never invalidates the result, and the Format menu reveals
