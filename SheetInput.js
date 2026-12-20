@@ -383,15 +383,22 @@ export class SheetInput {
                 Math.abs(y - drag.startY) < 4)
                 return;
             const zoom = form.sheetZoom();
-            const dx = (x - drag.startX) / zoom;
-            const dy = (y - drag.startY) / zoom;
+            let dx = (x - drag.startX) / zoom;
+            let dy = (y - drag.startY) / zoom;
+            /* Shift keeps the move on one axis, the one dragged farthest */
+            if (shift) {
+                if (Math.abs(dx) >= Math.abs(dy))
+                    dy = 0;
+                else
+                    dx = 0;
+            }
             const page = form.pageSize();
             let stepX = dx, stepY = dy;
-            /* Edges draw to the margins and to the other regions; Shift
+            /* Edges draw to the margins and to the other regions; Ctrl
              * moves freely.  A group snaps by its primary region and every
              * member takes the same step. */
             form.snapGuides = null;
-            if (!shift) {
+            if (!ctrl) {
                 /* Snap by the frame's visible outer edges: its padding and
                  * half border width stick out past the content box. */
                 const out = Document.frameOutsets(
@@ -469,7 +476,8 @@ export class SheetInput {
             resize.columns = layout.widths.slice();
             resize.given = Array.isArray(region.columns) ? region.columns.map((c) => ({ ...c })) : [];
         }
-        if (!shift) {
+        let snappedX = false, snappedY = false;
+        if (!ctrl) {
             if (!resize.snap)
                 resize.snap = form.snapContext(resize.index);
             const out = Document.frameOutsets(region);
@@ -479,6 +487,7 @@ export class SheetInput {
                                                resize.snap);
                 if (snap.guide !== null) {
                     right = Math.max(left + 80, snap.at - out.right);
+                    snappedX = true;
                     guides.push({ axis: "x", at: snap.guide });
                 }
             }
@@ -487,6 +496,7 @@ export class SheetInput {
                                                resize.snap);
                 if (snap.guide !== null) {
                     left = Math.min(right - 80, snap.at + out.left);
+                    snappedX = true;
                     guides.push({ axis: "x", at: snap.guide });
                 }
             }
@@ -495,6 +505,7 @@ export class SheetInput {
                                                resize.snap);
                 if (snap.guide !== null) {
                     top = Math.min(bottom - minHeight, snap.at + out.top);
+                    snappedY = true;
                     guides.push({ axis: "y", at: snap.guide });
                 }
             }
@@ -503,20 +514,26 @@ export class SheetInput {
                                                resize.snap);
                 if (snap.guide !== null) {
                     bottom = Math.max(top + minHeight, snap.at - out.bottom);
+                    snappedY = true;
                     guides.push({ axis: "y", at: snap.guide });
                 }
             }
             if (guides.length)
                 form.snapGuides = { page: resize.page, guides: guides };
         }
-        /* An image keeps its proportions unless Shift is held: the width
-         * the pointer chose (the height, for a top or bottom grip) sets the
-         * other side, from the corner or edge opposite the grip, and the
-         * page and the smallest box bound it. */
-        if (region.type === "image" && !shift && resize.height > 0) {
+        /* An image keeps its proportions, and Shift reverses that: held, an
+         * image resizes freely and a plot or a 3D plot keeps its own.  The
+         * width the pointer chose (the height, for a top or bottom grip, or
+         * when only the height met a guide) sets the other side, from the
+         * corner or edge opposite the grip; the page and the smallest box
+         * bound it. */
+        const keeps = region.type === "image" ? !shift
+            : shift && (region.type === "plot" || region.type === "plot3d");
+        if (keeps && resize.height > 0) {
             const ratio = resize.width / resize.height;
             const pageBox = form.pageSize();
-            const vertical = handle === "n" || handle === "s";
+            const vertical = handle === "n" || handle === "s" ||
+                             (snappedY && !snappedX);
             let w = vertical ? (bottom - top) * ratio : right - left;
             const roomX = handle.indexOf("w") >= 0 ? right : pageBox.width - left;
             const roomY = handle.indexOf("n") >= 0 ? bottom : pageBox.height - top;

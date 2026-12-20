@@ -1087,7 +1087,8 @@ function* phaseAlignMath(form) {
 
 /* Format > Borders and shading: per-side width and colour plus a fill on
  * the selected regions, from the menu and from the kept context menu. */
-/* An image resizes in proportion, from any grip, unless Shift is held. */
+/* An image resizes in proportion, from any grip, and meets the guides while
+ * it does; Shift frees the proportion and Ctrl the snap. */
 function* phaseImageResize(form) {
     const dot = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
     const made = makeDocument("Image resize", [
@@ -1107,12 +1108,12 @@ function* phaseImageResize(form) {
           region.width === 200 && region.height === 100,
           JSON.stringify(Document.geometryOf(region)));
     const zoom = form.sheetZoom();
-    const dragFrom = (name, dx, dy, shift) => {
+    const dragFrom = (name, dx, dy, free, shift) => {
         const grip = SheetGeometry.sheetHandlePoints(form, at)
             .find((g) => g.name === name);
         form.PageCanvas_MouseDown(grip.x, grip.y, 1, false, false);
         form.PageCanvas_MouseMove(grip.x + dx * zoom, grip.y + dy * zoom, 1,
-                                  false, shift === true);
+                                  free === true, shift === true);
         form.PageCanvas_MouseUp(grip.x + dx * zoom, grip.y + dy * zoom, 1,
                                 false, shift === true);
     };
@@ -1143,10 +1144,28 @@ function* phaseImageResize(form) {
           JSON.stringify([region.x, region.y, region.width, region.height]));
     reset();
     yield;
-    dragFrom("se", 60, 5, true);
+    dragFrom("se", 60, 5, false, true);
     yield;
-    check("Shift resizes freely",
+    check("Shift resizes an image freely",
           Math.abs(region.width - 260) < 1.5 && Math.abs(region.height - 105) < 1.5,
+          region.width + "x" + region.height);
+    /* a guide at x 340: the right edge takes it, and the height follows */
+    form.file.document.guides = [{ axis: "x", at: 340 }];
+    form.file.document.snap = { ...form.file.document.snap, guides: true };
+    reset();
+    yield;
+    dragFrom("se", 38, 0);
+    yield;
+    check("an image's edge meets a guide and keeps its proportions",
+          Math.abs(region.x + region.width - 340) < 0.6 &&
+          Math.abs(region.width / region.height - 2) < 0.03,
+          region.width + "x" + region.height);
+    reset();
+    yield;
+    dragFrom("se", 38, 0, true);
+    yield;
+    check("Ctrl resizes past the guide with no snap",
+          Math.abs(region.x + region.width - 338) < 1.5,
           region.width + "x" + region.height);
 }
 
@@ -2278,12 +2297,13 @@ function* phaseSnap(form) {
     if (index < 0) return;
     const region = form.file.document.regions[index];
     const zoom = form.sheetZoom();
-    function* drag(dx, dy, shift) {
+    function* drag(dx, dy, free, shift) {
         const rect = form.sheetRect(index);
         const x = rect.x + Math.min(40, rect.width / 2);
         const y = rect.y + rect.height / 2;
         form.PageCanvas_MouseDown(x, y, 1, false, false);
-        form.PageCanvas_MouseMove(x + dx * zoom, y + dy * zoom, 1, false, shift === true);
+        form.PageCanvas_MouseMove(x + dx * zoom, y + dy * zoom, 1,
+                                  free === true, shift === true);
         form.PageCanvas_MouseUp(x + dx * zoom, y + dy * zoom, 1, false, false);
         yield;
     }
@@ -2292,8 +2312,14 @@ function* phaseSnap(form) {
     check("dragging near the margin settles on it",
           Math.abs(region.x - 48) < 0.6, String(region.x));
     yield* drag(7.5, 0, true);
-    check("Shift moves it freely to x 55.5",
+    check("Ctrl moves it freely to x 55.5",
           Math.abs(region.x - 55.5) < 0.6, String(region.x));
+    const keptY = region.y;
+    yield* drag(30, 4, true, true);
+    check("Shift keeps a move on one axis",
+          Math.abs(region.y - keptY) < 0.6 && Math.abs(region.x - 85.5) < 0.6,
+          region.x + "," + region.y);
+    yield* drag(-30, 0, true);
     eq("the drag leaves the paragraph selected", form.pageSelection, index);
     form.PageCanvas_KeyPress("Right", false, false, false);
     yield;

@@ -1820,8 +1820,11 @@ msgstr "Mover a la página"
 msgid "Move to page…"
 msgstr "Mover a la página…"
 
-msgid "Move without being drawn to margins and regions"
-msgstr "Mover sin ajustarse a márgenes ni regiones"
+msgid "Move or resize without being drawn to margins and regions"
+msgstr "Mover o redimensionar sin ajustarse a márgenes ni regiones"
+
+msgid "Move along one axis; resize an image freely, a plot in proportion"
+msgstr "Mover sobre un solo eje; redimensionar una imagen libremente, un gráfico en proporción"
 
 msgid "Moved page {0} to position {1}"
 msgstr "Página {0} movida a la posición {1}"
