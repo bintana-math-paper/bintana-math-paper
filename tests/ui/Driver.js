@@ -1169,6 +1169,47 @@ function* phaseImageResize(form) {
     check("Ctrl resizes past the guide with no snap",
           Math.abs(region.x + region.width - 338) < 1.5,
           region.width + "x" + region.height);
+    /* the crop box is drawn the same way: proportional, with the guides */
+    form.file.document.guides = [{ axis: "x", at: 180 }];
+    reset();
+    form.pageSelection = at;
+    form.renderPageView();
+    yield;
+    const cropFrom = function* (name, dx, dy, free, shift) {
+        form.MnuFormatCrop.Click();
+        yield;
+        const box = form.session.crop.box;
+        const gx = { nw: box.x0, ne: box.x1, se: box.x1, sw: box.x0, e: box.x1, w: box.x0,
+                     n: (box.x0 + box.x1) / 2, s: (box.x0 + box.x1) / 2 }[name];
+        const gy = { nw: box.y0, ne: box.y0, se: box.y1, sw: box.y1, n: box.y0, s: box.y1,
+                     e: (box.y0 + box.y1) / 2, w: (box.y0 + box.y1) / 2 }[name];
+        const base = form.sheetRect(at);
+        const sx = base.x + (gx - region.x) * zoom, sy = base.y + (gy - region.y) * zoom;
+        form.PageCanvas_MouseDown(sx, sy, 1, false, false);
+        form.PageCanvas_MouseMove(sx + dx * zoom, sy + dy * zoom, 1, free === true, shift === true);
+        const shown = { ...form.session.crop.box };
+        form.PageCanvas_MouseUp(sx + dx * zoom, sy + dy * zoom, 1, free === true, shift === true);
+        form.session.crop = null;
+        return shown;
+    };
+    let shown = yield* cropFrom("se", -40, -3, true);
+    check("a corner crop keeps the image's proportions",
+          Math.abs((shown.x1 - shown.x0) / (shown.y1 - shown.y0) - 2) < 0.03 &&
+          shown.x1 < 300, JSON.stringify(shown));
+    shown = yield* cropFrom("se", -40, -3, true, true);
+    check("Shift crops freely",
+          Math.abs(shown.x1 - 260) < 1.5 && Math.abs(shown.y1 - 217) < 1.5,
+          JSON.stringify(shown));
+    shown = yield* cropFrom("e", -117, 0);
+    check("a crop edge meets a guide",
+          Math.abs(shown.x1 - 180) < 0.6, JSON.stringify(shown));
+    shown = yield* cropFrom("e", -117, 0, true);
+    check("Ctrl crops past the guide with no snap",
+          Math.abs(shown.x1 - 183) < 1.5, JSON.stringify(shown));
+    reset();
+    form.pageSelection = at;
+    form.renderPageView();
+    yield;
     /* a plot keeps its proportions too, and Shift frees them */
     const plotAt = regionIndex(form, "plot");
     const plot = form.file.document.regions[plotAt];

@@ -1567,7 +1567,10 @@ right-click it and choose **Crop…**.  A crop box appears with handles on its
 four edges and four corners; drag a handle (or the box itself) and press
 **Enter** to apply; Esc cancels.  The box becomes the region's rectangle:
 the picture stays in place and only what the box encloses remains, with no
-change of scale.
+change of scale.  The box is drawn like a resize: its edges meet the guides
+and the other regions, and it keeps the picture's proportions; **Shift** frees
+them, **Ctrl** drops the snap, and Shift while moving the box keeps it on one
+axis.
 
 A math region may set `evaluate: false` to be drawn without asking the
 engine for a value.  A formula the engine cannot read then stays as notation instead

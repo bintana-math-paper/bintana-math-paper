@@ -307,39 +307,99 @@ export class SheetInput {
             const startPoint = crop.start;
             const origin = crop.origin;
             const min = 8;
-            if (crop.drag === "new") {
-                crop.box = { x0: Math.min(startPoint.x, px),
-                             y0: Math.min(startPoint.y, py),
-                             x1: Math.max(startPoint.x, px),
-                             y1: Math.max(startPoint.y, py) };
-            } else if (crop.drag === "move") {
-                const dx = px - startPoint.x;
-                const dy = py - startPoint.y;
+            /* The crop box is drawn like a resize: its edges meet the
+             * guides and the other regions (Ctrl turns that off), and it
+             * keeps the proportions it started with unless Shift is held. */
+            const snapping = !ctrl;
+            const guides = [];
+            if (snapping && !crop.snap)
+                crop.snap = form.snapContext(crop.index);
+            form.snapGuides = null;
+            const meet = (side, value) => {
+                if (!snapping)
+                    return value;
+                const snap = Document.snapEdge(side, value, crop.snap);
+                if (snap.guide === null)
+                    return value;
+                guides.push({ axis: side === "left" || side === "right" ? "x" : "y",
+                              at: snap.guide });
+                return snap.at;
+            };
+            if (crop.drag === "move") {
+                let dx = px - startPoint.x;
+                let dy = py - startPoint.y;
+                if (shift) {
+                    if (Math.abs(dx) >= Math.abs(dy))
+                        dy = 0;
+                    else
+                        dx = 0;
+                }
                 const width = origin.x1 - origin.x0;
                 const height = origin.y1 - origin.y0;
-                const x0 = Math.max(geometry.x,
-                                    Math.min(geometry.x + geometry.width - width,
-                                             origin.x0 + dx));
-                const y0 = Math.max(geometry.y,
-                                    Math.min(geometry.y + geometry.height - height,
-                                             origin.y0 + dy));
+                let x0 = origin.x0 + dx, y0 = origin.y0 + dy;
+                if (snapping) {
+                    const snap = Document.snapMove(
+                        { x: x0, y: y0, width: width, height: height },
+                        crop.snap);
+                    x0 = snap.x;
+                    y0 = snap.y;
+                    for (const guide of snap.guides)
+                        guides.push(guide);
+                }
+                x0 = Math.max(geometry.x,
+                              Math.min(geometry.x + geometry.width - width, x0));
+                y0 = Math.max(geometry.y,
+                              Math.min(geometry.y + geometry.height - height, y0));
                 crop.box = { x0: x0, y0: y0,
                              x1: x0 + width, y1: y0 + height };
             } else {
-                const box = { x0: origin.x0, y0: origin.y0,
-                              x1: origin.x1, y1: origin.y1 };
-                if (crop.drag.indexOf("w") >= 0)
-                    box.x0 = Math.max(geometry.x, Math.min(px, box.x1 - min));
-                if (crop.drag.indexOf("e") >= 0)
-                    box.x1 = Math.min(geometry.x + geometry.width,
-                                      Math.max(px, box.x0 + min));
-                if (crop.drag.indexOf("n") >= 0)
-                    box.y0 = Math.max(geometry.y, Math.min(py, box.y1 - min));
-                if (crop.drag.indexOf("s") >= 0)
-                    box.y1 = Math.min(geometry.y + geometry.height,
-                                      Math.max(py, box.y0 + min));
+                const fresh = crop.drag === "new";
+                const from = fresh
+                    ? { x0: startPoint.x, y0: startPoint.y,
+                        x1: startPoint.x, y1: startPoint.y } : origin;
+                const name = fresh
+                    ? (py >= startPoint.y ? "s" : "n") +
+                      (px >= startPoint.x ? "e" : "w")
+                    : crop.drag;
+                const hasW = name.indexOf("w") >= 0, hasE = name.indexOf("e") >= 0;
+                const hasN = name.indexOf("n") >= 0, hasS = name.indexOf("s") >= 0;
+                const least = fresh ? 0 : min;
+                const box = { x0: from.x0, y0: from.y0, x1: from.x1, y1: from.y1 };
+                const right = geometry.x + geometry.width;
+                const bottom = geometry.y + geometry.height;
+                if (hasW)
+                    box.x0 = Math.max(geometry.x, Math.min(meet("left", px), box.x1 - least));
+                if (hasE)
+                    box.x1 = Math.min(right, Math.max(meet("right", px), box.x0 + least));
+                if (hasN)
+                    box.y0 = Math.max(geometry.y, Math.min(meet("top", py), box.y1 - least));
+                if (hasS)
+                    box.y1 = Math.min(bottom, Math.max(meet("bottom", py), box.y0 + least));
+                const ratio = fresh ? geometry.width / geometry.height
+                                    : (from.x1 - from.x0) / (from.y1 - from.y0);
+                if (!shift && ratio > 0 && ratio < Infinity &&
+                    box.x1 - box.x0 + box.y1 - box.y0 > 0) {
+                    const vertical = name === "n" || name === "s";
+                    const sideways = name === "e" || name === "w";
+                    let w = vertical ? (box.y1 - box.y0) * ratio
+                          : sideways ? box.x1 - box.x0
+                          : Math.max(box.x1 - box.x0, (box.y1 - box.y0) * ratio);
+                    const ax = hasW ? from.x1 : from.x0;
+                    const ay = hasN ? from.y1 : from.y0;
+                    const roomX = hasW ? ax - geometry.x : right - ax;
+                    const roomY = hasN ? ay - geometry.y : bottom - ay;
+                    w = Math.min(w, roomX, roomY * ratio);
+                    w = Math.max(w, least, least * ratio);
+                    const h = w / ratio;
+                    box.x0 = hasW ? ax - w : ax;
+                    box.x1 = hasW ? ax : ax + w;
+                    box.y0 = hasN ? ay - h : ay;
+                    box.y1 = hasN ? ay : ay + h;
+                }
                 crop.box = box;
             }
+            if (guides.length)
+                form.snapGuides = { page: geometry.page, guides: guides };
             form.PageCanvas.Redraw();
             form.Status.Text = Locale.Text(
                 "Crop {0} × {1}",
