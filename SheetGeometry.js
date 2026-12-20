@@ -588,11 +588,11 @@ export class SheetGeometry {
             width: Math.max(1, Math.floor((x1 - x0) * current.width)),
             height: Math.max(1, Math.floor((y1 - y0) * current.height))
         };
-        region.crop = next;
         /* The box is the result: the picture keeps its place and scale and
-         * only the pixels outside the box go away.  Keeping the old width
-         * while the aspect changed the height would make a side drag jump
-         * the image to a different size than the box the person drew. */
+         * the pixels outside the box are cut out of the file.  Keeping the
+         * old width while the aspect changed the height would make a side
+         * drag jump the image to a different size than the box drawn. */
+        Raster.cutOut(region, next);
         const nextLeft = Math.round(left), nextRight = Math.round(right);
         const nextTop = Math.round(top), nextBottom = Math.round(bottom);
         region.x = nextLeft;

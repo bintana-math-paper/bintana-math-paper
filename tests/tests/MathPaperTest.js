@@ -4293,6 +4293,22 @@ class MathPaperTest extends Test {
                    "a single wide word is split");
     }
 
+    /* A crop is real: the pixels outside the box leave the picture. */
+    testRasterCutOut() {
+        const png = "iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAKElEQVR4nAXBgQAAAAzDsIIdYhCFOM4gDvgEcHDxEOLEjRehTt169QHLbwyph25QkAAAAABJRU5ErkJggg==";
+        const region = { type: "image", data: png, pixelWidth: 4, pixelHeight: 3 };
+        this.Eq(Raster.cutOut(region, { x: 0, y: 0, width: 4, height: 3 }), false);
+        this.Eq(region.data, png);
+        this.Eq(Raster.cutOut(region, { x: 1, y: 1, width: 2, height: 1 }), true);
+        this.Eq(region.pixelWidth, 2);
+        this.Eq(region.pixelHeight, 1);
+        this.Eq(region.crop, undefined);
+        const bitmap = Bitmap.FromBytes(Bytes.FromBase64(region.data));
+        this.Eq(bitmap.Width + "x" + bitmap.Height, "2x1");
+        const again = Raster.bitmap(region);
+        this.Eq(again.Width + "x" + again.Height, "2x1");
+    }
+
     testImage() {
         const base64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
         const document = this.doc();

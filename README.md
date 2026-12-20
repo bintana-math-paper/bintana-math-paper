@@ -1567,7 +1567,9 @@ right-click it and choose **Crop…**.  A crop box appears with handles on its
 four edges and four corners; drag a handle (or the box itself) and press
 **Enter** to apply; Esc cancels.  The box becomes the region's rectangle:
 the picture stays in place and only what the box encloses remains, with no
-change of scale.  The box is drawn like a resize: its edges meet the guides
+change of scale.  The crop is real: the picture is cut and stored again as
+PNG, so what was cropped away is not in the file any more (Undo brings it
+back; a JPEG that is cropped is saved as PNG).  The box is drawn like a resize: its edges meet the guides
 and the other regions, and it keeps the picture's proportions; **Shift** frees
 them, **Ctrl** drops the snap, and Shift while moving the box keeps it on one
 axis.

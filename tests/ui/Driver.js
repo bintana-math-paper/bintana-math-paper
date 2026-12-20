@@ -1210,26 +1210,54 @@ function* phaseImageResize(form) {
     form.pageSelection = at;
     form.renderPageView();
     yield;
-    /* the settings say the file holds the whole picture and the crop only
-     * chooses what shows */
+    /* a crop is real: the settings' crop cuts the pixels out of the file */
     reset();
-    region.pixelWidth = 100;
-    region.pixelHeight = 80;
-    region.crop = { x: 10, y: 5, width: 50, height: 40 };
+    region.data = "iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAKElEQVR4nAXBgQAAAAzDsIIdYhCFOM4gDvgEcHDxEOLEjRehTt169QHLbwyph25QkAAAAABJRU5ErkJggg==";
+    region.pixelWidth = 4;
+    region.pixelHeight = 3;
+    delete region.crop;
     form.openRegionSettings(at);
     let imageDlg = yield* nextForm(form);
-    check("the image settings tell the file's size from the crop's",
-          !!imageDlg && imageDlg.Natural.Text.indexOf("100 × 80") >= 0 &&
-          imageDlg.Natural.Text.indexOf("50 × 40") >= 0 &&
-          imageDlg.CropW.Text === "50",
+    check("the image settings give the picture's size",
+          !!imageDlg && imageDlg.Natural.Text.indexOf("4 × 3") >= 0,
           imageDlg ? imageDlg.Natural.Text : "no dialog");
     if (imageDlg) {
-        imageDlg.BtnCancel.Click();
+        imageDlg.CropX.Text = "1";
+        imageDlg.CropY.Text = "1";
+        imageDlg.CropW.Text = "2";
+        imageDlg.CropH.Text = "1";
+        imageDlg.BtnOk.Click();
         yield* backTo(form);
     }
+    check("OK crops for real: the file keeps only the box",
+          region.pixelWidth === 2 && region.pixelHeight === 1 &&
+          region.crop === undefined &&
+          Raster.base64(region).length < 100,
+          region.pixelWidth + "x" + region.pixelHeight);
     region.pixelWidth = 1;
     region.pixelHeight = 1;
-    region.crop = { x: 0, y: 0, width: 1, height: 1 };
+    region.data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    /* the crop box on the sheet cuts for real too: Enter applies it */
+    reset();
+    region.data = "iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAKElEQVR4nAXBgQAAAAzDsIIdYhCFOM4gDvgEcHDxEOLEjRehTt169QHLbwyph25QkAAAAABJRU5ErkJggg==";
+    region.pixelWidth = 4;
+    region.pixelHeight = 3;
+    form.pageSelection = at;
+    form.renderPageView();
+    yield;
+    form.MnuFormatCrop.Click();
+    yield;
+    form.session.crop.box = { x0: 150, y0: 120, x1: 250, y1: 170 };
+    form.applyCrop();
+    yield;
+    check("the crop box on the sheet cuts the pixels out",
+          region.pixelWidth === 2 && region.pixelHeight === 1 &&
+          region.crop === undefined && region.width === 100 && region.height === 50,
+          [region.pixelWidth, region.pixelHeight, region.width, region.height].join("/"));
+    reset();
+    region.pixelWidth = 1;
+    region.pixelHeight = 1;
+    region.data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
     /* a plot keeps its proportions too, and Shift frees them */
     const plotAt = regionIndex(form, "plot");
     const plot = form.file.document.regions[plotAt];

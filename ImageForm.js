@@ -3,9 +3,8 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * Crop is in source pixels; the display size is the region's rectangle in
- * points.  The image bytes are already base64 in the region; this dialog only
- * changes the numbers around them.
+ * Crop is in source pixels and real: OK cuts the box out of the picture
+ * (`Raster.cutOut`).  The display size is the region's rectangle in points.
  */
 "use strict";
 
@@ -35,14 +34,8 @@ export class ImageForm extends Form {
         }
         const crop = region.crop || { x: 0, y: 0,
                                       width: size.width, height: size.height };
-        /* the file keeps the whole picture; the crop only chooses what shows */
-        const cropped = !!region.crop &&
-            (crop.x > 0 || crop.y > 0 ||
-             crop.width < size.width || crop.height < size.height);
-        this.Natural.Text = cropped
-            ? Locale.Text("The file holds {0} × {1} px; the crop shows {2} × {3} px",
-                          size.width, size.height, crop.width, crop.height)
-            : Locale.Text("The file holds {0} × {1} px", size.width, size.height);
+        this.Natural.Text = Locale.Text("Picture: {0} × {1} px",
+                                        size.width, size.height);
         this.CropX.Text = String(crop.x || 0);
         this.CropY.Text = String(crop.y || 0);
         this.CropW.Text = String(crop.width || size.width || 0);
@@ -71,7 +64,8 @@ export class ImageForm extends Form {
         let height = Math.floor(Number(this.CropH.Text) || 0);
         if (!(width > 0)) width = size.width || 1;
         if (!(height > 0)) height = size.height || 1;
-        this.region.crop = { x: x, y: y, width: width, height: height };
+        /* a crop is real: the pixels outside the box leave the file */
+        Raster.cutOut(this.region, { x: x, y: y, width: width, height: height });
 
         let shownWidth = Number(this.ImgWidth.Text) || this.region.width || 100;
         let shownHeight = Number(this.ImgHeight.Text) || this.region.height || 100;

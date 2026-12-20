@@ -8001,8 +8001,5 @@ msgid_plural "Continued in {0} more frames"
 msgstr[0] "Continúa en {0} marco más"
 msgstr[1] "Continúa en {0} marcos más"
 
-msgid "The file holds {0} × {1} px; the crop shows {2} × {3} px"
-msgstr "El archivo guarda {0} × {1} px; el recorte muestra {2} × {3} px"
-
-msgid "The file holds {0} × {1} px"
-msgstr "El archivo guarda {0} × {1} px"
+msgid "Picture: {0} × {1} px"
+msgstr "Imagen: {0} × {1} px"

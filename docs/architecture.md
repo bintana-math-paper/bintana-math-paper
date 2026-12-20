@@ -1907,8 +1907,11 @@ An `image` region stores the picture bytes as base64, the source size and a
 crop in source pixels.  `Raster.baseBitmap` decodes the bytes with
 `Bitmap.FromBytes` and caches them on the region; `Raster.crop` clamps the
 geometry; `Raster.draw` gives the cropped `Bitmap` to `Painter.Image` at the
-region's display rectangle.  The decoded picture and the crop are runtime
-data and never enter `regionData`.
+region's display rectangle.  Cropping, from the sheet's box or the image
+dialog, is `Raster.cutOut`: it cuts the box with `Bitmap.Crop`, stores it as
+PNG (`ToPng`) and drops `crop`, so the file keeps only what shows; an older
+paper's `crop` is still read.  The decoded picture is runtime data and never
+enters `regionData`.
 
 ### `Plot.js`
 
