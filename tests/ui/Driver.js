@@ -1248,11 +1248,21 @@ function* phaseImageResize(form) {
         check("closing the dialog clears the preview",
               form.session.cropPreview === null, String(form.session.cropPreview));
     }
+    /* The picture the region now carries is read back, not measured: a
+     * 2x1 PNG was 96 base64 characters here and over 100 on Ubuntu 24.04's
+     * libpng, so `length < 100` held only on the machine that wrote it. */
+    let kept = null;
+    try {
+        kept = Bitmap.FromBytes(Bytes.FromBase64(Raster.base64(region)));
+    } catch (error) {
+        kept = null;
+    }
     check("OK crops for real: the file keeps only the box",
           region.pixelWidth === 2 && region.pixelHeight === 1 &&
           region.crop === undefined &&
-          Raster.base64(region).length < 100,
-          region.pixelWidth + "x" + region.pixelHeight);
+          !!kept && kept.Width === 2 && kept.Height === 1,
+          region.pixelWidth + "x" + region.pixelHeight + ", the file " +
+          (kept ? kept.Width + "x" + kept.Height : "unreadable"));
     region.pixelWidth = 1;
     region.pixelHeight = 1;
     region.data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
@@ -5806,9 +5816,24 @@ function* phaseSpell(form) {
     if (typeof Spell !== "object" || !Spell)
         return;
     const languages = Spell.Languages();
-    check("Spell lists installed dictionaries",
-          Array.isArray(languages) && languages.length > 0,
-          JSON.stringify(languages));
+    /* A list, possibly empty: a machine with no dictionary is one this
+     * phase is written to pass on (the comment above), and the branch below
+     * holds the menus to it. It asserted a non-empty list, so that branch
+     * had never run anywhere it could pass. */
+    check("Spell lists installed dictionaries, possibly none",
+          Array.isArray(languages), JSON.stringify(languages));
+    /* What Spell answers, for a failure's message: the runner had no
+     * dictionary listed and the commands enabled, which the runtime here
+     * never does with the dictionaries hidden. */
+    const spellSays = () => {
+        try {
+            return "Spell.Available " + Spell.Available +
+                   ", Language " + JSON.stringify(Spell.Language) +
+                   ", Languages " + JSON.stringify(Spell.Languages().map((l) => l.Code));
+        } catch (error) {
+            return "Spell threw " + error.message;
+        }
+    };
     check("the Text menu has the spell commands",
           !!form.MnuSpellCheck && !!form.MnuSpellLanguage &&
           !!form.MnuSpellReview,
@@ -5819,7 +5844,7 @@ function* phaseSpell(form) {
               !!form.MnuSpellCheck && !form.MnuSpellCheck.Enabled &&
               !!form.MnuSpellLanguage && !form.MnuSpellLanguage.Enabled &&
               !!form.MnuSpellReview && !form.MnuSpellReview.Enabled,
-              "not disabled");
+              "not disabled; " + spellSays());
         return;
     }
 
@@ -6013,7 +6038,9 @@ function* phaseSpellReview(form) {
     if (!Array.isArray(languages) || !languages.length || !form.MnuSpellReview) {
         if (form.MnuSpellReview)
             check("Review spelling is disabled with no dictionary",
-                  !form.MnuSpellReview.Enabled, "enabled");
+                  !form.MnuSpellReview.Enabled,
+                  "enabled; Spell.Available " + Spell.Available +
+                  ", Language " + JSON.stringify(Spell.Language));
         return;
     }
     const candidates = ["helo", "thier", "recieve", "speling", "holaa",
