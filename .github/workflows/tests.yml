@@ -49,6 +49,24 @@ jobs:
           sudo apt-get install -y --no-install-recommends gstreamer1.0-gtk4 \
             || echo "no gstreamer1.0-gtk4: the media test will skip the video half"
 
+      # The typesetter is STIX Two Math's: its fence size variants
+      # (`bracketright.s4`) and its MATH constants (MathLayout.MathConstants).
+      # Ubuntu packages the font only inside texlive-fonts-extra, out of
+      # fontconfig's reach, and without it a matrix's brackets fail and the
+      # golden PDF's text comes out in another order. So the one font is put
+      # where fontconfig looks, at the tag a developer's Fedora ships
+      # (stix-fonts 2.13b171), and held to its hash.
+      - name: STIX Two Math
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.local/share/fonts
+          curl -fsSL -o ~/.local/share/fonts/STIXTwoMath-Regular.otf \
+            https://raw.githubusercontent.com/stipub/stixfonts/v2.13b171/fonts/static_otf/STIXTwoMath-Regular.otf
+          echo "3a5f3f26f40d5698b3c62dd085d48d6663696a3f80825aab8b553d5097518e8c  $HOME/.local/share/fonts/STIXTwoMath-Regular.otf" \
+            | sha256sum -c -
+          fc-cache -f ~/.local/share/fonts
+          fc-list | grep -q "STIX Two Math"
+
       - name: Build the runtime
         run: |
           cmake -S bintana -B bintana/build
