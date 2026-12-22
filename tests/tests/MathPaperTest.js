@@ -1288,7 +1288,9 @@ class MathPaperTest extends Test {
             ["dsolve(diff(y, x, 2) + 2diff(y, x) + 2y = sin(2x) + cos(2x), [0, 1], 0) =",
              "e^(−x) ⋅ ((3 ∕ 10) ⋅ cos(x) + (11 ∕ 10) ⋅ sin(x)) + (−3cos(2x) + sin(2x)) ∕ 10"],
             ["dsolve(diff(y, x) - 2y/x = x^2*sin(3x)) =", "(3C1 ⋅ x² − x² ⋅ cos(3x)) ∕ 3"],
-            ["dsolve((x^2 - 1)*diff(y, x) + x*y*(1 - y) = 0) =", "1 ∕ (−C1 ⋅ √(x² − 1) + 1)"],
+            /* the form is GiAC's to write (with |x² − 1| or without); the
+             * contract, checked below, is that it solves the equation */
+            ["dsolve((x^2 - 1)*diff(y, x) + x*y*(1 - y) = 0) =", null],
             ["dsolve(diff(y, x) = (x*y^2 - 1)/(1 - x^2*y), 1, -1) =", "−y² ⋅ x² + 2y + 2x = −1"],
             ["dsolve(diff(y, x) = (y + x*cos(y/x)^2)/x, pi/4, 1) =", "x ⋅ atan(ln(x ⋅ e))"],
             ["dsolve(y^2*cos(x) + (4 + 5y*sin(x))*diff(y, x) = 0) =", "C1 = y⁵ ⋅ sin(x) + y⁴"],
@@ -1318,6 +1320,17 @@ class MathPaperTest extends Test {
             if (entry[1] !== null)
                 this.Eq(document.regions[k].result, entry[1], entry[0]);
         });
+        /* Bernoulli: y = 1/(1 + C√|x² − 1|), so for |x| > 1 a constant and a
+         * root of x² − 1; whichever way GiAC writes it, it solves the equation */
+        const bernoulli = "(x^2 - 1)*diff(y, x) + x*y*(1 - y) = 0";
+        const found = Symbolic.dsolve("dsolve(" + bernoulli + ")", this.engine, {});
+        this.Check(!!found && !!found.Tree, "the Bernoulli equation is answered");
+        if (found && found.Tree) {
+            this.Check(found.Text.indexOf("C1") >= 0 && found.Text.indexOf("√(x² − 1)") >= 0,
+                       found.Text);
+            this.Check(Symbolic.solves(MathAst.parse(bernoulli), "y", "x", 1, found.Tree, [], null),
+                       "the answer solves it: " + found.Text);
+        }
         const n = sources.length;
         this.Check(document.regions[n].error.indexOf("constant coefficients") >= 0,
                    document.regions[n].error);
