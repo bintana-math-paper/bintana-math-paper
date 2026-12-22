@@ -176,8 +176,9 @@ dependency cycle still reports per region.  (All three hold.)
   pasted formula evaluates without changing its source, and `TeX→` rewrites
   it as linear math.
 - Done: a formula corpus with expected results and source/layout round trips.
-- Done: a fixed paper's `pdftotext` output and a reference PNG hash in
-  `tests/golden.sh`, run by the suite when `pdftotext` is installed.
+- Done: a fixed paper's `pdftotext` output and a fixed drawing's PNG, held
+  to its size and the colour inside each shape, in `tests/golden.sh`, run by
+  the suite when `pdftotext` is installed.
 
 **Acceptance:** a documented corpus runs in `./tests/run.sh`, and a formula
 round-trips through LaTeX without changing its evaluation.  (All hold.)

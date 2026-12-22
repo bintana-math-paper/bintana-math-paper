@@ -1678,8 +1678,10 @@ formula's source survives a parse/layout round trip.  The parity corpus
 evaluates the papers listed in `tests/parity/papers.txt`, so a new example
 enters it deliberately and its reviewed answers are frozen with
 `./tests/parity.sh update`.  `tests/golden.sh` builds
-a fixed paper, compares its `pdftotext` output and checks a reference PNG
-hash; it is skipped when `pdftotext` is not installed.  `tests/clipboard.sh`
+a fixed paper, compares its `pdftotext` output and checks a fixed drawing's
+PNG by its size and the colour inside each shape (ImageMagick's `identify`; a
+file hash held only on the machine that wrote it); it is skipped when
+`pdftotext` is not installed, and the PNG half without ImageMagick.  `tests/clipboard.sh`
 runs the real window on a private `Xvfb` display, selects `1 + 2`, copies it,
 pastes it into another math region and saves; `tests/ui.sh` runs the
 in-process window test (`tests/ui/Driver.js`), which drives the real

@@ -37,10 +37,36 @@ if ! diff -u "$ROOT/tests/golden/expected.txt" "$OUT/golden.norm"; then
     exit 1
 fi
 
-actual=$(sha256sum "$OUT/golden.png" | cut -d' ' -f1)
-expected=$(cat "$ROOT/tests/golden/expected.png.sha256")
-if [[ $actual != "$expected" ]]; then
-    echo "golden: the PNG hash changed (expected $expected, got $actual)" >&2
+# The drawing is held to what it draws, not to its bytes. A hash of the file
+# held only on the machine that wrote it: the edge pixels are cairo's and
+# pixman's antialiasing and the bytes are libpng's and zlib's, so Ubuntu
+# 24.04's runner got another hash for the same picture. What does not move
+# is the size and the colour inside each shape, away from its edges -- and
+# the line's colour where it runs, at least half covered.
+if ! command -v identify >/dev/null 2>&1; then
+    echo "golden: the PNG skipped (ImageMagick not installed)"
+    exit 0
+fi
+size=$(identify -format '%w %h' "$OUT/golden.png")
+if [[ $size != "200 100" ]]; then
+    echo "golden: the PNG is $size, not 200 100" >&2
+    exit 1
+fi
+# probe X Y R,G,B MINALPHA WHAT
+probe() {
+    local got rgb alpha
+    got=$(identify -format "%[fx:round(255*p{$1,$2}.r)],%[fx:round(255*p{$1,$2}.g)],%[fx:round(255*p{$1,$2}.b)] %[fx:round(255*p{$1,$2}.a)]" "$OUT/golden.png")
+    rgb=${got% *}; alpha=${got#* }
+    if [[ $rgb != "$3" || $alpha -lt $4 ]]; then
+        echo "golden: the PNG's $5 at $1,$2 is $rgb alpha $alpha, not $3 alpha >= $4" >&2
+        exit 1
+    fi
+}
+probe  50 30 53,132,228 255 "rectangle"
+probe 150 50 46,194,126 255 "circle"
+probe 100 49 229,165,10 128 "line"
+if [[ $(identify -format '%[fx:round(255*p{5,95}.a)]' "$OUT/golden.png") != 0 ]]; then
+    echo "golden: the PNG's background at 5,95 is not transparent" >&2
     exit 1
 fi
 echo "golden: ok"
