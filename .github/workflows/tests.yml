@@ -55,17 +55,21 @@ jobs:
       # fontconfig's reach, and without it a matrix's brackets fail and the
       # golden PDF's text comes out in another order. So the one font is put
       # where fontconfig looks, at the tag a developer's Fedora ships
-      # (stix-fonts 2.13b171), and held to its hash.
+      # (stix-fonts 2.13b171), and held to its hash. **The system's font
+      # directory, not ~/.local/share/fonts**: tests/ui.sh and the window
+      # scripts run with a HOME of their own, and a font under the runner's
+      # HOME was not there for them ("no glyph bracketright.s8").
       - name: STIX Two Math
         run: |
           set -euo pipefail
-          mkdir -p ~/.local/share/fonts
-          curl -fsSL -o ~/.local/share/fonts/STIXTwoMath-Regular.otf \
+          font=/usr/local/share/fonts/STIXTwoMath-Regular.otf
+          sudo mkdir -p /usr/local/share/fonts
+          sudo curl -fsSL -o "$font" \
             https://raw.githubusercontent.com/stipub/stixfonts/v2.13b171/fonts/static_otf/STIXTwoMath-Regular.otf
-          echo "3a5f3f26f40d5698b3c62dd085d48d6663696a3f80825aab8b553d5097518e8c  $HOME/.local/share/fonts/STIXTwoMath-Regular.otf" \
+          echo "3a5f3f26f40d5698b3c62dd085d48d6663696a3f80825aab8b553d5097518e8c  $font" \
             | sha256sum -c -
-          fc-cache -f ~/.local/share/fonts
-          fc-list | grep -q "STIX Two Math"
+          sudo fc-cache -f /usr/local/share/fonts
+          HOME=$(mktemp -d) fc-list | grep -q "STIX Two Math"
 
       - name: Build the runtime
         run: |
