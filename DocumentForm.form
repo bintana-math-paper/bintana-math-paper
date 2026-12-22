@@ -156,6 +156,7 @@
             },
             {
               "type": "Separator",
+              "name": "SepMargins",
               "properties": {
                 "Orientation": "Horizontal"
               }

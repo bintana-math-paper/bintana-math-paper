@@ -226,6 +226,7 @@
                 },
                 {
                   "type": "Separator",
+                  "name": "SepEdit",
                   "properties": {
                     "Orientation": "Vertical",
                     "Width": 12,
@@ -295,6 +296,7 @@
                 },
                 {
                   "type": "Separator",
+                  "name": "SepMath",
                   "properties": {
                     "Orientation": "Vertical",
                     "Width": 12,
@@ -431,6 +433,7 @@
                 },
                 {
                   "type": "Separator",
+                  "name": "SepZoom",
                   "properties": {
                     "Orientation": "Vertical",
                     "Width": 12,
@@ -475,6 +478,7 @@
                 },
                 {
                   "type": "Separator",
+                  "name": "SepSidebar",
                   "properties": {
                     "Orientation": "Vertical",
                     "Width": 12,
@@ -582,6 +586,7 @@
                 },
                 {
                   "type": "Separator",
+                  "name": "SepFmtText",
                   "properties": {
                     "Orientation": "Vertical",
                     "Width": 5,
@@ -730,6 +735,7 @@
                 },
                 {
                   "type": "Separator",
+                  "name": "SepFmtResult",
                   "properties": {
                     "Orientation": "Vertical",
                     "Width": 5,
@@ -787,6 +793,7 @@
                 },
                 {
                   "type": "Separator",
+                  "name": "SepFmtStyle",
                   "properties": {
                     "Orientation": "Vertical",
                     "Width": 5,

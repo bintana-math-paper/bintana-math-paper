@@ -103,6 +103,7 @@
     },
     {
       "type": "Separator",
+      "name": "SepWindow",
       "properties": {}
     },
     {
@@ -274,6 +275,7 @@
     },
     {
       "type": "Separator",
+      "name": "SepNewMath",
       "properties": {}
     },
     {

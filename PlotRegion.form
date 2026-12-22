@@ -192,6 +192,7 @@
                     },
                     {
                       "type": "Separator",
+                      "name": "SepCurves",
                       "properties": {}
                     },
                     {
