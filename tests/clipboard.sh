@@ -54,10 +54,15 @@ if [[ -z $WID ]]; then
 fi
 
 # First region: open it on the sheet, put the caret on the "1" in
-# "a := 1 + 2", extend to the "2", copy.
+# "a := 1 + 2", extend to the "2", copy. **The caret is placed with keys,
+# not with a click**: Home is the formula's first place, the "1", and Right
+# the end of it. A click at x=429 put it there on this machine and elsewhere
+# on Ubuntu 24.04's runner, whose fonts make the window and so the page's
+# centre another width -- the runner copied "1" alone. The double-clicks that
+# open a region land in a row the page's width wide, and held on both.
 xdotool mousemove 419 268 click --repeat 2 --delay 120 1
 sleep 0.9
-xdotool mousemove 429 268 click 1
+xdotool key --clearmodifiers Home Right
 sleep 0.4
 xdotool key --clearmodifiers shift+Right
 sleep 0.3
