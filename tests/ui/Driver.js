@@ -1524,6 +1524,20 @@ function* phaseFrame(form) {
                      editing.frame && editing.frame.Width, editing.host.Width].join("/")
                   : "no edit");
     form.finishSheetEdit();
+    /* a formula is edited on its fill too, and so is a table */
+    form.file.document.regions[math].frame = { fill: "#e8f5e9", padding: 4,
+        top: { width: 2, color: "#26a269" } };
+    form.startSheetEdit(math, false);
+    yield;
+    const editingMath = form.session.edit;
+    check("editing a framed formula draws its frame and fill under the editor",
+          !!editingMath && !!editingMath.frame &&
+          editingMath.host.Background === "#e8f5e9" &&
+          editingMath.view.Background === "#e8f5e9",
+          editingMath ? [!!editingMath.frame, editingMath.host.Background,
+                         editingMath.view.Background].join("/") : "no edit");
+    form.finishSheetEdit();
+    delete form.file.document.regions[math].frame;
     delete form.file.document.regions[title].frame;
     form.startSheetEdit(title, false);
     yield;
@@ -4861,6 +4875,19 @@ function* phaseTableFrames(form) {
     const math = form.file.document.regions.find((r) => r.type === "math");
     yield* until(() => !Engine.passing && math.result, 200);
     eq("the vectors are the whole table's", math.result.replace("≈ ", "").trim().slice(0, 2), "99");
+
+    /* a framed table is edited on its fill */
+    form.file.document.regions[regionAt(0)].frame = { fill: "#fff2cc", padding: 3,
+        top: { width: 2, color: "#1c71d8" } };
+    form.startSheetEdit(regionAt(0));
+    yield;
+    const framed = form.session.edit;
+    check("editing a framed table draws its frame and fill under the editor",
+          !!framed && !!framed.frame && framed.view.background === "#fff2cc" &&
+          framed.host.Background === "#fff2cc",
+          framed ? [!!framed.frame, framed.view.background].join("/") : "no edit");
+    form.finishSheetEdit();
+    delete form.file.document.regions[regionAt(0)].frame;
 
     /* edit the second frame: its first body row is the head's next one */
     form.startSheetEdit(regionAt(1));

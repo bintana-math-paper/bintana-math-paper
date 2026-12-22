@@ -88,7 +88,7 @@ class TableRegion extends Component {
     TableCanvas_Draw(p, width, height) {
         const zoom = this.zoom || 1;
         p.Push();
-        p.Color = "#ffffff";
+        p.Color = this.background || "#ffffff";
         p.Rectangle(0, 0, width, height);
         p.Fill();
         p.Scale(zoom);
