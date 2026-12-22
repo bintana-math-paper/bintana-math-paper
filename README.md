@@ -1715,7 +1715,11 @@ numbered list and a literal star;
 `tests/definition.sh` Ctrl+clicks a name in a formula and deletes the
 definition it went to; `tests/plot3d.mpaper` gives it back
 its automatic view with Ctrl+Home and checks each saved view.  The window
-scripts are skipped when `xdotool` or `xvfb-run` is missing; `tests/menus.sh`
+scripts are skipped when `xdotool` or `xvfb-run` is missing, and the eight
+that click at fixed window coordinates (`typing`, `conversion`, `drop`,
+`paste`, `textedit`, `definition`, `multiselect`, `complete`) when
+`MATH_PIXEL_SCRIPTS=skip`, which CI sets: they were measured on one machine,
+and another's fonts move the page under the pointer; `tests/menus.sh`
 needs neither, since it only reads the forms.  `tests/capture.sh paper.mpaper /tmp/capture` opens the
 sheet and saves the window through the runtime's `Widget.Capture()`, without a
 screen capture or a crop.  A glyph's outline comes from the runtime's

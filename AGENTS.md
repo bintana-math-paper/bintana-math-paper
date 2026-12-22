@@ -65,6 +65,9 @@ path (`GiacFlow.Server`, then `GiacFlow.Use` in the worker).
 # Run against another runtime
 BINTANA=/path/to/bintana ./tests/run.sh
 
+# Leave out the window scripts that click at fixed coordinates, as CI does
+MATH_PIXEL_SCRIPTS=skip ./tests/run.sh
+
 # The parity corpus (part of run.sh): the engine reproduces the answers frozen
 # in tests/parity/engine.json, case by case (tests/parity/qalculate.json is
 # Qalculate 5.9.0's, frozen when it still answered, kept to compare with)

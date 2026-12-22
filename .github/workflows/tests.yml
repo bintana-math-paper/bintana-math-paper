@@ -81,7 +81,11 @@ jobs:
           cd bintana-giac-flow
           ./build.sh -DCMAKE_BUILD_TYPE=Release
 
+      # The window scripts that click at fixed coordinates were measured on a
+      # developer's machine and land elsewhere here (tests/run.sh, `pixel`).
       - name: Test
+        env:
+          MATH_PIXEL_SCRIPTS: skip
         run: |
           cd app
           BINTANA=../bintana/build/bintana BINTANA_GUI=../bintana/build/bintana-gui \
