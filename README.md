@@ -112,7 +112,10 @@ English.
   figures drawn from the paper's own numbers; `data-and-fits.mpaper`
   is data in named tables -- one of them read from the CSV beside it, to
   Reload -- with fits and their errors, error bars, fit bands, residuals,
-  histograms, box plots and a t test.
+  histograms, box plots and a t test; `loan-cost.mpaper` follows one loan
+  -- its monthly payment, the principal and interest shares, and the price
+  of terms and rates -- with a doughnut chart, two bar charts and a budget
+  solve block.
 - A **sidebar with three tabs**.  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Multivariable, Matrix, Functions,
   Units, Greek, Graph, Boolean, Programming, Symbolic), built from `Catalog`; a

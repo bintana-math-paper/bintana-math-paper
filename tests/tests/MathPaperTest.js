@@ -1682,6 +1682,80 @@ class MathPaperTest extends Test {
                 JSON.stringify(csv), "the table is the file");
     }
 
+    /* examples/loan-cost.mpaper: one loan developed completely -- payment,
+     * interest shares, term and rate comparisons and a budget solve block --
+     * with a doughnut and two bar charts drawn from the paper's vectors. */
+    testLoanCostExample() {
+        const dir = Path.Join(Application.Directory, "..", "examples");
+        const document = Document.parse(File.Load(Path.Join(dir, "loan-cost.mpaper")));
+        this.engine.evaluateDocument(document);
+        const math = document.regions.filter((r) => r.type === "math");
+        this.Check(math.length >= 18, String(math.length));
+        for (const region of math)
+            this.Eq(region.error, "", region.source);
+        const result = (source) => {
+            const region = math.find((m) => m.source === source);
+            return String(region ? region.result : "").split("−").join("-")
+                         .replace("≈", "").trim();
+        };
+        const at = (source) => Number(result(source));
+        this.Check(Math.abs(at("payment =") - 1798.651575) < 1e-4,
+                   result("payment ="));
+        this.Check(Math.abs(at("totalPaid =") - 647514.5672) < 0.01,
+                   result("totalPaid ="));
+        this.Check(Math.abs(at("totalInterest =") - 347514.5672) < 0.01,
+                   result("totalInterest ="));
+        this.Check(Math.abs(at("percentInterest =") - 53.668996) < 1e-3,
+                   result("percentInterest ="));
+        this.Check(Math.abs(at("termDifference =") - 191831.88) < 0.02,
+                   result("termDifference ="));
+        this.Check(Math.abs(at("monthlyDifference =") - 732.918909) < 1e-3,
+                   result("monthlyDifference ="));
+        this.Check(Math.abs(at("rateDifference =") - 131906.048) < 0.02,
+                   result("rateDifference ="));
+        this.Check(Math.abs(at("monthlyPayment(P, rateBudget, years) =") - 1500) < 0.01,
+                   result("monthlyPayment(P, rateBudget, years) ="));
+        const solve = document.regions.find((r) => r.type === "solve");
+        this.Check(!!solve && !solve.error &&
+                   String(solve.result).indexOf("0.04387") >= 0,
+                   JSON.stringify(solve && (solve.error || solve.result)));
+
+        const plots = document.regions.filter((r) => r.type === "plot");
+        this.Eq(plots.length, 3);
+        this.Eq(plots.map((p) => p.curves[0].kind).join(","), "pie,bar,bar");
+        this.Eq(plots[0].curves[0].labels.join(","), "Principal,Interest");
+        this.Check(plots[0].curves[0].hole === 0.45, JSON.stringify(plots[0].curves[0]));
+        this.Eq(plots[1].curves[0].labels.join(","), "15 years,20 years,30 years");
+        this.Check(plots[2].curves[0].horizontal === true,
+                   JSON.stringify(plots[2].curves[0]));
+        const pie = Plot.chartValues(plots[0].curves[0], this.engine);
+        this.Check(pie.values.length === 2 &&
+                   Math.abs(pie.values[0] - 300000) < 0.01 &&
+                   Math.abs(pie.values[1] - 347514.5672) < 0.01,
+                   JSON.stringify(pie.values));
+        const terms = Plot.chartValues(plots[1].curves[0], this.engine);
+        this.Check(terms.values.length === 3 &&
+                   Math.abs(terms.values[0] - 155682.6871) < 0.01 &&
+                   Math.abs(terms.values[1] - 215830.3621) < 0.01 &&
+                   Math.abs(terms.values[2] - 347514.5672) < 0.01,
+                   JSON.stringify(terms.values));
+        const rates = Plot.chartValues(plots[2].curves[0], this.engine);
+        this.Check(rates.values.length === 5 &&
+                   Math.abs(rates.values[0] - 215608.5191) < 0.01 &&
+                   Math.abs(rates.values[4] - 492465.7398) < 0.01,
+                   JSON.stringify(rates.values));
+        for (const plot of plots) {
+            this.Eq(Plot.chartProblem(plot.curves), "");
+            this.Eq(Plot.chartValues(plot.curves[0], this.engine).labels.length,
+                    Plot.chartValues(plot.curves[0], this.engine).values.length);
+        }
+        const pdf = Path.Join(Application.CacheDirectory, "math-loan-cost.pdf");
+        const pages = Pdf.write(pdf, document, this.engine);
+        this.Check(pages >= 2, "the loan paper exports pages: " + pages);
+        this.Check(File.Info(pdf).Size > 1000, "the loan paper PDF has content");
+        File.Delete(pdf);
+    }
+
     /* examples/robot-arm.mpaper: a magazine-style tutorial whose figures are
      * plots of the paper's own numbers; every formula evaluates, the two
      * postures reach the target, and every figure draws. */

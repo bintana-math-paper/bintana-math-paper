@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Loan cost example.** `examples/loan-cost.mpaper` develops one loan in
+  four pages: the annuity payment and principal/interest shares, a doughnut
+  of the 30-year bill, bar charts of total interest over 15/20/30 years and
+  over 4–8% rates, and a solve block for the rate a 1,500 monthly budget
+  allows.  `testLoanCostExample` checks the numbers, charts and PDF.
 - **Bar and pie/doughnut charts.** A plot can be a bar chart (vertical or
   horizontal) or a pie/doughnut chart (`hole` 0–0.9) from a vector or column
   with optional comma-separated labels; a pie legend shows each label and

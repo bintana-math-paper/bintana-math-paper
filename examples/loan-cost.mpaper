@@ -1,0 +1,273 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "The real cost of a loan",
+  "author": "Bintana Math Papper",
+  "subject": "The cost of a loan: monthly payment, total interest, term and rate, with doughnut and bar charts",
+  "keywords": "loan, mortgage, interest, annuity, bar chart, pie chart, doughnut chart",
+  "precision": 8,
+  "header": {
+    "enabled": true,
+    "text": "{title}",
+    "align": "right"
+  },
+  "footer": {
+    "enabled": true,
+    "text": "Page {page} of {pages}",
+    "align": "center"
+  },
+  "regions": [
+    {
+      "type": "text",
+      "source": "The real cost of a loan",
+      "style": "title"
+    },
+    {
+      "type": "text",
+      "source": "A loan looks like one number — what you pay each month — but the price is the interest hidden inside it. This paper follows a single loan of **300,000 at 6% a year for 30 years** from its monthly payment to the part of every payment that is interest. The same formula then prices shorter and longer terms, and rates from 4% to 8%, in three pictures: a doughnut of principal and interest, a bar chart of the term's cost, and a horizontal bar chart of the rate's cost.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "1. The monthly payment",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "With a principal P, an annual rate r written as a decimal, and a term of y years, the monthly rate is i = r/12 and there are n = 12y payments. The annuity formula gives the payment A: the principal grows with interest while it is being repaid, and A is the amount that clears it in n months.",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "P := 300000"
+    },
+    {
+      "type": "math",
+      "source": "r := 0.06"
+    },
+    {
+      "type": "math",
+      "source": "years := 30"
+    },
+    {
+      "type": "math",
+      "source": "monthlyPayment(principal, rate, years) := principal*(rate/12)/(1 - (1 + rate/12)^(-12*years))"
+    },
+    {
+      "type": "math",
+      "source": "payment := monthlyPayment(P, r, years)"
+    },
+    {
+      "type": "math",
+      "source": "payment ="
+    },
+    {
+      "type": "math",
+      "source": "totalPaid := 12*years*payment"
+    },
+    {
+      "type": "math",
+      "source": "totalInterest := totalPaid - P"
+    },
+    {
+      "type": "math",
+      "source": "totalPaid ="
+    },
+    {
+      "type": "math",
+      "source": "totalInterest ="
+    },
+    {
+      "type": "text",
+      "source": "Each of the 360 payments is **1,798.65**, so the loan returns **647,514.57** in total. Only 300,000 of that is the principal; **347,514.57 — 53.7% of everything paid — is interest**. The shares are worth writing down because the doughnut will show them:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "shareInterest := totalInterest/totalPaid"
+    },
+    {
+      "type": "math",
+      "source": "percentInterest := 100*shareInterest"
+    },
+    {
+      "type": "math",
+      "source": "percentInterest ="
+    },
+    {
+      "type": "math",
+      "source": "loanParts := [P, totalInterest]"
+    },
+    {
+      "type": "plot",
+      "curves": [
+        {
+          "kind": "pie",
+          "data": "loanParts",
+          "labels": [
+            "Principal",
+            "Interest"
+          ],
+          "hole": 0.45
+        }
+      ],
+      "height": 190
+    },
+    {
+      "type": "text",
+      "source": "**Figure 1.** Where 30 years of payments go. The doughnut compares the principal (300,000) with the interest (347,514.57); the larger slice is the price of borrowing, not the thing borrowed.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "2. The term is a price too",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "The annual rate is not the only lever. Keeping the principal and the rate fixed, a shorter term raises the monthly payment but cuts the number of months in which interest accrues. A single function prices any term:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "interestFor(principal, rate, years) := 12*years*monthlyPayment(principal, rate, years) - principal"
+    },
+    {
+      "type": "math",
+      "source": "termInterest := [interestFor(P, r, 15), interestFor(P, r, 20), interestFor(P, r, 30)]"
+    },
+    {
+      "type": "math",
+      "source": "termInterest ="
+    },
+    {
+      "type": "math",
+      "source": "termDifference := termInterest[3] - termInterest[1]"
+    },
+    {
+      "type": "math",
+      "source": "termDifference ="
+    },
+    {
+      "type": "math",
+      "source": "monthlyDifference := monthlyPayment(P, r, 15) - monthlyPayment(P, r, 30)"
+    },
+    {
+      "type": "math",
+      "source": "monthlyDifference ="
+    },
+    {
+      "type": "text",
+      "source": "A 15-year term costs **732.92 more each month** than the 30-year loan (2,531.57 against 1,798.65), but it repays the loan in half the time and saves **191,831.88** of interest. The 30-year payment is easier to live with; the 30-year bill is much larger. Figure 2 lines the three interest bills up against one another.",
+      "rich": true
+    },
+    {
+      "type": "plot",
+      "curves": [
+        {
+          "kind": "bar",
+          "data": "termInterest",
+          "labels": [
+            "15 years",
+            "20 years",
+            "30 years"
+          ]
+        }
+      ],
+      "height": 190
+    },
+    {
+      "type": "text",
+      "source": "**Figure 2.** Total interest for the same 300,000 at 6% over 15, 20 and 30 years. The payment falls as the term grows; the total interest rises from 155,682.69 to 347,514.57.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "3. The rate and the budget",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "The rate acts on the same balance for the whole term, so it changes the bill even more sharply. At the 30-year term, five annual rates give five total interest amounts:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "rateInterest := [interestFor(P, 0.04, 30), interestFor(P, 0.05, 30), interestFor(P, 0.06, 30), interestFor(P, 0.07, 30), interestFor(P, 0.08, 30)]"
+    },
+    {
+      "type": "math",
+      "source": "rateInterest ="
+    },
+    {
+      "type": "math",
+      "source": "rateDifference := rateInterest[3] - rateInterest[1]"
+    },
+    {
+      "type": "math",
+      "source": "rateDifference ="
+    },
+    {
+      "type": "text",
+      "source": "At 4% the 30-year interest is **215,608.52**; at 6% it is **347,514.57**; at 8% it is **492,465.74**. Two percentage points from 4% to 6% add **131,906.05** in interest. Figure 3 turns the list horizontal so the five labels have room to breathe.",
+      "rich": true
+    },
+    {
+      "type": "plot",
+      "curves": [
+        {
+          "kind": "bar",
+          "data": "rateInterest",
+          "labels": [
+            "4%",
+            "5%",
+            "6%",
+            "7%",
+            "8%"
+          ],
+          "horizontal": true
+        }
+      ],
+      "height": 190
+    },
+    {
+      "type": "text",
+      "source": "**Figure 3.** Total interest for a 30-year loan of 300,000 at annual rates from 4% to 8%. The bars share a zero baseline, so their lengths compare the bills directly.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "What if the monthly budget is fixed at **1,500**? Then the rate must come down. The same payment function is one equation in the unknown rate, and a solve block finds the rate that makes a 30-year loan fit:",
+      "rich": true
+    },
+    {
+      "type": "solve",
+      "equations": "monthlyPayment(300000, rateBudget, 30) = 1500",
+      "variables": "rateBudget",
+      "guess": "0.04",
+      "bounds": "rateBudget: 0.001..0.2"
+    },
+    {
+      "type": "math",
+      "source": "rateBudget := 0.0438711354"
+    },
+    {
+      "type": "math",
+      "source": "monthlyPayment(P, rateBudget, years) ="
+    },
+    {
+      "type": "text",
+      "source": "The affordable annual rate is about **4.39%**: a 1,500 monthly payment cannot carry 300,000 for 30 years at 6% without a larger principal payment or a shorter term.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "4. What the three pictures show",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "- **Principal is not the price:** on the 30-year loan at 6%, interest is 53.7% of everything paid.\n- **Term trades payment for interest:** 15 years raises the payment by 732.92 a month and saves 191,831.88; 30 years lowers the payment and raises the interest bill to 347,514.57.\n- **The rate is powerful:** moving from 4% to 6% on a 30-year loan adds 131,906.05 of interest, and 8% reaches 492,465.74.\n- **A budget sets a ceiling on the rate:** 1,500 a month over 30 years works only at about 4.39% or less.\n\nEvery number comes from one function, monthlyPayment, and the three charts answer three different questions about the same loan: where the money goes, how long it is borrowed, and at what price.",
+      "rich": true
+    }
+  ]
+}

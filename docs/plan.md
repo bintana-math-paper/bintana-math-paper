@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (311 tests).
+- a widget-free `lib/mathpaper` with a console test suite (312 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -297,6 +297,10 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   axes and a pie legend with percentages, dialog fields and a template, and
   labels/hole in the plot's description and exports; `testPlotBarsPie` and
   the `charts` UI phase cover it.
+- Done: `examples/loan-cost.mpaper`, one loan developed completely (monthly
+  payment, principal and interest shares, 15/20/30-year and 4–8% comparisons,
+  a budget solve block) with a doughnut and two bar charts from the paper's
+  vectors; `testLoanCostExample` evaluates it and writes its PDF.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF
 without hand-editing JSON or the source, and the editor's selection and
