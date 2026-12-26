@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Every example checked whole.**  `testExamplesHealth` loads every
+  `examples/*.mpaper`, evaluates its formulas, solves, ODEs and charts without
+  an error, lays out every 2D plot, resolves every internal and cross-paper
+  link, and writes a PDF with pages and content for each.
 - **Spline boundary conditions.**  Besides the natural `cubicspline`,
   `lspline` (zero curvature at both ends), `pspline` (second derivative
   constant over the first and last intervals) and `cspline` (second

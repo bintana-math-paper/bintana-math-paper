@@ -3872,6 +3872,75 @@ class MathPaperTest extends Test {
         }
     }
 
+    /* Every shipped example is healthy: it parses whole, its formulas,
+     * solves, ODEs, 2D plots and charts have no error, every internal and
+     * cross-paper link resolves, and its PDF has pages and content.  3D
+     * scenes are left out here because each example's own test draws them. */
+    testExamplesHealth() {
+        const dir = Path.Join(Application.Directory, "..", "examples");
+        let names = [];
+        try {
+            names = Directory.List(dir, "*.mpaper");
+        } catch (error) {
+            names = [];
+        }
+        names = names.map((name) => Path.Name(name)).sort();
+        this.Check(names.length >= 15, "examples: " + names.length);
+        const paperDocuments = new Map();
+        const paperDocument = (relative) => {
+            if (paperDocuments.has(relative))
+                return paperDocuments.get(relative);
+            let document = null;
+            const path = Path.Join(dir, relative);
+            if (File.Exists(path)) try {
+                document = Document.parse(File.Load(path));
+            } catch (error) {
+                document = null;
+            }
+            paperDocuments.set(relative, document);
+            return document;
+        };
+        for (const name of names) {
+            const path = Path.Join(dir, name);
+            const document = Document.parse(File.Load(path));
+            this.Eq(document.dropped.length, 0, name + " is a complete paper");
+            const engine = new Engine();
+            engine.evaluateDocument(document, { scenes: false });
+            for (const region of document.regions) {
+                this.Eq(region.error || "", "",
+                        name + ": " + (region.source || region.expression ||
+                                       region.type));
+                if (region.type === "math" &&
+                    new Regex(/=\s*$/).IsMatch(String(region.source || "")))
+                    this.Check(String(region.result || "").trim() !== "",
+                               name + " shows a result for " + region.source);
+            }
+            const links = Document.linkProblems(document, {
+                paperExists: (relative) => File.Exists(Path.Join(dir, relative)),
+                paperDocument: paperDocument
+            });
+            links.forEach((message, index) =>
+                this.Check(false, name + " region " + (index + 1) + ": " + message));
+            for (const plot of document.regions.filter((region) => region.type === "plot")) {
+                this.Eq(Plot.chartProblem(plot.curves), "", name + " chart problem");
+                if (plot.curves.every((curve) => curve.kind === "bar" || curve.kind === "pie"))
+                    continue;
+                const layout = Plane.layout(480, 300, engine, plot.curves,
+                                            plot.xmin, plot.xmax, "x", "y",
+                                            Plot.regionOptions(plot));
+                this.Check(!!layout, name + " plot layout");
+                if (layout)
+                    this.Eq(layout.errors.join("; "), "", name + " plot");
+            }
+            const pdf = Path.Join(Application.CacheDirectory,
+                                  "math-example-health-" + names.indexOf(name) + ".pdf");
+            const pages = Pdf.write(pdf, document, engine);
+            this.Check(pages >= 1, name + " exports a page");
+            this.Check(File.Info(pdf).Size > 500, name + " PDF has content");
+            File.Delete(pdf);
+        }
+    }
+
     /* A group is saved with the region but is not part of either key;
      * bringing regions to the front or back moves them in the document. */
     testGroupsAndStacking() {

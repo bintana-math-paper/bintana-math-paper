@@ -1839,6 +1839,8 @@ onto the sheet and a paper on top; `tests/paste.sh` pastes a table and a
 picture; `tests/pdf.sh` writes a paper with `--pdf` and reads its title back;
 `tests/watermark.sh` writes one copy per student with `--watermark` and reads each name back;
 `tests/check.sh` checks a clean paper and a broken one with `--check`;
+`testExamplesHealth` scans every shipped example's formulas, links, charts,
+2D plots and PDF;
 `tests/complete.sh` types a name in the 2D editor and takes the completion;
 `tests/menus.sh` checks that every menu item names its handler, with no
 window;

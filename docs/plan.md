@@ -44,7 +44,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (322 tests).
+- a widget-free `lib/mathpaper` with a console test suite (323 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -1110,7 +1110,10 @@ Three layers:
 
 Every new behavior needs the effect, not a flag: a solver test asserts the
 value and the error path; an editor test asserts the resulting linear source;
-a PDF test reads the file back where the build has poppler.
+a PDF test reads the file back where the build has poppler.  `testExamplesHealth`
+scans every shipped `examples/*.mpaper` for region errors, broken internal and
+cross-paper links, chart and 2D plot layout errors, and a written PDF with
+pages and content; 3D scenes stay in the examples' own tests.
 
 ## Risks
 
