@@ -1297,6 +1297,41 @@
                         },
                         {
                           "type": "Label",
+                          "name": "ScaleLabel",
+                          "properties": {
+                            "Text": "scale",
+                            "VAlign": "Center"
+                          }
+                        },
+                        {
+                          "type": "Panel",
+                          "name": "Scale",
+                          "properties": {
+                            "Arrangement": "Horizontal",
+                            "Spacing": 8,
+                            "HExpand": true
+                          },
+                          "children": [
+                            {
+                              "type": "CheckButton",
+                              "name": "XLog",
+                              "properties": {
+                                "Text": "log x",
+                                "Tooltip": "A logarithmic x axis: positive values, powers of ten"
+                              }
+                            },
+                            {
+                              "type": "CheckButton",
+                              "name": "YLog",
+                              "properties": {
+                                "Text": "log y",
+                                "Tooltip": "A logarithmic y axis: positive values, powers of ten"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Label",
                           "name": "XLabelLabel",
                           "properties": {
                             "Text": "x label",

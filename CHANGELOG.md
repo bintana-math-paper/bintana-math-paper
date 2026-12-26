@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Logarithmic axes in 2D plots.** A plot's settings have **log x** and
+  **log y** (both for log-log); bounds and data must be positive, equal units
+  is refused and a field says it needs linear axes.  The grid marks powers of
+  ten (1, 2 and 5 on a narrow span), functions are sampled evenly in log x,
+  and pan/zoom stay multiplicative.  `xlog`/`ylog` save in the region, appear
+  in the plot's description and the LaTeX/MathML exports, and travel in the
+  plane worker's key; `testPlotLogAxes` and the `plot2d` UI phase cover it.
 - **Text editing: the caret and pointer follow the drawn glyphs at any zoom.**
   A click no longer turns into a one-character selection from pointer jitter
   (a 3 px drag threshold keeps the caret where it was clicked while a real

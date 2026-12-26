@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (306 tests).
+- a widget-free `lib/mathpaper` with a console test suite (307 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -276,7 +276,10 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   from the menu, retitles it from the context menu and checks the generated
   links.
 - Done: plot x/y axis labels, saved with the region and drawn in the PDF;
-  per-curve labels already exist.
+  per-curve labels already exist.  Logarithmic axes (`xlog`/`ylog`): tenfold
+  grid marks, log-spaced function samples, positive-range validation,
+  `equal` and field refused on a log axis, exports and the plane worker's
+  key; `testPlotLogAxes` and the `plot2d` UI phase cover it.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF
 without hand-editing JSON or the source, and the editor's selection and

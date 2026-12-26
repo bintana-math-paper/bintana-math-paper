@@ -5273,6 +5273,35 @@ function* phasePlot2d(form) {
     view.PaletteList.Index = 0;
     view.PaletteList.Emit("Select");
     eq("and Default takes it away", region().palette, undefined);
+    /* Logarithmic axes: the checkboxes write the flags, equal units turns
+     * off and is disabled, and a non-positive bound is explained. */
+    view.Equal.Active = true;
+    view.Equal.Emit("Click");
+    eq("equal units is on", region().equal, true);
+    view.Min.Text = "1";
+    view.Max.Text = "1000";
+    view.XLog.Active = true;
+    view.XLog.Emit("Click");
+    check("log x writes the flag and takes equal units off",
+          region().xlog === true && region().equal === undefined &&
+          !view.Equal.Active && !view.Equal.Enabled,
+          JSON.stringify([region().xlog, region().equal, view.Equal.Active, view.Equal.Enabled]));
+    view.YLog.Active = true;
+    view.YLog.Emit("Click");
+    check("log y writes the flag", region().ylog === true, JSON.stringify(region().ylog));
+    view.Min.Text = "0";
+    view.Min.Emit("Change");
+    check("a non-positive log x bound is reported in the card and the region",
+          (region().error || "").indexOf("log x") >= 0 && view.RangeNote.Visible &&
+          view.RangeNote.Text.indexOf("log x") >= 0,
+          JSON.stringify([region().error, view.RangeNote.Text]));
+    view.XLog.Active = false;
+    view.XLog.Emit("Click");
+    view.YLog.Active = false;
+    view.YLog.Emit("Click");
+    check("a linear plot takes the flags away",
+          region().xlog === undefined && region().ylog === undefined && view.Equal.Enabled,
+          JSON.stringify([region().xlog, region().ylog, view.Equal.Enabled]));
     const cancel = buttonWithText(dlg, "Cancel");
     if (cancel) cancel.Click();
     yield* backTo(form);

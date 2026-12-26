@@ -37,6 +37,9 @@ class PlotRegion extends Component {
         Equal.Active = data.equal === true;
         XPi.Active = data.xpi === true;
         XAuto.Active = data.xauto === true;
+        XLog.Active = data.xlog === true;
+        YLog.Active = data.ylog === true;
+        Equal.Enabled = data.xlog !== true && data.ylog !== true;
         Min.Enabled = Max.Enabled = data.xauto !== true;
         LegendPos.Index = ["top-left", "top-right", "bottom-left",
                            "bottom-right", "none"]
@@ -608,6 +611,16 @@ class PlotRegion extends Component {
     Equal_Click()        { this.changed(); }
     XPi_Click()          { this.changed(); }
     XAuto_Click()        { this.changed(); }
+    XLog_Click()         { this.logToggled(); }
+    YLog_Click()         { this.logToggled(); }
+
+    logToggled() {
+        if (!this.data || this.adjusting)
+            return;
+        if ((XLog.Active || YLog.Active) && Equal.Active)
+            Equal.Active = false;
+        this.changed();
+    }
 
     changed() {
         if (!this.data || this.adjusting)
@@ -618,34 +631,32 @@ class PlotRegion extends Component {
         this.data.ylabel = YLabel.Text;
         this.data.xmin = this.bound(Min.Text, "xminText");
         this.data.xmax = this.bound(Max.Text, "xmaxText");
-        /* A range the plot cannot draw is a region error, so it reaches the
-         * Problems panel; the canvas says the same where the curve would
-         * be. */
-        const problem = Plot.rangeError(this.data.xmin, this.data.xmax);
-        if (problem)
-            this.data.error = problem;
+        if (XLog.Active)
+            this.data.xlog = true;
         else
-            delete this.data.error;
-        let note = problem || "";
+            delete this.data.xlog;
+        if (YLog.Active)
+            this.data.ylog = true;
+        else
+            delete this.data.ylog;
+        const logScale = this.data.xlog === true || this.data.ylog === true;
+        Equal.Enabled = !logScale;
+        if (logScale)
+            Equal.Active = false;
         /* the y range only when both ends are numbers, lower first */
         const ylo = this.bound(YMin.Text, "yminText");
         const yhi = this.bound(YMax.Text, "ymaxText");
+        let yGiven = false;
         if (YMin.Text.trim() && YMax.Text.trim() && Engine.finite(ylo) && Engine.finite(yhi) && yhi > ylo) {
             this.data.ymin = ylo;
             this.data.ymax = yhi;
         } else {
+            yGiven = !!(YMin.Text.trim() || YMax.Text.trim());
             delete this.data.ymin;
             delete this.data.ymax;
             delete this.data.yminText;
             delete this.data.ymaxText;
-            /* one end alone, or a reversed pair, is not a range: say why the
-             * graph still fits the curves */
-            if (!note && (YMin.Text.trim() || YMax.Text.trim()))
-                note = Locale.Text(
-                    "The y range needs both ends, the lower first; until then it fits the curves.");
         }
-        RangeNote.Text = note;
-        RangeNote.Visible = note !== "";
         if (Equal.Active)
             this.data.equal = true;
         else
@@ -659,6 +670,22 @@ class PlotRegion extends Component {
             this.data.xpi = true;
         else
             delete this.data.xpi;
+        /* A range or scale the plot cannot draw is a region error, so it
+         * reaches the Problems panel; the canvas says the same where the
+         * curve would be. */
+        const problem = Plot.rangeError(this.data.xmin, this.data.xmax) ||
+                        Plot.scaleError(Plot.regionOptions(this.data),
+                                        this.data.xmin, this.data.xmax);
+        if (problem)
+            this.data.error = problem;
+        else
+            delete this.data.error;
+        let note = problem || "";
+        if (!note && yGiven)
+            note = Locale.Text(
+                "The y range needs both ends, the lower first; until then it fits the curves.");
+        RangeNote.Text = note;
+        RangeNote.Visible = note !== "";
         Canvas.Redraw();
         if (this.onChange)
             this.onChange();
@@ -720,7 +747,10 @@ class PlotRegion extends Component {
 
     /* The x range shown: the data's when it is automatic. */
     shownRange() {
-        const range = this.data.xauto ? Plane.dataXRange(this.data.curves || [], this.engine) : null;
+        const range = this.data.xauto
+                    ? Plane.dataXRange(this.data.curves || [], this.engine,
+                                       this.data.xlog === true)
+                    : null;
         return range ? { xmin: range[0], xmax: range[1] } : { xmin: this.data.xmin, xmax: this.data.xmax };
     }
 
@@ -728,17 +758,20 @@ class PlotRegion extends Component {
         if (button !== 1 || !this.data)
             return;
         const shown = this.shownRange();
-        this.pan = { x: x, xmin: shown.xmin, xmax: shown.xmax };
+        const log = this.data.xlog === true && shown.xmin > 0 && shown.xmax > 0;
+        this.pan = { x: x, xmin: shown.xmin, xmax: shown.xmax, log: log };
     }
 
     Canvas_MouseMove(x, y) {
         this.pointerX = x;
         if (!this.pan || !this.data)
             return;
-        const span = this.pan.xmax - this.pan.xmin;
+        const span = this.pan.log
+                   ? Math.log10(this.pan.xmax) - Math.log10(this.pan.xmin)
+                   : this.pan.xmax - this.pan.xmin;
         const width = Math.max(1, Canvas.Width - 58);
         const delta = (this.pan.x - x) * span / width;
-        const range = Plot.panRange(this.pan.xmin, this.pan.xmax, delta);
+        const range = Plot.panRange(this.pan.xmin, this.pan.xmax, delta, this.pan.log);
         this.setRange(range.xmin, range.xmax);
     }
 
@@ -758,16 +791,21 @@ class PlotRegion extends Component {
         if (!this.data)
             return false;
         const shown = this.shownRange();
-        const span = shown.xmax - shown.xmin;
+        const xlog = this.data.xlog === true;
+        if (xlog && !(shown.xmin > 0 && shown.xmax > 0))
+            return false;
+        const span = xlog ? Math.log10(shown.xmax) - Math.log10(shown.xmin)
+                          : shown.xmax - shown.xmin;
         if (!(span > 0))
             return false;
         const width = Math.max(1, Canvas.Width);
         const plotWidth = Math.max(1, width - 58);
         const at = this.pointerX === null ? width / 2 : this.pointerX;
         const t = Math.max(0, Math.min(1, (at - 46) / plotWidth));
-        const center = shown.xmin + span * t;
+        const center = xlog ? Math.pow(10, Math.log10(shown.xmin) + span * t)
+                            : shown.xmin + span * t;
         const factor = dy > 0 ? 1.25 : 0.8;
-        const range = Plot.zoomRange(shown.xmin, shown.xmax, center, factor);
+        const range = Plot.zoomRange(shown.xmin, shown.xmax, center, factor, xlog);
         this.setRange(range.xmin, range.xmax);
         return true;
     }

@@ -418,6 +418,7 @@ right column.  It is display-only; MathML export marks the table with
 | `xlabel`, `ylabel` | string | `""` | axis labels; with no `ylabel` a plot of functions alone is labelled with the first one |
 | `legend` | string | `"none"` | `top-left`, `top-right`, `bottom-left`, `bottom-right` or `none` |
 | `xauto` | boolean | absent | the x range is the data's (points, bars, fits, histograms, boxes) with 5% on each side; `xmin`/`xmax` stay for when it is turned off; a pan or a zoom turns it off |
+| `xlog`, `ylog` | boolean | absent | `true`: a logarithmic axis on x or y (both for log-log).  Bounds and data must be positive; `equal` is refused with a log axis, and a `field` needs linear axes |
 | `palette` | string | absent | the colours the curves take in turn: `warm`, `cool` or `mono` (absent: the default); a curve's own `color` wins |
 
 The kinds and their pieces, every string one formula, one line of the
@@ -441,7 +442,9 @@ them an array:
 
 A range runs from its first end to its second, downwards when the first is
 the larger.  The functions alone are drawn by their samples; any other kind
-puts the plot in the plane, with both ranges.  The dialog splits a whole
+puts the plot in the plane, with both ranges.  With `xlog` or `ylog`, the
+marks are powers of ten (1, 2 and 5 on a narrow span), bounds and values
+are positive, and the grid samples are logarithmic on that axis.  The dialog splits a whole
 line written as people write it -- `(cos(t), sin(t)), 0 <= t <= 2pi`,
 `x^2 + y^2 = C, C = 1, 2, 4`, `x^2 + y^2 <= 4, 0 <= y <= 1`,
 `field (y, -x) through (1, 0)` -- into these pieces (`Plot.curvePieces`);

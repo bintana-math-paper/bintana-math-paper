@@ -11636,6 +11636,103 @@ class MathPaperTest extends Test {
         File.Delete(print);
     }
 
+    /* Logarithmic axes: positive bounds and data, powers-of-ten marks,
+     * sampling in log x, both renderers, exports and the worker's key. */
+    testPlotLogAxes() {
+        this.Eq(Plot.scaleError({}, 0, 1), "", "linear axes have no scale error");
+        this.Eq(Plot.scaleError({ xlog: true }, 0, 10),
+                "a log x axis needs positive bounds");
+        this.Eq(Plot.scaleError({ ylog: true, ymin: -1, ymax: 10 }, 1, 10),
+                "a log y axis needs positive bounds");
+        this.Check(Plot.scaleError({ xlog: true, equal: true }, 1, 10)
+                   .indexOf("equal units cannot be combined") === 0,
+                   "equal units and a log axis");
+        this.Eq(Plot.scaleError({ xlog: true, xauto: true }, 0, 1), "",
+                "an automatic range resolves the x bounds later");
+        this.Eq(Plot.logTicks(1, 1000, 5).join(","), "1,10,100,1000");
+        this.Eq(Plot.logTicks(0.1, 0.5, 5).join(","), "0.1,0.2,0.5");
+        this.Eq(Plot.logTicks(1, 10, 4).join(","), "1,2,5,10");
+
+        const samples = Plot.sample(this.engine, "x", 1, 1000, 4, "x", true);
+        this.Check(samples.length === 4 && Math.abs(samples[1] - 10) < 1e-9 &&
+                   Math.abs(samples[2] - 100) < 1e-9,
+                   "log x samples evenly by decades: " + samples.join(", "));
+        const range = Plot.yRange([[0.2, 5, 50, -3, 0]], { ylog: true },
+                                  1, 1000, 400, 200);
+        this.Eq(range.lo, 0.1);
+        this.Eq(range.hi, 100);
+        const dead = Plot.yRange([[0, -2]], { ylog: true }, 1, 10, 400, 200);
+        this.Check(dead.lo === Infinity, "no positive values, no log y range");
+        this.Eq(Plot.logEmpty(), "a log y axis needs positive values");
+        const zoom = Plot.zoomRange(1, 1000, 10, 0.5, true);
+        this.Check(Math.abs(zoom.xmin - Math.pow(10, 0.5)) < 1e-9 &&
+                   Math.abs(zoom.xmax - 100) < 1e-9,
+                   "zoom is multiplicative in log space: " + JSON.stringify(zoom));
+        const pan = Plot.panRange(1, 1000, 0.5, true);
+        this.Check(Math.abs(pan.xmin - Math.pow(10, 0.5)) < 1e-9 &&
+                   Math.abs(pan.xmax - Math.pow(10, 3.5)) < 1e-6,
+                   "pan is additive in log space: " + JSON.stringify(pan));
+
+        const document = this.doc();
+        document.regions.push({
+            type: "plot", xlog: true, ylog: true,
+            curves: [{ kind: "function", f: "x" }],
+            xmin: 1, xmax: 1000, ymin: 1, ymax: 1000,
+            page: 1, x: 48, y: 100, width: 360, height: 220
+        });
+        this.engine.evaluateDocument(document);
+        const plot = document.regions[0];
+        this.Check(plot.xlog === true && plot.ylog === true, "the plot keeps both flags");
+        const parsed = Document.parse(document.toJSON()).regions[0];
+        this.Check(parsed.xlog === true && parsed.ylog === true,
+                   "the flags survive the round trip");
+        const description = Plot.description(plot).join("\n");
+        this.Check(description.indexOf("x axis logarithmic") >= 0 &&
+                   description.indexOf("y axis logarithmic") >= 0, description);
+        this.Check(Latex.region(plot).indexOf("x axis logarithmic") >= 0 &&
+                   Mathml.region(plot).indexOf("y axis logarithmic") >= 0,
+                   "the exports describe the logarithmic axes");
+
+        /* Both renderers draw: the sampled functions and a plane curve. */
+        const png = Path.Join(Application.CacheDirectory, "math-plot-log.png");
+        Drawing.Save(png, 360, 220, (p, w, h) =>
+            Plot.draw(p, w, h, this.engine, plot.curves, plot.xmin, plot.xmax,
+                      100, "x", "y", Plot.regionOptions(plot)));
+        this.Check(File.Info(png).Size > 0, "the log plot draws a PNG");
+        File.Delete(png);
+        const planePng = Path.Join(Application.CacheDirectory, "math-plot-log-plane.png");
+        const plane = [{ kind: "implicit", equation: "x*y = 100" }];
+        Drawing.Save(planePng, 360, 220, (p, w, h) =>
+            Plot.draw(p, w, h, this.engine, plane, 1, 1000, "x", "y",
+                      { xlog: true, ylog: true, ymin: 0.1, ymax: 1000 }));
+        this.Check(File.Info(planePng).Size > 0, "the log plane draws a PNG");
+        File.Delete(planePng);
+
+        /* A field is refused on log axes with its reason, not drawn wrong. */
+        const lines = this.curves(["field (-y, x) through (1, 0)"]);
+        const layout = Plane.layout(360, 220, this.engine, lines, 1, 10, "x", "y",
+                                    { xlog: true, ylog: true, ymin: 1, ymax: 10 });
+        this.Check(layout.errors.some((e) => e.indexOf("field needs linear axes") >= 0),
+                   JSON.stringify(layout.errors));
+        /* The worker layout carries the flags in its request and key. */
+        const key = Plane.layoutKey(360, 220, this.engine, plot.curves, 1, 1000,
+                                    "x", "y", Plot.regionOptions(plot));
+        const plainKey = Plane.layoutKey(360, 220, this.engine, plot.curves, 1, 1000,
+                                         "x", "y", {});
+        this.Check(JSON.stringify(key) !== JSON.stringify(plainKey),
+                   "the log flags are part of the plane key");
+        const request = Plane.request(360, 220, plot.curves, 1, 1000, "x", "y",
+                                      Plot.regionOptions(plot));
+        this.Check(request.options.xlog === true && request.options.ylog === true,
+                   JSON.stringify(request.options));
+
+        const pdf = Path.Join(Application.CacheDirectory, "math-plot-log.pdf");
+        this.Check(Pdf.write(pdf, document, this.engine) >= 1,
+                   "the log plot writes a PDF");
+        this.Check(File.Info(pdf).Size > 0, "the log plot PDF is not empty");
+        File.Delete(pdf);
+    }
+
     /* A 2D plot keeps its curves as pieces, each one line of the paper's
      * source: the splitter reads every kind of line into them, `Plane.item`
      * reads them back as the line would be read, and a range written

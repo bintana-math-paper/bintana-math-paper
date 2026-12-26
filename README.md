@@ -1194,7 +1194,13 @@ where needed) and inserts the exact iterated integral under the plot as a
 math region the paper evaluates; a region with no finite bounds is refused
 rather than clipped to the plot's range.  Beside the
 x range a plot takes a **y range** (empty fits the curves and ends on round
-values) and **equal units**, so a circle is round.  The grid lines fall on
+values) and **equal units**, so a circle is round.  Either axis can be
+**logarithmic**: check **log x** or **log y** (both for a log-log plot).
+A logarithmic axis needs positive bounds and positive values, and equal
+units is disabled; the marks fall on powers of ten (1, 2 and 5 on a narrow
+span), functions are sampled evenly by decade, and a value outside the
+positive domain is left out rather than drawn at a made-up place.  A field
+is refused on a logarithmic axis with a message.  The grid lines fall on
 round values (1, 2 or 5 times a power of ten) and both axes write them.  Every line but a graph is plain arithmetic
 with the paper's constants.  A graph written in that plain arithmetic is
 sampled by its compiled form, not one calculator call per point; a unit or

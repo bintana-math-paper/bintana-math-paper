@@ -8905,3 +8905,36 @@ msgstr "{0} no son funciones que el papel conozca"
 
 msgid "the paper does not work this out"
 msgstr "el papel no resuelve esto"
+
+msgid "scale"
+msgstr "escala"
+
+msgid "log x"
+msgstr "log x"
+
+msgid "log y"
+msgstr "log y"
+
+msgid "A logarithmic x axis: positive values, powers of ten"
+msgstr "Un eje x logarítmico: valores positivos, potencias de diez"
+
+msgid "A logarithmic y axis: positive values, powers of ten"
+msgstr "Un eje y logarítmico: valores positivos, potencias de diez"
+
+msgid "equal units cannot be combined with a logarithmic axis"
+msgstr "las unidades iguales no se combinan con un eje logarítmico"
+
+msgid "a log x axis needs positive bounds"
+msgstr "un eje x logarítmico necesita límites positivos"
+
+msgid "a log y axis needs positive bounds"
+msgstr "un eje y logarítmico necesita límites positivos"
+
+msgid "a log y axis needs positive values"
+msgstr "un eje y logarítmico necesita valores positivos"
+
+msgid "a log x axis needs positive data"
+msgstr "un eje x logarítmico necesita datos positivos"
+
+msgid "a field needs linear axes"
+msgstr "un campo necesita ejes lineales"
