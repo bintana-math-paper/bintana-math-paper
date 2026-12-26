@@ -88,6 +88,8 @@ export class PaperContext {
                 items.push({ name: "MnuCtxSteps", text: Locale.Text("Show steps") });
             if (math && PaperWatch.sourceFor(region))
                 items.push({ name: "MnuCtxWatch", text: Locale.Text("Watch") });
+            if (math && PaperControls.scalarFor(region))
+                items.push({ name: "MnuCtxControl", text: Locale.Text("Add control…") });
             if (math && region.failure === "crash")
                 items.push({ name: "MnuCtxAgent", text: Locale.Text("Copy for an agent") });
             if (region.type === "image")
@@ -466,6 +468,13 @@ export class PaperContext {
         const region = PaperContext.selectedRegion(form);
         if (region)
             PaperWatch.watchRegion(form, region);
+    }
+
+    static MnuCtxControl_Click(form) {
+        const region = PaperContext.selectedRegion(form);
+        const scalar = PaperControls.scalarFor(region);
+        if (scalar)
+            PaperControls.open(form, scalar.name);
     }
 
     static MnuCtxSteps_Click(form) {
@@ -1693,6 +1702,10 @@ export class PaperContext {
                 form.updateSelectionInfo();
                 form.updateStatus();
             });
+            return;
+        }
+        if (region.type === "control") {
+            PaperControls.settings(form, index);
             return;
         }
         if (region.type === "table") {

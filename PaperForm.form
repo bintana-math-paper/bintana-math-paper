@@ -1577,6 +1577,10 @@
           "text": "ODE"
         },
         {
+          "name": "MnuInsertControl",
+          "text": "Control…"
+        },
+        {
           "separator": true
         },
         {

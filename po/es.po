@@ -9185,3 +9185,54 @@ msgstr "Las fórmulas seleccionadas ya se están observando"
 
 msgid "Watching {0} expressions"
 msgstr "Observando {0} expresiones"
+
+msgid "Control"
+msgstr "Control"
+
+msgid "Control…"
+msgstr "Control…"
+
+msgid "A control changes a scalar number definition; the value stays in that definition's source."
+msgstr "Un control cambia una definición numérica escalar; el valor permanece en la fuente de esa definición."
+
+msgid "Slider"
+msgstr "Deslizador"
+
+msgid "Stepper"
+msgstr "Incremento"
+
+msgid "Checkbox"
+msgstr "Casilla"
+
+msgid "Choose a definition to control."
+msgstr "Elija una definición para controlar."
+
+msgid "Minimum, Maximum and Step need numbers with Minimum < Maximum and 0 < Step ≤ Maximum − Minimum."
+msgstr "Mínimo, Máximo y Paso necesitan números con Mínimo < Máximo y 0 < Paso ≤ Máximo − Mínimo."
+
+msgid "The current value {0} must be between Minimum and Maximum."
+msgstr "El valor actual {0} debe estar entre Mínimo y Máximo."
+
+msgid "{0} is not a single number definition"
+msgstr "{0} no es una definición de un solo número"
+
+msgid "the control has no definition"
+msgstr "el control no tiene una definición"
+
+msgid "Define a number with a name first, such as x := 2"
+msgstr "Defina primero un número con un nombre, como x := 2"
+
+msgid "Inserted a control for {0}"
+msgstr "Se insertó un control para {0}"
+
+msgid "Add control…"
+msgstr "Agregar control…"
+
+msgid "Minimum"
+msgstr "Mínimo"
+
+msgid "Maximum"
+msgstr "Máximo"
+
+msgid "Step"
+msgstr "Paso"

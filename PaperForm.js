@@ -266,7 +266,7 @@ class PaperForm extends Form {
             "MnuInsertImage",
             "MnuInsertMatrixFormula", "MnuInsertSolve",
             "MnuInsertOde", "MnuInsertFunction", "MnuInsertUnit",
-            "MnuInsertGreek", "MnuInsertPage",
+            "MnuInsertGreek", "MnuInsertPage", "MnuInsertControl",
             "MnuFormatResult", "MnuFormatPlot", "MnuFormatCrop",
             "MnuFormatEquation", "MnuFormatText", "MnuFormatFrame",
             "MnuFormatCopyFormat", "MnuFormatPasteFormat",
@@ -1723,6 +1723,9 @@ class PaperForm extends Form {
     MnuInsertSeparator_Click() {
         return PaperMenus.MnuInsertSeparator_Click(this);
     }
+    MnuInsertControl_Click() {
+        return PaperMenus.MnuInsertControl_Click(this);
+    }
     MnuInsertSnippet_Click() {
         return PaperMenus.MnuInsertSnippet_Click(this);
     }
@@ -2049,6 +2052,7 @@ class PaperForm extends Form {
         "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
         "MnuCtxTextStyles", "MnuCtxToc", "MnuCtxTocUpdate", "MnuCtxUnderline",
         "MnuCtxTextSeparate", "MnuCtxTextUnlink", "MnuCtxTextJoin", "MnuCtxWatch",
+        "MnuCtxControl",
      * and the table's, in PaperContext.openTableMenu:
         "MnuTblRowAbove", "MnuTblRowBelow", "MnuTblColumnLeft", "MnuTblColumnRight",
         "MnuTblRemoveRows", "MnuTblRemoveColumns", "MnuTblMove", "MnuTblRowsUp",
@@ -2160,6 +2164,9 @@ class PaperForm extends Form {
     }
     MnuCtxWatch_Click() {
         return PaperContext.MnuCtxWatch_Click(this);
+    }
+    MnuCtxControl_Click() {
+        return PaperContext.MnuCtxControl_Click(this);
     }
     addMathFrom(source, what, region) {
         return PaperContext.addMathFrom(this, source, what, region);
@@ -2735,13 +2742,15 @@ PaperForm.regionLabels = new Map([
     ["plot3d", "3D plot"],
     ["table", "Table"], ["image", "Image"], ["solve", "Solve"],
     ["ode", "ODE"], ["pagebreak", "New page"],
-    ["separator", "Separator"]
+    ["separator", "Separator"], ["control", "Control"]
 ]);
 PaperForm.regionDefaults = new Map([
     ["math", () => ({ type: "math", source: "" })],
     ["text", () => ({ type: "text", source: "" })],
     ["pagebreak", () => ({ type: "pagebreak" })],
     ["separator", () => ({ type: "separator" })],
+    ["control", () => ({ type: "control", name: "", kind: "slider",
+                         min: 0, max: 10, step: 1 })],
     ["table", () => ({ type: "table",
                        rows: [[Locale.Text("Column 1"), Locale.Text("Column 2")],
                               ["", ""]],

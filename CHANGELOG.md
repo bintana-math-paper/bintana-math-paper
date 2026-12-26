@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Controls on the sheet.** **Insert > Control…** or a scalar math
+  definition's context menu **Add control…** links a **slider**, **stepper**
+  or **check** to a scalar definition (`mass := 2 kg`).  The value stays in
+  the definition's linear source with its unit, never in a second field:
+  dragging, stepping or ticking rewrites it, recalculates formulas and Watch,
+  and is one Undo step.  The dialog validates the range, step and current
+  value; controls move and resize like other regions, display their label
+  and state in PDF and export `name = value unit` in LaTeX/MathML; a
+  read-only paper refuses presses and a protected definition is not changed.
+  `testControls` and the `controls` UI phase cover it.
 - **Watch: a fourth sidebar tab of live expressions.** **View > Watch**
   (`Ctrl+4`) or a math region's context menu **Watch** adds a name or
   expression to a list kept in `Settings` (`watches`), never in the
@@ -89,7 +99,7 @@
   LaTeX reader, ODE/DAE solver, solve blocks and constraint solver, symbolic
   layer, linear algebra, region bounds, MathML reader, special functions,
   document errors and the remaining Engine warnings and answers now use
-  `Locale.Text` (3,037 entries and 32 plurals in `po/es.po`); the `language`
+  `Locale.Text` (3,054 entries and 32 plurals in `po/es.po`); the `language`
   UI phase samples each layer.  The worked operations' own refusal prose
   remains English for now.
 - **Units of your own, for every paper.**  Insert > Unit has New unit…,

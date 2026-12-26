@@ -12,6 +12,7 @@
     "MathLayout.js",
     "MathEdit.js",
     "Plot.js",
+    "SheetControl.js",
     "Compiled.js",
     "Scene3D.js",
     "Plot3D.js",

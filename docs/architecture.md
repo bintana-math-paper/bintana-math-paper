@@ -100,6 +100,7 @@ The region kinds are:
 | `ode` | `expression`, `x0`, `y0`, `dy0`, `x1`, `steps`, `tolerance`, `event`, `stiff`, `order`, `dae` |
 | `pagebreak` | none; starts a page in flow layout |
 | `separator` | none; a horizontal rule drawn across its geometry |
+| `control` | `name`, `kind` (`slider`, `stepper` or `check`), `min`, `max`, `step`; the value is the linked scalar definition's source |
 
 `Document.parse` is deliberately defensive: unknown region kinds are dropped,
 missing fields get defaults and a non-document throws a sentence.  `toData`
@@ -565,6 +566,21 @@ Apply writes `$…$` into the paragraph through `TextRegion.applyMath`, and
 Esc or Cancel leaves it as it was.  `TextEdit.mathForEdit` answers the
 formula under the selection or caret so a double-click reopens its source.
 
+### `SheetControl.js`
+
+The library's half of a sheet control: `SheetControl.normalize` is the
+`Document.kinds` normalizer (valid range, step and kind; `check` is 0..1
+with step 1).  `SheetControl.target` finds the last plain scalar definition
+`name := number [unit]`, `targets` lists them for the dialog (protected
+definitions excluded), and `writeValue` replaces that definition's right
+side with the quantized number and its existing unit -- the value never
+lives in a second field.  `SheetControl.sync` runs at the end of every
+`Engine` pass (its runtime `value`, `unit`, `checked` and `error` fields
+travel in `Engine.workerFields`), so `SheetControl.draw` and the PDF,
+LaTeX and MathML kinds can show the current value and error without a
+widget.  `trackGeometry`, `stepGeometry`, `checkGeometry`, `hit`,
+`trackValue`, `stepValue` and `toggleValue` are the shared gesture shape.
+
 ### `PaperWatch.js`
 
 The fourth sidebar tab (**View > Watch**, `Ctrl+4`): `PaperForm.Form_Open`
@@ -590,6 +606,10 @@ later edit with automatic calculation off marks rows stale until Calculate.
 Context menu **Watch** (`PaperContext.MnuCtxWatch_Click`) adds a math
 region's definition name or formula with its trailing `=` stripped
 (`PaperWatch.sourceFor`).
+
+### `PaperControls.js`, `ControlForm.js`, `ControlRegion.js`
+
+The window's controls: **Insert > Control…** (`PaperMenus.MnuInsertControl_Click` -> `PaperControls.open`) and a scalar math region's **Add control…** (`PaperContext.MnuCtxControl_Click`) open `ControlForm` over the paper's scalar definitions, kind (`Slider`, `Stepper`, `Checkbox`), range and step (validated; Checkbox fixes 0..1/1).  `PaperControls.add` places the region below its target (or on the next page) and commits; `PaperControls.settings` edits it (`PaperContext.openRegionSettings`).  On the sheet `SheetInput.PageCanvas_MouseDown` asks `PaperControls.at`; a press on a stepper button or check toggles/rewrites and commits at once, a press on a slider track starts `form.session.control`, `PageCanvas_MouseMove` previews by rewriting the target source and syncing the control, `PageCanvas_MouseUp` commits one `Adjust a control` step and recalculates, and `PageCanvas_MouseCancel` restores the original source and dirty flag.  A read-only paper's early return and a protected target's guard keep the definition unchanged; `ControlRegion` is the region header view the sheet registry expects.
 
 ### `PaperProperties.js`
 
@@ -2691,7 +2711,7 @@ directory and chosen from the desktop's language (`g_get_language_names`, so
 `es_AR` finds `es.po`).  It covers the prose declared in every `.form` file
 — the main window, region editors, all settings dialogs and the shortcut
 sheet — plus every code-built title, label, hint, context menu and dynamic
-status line, wrapped in `Locale.Text` or `Locale.Plural` (3,037 entries and 32 plurals).  The
+status line, wrapped in `Locale.Text` or `Locale.Plural` (3,054 entries and 32 plurals).  The
 function catalog's categories/descriptions, the palette's group names and
 tips, `UnitCatalog`'s unit names/quantities (base, prefixed and compound),
 data/plot/matrix summary labels, Engine/Numeric/Units templates, parser and

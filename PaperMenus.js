@@ -592,6 +592,7 @@ export class PaperMenus {
     static MnuInsertOde_Click(form) { form.addRegion("ode"); }
     static MnuInsertPage_Click(form) { form.addNewPage(); }
     static MnuInsertSeparator_Click(form) { form.addRegion("separator"); }
+    static MnuInsertControl_Click(form) { PaperControls.open(form); }
     static MnuInsertSnippet_Click(form) { PaperSnippets.openManager(form); }
     static MnuRegionSaveSnippet_Click(form) { PaperSnippets.saveSelection(form); }
 

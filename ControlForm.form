@@ -1,0 +1,176 @@
+{
+  "format": "bintana-form/1",
+  "class": "ControlForm",
+  "properties": {
+    "Text": "Control",
+    "Width": 520,
+    "Height": 400,
+    "Arrangement": "Vertical",
+    "Spacing": 10,
+    "Padding": 20,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "LblIntro",
+      "properties": {
+        "Text": "A control changes a scalar number definition; the value stays in that definition's source.",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true
+      }
+    },
+    {
+      "type": "Grid",
+      "name": "Fields",
+      "properties": {
+        "Columns": 2,
+        "RowSpacing": 8,
+        "ColumnSpacing": 12,
+        "HExpand": true
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblTarget",
+          "properties": {
+            "Text": "Definition",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "Target",
+          "properties": {
+            "Items": [],
+            "Index": 0,
+            "AccessibleName": "Definition",
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblKind",
+          "properties": {
+            "Text": "Kind",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "ComboBox",
+          "name": "Kind",
+          "properties": {
+            "Items": [
+              "Slider",
+              "Stepper",
+              "Checkbox"
+            ],
+            "Index": 0,
+            "AccessibleName": "Control kind",
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblMin",
+          "properties": {
+            "Text": "Minimum",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "MinValue",
+          "properties": {
+            "AccessibleName": "Minimum",
+            "ActivatesDefault": true,
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblMax",
+          "properties": {
+            "Text": "Maximum",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "MaxValue",
+          "properties": {
+            "AccessibleName": "Maximum",
+            "ActivatesDefault": true,
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblStep",
+          "properties": {
+            "Text": "Step",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "StepValue",
+          "properties": {
+            "AccessibleName": "Step",
+            "ActivatesDefault": true,
+            "HExpand": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "Label",
+      "name": "Hint",
+      "properties": {
+        "Text": "",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Spacer",
+      "properties": {
+        "Text": "",
+        "VExpand": true
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnCancel",
+          "properties": {
+            "Text": "Cancel",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnOk",
+          "properties": {
+            "Text": "OK",
+            "Style": "suggested-action",
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}

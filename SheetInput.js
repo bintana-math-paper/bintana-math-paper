@@ -117,6 +117,17 @@ export class SheetInput {
             return;
         }
 
+        if (button === 1) {
+            const control = PaperControls.at(form, x, y);
+            if (control) {
+                form.pageSelection = control.index;
+                form.updateSelectionInfo();
+                PaperControls.press(form, control, x, y);
+                form.PageCanvas.Redraw();
+                return;
+            }
+        }
+
         const hit = form.pageHit(x, y);
         if (shift && hit) {
             form.session.insert = null;
@@ -291,6 +302,10 @@ export class SheetInput {
     }
 
     static PageCanvas_MouseMove(form, x, y, button, ctrl, shift) {
+        if (form.session.control) {
+            PaperControls.drag(form, x, y);
+            return;
+        }
         if (!form.session.crop && !form.session.drag && !form.session.resize)
             form.updateSheetCursor(x, y);
         if (form.session.crop && form.session.crop.drag) {
@@ -509,7 +524,8 @@ export class SheetInput {
         let bottom = resize.y + resize.height;
         /* A separator is a rule with air around it, so it can be made much
          * shorter than a plot or a frame; its default height is 30 points. */
-        const minHeight = region.type === "separator" ? 8 : 60;
+        const minHeight = region.type === "separator" ? 8
+                        : region.type === "control" ? 32 : 60;
         form.snapGuides = null;
         if (handle.indexOf("w") >= 0)
             left = Math.min(right - 80, resize.x + dx);
@@ -654,7 +670,10 @@ export class SheetInput {
         const region = hit ? form.file.document.regions[hit.index] : null;
         const editable = !form.file.readOnly && region &&
                          (region.type === "text" || region.type === "math");
-        const want = target ? "Hand" : editable ? "Text" : "Arrow";
+        const control = !form.file.readOnly && region &&
+                        region.type === "control" && PaperControls.at(form, x, y);
+        const want = target ? "Hand" : control ? "Hand"
+                   : editable ? "Text" : "Arrow";
         if (form.PageCanvas.Cursor !== want)
             form.PageCanvas.Cursor = want;
         if (target !== form.hoverTarget) {
@@ -677,6 +696,10 @@ export class SheetInput {
     /* A press that never reached its MouseUp (a second finger, a drag that
      * left the widget) must not leave a draft inside a 3D plot. */
     static PageCanvas_MouseCancel(form, x, y) {
+        if (form.session.control) {
+            PaperControls.cancel(form);
+            return;
+        }
         if (!form.plot3dDrag)
             return;
         const region = form.file.document.regions[form.plot3dDrag.index];
@@ -687,6 +710,11 @@ export class SheetInput {
     }
 
     static PageCanvas_MouseUp(form, x, y, button, ctrl, shift) {
+        if (form.session.control) {
+            PaperControls.release(form);
+            form.PageCanvas.Redraw();
+            return;
+        }
         if (form.snapGuides) {
             form.snapGuides = null;
             form.PageCanvas.Redraw();

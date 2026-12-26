@@ -64,7 +64,7 @@ English.
   Properties, Watch, **Guides** (baseline grid, add vertical/horizontal guide, clear)
   and **Snap** (margins, regions, grid and baseline, guides), zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
-  matrix of slots in a formula, a Greek letter, new page, separator, table of contents, Snippet…), **Text** (text styles, character
+  matrix of slots in a formula, a Greek letter, new page, separator, Control…, table of contents, Snippet…), **Text** (text styles, character
   formatting, lists, colours, links, inline math, text alignment, spelling while editing, its language and review), **Region** (copy/paste region format,
   crop, tag, *Save selection as snippet…*, *Align and distribute regions*, separate, group/ungroup and stacking), **Format** (borders and
   shading, result, plot and equation formats), **Math** (Calculate now, Automatic
@@ -162,6 +162,18 @@ English.
   and position), and a name the paper defines twice is a **warning** in View >
   Problems and in the status, as Mathcad flags a redefinition; when there is a
   warning or an error, a click on the status opens **Problems**.
+- **Controls on the sheet** (**Insert > Control…**, or **Add control…** in a
+  scalar math definition's context menu): a **slider**, **stepper** or
+  **check** linked to a scalar number definition such as `mass := 2 kg`.
+  The control's value lives in that definition's source, never in a second
+  field: dragging the slider, pressing **−** / **+**, or ticking the box
+  rewrites `mass := 7 kg` (keeping its unit), recalculates the paper and its
+  formulas and is one Undo step; the range and step are validated in the
+  dialog, and a range or step that excludes the current value is refused.
+  Controls can be moved and resized like other regions, print in PDF with
+  their label and state, and export their `name = value unit` in LaTeX and
+  MathML.  A read-only paper keeps its values, and a protected definition is
+  not changed by its control.
 - **Show steps** (Math > Show steps…, and the formula's context menu, with the
   optional `giacflow` library): FlowCE's step engine on Giac typesets the formula,
   its answer and the rules that reach it, one formula per step, with the paper's own
@@ -1655,6 +1667,10 @@ SpellingForm         Text > Review spelling: occurrences, suggestions, replace/a
 SnippetSaveForm      name and description of a saved selection
 PaperSnippets        saving, loading and placing snippets on the sheet
 PaperWatch           the Watch tab of live expressions, kept in Settings
+PaperControls        the Insert > Control dialog, control settings and sheet gestures
+ControlForm          the link, kind, range and step of a control
+ControlRegion        the control's region header and selection view
+SheetControl         the pure control logic: target lookup, value writing, drawing
 SeparatorRegion      the view class of a horizontal separator
 ShortcutsForm        Help > Keyboard shortcuts
 DocumentForm         page, margins, header, footer, grid and watermark

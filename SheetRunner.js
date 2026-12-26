@@ -81,6 +81,7 @@ export class SheetRunner {
             ["text", TextRegion],
             ["pagebreak", PageBreakRegion],
             ["separator", SeparatorRegion],
+            ["control", ControlRegion],
             ["plot", PlotRegion],
             ["plot3d", Plot3DRegion],
             ["solve", SolveRegion],

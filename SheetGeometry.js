@@ -461,7 +461,8 @@ export class SheetGeometry {
         return region && region.locked !== true &&
                (region.type === "plot" || region.type === "text" ||
                 region.type === "image" || region.type === "plot3d" ||
-                region.type === "separator" || region.type === "table");
+                region.type === "separator" || region.type === "control" ||
+                region.type === "table");
     }
 
     /* Whether a text frame keeps a height the person resizes: a fixed-height

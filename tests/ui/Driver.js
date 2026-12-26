@@ -1896,7 +1896,7 @@ function* phaseTags(form) {
             Array.isArray(item.children) &&
             item.children.some((child) => child.name === name));
     check("the math context menu is short and grouped",
-          Array.isArray(menu) && menu.length <= 14 &&
+          Array.isArray(menu) && menu.length <= 15 &&
           inSubmenu(menu, "MnuCtxResult") && inSubmenu(menu, "MnuCtxTag") &&
           inSubmenu(menu, "MnuCtxFrame"),
           Array.isArray(menu) ? String(menu.length) : "no menu");
@@ -4909,6 +4909,236 @@ function* phaseWatch(form) {
     form.updateWatch();
 }
 
+/* Controls on the sheet: Insert > Control… links a slider, stepper or check
+ * to a scalar definition; the definition's source holds the value, so the
+ * pass updates the formulas and undo restores it. */
+function* phaseControls(form) {
+    const path = scratchPath("controls.mpaper");
+    form.newDocument(makeDocument("Controls test", [
+        { type: "math", source: "mass := 2 kg", page: 1,
+          x: 48, y: 80, width: 200, height: 30 },
+        { type: "math", source: "force := mass*3 m/s^2", page: 1,
+          x: 48, y: 120, width: 220, height: 30 },
+        { type: "math", source: "flag := 0", page: 1,
+          x: 48, y: 160, width: 200, height: 30 },
+        { type: "math", source: "score := flag*10", page: 1,
+          x: 48, y: 200, width: 200, height: 30 }
+    ]), path);
+    yield;
+    yield* until(() => !form.runner.passJob &&
+                      form.file.document.regions.every((r) =>
+                          r.type !== "math" || r.result || r.error), 200);
+    const massAt = regionIndex(form, "math", "mass := 2 kg");
+    const forceAt = regionIndex(form, "math", "force := mass*3 m/s^2");
+    const flagAt = regionIndex(form, "math", "flag := 0");
+    const scoreAt = regionIndex(form, "math", "score := flag*10");
+    check("the control test definitions evaluated first",
+          massAt >= 0 && forceAt >= 0 && flagAt >= 0 && scoreAt >= 0 &&
+          form.file.document.regions[forceAt].result === "6 N" &&
+          form.file.document.regions[scoreAt].result === "0",
+          JSON.stringify([massAt, forceAt, flagAt, scoreAt,
+                          form.file.document.regions[forceAt].result,
+                          form.file.document.regions[scoreAt].result]));
+
+    yield* clickRegion(form, massAt, 1);
+    yield;
+    form.MnuInsertControl.Click();
+    let dlg = yield* nextForm(form);
+    check("Insert > Control opens the control dialog on the selected definition",
+          !!dlg && dlg.Text === "Control" &&
+          dlg.Target.Items[dlg.Target.Index].indexOf("mass = 2 kg") === 0 &&
+          dlg.Kind.Index === 0,
+          dlg ? JSON.stringify([dlg.Text, dlg.Target.Items[dlg.Target.Index],
+                                dlg.Kind.Index]) : "no dialog");
+    if (!dlg)
+        return;
+    dlg.MinValue.Text = "5";
+    dlg.MaxValue.Text = "4";
+    dlg.StepValue.Text = "1";
+    dlg.BtnOk.Click();
+    yield;
+    check("an invalid range keeps the control dialog open with a hint",
+          Application.ActiveForm() === dlg && dlg.Hint.Text.length > 0,
+          JSON.stringify([Application.ActiveForm() === dlg, dlg.Hint.Text]));
+    dlg.MinValue.Text = "0";
+    dlg.MaxValue.Text = "10";
+    dlg.StepValue.Text = "1";
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    yield* until(() => form.file.document.regions.some((r) =>
+        r.type === "control" && r.name === "mass") && !form.runner.passJob, 200);
+    let sliderAt = form.file.document.regions.findIndex((r) =>
+        r.type === "control" && r.name === "mass");
+    let slider = form.file.document.regions[sliderAt];
+    check("the slider control is created beside its definition",
+          sliderAt >= 0 && slider.kind === "slider" &&
+          slider.min === 0 && slider.max === 10 && slider.step === 1 &&
+          form.file.document.regions[massAt].source === "mass := 2 kg" &&
+          slider.value === 2 && slider.unit === "kg" &&
+          form.pageSelection === sliderAt,
+          JSON.stringify([sliderAt, slider, form.pageSelection,
+                          form.file.document.regions[massAt].source]));
+
+    /* Drag the slider track from 5 to 7; the other regions update and one
+     * undo step puts the definition back. */
+    let rect = form.sheetRect(sliderAt);
+    let zoom = form.sheetZoom();
+    let track = SheetControl.trackGeometry(slider.width, slider.height);
+    const xAt = (value) => rect.x + (track.x0 +
+        (value - slider.min) / (slider.max - slider.min) *
+        (track.x1 - track.x0)) * zoom;
+    const yTrack = rect.y + track.y * zoom;
+    form.PageCanvas_MouseDown(xAt(5), yTrack, 1, false, false);
+    yield;
+    check("pressing the slider track moves the definition live",
+          form.file.document.regions[massAt].source === "mass := 5 kg" &&
+          slider.value === 5 && form.session.control,
+          JSON.stringify([form.file.document.regions[massAt].source,
+                          slider.value, !!form.session.control]));
+    form.PageCanvas_MouseMove(xAt(7), yTrack, 1, false, false);
+    yield;
+    check("dragging the slider follows the pointer",
+          form.file.document.regions[massAt].source === "mass := 7 kg" &&
+          slider.value === 7,
+          JSON.stringify([form.file.document.regions[massAt].source,
+                          slider.value]));
+    form.PageCanvas_MouseUp(xAt(7), yTrack, 1, false, false);
+    yield* until(() => slider.value === 7 &&
+                      form.file.document.regions[forceAt].result === "21 N" &&
+                      !form.runner.passJob, 240);
+    check("releasing the slider commits and recalculates the formulas",
+          form.file.document.regions[massAt].source === "mass := 7 kg" &&
+          form.file.document.regions[forceAt].result === "21 N" &&
+          SheetControl.label(slider) === "mass = 7 kg" &&
+          form.file.dirty === true && !form.session.control,
+          JSON.stringify([form.file.document.regions[massAt].source,
+                          form.file.document.regions[forceAt].result,
+                          SheetControl.label(slider), form.file.dirty]));
+
+    form.BtnUndo.Click();
+    yield* until(() => form.file.document.regions.find((r) =>
+        r.type === "control" && r.name === "mass").value === 2 &&
+        !form.runner.passJob, 240);
+    sliderAt = form.file.document.regions.findIndex((r) =>
+        r.type === "control" && r.name === "mass");
+    slider = form.file.document.regions[sliderAt];
+    check("one Undo restores the definition and the control reads it again",
+          form.file.document.regions[massAt].source === "mass := 2 kg" &&
+          form.file.document.regions[forceAt].result === "6 N" &&
+          slider.value === 2 && SheetControl.label(slider) === "mass = 2 kg",
+          JSON.stringify([form.file.document.regions[massAt].source,
+                          form.file.document.regions[forceAt].result,
+                          slider.value]));
+
+    /* A read-only paper shows the control but a press changes nothing. */
+    form.setReadOnly(true, path);
+    yield;
+    rect = form.sheetRect(sliderAt);
+    zoom = form.sheetZoom();
+    form.PageCanvas_MouseDown(xAt(5), yTrack, 1, false, false);
+    form.PageCanvas_MouseUp(xAt(5), yTrack, 1, false, false);
+    yield;
+    check("a read-only paper refuses a control press",
+          form.file.document.regions[massAt].source === "mass := 2 kg" &&
+          form.Status.Text.indexOf("read-only") >= 0,
+          JSON.stringify([form.file.document.regions[massAt].source,
+                          form.Status.Text]));
+    form.setReadOnly(false, path);
+    yield;
+
+    /* Settings changes the same control to a stepper; its plus button adds
+     * the step. */
+    form.openRegionSettings(sliderAt);
+    dlg = yield* nextForm(form);
+    check("control settings open from the region",
+          !!dlg && dlg.Text === "Control" && dlg.Kind.Index === 0,
+          dlg ? dlg.Text : "no dialog");
+    if (!dlg)
+        return;
+    dlg.Kind.Index = 1;
+    dlg.Kind_Select();
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    yield* until(() => slider.kind === "stepper" && !form.runner.passJob, 200);
+    check("the control settings change it to a stepper",
+          slider.kind === "stepper" && slider.step === 1 &&
+          !form.file.document.regions[forceAt].error,
+          JSON.stringify([slider.kind, slider.min, slider.max, slider.step]));
+    rect = form.sheetRect(sliderAt);
+    zoom = form.sheetZoom();
+    const boxes = SheetControl.stepGeometry(slider.width, slider.height);
+    const plusX = rect.x + (boxes.plus.x + boxes.size / 2) * zoom;
+    const plusY = rect.y + (boxes.plus.y + boxes.size / 2) * zoom;
+    form.PageCanvas_MouseDown(plusX, plusY, 1, false, false);
+    form.PageCanvas_MouseUp(plusX, plusY, 1, false, false);
+    yield* until(() => slider.value === 3 &&
+                      form.file.document.regions[forceAt].result === "9 N" &&
+                      !form.runner.passJob, 240);
+    check("the stepper plus button adds one step to the definition",
+          form.file.document.regions[massAt].source === "mass := 3 kg" &&
+          form.file.document.regions[forceAt].result === "9 N" &&
+          SheetControl.label(slider) === "mass = 3 kg",
+          JSON.stringify([form.file.document.regions[massAt].source,
+                          form.file.document.regions[forceAt].result,
+                          SheetControl.label(slider)]));
+
+    /* A checkbox control is added from a math definition's context menu and
+     * toggles flag between 0 and 1. */
+    yield* clickRegion(form, flagAt, 1);
+    yield;
+    form.buildPageMenu();
+    check("a scalar definition's context menu offers Add control…",
+          (form.PageCanvas.Menu || []).some((item) =>
+              item.name === "MnuCtxControl"),
+          JSON.stringify((form.PageCanvas.Menu || []).map((item) => item.name)));
+    form.MnuCtxControl_Click();
+    dlg = yield* nextForm(form);
+    check("Add control… opens the dialog on that definition",
+          !!dlg && dlg.Target.Items[dlg.Target.Index].indexOf("flag = 0") === 0,
+          dlg ? dlg.Target.Items[dlg.Target.Index] : "no dialog");
+    if (!dlg)
+        return;
+    dlg.Kind.Index = 2;
+    dlg.Kind_Select();
+    check("choosing Checkbox disables the range fields at 0..1",
+          dlg.MinValue.Enabled === false && dlg.MaxValue.Enabled === false &&
+          dlg.StepValue.Enabled === false && dlg.MinValue.Text === "0" &&
+          dlg.MaxValue.Text === "1" && dlg.StepValue.Text === "1",
+          JSON.stringify([dlg.MinValue.Enabled, dlg.MinValue.Text,
+                          dlg.MaxValue.Text, dlg.StepValue.Text]));
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    yield* until(() => form.file.document.regions.some((r) =>
+        r.type === "control" && r.name === "flag") && !form.runner.passJob, 200);
+    const checkAt = form.file.document.regions.findIndex((r) =>
+        r.type === "control" && r.name === "flag");
+    const checkbox = form.file.document.regions[checkAt];
+    check("the checkbox control is created with its runtime state",
+          checkAt >= 0 && checkbox.kind === "check" &&
+          checkbox.min === 0 && checkbox.max === 1 && checkbox.step === 1 &&
+          checkbox.value === 0 && checkbox.checked === false &&
+          form.file.document.regions[flagAt].source === "flag := 0",
+          JSON.stringify([checkAt, checkbox, form.file.document.regions[flagAt].source]));
+    rect = form.sheetRect(checkAt);
+    zoom = form.sheetZoom();
+    const box = SheetControl.checkGeometry(checkbox.width, checkbox.height);
+    const checkX = rect.x + (box.x + box.size / 2) * zoom;
+    const checkY = rect.y + (box.y + box.size / 2) * zoom;
+    form.PageCanvas_MouseDown(checkX, checkY, 1, false, false);
+    form.PageCanvas_MouseUp(checkX, checkY, 1, false, false);
+    yield* until(() => checkbox.value === 1 && checkbox.checked === true &&
+                      form.file.document.regions[flagAt].source === "flag := 1" &&
+                      form.file.document.regions[scoreAt].result === "10" &&
+                      !form.runner.passJob, 240);
+    check("clicking the checkbox toggles the definition and recalculates",
+          form.file.document.regions[flagAt].source === "flag := 1" &&
+          form.file.document.regions[scoreAt].result === "10" &&
+          checkbox.checked === true && SheetControl.label(checkbox) === "flag = 1",
+          JSON.stringify([form.file.document.regions[flagAt].source,
+                          form.file.document.regions[scoreAt].result,
+                          checkbox.checked, SheetControl.label(checkbox)]));
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
@@ -4971,7 +5201,8 @@ const phases = [
     ["textCaret", phaseTextCaret],
     ["spell", phaseSpell],
     ["spellReview", phaseSpellReview],
-    ["watch", phaseWatch]
+    ["watch", phaseWatch],
+    ["controls", phaseControls]
 ];
 
 /* A matrix is a formula: the toolbar's matrix button asks for its size and

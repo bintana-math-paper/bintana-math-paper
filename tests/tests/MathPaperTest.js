@@ -8160,12 +8160,101 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A control links a slider, stepper or check to a scalar number
+     * definition; the value lives in that definition's source, keeps its
+     * unit, and the pass computes the control's runtime fields. */
+    testControls() {
+        const document = this.doc();
+        this.math(document, "mass := 2 kg");
+        this.math(document, "force := mass*3 m/s^2");
+        this.math(document, "flag := 0");
+        document.regions.push({ type: "control", name: "mass", kind: "slider",
+                                min: 0, max: 10, step: 1,
+                                page: 1, x: 48, y: 120, width: 240, height: 48 });
+        document.regions.push({ type: "control", name: "mass", kind: "stepper",
+                                min: 0, max: 10, step: 0.5,
+                                page: 1, x: 48, y: 180, width: 240, height: 48 });
+        document.regions.push({ type: "control", name: "flag", kind: "check",
+                                page: 1, x: 48, y: 240, width: 240, height: 48 });
+        this.engine.evaluateDocument(document);
+        const slider = document.regions[3];
+        const stepper = document.regions[4];
+        const check = document.regions[5];
+        this.Eq(slider.value, 2);
+        this.Eq(slider.unit, "kg");
+        this.Eq(slider.checked, true);
+        this.Eq(slider.error, "");
+        this.Eq(SheetControl.label(slider), "mass = 2 kg");
+        this.Eq(check.value, 0);
+        this.Eq(check.checked, false);
+        this.Eq(SheetControl.quantize(stepper, 3.26), 3.5);
+        this.Eq(SheetControl.stepValue(stepper, 1), 2.5);
+        const track = SheetControl.trackGeometry(240, 48);
+        this.Eq(SheetControl.trackValue(slider, 240, 48, track.x1), 10);
+        this.Check(SheetControl.hit(slider, 240, 48, 120, track.y) === "track",
+                   "the slider track is interactive");
+        const boxes = SheetControl.stepGeometry(240, 48);
+        this.Check(SheetControl.hit(stepper, 240, 48, boxes.plus.x + 2,
+                               boxes.plus.y + 2) === "plus", "the plus button");
+        this.Check(SheetControl.hit(stepper, 240, 48, boxes.minus.x + 2,
+                               boxes.minus.y + 2) === "minus", "the minus button");
+        const box = SheetControl.checkGeometry(240, 48);
+        this.Check(SheetControl.hit(check, 240, 48, box.x + 2,
+                               box.y + 2) === "check", "the check box");
+
+        this.Check(SheetControl.writeValue(document, slider, 7.2), "the slider writes");
+        this.Eq(document.regions[0].source, "mass := 7 kg");
+        this.Eq(slider.value, 7);
+        this.Check(SheetControl.writeValue(document, stepper, 7.5), "the stepper writes");
+        this.Eq(document.regions[0].source, "mass := 7.5 kg");
+        this.engine.evaluateDocument(document);
+        this.Check(document.regions[1].result === "22.5 N",
+                   document.regions[1].result);
+        this.Check(SheetControl.writeValue(document, check, SheetControl.toggleValue(check)),
+                   "the check toggles");
+        this.Eq(document.regions[2].source, "flag := 1");
+        this.Check(SheetControl.writeValue(document, check, SheetControl.toggleValue(check)),
+                   "the check toggles back");
+        this.Eq(document.regions[2].source, "flag := 0");
+
+        document.regions[0].locked = true;
+        this.Check(!SheetControl.writeValue(document, slider, 9),
+                   "a protected definition is not driven");
+        this.Eq(document.regions[0].source, "mass := 7.5 kg");
+        delete document.regions[0].locked;
+
+        const bad = { type: "control", name: "nope", kind: "slider",
+                      page: 1, x: 48, y: 300, width: 240, height: 48 };
+        document.regions.push(bad);
+        this.engine.evaluateDocument(document);
+        this.Check(bad.error.indexOf("single number") >= 0, bad.error);
+        this.Check(SheetControl.label(bad) === bad.error, SheetControl.label(bad));
+
+        const data = Document.regionData({ type: "control", kind: "check",
+                                           name: "x", min: 4, max: 2, step: -1 });
+        this.Eq(JSON.stringify(data),
+                JSON.stringify({ type: "control", name: "x", kind: "check",
+                                 min: 0, max: 1, step: 1 }));
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(parsed.regions.filter((r) => r.type === "control").length, 4);
+        this.Check(Latex.document(document).indexOf("mass = 7.5 kg") >= 0,
+                   "the LaTeX export names the control value");
+        this.Check(Mathml.document(document).indexOf("mass = 7.5 kg") >= 0,
+                   "the MathML export names the control value");
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-control-test.pdf");
+        this.Check(Pdf.write(path, document, this.engine) >= 1,
+                   "the control PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the control PDF was written");
+        File.Delete(path);
+    }
+
     /* Every kind the window and the exports know has one normalizer in
      * `Document.kinds`; parse and regionData both go through it, so a bare
      * region opens with its defaults and normalizing it twice changes
      * nothing.  An unknown type is dropped, not guessed at. */
     testRegionKinds() {
-        const types = ["math", "text", "pagebreak", "separator",
+        const types = ["math", "text", "pagebreak", "separator", "control",
                        "table", "image", "plot", "plot3d", "solve", "ode"];
         this.Eq(Document.kinds.size, types.length,
                 "every region kind is registered");
@@ -8258,14 +8347,15 @@ class MathPaperTest extends Test {
 
         const values = [null, 3, "text", [], {}, true, NaN, undefined,
                         "1, 2\n3, 4", "#ff0000", { a: 1 }, ["1", "2"]];
-        const types = ["math", "text", "pagebreak", "separator", "data",
-                       "matrix", "table", "image", "plot", "plot3d", "solve",
-                       "ode", "unknown"];
+        const types = ["math", "text", "pagebreak", "separator", "control",
+                       "data", "matrix", "table", "image", "plot", "plot3d",
+                       "solve", "ode", "unknown"];
         const fields = ["source", "expression", "equations", "rows",
                         "xmin", "xmax", "ymin", "ymax", "surfaces", "view",
                         "crop", "pixelWidth", "pixelHeight", "order",
                         "reduce", "operation", "style", "rich", "format",
-                        "x", "y", "width", "height", "nameStyles"];
+                        "x", "y", "width", "height", "nameStyles",
+                        "name", "kind", "min", "max", "step"];
         for (let n = 0; n < 250; n++) {
             const region = { type: pick(types) };
             const count = Math.floor(random() * 6);

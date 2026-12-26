@@ -26,6 +26,8 @@ Read, in this order, before changing anything:
 | `InsertFunctionForm`, `InsertUnitForm` | Insert > Function and Unit, over `lib/mathpaper/Catalog.js`; Insert > Unit keeps the person's own units (`UnitForm`) |
 | `PreferencesForm`, `ShortcutsForm` | Edit > Preferences (kept in `Settings`) and Help > Keyboard shortcuts |
 | `PaperWatch.js` | the sidebar Watch tab: expressions in `Settings` (never the `.mpaper`), autocompleted or from the selected formula, evaluated with every pass and shown with errors and stale values |
+| `PaperControls.js`, `ControlForm.form`, `ControlForm.js`, `ControlRegion.form`, `ControlRegion.js` | sheet controls (`Insert > Control…`): slider/stepper/check linked to a scalar definition, with range/step settings and pointer gestures |
+| `lib/mathpaper/SheetControl.js` | pure control logic in the library: scalar target lookup, rewriting a definition's source, pointer geometry and PDF drawing |
 | `PlotRegion.form`, `PlotRegion.js` | a formula plot |
 | `PlaneTask.js` | a `Task` that traces a plane plot (`Plane.work`) off the window's thread |
 | `EvalTask.js` | a `Task` that evaluates the paper (`Engine.workPass`) off the window's thread |
