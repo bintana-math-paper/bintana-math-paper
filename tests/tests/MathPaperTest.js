@@ -12695,6 +12695,37 @@ class MathPaperTest extends Test {
         File.Delete(pdf);
     }
 
+    /* Named snapshot sets are document state: names unique, valid tags,
+     * auto only when true, and the field round-trips only when present. */
+    testSnapshots() {
+        const document = this.doc();
+        this.Eq(Document.snapshotsOf(document).length, 0);
+        const normalized = Document.snapshotsValue([
+            { name: "figures", targets: ["fig", "#plot", "fig", "bad#tag", ""], auto: true },
+            { name: "figures", targets: ["other"] },
+            { name: "", targets: ["x"] },
+            { name: "empty", targets: [] },
+            { name: "manual", targets: ["tab"], auto: "yes" }
+        ]);
+        this.Eq(normalized.length, 2);
+        this.Eq(normalized[0].name, "figures");
+        this.Eq(normalized[0].targets.join(","), "fig,plot");
+        this.Eq(normalized[0].auto, true);
+        this.Eq(normalized[1].name, "manual");
+        this.Check(normalized[1].auto === undefined, JSON.stringify(normalized[1]));
+        this.Eq(JSON.stringify(Document.snapshotsValue(normalized)),
+                JSON.stringify(normalized));
+        document.snapshots = normalized;
+        const parsed = Document.parse(document.toJSON());
+        this.Eq(JSON.stringify(Document.snapshotsOf(parsed)),
+                JSON.stringify(normalized));
+        this.Eq(document.toJSON().indexOf('"snapshots"') >= 0, true);
+        const plain = Document.parse(this.doc().toJSON());
+        this.Eq(Document.snapshotsOf(plain).length, 0);
+        this.Check(plain.toJSON().indexOf('"snapshots"') < 0,
+                   "no snapshots, no snapshots field");
+    }
+
     /* A live table of contents: its source follows the title and headings,
      * links to their own anchors, ignores tagged regions and is saved. */
     testTableOfContents() {

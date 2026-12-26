@@ -1,0 +1,165 @@
+{
+  "format": "bintana-form/1",
+  "class": "SnapshotForm",
+  "properties": {
+    "Text": "Snapshots",
+    "Width": 560,
+    "Height": 500,
+    "Arrangement": "Vertical",
+    "Spacing": 10,
+    "Padding": 20,
+    "Resizable": false
+  },
+  "children": [
+    {
+      "type": "Label",
+      "name": "LblTitle",
+      "properties": {
+        "Text": "Snapshots",
+        "Style": "heading",
+        "HAlign": "Start"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "LblHint",
+      "properties": {
+        "Text": "Named sets of tagged regions: each tag exports the region it names as <paper>-<set>-NN.png beside the paper.",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true
+      }
+    },
+    {
+      "type": "ListBox",
+      "name": "List",
+      "properties": {
+        "HExpand": true,
+        "VExpand": true,
+        "AccessibleName": "Snapshots"
+      }
+    },
+    {
+      "type": "Grid",
+      "name": "Fields",
+      "properties": {
+        "Columns": 2,
+        "RowSpacing": 8,
+        "ColumnSpacing": 12,
+        "HExpand": true
+      },
+      "children": [
+        {
+          "type": "Label",
+          "name": "LblName",
+          "properties": {
+            "Text": "Name",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "SetName",
+          "properties": {
+            "Placeholder": "Set name",
+            "AccessibleName": "Snapshot name",
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Label",
+          "name": "LblTargets",
+          "properties": {
+            "Text": "Tags",
+            "VAlign": "Center"
+          }
+        },
+        {
+          "type": "TextBox",
+          "name": "Targets",
+          "properties": {
+            "Placeholder": "Tags, comma-separated",
+            "AccessibleName": "Snapshot tags",
+            "HExpand": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "CheckButton",
+      "name": "Auto",
+      "properties": {
+        "Text": "Export when saving",
+        "Tooltip": "Write this set's images beside the paper whenever it is saved"
+      }
+    },
+    {
+      "type": "Label",
+      "name": "Hint",
+      "properties": {
+        "Text": "",
+        "Style": "dim-label",
+        "Wrap": true,
+        "HAlign": "Fill",
+        "HExpand": true
+      }
+    },
+    {
+      "type": "Panel",
+      "name": "Buttons",
+      "properties": {
+        "Arrangement": "Horizontal",
+        "Spacing": 8,
+        "HAlign": "End"
+      },
+      "children": [
+        {
+          "type": "Button",
+          "name": "BtnFromSelection",
+          "properties": {
+            "Text": "New from selection"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnExport",
+          "properties": {
+            "Text": "Export now"
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnDelete",
+          "properties": {
+            "Text": "Delete"
+          }
+        },
+        {
+          "type": "Label",
+          "name": "BtnSpacer",
+          "properties": {
+            "Text": "",
+            "HExpand": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnCancel",
+          "properties": {
+            "Text": "Cancel",
+            "Cancel": true
+          }
+        },
+        {
+          "type": "Button",
+          "name": "BtnOk",
+          "properties": {
+            "Text": "OK",
+            "Style": "suggested-action",
+            "Default": true
+          }
+        }
+      ]
+    }
+  ]
+}

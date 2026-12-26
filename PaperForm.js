@@ -245,7 +245,7 @@ class PaperForm extends Form {
             "MnuFileSave", "MnuFileSaveAs", "MnuFileProperties",
             "MnuFileImport", "MnuFilePdf", "MnuFilePrint",
             "MnuLatex", "MnuMathml", "MnuPng",
-            "MnuSelectionPng", "MnuSelectionPdf", "MnuFileClose",
+            "MnuSelectionPng", "MnuSelectionPdf", "MnuSnapshots", "MnuFileClose",
             "MnuEditCut", "MnuEditCopyRegion", "MnuEditCopyImage",
             "MnuEditPaste", "MnuEditDuplicate", "MnuEditDelete",
             "MnuEditCopy", "MnuEditFind", "MnuEditFindNext",
@@ -2634,6 +2634,10 @@ class PaperForm extends Form {
 
     exportSelectionPdf(path) {
         return PaperFiles.selectionPdf(this, path);
+    }
+
+    MnuSnapshots_Click() {
+        return PaperSnapshots.openDialog(this);
     }
 
     BtnMath_Click() { this.addRegion("math"); }

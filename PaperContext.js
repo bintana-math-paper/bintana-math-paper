@@ -31,10 +31,13 @@ export class PaperContext {
             items.push({ name: "MnuCtxCopy", text: Locale.Text("Copy this region") });
             if (form.selectedIndices().length) {
                 items.push({ separator: true });
-                items.push({ name: "MnuCtxExportSelectionPng",
-                             text: Locale.Text("Export selection as PNG…") });
-                items.push({ name: "MnuCtxExportSelectionPdf",
-                             text: Locale.Text("Export selection as PDF…") });
+                items.push({ name: "MnuCtxExport", text: Locale.Text("Export selection"),
+                             children: [
+                    { name: "MnuCtxExportSelectionPng",
+                      text: Locale.Text("As PNG…") },
+                    { name: "MnuCtxExportSelectionPdf",
+                      text: Locale.Text("As PDF…") }
+                ] });
             }
         } else {
             const text = region.type === "text";
@@ -270,11 +273,13 @@ export class PaperContext {
 
             items.push({ separator: true });
             if (form.selectedIndices().length) {
-                items.push({ name: "MnuCtxExportSelectionPng",
-                             text: Locale.Text("Export selection as PNG…") });
-                items.push({ name: "MnuCtxExportSelectionPdf",
-                             text: Locale.Text("Export selection as PDF…") });
-                items.push({ separator: true });
+                items.push({ name: "MnuCtxExport", text: Locale.Text("Export selection"),
+                             children: [
+                    { name: "MnuCtxExportSelectionPng",
+                      text: Locale.Text("As PNG…") },
+                    { name: "MnuCtxExportSelectionPdf",
+                      text: Locale.Text("As PDF…") }
+                ] });
             }
             items.push({ name: "MnuCtxCopy", text: Locale.Text("Copy this region") });
             items.push({ name: "MnuCtxDuplicate", text: Locale.Text("Duplicate") });

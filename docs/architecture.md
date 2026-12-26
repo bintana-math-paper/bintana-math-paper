@@ -321,7 +321,13 @@ included) plus 4 points of white; `Pdf.selectionBitmap` and
 `Pdf.writeSelectionPdf` draw one group as PNG (144 dpi) or a one-page vector
 PDF, without page chrome, outline or links.  The window's File > Export and
 context menu crop a selection that way and write `name-pN` when the
-selection spans pages.
+selection spans pages.  `Document.snapshotsValue` normalises the paper's
+`snapshots` list (names unique, valid tags, 16 targets per set, 32 sets);
+`PaperSnapshots` writes each target as `<paper>-<set>-NN.png` through the
+same selection bitmap, and `PaperSnapshots.autoExport` runs from
+`PaperFiles.save` for sets marked `auto`, reporting a missing tag in the
+status without aborting the save.  `SnapshotForm` edits the list in one
+undo step through `PaperSnapshots.saveList`.
 
 `Pdf.pageMap` is now the **old flow's** layout: it computes the page, y and
 `startsPage` of every region from natural heights, and `Document.placeFlow`

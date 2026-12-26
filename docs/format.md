@@ -69,6 +69,7 @@ bintana-gui /path/to/bintana-math-papper paper.mpaper
 | `regionStyles` | object | `{}` | custom named frame styles (built-ins are always available); see [Frame styles](#regionstyles) |
 | `pages` | array | one page | the explicit page list: `{ "id": "p1" }`, … in order; a blank page needs no region |
 | `stories` | array | from text frames | text stories: `{ "id", "source", "rich" }`; a text frame names its story with `story` |
+| `snapshots` | array | absent | named sets of tagged regions: `{ "name", "targets": ["tag", …], "auto": true? }`; each target exports the region with that tag as `<paper>-<name>-NN.png` beside the paper, on save when `auto` is true; NN is the target's 1-based position in the set |
 | `regions` | array | required | the document, in order |
 
 `Document.parse` throws `"this is not a Math Papper document (...)"` when the

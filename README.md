@@ -58,7 +58,7 @@ English.
 ## What works
 
 - A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, templates, examples, Open…, Import a table…, Save
-  as, Export ▸ LaTeX/MathML/PNG of this page, selection as PNG or PDF, Print, Close), **Edit** (cut/copy/paste/duplicate
+  as, Export ▸ LaTeX/MathML/PNG of this page, selection as PNG or PDF, snapshots, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, Math palette, Pages,
   Properties, **Guides** (baseline grid, add vertical/horizontal guide, clear)
@@ -1552,6 +1552,15 @@ including frames and padding with a little white around them: PNG at 144 dpi
 and a vector PDF.  A selection on one page writes the file asked for; a
 selection across pages writes `name-pN` beside it.  Exporting does not change
 the paper.
+
+**File > Export > Snapshots…** keeps named sets of tagged regions: **New from
+selection** takes the tags of the selected (already tagged) regions, the
+dialog edits the name, the comma-separated tags and **Export when saving**.
+**Export now**, or saving a paper with automatic sets, writes each target in
+`<paper>-<set>-NN.png` beside the paper, numbered by the target's place in
+the set (a missing tag is reported in the status without stopping the save or
+the other images).  Snapshot sets live in the document as `snapshots`; an
+untagged selection asks for a tag instead of inventing one.
 
 A **table** is edited where it prints, as a spreadsheet is: a double click
 (or **Insert > Table**) opens it on the sheet; on a cell the arrows move and

@@ -8968,3 +8968,88 @@ msgstr "Exportar la selección como PNG"
 
 msgid "Export the selection as PDF"
 msgstr "Exportar la selección como PDF"
+
+msgid "Snapshots"
+msgstr "Instantáneas"
+
+msgid "Snapshots…"
+msgstr "Instantáneas…"
+
+msgid "Named sets of tagged regions: each tag exports the region it names as <paper>-<set>-NN.png beside the paper."
+msgstr "Conjuntos con nombre de regiones etiquetadas: cada etiqueta exporta la región que nombra como <papel>-<conjunto>-NN.png junto al papel."
+
+msgid "Set name"
+msgstr "Nombre del conjunto"
+
+msgid "Tags"
+msgstr "Etiquetas"
+
+msgid "Tags, comma-separated"
+msgstr "Etiquetas separadas por comas"
+
+msgid "Export when saving"
+msgstr "Exportar al guardar"
+
+msgid "Write this set's images beside the paper whenever it is saved"
+msgstr "Escribir las imágenes de este conjunto junto al papel cada vez que se guarda"
+
+msgid "New from selection"
+msgstr "Nueva de la selección"
+
+msgid "Export now"
+msgstr "Exportar ahora"
+
+msgid "No snapshots yet. Select tagged regions and choose New from selection."
+msgstr "Todavía no hay instantáneas. Seleccione regiones etiquetadas y elija Nueva de la selección."
+
+msgid "Tag the selected regions first (Ctrl+Shift+T), then create the snapshot."
+msgstr "Etiquete primero las regiones seleccionadas (Ctrl+Shift+T) y luego cree la instantánea."
+
+msgid "Select one or more regions first."
+msgstr "Seleccione primero una o más regiones."
+
+msgid "Snapshot {0}"
+msgstr "Instantánea {0}"
+
+msgid "No snapshots to export."
+msgstr "No hay instantáneas para exportar."
+
+msgid "Save the paper first so the images can be written beside it."
+msgstr "Guarde primero el papel para que las imágenes se escriban junto a él."
+
+msgid "Wrote {0} image(s); missing tags: {1}"
+msgstr "Se escribieron {0} imagen(es); faltan etiquetas: {1}"
+
+msgid "Wrote {0} image(s)."
+msgstr "Se escribieron {0} imagen(es)."
+
+msgid "Wrote {0} snapshot images"
+msgstr "Se escribieron {0} imágenes de instantánea"
+
+msgid "Saved {0} · snapshots missing tags {1}"
+msgstr "Se guardó {0} · faltan etiquetas de instantáneas: {1}"
+
+msgid "Saved {0} · wrote {1} snapshot images"
+msgstr "Se guardó {0} · se escribieron {1} imágenes de instantánea"
+
+msgid "Each snapshot needs a name, unique in the paper, and at least one valid tag."
+msgstr "Cada instantánea necesita un nombre único en el papel y al menos una etiqueta válida."
+
+msgid "Saved {0} snapshot"
+msgid_plural "Saved {0} snapshots"
+msgstr[0] "Se guardó {0} instantánea"
+msgstr[1] "Se guardaron {0} instantáneas"
+
+msgid "1 selected region has no tag; tag it first (Ctrl+Shift+T)."
+msgid_plural "{0} selected regions have no tag; tag them first (Ctrl+Shift+T)."
+msgstr[0] "1 región seleccionada no tiene etiqueta; etiquétela primero (Ctrl+Shift+T)."
+msgstr[1] "{0} regiones seleccionadas no tienen etiqueta; etiquételas primero (Ctrl+Shift+T)."
+
+msgid "Export selection"
+msgstr "Exportar selección"
+
+msgid "As PNG…"
+msgstr "Como PNG…"
+
+msgid "As PDF…"
+msgstr "Como PDF…"

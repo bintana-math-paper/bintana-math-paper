@@ -143,6 +143,8 @@ export class PaperFiles {
             form.updateUndo();
             form.Status.Text = Locale.Text("Saved {0}", path);
             form.rememberRecent(path);
+            if (typeof PaperSnapshots !== "undefined")
+                PaperSnapshots.autoExport(form);
         } catch (error) {
             Message.Error("Could not save {0}: {1}", path, error.message);
         }

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Named snapshots of tagged regions.** File > Export > Snapshots… keeps
+  sets `{ name, targets: [tags], auto? }` in the paper: New from selection
+  takes the selected regions' tags (an untagged selection asks for tags), the
+  dialog edits the name, comma-separated tags and Export when saving, and
+  Export now or saving an automatic set writes `<paper>-<set>-NN.png` beside
+  the paper with the target's place as NN.  A missing tag is reported in the
+  status without stopping the save or the other images; `testSnapshots` and
+  the `snapshots` UI phase cover the round trip, auto export and delete.
 - **Export the selection as PNG or PDF.** File > Export and the region's
   context menu crop the selected regions to their measured boxes (frames and
   padding included) with 4 points of white: PNG at 144 dpi or a one-page

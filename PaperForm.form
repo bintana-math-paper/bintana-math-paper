@@ -1255,6 +1255,10 @@
             {
               "name": "MnuSelectionPdf",
               "text": "Selection as PDF…"
+            },
+            {
+              "name": "MnuSnapshots",
+              "text": "Snapshots…"
             }
           ]
         },

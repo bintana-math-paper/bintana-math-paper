@@ -4732,6 +4732,7 @@ const phases = [
     ["homeEnd", phaseHomeEnd],
     ["units", phaseUnits],
     ["selectionExport", phaseSelectionExport],
+    ["snapshots", phaseSnapshots],
     ["plot2d", phasePlot2d],
     ["plot3dKinds", phasePlot3dKinds],
     ["plot3dData", phasePlot3dData],
@@ -5174,10 +5175,14 @@ function* phaseSelectionExport(form) {
           JSON.stringify([form.pageSelection, form.MnuSelectionPng.Enabled,
                           form.MnuSelectionPdf.Enabled]));
     form.buildPageMenu();
-    const names = (form.PageCanvas.Menu || []).map((item) => item.name || "");
-    check("the context menu offers the selection exports",
-          names.indexOf("MnuCtxExportSelectionPng") >= 0 &&
-          names.indexOf("MnuCtxExportSelectionPdf") >= 0, names.join(","));
+    const context = form.PageCanvas.Menu || [];
+    const exportMenu = context.find((item) => item.name === "MnuCtxExport");
+    const exportNames = exportMenu && Array.isArray(exportMenu.children)
+        ? exportMenu.children.map((item) => item.name || "") : [];
+    check("the context menu offers the selection exports under Export selection",
+          !!exportMenu && exportNames.indexOf("MnuCtxExportSelectionPng") >= 0 &&
+          exportNames.indexOf("MnuCtxExportSelectionPdf") >= 0,
+          exportNames.join(",") || "no submenu");
 
     const png = scratchPath("selection.png");
     const saveFile = Dialog.SaveFile;
@@ -5219,6 +5224,117 @@ function* phaseSelectionExport(form) {
           File.Exists(p1) && File.Exists(p2) && !File.Exists(multi),
           JSON.stringify([File.Exists(p1), File.Exists(p2), File.Exists(multi)]));
     check("exporting a selection does not change the paper", form.file.dirty === dirty);
+}
+
+/* Snapshots: a named set from tagged selected regions, exported beside the
+ * paper on save and on Export now, a missing tag reported without stopping
+ * the save, and Delete in the dialog. */
+function* phaseSnapshots(form) {
+    const path = scratchPath("snapshots-test.mpaper");
+    form.newDocument(makeDocument("Snapshots test", [
+        { type: "math", source: "1 + 1 =", tag: "left", page: 1,
+          x: 48, y: 40, width: 200, height: 30 },
+        { type: "text", source: "A caption", tag: "right", page: 1,
+          x: 48, y: 90, width: 220, height: 30 },
+        { type: "text", source: "Untagged", page: 1,
+          x: 48, y: 140, width: 220, height: 30 }
+    ]), path);
+    yield;
+    const left = regionIndex(form, "math", "1 + 1 =");
+    const right = form.file.document.regions.findIndex((r) =>
+        r.type === "text" && r.source === "A caption");
+    const bare = form.file.document.regions.findIndex((r) =>
+        r.type === "text" && r.source === "Untagged");
+    check("the tagged regions exist", left >= 0 && right >= 0 && bare >= 0,
+          JSON.stringify([left, right, bare]));
+    if (left < 0 || right < 0 || bare < 0) return;
+    form.selected.set([left, right], left);
+    form.updateSelectionInfo();
+    form.MnuSnapshots.Click();
+    let dlg = yield* nextForm(form);
+    check("File > Export > Snapshots opens its dialog",
+          !!dlg && dlg.Text === "Snapshots", dlg ? dlg.Text : "no active form");
+    if (!dlg) return;
+    dlg.BtnFromSelection.Click();
+    yield;
+    check("New from selection takes the selected regions' tags",
+          dlg.list.length === 1 &&
+          dlg.list[0].targets.join(",") === "left,right" &&
+          dlg.SetName.Text === "Snapshot 1",
+          JSON.stringify([dlg.list, dlg.SetName.Text]));
+    dlg.SetName.Text = "figures";
+    dlg.SetName.Emit("Change");
+    dlg.Auto.Active = true;
+    dlg.Auto.Emit("Click");
+    yield;
+    check("the set can be named and marked automatic",
+          dlg.list[0].name === "figures" && dlg.list[0].auto === true,
+          JSON.stringify(dlg.list[0]));
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    check("OK saves the snapshot in the paper",
+          JSON.stringify(Document.snapshotsOf(form.file.document)) ===
+          JSON.stringify([{ name: "figures", targets: ["left", "right"], auto: true }]),
+          JSON.stringify(Document.snapshotsOf(form.file.document)));
+    check("and the paper is dirty", form.file.dirty === true, String(form.file.dirty));
+
+    form.save(path);
+    const first = scratchPath("snapshots-test-figures-01.png");
+    const second = scratchPath("snapshots-test-figures-02.png");
+    yield* until(() => File.Exists(first) && File.Exists(second), 400);
+    check("saving writes the automatic snapshot images beside the paper",
+          File.Exists(first) && File.Exists(second) &&
+          File.Info(first).Type === "image/png" && File.Info(first).Size > 0,
+          JSON.stringify([File.Exists(first), File.Exists(second)]));
+    check("and the status says how many were written",
+          form.Status.Text.indexOf("2 snapshot images") >= 0, form.Status.Text);
+
+    form.MnuSnapshots.Click();
+    dlg = yield* nextForm(form);
+    if (!dlg) return;
+    dlg.BtnExport.Click();
+    yield* until(() => dlg.Hint.Text.indexOf("Wrote") >= 0, 200);
+    check("Export now writes the set's images", dlg.Hint.Text.indexOf("Wrote 2") >= 0,
+          dlg.Hint.Text);
+    dlg.BtnCancel.Click();
+    yield* backTo(form);
+
+    /* A missing tag is reported, while the tag that exists still exports. */
+    PaperSnapshots.saveList(form, [
+        { name: "partial", targets: ["left", "missing"], auto: true }
+    ]);
+    form.save(path);
+    const part = scratchPath("snapshots-test-partial-01.png");
+    const part2 = scratchPath("snapshots-test-partial-02.png");
+    yield* until(() => File.Exists(part) && form.Status.Text.indexOf("missing") >= 0, 400);
+    check("a missing tag still writes the other target and says so",
+          File.Exists(part) && !File.Exists(part2) &&
+          form.Status.Text.indexOf("missing") >= 0,
+          JSON.stringify([File.Exists(part), File.Exists(part2), form.Status.Text]));
+
+    /* Untagged selections are named, not silently tagged. */
+    form.selected.set([bare], bare);
+    form.updateSelectionInfo();
+    form.MnuSnapshots.Click();
+    dlg = yield* nextForm(form);
+    if (!dlg) return;
+    dlg.BtnFromSelection.Click();
+    yield;
+    check("an untagged selection asks for a tag instead of inventing one",
+          dlg.Hint.Text.indexOf("Tag") >= 0 && dlg.list.length === 1,
+          JSON.stringify([dlg.Hint.Text, dlg.list.length]));
+    dlg.List.Index = 0;
+    dlg.List.Emit("Select");
+    yield;
+    dlg.BtnDelete.Click();
+    yield;
+    check("Delete removes the selected snapshot from the list",
+          dlg.list.length === 0, JSON.stringify(dlg.list));
+    dlg.BtnOk.Click();
+    yield* backTo(form);
+    check("OK applies the deletion to the paper",
+          Document.snapshotsOf(form.file.document).length === 0,
+          JSON.stringify(Document.snapshotsOf(form.file.document)));
 }
 
 /* The 2D plot's settings are a list of curves, as the 3D plot's objects:
