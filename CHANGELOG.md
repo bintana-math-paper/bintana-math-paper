@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Spline boundary conditions.**  Besides the natural `cubicspline`,
+  `lspline` (zero curvature at both ends), `pspline` (second derivative
+  constant over the first and last intervals) and `cspline` (second
+  derivative extrapolated linearly from the nearest interior knots, the
+  not-a-knot cubic condition) interpolate the same point matrix with a
+  piecewise cubic that is continuous through second derivatives.  Their
+  coefficients and value appear in Show steps, each has a formula card,
+  Catalog entry, palette button and Spanish description; `pspline` and
+  `cspline` reproduce a quadratic through three points and `cspline` a cubic
+  exactly.  `testSplineBoundaryConditions`, `testWorkedOperations` and
+  `testCatalog` cover them; the Spanish catalogue has 3,126 entries.
 - **Explicit numerical methods in the worked layer.**  `brent(f, a, b, n, x)`
   is Brent's bracketed root finder (inverse quadratic interpolation and
   secant safeguarded by bisection), `broyden([f, g, ...], [x, y, ...],

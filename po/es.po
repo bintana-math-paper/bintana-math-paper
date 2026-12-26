@@ -9434,3 +9434,21 @@ msgstr "Método de Broyden"
 
 msgid "Nelder-Mead minimization"
 msgstr "Minimización de Nelder-Mead"
+
+msgid "Cubic spline through points with linear (zero curvature) ends, evaluated at x"
+msgstr "Spline cúbico por los puntos con extremos lineales (curvatura nula), evaluado en x"
+
+msgid "Cubic spline through points with parabolic (constant second derivative) ends, evaluated at x"
+msgstr "Spline cúbico por los puntos con extremos parabólicos (segunda derivada constante), evaluado en x"
+
+msgid "Cubic spline through points with cubic (linear second-derivative extrapolation) ends, evaluated at x"
+msgstr "Spline cúbico por los puntos con extremos cúbicos (extrapolación lineal de la segunda derivada), evaluado en x"
+
+msgid "Linear-end cubic spline"
+msgstr "Spline cúbico con extremos lineales"
+
+msgid "Parabolic-end cubic spline"
+msgstr "Spline cúbico con extremos parabólicos"
+
+msgid "Cubic-end cubic spline"
+msgstr "Spline cúbico con extremos cúbicos"

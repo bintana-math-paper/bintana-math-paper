@@ -1025,7 +1025,7 @@ class MathPaperTest extends Test {
         this.Check(Worked.topics.numerical.operations.join(",") ===
                    "trapezoid,simpson,richardson,adaptive,bisection,brent," +
                    "newton,secant,broyden,neldermead,interpolate,euler,heun," +
-                   "rungekutta,cubicspline",
+                   "rungekutta,cubicspline,lspline,pspline,cspline",
                    "the numerical topic lists its operations");
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
@@ -13969,6 +13969,9 @@ class MathPaperTest extends Test {
             "adaptive(x^2, 0, 1, 1e-6)",
             "heun(y, 0, 1, 1, 2)",
             "cubicspline([0, 0; 1, 1; 2, 4], 0.5)",
+            "lspline([0, 0; 1, 1; 2, 4], 0.5)",
+            "pspline([0, 0; 1, 1; 2, 4], 0.5)",
+            "cspline([0, 0; 1, 1; 2, 8; 3, 27], 0.5)",
             "linsolve([1, 1; 1, -1], [3, 1])",
             "diagonalize([2, 1; 0, 3])",
             "anova1([1, 2, 3], [2, 3, 4], [4, 5, 6])",
@@ -14166,6 +14169,13 @@ class MathPaperTest extends Test {
             ["cubicspline([0, 0; 1, 1; 2, 4], 0.5) =", "0.3125", ""],
             ["cubicspline([0, 0; 0, 1], 0.5) =", null, "distinct"],
             ["cubicspline([0, 0; 1, 1], 2) =", null, "between the first and last"],
+            ["lspline([0, 0; 1, 1; 2, 4], 0.5) =", "0.3125", ""],
+            ["pspline([0, 0; 1, 1; 2, 4], 0.5) =", "0.25", ""],
+            ["cspline([0, 0; 1, 1; 2, 4; 3, 9], 0.5) =", "0.25", ""],
+            ["cspline([0, 0; 1, 1; 2, 8; 3, 27], 0.5) =", "0.125", ""],
+            ["pspline([0, 0; 1, 1; 2, 8; 3, 27], 0.5) =", "−0.0625", ""],
+            ["lspline([0, 0; 0, 1], 0.5) =", null, "distinct"],
+            ["pspline([0, 0; 1, 1], 2) =", null, "between the first and last"],
             ["linsolve([1, 1; 1, -1], [3, 1]) =", "2  1", ""],
             ["linsolve([2, 1; 4, 3], [5, 6]) =", "9 ∕ 2", ""],
             ["linsolve([1, 2; 2, 4], [1, 2]) =", null, "infinitely many solutions"],
@@ -14276,7 +14286,7 @@ class MathPaperTest extends Test {
                             "ttest", "chi2test", "poissonpdf", "poissoncdf",
                             "poissonquantile", "ttest2", "chi2independence",
                             "richardson", "adaptive", "heun", "cubicspline",
-                            "linsolve", "diagonalize", "anova1", "linregtest",
+                            "lspline", "pspline", "cspline", "linsolve", "diagonalize", "anova1", "linregtest",
                             "fpdf", "fcdf", "fquantile", "cholesky", "ztest2",
                             "ttestpaired", "svd", "svds", "polyfit", "polyfitc", "polyfitstat", "polyfitband", "expfit", "expfitc", "expfitstat", "expfitband", "powerfit", "powerfitc", "powerfitstat", "powerfitband", "logisticfit", "logisticfitc", "logisticfitstat", "logisticfitband", "regress", "regressc", "regressstat", "regressband"]) {
             const ast = MathAst.parse(name + "(x, y)");
@@ -14285,6 +14295,54 @@ class MathPaperTest extends Test {
             this.Check(!!(card && card.title && card.formula),
                        "formula card " + name);
         }
+    }
+
+    /* Splines with linear, parabolic and cubic end conditions: interpolation
+     * at every knot, the boundary choices that change a cubic and the
+     * quadratic that pspline/cspline reproduce at three points. */
+    testSplineBoundaryConditions() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const cubic = "([0, 0; 1, 1; 2, 8; 3, 27], 0.5)";
+        const quadratic = "([0, 0; 1, 1; 2, 4; 3, 9], 0.5)";
+        const document = this.doc();
+        for (const source of [
+            "lspline" + cubic + " =",
+            "pspline" + cubic + " =",
+            "cspline" + cubic + " =",
+            "lspline" + quadratic + " =",
+            "pspline" + quadratic + " =",
+            "cspline" + quadratic + " =",
+            "pspline([0, 0; 1, 1; 2, 4; 3, 9], 1) =",
+            "cspline([0, 0; 1, 1; 2, 4; 3, 9], 2) =",
+            "cspline([0, 0; 1, 1; 2, 4; 3, 9], 3) ="
+        ])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const result = (i) => document.regions[i].result;
+        for (const region of document.regions)
+            this.Eq(region.error, "", region.source);
+        this.Eq(result(0), "0.2");
+        this.Eq(result(1), "−0.0625");
+        this.Eq(result(2), "0.125", "cspline reproduces a cubic exactly");
+        this.Check(result(3) !== "0.25", "lspline differs at a natural end");
+        this.Eq(result(4), "0.25", "pspline reproduces a quadratic");
+        this.Eq(result(5), "0.25", "cspline reproduces a quadratic");
+        this.Eq(result(6), "1");
+        this.Eq(result(7), "4");
+        this.Eq(result(8), "9");
+        this.Eq(StepSource.formulaCard("lspline([0, 0; 1, 1], 0.5)").title,
+                "Linear-end cubic spline");
+        this.Eq(StepSource.formulaCard("pspline([0, 0; 1, 1], 0.5)").title,
+                "Parabolic-end cubic spline");
+        this.Eq(StepSource.formulaCard("cspline([0, 0; 1, 1], 0.5)").title,
+                "Cubic-end cubic spline");
+        const steps = Worked.steps("pspline([0, 0; 1, 1; 2, 4], 0.5)");
+        this.Check(steps && steps.ok &&
+                   steps.steps.some((step) => step.title === "Spline coefficients"),
+                   "the spline steps list the coefficients");
     }
 
     /* Brent, Broyden and Nelder-Mead: explicit iteration tables with the

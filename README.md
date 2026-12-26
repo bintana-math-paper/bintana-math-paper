@@ -219,7 +219,9 @@ English.
   is not a condition.  The worked numerical methods also include
   `brent(f, a, b, n, x)`, `broyden([f, g, ...], [x, y, ...], [a, b, ...], n)`
   and `neldermead(f, [x, y, ...], [a, b, ...], n)`, each with its iteration
-  table in Show steps.  **Insert
+  table in Show steps; `lspline`, `pspline` and `cspline` choose the spline's
+  end condition (natural, parabolic ends or not-a-knot cubic ends) beside
+  `cubicspline`.  **Insert
   in the paper** places the derivation under the formula it explains -- each
   rule's name as text and its formula as math -- moving what follows down,
   or at the end of the paper when that page has no room; either way they are

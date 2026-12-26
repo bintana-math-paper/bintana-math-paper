@@ -195,7 +195,7 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Numerical | `trapezoid`, `simpson`, `richardson`, `adaptive` | yes | yes |
 | Numerical | `bisection`, `brent`, `newton`, `secant` | yes | yes |
 | Numerical | `broyden`, `neldermead` | yes | yes |
-| Numerical | `interpolate`, `cubicspline` | yes | yes |
+| Numerical | `interpolate`, `cubicspline`, `lspline`, `pspline`, `cspline` | yes | yes |
 | Numerical | `euler`, `heun`, `rungekutta` | yes | yes |
 
 `multiintegrate(f, [θ, 0, π/2], [r, 0, 2], polar)` integrates in polar
@@ -224,7 +224,15 @@ simplex point of a scalar multivariate function, its answer `[x, y]`;
 `interpolate` for Lagrange interpolation (a value or a polynomial in a
 symbol); and `euler` and `rungekutta` for `y' = f(x, y)`.  Brent's method
 safeguards inverse quadratic interpolation and the secant step with bisection
-in a sign-changing bracket.  The ODE operations
+in a sign-changing bracket.  `cubicspline`, `lspline`, `pspline` and
+`cspline` all interpolate the same point matrix with a piecewise cubic whose
+first and second derivatives are continuous; `lspline` (like `cubicspline`)
+has zero curvature at both ends (the natural spline), `pspline` holds the
+second derivative constant over the first and last intervals, and `cspline`
+extrapolates the second derivative linearly from the nearest two interior
+knots (the not-a-knot condition, exact for a cubic).  A quadratic through
+three points is reproduced by `pspline`/`cspline`; `cspline` with three
+points uses the same parabola because the cubic condition is degenerate.  The ODE operations
 cover first-order separable and linear equations,
 constant-coefficient second-order equations (homogeneous, undetermined
 coefficients and variation of parameters), Cauchy-Euler equations, Laplace
@@ -249,7 +257,7 @@ the notation and Show steps.
 |---|---|---|
 | Linear algebra | eigenvalues with multiplicity, SVD | systems, diagonalization, `lu`, `qr` and Cholesky are done |
 | Statistics | post-hoc tests | descriptive statistics, normal/binomial/Student t/chi-square/Poisson/F distributions, one- and two-sample tests (z/t), paired t-test, chi-square tests, ANOVA, regression inference and frequency tables are done |
-| Numerical analysis | more ODE methods (Adams, implicit), spline boundary choices | quadrature, Richardson, adaptive Simpson, splines, root finding, interpolation, Euler, Heun and RK4 are done |
+| Numerical analysis | more ODE methods (Adams, implicit) | quadrature, Richardson, adaptive Simpson, splines (natural, parabolic and cubic ends), root finding (bisection, Brent, Newton, secant, Broyden, Nelder-Mead), interpolation, Euler, Heun and RK4 are done |
 | Core giac-flow | more native chains and corpus coverage | `gcd`, `lcm`, `irem`, `iquo`, `normal` and `simplify` are done; keep giac-flow pure: no student operations |
 | Internationalization | Spanish for the worked operations' own refusal prose | done for the `Catalog`, palette, formula cards, Worked step titles and the parser/LaTeX/ODE/solve-block/symbolic/matrix/region/special-function diagnostics in `po/es.po` |
 
