@@ -9398,3 +9398,21 @@ msgstr "Primeros pasos"
 
 msgid "Write a relative paper link, like getting-started.mpaper or other.mpaper#page:2"
 msgstr "Escriba un enlace relativo a un papel, como getting-started.mpaper u otro.mpaper#page:2"
+
+msgid "link {0} goes to a page this paper does not have"
+msgstr "el enlace {0} va a una página que este papel no tiene"
+
+msgid "link {0} has no tagged region or heading"
+msgstr "el enlace {0} no tiene una región etiquetada ni un título"
+
+msgid "link {0} has no paper beside this one"
+msgstr "el enlace {0} no tiene un papel junto a este"
+
+msgid "link {0} goes to a page {1} does not have"
+msgstr "el enlace {0} va a una página que {1} no tiene"
+
+msgid "link {0} has no tagged region or heading in {1}"
+msgstr "el enlace {0} no tiene una región etiquetada ni un título en {1}"
+
+msgid "link {0} is not a web, mail, tag or paper address"
+msgstr "el enlace {0} no es una dirección web, de correo, una etiqueta ni un papel"

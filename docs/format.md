@@ -357,7 +357,11 @@ shipped example opens read-only) and lands on its page or anchor; the Link
 dialog lints the relative path and lists the `.mpaper` files beside the
 paper.  A PDF annotation carries web, mail, internal bookmark and page links;
 links to another paper stay as blue underlined text because a PDF has no
-other paper beside it.
+other paper beside it.  `Document.linkProblems` checks the links of every
+text region without changing the document: an internal tag, heading or page
+that does not resolve, a relative paper that is not beside this one, a page
+or tag the other paper lacks, or an address that is not web, mail, tag or a
+paper is a region warning shown in View > Problems and printed by `--check`.
 
 ### `math`
 

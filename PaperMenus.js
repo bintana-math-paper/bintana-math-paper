@@ -1507,9 +1507,11 @@ export class PaperMenus {
         const list = form.problemsList;
         list.Clear();
         const problems = [];
+        const links = form.linkProblems();
         for (let i = 0; i < form.file.document.regions.length; i++) {
-            const error = form.regionError(form.file.document.regions[i]);
-            const warning = form.regionWarning(form.file.document.regions[i]);
+            const region = form.file.document.regions[i];
+            const error = form.regionError(region);
+            const warning = form.regionWarning(region, i, links);
             if (error)
                 problems.push({ index: i, error: error });
             else if (warning)

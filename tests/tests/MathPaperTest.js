@@ -13505,6 +13505,77 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* Broken links are warnings, not region errors: internal tags, heading
+     * anchors and pages, and relative paper links with their pages and tags. */
+    testLinkProblems() {
+        const target = this.doc();
+        target.regions.push({
+            type: "text", style: "title", source: "Target", page: 1,
+            x: 48, y: 48, width: 400, height: 30
+        });
+        target.regions.push({
+            type: "math", source: "detalle := 1", tag: "detalle", page: 2,
+            x: 48, y: 80, width: 200, height: 28
+        });
+        const document = this.doc();
+        document.regions.push({
+            type: "text", style: "title", source: "Title", page: 1,
+            x: 48, y: 40, width: 400, height: 30
+        });
+        document.regions.push({
+            type: "text", style: "heading", source: "Método", page: 1,
+            x: 48, y: 80, width: 400, height: 28
+        });
+        document.regions.push({
+            type: "math", source: "x := 1", tag: "detalle", page: 1,
+            x: 48, y: 120, width: 200, height: 28
+        });
+        document.regions.push({
+            type: "text", rich: true, page: 1, x: 48, y: 160, width: 480,
+            height: 60,
+            source: "[metodo](#metodo) [title](#title) [tag](#detalle) " +
+                    "[page](#page:1) [web](https://example.com) " +
+                    "[mail](mailto:a@b.test) [paper](other.mpaper) " +
+                    "[ppage](other.mpaper#page:2) [ptag](other.mpaper#detalle)"
+        });
+        document.regions.push({
+            type: "text", rich: true, page: 1, x: 48, y: 230, width: 480,
+            height: 80,
+            source: "[missing](#nope) [bad page](#page:9) [scheme](ftp://x) " +
+                    "[absent](absent.mpaper) [bad ppage](other.mpaper#page:7) " +
+                    "[bad ptag](other.mpaper#nope)"
+        });
+        const options = {
+            paperExists: (path) => path === "other.mpaper",
+            paperDocument: (path) => path === "other.mpaper" ? target : null
+        };
+        const problems = Document.linkProblems(document, options);
+        this.Check(!problems.has(3), "valid links produce no warning");
+        const broken = problems.get(4) || "";
+        for (const targetText of ["#nope", "#page:9", "ftp://x",
+                                  "absent.mpaper", "other.mpaper#page:7",
+                                  "other.mpaper#nope"])
+            this.Check(broken.indexOf(targetText) >= 0,
+                       "broken link warning names " + targetText + ": " + broken);
+        this.Check(broken.indexOf("https://example.com") < 0 &&
+                   broken.indexOf("mailto:") < 0 &&
+                   broken.indexOf("other.mpaper#page:2") < 0,
+                   "valid targets are not named: " + broken);
+
+        const missing = Document.linkProblems(document, {
+            paperExists: () => false,
+            paperDocument: () => null
+        }).get(3) || "";
+        this.Check(missing.indexOf("other.mpaper") >= 0,
+                   "a missing paper is reported: " + missing);
+        const unreadable = Document.linkProblems(document, {
+            paperExists: () => true,
+            paperDocument: () => null
+        }).get(3) || "";
+        this.Check(unreadable.indexOf("other.mpaper") >= 0,
+                   "an unreadable paper is reported: " + unreadable);
+    }
+
     /* examples/getting-started.mpaper: a guided tour that evaluates and
      * links every other shipped example by its relative .mpaper path. */
     testGettingStartedExample() {

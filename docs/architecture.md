@@ -2558,8 +2558,15 @@ lints the paper path; `PaperForm.followLink` follows the same links on a
 Ctrl+click -- `Desktop.OpenUri` for a web or mail address, the region for a
 tag, another paper for a paper link -- with a link pointer and the target in
 the status bar while the pointer is over one, while the text editor opens the
-link dialog on Ctrl+K.  A PDF carries only web, mail, internal bookmark and
-page annotations; a link to another paper stays styled text.  A table of
+link dialog on Ctrl+K.  `Document.linkProblems` parses each text region's
+links (or its `TextFlow` slice) and returns broken internal/paper links as
+warnings; `PaperForm.paperLinkOptions` resolves sibling `.mpaper` files and
+caches their parsed documents by modification time and size for fragment
+checks, `PaperForm.regionWarning` joins those warnings with the region's
+others in View > Problems and the status count, and `--check` prints them as
+`Warning:` lines while only region errors fail the check.  A PDF carries
+only web, mail, internal bookmark and page annotations; a link to another
+paper stays styled text.  A table of
 contents is refreshed before the page count and the options, so its links
 and page numbers are current.  The runtime applies the options to cairo's PDF
 surface and tags each page.  `PaperMenus.buildExamples` puts
@@ -2751,7 +2758,7 @@ directory and chosen from the desktop's language (`g_get_language_names`, so
 `es_AR` finds `es.po`).  It covers the prose declared in every `.form` file
 — the main window, region editors, all settings dialogs and the shortcut
 sheet — plus every code-built title, label, hint, context menu and dynamic
-status line, wrapped in `Locale.Text` or `Locale.Plural` (3,108 entries and 32 plurals).  The
+status line, wrapped in `Locale.Text` or `Locale.Plural` (3,114 entries and 32 plurals).  The
 function catalog's categories/descriptions, the palette's group names and
 tips, `UnitCatalog`'s unit names/quantities (base, prefixed and compound),
 data/plot/matrix summary labels, Engine/Numeric/Units templates, parser and

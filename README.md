@@ -465,7 +465,11 @@ English.
   blue and underlined in a plain or rich paragraph, with the same rectangle
   as a PDF annotation.  Only `http:`, `https:`, `mailto:`, internal `#tag`
   and `#page:N` targets become PDF annotations; another scheme and a link to
-  another paper are left as styled text in the PDF.  Prose is **checked while it is edited** when
+  another paper are left as styled text in the PDF.  Broken links -- a tag,
+  heading or page this paper lacks, a paper not beside it, or a missing page
+  or tag in that paper -- are warnings of their region in **View > Problems**
+  and the status bar, and `--check` prints them without failing the paper.
+  Prose is **checked while it is edited** when
   the runtime has libspelling and an installed dictionary: misspelt words get a red wavy underline
   (inline `$…$` formulas are not checked), and a right-click on one offers the dictionary's
   suggestions, **Add to dictionary** and **Ignore**.  **Text > Check spelling as you type** switches

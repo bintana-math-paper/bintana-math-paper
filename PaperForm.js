@@ -335,18 +335,28 @@ class PaperForm extends Form {
                     Application.Quit(0);
                     return;
                 }
-                const problems = [];
+                const problems = [], warnings = [];
                 const dropped = this.file.document.dropped || [];
                 if (dropped.length)
                     problems.push(dropped.length +
                                   " region(s) were dropped on open");
+                const links = this.linkProblems();
                 for (let i = 0; i < this.file.document.regions.length; i++) {
-                    const error = this.regionError(this.file.document.regions[i]);
+                    const region = this.file.document.regions[i];
+                    const error = this.regionError(region);
                     if (error)
                         problems.push("Region " + (i + 1) + " (" +
-                                      this.regionLabel(this.file.document.regions[i]) +
+                                      this.regionLabel(region) +
                                       "): " + error);
+                    else {
+                        const warning = this.regionWarning(region, i, links);
+                        if (warning)
+                            warnings.push("Warning: Region " + (i + 1) + " (" +
+                                          this.regionLabel(region) + "): " + warning);
+                    }
                 }
+                for (const warning of warnings)
+                    Console.WriteLine(warning);
                 for (const problem of problems)
                     Console.WriteLine(problem);
                 if (!problems.length)
@@ -2517,7 +2527,7 @@ class PaperForm extends Form {
      * whose summaries are made outside the evaluation pass.  The answer is
      * kept on the region for its inputs, so a status update does not compute
      * a matrix again on every keystroke. */
-    regionWarning(region) {
+    regionWarning(region, index, linkMap) {
         const warning = region && region.warning ? region.warning : "";
         const redefinition = region && this.redefinitions
                            ? this.redefinitions.get(region) : "";
@@ -2525,11 +2535,71 @@ class PaperForm extends Form {
                          region._flow.overflow > 0
                        ? "text does not fit this frame" : "";
         const parts = [warning, redefinition, overflow];
+        if (region && region.type === "text" && this.file && this.file.document) {
+            const at = index === undefined
+                     ? this.file.document.regions.indexOf(region) : index;
+            const links = linkMap || this.linkProblems();
+            const broken = at >= 0 && links ? links.get(at) : "";
+            if (broken)
+                parts.push(broken);
+        }
         const out = [];
         for (const part of parts)
             if (part)
                 out.push(part);
         return out.join(" · ");
+    }
+
+    /* Cached parsed target papers for link checking: relative links are
+     * resolved beside this paper and read only when they carry a page or a
+     * fragment. */
+    linkProblems() {
+        if (!this.file.document)
+            return new Map();
+        return Document.linkProblems(this.file.document, this.paperLinkOptions());
+    }
+
+    paperLinkOptions() {
+        const form = this;
+        const resolve = (relative) => {
+            if (!form.file.path)
+                return "";
+            return Path.Join(Path.Parent(form.file.path), relative);
+        };
+        return {
+            paperExists(relative) {
+                const path = resolve(relative);
+                return path ? File.Exists(path) : false;
+            },
+            paperDocument(relative) {
+                const path = resolve(relative);
+                if (!path)
+                    return null;
+                let info = null;
+                try {
+                    info = File.Info(path);
+                } catch (error) {
+                    info = null;
+                }
+                if (!info)
+                    return null;
+                const cache = form.linkPaperCache ||
+                              (form.linkPaperCache = new Map());
+                const signature = String(info.Modified || "") + ":" +
+                                  String(info.Size || "");
+                const hit = cache.get(path);
+                if (hit && hit.signature === signature)
+                    return hit.document;
+                let document = null;
+                try {
+                    document = Document.parse(File.Load(path));
+                } catch (error) {
+                    document = null;
+                }
+                cache.set(path, { signature: signature, document: document });
+                return document;
+            }
+        };
     }
 
     regionError(region) {
@@ -2546,10 +2616,11 @@ class PaperForm extends Form {
         }
 
         let errors = 0, warnings = 0;
+        const links = this.linkProblems();
         for (let i = 0; i < this.file.document.regions.length; i++) {
             if (this.regionError(this.file.document.regions[i]))
                 errors++;
-            else if (this.regionWarning(this.file.document.regions[i]))
+            else if (this.regionWarning(this.file.document.regions[i], i, links))
                 warnings++;
         }
 

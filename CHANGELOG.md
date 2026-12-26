@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Broken links are warnings.** `Document.linkProblems` checks every text
+  region's links without changing the paper: an internal `#tag`, heading or
+  `#page:N` that does not resolve, a relative `.mpaper` not beside the
+  paper, a page or tag the target paper lacks, or an address that is not
+  web, mail, tag or a paper.  View > Problems and the status count show the
+  warnings (the parsed target papers are cached by modification time and
+  size); `--check` prints `Warning:` lines but still exits 0 for a
+  warning-only paper.  `testLinkProblems`, the `paperLinks` UI phase and
+  `tests/check.sh` cover it; the Spanish catalogue has 3,114 entries.
 - **Links between papers and Getting started.** A prose link can name
   another paper beside the current one: `[label](other.mpaper)`,
   `[label](other.mpaper#page:2)` or `[label](other.mpaper#tag)`.

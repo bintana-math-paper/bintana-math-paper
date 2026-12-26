@@ -2090,6 +2090,38 @@ function* phasePaperLinks(form) {
     check("and the status names the missing paper",
           form.Status.Text.indexOf("missing-paper.mpaper") >= 0, form.Status.Text);
 
+    const brokenPath = Path.Join(folder, "paper-links-broken.mpaper");
+    const brokenDoc = makeDocument("Paper links broken", [
+        { type: "text", source: "Paper links broken", style: "title", page: 1,
+          x: 48, y: 48, width: 450, height: 30 },
+        { type: "text", rich: true,
+          source: "[roto](#no-existe) y [otro](missing-self.mpaper)", page: 1,
+          x: 48, y: 90, width: 450, height: 40 }
+    ]);
+    File.Save(brokenPath, brokenDoc.toJSON());
+    form.open(brokenPath);
+    yield* until(() => !!form.file.document && form.file.path === brokenPath);
+    const brokenRegion = form.file.document.regions[1];
+    const warning = form.regionWarning(brokenRegion, 1);
+    check("broken links warn on the region",
+          warning.indexOf("#no-existe") >= 0 &&
+          warning.indexOf("missing-self.mpaper") >= 0, warning);
+    check("the status counts the broken links", form.problemsCount >= 1,
+          String(form.problemsCount));
+    form.showProblems();
+    yield;
+    check("Problems lists the broken links",
+          Array.isArray(form.problems) &&
+          form.problems.some((problem) => problem.error.indexOf("#no-existe") >= 0),
+          JSON.stringify(form.problems));
+    if (form.problems && form.problems.length) {
+        form.jumpToProblem(form.problems[0]);
+        yield;
+        eq("jumping to a link warning selects its region", form.pageSelection, 1);
+    }
+    if (form.problemsPanel)
+        Popover.Close(form.problemsPanel);
+
     form.newDocument(makeDocument("No path", []), "");
     yield;
     eq("an unsaved paper asks to be saved before a paper link",
