@@ -34,7 +34,7 @@
       "type": "Label",
       "name": "LblAddress",
       "properties": {
-        "Text": "Address: a web page, or #tag for a tagged region",
+        "Text": "Address: a web page, other.mpaper, #tag or #page:3",
         "HAlign": "Start"
       }
     },
@@ -50,7 +50,7 @@
       "type": "Label",
       "name": "LblTags",
       "properties": {
-        "Text": "Or a tag in this paper",
+        "Text": "Or a tag or paper beside this one",
         "HAlign": "Start"
       }
     },

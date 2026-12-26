@@ -1424,6 +1424,14 @@ class PaperForm extends Form {
             this.Status.Text = Locale.Text("There is no region tagged {0}.", text);
             return false;
         }
+        const paper = Document.paperLink(text);
+        if (paper)
+            return this.followPaperLink(paper);
+        if (!new Regex(/^[A-Za-z][A-Za-z0-9+.-]*:/).IsMatch(text) &&
+            new Regex(/\.mpaper(?:#.*)?$/i).IsMatch(text)) {
+            this.Status.Text = Locale.Text("Not a paper link: {0}", text);
+            return false;
+        }
         if (Pdf.externalLink(text)) {
             Desktop.OpenUri(text);
             this.Status.Text = Locale.Text("Opening {0}", text);
@@ -1431,6 +1439,88 @@ class PaperForm extends Form {
         }
         this.Status.Text = Locale.Text("Not a web address: {0}", text);
         return false;
+    }
+
+    /* A link to another paper is relative to the open paper's folder.  The
+     * target opens read-only when it is a shipped example, and a fragment
+     * (`#page:2`, a tag or a heading slug) lands on the same place an
+     * internal link would. */
+    followPaperLink(link) {
+        if (!this.file.path) {
+            this.Status.Text = Locale.Text("Save this paper first to follow a link to another paper");
+            return false;
+        }
+        const path = Path.Join(Path.Parent(this.file.path), link.path);
+        if (!File.Exists(path)) {
+            this.Status.Text = Locale.Text("There is no paper {0} beside this one.",
+                                           link.path);
+            return false;
+        }
+        const land = () => {
+            if (this.file.path !== path || !this.file.document)
+                return;
+            if (link.page >= 1) {
+                this.goToPage(link.page);
+                this.Status.Text = Locale.Text("{0} · page {1}",
+                                               Path.Name(path), link.page);
+                return;
+            }
+            if (!link.fragment) {
+                this.goToPage(1);
+                this.Status.Text = Locale.Text("Opened {0}", Path.Name(path));
+                return;
+            }
+            const name = link.fragment.slice(1);
+            const tag = Document.tagValue(name);
+            const tagged = Document.taggedRegions(this.file.document, tag);
+            if (tagged.length) {
+                this.pageSelection = tagged[0];
+                this.updateSelectionInfo();
+                this.renderPageView();
+                this.revealRegion(tagged[0]);
+                this.Status.Text = Locale.Text("Region {0} · #{1}",
+                                               tagged[0] + 1, tag);
+                return;
+            }
+            const anchors = Pdf.outlineOf(this.file.document).anchors;
+            if (Dictionary.Has(anchors, name)) {
+                const anchor = anchors[name];
+                this.pageSelection = -1;
+                for (let i = 0; i < this.file.document.regions.length; i++) {
+                    const geometry = Document.geometryOf(this.file.document.regions[i]);
+                    if (geometry && geometry.page === anchor.page &&
+                        Math.abs(geometry.x - anchor.x) < 0.01 &&
+                        Math.abs(geometry.y - anchor.y) < 0.01) {
+                        this.pageSelection = i;
+                        break;
+                    }
+                }
+                this.updateSelectionInfo();
+                this.renderPageView();
+                this.revealPoint(anchor.page, anchor.y);
+                this.Status.Text = Locale.Text("{0} · {1}", anchor.label, link.fragment);
+                return;
+            }
+            this.Status.Text = Locale.Text("{0} has no region tagged {1}.",
+                                           Path.Name(path), link.fragment);
+        };
+        this.whenSaved(() => {
+            if (!this.open(path))
+                return;
+            /* the sheet's canvas takes the target's page count before a
+             * fragment scrolls it; the pass that follows redraws the page
+             * view and would put the scroll back at the top, so land again
+             * once the target is calculated */
+            this.renderPageView();
+            land();
+            this.whenCalculated(() => {
+                if (this.file.path !== path)
+                    return;
+                this.renderPageView();
+                land();
+            });
+        });
+        return true;
     }
 
     /* Format > Equation: the Math Styles of Chapter 4.  A name or number
@@ -2558,6 +2648,10 @@ class PaperForm extends Form {
     BtnWelcomeOpen_Click()    { this.BtnOpen_Click(); }
     BtnWelcomeExample_Click() {
         this.whenSaved(() => {
+            const path = Path.Join(Application.Directory, "examples",
+                                   "getting-started.mpaper");
+            if (File.Exists(path) && this.open(path))
+                return;
             this.newDocument(Document.example(), "");
             this.Status.Text = Locale.Text("The example paper");
         });

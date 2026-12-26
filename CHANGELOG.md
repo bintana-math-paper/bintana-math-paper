@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Links between papers and Getting started.** A prose link can name
+  another paper beside the current one: `[label](other.mpaper)`,
+  `[label](other.mpaper#page:2)` or `[label](other.mpaper#tag)`.
+  `Document.paperLink` parses the relative `.mpaper` path and fragment;
+  Ctrl+click opens the sibling paper (a shipped example read-only) and
+  lands on the page, tag or heading, with a missing paper or fragment
+  reported in the status.  The Link dialog offers the tags and the papers
+  beside the paper, validates the relative path and keeps web/mail links;
+  PDF annotations stay limited to web, mail and internal links.  The new
+  `examples/getting-started.mpaper` is a tutorial and map that evaluates
+  and links every other example; it is first in **File > Examples** and the
+  welcome page's **Open Getting started** door opens it read-only.
+  `testPaperLinks`, `testGettingStartedExample` and the `paperLinks` UI
+  phase cover it; the Spanish catalogue has 3,108 entries.
 - **Optimization: `minimize`, `maximize` and `linprog`.**  `minimize(f,
   vars, constraints…, guess)` and `maximize` return the variable values at a
   local extremum, as a scalar or a vector matching `vars`; relations (`<=`,

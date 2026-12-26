@@ -33,7 +33,7 @@
     },
     {
       "type": "text",
-      "source": "A closed cylindrical tank must hold 10 m³. With radius `r` and height `h`, its steel area is `A(r, h) = 2πr² + 2πrh` and its capacity is `πr²h`. The variables are declared in metres with `to`, and `minimize` searches both under the capacity and minimum-size constraints. The calculus agrees: the minimum has `h = 2r`.",
+      "source": "A closed cylindrical tank must hold 10 m³. With radius r and height h, its steel area is A(r, h) = 2πr² + 2πrh and its capacity is πr²h. The variables are declared in metres with to, and minimize searches both under the capacity and minimum-size constraints. The calculus agrees: the minimum has h = 2r.",
       "rich": true
     },
     {
@@ -91,7 +91,7 @@
     },
     {
       "type": "text",
-      "source": "A 12 V source with 2 Ω internal resistance feeds a load of resistance `R`. Its power is `P(R) = E²R / (R + r)²`. Maximizing `P` over `R` in ohms, with `0.1 Ω ≤ R ≤ 20 Ω`, finds the classic matched load: `R = r = 2 Ω`, where the power reaches 18 W. The curve below peaks at that resistance.",
+      "source": "A 12 V source with 2 Ω internal resistance feeds a load of resistance R. Its power is P(R) = E²R / (R + r)². Maximizing P over R in ohms, with 0.1 Ω ≤ R ≤ 20 Ω, finds the classic matched load: R = r = 2 Ω, where the power reaches 18 W. The curve below peaks at that resistance.",
       "rich": true
     },
     {
@@ -143,7 +143,7 @@
     },
     {
       "type": "text",
-      "source": "A workshop makes two products. Each unit of A earns 40 and each unit of B earns 30. Three resources bound the week: machining `2a + b ≤ 16` hours, assembly `a + b ≤ 10` hours and material `a + 2b ≤ 18` units. `linprog` takes the negated profit vector (it minimizes), the constraint matrix and its right-hand side; variables are nonnegative by default. It returns the plan `[6, 4]`, earning 360. Machining and assembly are tight; four units of material remain unused.",
+      "source": "A workshop makes two products. Each unit of A earns 40 and each unit of B earns 30. Three resources bound the week: machining 2a + b ≤ 16 hours, assembly a + b ≤ 10 hours and material a + 2b ≤ 18 units. linprog takes the negated profit vector (it minimizes), the constraint matrix and its right-hand side; variables are nonnegative by default. It returns the plan [6, 4], earning 360. Machining and assembly are tight; four units of material remain unused.",
       "rich": true
     },
     {
@@ -188,7 +188,7 @@
     },
     {
       "type": "text",
-      "source": "One more assembly hour (`hours = [16, 11, 18]`) moves the plan to `[5, 6]` and the profit to 380. An extra assembly hour is worth 20 here, while the spare material is slack.",
+      "source": "One more assembly hour (hours = [16, 11, 18]) moves the plan to [5, 6] and the profit to 380. An extra assembly hour is worth 20 here, while the spare material is slack.",
       "rich": true
     },
     {
@@ -209,7 +209,7 @@
     },
     {
       "type": "text",
-      "source": "Each result is recomputed from its source when a number changes. The nonlinear searches are deterministic and local, so a different starting guess (`[1 m, 2 m]` as the last argument) can start them from another point; the linear program is exact.",
+      "source": "Each result is recomputed from its source when a number changes. The nonlinear searches are deterministic and local, so a different starting guess ([1 m, 2 m] as the last argument) can start them from another point; the linear program is exact.",
       "rich": true
     }
   ]

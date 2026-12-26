@@ -44,7 +44,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (317 tests).
+- a widget-free `lib/mathpaper` with a console test suite (319 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -268,7 +268,14 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   A Ctrl+click follows the link in the window, and the PDF has a named
   destination for every tag and an annotation for every link; the title and
   headings keep their own bookmarks.  `tests/tags.sh` tags a region, links
-  prose to it and to a web page, and Ctrl+clicks the tag link.
+  prose to it and to a web page, and Ctrl+clicks the tag link.  Links to
+  another paper (`other.mpaper`, `other.mpaper#page:2`,
+  `other.mpaper#tag`) open the sibling read-only example and land on its
+  page or tag; the Link dialog lists the papers beside it, the PDF keeps
+  those links as styled text, and `examples/getting-started.mpaper` is the
+  first example and the welcome door's tutorial that links every other
+  example.  `testPaperLinks`, `testGettingStartedExample` and the
+  `paperLinks` UI phase cover it.
 - Done: **a live table of contents**: **Insert > Table of contents** makes a
   text region generated from the paper's title and `heading` regions, one
   link per entry with the page in a right-hand column.  Double-click it for
@@ -694,7 +701,7 @@ selected, like an inserted derivation.
   `/` splits at the caret, Backspace selects an operator for replacement, `'`
   wraps in parentheses, `\` in a square root, and a group's parentheses go
   as a pair.  `tests/editing.sh` types these cases and checks the document.
-- Done: a Spanish UI catalogue (`po/es.po`, 3,101 entries and 32
+- Done: a Spanish UI catalogue (`po/es.po`, 3,108 entries and 32
   plurals) translates every declared form, menu, dialog, shortcut, context
   menu, dynamic status, JS-built label, function/unit catalog, palette,
   data/plot/matrix summary, Engine/Numeric/Units diagnostic and the

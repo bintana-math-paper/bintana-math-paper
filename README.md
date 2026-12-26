@@ -102,7 +102,10 @@ English.
   blank paper) as an untitled paper that can be changed and saved.  **File > Examples** opens the
   shipped papers read-only, with a bar under the toolbars that says so and an
   **Edit a copy** button that makes an untitled copy; the example file is never
-  written.  The
+  written.  `getting-started.mpaper` is the guided tour and map of the
+  examples, first in **File > Examples** and behind the welcome page's
+  *Open Getting started* door; its relative links open every other example.
+  The
   `physics-sampler.mpaper` example is a seven-problem tour of a first physics
   course, with drawings, live graphs and an English text; `inline-math.mpaper`
   is a one-page tour of `$…$` in paragraphs, headings, lists and colours;
@@ -450,13 +453,19 @@ English.
   `[label](https://example.com)` opens outside, `[label](#metodo)` goes to
   the bookmark of that title or heading and `[label](#page:3)` to a page;
   any region can instead carry a **tag** (**Ctrl+Shift+T** or the context
-  menu's **Tag…**), and `[label](#tag)` goes to it.  Select the words and
-  **Ctrl+K** opens the link dialog, which offers the paper's tags and takes
-  a web address; **Ctrl+click** follows a link in the window, the pointer
-  becomes a link pointer over one and the status bar says where it goes.
-  The label is drawn blue and underlined in a plain or rich paragraph, with
-  the same rectangle as the PDF annotation.  Only `http:`, `https:` and `mailto:` targets become clickable
-  annotations; another scheme is left without a click.  Prose is **checked while it is edited** when
+  menu's **Tag…**), and `[label](#tag)` goes to it.  A link to another paper
+  is a relative `.mpaper` path beside this one -- `[Making the best
+  choice](optimization.mpaper)` opens it, and `other.mpaper#page:2` or
+  `other.mpaper#tag` lands on its page or tag.  Select the words and
+  **Ctrl+K** opens the link dialog, which offers the paper's tags and the
+  papers beside it and takes a web address or a relative paper link;
+  **Ctrl+click** follows a link in the window, the pointer becomes a link
+  pointer over one and the status bar says where it goes.  A shipped example
+  opens read-only, with **Edit a copy** to change it.  The label is drawn
+  blue and underlined in a plain or rich paragraph, with the same rectangle
+  as a PDF annotation.  Only `http:`, `https:`, `mailto:`, internal `#tag`
+  and `#page:N` targets become PDF annotations; another scheme and a link to
+  another paper are left as styled text in the PDF.  Prose is **checked while it is edited** when
   the runtime has libspelling and an installed dictionary: misspelt words get a red wavy underline
   (inline `$…$` formulas are not checked), and a right-click on one offers the dictionary's
   suggestions, **Add to dictionary** and **Ignore**.  **Text > Check spelling as you type** switches
@@ -967,8 +976,10 @@ a page opens is the one marked.  `--check-split` opens a paper and asserts
 that the sidebar divider moves and that the sheet's own width is only the
 minimum the Scroller is handed.
 
-The app opens on the welcome page, whose *Open the example paper* door starts
-the small example.  **Notation** opens a sheet with every
+The app opens on the welcome page, whose *Open Getting started* door opens
+`examples/getting-started.mpaper`, the read-only tutorial that links every
+other example (a build without the examples falls back to the small example).
+**Notation** opens a sheet with every
 form the 2D typesetter knows.  **Help > Keyboard shortcuts** (F1) lists every
 key of the sheet, the formula editor and the text editor.
 

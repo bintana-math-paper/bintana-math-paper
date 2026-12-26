@@ -13463,6 +13463,98 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A link to another paper is a relative `.mpaper` path, optionally with
+     * `#page:N` or `#tag`; the PDF leaves it as text, the app opens it. */
+    testPaperLinks() {
+        const plain = Document.paperLink("other.mpaper");
+        this.Eq(plain.path, "other.mpaper");
+        this.Eq(plain.fragment, "");
+        this.Eq(plain.page, 0);
+        const page = Document.paperLink("sub/other.mpaper#page:3");
+        this.Eq(page.path, "sub/other.mpaper");
+        this.Eq(page.page, 3);
+        const tag = Document.paperLink("other.mpaper#detalle");
+        this.Eq(tag.fragment, "#detalle");
+        this.Eq(tag.page, 0);
+        this.Eq(Document.paperLink("#detalle"), null);
+        this.Eq(Document.paperLink("https://example.com/other.mpaper"), null);
+        this.Eq(Document.paperLink("/tmp/other.mpaper"), null);
+        this.Eq(Document.paperLink("other.mpaper#page:0"), null);
+        this.Eq(Document.paperLink("other.txt"), null);
+
+        const source = "Abre [el otro](other.mpaper) y [la segunda](other.mpaper#page:2), " +
+                       "[detalle](other.mpaper#detalle) y [web](https://example.com).";
+        const model = Rich.parse(source, true);
+        this.Eq(model.links.map((link) => link.target).join("|"),
+                "other.mpaper|other.mpaper#page:2|other.mpaper#detalle|https://example.com");
+        this.Eq(Rich.serialize(model, true), source);
+
+        const document = this.doc();
+        document.regions.push({
+            type: "text", rich: true, source: source, page: 1,
+            x: 48, y: 100, width: 450, height: 60
+        });
+        const links = Pdf.exportOptions(document).Links;
+        this.Eq(links.length, 1, "only the web link is a PDF annotation");
+        this.Eq(links[0].Uri, "https://example.com");
+        const path = Path.Join(Application.CacheDirectory,
+                               "math-papper-paper-links-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the paper with a paper link exports a page");
+        this.Check(File.Info(path).Size > 0, "the paper with a paper link was written");
+        File.Delete(path);
+    }
+
+    /* examples/getting-started.mpaper: a guided tour that evaluates and
+     * links every other shipped example by its relative .mpaper path. */
+    testGettingStartedExample() {
+        const dir = Path.Join(Application.Directory, "..", "examples");
+        const path = Path.Join(dir, "getting-started.mpaper");
+        const document = Document.parse(File.Load(path));
+        this.engine.evaluateDocument(document);
+        const math = document.regions.filter((region) => region.type === "math");
+        this.Check(math.length >= 7, String(math.length));
+        for (const region of math)
+            this.Eq(region.error, "", region.source);
+        const result = (source) => {
+            const region = math.find((item) => item.source === source);
+            return String(region ? region.result : "");
+        };
+        this.Check(result("weight =").indexOf("19.62 N") >= 0, result("weight ="));
+        this.Check(result("energy =").indexOf("58.86 J") >= 0, result("energy ="));
+        this.Eq(result("minimize(x^2 + y^2, [x, y], x + y = 2) ="), "[1  1]");
+
+        const names = Directory.List(dir, "*.mpaper")
+            .map((item) => Path.Name(item))
+            .filter((name) => name !== "getting-started.mpaper")
+            .sort();
+        const linked = [];
+        let linkCount = 0;
+        for (const region of document.regions) {
+            if (region.type !== "text")
+                continue;
+            const model = Rich.parse(region.source || "", region.rich);
+            for (const link of model.links || []) {
+                const paper = Document.paperLink(link.target);
+                if (!paper)
+                    continue;
+                linkCount++;
+                this.Check(File.Exists(Path.Join(dir, paper.path)),
+                           "the Getting started link exists: " + paper.path);
+                if (linked.indexOf(paper.path) < 0)
+                    linked.push(paper.path);
+            }
+        }
+        this.Check(linkCount >= 15, "Getting started has " + linkCount + " example links");
+        this.Eq(linked.sort().join(","), names.join(","));
+        const pdf = Path.Join(Application.CacheDirectory,
+                              "math-getting-started.pdf");
+        const pages = Pdf.write(pdf, document, this.engine);
+        this.Check(pages >= 2, "Getting started exports pages: " + pages);
+        this.Check(File.Info(pdf).Size > 1000, "Getting started PDF has content");
+        File.Delete(pdf);
+    }
+
     /* A quantity literal is a unit, a lone letter is a variable; units the
      * engine can treat as constant factors are renamed, and the ones in a
      * limit, a function, an exponent or a solve are refused. */

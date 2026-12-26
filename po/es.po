@@ -224,8 +224,8 @@ msgstr "Agregar guía vertical…"
 msgid "Added {0} guide at {1} mm"
 msgstr "Se agregó una guía {0} en {1} mm"
 
-msgid "Address: a web page, or #tag for a tagged region"
-msgstr "Dirección: una página web, o #etiqueta para una región etiquetada"
+msgid "Address: a web page, other.mpaper, #tag or #page:3"
+msgstr "Dirección: una página web, otro.mpaper, #etiqueta o #página:3"
 
 msgid "Align"
 msgstr "Alinear"
@@ -2030,8 +2030,8 @@ msgstr "Inicio de la curva abierta"
 msgid "Open recent"
 msgstr "Abrir reciente"
 
-msgid "Open the example paper"
-msgstr "Abrir el papel de ejemplo"
+msgid "Open Getting started"
+msgstr "Abrir guía de inicio"
 
 msgid "Open the last paper at start"
 msgstr "Abrir el último papel al iniciar"
@@ -2048,8 +2048,8 @@ msgstr "Abrir…"
 msgid "Operation"
 msgstr "Operación"
 
-msgid "Or a tag in this paper"
-msgstr "O una etiqueta de este papel"
+msgid "Or a tag or paper beside this one"
+msgstr "O una etiqueta o un papel junto a este"
 
 msgid "Orange"
 msgstr "Naranja"
@@ -9377,3 +9377,24 @@ msgstr "Maximizar un objetivo"
 
 msgid "Linear program"
 msgstr "Programa lineal"
+
+msgid "Not a paper link: {0}"
+msgstr "No es un enlace a un papel: {0}"
+
+msgid "Save this paper first to follow a link to another paper"
+msgstr "Guarde primero este papel para seguir un enlace a otro papel"
+
+msgid "There is no paper {0} beside this one."
+msgstr "No hay ningún papel {0} junto a este."
+
+msgid "{0} · page {1}"
+msgstr "{0} · página {1}"
+
+msgid "{0} has no region tagged {1}."
+msgstr "{0} no tiene ninguna región etiquetada {1}."
+
+msgid "Getting started"
+msgstr "Primeros pasos"
+
+msgid "Write a relative paper link, like getting-started.mpaper or other.mpaper#page:2"
+msgstr "Escriba un enlace relativo a un papel, como getting-started.mpaper u otro.mpaper#page:2"

@@ -348,6 +348,17 @@ but not an outline entry.  A tag that shares a name with a heading's bookmark
 wins, since it is the explicit one.  A target may contain its own parentheses;
 `\)` and `\(` make them literal.
 
+A target may also name another paper beside this one: `other.mpaper`,
+`sub/other.mpaper`, `other.mpaper#page:2` or `other.mpaper#tag` (a region
+tag, a heading bookmark or `title`).  The path is relative to the open
+paper's folder and ends in `.mpaper`; an absolute path and a web address are
+not paper links.  In the window **Ctrl+click** opens the other paper (a
+shipped example opens read-only) and lands on its page or anchor; the Link
+dialog lints the relative path and lists the `.mpaper` files beside the
+paper.  A PDF annotation carries web, mail, internal bookmark and page links;
+links to another paper stay as blue underlined text because a PDF has no
+other paper beside it.
+
 ### `math`
 
 A formula or a definition.  Its `source` is linear math syntax and is what

@@ -2548,13 +2548,24 @@ title/author/subject/keywords metadata, an outline item for the title and every
 `heading` text region, a named destination for each of those and for every
 tagged region, and one link rectangle per `[label](target)` in a text region.
 `Pdf.anchorName` gives a heading or a tag its PDF destination name; `#name`
-links to it and `#page:3` to a page.  The window follows the same links on a
+links to it and `#page:3` to a page.  `Document.paperLink` parses a link to
+another paper -- a relative `.mpaper` path with an optional `#page:N` or
+`#tag` fragment -- and `PaperForm.followPaperLink` opens it relative to the
+current paper's folder (a shipped example read-only), landing on the page or
+anchor after the target lays out.  The Link dialog lists the tags and the
+sibling `.mpaper` files (`PaperFormat.openLinkDialog` -> `LinkForm.edit`) and
+lints the paper path; `PaperForm.followLink` follows the same links on a
 Ctrl+click -- `Desktop.OpenUri` for a web or mail address, the region for a
-tag -- with a link pointer and the target in the status bar while the pointer
-is over one, while the text editor opens the link dialog on Ctrl+K.  A table
-of contents is refreshed before the page count and the options, so its links
+tag, another paper for a paper link -- with a link pointer and the target in
+the status bar while the pointer is over one, while the text editor opens the
+link dialog on Ctrl+K.  A PDF carries only web, mail, internal bookmark and
+page annotations; a link to another paper stays styled text.  A table of
+contents is refreshed before the page count and the options, so its links
 and page numbers are current.  The runtime applies the options to cairo's PDF
-surface and tags each page.
+surface and tags each page.  `PaperMenus.buildExamples` puts
+`examples/getting-started.mpaper` first in **File > Examples** and
+`PaperForm.BtnWelcomeExample_Click` opens it as the welcome door's tutorial,
+falling back to `Document.example()` when the examples folder is absent.
 
 ## Application layer
 
@@ -2740,7 +2751,7 @@ directory and chosen from the desktop's language (`g_get_language_names`, so
 `es_AR` finds `es.po`).  It covers the prose declared in every `.form` file
 — the main window, region editors, all settings dialogs and the shortcut
 sheet — plus every code-built title, label, hint, context menu and dynamic
-status line, wrapped in `Locale.Text` or `Locale.Plural` (3,101 entries and 32 plurals).  The
+status line, wrapped in `Locale.Text` or `Locale.Plural` (3,108 entries and 32 plurals).  The
 function catalog's categories/descriptions, the palette's group names and
 tips, `UnitCatalog`'s unit names/quantities (base, prefixed and compound),
 data/plot/matrix summary labels, Engine/Numeric/Units templates, parser and

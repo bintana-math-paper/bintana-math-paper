@@ -11,18 +11,21 @@
 
 export class LinkForm extends Form {
 
-    static edit(text, current, tags, known, onAccept) {
+    static edit(text, current, tags, known, onAccept, papers, folder) {
         const dlg = new LinkForm();
         dlg.onAccept = onAccept;
         dlg.tags = tags || [];
         dlg.known = known || dlg.tags;
+        dlg.papers = Array.isArray(papers) ? papers.slice() : [];
+        dlg.folder = folder || "";
         dlg.Modal = true;
         const shown = String(text || "");
         dlg.Selection.Text = shown.length > 80
                            ? shown.slice(0, 77) + "…" : shown;
         dlg.Address.Text = current || "";
-        dlg.Tags.Items = [Locale.Text("(type an address)")].concat(
-            dlg.tags.map((tag) => "#" + tag));
+        dlg.Tags.Items = [Locale.Text("(type an address)")]
+            .concat(dlg.tags.map((tag) => "#" + tag))
+            .concat(dlg.papers);
         dlg.Tags.Index = 0;
         dlg.Hint.Text = Locale.Text("Leave the address empty to remove the link.");
         dlg.Show();
@@ -55,6 +58,20 @@ export class LinkForm extends Form {
                            this.known.indexOf(address.slice(1)) < 0) {
                     this.Hint.Text = Locale.Text("There is no region tagged {0}.",
                                                  address);
+                    return;
+                }
+            } else if (!new Regex(/^[A-Za-z][A-Za-z0-9+.-]*:/).IsMatch(address) &&
+                       new Regex(/\.mpaper(?:#.*)?$/i).IsMatch(address)) {
+                const paper = Document.paperLink(address);
+                if (!paper) {
+                    this.Hint.Text = Locale.Text(
+                        "Write a relative paper link, like getting-started.mpaper or other.mpaper#page:2");
+                    return;
+                }
+                if (this.folder &&
+                    !File.Exists(Path.Join(this.folder, paper.path))) {
+                    this.Hint.Text = Locale.Text("There is no paper {0} beside this one.",
+                                                 paper.path);
                     return;
                 }
             } else {

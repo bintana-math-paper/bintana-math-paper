@@ -705,15 +705,26 @@ export class PaperMenus {
         } catch (error) {
             names = [];
         }
-        names.sort();
+        names.sort((a, b) => {
+            const left = Path.Name(a), right = Path.Name(b);
+            if (left === "getting-started.mpaper")
+                return -1;
+            if (right === "getting-started.mpaper")
+                return 1;
+            return left < right ? -1 : left > right ? 1 : 0;
+        });
         for (let i = 0; i < names.length; i++) {
             const name = Path.Name(names[i]);
             if (Path.Extension(name).toLowerCase() !== "mpaper")
                 continue;
             form.exampleFiles.push(Path.Join(dir, name));
         }
-        form.MnuFileExamples.Items = form.exampleFiles.map((path) =>
-            Path.Stem(Path.Name(path)).split("-").join(" "));
+        form.MnuFileExamples.Items = form.exampleFiles.map((path) => {
+            const stem = Path.Stem(Path.Name(path));
+            return stem === "getting-started"
+                 ? Locale.Text("Getting started")
+                 : stem.split("-").join(" ");
+        });
         form.MnuFileExamples.Enabled = form.exampleFiles.length > 0;
     }
 

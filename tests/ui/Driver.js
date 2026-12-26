@@ -1996,6 +1996,151 @@ function* phaseTags(form) {
           File.Load(path).indexOf("detalle := 1") < 0, File.Load(path));
 }
 
+/* Links to another paper: relative .mpaper addresses open a sibling paper
+ * (with #page:N or #tag), the Link dialog offers and validates them, the
+ * welcome door opens the Getting started example, and Ctrl+click follows a
+ * paper link on the sheet. */
+function* phasePaperLinks(form) {
+    const folder = Path.Parent(scratchPath("paper-links-source.mpaper"));
+    const target = Path.Join(folder, "paper-links-target.mpaper");
+    const source = Path.Join(folder, "paper-links-source.mpaper");
+    const targetDoc = makeDocument("Paper links target", [
+        { type: "text", source: "Target paper", style: "title", page: 1,
+          x: 48, y: 48, width: 450, height: 30 },
+        { type: "text", source: "Second page", style: "heading", page: 2,
+          x: 48, y: 80, width: 450, height: 28 },
+        { type: "math", source: "detalle := 7", tag: "detalle", page: 2,
+          x: 48, y: 120, width: 220, height: 28 }
+    ]);
+    const sourceText = "Abre [el otro](paper-links-target.mpaper) y " +
+                       "[la segunda](paper-links-target.mpaper#page:2), " +
+                       "[detalle](paper-links-target.mpaper#detalle) y " +
+                       "[web](https://example.com).";
+    const sourceDoc = makeDocument("Paper links source", [
+        { type: "text", source: "Paper links source", style: "title", page: 1,
+          x: 48, y: 48, width: 450, height: 30 },
+        { type: "text", rich: true, source: sourceText, page: 1,
+          x: 48, y: 90, width: 480, height: 70 }
+    ]);
+    File.Save(target, targetDoc.toJSON());
+    File.Save(source, sourceDoc.toJSON());
+
+    form.open(source);
+    yield* until(() => !!form.file.document && form.file.path === source);
+    eq("the source paper opens", Path.Name(form.file.path), "paper-links-source.mpaper");
+
+    let accepted = "";
+    const linkDlg = LinkForm.edit("label", "", [], [], (value) => { accepted = value; },
+                                  ["paper-links-target.mpaper"], folder);
+    linkDlg.Address.Text = "missing-paper.mpaper";
+    linkDlg.BtnOk.Click();
+    check("the Link dialog refuses a missing sibling paper",
+          Application.ActiveForm() === linkDlg &&
+          linkDlg.Hint.Text.indexOf("missing-paper.mpaper") >= 0, linkDlg.Hint.Text);
+    linkDlg.Address.Text = "paper-links-target.mpaper#page:2";
+    linkDlg.BtnOk.Click();
+    yield* until(() => Application.ActiveForm() !== linkDlg);
+    eq("the Link dialog accepts a relative paper link", accepted,
+       "paper-links-target.mpaper#page:2");
+    const offerDlg = LinkForm.edit("label", "", ["detalle"], ["detalle"],
+                                   () => {}, ["paper-links-target.mpaper"], folder);
+    check("the Link dialog offers the paper beside it",
+          Array.isArray(offerDlg.Tags.Items) &&
+          offerDlg.Tags.Items.indexOf("paper-links-target.mpaper") >= 0,
+          JSON.stringify(offerDlg.Tags.Items));
+    offerDlg.BtnCancel.Click();
+    yield* until(() => Application.ActiveForm() !== offerDlg);
+
+    check("a paper link opens the sibling paper",
+          form.followLink("paper-links-target.mpaper"), form.Status.Text);
+    yield* until(() => form.file.path === target);
+    eq("the target paper is open", Path.Name(form.file.path), "paper-links-target.mpaper");
+    eq("at its first page", form.currentPageNumber(), 1);
+
+    form.open(source);
+    yield* until(() => form.file.path === source);
+    check("a paper link with a page fragment starts", form.followLink("paper-links-target.mpaper#page:2"),
+          form.Status.Text);
+    yield* until(() => form.file.path === target);
+    yield* until(() => form.currentPageNumber() === 2, 160);
+    eq("a #page fragment lands on page 2", form.currentPageNumber(), 2);
+
+    form.open(source);
+    yield* until(() => form.file.path === source);
+    check("a paper link with a tag fragment starts",
+          form.followLink("paper-links-target.mpaper#detalle"), form.Status.Text);
+    yield* until(() => form.file.path === target);
+    const tagged = regionIndex(form, "math", "detalle := 7");
+    check("the target carries the tagged region", tagged >= 0, String(tagged));
+    eq("a #tag fragment selects the tagged region in the other paper",
+       form.pageSelection, tagged);
+
+    form.open(source);
+    yield* until(() => form.file.path === source);
+    check("a paper link with a missing tag still opens the paper",
+          form.followLink("paper-links-target.mpaper#nope"), form.Status.Text);
+    yield* until(() => form.file.path === target);
+    check("and the missing fragment is named in the status",
+          form.Status.Text.indexOf("paper-links-target.mpaper") >= 0 &&
+          form.Status.Text.indexOf("nope") >= 0, form.Status.Text);
+
+    form.open(source);
+    yield* until(() => form.file.path === source);
+    eq("a missing paper link is refused", form.followLink("missing-paper.mpaper"), false);
+    check("and the status names the missing paper",
+          form.Status.Text.indexOf("missing-paper.mpaper") >= 0, form.Status.Text);
+
+    form.newDocument(makeDocument("No path", []), "");
+    yield;
+    eq("an unsaved paper asks to be saved before a paper link",
+       form.followLink("paper-links-target.mpaper"), false);
+    check("saying to save it first", form.Status.Text.indexOf("Save") >= 0,
+          form.Status.Text);
+
+    form.open(source);
+    yield* until(() => form.file.path === source);
+    const textIndex = regionIndex(form, "text", sourceText);
+    check("the linked paragraph exists", textIndex >= 0, String(textIndex));
+    let point = null;
+    if (textIndex >= 0) {
+        const rect = form.sheetRect(textIndex);
+        for (let dy = 2; dy < rect.height && !point; dy += 3)
+            for (let dx = 2; dx < rect.width && !point; dx += 3)
+                if (form.linkAtSheetPoint(rect.x + dx, rect.y + dy) ===
+                    "paper-links-target.mpaper")
+                    point = { x: rect.x + dx, y: rect.y + dy };
+    }
+    check("the paper link is hit-tested on the sheet", !!point,
+          textIndex >= 0 ? JSON.stringify(form.sheetRect(textIndex)) : "no paragraph");
+    if (point) {
+        form.PageCanvas_MouseDown(point.x, point.y, 1, true, false);
+        form.PageCanvas_MouseUp(point.x, point.y, 1, true, false);
+        yield* until(() => form.file.path === target);
+        eq("Ctrl+click follows the paper link", Path.Name(form.file.path),
+           "paper-links-target.mpaper");
+    }
+
+    form.closePaper();
+    yield;
+    form.BtnWelcomeExample_Click();
+    yield* until(() => !!form.file.document);
+    eq("the welcome example opens Getting started",
+       form.file.path ? Path.Name(form.file.path) : "", "getting-started.mpaper");
+    check("Getting started is a read-only shipped example", form.file.readOnly, form.Text);
+    check("and is the first entry in File > Examples",
+          form.exampleFiles && form.exampleFiles.length > 0 &&
+          Path.Name(form.exampleFiles[0]) === "getting-started.mpaper",
+          JSON.stringify(form.exampleFiles && form.exampleFiles[0]));
+    eq("File > Examples names it Getting started", form.MnuFileExamples.Items[0],
+       "Getting started");
+    check("a paper link in Getting started opens another example",
+          form.followLink("optimization.mpaper"), form.Status.Text);
+    yield* until(() => form.file.path && Path.Name(form.file.path) === "optimization.mpaper");
+    check("the linked example is read-only too", form.file.readOnly, form.Text);
+    form.newDocument(makeDocument("After paper links", []), "");
+    yield;
+}
+
 /* Inline math in prose: Ctrl+Shift+M opens the 2D editor in a popover, the
  * sidebar palette acts on the formula, Enter applies it, and the paragraph
  * keeps `$…$`. */
@@ -5158,6 +5303,7 @@ const phases = [
     ["regionTools", phaseRegionTools],
     ["regionStyles", phaseRegionStyles],
     ["tags", phaseTags],
+    ["paperLinks", phasePaperLinks],
     ["inline", phaseInlineMath],
     ["inlineRoot", phaseInlineRoot],
     ["justify", phaseJustify],

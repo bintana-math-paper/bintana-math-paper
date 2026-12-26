@@ -1,0 +1,122 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Getting started with Math Papper",
+  "author": "Bintana Math Papper",
+  "subject": "A guided tour of the calculation paper, with links to the shipped examples",
+  "keywords": "getting started, tutorial, guide, examples, links, calculation paper",
+  "precision": 10,
+  "header": {
+    "enabled": true,
+    "text": "{title}",
+    "align": "right"
+  },
+  "footer": {
+    "enabled": true,
+    "text": "Page {page} of {pages}",
+    "align": "center"
+  },
+  "regions": [
+    {
+      "type": "text",
+      "source": "Getting started with Math Papper",
+      "style": "title"
+    },
+    {
+      "type": "text",
+      "source": "This paper is a short guided tour of Math Papper. It works like calculation paper: type a definition, write a formula, and the answer is computed on the sheet. Read it once, then **Ctrl+click** any example link to open that paper read-only; **Edit a copy** on the bar above the sheet makes an editable copy. The examples are the manual.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "1. Your first calculation",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Double-click any formula to edit it where it sits. A definition names a value with :=; a formula to show ends with =; units travel with the numbers and the result keeps them. Change mass to 4 kg and press **F9** (or **Math > Calculate**) to recalculate.",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "mass := 2 kg"
+    },
+    {
+      "type": "math",
+      "source": "gravity := 9.81 m/s^2"
+    },
+    {
+      "type": "math",
+      "source": "weight := mass*gravity"
+    },
+    {
+      "type": "math",
+      "source": "weight ="
+    },
+    {
+      "type": "math",
+      "source": "height := 3 m"
+    },
+    {
+      "type": "math",
+      "source": "energy := weight*height"
+    },
+    {
+      "type": "math",
+      "source": "energy ="
+    },
+    {
+      "type": "text",
+      "source": "The answer is redrawn from its source whenever a value changes; saving stores only the formulas, never the answers. A math region's right-click menu has **Linear source**, **What is this?**, **Copy result** and more.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "2. The workspace",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "- **Math** (**Ctrl+1**): the palette of functions, units, Greek letters and symbols; click one or type into an open formula.\n- **Pages** (**Ctrl+2**): thumbnails of every page; click one to go there.\n- **Properties** (**Ctrl+3**): page, margins, title and the selected region's box.\n- **Watch** (**Ctrl+4**): a list of live expressions kept in your settings, never in the paper.\n- **F2** inserts a function, **F4** a unit, **F1** lists every shortcut, **Ctrl+K** links selected words and **Ctrl+Shift+M** opens inline math in prose.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "3. Explore the examples",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Every link below opens another shipped paper read-only in this window; **Edit a copy** makes an editable copy, and **File > Examples** lists them all. The links are relative to this folder, so the examples can be copied together. Start with the topic closest to your work:",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "- **Start with the sheet:** [A tour of worked operations](worked-tour.mpaper), [Inline math in prose](inline-math.mpaper), [Ranges and recurrences](ranges.mpaper).\n- **Data and charts:** [Data and fits](data-and-fits.mpaper), [The real cost of a loan](loan-cost.mpaper), [Thermal radiation](thermal-radiation.mpaper).\n- **Science and design:** [Making the best choice](optimization.mpaper), [Physics problem sampler](physics-sampler.mpaper), [Robot arm](robot-arm.mpaper).\n- **Calculus and geometry:** [Plane curves](plane.mpaper), [3D plots](3d-plots.mpaper), [Parametric surfaces](parametric-surfaces.mpaper), [Differential equations](odes.mpaper), [Guide examples](guide-examples.mpaper).",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "4. Try an optimization",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Optimization searches for the best choice under constraints. minimize and maximize take an objective, the variables (with to to declare a unit) and relations; linprog solves a linear program. This asks for the point of x + y = 2 nearest the origin:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "minimize(x^2 + y^2, [x, y], x + y = 2) ="
+    },
+    {
+      "type": "text",
+      "source": "Open [Making the best choice](optimization.mpaper) for a steel tank, maximum power transfer and a production plan with its shadow price. **File > Templates** starts a blank paper, a unit sheet, a solve block, an ODE, a data table or a plot.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "To make a link like these, select words in a paragraph and press **Ctrl+K**: use #tag inside this paper, #page:2, a web address, or another paper such as other.mpaper, other.mpaper#page:2 or a tag in it. The Link dialog lists the tags of this paper and the papers beside it.",
+      "rich": true
+    }
+  ]
+}

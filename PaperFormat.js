@@ -486,6 +486,19 @@ export class PaperFormat {
         const tags = Document.documentTags(form.file.document, -1);
         const anchors = Pdf.outlineOf(form.file.document).anchors;
         const known = Dictionary.Keys(anchors).sort();
+        let papers = [], folder = "";
+        if (form.file.path) {
+            folder = Path.Parent(form.file.path);
+            try {
+                const own = Path.Name(form.file.path);
+                papers = Directory.List(folder, "*.mpaper")
+                    .map((path) => Path.Name(path))
+                    .filter((name) => name !== own)
+                    .sort();
+            } catch (error) {
+                papers = [];
+            }
+        }
         LinkForm.edit(edit.selectedText, edit.linkAtSelection(), tags, known,
                       (target) => {
             if (!view.applyLink(target)) {
@@ -497,7 +510,7 @@ export class PaperFormat {
             form.Status.Text = target
                 ? Locale.Text("Linked the selection to {0}", target)
                 : Locale.Text("Removed the link");
-        });
+        }, papers, folder);
     }
 
     /* Build the one reusable inline-math popover: the 2D math editor
