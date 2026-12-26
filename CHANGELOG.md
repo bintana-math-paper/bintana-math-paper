@@ -16,6 +16,12 @@
   templates (`bar`, `pie`), and the curve and description round-trip and
   exports include labels and the hole; `testPlotBarsPie` and the `charts`
   UI phase cover them.
+- **Thermal radiation example.** `examples/thermal-radiation.mpaper` develops
+  one topic, Planck's blackbody spectrum, on log-log axes: Planck's law, the
+  Wien displacement law (with a solve block and its T⁵ peak scaling), the
+  Stefan–Boltzmann integral and law, and the Rayleigh–Jeans and Wien limits,
+  in four log-log figures.  `testThermalRadiationExample` evaluates every
+  formula and draws every plot.
 - **Named snapshots of tagged regions.** File > Export > Snapshots… keeps
   sets `{ name, targets: [tags], auto? }` in the paper: New from selection
   takes the selected regions' tags (an untagged selection asks for tags), the

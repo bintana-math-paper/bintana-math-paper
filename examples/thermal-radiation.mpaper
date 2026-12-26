@@ -1,0 +1,317 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Thermal radiation on logarithmic axes",
+  "author": "Bintana Math Papper",
+  "subject": "Blackbody radiation on log-log axes: Planck's law, Wien's displacement law, the Stefan–Boltzmann law and the classical limits",
+  "keywords": "blackbody, Planck, Wien, Stefan-Boltzmann, Rayleigh-Jeans, logarithmic axes, log-log",
+  "precision": 6,
+  "header": {
+    "enabled": true,
+    "text": "{title}",
+    "align": "right"
+  },
+  "footer": {
+    "enabled": true,
+    "text": "Page {page} of {pages}",
+    "align": "center"
+  },
+  "regions": [
+    {
+      "type": "text",
+      "source": "Thermal radiation on logarithmic axes",
+      "style": "title"
+    },
+    {
+      "type": "text",
+      "source": "Every body at temperature T radiates a continuous spectrum. Classical electromagnetism predicts the Rayleigh–Jeans law, which agrees at long wavelengths and diverges at short ones. Planck's law fits the whole curve. This paper develops that one spectrum — its shape, its peak, its total power and its two classical limits — on logarithmic axes, where power laws become straight lines and many decades fit on a single figure.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "1. The spectral exitance",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Use SI units throughout: wavelength λ in metres, temperature T in kelvin, and spectral exitance Mλ in W/m³ — power per unit area and per unit wavelength. The constants are the exact SI definitions, and Planck's law is",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "hPlanck := 6.62607015e-34"
+    },
+    {
+      "type": "math",
+      "source": "cLight := 299792458"
+    },
+    {
+      "type": "math",
+      "source": "kBoltz := 1.380649e-23"
+    },
+    {
+      "type": "math",
+      "source": "uPlanck(lam, temp) := hPlanck*cLight/(lam*kBoltz*temp)"
+    },
+    {
+      "type": "math",
+      "source": "planck(lam, temp) := 2*pi*hPlanck*cLight^2*lam^(-5)*(exp(uPlanck(lam, temp)) - 1)^(-1)"
+    },
+    {
+      "type": "text",
+      "source": "The λ⁻⁵ factor and the exponential exp(h c/(λ k T)) compete: the first falls as wavelength grows, the second cuts the short-wavelength end off. At the Sun's surface temperature and near the middle of the visible band:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "planck(500e-9, 5800) ="
+    },
+    {
+      "type": "plot",
+      "xmin": 0.1,
+      "xmax": 30,
+      "ymin": 0.0001,
+      "ymax": 10000.0,
+      "xlog": true,
+      "ylog": true,
+      "xlabel": "wavelength λ [µm]",
+      "ylabel": "Mλ [10¹¹ W/m³]",
+      "legend": "top-right",
+      "curves": [
+        {
+          "kind": "function",
+          "f": "planck(x*1e-6, 3000)/1e11",
+          "name": "T = 3000 K"
+        },
+        {
+          "kind": "function",
+          "f": "planck(x*1e-6, 5800)/1e11",
+          "name": "T = 5800 K"
+        },
+        {
+          "kind": "function",
+          "f": "planck(x*1e-6, 10000)/1e11",
+          "name": "T = 10000 K"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "source": "**Figure 1.** Planck spectra at three temperatures, on log-log axes (wavelength in micrometres, exitance in units of 10¹¹ W/m³). The long-wavelength side of every curve approaches a straight line of slope −4 (the Rayleigh–Jeans limit). The short-wavelength side bends sharply down because of the exponential cutoff. As the temperature rises, the peak moves left and upward.",
+      "rich": true
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "2. Where the peak is: Wien's displacement law",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Put u = h c/(λ k T), so that Mλ ∝ λ⁻⁵/(exp(u) − 1). Differentiating ln Mλ with respect to ln λ and setting the derivative to zero gives u = 5(1 − exp(−u)):",
+      "rich": true
+    },
+    {
+      "type": "solve",
+      "equations": "uStar = 5*(1 - exp(-uStar))",
+      "variables": "uStar",
+      "guess": "4",
+      "bounds": "uStar: 1..10"
+    },
+    {
+      "type": "math",
+      "source": "uStar := 4.965114232"
+    },
+    {
+      "type": "math",
+      "source": "bWien := hPlanck*cLight/(uStar*kBoltz)"
+    },
+    {
+      "type": "math",
+      "source": "peakNm(temp) := 1e9*bWien/temp"
+    },
+    {
+      "type": "math",
+      "source": "[peakNm(3000), peakNm(5800), peakNm(10000)] ="
+    },
+    {
+      "type": "text",
+      "source": "The peak wavelength falls as 1/T: the Sun at 5800 K peaks near 500 nm, a 3000 K filament near 966 nm and a 10000 K star near 290 nm. The height at the peak does not stay put — it grows as T⁵:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "peakM(temp) := planck(bWien/temp, temp)"
+    },
+    {
+      "type": "math",
+      "source": "peakM(5800) ="
+    },
+    {
+      "type": "text",
+      "source": "Normalized to 5800 K, both peak laws are straight lines on log-log axes:",
+      "rich": true
+    },
+    {
+      "type": "plot",
+      "xmin": 1000,
+      "xmax": 10000,
+      "ymin": 0.0001,
+      "ymax": 100,
+      "xlog": true,
+      "ylog": true,
+      "xlabel": "temperature T [K]",
+      "ylabel": "ratio to the value at 5800 K",
+      "legend": "bottom-right",
+      "curves": [
+        {
+          "kind": "function",
+          "f": "5800/x",
+          "name": "λmax(T)/λmax(5800) = 5800/T"
+        },
+        {
+          "kind": "function",
+          "f": "peakM(x)/peakM(5800)",
+          "name": "Mλ(λmax,T)/Mλ(λmax,5800) = (T/5800)^5"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "source": "**Figure 2.** Peak wavelength (slope −1) and peak spectral exitance (slope +5) on log-log axes, from 1000 K to 10000 K. Both are power laws; each becomes a straight line whose slope is the exponent.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "3. The total power: Stefan–Boltzmann law",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Integrating Mλ over all wavelengths gives the total exitance σT⁴. The substitution u = h c/(λ k T) reduces the integral to a pure number:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "integrate(u^3/(exp(u) - 1), 0, infinity, u) ="
+    },
+    {
+      "type": "math",
+      "source": "pi^4/15 ="
+    },
+    {
+      "type": "math",
+      "source": "sigmaSB := 2*pi^5*kBoltz^4/(15*hPlanck^3*cLight^2)"
+    },
+    {
+      "type": "math",
+      "source": "totalM(temp) := sigmaSB*temp^4"
+    },
+    {
+      "type": "math",
+      "source": "totalM(5800) ="
+    },
+    {
+      "type": "text",
+      "source": "With these exact constants σ = 5.670374×10⁻⁸ W m⁻² K⁻⁴, so the Sun's surface radiates about 6.42×10⁷ W/m². On log-log axes the total-power law is a line of slope 4:",
+      "rich": true
+    },
+    {
+      "type": "plot",
+      "xmin": 300,
+      "xmax": 10000,
+      "ymin": 0.0001,
+      "ymax": 1000.0,
+      "xlog": true,
+      "ylog": true,
+      "xlabel": "temperature T [K]",
+      "ylabel": "total exitance σT⁴ [MW/m²]",
+      "legend": "none",
+      "curves": [
+        {
+          "kind": "function",
+          "f": "totalM(x)/1e6",
+          "name": "σT⁴"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "source": "**Figure 3.** Stefan–Boltzmann law on log-log axes, from 300 K to 10000 K. A factor of 10 in absolute temperature multiplies the radiated power by 10⁴; the slope of the line is 4.",
+      "rich": true
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "4. Classical limits: Rayleigh–Jeans and Wien",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "Two approximations bracket the Planck curve and become exact at opposite ends. For u ≪ 1 (long wavelength), exp(u) − 1 ≈ u and Planck reduces to the Rayleigh–Jeans law. For u ≫ 1 (short wavelength), exp(u) − 1 ≈ exp(u) and it reduces to Wien's approximation:",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "rayleigh(lam, temp) := 2*pi*cLight*kBoltz*temp*lam^(-4)"
+    },
+    {
+      "type": "math",
+      "source": "wienApprox(lam, temp) := 2*pi*hPlanck*cLight^2*exp(-uPlanck(lam, temp))*lam^(-5)"
+    },
+    {
+      "type": "text",
+      "source": "The two limits can be tested at opposite ends of the same 5800 K curve: at 1 mm the exact law is 0.99876 of the Rayleigh–Jeans value, and at 100 nm the Wien approximation agrees with Planck to the digits shown.",
+      "rich": true
+    },
+    {
+      "type": "plot",
+      "xmin": 0.1,
+      "xmax": 30,
+      "ymin": 0.001,
+      "ymax": 10000.0,
+      "xlog": true,
+      "ylog": true,
+      "xlabel": "wavelength λ [µm]",
+      "ylabel": "Mλ [10¹¹ W/m³]",
+      "legend": "top-left",
+      "curves": [
+        {
+          "kind": "function",
+          "f": "planck(x*1e-6, 5800)/1e11",
+          "name": "Planck, 5800 K"
+        },
+        {
+          "kind": "function",
+          "f": "rayleigh(x*1e-6, 5800)/1e11",
+          "name": "Rayleigh–Jeans",
+          "style": "dashed"
+        },
+        {
+          "kind": "function",
+          "f": "wienApprox(x*1e-6, 5800)/1e11",
+          "name": "Wien approximation",
+          "style": "dotted"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "source": "**Figure 4.** Planck's 5800 K curve compared with its two limits on log-log axes. Rayleigh–Jeans is the straight dashed line of slope −4 on the long-wavelength side, and rises off the top of the frame at short wavelengths — the ultraviolet catastrophe. The dotted Wien approximation follows the exact curve on the short-wavelength side and falls below it at long wavelengths.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "5. What the logarithmic axes show",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "- **Power laws become straight lines:** Rayleigh–Jeans has slope −4, Wien's peak wavelength has slope −1, peak exitance has slope +5, and total exitance has slope +4.\n- **The exponential cutoff becomes visible:** the short-wavelength drop of Figure 1 and the failure of Wien at long wavelengths in Figure 4 are clear across many decades.\n- **A single figure spans decades:** the spectra span 0.1–30 µm and eight decades of exitance without losing the peak or the tails.\n- **Every value is positive:** λ > 0, T > 0 and Mλ > 0 throughout, so the logarithmic axes are well defined for the entire development.",
+      "rich": true
+    }
+  ]
+}

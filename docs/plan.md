@@ -279,7 +279,9 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   per-curve labels already exist.  Logarithmic axes (`xlog`/`ylog`): tenfold
   grid marks, log-spaced function samples, positive-range validation,
   `equal` and field refused on a log axis, exports and the plane worker's
-  key; `testPlotLogAxes` and the `plot2d` UI phase cover it.
+  key; `testPlotLogAxes` and the `plot2d` UI phase cover it, and
+  `examples/thermal-radiation.mpaper` develops Planck's spectrum on log-log
+  axes in four figures.
 - Done: selection export (`File > Export` and the context menu): the selected
   regions of a page cropped to their measured boxes with frames and a white
   margin, as PNG (144 dpi) or one-page vector PDF, with `name-pN` for a

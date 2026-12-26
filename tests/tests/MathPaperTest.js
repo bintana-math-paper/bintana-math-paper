@@ -1682,6 +1682,42 @@ class MathPaperTest extends Test {
                 JSON.stringify(csv), "the table is the file");
     }
 
+    /* examples/thermal-radiation.mpaper: a single topic, Planck's spectrum,
+     * developed on log-log axes.  Every formula evaluates, the solve block
+     * finds Wien's root, and all four figures draw on logarithmic axes. */
+    testThermalRadiationExample() {
+        const dir = Path.Join(Application.Directory, "..", "examples");
+        const document = Document.parse(File.Load(Path.Join(dir, "thermal-radiation.mpaper")));
+        this.engine.evaluateDocument(document);
+        const math = document.regions.filter((r) => r.type === "math");
+        this.Check(math.length >= 18, String(math.length));
+        for (const region of math)
+            this.Eq(region.error, "", region.source);
+        const result = (source) => {
+            const r = math.find((m) => m.source === source);
+            return String(r ? r.result : "").split("−").join("-").replace("≈", "").trim();
+        };
+        const at = (source) => Number(result(source));
+        this.Check(Math.abs(at("planck(500e-9, 5800) =") - 8.44529e13) < 1e9,
+                   result("planck(500e-9, 5800) ="));
+        this.Check(Math.abs(at("sigmaSB := 2*pi^5*kBoltz^4/(15*hPlanck^3*cLight^2)") - 5.67037e-8) < 1e-12,
+                   result("sigmaSB := 2*pi^5*kBoltz^4/(15*hPlanck^3*cLight^2)"));
+        this.Check(Math.abs(at("totalM(5800) =") - 6.41688e7) < 1e4,
+                   result("totalM(5800) ="));
+        const solve = document.regions.find((r) => r.type === "solve");
+        this.Check(!!solve && !solve.error && String(solve.result).indexOf("4.96511") >= 0,
+                   JSON.stringify(solve && (solve.error || solve.result)));
+        const plots = document.regions.filter((r) => r.type === "plot");
+        this.Eq(plots.length, 4);
+        for (const plot of plots) {
+            this.Check(plot.xlog === true && plot.ylog === true,
+                       "the example's plots are log-log");
+            const layout = Plane.layout(480, 300, this.engine, plot.curves, plot.xmin, plot.xmax, "x", "y",
+                                        Plot.regionOptions(plot));
+            this.Eq(layout.errors.join("; "), "");
+        }
+    }
+
     /* examples/loan-cost.mpaper: one loan developed completely -- payment,
      * interest shares, term and rate comparisons and a budget solve block --
      * with a doughnut and two bar charts drawn from the paper's vectors. */
