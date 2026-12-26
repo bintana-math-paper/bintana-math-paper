@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (307 tests).
+- a widget-free `lib/mathpaper` with a console test suite (308 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -280,6 +280,12 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   grid marks, log-spaced function samples, positive-range validation,
   `equal` and field refused on a log axis, exports and the plane worker's
   key; `testPlotLogAxes` and the `plot2d` UI phase cover it.
+- Done: selection export (`File > Export` and the context menu): the selected
+  regions of a page cropped to their measured boxes with frames and a white
+  margin, as PNG (144 dpi) or one-page vector PDF, with `name-pN` for a
+  selection across pages; `Pdf.selectionPages`/`selectionBitmap`/
+  `writeSelectionPdf`, `testSelectionExport` and the `selectionExport` UI
+  phase cover it.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF
 without hand-editing JSON or the source, and the editor's selection and

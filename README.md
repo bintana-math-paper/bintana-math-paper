@@ -58,7 +58,7 @@ English.
 ## What works
 
 - A **menu bar** in the Mathcad/SMath shape: **File** (recent papers, templates, examples, Open…, Import a table…, Save
-  as, Export ▸ LaTeX/MathML/PNG of this page, Print, Close), **Edit** (cut/copy/paste/duplicate
+  as, Export ▸ LaTeX/MathML/PNG of this page, selection as PNG or PDF, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, Math palette, Pages,
   Properties, **Guides** (baseline grid, add vertical/horizontal guide, clear)
@@ -1545,6 +1545,13 @@ carry `locked: true` to protect it from edits.  Only source fields are saved; re
 **Pick** checkbox is runtime selection only.  `Copy` stores a versioned region
 payload; `Copy picked` or `Copy all` stores a page payload.  PDF export uses
 the same 2D typesetter and plot code as the screen.
+
+**File > Export > Selection as PNG… / Selection as PDF…** (also in a region's
+right-click menu) draws only the selected regions, cropped to their boxes
+including frames and padding with a little white around them: PNG at 144 dpi
+and a vector PDF.  A selection on one page writes the file asked for; a
+selection across pages writes `name-pN` beside it.  Exporting does not change
+the paper.
 
 A **table** is edited where it prints, as a spreadsheet is: a double click
 (or **Insert > Table**) opens it on the sheet; on a cell the arrows move and

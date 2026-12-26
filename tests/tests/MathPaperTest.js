@@ -12614,6 +12614,87 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* A selection export: the boxes of the selected regions only, grouped
+     * by page, with their frames, a white margin, PNG and vector PDF. */
+    testSelectionExport() {
+        const document = this.doc();
+        document.regions.push({
+            type: "math", source: "1 + 2 =", page: 1, x: 48, y: 40,
+            width: 400, height: 22
+        });
+        document.regions.push({
+            type: "plot", curves: [{ kind: "function", f: "sin(x)" }],
+            xmin: 0, xmax: 6.28, ymin: -1, ymax: 1, page: 1,
+            x: 48, y: 100, width: 300, height: 180,
+            frame: { fill: "#fff2cc", padding: 4,
+                     top: { width: 2, color: "#1c71d8" } }
+        });
+        document.regions.push({
+            type: "text", source: "A paragraph", page: 1,
+            x: 400, y: 100, width: 200, height: 40
+        });
+        document.regions.push({
+            type: "text", source: "Page two", page: 2,
+            x: 72, y: 72, width: 200, height: 30
+        });
+        document.regions.push({ type: "pagebreak", page: 2 });
+        this.engine.evaluateDocument(document);
+
+        const rects = Pdf.selectionRects(document, [0, 1, 4],
+                                         document.mathStyles, document.textStyles);
+        this.Eq(rects.length, 2, "a pagebreak is not part of a selection export");
+        const groups = Pdf.selectionPages(document, [0, 1],
+                                          document.mathStyles, document.textStyles);
+        this.Eq(groups.length, 1);
+        this.Eq(groups[0].page, 1);
+        this.Eq(groups[0].indices.join(","), "0,1");
+        const mathBox = Pdf.frameBox(document.regions[0], 400,
+                                     document.mathStyles, document.textStyles, null);
+        const plotBox = Pdf.frameBox(document.regions[1], 300,
+                                     document.mathStyles, document.textStyles, null);
+        const outMath = Document.frameOutsets(document.regions[0]);
+        const outPlot = Document.frameOutsets(document.regions[1]);
+        const left = Math.min(48 - outMath.left, 48 - outPlot.left);
+        const right = Math.max(48 + mathBox.width + outMath.right,
+                               48 + plotBox.width + outPlot.right);
+        const top = Math.min(40 - outMath.top, 100 - outPlot.top);
+        const bottom = Math.max(40 + mathBox.height + outMath.bottom,
+                                100 + plotBox.height + outPlot.bottom);
+        this.Check(Math.abs(groups[0].x - (left - 4)) < 1e-6 &&
+                   Math.abs(groups[0].y - (top - 4)) < 1e-6 &&
+                   Math.abs(groups[0].width - (right - left + 8)) < 1e-6 &&
+                   Math.abs(groups[0].height - (bottom - top + 8)) < 1e-6,
+                   JSON.stringify(groups[0]) + " vs " + JSON.stringify([left, top, bottom, right]));
+        this.Check(groups[0].width < 380, "the unselected paragraph is left out");
+
+        const multi = Pdf.selectionPages(document, [0, 3],
+                                         document.mathStyles, document.textStyles);
+        this.Eq(multi.map((g) => g.page).join(","), "1,2");
+        this.Check(Pdf.selectionPages(document, [], document.mathStyles,
+                                      document.textStyles).length === 0,
+                   "an empty selection has no pages");
+
+        const bitmap = Pdf.selectionBitmap(document, groups[0], 1, this.engine,
+                                           document.mathStyles, document.textStyles);
+        this.Eq(bitmap.Width, Math.ceil(groups[0].width));
+        this.Eq(bitmap.Height, Math.ceil(groups[0].height));
+        const png = Path.Join(Application.CacheDirectory, "math-selection.png");
+        bitmap.Save(png);
+        const pngInfo = File.Info(png);
+        this.Check(pngInfo !== null && pngInfo.Size > 0 &&
+                   pngInfo.Type === "image/png",
+                   "the selection PNG was written");
+        File.Delete(png);
+
+        const pdf = Path.Join(Application.CacheDirectory, "math-selection.pdf");
+        Pdf.writeSelectionPdf(pdf, document, groups[0], this.engine,
+                              document.mathStyles, document.textStyles);
+        const pdfInfo = File.Info(pdf);
+        this.Check(pdfInfo !== null && pdfInfo.Size > 0,
+                   "the selection PDF was written");
+        File.Delete(pdf);
+    }
+
     /* A live table of contents: its source follows the title and headings,
      * links to their own anchors, ignores tagged regions and is saved. */
     testTableOfContents() {

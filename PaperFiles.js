@@ -415,6 +415,60 @@ export class PaperFiles {
         });
     }
 
+    /* File > Export > Selection as PNG/PDF, and the context menu's copies:
+     * the selected regions of each page, cropped to their boxes with the
+     * frames' padding and a little white.  One selected page writes the path
+     * asked for; a selection on several pages writes `name-pN` beside it. */
+    static selection(form, path, kind) {
+        if (!form.file.document)
+            return;
+        form.flushEdits();
+        const indices = form.selectedIndices();
+        if (!indices.length) {
+            form.Status.Text = Locale.Text("Select a region to export");
+            return;
+        }
+        form.recalculate();
+        form.whenCalculated(() => {
+            try {
+                const document = form.file.document;
+                const groups = Pdf.selectionPages(document, indices,
+                                                  document.mathStyles,
+                                                  document.textStyles);
+                if (!groups.length)
+                    throw new Error(Locale.Text("Select a region to export"));
+                const extension = kind === "pdf" ? ".pdf" : ".png";
+                const folder = Path.Parent(path);
+                const stem = Path.Stem(Path.Name(path));
+                const written = [];
+                for (const group of groups) {
+                    const out = groups.length === 1 ? path
+                        : Path.Join(folder, stem + "-p" + group.page + extension);
+                    if (kind === "pdf")
+                        Pdf.writeSelectionPdf(out, document, group, form.engine,
+                                              document.mathStyles, document.textStyles);
+                    else {
+                        const bitmap = Pdf.selectionBitmap(document, group, 2,
+                                                           form.engine,
+                                                           document.mathStyles,
+                                                           document.textStyles);
+                        bitmap.Save(out);
+                    }
+                    written.push(Path.Name(out));
+                }
+                form.Status.Text = groups.length === 1
+                    ? Locale.Text("Wrote the selection to {0}", path)
+                    : Locale.Text("Wrote {0} selection pages: {1}", groups.length,
+                                  written.join(", "));
+            } catch (error) {
+                Message.Error("Could not export the selection: {0}", error.message);
+            }
+        });
+    }
+
+    static selectionPng(form, path) { PaperFiles.selection(form, path, "png"); }
+    static selectionPdf(form, path) { PaperFiles.selection(form, path, "pdf"); }
+
     static openNotation(form) {
         form.newDocument(Document.notation(), "");
         form.Status.Text = Locale.Text("Notation sheet; edit any region to see its linear source");

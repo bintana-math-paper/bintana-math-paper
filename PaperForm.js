@@ -244,7 +244,8 @@ class PaperForm extends Form {
         for (const name of [
             "MnuFileSave", "MnuFileSaveAs", "MnuFileProperties",
             "MnuFileImport", "MnuFilePdf", "MnuFilePrint",
-            "MnuLatex", "MnuMathml", "MnuPng", "MnuFileClose",
+            "MnuLatex", "MnuMathml", "MnuPng",
+            "MnuSelectionPng", "MnuSelectionPdf", "MnuFileClose",
             "MnuEditCut", "MnuEditCopyRegion", "MnuEditCopyImage",
             "MnuEditPaste", "MnuEditDuplicate", "MnuEditDelete",
             "MnuEditCopy", "MnuEditFind", "MnuEditFindNext",
@@ -287,6 +288,18 @@ class PaperForm extends Form {
                 Logger.Warning("math-papper: no menu item " + name);
         }
         PaperSpelling.syncSpellMenu(this);
+        this.updateSelectionCommands();
+    }
+
+    /* The selection export commands follow the selection, not only the
+     * paper: enabled with at least one region selected. */
+    updateSelectionCommands() {
+        const has = !!(this.file && this.file.document &&
+                       this.selectedIndices().length > 0);
+        if (this.MnuSelectionPng)
+            this.MnuSelectionPng.Enabled = has;
+        if (this.MnuSelectionPdf)
+            this.MnuSelectionPdf.Enabled = has;
     }
 
     /* Close paper, and the window goes back to offering the ways in: the
@@ -1302,6 +1315,7 @@ class PaperForm extends Form {
         this.updatePickButton();
         this.updatePalette();
         this.updateFramePanel();
+        this.updateSelectionCommands();
         this.updateStatus();
     }
 
@@ -2000,7 +2014,8 @@ class PaperForm extends Form {
         "MnuCtxArgDel", "MnuCtxBold", "MnuCtxBullets", "MnuCtxColAdd", "MnuCtxColDel",
         "MnuCtxColor", "MnuCtxConvert", "MnuCtxCopy", "MnuCtxCopyLatex", "MnuCtxCopyResult",
         "MnuCtxCrop", "MnuCtxDelete", "MnuCtxDisplay", "MnuCtxDoc", "MnuCtxDuplicate",
-        "MnuCtxEdit", "MnuCtxFacts", "MnuCtxFromLatex", "MnuCtxFromMathml",
+        "MnuCtxEdit", "MnuCtxExportSelectionPdf", "MnuCtxExportSelectionPng",
+        "MnuCtxFacts", "MnuCtxFromLatex", "MnuCtxFromMathml",
         "MnuCtxHighlight", "MnuCtxIntegralX", "MnuCtxIntegralY", "MnuCtxItalic",
         "MnuCtxNoColor", "MnuCtxNoHighlight",
         "MnuCtxNumbers", "MnuCtxPage", "MnuCtxPaste", "MnuCtxPick", "MnuCtxPlot",
@@ -2356,6 +2371,12 @@ class PaperForm extends Form {
     MnuCtxUnprotect_Click() {
         return PaperContext.MnuCtxUnprotect_Click(this);
     }
+    MnuCtxExportSelectionPng_Click() {
+        return PaperContext.MnuCtxExportSelectionPng_Click(this);
+    }
+    MnuCtxExportSelectionPdf_Click() {
+        return PaperContext.MnuCtxExportSelectionPdf_Click(this);
+    }
     MnuCtxSaveSnippet_Click() {
         return PaperContext.MnuCtxSaveSnippet_Click(this);
     }
@@ -2579,6 +2600,40 @@ class PaperForm extends Form {
         Dialog.SaveFile("Export the page as PNG",
                         { Name: name, Filters: [["PNG images", "*.png"]] },
                         (path) => this.png(path, page));
+    }
+
+    MnuSelectionPng_Click() {
+        if (!this.file.document)
+            return;
+        if (!this.selectedIndices().length) {
+            this.Status.Text = Locale.Text("Select a region to export");
+            return;
+        }
+        const name = (this.file.path ? Path.Stem(this.file.path) : "paper") + "-selection.png";
+        Dialog.SaveFile("Export the selection as PNG",
+                        { Name: name, Filters: [["PNG images", "*.png"]] },
+                        (path) => this.exportSelectionPng(path));
+    }
+
+    MnuSelectionPdf_Click() {
+        if (!this.file.document)
+            return;
+        if (!this.selectedIndices().length) {
+            this.Status.Text = Locale.Text("Select a region to export");
+            return;
+        }
+        const name = (this.file.path ? Path.Stem(this.file.path) : "paper") + "-selection.pdf";
+        Dialog.SaveFile("Export the selection as PDF",
+                        { Name: name, Filters: [["PDF", "*.pdf"]] },
+                        (path) => this.exportSelectionPdf(path));
+    }
+
+    exportSelectionPng(path) {
+        return PaperFiles.selectionPng(this, path);
+    }
+
+    exportSelectionPdf(path) {
+        return PaperFiles.selectionPdf(this, path);
     }
 
     BtnMath_Click() { this.addRegion("math"); }

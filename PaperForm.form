@@ -1247,6 +1247,14 @@
             {
               "name": "MnuPng",
               "text": "PNG of this page…"
+            },
+            {
+              "name": "MnuSelectionPng",
+              "text": "Selection as PNG…"
+            },
+            {
+              "name": "MnuSelectionPdf",
+              "text": "Selection as PDF…"
             }
           ]
         },

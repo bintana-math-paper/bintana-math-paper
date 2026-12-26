@@ -315,7 +315,13 @@ that copy after a crash; `save` and a clean close remove it.
 Export), drawn with `Drawing.ToBitmap` when the runtime has it.
 `Pdf.regionBitmap` is one region instead — a graph, text, formula, table,
 matrix or solve/ODE block — and `Edit > Copy the region as an image` puts
-its PNG on the clipboard.
+its PNG on the clipboard.  `Pdf.selectionPages` groups selected regions by
+page with the union of their measured boxes (frames' padding and stroke
+included) plus 4 points of white; `Pdf.selectionBitmap` and
+`Pdf.writeSelectionPdf` draw one group as PNG (144 dpi) or a one-page vector
+PDF, without page chrome, outline or links.  The window's File > Export and
+context menu crop a selection that way and write `name-pN` when the
+selection spans pages.
 
 `Pdf.pageMap` is now the **old flow's** layout: it computes the page, y and
 `startsPage` of every region from natural heights, and `Document.placeFlow`

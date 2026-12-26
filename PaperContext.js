@@ -29,6 +29,13 @@ export class PaperContext {
             if (region.result || region.latex)
                 items.push({ name: "MnuCtxCopyResult", text: Locale.Text("Copy result") });
             items.push({ name: "MnuCtxCopy", text: Locale.Text("Copy this region") });
+            if (form.selectedIndices().length) {
+                items.push({ separator: true });
+                items.push({ name: "MnuCtxExportSelectionPng",
+                             text: Locale.Text("Export selection as PNG…") });
+                items.push({ name: "MnuCtxExportSelectionPdf",
+                             text: Locale.Text("Export selection as PDF…") });
+            }
         } else {
             const text = region.type === "text";
             const math = region.type === "math";
@@ -262,6 +269,13 @@ export class PaperContext {
                          children: regionMenu });
 
             items.push({ separator: true });
+            if (form.selectedIndices().length) {
+                items.push({ name: "MnuCtxExportSelectionPng",
+                             text: Locale.Text("Export selection as PNG…") });
+                items.push({ name: "MnuCtxExportSelectionPdf",
+                             text: Locale.Text("Export selection as PDF…") });
+                items.push({ separator: true });
+            }
             items.push({ name: "MnuCtxCopy", text: Locale.Text("Copy this region") });
             items.push({ name: "MnuCtxDuplicate", text: Locale.Text("Duplicate") });
             items.push({ name: "MnuCtxDelete", text: Locale.Text("Delete") });
@@ -1272,6 +1286,16 @@ export class PaperContext {
     static MnuCtxRegionsBottom_Click(form) { form.alignRegions("bottom"); }
     static MnuCtxDistributeH_Click(form) { form.distributeRegions("x"); }
     static MnuCtxDistributeV_Click(form) { form.distributeRegions("y"); }
+    static MnuCtxExportSelectionPng_Click(form) {
+        if (form.MnuSelectionPng_Click)
+            return form.MnuSelectionPng_Click();
+    }
+
+    static MnuCtxExportSelectionPdf_Click(form) {
+        if (form.MnuSelectionPdf_Click)
+            return form.MnuSelectionPdf_Click();
+    }
+
     static MnuCtxCopy_Click(form) {
         if (form.pageSelection >= 0 &&
             form.pageSelection < form.views.count)

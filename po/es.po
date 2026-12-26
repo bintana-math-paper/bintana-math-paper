@@ -8938,3 +8938,33 @@ msgstr "un eje x logarítmico necesita datos positivos"
 
 msgid "a field needs linear axes"
 msgstr "un campo necesita ejes lineales"
+
+msgid "Select a region to export"
+msgstr "Seleccione una región para exportar"
+
+msgid "Wrote the selection to {0}"
+msgstr "Se exportó la selección a {0}"
+
+msgid "Wrote {0} selection pages: {1}"
+msgstr "Se exportaron {0} páginas de selección: {1}"
+
+msgid "Could not export the selection: {0}"
+msgstr "No se pudo exportar la selección: {0}"
+
+msgid "Export selection as PNG…"
+msgstr "Exportar selección como PNG…"
+
+msgid "Export selection as PDF…"
+msgstr "Exportar selección como PDF…"
+
+msgid "Selection as PNG…"
+msgstr "Selección como PNG…"
+
+msgid "Selection as PDF…"
+msgstr "Selección como PDF…"
+
+msgid "Export the selection as PNG"
+msgstr "Exportar la selección como PNG"
+
+msgid "Export the selection as PDF"
+msgstr "Exportar la selección como PDF"

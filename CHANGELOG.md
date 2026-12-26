@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Export the selection as PNG or PDF.** File > Export and the region's
+  context menu crop the selected regions to their measured boxes (frames and
+  padding included) with 4 points of white: PNG at 144 dpi or a one-page
+  vector PDF.  A selection on one page writes the file asked for; across
+  pages it writes `name-pN` beside it, without changing the paper.  The
+  context and File items follow the selection (`updateSelectionCommands`),
+  and `Pdf.selectionPages`/`selectionBitmap`/`writeSelectionPdf` are covered
+  by `testSelectionExport` and the `selectionExport` UI phase.
 - **Logarithmic axes in 2D plots.** A plot's settings have **log x** and
   **log y** (both for log-log); bounds and data must be positive, equal units
   is refused and a field says it needs linear axes.  The grid marks powers of

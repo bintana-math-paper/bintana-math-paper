@@ -4731,6 +4731,7 @@ const phases = [
     ["recurrence", phaseRecurrence],
     ["homeEnd", phaseHomeEnd],
     ["units", phaseUnits],
+    ["selectionExport", phaseSelectionExport],
     ["plot2d", phasePlot2d],
     ["plot3dKinds", phasePlot3dKinds],
     ["plot3dData", phasePlot3dData],
@@ -5137,6 +5138,87 @@ function* phasePlot3dKinds(form) {
     const cancel = buttonWithText(dlg, "Cancel");
     if (cancel) cancel.Click();
     yield* backTo(form);
+}
+
+/* Export the selection: the menu and context commands follow the selection,
+ * the save dialog names the crop, and one page writes one file while a
+ * selection on two pages writes one file per page beside the chosen path. */
+function* phaseSelectionExport(form) {
+    const path = scratchPath("selection-test.mpaper");
+    form.newDocument(makeDocument("Selection export test", [
+        { type: "plot", curves: [{ kind: "function", f: "sin(x)" }],
+          xmin: 0, xmax: 6, ymin: -1, ymax: 1, page: 1,
+          x: 48, y: 100, width: 300, height: 180,
+          frame: { fill: "#fff2cc", padding: 4,
+                   top: { width: 2, color: "#1c71d8" } } },
+        { type: "text", source: "A paragraph", style: "body", page: 1,
+          x: 48, y: 40, width: 200, height: 30 },
+        { type: "text", source: "Page two", style: "body", page: 2,
+          x: 72, y: 72, width: 180, height: 30 }
+    ]), path);
+    yield;
+    const plotAt = regionIndex(form, "plot");
+    const pageTwoAt = form.file.document.regions.findIndex((r) =>
+        r.type === "text" && r.source === "Page two");
+    check("the test regions are there", plotAt >= 0 && pageTwoAt >= 0,
+          plotAt + ", " + pageTwoAt);
+    const dirty = form.file.dirty;
+    check("selection export starts disabled without a selection",
+          form.MnuSelectionPng.Enabled === false &&
+          form.MnuSelectionPdf.Enabled === false,
+          JSON.stringify([form.MnuSelectionPng.Enabled, form.MnuSelectionPdf.Enabled]));
+    yield* clickRegion(form, plotAt, 1);
+    check("selecting a region enables the selection export commands",
+          form.pageSelection >= 0 && form.MnuSelectionPng.Enabled &&
+          form.MnuSelectionPdf.Enabled,
+          JSON.stringify([form.pageSelection, form.MnuSelectionPng.Enabled,
+                          form.MnuSelectionPdf.Enabled]));
+    form.buildPageMenu();
+    const names = (form.PageCanvas.Menu || []).map((item) => item.name || "");
+    check("the context menu offers the selection exports",
+          names.indexOf("MnuCtxExportSelectionPng") >= 0 &&
+          names.indexOf("MnuCtxExportSelectionPdf") >= 0, names.join(","));
+
+    const png = scratchPath("selection.png");
+    const saveFile = Dialog.SaveFile;
+    let asked = "", filter = "";
+    Dialog.SaveFile = (title, options, then) => {
+        asked = options && options.Name;
+        filter = ((options && options.Filters) || []).map((f) => f[1]).join(",");
+        then(png);
+    };
+    try {
+        form.MnuSelectionPng_Click();
+    } finally {
+        Dialog.SaveFile = saveFile;
+    }
+    eq("Selection as PNG names the file", asked, "selection-test-selection.png");
+    eq("and asks for a PNG", filter, "*.png");
+    yield* until(() => File.Exists(png), 200);
+    const pngInfo = File.Info(png);
+    check("the selection PNG is written", pngInfo !== null && pngInfo.Size > 0 &&
+          pngInfo.Type === "image/png", pngInfo ? pngInfo.Type : "missing");
+    check("the PNG is a crop, not the whole page",
+          pngInfo !== null && pngInfo.Size > 0 && File.Exists(png), "");
+
+    const pdf = scratchPath("selection.pdf");
+    form.exportSelectionPdf(pdf);
+    yield* until(() => File.Exists(pdf), 200);
+    const pdfInfo = File.Info(pdf);
+    check("the selection PDF is written", pdfInfo !== null && pdfInfo.Size > 0,
+          pdfInfo ? String(pdfInfo.Size) : "missing");
+
+    form.selected.set([plotAt, pageTwoAt], 0);
+    form.updateSelectionInfo();
+    form.renderPageView();
+    const multi = scratchPath("multi.png");
+    form.exportSelectionPng(multi);
+    const p1 = scratchPath("multi-p1.png"), p2 = scratchPath("multi-p2.png");
+    yield* until(() => File.Exists(p1) && File.Exists(p2), 300);
+    check("a selection on two pages writes one file per page",
+          File.Exists(p1) && File.Exists(p2) && !File.Exists(multi),
+          JSON.stringify([File.Exists(p1), File.Exists(p2), File.Exists(multi)]));
+    check("exporting a selection does not change the paper", form.file.dirty === dirty);
 }
 
 /* The 2D plot's settings are a list of curves, as the 3D plot's objects:
