@@ -17,7 +17,10 @@
   only), with a result shaped like `c`.  The catalogue, palette group,
   Spanish catalogue (`3,101` entries), README and docs cover them;
   `testOptimize` and `testLinprog` evaluate values, units, errors, document
-  round trips and PDF output.
+  round trips and PDF output.  `examples/optimization.mpaper` puts a tank
+  with units, maximum power transfer and a linear-programming production
+  mix with its shadow price beside a power curve; `testOptimizationExample`
+  covers every formula and the PDF.
 - **Controls on the sheet.** **Insert > Control…** or a scalar math
   definition's context menu **Add control…** links a **slider**, **stepper**
   or **check** to a scalar definition (`mass := 2 kg`).  The value stays in

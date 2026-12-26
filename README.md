@@ -117,7 +117,10 @@ English.
   the Stefan–Boltzmann law and the Rayleigh–Jeans and Wien limits -- in
   four figures; `loan-cost.mpaper` follows one loan -- its monthly payment,
   the principal and interest shares, and the price of terms and rates -- with
-  a doughnut chart, two bar charts and a budget solve block.
+  a doughnut chart, two bar charts and a budget solve block;
+  `optimization.mpaper` solves three design and planning problems -- a steel
+  tank minimized with units, a matched load maximized on a power curve and a
+  production mix with `linprog` and its shadow price.
 - A **sidebar with four tabs**: *Math*, *Pages*, *Properties* and *Watch*.
   *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Multivariable, Matrix, Functions,

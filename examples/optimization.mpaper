@@ -1,0 +1,216 @@
+{
+  "format": "bintana-mathpaper/1",
+  "title": "Making the best choice",
+  "author": "Bintana Math Papper",
+  "subject": "Optimization: a light steel tank with units, maximum power transfer and a linear programming production mix",
+  "keywords": "optimization, minimize, maximize, linprog, unit optimization, constraints, power transfer, linear programming",
+  "precision": 8,
+  "header": {
+    "enabled": true,
+    "text": "{title}",
+    "align": "right"
+  },
+  "footer": {
+    "enabled": true,
+    "text": "Page {page} of {pages}",
+    "align": "center"
+  },
+  "regions": [
+    {
+      "type": "text",
+      "source": "Making the best choice",
+      "style": "title"
+    },
+    {
+      "type": "text",
+      "source": "A formula answers *what is*. Optimization answers *what should be*: which size, which resistance, which mix of products. Three everyday decisions follow — a closed steel tank, a load resistor and a workshop's week — each solved from its own constraints, with units carried throughout.",
+      "rich": true
+    },
+    {
+      "type": "text",
+      "source": "1. The lightest closed steel tank",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "A closed cylindrical tank must hold 10 m³. With radius `r` and height `h`, its steel area is `A(r, h) = 2πr² + 2πrh` and its capacity is `πr²h`. The variables are declared in metres with `to`, and `minimize` searches both under the capacity and minimum-size constraints. The calculus agrees: the minimum has `h = 2r`.",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "volume := 10 m^3"
+    },
+    {
+      "type": "math",
+      "source": "steel(r, h) := 2*pi*r^2 + 2*pi*r*h"
+    },
+    {
+      "type": "math",
+      "source": "capacity(r, h) := pi*r^2*h"
+    },
+    {
+      "type": "math",
+      "source": "r_best, h_best := minimize(steel(r, h), [r to m, h to m], capacity(r, h) >= volume, r >= 0.1 m, h >= 0.1 m)"
+    },
+    {
+      "type": "math",
+      "source": "r_best ="
+    },
+    {
+      "type": "math",
+      "source": "h_best ="
+    },
+    {
+      "type": "math",
+      "source": "steel(r_best, h_best) ="
+    },
+    {
+      "type": "math",
+      "source": "r_exact := root(volume/(2*pi), 3)"
+    },
+    {
+      "type": "math",
+      "source": "h_exact := 2*r_exact"
+    },
+    {
+      "type": "math",
+      "source": "r_exact ="
+    },
+    {
+      "type": "math",
+      "source": "h_exact ="
+    },
+    {
+      "type": "math",
+      "source": "steel(r_exact, h_exact) ="
+    },
+    {
+      "type": "text",
+      "source": "2. Maximum power transfer",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "A 12 V source with 2 Ω internal resistance feeds a load of resistance `R`. Its power is `P(R) = E²R / (R + r)²`. Maximizing `P` over `R` in ohms, with `0.1 Ω ≤ R ≤ 20 Ω`, finds the classic matched load: `R = r = 2 Ω`, where the power reaches 18 W. The curve below peaks at that resistance.",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "voltage := 12 V"
+    },
+    {
+      "type": "math",
+      "source": "internal := 2 Ω"
+    },
+    {
+      "type": "math",
+      "source": "power(R) := voltage^2*R/(R + internal)^2"
+    },
+    {
+      "type": "math",
+      "source": "load := maximize(power(R), R to Ω, R >= 0.1 Ω, R <= 20 Ω)"
+    },
+    {
+      "type": "math",
+      "source": "load ="
+    },
+    {
+      "type": "math",
+      "source": "power(load) ="
+    },
+    {
+      "type": "plot",
+      "xmin": 0.1,
+      "xmax": 10,
+      "xlabel": "load resistance R [Ω]",
+      "ylabel": "power [W]",
+      "height": 210,
+      "curves": [
+        {
+          "kind": "function",
+          "f": "144*x/(x + 2)^2",
+          "name": "P(R) = E²R/(R + r)²"
+        }
+      ]
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "text",
+      "source": "3. The workshop's best mix",
+      "style": "heading"
+    },
+    {
+      "type": "text",
+      "source": "A workshop makes two products. Each unit of A earns 40 and each unit of B earns 30. Three resources bound the week: machining `2a + b ≤ 16` hours, assembly `a + b ≤ 10` hours and material `a + 2b ≤ 18` units. `linprog` takes the negated profit vector (it minimizes), the constraint matrix and its right-hand side; variables are nonnegative by default. It returns the plan `[6, 4]`, earning 360. Machining and assembly are tight; four units of material remain unused.",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "profit := [40, 30]"
+    },
+    {
+      "type": "math",
+      "source": "use := [2, 1; 1, 1; 1, 2]"
+    },
+    {
+      "type": "math",
+      "source": "hours := [16, 10, 18]"
+    },
+    {
+      "type": "math",
+      "source": "plan := linprog(-profit, use, hours)"
+    },
+    {
+      "type": "math",
+      "source": "plan ="
+    },
+    {
+      "type": "math",
+      "source": "profit_plan := 40*plan[1] + 30*plan[2]"
+    },
+    {
+      "type": "math",
+      "source": "profit_plan ="
+    },
+    {
+      "type": "math",
+      "source": "2*plan[1] + plan[2] ="
+    },
+    {
+      "type": "math",
+      "source": "plan[1] + plan[2] ="
+    },
+    {
+      "type": "math",
+      "source": "plan[1] + 2*plan[2] ="
+    },
+    {
+      "type": "text",
+      "source": "One more assembly hour (`hours = [16, 11, 18]`) moves the plan to `[5, 6]` and the profit to 380. An extra assembly hour is worth 20 here, while the spare material is slack.",
+      "rich": true
+    },
+    {
+      "type": "math",
+      "source": "more := linprog(-profit, use, [16, 11, 18])"
+    },
+    {
+      "type": "math",
+      "source": "more ="
+    },
+    {
+      "type": "math",
+      "source": "profit_more := 40*more[1] + 30*more[2]"
+    },
+    {
+      "type": "math",
+      "source": "profit_more ="
+    },
+    {
+      "type": "text",
+      "source": "Each result is recomputed from its source when a number changes. The nonlinear searches are deterministic and local, so a different starting guess (`[1 m, 2 m]` as the last argument) can start them from another point; the linear program is exact.",
+      "rich": true
+    }
+  ]
+}

@@ -1792,6 +1792,49 @@ class MathPaperTest extends Test {
         File.Delete(pdf);
     }
 
+    /* examples/optimization.mpaper: a closed tank minimized with units, a
+     * matched load maximized with bounds and a production mix solved by
+     * linprog, with its sensitivity and a power curve. */
+    testOptimizationExample() {
+        const dir = Path.Join(Application.Directory, "..", "examples");
+        const document = Document.parse(File.Load(Path.Join(dir, "optimization.mpaper")));
+        this.engine.evaluateDocument(document);
+        const math = document.regions.filter((r) => r.type === "math");
+        this.Check(math.length >= 25, String(math.length));
+        for (const region of math)
+            this.Eq(region.error, "", region.source);
+        const result = (source) => {
+            const region = math.find((m) => m.source === source);
+            return String(region ? region.result : "");
+        };
+        const at = (source) => Number(result(source).replace("−", "-").split(" ")[0]);
+        this.Check(Math.abs(at("r_best =") - 1.1675443) < 1e-5, result("r_best ="));
+        this.Check(Math.abs(at("h_best =") - 2.3350886) < 1e-5, result("h_best ="));
+        this.Check(Math.abs(at("steel(r_best, h_best) =") - 25.694956) < 1e-4,
+                   result("steel(r_best, h_best) ="));
+        this.Eq(result("r_exact ="), result("r_best ="));
+        this.Check(Math.abs(at("load =") - 2) < 1e-5, result("load ="));
+        this.Check(Math.abs(at("power(load) =") - 18) < 1e-4, result("power(load) ="));
+        this.Eq(result("plan ="), "[6  4]");
+        this.Check(Math.abs(at("profit_plan =") - 360) < 1e-4, result("profit_plan ="));
+        this.Eq(result("2*plan[1] + plan[2] ="), "16");
+        this.Eq(result("plan[1] + plan[2] ="), "10");
+        this.Eq(result("plan[1] + 2*plan[2] ="), "14");
+        this.Eq(result("more ="), "[5  6]");
+        this.Check(Math.abs(at("profit_more =") - 380) < 1e-4, result("profit_more ="));
+        const plots = document.regions.filter((r) => r.type === "plot");
+        this.Eq(plots.length, 1);
+        const layout = Plane.layout(480, 300, this.engine, plots[0].curves,
+                                    plots[0].xmin, plots[0].xmax, "x", "y",
+                                    Plot.regionOptions(plots[0]));
+        this.Eq(layout.errors.join("; "), "");
+        const pdf = Path.Join(Application.CacheDirectory, "math-optimization-example.pdf");
+        const pages = Pdf.write(pdf, document, this.engine);
+        this.Check(pages >= 2, "the optimization example exports pages: " + pages);
+        this.Check(File.Info(pdf).Size > 1000, "the optimization example PDF has content");
+        File.Delete(pdf);
+    }
+
     /* examples/robot-arm.mpaper: a magazine-style tutorial whose figures are
      * plots of the paper's own numbers; every formula evaluates, the two
      * postures reach the target, and every figure draws. */

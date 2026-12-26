@@ -44,7 +44,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (316 tests).
+- a widget-free `lib/mathpaper` with a console test suite (317 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -838,7 +838,10 @@ selected, like an inserted derivation.
   constraints (`Optimize.js`); a deterministic multi-start augmented
   Lagrangian with BFGS is polished by a Newton KKT step on an independent
   active set, and `linprog(c, A, b, Aeq, beq, lb, ub)` is a two-phase
-  simplex with Bland's rule.  `testOptimize` and `testLinprog` cover it.
+  simplex with Bland's rule.  `examples/optimization.mpaper` puts a tank,
+  matched-load power with its curve and a production mix with its shadow
+  price; `testOptimize`, `testLinprog` and `testOptimizationExample` cover
+  the contract.
 
 ### 7. Ranges and indices (done)
 
