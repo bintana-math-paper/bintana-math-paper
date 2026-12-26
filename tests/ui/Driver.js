@@ -6565,6 +6565,9 @@ function* phaseLanguage(form) {
        Catalog.units.find((unit) => unit.symbol === "km").name, "kilómetro");
     eq("unit hover help is translated", Catalog.help("m"), "metro · Longitud");
     eq("a fit's refusal is translated", Data.nonlinearProblem([], "power").indexOf("potencia") >= 0, true);
+    eq("the Brent catalog entry is translated",
+       Catalog.functions.find((fn) => fn.name === "brent").description,
+       "Búsqueda de raíces de Brent con tabla de iteraciones");
     let division = "";
     try {
         Numeric.evaluate(MathAst.parse("1/0"));

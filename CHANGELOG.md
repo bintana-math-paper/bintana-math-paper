@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Explicit numerical methods in the worked layer.**  `brent(f, a, b, n, x)`
+  is Brent's bracketed root finder (inverse quadratic interpolation and
+  secant safeguarded by bisection), `broyden([f, g, ...], [x, y, ...],
+  [a, b, ...], n)` solves a square system from a finite-difference initial
+  Jacobian with rank-one updates, and `neldermead(f, [x, y, ...], [a, b,
+  ...], n)` minimizes a scalar function of several variables by a (n+1)
+  simplex.  Each returns its value or vector, checks the result with
+  numbers and shows its iteration table in Show steps, with a formula
+  card, Catalog entry, palette button and Spanish description.
+  `testExplicitNumericalMethods`, `testStudentSteps`,
+  `testWorkedOperations` and `testCatalog` cover them; the Spanish
+  catalogue has 3,120 entries.
 - **Broken links are warnings.** `Document.linkProblems` checks every text
   region's links without changing the paper: an internal `#tag`, heading or
   `#page:N` that does not resolve, a relative `.mpaper` not beside the

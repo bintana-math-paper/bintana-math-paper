@@ -9416,3 +9416,21 @@ msgstr "el enlace {0} no tiene una región etiquetada ni un título en {1}"
 
 msgid "link {0} is not a web, mail, tag or paper address"
 msgstr "el enlace {0} no es una dirección web, de correo, una etiqueta ni un papel"
+
+msgid "Brent root finding with an iteration table"
+msgstr "Búsqueda de raíces de Brent con tabla de iteraciones"
+
+msgid "Broyden root finding for a square system with an iteration table"
+msgstr "Búsqueda de raíces de Broyden para un sistema cuadrado con tabla de iteraciones"
+
+msgid "Nelder-Mead simplex minimization with an iteration table"
+msgstr "Minimización por simplex de Nelder-Mead con tabla de iteraciones"
+
+msgid "Brent's method"
+msgstr "Método de Brent"
+
+msgid "Broyden's method"
+msgstr "Método de Broyden"
+
+msgid "Nelder-Mead minimization"
+msgstr "Minimización de Nelder-Mead"

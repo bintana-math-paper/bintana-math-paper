@@ -44,7 +44,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (320 tests).
+- a widget-free `lib/mathpaper` with a console test suite (321 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -704,7 +704,7 @@ selected, like an inserted derivation.
   `/` splits at the caret, Backspace selects an operator for replacement, `'`
   wraps in parentheses, `\` in a square root, and a group's parentheses go
   as a pair.  `tests/editing.sh` types these cases and checks the document.
-- Done: a Spanish UI catalogue (`po/es.po`, 3,114 entries and 32
+- Done: a Spanish UI catalogue (`po/es.po`, 3,120 entries and 32
   plurals) translates every declared form, menu, dialog, shortcut, context
   menu, dynamic status, JS-built label, function/unit catalog, palette,
   data/plot/matrix summary, Engine/Numeric/Units diagnostic and the
@@ -852,6 +852,14 @@ selected, like an inserted derivation.
   matched-load power with its curve and a production mix with its shadow
   price; `testOptimize`, `testLinprog` and `testOptimizationExample` cover
   the contract.
+- Done: explicit numerical methods in the worked layer: `brent`
+  (inverse quadratic/secant safeguarded by bisection in a bracket),
+  `broyden([f, g, ...], [x, y, ...], [a, b, ...], n)` (square system,
+  finite-difference initial Jacobian plus rank-one updates) and
+  `neldermead(f, [x, y, ...], [a, b, ...], n)` (simplex minimization),
+  each with a Show steps iteration table, formula card, Catalog entry,
+  palette button and Spanish description; `testExplicitNumericalMethods`,
+  `testStudentSteps` and `testWorkedOperations` cover them.
 
 ### 7. Ranges and indices (done)
 

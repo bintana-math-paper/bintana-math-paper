@@ -1023,8 +1023,9 @@ class MathPaperTest extends Test {
                    "fpdf,fcdf,fquantile",
                    "the statistics topic lists its operations");
         this.Check(Worked.topics.numerical.operations.join(",") ===
-                   "trapezoid,simpson,richardson,adaptive,bisection,newton," +
-                   "secant,interpolate,euler,heun,rungekutta,cubicspline",
+                   "trapezoid,simpson,richardson,adaptive,bisection,brent," +
+                   "newton,secant,broyden,neldermead,interpolate,euler,heun," +
+                   "rungekutta,cubicspline",
                    "the numerical topic lists its operations");
         if (!Symbolic.Available) {
             this.Check(true, "no GiAC");
@@ -13938,8 +13939,11 @@ class MathPaperTest extends Test {
             "binomialcdf(2, 5, 0.3)",
             "normalquantile(0.975)",
             "bisection(x^2 - 2, 1, 2, 10)",
+            "brent(x^2 - 2, 1, 2, 10)",
             "newton(x^2 - 2, 2, 5)",
             "secant(x^2 - 2, 1, 2, 6)",
+            "broyden([x^2 + y^2 - 4, x - y], [x, y], [2, 1], 10)",
+            "neldermead((x - 1)^2 + (y - 2)^2, [x, y], [0, 0], 80)",
             "interpolate([0, 1; 1, 3; 2, 7], 3)",
             "euler(y, 0, 1, 1, 2)",
             "rungekutta(y, 0, 1, 1, 1)",
@@ -14191,6 +14195,13 @@ class MathPaperTest extends Test {
             ["newton(x^2 - 2, 2, 5) =", "1.414213562", ""],
             ["newton(x^2 - 2, 0, 3) =", null, "derivative is 0"],
             ["secant(x^2 - 2, 1, 2, 6) =", "1.414213562", ""],
+            ["brent(x^2 - 2, 1, 2, 10) =", "1.414213562", ""],
+            ["brent(x^2 - 2, 1, 2, 10, x) =", "1.414213562", ""],
+            ["brent(x^2 - 2, 2, 3, 5) =", null, "opposite signs"],
+            ["broyden([x^2 + y^2 - 4, x - y], [x, y], [2, 1], 10) =", "1.414213562", ""],
+            ["broyden([x - 1, x - 1], [x, y], [2, 2], 3) =", null, "singular"],
+            ["neldermead((x - 1)^2 + (y - 2)^2, [x, y], [0, 0], 80) =", "1  2", ""],
+            ["neldermead((x - 1)^2, [x], [0, 0], 10) =", null, "one number per variable"],
             ["interpolate([0, 1; 1, 3; 2, 7], 3) =", "13", ""],
             ["interpolate([0, 1; 1, 3; 2, 7], t) =", "t² + t + 1", ""],
             ["interpolate([0, 1; 0, 2], 1) =", null, "distinct"],
@@ -14256,8 +14267,9 @@ class MathPaperTest extends Test {
                             "bylaplacetransform", "byseries", "reduceorder",
                             "covariance", "skewness", "kurtosis", "quartile",
                             "percentile", "mode", "binomialcdf", "normalquantile",
-                            "bisection", "newton", "secant", "interpolate",
-                            "euler", "rungekutta", "lu", "qr",
+                            "bisection", "brent", "newton", "secant", "broyden",
+                            "neldermead", "interpolate", "euler", "rungekutta",
+                            "lu", "qr",
                             "binomialquantile", "studenttpdf", "studenttcdf",
                             "studenttquantile", "chisquarepdf", "chisquarecdf",
                             "chisquarequantile", "frequencytable", "ztest",
@@ -14273,6 +14285,40 @@ class MathPaperTest extends Test {
             this.Check(!!(card && card.title && card.formula),
                        "formula card " + name);
         }
+    }
+
+    /* Brent, Broyden and Nelder-Mead: explicit iteration tables with the
+     * values they report, and their refusal for a bad bracket, a singular
+     * Jacobian and a mismatched vector. */
+    testExplicitNumericalMethods() {
+        if (!Symbolic.Available) {
+            this.Check(true, "no GiAC");
+            return;
+        }
+        const b = Worked.steps("brent(x^2 - 2, 1, 2, 10)");
+        this.Check(b && b.ok, "Brent has steps");
+        this.Check(b.steps.some((step) => step.title === "Iteration table" &&
+                                 step.math.indexOf("[") === 0),
+                   "Brent has an iteration table");
+        const br = Worked.steps("broyden([x^2 + y^2 - 4, x - y], [x, y], [2, 1], 10)");
+        this.Check(br && br.ok, "Broyden has steps");
+        this.Check(br.steps.some((step) => step.title === "Initial Jacobian") &&
+                   br.steps.some((step) => step.title === "Iteration table"),
+                   "Broyden shows its Jacobian and iteration table");
+        const nm = Worked.steps("neldermead((x - 1)^2 + (y - 2)^2, [x, y], [0, 0], 80)");
+        this.Check(nm && nm.ok, "Nelder-Mead has steps");
+        this.Check(nm.steps.some((step) => step.title === "Iteration table"),
+                   "Nelder-Mead has an iteration table");
+        this.Eq(StepSource.formulaCard("brent(x^2 - 2, 1, 2, 10)").title,
+                "Brent's method");
+        this.Eq(StepSource.formulaCard("broyden([f, g], [x, y], [1, 1], 5)").title,
+                "Broyden's method");
+        this.Eq(StepSource.formulaCard("neldermead(f, [x, y], [1, 1], 50)").title,
+                "Nelder-Mead simplex");
+        this.Check(Worked.handles("brent(x^2 - 2, 1, 2, 10)") &&
+                   Worked.handles("broyden([x, y], [x, y], [1, 1], 5)") &&
+                   Worked.handles("neldermead(x^2 + y^2, [x, y], [1, 1], 20)"),
+                   "the worked layer handles the three methods");
     }
 
     /* Multiple assignment from a nested result: P, L, U := lu(A) and

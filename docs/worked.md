@@ -193,7 +193,8 @@ answer, a formula card (`Worked.formulaCard`, or `StepSource.formulaCard` for
 | Curve fitting | `polyfit`, `expfit`, `powerfit`, `logisticfit`, `regress` | yes | yes |
 | Curve fitting | the same with `c`, `stat` and `band` | yes | yes |
 | Numerical | `trapezoid`, `simpson`, `richardson`, `adaptive` | yes | yes |
-| Numerical | `bisection`, `newton`, `secant` | yes | yes |
+| Numerical | `bisection`, `brent`, `newton`, `secant` | yes | yes |
+| Numerical | `broyden`, `neldermead` | yes | yes |
 | Numerical | `interpolate`, `cubicspline` | yes | yes |
 | Numerical | `euler`, `heun`, `rungekutta` | yes | yes |
 
@@ -215,9 +216,15 @@ Multiple assignment `P, L, U := lu(A)` and `Q, R := qr(B)` binds each matrix
 to a name for later formulas.
 
 The numerical operations return their final number and include the iteration
-table in Show steps: `bisection`, `newton` and `secant` for roots,
+table in Show steps: `bisection`, `brent`, `newton` and `secant` for scalar
+roots; `broyden([f, g, ...], [x, y, ...], [a, b, ...], n)` for a square
+system with an initial finite-difference Jacobian and rank-one updates, its
+answer `[x, y]`; `neldermead(f, [x, y, ...], [a, b, ...], n)` for the best
+simplex point of a scalar multivariate function, its answer `[x, y]`;
 `interpolate` for Lagrange interpolation (a value or a polynomial in a
-symbol), and `euler` and `rungekutta` for `y' = f(x, y)`.  The ODE operations
+symbol); and `euler` and `rungekutta` for `y' = f(x, y)`.  Brent's method
+safeguards inverse quadratic interpolation and the secant step with bisection
+in a sign-changing bracket.  The ODE operations
 cover first-order separable and linear equations,
 constant-coefficient second-order equations (homogeneous, undetermined
 coefficients and variation of parameters), Cauchy-Euler equations, Laplace

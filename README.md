@@ -216,7 +216,10 @@ English.
   steps explains that subexpression (noted above the steps), skipping the
   whole region's answer comparison; a collapsed selection keeps the region.
   A parameter that is only added or multiplied, or a name the paper defines,
-  is not a condition.  **Insert
+  is not a condition.  The worked numerical methods also include
+  `brent(f, a, b, n, x)`, `broyden([f, g, ...], [x, y, ...], [a, b, ...], n)`
+  and `neldermead(f, [x, y, ...], [a, b, ...], n)`, each with its iteration
+  table in Show steps.  **Insert
   in the paper** places the derivation under the formula it explains -- each
   rule's name as text and its formula as math -- moving what follows down,
   or at the end of the paper when that page has no room; either way they are
