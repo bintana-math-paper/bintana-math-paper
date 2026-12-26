@@ -12695,6 +12695,111 @@ class MathPaperTest extends Test {
         File.Delete(pdf);
     }
 
+    /* Bar and pie/doughnut charts: data, labels, hole, horizontal bars,
+     * errors for a mismatch or a negative pie slice, drawing and exports. */
+    testPlotBarsPie() {
+        const document = this.doc();
+        this.math(document, "v := [3, 1, 2]");
+        this.math(document, "neg := [1, -1]");
+        this.math(document, "zero := [0, 0]");
+        document.regions.push({
+            type: "plot", page: 1, x: 48, y: 100, width: 360, height: 220,
+            curves: [{ kind: "bar", data: "v", labels: ["A", "B", "C"],
+                       horizontal: true }], xmin: 0, xmax: 1
+        });
+        document.regions.push({
+            type: "plot", page: 1, x: 48, y: 340, width: 360, height: 220,
+            curves: [{ kind: "pie", data: "v", labels: ["A", "B", "C"],
+                       hole: 0.4 }], xmin: 0, xmax: 1
+        });
+        this.engine.evaluateDocument(document);
+        const parsed = Document.parse(document.toJSON());
+        const barRegion = parsed.regions.find((r) =>
+            r.type === "plot" && r.curves.length && r.curves[0].kind === "bar");
+        const pieRegion = parsed.regions.find((r) =>
+            r.type === "plot" && r.curves.length && r.curves[0].kind === "pie");
+        const bar = barRegion.curves[0];
+        const pie = pieRegion.curves[0];
+        this.Check(bar.kind === "bar" && bar.data === "v" &&
+                   bar.labels.join(",") === "A,B,C" && bar.horizontal === true,
+                   JSON.stringify(bar));
+        this.Check(pie.kind === "pie" && pie.data === "v" &&
+                   pie.labels.join(",") === "A,B,C" && pie.hole === 0.4,
+                   JSON.stringify(pie));
+        this.Check(Plot.curveValue({ kind: "pie", data: "v", hole: 2 }).hole === undefined,
+                   "a hole over 0.9 is dropped");
+
+        this.Eq(Plot.curveText(bar), "bar(v)");
+        this.Eq(Plot.curveText(pie), "pie(v, 0.4)");
+        this.Eq(JSON.stringify(Plot.curvePieces("bar(v)")),
+                JSON.stringify({ kind: "bar", data: "v" }));
+        this.Eq(JSON.stringify(Plot.curvePieces("pie(v, 0.4)")),
+                JSON.stringify({ kind: "pie", data: "v", hole: 0.4 }));
+        this.Check(Plot.curveProblem(bar) === "" && Plot.curveProblem(pie) === "",
+                   "the curve reader accepts both chart kinds");
+        this.Check(Plot.chartProblem([{ kind: "bar", data: "v" },
+                                      { kind: "function", f: "x" }]).indexOf("mixed") >= 0,
+                   "a chart cannot be mixed with curves");
+        this.Check(Plot.chartProblem([{ kind: "bar", data: "v" },
+                                      { kind: "pie", data: "v" }]).indexOf("one bar or pie") >= 0,
+                   "one chart per plot");
+
+        this.Eq(Plot.chartValues({ kind: "bar", data: "v", labels: ["A", "B", "C"] },
+                                 this.engine).values.join(","), "3,1,2");
+        let message = "";
+        try { Plot.chartValues({ kind: "bar", data: "v", labels: ["A"] }, this.engine); }
+        catch (error) { message = error.message; }
+        this.Check(message.indexOf("values") >= 0 && message.indexOf("labels") >= 0,
+                   "a label count mismatch says both: " + message);
+        message = "";
+        try { Plot.chartValues({ kind: "pie", data: "neg" }, this.engine); }
+        catch (error) { message = error.message; }
+        this.Check(message.indexOf("non-negative") >= 0, "a negative pie slice: " + message);
+        message = "";
+        try { Plot.chartValues({ kind: "pie", data: "zero" }, this.engine); }
+        catch (error) { message = error.message; }
+        this.Check(message.indexOf("positive total") >= 0, "an empty pie: " + message);
+        message = "";
+        try { Plot.chartValues({ kind: "bar", data: "nothingHere" }, this.engine); }
+        catch (error) { message = error.message; }
+        this.Check(message.indexOf("nothingHere") >= 0, "a missing column names it: " + message);
+
+        const barDescription = Plot.description(barRegion).join("\n");
+        this.Check(barDescription.indexOf("bars horizontal") >= 0 &&
+                   barDescription.indexOf("bar labels: A, B, C") >= 0,
+                   barDescription);
+        const pieDescription = Plot.description(pieRegion).join("\n");
+        this.Check(pieDescription.indexOf("pie labels: A, B, C") >= 0 &&
+                   pieDescription.indexOf("pie hole: 40%") >= 0, pieDescription);
+        this.Eq(Plot.heading(barRegion), "bar(v)");
+        this.Check(Latex.region(barRegion).indexOf("bar labels: A, B, C") >= 0 &&
+                   Mathml.region(pieRegion).indexOf("pie hole: 40%") >= 0,
+                   "the exports describe the charts");
+
+        for (const [label, region] of [["bars", barRegion],
+                                       ["pie", pieRegion]]) {
+            const png = Path.Join(Application.CacheDirectory, "math-chart-" + label + ".png");
+            Drawing.Save(png, 360, 220, (p, w, h) =>
+                Plot.draw(p, w, h, this.engine, region.curves, region.xmin, region.xmax,
+                          100, "x", "y", Plot.regionOptions(region)));
+            this.Check(File.Info(png).Size > 0, label + " chart draws a PNG");
+            File.Delete(png);
+        }
+        const bad = Path.Join(Application.CacheDirectory, "math-chart-bad.png");
+        Drawing.Save(bad, 240, 140, (p, w, h) =>
+            Plot.draw(p, w, h, this.engine,
+                      [{ kind: "bar", data: "v", labels: ["A"] }],
+                      0, 1, 20, "x", "y", {}));
+        this.Check(File.Info(bad).Size > 0, "a chart with a label mismatch draws its message");
+        File.Delete(bad);
+
+        const pdf = Path.Join(Application.CacheDirectory, "math-chart-test.pdf");
+        this.Check(Pdf.write(pdf, parsed, this.engine) >= 1,
+                   "the charts write a PDF");
+        this.Check(File.Info(pdf).Size > 0, "the chart PDF is not empty");
+        File.Delete(pdf);
+    }
+
     /* Named snapshot sets are document state: names unique, valid tags,
      * auto only when true, and the field round-trips only when present. */
     testSnapshots() {

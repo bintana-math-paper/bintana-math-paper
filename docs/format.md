@@ -440,9 +440,13 @@ them an array:
 | `box` | `data`, a vector of the paper; `at`, the x it stands at (absent: 1): Tukey's box, whiskers to 1.5 IQR, the values past them as dots |
 | `fit` | `x`, `y`, two vectors of the paper; `model`, `poly` (with `degree` 0–5, absent 1), `exp`, `power` or `logistic`; `band`, `confidence`, `prediction` or `both` (absent: none) -- the fitted curve across the plot and the 95% band shaded |
 | `errorbars` | `x`, `y`, two vectors; `dy`, the error of y, a vector as long or one number; `dx`, the same for x (absent: none) |
+| `bar` | `data`, a vector or column of the paper; `labels`, optional array of strings one per value; `horizontal: true` draws horizontal bars |
+| `pie` | `data`, a vector or column of non-negative values with a positive total; `labels`, optional array of strings one per value; `hole`, 0 to 0.9 for a doughnut (absent: a pie) |
 
 A range runs from its first end to its second, downwards when the first is
-the larger.  The functions alone are drawn by their samples; any other kind
+the larger.  A plot with a bar or pie chart holds that one chart and no
+other curve; its labels must have one entry per value, and a pie chart
+refuses a negative value or a zero total.  The functions alone are drawn by their samples; any other kind
 puts the plot in the plane, with both ranges.  With `xlog` or `ylog`, the
 marks are powers of ten (1, 2 and 5 on a narrow span), bounds and values
 are positive, and the grid samples are logarithmic on that axis.  The dialog splits a whole

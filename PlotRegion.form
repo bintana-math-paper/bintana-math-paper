@@ -154,7 +154,9 @@
                               "Histogram of a vector",
                               "Box plot of a vector",
                               "Fit of two vectors, with its band",
-                              "Points with error bars"
+                              "Points with error bars",
+                              "Bar chart",
+                              "Pie / doughnut chart"
                             ],
                             "Index": 0,
                             "AccessibleName": "Add a curve",
@@ -281,7 +283,9 @@
                                           "Histogram of a vector",
                                           "Box plot of a vector",
                                           "Fit of two vectors, with its band",
-                                          "Points with error bars"
+                                          "Points with error bars",
+                                          "Bar chart",
+                                          "Pie / doughnut chart"
                                         ],
                                         "Index": 0,
                                         "HExpand": true,
@@ -1019,6 +1023,84 @@
                                         "Placeholder": "optional",
                                         "AccessibleName": "Error of x",
                                         "HExpand": true
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Grid",
+                                  "name": "ChartFields",
+                                  "properties": {
+                                    "Columns": 2,
+                                    "RowSpacing": 8,
+                                    "ColumnSpacing": 12,
+                                    "HExpand": true,
+                                    "Visible": false
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "Label",
+                                      "name": "LblChartData",
+                                      "properties": {
+                                        "Text": "Values",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ChartData",
+                                      "properties": {
+                                        "Placeholder": "vector or column",
+                                        "AccessibleName": "Chart values",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblChartLabels",
+                                      "properties": {
+                                        "Text": "Labels",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "TextBox",
+                                      "name": "ChartLabels",
+                                      "properties": {
+                                        "Placeholder": "A, B, C",
+                                        "AccessibleName": "Chart labels",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Label",
+                                      "name": "LblChartHole",
+                                      "properties": {
+                                        "Text": "Hole (%)",
+                                        "VAlign": "Center",
+                                        "Width": 110
+                                      }
+                                    },
+                                    {
+                                      "type": "SpinBox",
+                                      "name": "ChartHole",
+                                      "properties": {
+                                        "Min": 0,
+                                        "Max": 90,
+                                        "Value": 0,
+                                        "Decimals": 0,
+                                        "AccessibleName": "Doughnut hole percent",
+                                        "HExpand": true
+                                      }
+                                    },
+                                    {
+                                      "type": "CheckButton",
+                                      "name": "ChartHorizontal",
+                                      "properties": {
+                                        "Text": "Horizontal bars",
+                                        "HAlign": "Start"
                                       }
                                     }
                                   ]

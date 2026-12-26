@@ -1696,7 +1696,12 @@ substitutes that variable (not a fixed `x`), so a plot of `d(t)` samples `t`;
 with `log`, samples are evenly spaced in `log10 x`.  `Plot.logTicks` gives
 the powers-of-ten marks, `Plot.scaleError` the reason a log axis cannot be
 drawn, and `Plane` maps geometry through `log10` while sampling its grid
-logarithmically; the flags are part of `Plane.layoutKey`/`request`.
+logarithmically; the flags are part of `Plane.layoutKey`/`request`.  A bar or pie
+chart is a plot with one `bar` or `pie` curve: `Plot.chartProblem` refuses
+mixing or a second chart, `Plot.chartValues` reads the column and checks
+labels and a pie's values, and `Plot.drawBar`/`drawPie` paint the axes or
+the slices and legend; the dialog edits data, labels, horizontal bars and
+the doughnut hole (`PlotRegion.ChartFields`).
 `Plot.draw` takes the same `{ variable, lines, legend, xpi }` options
 from `Plot.regionOptions`, draws the x name at the bottom and the first y
 expression at the left (the axis placeholders), finds the y limits from the

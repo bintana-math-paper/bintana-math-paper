@@ -4733,6 +4733,7 @@ const phases = [
     ["units", phaseUnits],
     ["selectionExport", phaseSelectionExport],
     ["snapshots", phaseSnapshots],
+    ["charts", phaseCharts],
     ["plot2d", phasePlot2d],
     ["plot3dKinds", phasePlot3dKinds],
     ["plot3dData", phasePlot3dData],
@@ -5335,6 +5336,85 @@ function* phaseSnapshots(form) {
     check("OK applies the deletion to the paper",
           Document.snapshotsOf(form.file.document).length === 0,
           JSON.stringify(Document.snapshotsOf(form.file.document)));
+}
+
+/* Bar and pie charts as plot curve kinds: the settings dialog adds a bar,
+ * edits its values, labels and horizontal flag, changes it to a doughnut
+ * with a hole, adds a pie from the Add list, and Cancel restores the plot. */
+function* phaseCharts(form) {
+    const path = scratchPath("charts.mpaper");
+    form.newDocument(makeDocument("Charts test", [
+        { type: "math", source: "v := [3, 1, 2]", page: 1,
+          x: 48, y: 40, width: 200, height: 30 },
+        { type: "plot", curves: [{ kind: "function", f: "sin(x)" }],
+          xmin: 0, xmax: 6, page: 1, x: 48, y: 100, width: 320, height: 220 }
+    ]), path);
+    yield;
+    const index = regionIndex(form, "plot");
+    check("the chart plot exists", index >= 0, String(index));
+    if (index < 0) return;
+    form.openRegionSettings(index);
+    const dlg = yield* nextForm(form);
+    const view = form.settingsView;
+    check("the chart plot settings open", !!dlg && !!view,
+          dlg ? dlg.Text : "no dialog");
+    if (!dlg || !view) return;
+    const region = () => form.file.document.regions[index];
+    view.AddKind.Index = 14;
+    view.AddKind.Emit("Select");
+    yield;
+    check("Add… adds a bar chart with its chart fields",
+          region().curves.length === 2 && region().curves[1].kind === "bar" &&
+          view.ChartFields.Visible && view.ChartData.Text === "y" &&
+          !view.LblChartHole.Visible && !view.ChartHole.Visible &&
+          view.ChartHorizontal.Visible,
+          JSON.stringify([region().curves[1], view.ChartFields.Visible,
+                          view.ChartData.Text, view.ChartHole.Visible]));
+    view.ChartData.Text = "v";
+    view.ChartData.Emit("Change");
+    view.ChartLabels.Text = "A, B, C";
+    view.ChartLabels.Emit("Change");
+    view.ChartHorizontal.Active = true;
+    view.ChartHorizontal.Emit("Click");
+    yield;
+    const bar = region().curves[1];
+    check("the bar chart keeps its values, labels and horizontal flag",
+          bar.kind === "bar" && bar.data === "v" &&
+          (bar.labels || []).join(",") === "A,B,C" && bar.horizontal === true,
+          JSON.stringify(bar));
+    view.CurveKind.Index = 14;
+    view.CurveKind.Emit("Select");
+    yield;
+    check("the kind changes to a pie chart and shows its hole",
+          region().curves[1].kind === "pie" && view.ChartFields.Visible &&
+          view.LblChartHole.Visible && view.ChartHole.Visible &&
+          !view.ChartHorizontal.Visible,
+          JSON.stringify(region().curves[1]));
+    view.ChartHole.Value = 40;
+    view.ChartHole.Emit("Change");
+    view.ChartLabels.Text = "A, B, C";
+    view.ChartLabels.Emit("Change");
+    yield;
+    const pie = region().curves[1];
+    check("the doughnut keeps a 40% hole and its labels",
+          pie.kind === "pie" && pie.hole === 0.4 &&
+          (pie.labels || []).join(",") === "A,B,C",
+          JSON.stringify(pie));
+    view.BtnRemoveCurve.Click();
+    eq("Remove takes the chart away", region().curves.length, 1);
+    view.AddKind.Index = 15;
+    view.AddKind.Emit("Select");
+    yield;
+    check("Add… adds a pie chart", region().curves.length === 2 &&
+          region().curves[1].kind === "pie" && view.ChartFields.Visible &&
+          view.ChartHole.Visible,
+          JSON.stringify(region().curves[1]));
+    const cancel = buttonWithText(dlg, "Cancel");
+    if (cancel) cancel.Click();
+    yield* backTo(form);
+    check("Cancel puts the function plot back",
+          region().curves.length === 1 && region().curves[0].kind === "function",
+          JSON.stringify(region().curves));
 }
 
 /* The 2D plot's settings are a list of curves, as the 3D plot's objects:

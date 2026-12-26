@@ -1218,7 +1218,14 @@ the person's again); Plot the columns starts that way.
 zoom around the pointer; the range fields follow and are saved with the
 document.  The plot's **settings** (double-click the region, or its menu) carry
 the same canvas as a **live preview**: an expression or a range takes effect
-as it is typed, and Cancel puts the region back.
+as it is typed, and Cancel puts the region back.  A plot can also be a
+**bar chart** (vertical, or **Horizontal bars**) or a **pie / doughnut
+chart** (a **Hole (%)** from 0 to 90): the values are a vector or a column
+of the paper, the optional labels one per value (comma-separated in the
+dialog) and a pie's legend gives each label with its percentage.  One chart
+holds the plot alone (a bar or pie cannot be mixed with other curves, and a
+plot holds one chart); a chart exports with its labels and hole in the
+plot's description.
 
 ### 3D plots
 

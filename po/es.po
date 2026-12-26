@@ -9053,3 +9053,60 @@ msgstr "Como PNG…"
 
 msgid "As PDF…"
 msgstr "Como PDF…"
+
+msgid "a bar or pie chart cannot be mixed with other curves in one plot"
+msgstr "un gráfico de barras o de torta no se puede mezclar con otras curvas en una gráfica"
+
+msgid "a plot holds one bar or pie chart"
+msgstr "una gráfica contiene un solo gráfico de barras o de torta"
+
+msgid "the chart needs the paper's numbers"
+msgstr "el gráfico necesita los números del papel"
+
+msgid "the chart has {0} values but {1} labels"
+msgstr "el gráfico tiene {0} valores pero {1} etiquetas"
+
+msgid "a pie chart needs non-negative values"
+msgstr "un gráfico de torta necesita valores no negativos"
+
+msgid "a pie chart needs a positive total"
+msgstr "un gráfico de torta necesita un total positivo"
+
+msgid "a bar chart is bar(values)"
+msgstr "un gráfico de barras es bar(valores)"
+
+msgid "a pie chart is pie(values) or pie(values, hole)"
+msgstr "un gráfico de torta es pie(valores) o pie(valores, agujero)"
+
+msgid "a pie chart hole runs from 0 to 0.9"
+msgstr "el agujero de un gráfico de torta va de 0 a 0.9"
+
+msgid "Bar chart"
+msgstr "Gráfico de barras"
+
+msgid "Pie / doughnut chart"
+msgstr "Gráfico de torta / dona"
+
+msgid "vector or column"
+msgstr "vector o columna"
+
+msgid "Labels"
+msgstr "Etiquetas"
+
+msgid "A, B, C"
+msgstr "A, B, C"
+
+msgid "Hole (%)"
+msgstr "Agujero (%)"
+
+msgid "Doughnut hole percent"
+msgstr "Porcentaje del agujero de la dona"
+
+msgid "Horizontal bars"
+msgstr "Barras horizontales"
+
+msgid "Chart values"
+msgstr "Valores del gráfico"
+
+msgid "Chart labels"
+msgstr "Etiquetas del gráfico"

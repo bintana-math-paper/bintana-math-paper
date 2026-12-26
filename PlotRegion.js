@@ -134,6 +134,10 @@ class PlotRegion extends Component {
             ex: c.kind === "errorbars" ? c.x : "", ey: c.kind === "errorbars" ? c.y : "",
             dy: c.dy || "", dx: c.dx || "",
             at: c.kind === "box" ? c.at || "" : "",
+            labels: Array.isArray(c.labels) ? c.labels.slice() : [],
+            hole: c.kind === "pie" && Number(c.hole) > 0
+                  ? Math.round(Number(c.hole) * 100) : 0,
+            horizontal: c.kind === "bar" && c.horizontal === true,
             joined: c.joined !== false,
             name: c.name || "", named: !!c.name,
             style: Math.max(0, PlotRegion.styles.indexOf(c.style)),
@@ -189,6 +193,14 @@ class PlotRegion extends Component {
         case "box":
             out = { kind: "box", data: item.data, at: item.at };
             break;
+        case "bar":
+            out = { kind: "bar", data: item.data, labels: item.labels,
+                    horizontal: item.horizontal === true };
+            break;
+        case "pie":
+            out = { kind: "pie", data: item.data, labels: item.labels,
+                    hole: Math.round(Number(item.hole) || 0) / 100 };
+            break;
         default:
             out = { kind: "function", f: item.f };
         }
@@ -243,7 +255,8 @@ class PlotRegion extends Component {
         CurveFields.Visible = !!curve;
         const shape = curve ? curve.shape : "";
         const stat = shape === "histogram" || shape === "box";
-        const data = stat || shape === "points" || shape === "fit" || shape === "errorbars";
+        const chart = shape === "bar" || shape === "pie";
+        const data = stat || chart || shape === "points" || shape === "fit" || shape === "errorbars";
         ToolsHost.Visible = !!curve && !data;
         FuncFields.Visible = shape === "function" || shape === "function-y";
         ParamFields.Visible = shape === "parametric";
@@ -257,6 +270,9 @@ class PlotRegion extends Component {
         StatFields.Visible = stat;
         FitFields.Visible = shape === "fit";
         ErrFields.Visible = shape === "errorbars";
+        ChartFields.Visible = chart;
+        LblChartHole.Visible = ChartHole.Visible = shape === "pie";
+        ChartHorizontal.Visible = shape === "bar";
         KindsHint.Visible = !curve;
         const was = this.adjusting;
         this.adjusting = true;
@@ -301,6 +317,10 @@ class PlotRegion extends Component {
             ErrY.Text = curve.ey;
             ErrDy.Text = curve.dy;
             ErrDx.Text = curve.dx;
+            ChartData.Text = curve.data || "";
+            ChartLabels.Text = (curve.labels || []).join(", ");
+            ChartHole.Value = curve.hole || 0;
+            ChartHorizontal.Active = curve.horizontal === true;
             CurveName.Text = curve.name;
             CurveStyle.Index = curve.style;
             CurveWidth.Value = curve.width;
@@ -324,6 +344,7 @@ class PlotRegion extends Component {
         case "histogram": case "box": return StatData;
         case "fit": return FitX;
         case "errorbars": return ErrX;
+        case "bar": case "pie": return ChartData;
         default: return this.fields.func;
         }
     }
@@ -410,7 +431,14 @@ class PlotRegion extends Component {
         curve.px = PointsX.Text.trim();
         curve.py = PointsY.Text.trim();
         curve.joined = PointsJoined.Active === true;
-        curve.data = StatData.Text.trim();
+        if (curve.shape === "bar" || curve.shape === "pie") {
+            curve.data = ChartData.Text.trim();
+            curve.labels = PlotRegion.parseLabels(ChartLabels.Text);
+            curve.hole = Math.round(Number(ChartHole.Value) || 0);
+            curve.horizontal = ChartHorizontal.Active === true;
+        } else {
+            curve.data = StatData.Text.trim();
+        }
         curve.fx = FitX.Text.trim();
         curve.fy = FitY.Text.trim();
         curve.model = PlotRegion.models[FitModel.Index] || "poly";
@@ -517,6 +545,10 @@ class PlotRegion extends Component {
     ErrY_Change()        { this.editCurve(); }
     ErrDy_Change()       { this.editCurve(); }
     ErrDx_Change()       { this.editCurve(); }
+    ChartData_Change()   { this.editCurve(); }
+    ChartLabels_Change() { this.editCurve(); }
+    ChartHole_Change()   { this.editCurve(); }
+    ChartHorizontal_Click() { this.editCurve(); }
 
     /* Add…: a curve of that kind, written as an example to change. */
     AddKind_Select() {
@@ -537,6 +569,17 @@ class PlotRegion extends Component {
         Timer.After(0, () => this.firstField(curve).SetFocus());
     }
 
+    /* Labels typed in the dialog, one comma-separated per value; a trailing
+     * comma is not an empty label. */
+    static parseLabels(text) {
+        const out = String(text === undefined || text === null ? "" : text).split(",");
+        for (let i = 0; i < out.length; i++)
+            out[i] = out[i].trim();
+        while (out.length && out[out.length - 1] === "")
+            out.pop();
+        return out;
+    }
+
     /* A new curve of `kind`: the template, and for one that draws data the
      * vectors the plot already draws, so a fit or error bars added to a
      * table's points are of those points. */
@@ -548,7 +591,8 @@ class PlotRegion extends Component {
         if (["points", "fit", "errorbars"].indexOf(kind) >= 0 && pair) {
             out.x = pair.x;
             out.y = pair.y;
-        } else if ((kind === "histogram" || kind === "box") && (pair || column)) {
+        } else if ((kind === "histogram" || kind === "box" ||
+                    kind === "bar" || kind === "pie") && (pair || column)) {
             out.data = pair ? pair.y : column.data;
         }
         return out;
@@ -837,7 +881,8 @@ PlotRegion.styles = ["solid", "dashed", "dotted"];
 PlotRegion.palettes = ["", "warm", "cool", "mono"];
 /* The kinds of the Kind and Add… lists, in their order. */
 PlotRegion.kinds = ["function", "function-y", "parametric", "polar", "implicit",
-                    "family", "region", "field", "points", "histogram", "box", "fit", "errorbars"];
+                    "family", "region", "field", "points", "histogram", "box", "fit", "errorbars",
+                    "bar", "pie"];
 /* a fit's models and bands, by their lists' index */
 PlotRegion.models = ["poly", "exp", "power", "logistic"];
 PlotRegion.bands = ["", "confidence", "prediction", "both"];
@@ -857,7 +902,9 @@ PlotRegion.templates = {
     "histogram": { kind: "histogram", data: "y" },
     "box": { kind: "box", data: "y" },
     "fit": { kind: "fit", x: "x", y: "y", model: "poly", degree: 1, band: "confidence" },
-    "errorbars": { kind: "errorbars", x: "x", y: "y", dy: "0.1" }
+    "errorbars": { kind: "errorbars", x: "x", y: "y", dy: "0.1" },
+    "bar": { kind: "bar", data: "y", labels: [] },
+    "pie": { kind: "pie", data: "y", labels: [], hole: 0 }
 };
 PlotRegion.colors = ["", "#3584e4", "#e5a50a", "#2ec27e", "#c64600",
                      "#813d9c", "#1a1a1a"];

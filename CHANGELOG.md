@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Bar and pie/doughnut charts.** A plot can be a bar chart (vertical or
+  horizontal) or a pie/doughnut chart (`hole` 0–0.9) from a vector or column
+  with optional comma-separated labels; a pie legend shows each label and
+  its percentage.  One chart holds the plot alone (mixing or a second chart
+  is refused), labels must match the values, and a pie refuses negative
+  values or a zero total.  The plot dialog adds the chart fields and both
+  templates (`bar`, `pie`), and the curve and description round-trip and
+  exports include labels and the hole; `testPlotBarsPie` and the `charts`
+  UI phase cover them.
 - **Named snapshots of tagged regions.** File > Export > Snapshots… keeps
   sets `{ name, targets: [tags], auto? }` in the paper: New from selection
   takes the selected regions' tags (an untagged selection asks for tags), the
