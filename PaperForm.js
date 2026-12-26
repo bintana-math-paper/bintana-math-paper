@@ -89,6 +89,7 @@ class PaperForm extends Form {
         this.loadPreferences();
         Workspace.Position = this.sidebarWidth;
         this.buildPalette();
+        this.buildWatch();
         this.buildFramePanel();
         this.buildMenus();
         Status.On("MouseDown", () => {
@@ -110,6 +111,8 @@ class PaperForm extends Form {
                 this.refreshPages();
             else if (index === 2)
                 this.updateFramePanel();
+            else if (index === 3)
+                this.updateWatch();
         });
 
         this.file.readOnly = false;
@@ -419,6 +422,7 @@ class PaperForm extends Form {
         this.file.path = path || "";
         this.file.readOnly = false;
         this.file.examplePath = "";
+        PaperWatch.reset(this);
         this.showWork();
         this.showReadOnlyBar(false);
         /* An old flow paper is placed after it has been evaluated: the
@@ -580,6 +584,7 @@ class PaperForm extends Form {
 
     restoreDocument(text) {
         this.file.document = Document.parse(text);
+        PaperWatch.reset(this);
         this.rebuild();
         this.recalculate();
         this.file.dirty = true;
@@ -941,6 +946,12 @@ class PaperForm extends Form {
     buildPalette() {
         return PaperPalette.buildPalette(this);
     }
+    buildWatch() {
+        return PaperWatch.build(this);
+    }
+    updateWatch() {
+        return PaperWatch.update(this);
+    }
     filterPalette(text) {
         return PaperPalette.filterPalette(this, text);
     }
@@ -1172,6 +1183,8 @@ class PaperForm extends Form {
             this.refreshPages();
         if (visible && SideTabs.Current === 2)
             this.updateFramePanel();
+        if (visible && SideTabs.Current === 3)
+            this.updateWatch();
         this.fitPalette();
     }
 
@@ -1848,6 +1861,9 @@ class PaperForm extends Form {
     MnuViewFrame_Click() {
         return PaperMenus.MnuViewFrame_Click(this);
     }
+    MnuViewWatch_Click() {
+        return PaperMenus.MnuViewWatch_Click(this);
+    }
     pagesVisible() {
         return PaperMenus.pagesVisible(this);
     }
@@ -2032,7 +2048,7 @@ class PaperForm extends Form {
         "MnuCtxProtect", "MnuCtxRepeat", "MnuCtxUnprotect", "MnuCtxSaveSnippet",
         "MnuCtxSteps", "MnuCtxStrike", "MnuCtxSubscript", "MnuCtxSuperscript", "MnuCtxTag",
         "MnuCtxTextStyles", "MnuCtxToc", "MnuCtxTocUpdate", "MnuCtxUnderline",
-        "MnuCtxTextSeparate", "MnuCtxTextUnlink", "MnuCtxTextJoin",
+        "MnuCtxTextSeparate", "MnuCtxTextUnlink", "MnuCtxTextJoin", "MnuCtxWatch",
      * and the table's, in PaperContext.openTableMenu:
         "MnuTblRowAbove", "MnuTblRowBelow", "MnuTblColumnLeft", "MnuTblColumnRight",
         "MnuTblRemoveRows", "MnuTblRemoveColumns", "MnuTblMove", "MnuTblRowsUp",
@@ -2141,6 +2157,9 @@ class PaperForm extends Form {
     }
     MnuCtxSteps_Click() {
         return PaperContext.MnuCtxSteps_Click(this);
+    }
+    MnuCtxWatch_Click() {
+        return PaperContext.MnuCtxWatch_Click(this);
     }
     addMathFrom(source, what, region) {
         return PaperContext.addMathFrom(this, source, what, region);
@@ -2506,6 +2525,7 @@ class PaperForm extends Form {
         if (this.file.dirty)
             text += Locale.Text(" · modified");
         Status.Text = text;
+        PaperWatch.update(this);
     }
 
     /* ------------------------------------------------------------- handlers */

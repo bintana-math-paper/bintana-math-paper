@@ -137,6 +137,12 @@ questions to GiAC sharing one server between `GiacFlow.Begin` and `End`) is:
    definitions.
 8. Evaluate remaining math expressions in document order.
 
+In the worker, after the pass, `Engine.watchValues` evaluates the window's
+Watch list against the same names: each source becomes `{ source, text,
+approximate, error }` (one error per row, region counters unchanged), and
+`Engine.passMessage(document, watches)` / `workPass` carry it beside the
+regions; the window's fallback calls the same method after its pass.
+
 Expressions therefore see definitions written below them; expression results
 themselves are not a dataflow graph.  A failed region records `error` and the
 pass continues.  There is no calculator to reset: the paper's names are the
@@ -558,6 +564,32 @@ sends the sidebar's palette buttons to that view's `paletteAction`, Enter or
 Apply writes `$…$` into the paragraph through `TextRegion.applyMath`, and
 Esc or Cancel leaves it as it was.  `TextEdit.mathForEdit` answers the
 formula under the selection or caret so a double-click reopens its source.
+
+### `PaperWatch.js`
+
+The fourth sidebar tab (**View > Watch**, `Ctrl+4`): `PaperForm.Form_Open`
+calls `PaperWatch.build` once, `SideTabs` holds its `WatchScroller` with a
+`WatchHost` panel, and `PaperWatch.update` runs after every status or pass
+and when the tab opens.  The list lives in `Settings` (`watches`, a
+deduplicated array of expressions) and never in the `.mpaper`.  The tab's
+scroller lays out `WatchHost` at the sidebar width, so its add field, hint
+and rows fill it like the Properties host; no inner scroller or fit is
+needed.  The field's `TextBox.Completion` is refreshed from the paper's
+definitions plus `Catalog.completionWords` (`PaperWatch.completions`), and
+the **Add selected formula** button (`watchSelected`, `addSelection`) adds
+the watchable sources of every selected sheet region (`selectedSources`),
+enabled only while a selection has one.  A row is an expression label (hand
+cursor and `MouseDown` call `goTo`, the first identifier the paper defines)
+over a selectable value label (`≈` when approximate, units from `Engine`,
+red on error, dimmed when stale) with a `remove` button.  `addSources`
+normalises with `Engine.expression`, saves Settings, shows the tab,
+recalculates and focuses the field; `remove` deletes the row/result.
+`applyResults` stores the pass's `{ source, text, approximate, error }`
+answers and the inputs they were made for (`SheetRunner.passInputs`), so a
+later edit with automatic calculation off marks rows stale until Calculate.
+Context menu **Watch** (`PaperContext.MnuCtxWatch_Click`) adds a math
+region's definition name or formula with its trailing `=` stripped
+(`PaperWatch.sourceFor`).
 
 ### `PaperProperties.js`
 
@@ -1613,7 +1645,8 @@ alternative (F9/Ctrl+R, F2/Ctrl+Shift+F, F4/Ctrl+U, F3/Ctrl+Shift+G,
 F1/Ctrl+?), because a desktop may take the bare key.
 
 The body is a `Split`: the sidebar and the sheet.  The sidebar is a
-`Notebook` (`SideTabs`) of two pages.  **Math** is the palette, built in
+`Notebook` (`SideTabs`) of four pages: Math, Pages, Properties and Watch
+(`WatchHost`, built by `PaperWatch.build`).  **Math** is the palette, built in
 `buildPalette` from `Catalog.palette`: an `Expander` per group holding a
 `Flow` of buttons.  The Flow does not scroll itself; it is told the sidebar's
 width (`fitPalette`) so it wraps, and its height is measured after it is laid
@@ -2658,7 +2691,7 @@ directory and chosen from the desktop's language (`g_get_language_names`, so
 `es_AR` finds `es.po`).  It covers the prose declared in every `.form` file
 — the main window, region editors, all settings dialogs and the shortcut
 sheet — plus every code-built title, label, hint, context menu and dynamic
-status line, wrapped in `Locale.Text` or `Locale.Plural` (2,945 entries and 30 plurals).  The
+status line, wrapped in `Locale.Text` or `Locale.Plural` (3,037 entries and 32 plurals).  The
 function catalog's categories/descriptions, the palette's group names and
 tips, `UnitCatalog`'s unit names/quantities (base, prefixed and compound),
 data/plot/matrix summary labels, Engine/Numeric/Units templates, parser and

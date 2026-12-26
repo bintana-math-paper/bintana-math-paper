@@ -9110,3 +9110,78 @@ msgstr "Valores del gráfico"
 
 msgid "Chart labels"
 msgstr "Etiquetas del gráfico"
+
+msgid "Watch"
+msgstr "Observar"
+
+msgid "Watch an expression…"
+msgstr "Observar una expresión…"
+
+msgid "A name or expression kept in view as the paper changes"
+msgstr "Un nombre o una expresión a la vista mientras cambia el papel"
+
+msgid "Add to Watch"
+msgstr "Agregar a Observar"
+
+msgid "No watched expressions. Add a name or expression below."
+msgstr "No hay expresiones observadas. Agregue un nombre o una expresión abajo."
+
+msgid "Open a paper to evaluate watched expressions."
+msgstr "Abra un papel para evaluar las expresiones observadas."
+
+msgid "Go to the region that defines this watch"
+msgstr "Ir a la región que define esta observación"
+
+msgid "Watch {0}"
+msgstr "Observar {0}"
+
+msgid "Stop watching this expression"
+msgstr "Dejar de observar esta expresión"
+
+msgid "Stop watching {0}"
+msgstr "Dejar de observar {0}"
+
+msgid "Needs Calculate (F9)"
+msgstr "Necesita Calcular (F9)"
+
+msgid "Type a name or expression to watch"
+msgstr "Escriba un nombre o una expresión para observar"
+
+msgid "{0} is already watched"
+msgstr "{0} ya se está observando"
+
+msgid "Watching {0}"
+msgstr "Observando {0}"
+
+msgid "Stopped watching {0}"
+msgstr "Se dejó de observar {0}"
+
+msgid "This formula has nothing to watch"
+msgstr "Esta fórmula no tiene nada para observar"
+
+msgid "{0} is not defined in this paper"
+msgstr "{0} no está definido en este papel"
+
+msgid "a watch needs an expression"
+msgstr "una observación necesita una expresión"
+
+msgid "Add selected formula"
+msgstr "Agregar fórmula seleccionada"
+
+msgid "Add selected formula to Watch"
+msgstr "Agregar fórmula seleccionada a Observar"
+
+msgid "Select a formula on the sheet first"
+msgstr "Seleccione primero una fórmula en la hoja"
+
+msgid "Watch the selected formula: {0}"
+msgstr "Observar la fórmula seleccionada: {0}"
+
+msgid "Select a formula on the sheet to watch"
+msgstr "Seleccione una fórmula en la hoja para observar"
+
+msgid "The selected formulas are already watched"
+msgstr "Las fórmulas seleccionadas ya se están observando"
+
+msgid "Watching {0} expressions"
+msgstr "Observando {0} expresiones"

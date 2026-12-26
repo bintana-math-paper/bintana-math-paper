@@ -42,7 +42,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (312 tests).
+- a widget-free `lib/mathpaper` with a console test suite (313 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -303,6 +303,15 @@ round-trips through LaTeX without changing its evaluation.  (All hold.)
   payment, principal and interest shares, 15/20/30-year and 4–8% comparisons,
   a budget solve block) with a doughnut and two bar charts from the paper's
   vectors; `testLoanCostExample` evaluates it and writes its PDF.
+- Done: **Watch** (`View > Watch`, `Ctrl+4`): a fourth sidebar tab beside
+  Math, Pages and Properties keeps names or expressions in Settings
+  (`watches`, never the paper), adds from a field/Enter with autocompletion
+  of the paper's names and catalogue functions and units, from **Add selected
+  formula** for the selected sheet formula, or from a math region's context
+  menu, evaluates in the pass worker (`Engine.watchValues`), shows formatted
+  values and units, errors in red, stale rows dimmed until Calculate when
+  automatic calculation is off, click-to-definition and per-row removal;
+  `testWatchValues` and the `watch` UI phase cover it.
 
 **Acceptance:** a short engineering calculation exports a clean multi-page PDF
 without hand-editing JSON or the source, and the editor's selection and
@@ -676,7 +685,7 @@ selected, like an inserted derivation.
   `/` splits at the caret, Backspace selects an operator for replacement, `'`
   wraps in parentheses, `\` in a square root, and a group's parentheses go
   as a pair.  `tests/editing.sh` types these cases and checks the document.
-- Done: a Spanish UI catalogue (`po/es.po`, 2,945 entries and 30
+- Done: a Spanish UI catalogue (`po/es.po`, 3,037 entries and 32
   plurals) translates every declared form, menu, dialog, shortcut, context
   menu, dynamic status, JS-built label, function/unit catalog, palette,
   data/plot/matrix summary, Engine/Numeric/Units diagnostic and the

@@ -17,6 +17,7 @@ export class ShortcutsForm extends Form {
                 ["Ctrl+F", Locale.Text("Find")], ["F3 / Ctrl+Shift+G", Locale.Text("Find next")], ["F9 / Ctrl+R", Locale.Text("Calculate now")],
                 ["Ctrl+Plus / Ctrl+Minus / Ctrl+0", Locale.Text("Zoom in, out, actual size")],
                 ["Ctrl+1 / 2 / 3", Locale.Text("Palette, pages, properties")],
+                ["Ctrl+4", Locale.Text("Watch")],
                 ["Ctrl+,", Locale.Text("Preferences")], ["F1 / Ctrl+?", Locale.Text("This list")]]],
             [Locale.Text("On the sheet"), [
                 ["Click", Locale.Text("Select a region, or put the crosshair on blank paper")],

@@ -1020,7 +1020,8 @@
                     "Tabs": [
                       "Math",
                       "Pages",
-                      "Properties"
+                      "Properties",
+                      "Watch"
                     ]
                   },
                   "children": [
@@ -1077,6 +1078,27 @@
                         {
                           "type": "Panel",
                           "name": "FrameHost",
+                          "properties": {
+                            "Arrangement": "Vertical",
+                            "Spacing": 8,
+                            "Margin": 8,
+                            "HAlign": "Fill"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Scroller",
+                      "name": "WatchScroller",
+                      "properties": {
+                        "VExpand": true,
+                        "HExpand": true,
+                        "Arrangement": "Vertical"
+                      },
+                      "children": [
+                        {
+                          "type": "Panel",
+                          "name": "WatchHost",
                           "properties": {
                             "Arrangement": "Vertical",
                             "Spacing": 8,
@@ -1391,6 +1413,11 @@
           "shortcut": [
             "<Control>3"
           ]
+        },
+        {
+          "name": "MnuViewWatch",
+          "text": "Watch",
+          "shortcut": "<Control>4"
         },
         {
           "separator": true

@@ -219,7 +219,8 @@ export class SheetRunner {
         this.cancelScenes();
         let message;
         try {
-            message = Engine.passMessage(this.form.file.document);
+            message = Engine.passMessage(this.form.file.document,
+                                          this.form.watches || []);
         } catch (error) {
             this.recalculateHere();
             return;
@@ -277,6 +278,7 @@ export class SheetRunner {
         }
         Engine.forget();
         Engine.applyPass(this.form.file.document, answer);
+        PaperWatch.applyResults(this.form, answer.watches || []);
         this.queueScenes(this.form.engine.sceneWork(this.form.file.document));
         this.calculated(job.clean);
     }
@@ -286,6 +288,8 @@ export class SheetRunner {
         this.cancelScenes();
         const clean = this.form.history.isClean();
         this.form.engine.evaluateDocument(this.form.file.document);
+        PaperWatch.applyResults(this.form,
+            this.form.engine.watchValues(this.form.watches || []));
         this.calculated(clean);
     }
 

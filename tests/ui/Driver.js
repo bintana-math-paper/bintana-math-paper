@@ -473,9 +473,10 @@ function* phaseExample(form) {
               File.Exists(origin.path), JSON.stringify(origin));
         form.pageSelection = cafe;
         form.MnuTblReload_Click();
+        const reloadedStatus = form.Status.Text;
         yield;
         eq("and Reload reads it", JSON.stringify(form.file.document.regions[cafe].rows), rows);
-        check("saying how many rows", form.Status.Text.indexOf("12") >= 0, form.Status.Text);
+        check("saying how many rows", reloadedStatus.indexOf("12") >= 0, reloadedStatus);
     }
     form.newDocument(makeDocument("After example", []), "");
     yield;
@@ -4681,6 +4682,233 @@ function* phaseSnippets(form) {
           JSON.stringify(after));
 }
 
+/* Watch: a fourth sidebar tab beside Math, Pages and Properties keeps a
+ * list of names or expressions from Settings, not the paper, evaluates them
+ * with every pass and shows errors and stale values in place. */
+function* phaseWatch(form) {
+    Settings.Set("watches", []);
+    form.watches = [];
+    form.watchSignature = null;
+    form.updateWatch();
+    const path = scratchPath("watch.mpaper");
+    form.newDocument(makeDocument("Watch test", [
+        { type: "math", source: "mass := 2 kg", page: 1,
+          x: 48, y: 100, width: 220, height: 30 },
+        { type: "math", source: "accel := 3 m/s^2", page: 1,
+          x: 48, y: 140, width: 220, height: 30 },
+        { type: "math", source: "force := mass*accel", page: 1,
+          x: 48, y: 180, width: 220, height: 30 },
+        { type: "math", source: "mass*accel =", page: 1,
+          x: 48, y: 220, width: 220, height: 30 }
+    ]), path);
+    yield;
+    yield* until(() => !form.runner.passJob && form.file.document.regions.every(
+        (r) => r.type !== "math" || r.result || r.error), 200);
+    const massAt = regionIndex(form, "math", "mass := 2 kg");
+    const forceAt = regionIndex(form, "math", "force := mass*accel");
+    const expressionAt = regionIndex(form, "math", "mass*accel =");
+    const rowFor = (source) => form.watchRows.find((row) => row.source === source) || {};
+    check("the watch test regions evaluated first",
+          massAt >= 0 && forceAt >= 0 && expressionAt >= 0 &&
+          form.file.document.regions[forceAt].result === "6 N",
+          JSON.stringify([massAt, forceAt, expressionAt,
+                          form.file.document.regions[forceAt].result]));
+    form.showSideTab(0);
+    yield;
+    check("Watch is a fourth tab beside Math, Pages and Properties",
+          form.SideTabs.Count === 4 &&
+          form.SideTabs.Tabs.length === 4 &&
+          form.SideTabs.Tabs[3] === "Watch" &&
+          form.SideTabs.Current === 0,
+          JSON.stringify([form.SideTabs.Count, form.SideTabs.Tabs,
+                          form.SideTabs.Current]));
+    form.showSideTab(3);
+    yield;
+    yield* until(() => form.WatchHost.Bounds().Height > 0 &&
+                      form.watchInput.Bounds().Width > 100, 100);
+    check("the Watch tab shows its field at the sidebar width",
+          form.SideTabs.Current === 3 && form.WatchHost.Visible &&
+          form.watchInput.Bounds().Width > 100 &&
+          form.watchInput.Bounds().X < form.SideTabs.Bounds().X +
+          form.SideTabs.Bounds().Width,
+          JSON.stringify([form.SideTabs.Current, form.WatchHost.Bounds(),
+                          form.watchInput.Bounds()]));
+    check("an empty Watch tab says so",
+          form.watchEmpty.Visible && form.watchRows.length === 0 &&
+          !form.watchRowsHost.Visible,
+          JSON.stringify([form.watchEmpty.Visible, form.watchRows.length,
+                          form.watchRowsHost.Visible]));
+    check("the Watch input completes the paper's names and functions",
+          ["mass", "accel", "force", "sqrt"].every((word) =>
+              form.watchInput.Completion.indexOf(word) >= 0),
+          JSON.stringify(form.watchInput.Completion.slice(0, 12)));
+    check("Add selected formula starts disabled with no selection",
+          form.watchSelected.Enabled === false,
+          JSON.stringify([form.watchSelected.Enabled,
+                          form.watchSelected.Tooltip]));
+
+    form.showSideTab(1);
+    yield;
+    check("another sidebar tab takes over from Watch",
+          form.SideTabs.Current === 1, String(form.SideTabs.Current));
+    form.showSideTab(3);
+    yield;
+    check("going back to Watch shows its page again",
+          form.SideTabs.Current === 3 && form.WatchHost.Bounds().Height > 0,
+          JSON.stringify([form.SideTabs.Current, form.WatchHost.Bounds()]));
+
+    const dirtyBefore = form.file.dirty;
+    form.watchInput.Text = "force";
+    form.watchAdd.Click();
+    yield* until(() => rowFor("force").value &&
+                       rowFor("force").value.Text.indexOf("6 N") >= 0, 240);
+    check("adding a name in the tab shows its value",
+          rowFor("force").value &&
+          rowFor("force").value.Text.indexOf("6 N") >= 0,
+          rowFor("force").value ? rowFor("force").value.Text : "no row");
+    check("the Watch list is kept in Settings, not the paper",
+          JSON.stringify(Settings.Get("watches", [])) === '["force"]' &&
+          form.file.dirty === dirtyBefore,
+          JSON.stringify([Settings.Get("watches", []), form.file.dirty,
+                          dirtyBefore]));
+
+    form.watchInput.Text = "mass*4";
+    form.watchInput.Emit("Activate");
+    yield* until(() => rowFor("mass*4").value &&
+                       rowFor("mass*4").value.Text.indexOf("8 kg") >= 0, 240);
+    check("Enter adds an expression with a unit",
+          !!rowFor("mass*4").value &&
+          rowFor("mass*4").value.Text.indexOf("8 kg") >= 0,
+          rowFor("mass*4").value ? rowFor("mass*4").value.Text : "no row");
+
+    form.watchInput.Text = "force";
+    form.watchAdd.Click();
+    yield;
+    check("adding the same expression twice keeps one row", form.watches.length === 2 &&
+          form.watchRows.length === 2 &&
+          form.Status.Text.indexOf("already") >= 0, form.Status.Text);
+
+    form.watchInput.Text = "1/0";
+    form.watchAdd.Click();
+    yield* until(() => rowFor("1/0").value &&
+                       rowFor("1/0").value.Style === "error", 240);
+    check("an expression that fails shows its error in its row",
+          rowFor("1/0").value.Style === "error" &&
+          rowFor("1/0").error.length > 0 &&
+          rowFor("1/0").value.Text.indexOf("Error:") === 0,
+          rowFor("1/0").value.Text);
+
+    check("View > Watch is in the View menu and Ctrl+4 on the shortcut sheet",
+          !!form.MnuViewWatch && form.MnuViewWatch.Enabled &&
+          ShortcutsForm.sections[0][1].some((entry) =>
+              entry[0] === "Ctrl+4" && entry[1] === "Watch"),
+          String(!!form.MnuViewWatch));
+    form.setSidebar(false);
+    yield;
+    form.MnuViewWatch.Click();
+    yield;
+    check("View > Watch shows the sidebar on the Watch tab",
+          form.sidebarVisible && form.SideTabs.Current === 3,
+          JSON.stringify([form.sidebarVisible, form.SideTabs.Current]));
+    form.showSideTab(1);
+    yield;
+    form.MnuViewWatch.Click();
+    yield;
+    check("View > Watch switches another tab back to Watch",
+          form.sidebarVisible && form.SideTabs.Current === 3,
+          JSON.stringify([form.sidebarVisible, form.SideTabs.Current]));
+
+    yield* clickRegion(form, massAt, 1);
+    yield;
+    check("selecting a formula enables Add selected formula and names it",
+          form.watchSelected.Enabled === true &&
+          form.watchSelected.Tooltip.indexOf("mass") >= 0,
+          JSON.stringify([form.watchSelected.Enabled,
+                          form.watchSelected.Tooltip]));
+    form.watchSelected.Click();
+    yield* until(() => rowFor("mass").value &&
+                       rowFor("mass").value.Text.indexOf("2 kg") >= 0, 240);
+    check("the selected-formula button watches it without typing",
+          form.watches.indexOf("mass") >= 0 && form.SideTabs.Current === 3 &&
+          Settings.Get("watches", []).indexOf("mass") >= 0 &&
+          rowFor("mass").value.Text.indexOf("2 kg") >= 0,
+          JSON.stringify([form.watches, form.SideTabs.Current,
+                          rowFor("mass").value && rowFor("mass").value.Text]));
+
+    yield* clickRegion(form, expressionAt, 1);
+    yield;
+    form.buildPageMenu();
+    check("a math region's context menu offers Watch",
+          (form.PageCanvas.Menu || []).some((item) => item.name === "MnuCtxWatch"),
+          JSON.stringify((form.PageCanvas.Menu || []).map((item) => item.name)));
+    form.MnuCtxWatch_Click();
+    yield* until(() => rowFor("mass*accel").value &&
+                       rowFor("mass*accel").value.Text.indexOf("6 N") >= 0, 240);
+    check("the context menu strips a formula's trailing =",
+          form.watches.indexOf("mass*accel") >= 0 &&
+          rowFor("mass*accel").value.Text.indexOf("6 N") >= 0,
+          JSON.stringify([form.watches, rowFor("mass*accel").value &&
+                          rowFor("mass*accel").value.Text]));
+
+    const forceDefinition = forceAt;
+    rowFor("force").expression.Emit("MouseDown", 5, 5, 1, false, false);
+    yield;
+    check("clicking a watch expression selects its definition",
+          form.pageSelection === forceDefinition &&
+          form.Status.Text.indexOf("defined in region") >= 0,
+          JSON.stringify([form.pageSelection, forceDefinition, form.Status.Text]));
+
+    form.file.document.regions[massAt].source = "mass := 4 kg";
+    form.recalculate();
+    yield* until(() => rowFor("force").value &&
+                       rowFor("mass").value &&
+                       rowFor("force").value.Text.indexOf("12 N") >= 0 &&
+                       rowFor("mass").value.Text.indexOf("4 kg") >= 0 &&
+                       rowFor("mass*4").value.Text.indexOf("16 kg") >= 0, 300);
+    check("a changed definition updates every watched value",
+          rowFor("force").value.Text.indexOf("12 N") >= 0 &&
+          rowFor("mass").value.Text.indexOf("4 kg") >= 0 &&
+          rowFor("mass*4").value.Text.indexOf("16 kg") >= 0,
+          JSON.stringify(form.watchRows.map((row) => [row.source, row.value.Text])));
+
+    form.setAutoCalc(false);
+    yield;
+    const oldForce = rowFor("force").value.Text;
+    form.file.document.regions[massAt].source = "mass := 5 kg";
+    form.relayout();
+    yield;
+    check("with automatic calculation off old values dim as stale",
+          form.watchStale && rowFor("force").stale &&
+          rowFor("force").value.Style === "dim-label" &&
+          rowFor("force").value.Text === oldForce,
+          JSON.stringify([form.watchStale, rowFor("force").stale,
+                          rowFor("force").value.Style, rowFor("force").value.Text]));
+    form.MnuMathCalculate.Click();
+    yield* until(() => !form.watchStale && rowFor("force").value &&
+                       rowFor("force").value.Text.indexOf("15 N") >= 0, 240);
+    check("Calculate brings the watched values up to date",
+          !form.watchStale && rowFor("force").value.Text.indexOf("15 N") >= 0 &&
+          rowFor("force").value.Style !== "dim-label",
+          JSON.stringify([form.watchStale, rowFor("force").value.Text,
+                          rowFor("force").value.Style]));
+    form.setAutoCalc(true);
+    yield;
+
+    rowFor("mass*4").remove.Click();
+    yield;
+    check("removing a row drops it from Watch and Settings",
+          form.watches.indexOf("mass*4") < 0 && !rowFor("mass*4").value &&
+          Settings.Get("watches", []).indexOf("mass*4") < 0,
+          JSON.stringify([form.watches, Settings.Get("watches", [])]));
+
+    Settings.Set("watches", []);
+    form.watches = [];
+    form.watchResults = new Map();
+    form.watchInputs = "";
+    form.watchSignature = null;
+    form.updateWatch();
+}
+
 const phases = [
     ["document", phaseDocument],
     ["resultformat", phaseResultFormat],
@@ -4742,7 +4970,8 @@ const phases = [
     ["matrix", phaseMatrix],
     ["textCaret", phaseTextCaret],
     ["spell", phaseSpell],
-    ["spellReview", phaseSpellReview]
+    ["spellReview", phaseSpellReview],
+    ["watch", phaseWatch]
 ];
 
 /* A matrix is a formula: the toolbar's matrix button asks for its size and

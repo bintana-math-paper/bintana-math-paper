@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Watch: a fourth sidebar tab of live expressions.** **View > Watch**
+  (`Ctrl+4`) or a math region's context menu **Watch** adds a name or
+  expression to a list kept in `Settings` (`watches`), never in the
+  `.mpaper`: the list survives papers and reloads.  The *Watch* tab sits
+  beside Math, Pages and Properties and scrolls its field, hint and rows.
+  The field autocompletes the paper's names and the catalogue's functions and
+  units, and **Add selected formula** watches the formula selected on the
+  sheet without typing.  Each pass evaluates the list in the worker against
+  the paper's definitions (`Engine.watchValues`; `passMessage`/`workPass`
+  carry it and the window's fallback does the same), and rows show the
+  formatted value and units, errors in red, or dim old values until Calculate
+  when automatic calculation is off.  Click an expression to go to its
+  definition, `×` to stop watching.  `testWatchValues` and the `watch` UI
+  phase cover it.
 - **Loan cost example.** `examples/loan-cost.mpaper` develops one loan in
   four pages: the annuity payment and principal/interest shares, a doughnut
   of the 30-year bill, bar charts of total interest over 15/20/30 years and
@@ -75,7 +89,7 @@
   LaTeX reader, ODE/DAE solver, solve blocks and constraint solver, symbolic
   layer, linear algebra, region bounds, MathML reader, special functions,
   document errors and the remaining Engine warnings and answers now use
-  `Locale.Text` (2,945 entries and 30 plurals in `po/es.po`); the `language`
+  `Locale.Text` (3,037 entries and 32 plurals in `po/es.po`); the `language`
   UI phase samples each layer.  The worked operations' own refusal prose
   remains English for now.
 - **Units of your own, for every paper.**  Insert > Unit has New unit…,

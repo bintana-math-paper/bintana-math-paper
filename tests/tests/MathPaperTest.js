@@ -11605,6 +11605,45 @@ class MathPaperTest extends Test {
                    "a number that is not finite crosses as itself");
     }
 
+    /* Watched expressions: names, expressions with units, matrices and
+     * functions evaluate against the pass's definitions; one bad row is its
+     * own error and neither the counters nor the paper changes.  The same
+     * list evaluates in the worker's pass. */
+    testWatchValues() {
+        const document = this.doc();
+        for (const source of [
+            "mass := 2 kg", "accel := 3 m/s^2", "force := mass*accel",
+            "M := [1, 2; 3, 4]", "f(t) := 2*t"
+        ])
+            this.math(document, source);
+        this.engine.evaluateDocument(document);
+        const numeric = Engine.numericRegions;
+        const symbolic = Engine.symbolicRegions;
+        const values = this.engine.watchValues([
+            "force", "mass*accel", "det(M)", "f(3)", "mass + 1 s", "1/0", ""
+        ]);
+        this.Eq(values.length, 7);
+        this.Eq(values[0].text, "6 N");
+        this.Eq(values[0].error, "");
+        this.Eq(values[1].text, "6 N");
+        this.Eq(values[2].text, "−2");
+        this.Eq(values[3].text, "6");
+        this.Check(values[4].error.indexOf("units") >= 0, values[4].error);
+        this.Check(values[5].error.length > 0, JSON.stringify(values[5]));
+        this.Check(values[6].error.indexOf("watch needs") >= 0, values[6].error);
+        this.Eq(Engine.numericRegions, numeric, "a watch is not a region");
+        this.Eq(Engine.symbolicRegions, symbolic, "a watch is not a region");
+        this.Eq(values[0].approximate, false);
+
+        const crossed = (value) => JSON.parse(JSON.stringify(value));
+        const answer = crossed(Engine.workPass(crossed(
+            Engine.passMessage(document, ["force", "f(3)", "unknownThing"]))));
+        this.Eq(answer.watches.length, 3);
+        this.Eq(answer.watches[0].text, "6 N");
+        this.Eq(answer.watches[1].text, "6");
+        this.Check(answer.watches[2].error.length > 0, answer.watches[2].error);
+    }
+
     /* A worker traces a plane plot as the window does, from the request
      * alone (the paper's functions as source, its constants resolved), and
      * hands back one that needs Qalculate's samples. */

@@ -61,7 +61,7 @@ English.
   as, Export ▸ LaTeX/MathML/PNG of this page, selection as PNG or PDF, snapshots, Print, Close), **Edit** (cut/copy/paste/duplicate
   a region, Find, Preferences), **View** (toolbar, format bar, sidebar and
   status bar on and off, squared paper, the margins, Math palette, Pages,
-  Properties, **Guides** (baseline grid, add vertical/horizontal guide, clear)
+  Properties, Watch, **Guides** (baseline grid, add vertical/horizontal guide, clear)
   and **Snap** (margins, regions, grid and baseline, guides), zoom presets, *Fit the page
   width*, *Go to page…* and *Problems…*, with Previous and Next), **Insert** (every region, Function…, Unit…, a
   matrix of slots in a formula, a Greek letter, new page, separator, table of contents, Snippet…), **Text** (text styles, character
@@ -118,7 +118,8 @@ English.
   four figures; `loan-cost.mpaper` follows one loan -- its monthly payment,
   the principal and interest shares, and the price of terms and rates -- with
   a doughnut chart, two bar charts and a budget solve block.
-- A **sidebar with three tabs**.  *Math* is the palette in folding groups
+- A **sidebar with four tabs**: *Math*, *Pages*, *Properties* and *Watch*.
+  *Math* is the palette in folding groups
   (Calculator, Evaluation, Comparison, Calculus, Multivariable, Matrix, Functions,
   Units, Greek, Graph, Boolean, Programming, Symbolic), built from `Catalog`; a
   button goes into the open formula,
@@ -138,7 +139,20 @@ English.
   **inset** (top/right/bottom/left in millimetres), **Auto height** versus a
   fixed box, and vertical alignment (**Top**, **Middle**, **Bottom**); a fixed
   frame whose text does not fit shows a red **+** on the sheet and a
-  *text does not fit this frame* warning.  The palette has a **filter** at its top: a word in it shows
+  *text does not fit this frame* warning.
+  *Watch* (**View > Watch**, `Ctrl+4`) keeps a short list of names or
+  expressions in `Settings` (`watches`), never in the `.mpaper`: add one in
+  the tab's field with Enter or `+` (the field autocompletes the paper's
+  names and the catalogue's functions and units), with **Add selected
+  formula** for the formula selected on the sheet, or from a math region's
+  context menu **Watch** (a definition's name, or the formula without its
+  trailing `=`).  Each pass evaluates the list in the worker and every row
+  shows the expression, its formatted value and units (`≈` when
+  approximate), or an error in red; click the expression to go to its
+  definition and `×` to stop watching it.  With **Automatic calculation**
+  off, values older than the inputs dim until **Calculate**; the tab scrolls
+  when the list is long.
+  The palette has a **filter** at its top: a word in it shows
   the buttons whose label or description matches and opens their group.  Its
   **buttons wrap** with the sidebar: a `Flow`
   whose width follows it, with one scroll for the whole tab.  The **divider**
@@ -1640,6 +1654,7 @@ SnippetForm          Insert > Snippet: search, insert or delete snippets
 SpellingForm         Text > Review spelling: occurrences, suggestions, replace/add/ignore
 SnippetSaveForm      name and description of a saved selection
 PaperSnippets        saving, loading and placing snippets on the sheet
+PaperWatch           the Watch tab of live expressions, kept in Settings
 SeparatorRegion      the view class of a horizontal separator
 ShortcutsForm        Help > Keyboard shortcuts
 DocumentForm         page, margins, header, footer, grid and watermark

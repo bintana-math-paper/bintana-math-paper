@@ -25,6 +25,8 @@ export class PaperContext {
                          text: Locale.Text("Document properties…") });
         } else if (region.locked === true) {
             items.push({ name: "MnuCtxUnprotect", text: Locale.Text("Unprotect region") });
+            if (region.type === "math" && PaperWatch.sourceFor(region))
+                items.push({ name: "MnuCtxWatch", text: Locale.Text("Watch") });
             items.push({ separator: true });
             if (region.result || region.latex)
                 items.push({ name: "MnuCtxCopyResult", text: Locale.Text("Copy result") });
@@ -84,6 +86,8 @@ export class PaperContext {
                 items.push({ name: "MnuCtxSettings", text: Locale.Text("Settings…") });
             if (math && typeof GiacFlow !== "undefined" && GiacFlow.Available)
                 items.push({ name: "MnuCtxSteps", text: Locale.Text("Show steps") });
+            if (math && PaperWatch.sourceFor(region))
+                items.push({ name: "MnuCtxWatch", text: Locale.Text("Watch") });
             if (math && region.failure === "crash")
                 items.push({ name: "MnuCtxAgent", text: Locale.Text("Copy for an agent") });
             if (region.type === "image")
@@ -458,6 +462,12 @@ export class PaperContext {
      * window should be frozen, and the plugin's worker half is safe.  A
      * refusal (units, parameters, a missing engine) opens the dialog at once;
      * only the call itself waits for the worker. */
+    static MnuCtxWatch_Click(form) {
+        const region = PaperContext.selectedRegion(form);
+        if (region)
+            PaperWatch.watchRegion(form, region);
+    }
+
     static MnuCtxSteps_Click(form) {
         const index = form.pageSelection;
         if (!form.file.document || index < 0 ||

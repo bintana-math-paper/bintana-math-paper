@@ -1201,10 +1201,13 @@ export class PaperMenus {
             form.refreshPages();
         else if (index === 2)
             form.updateFramePanel();
+        else if (index === 3)
+            form.updateWatch();
     }
 
     static MnuViewPages_Click(form) { form.showSideTab(1); }
     static MnuViewFrame_Click(form) { form.showSideTab(2); }
+    static MnuViewWatch_Click(form) { PaperWatch.show(form); }
 
     static pagesVisible(form) {
         return form.sidebarVisible && form.SideTabs.Current === 1;

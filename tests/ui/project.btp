@@ -17,6 +17,7 @@
     "SheetView.js",
     "SheetGeometry.js",
     "PaperPalette.js",
+    "PaperWatch.js",
     "PaperProperties.js",
     "GuidesForm.js",
     "GuideForm.js",
