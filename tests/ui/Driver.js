@@ -6370,6 +6370,17 @@ function* phaseLanguage(form) {
     const luCard = StepSource.formulaCard("lu([2, 1; 4, 3])");
     eq("a worked formula card is translated", luCard && luCard.title,
        "Factorización LU");
+    eq("the optimization catalog is translated",
+       Catalog.functions.find((fn) => fn.name === "minimize").description,
+       "Valor mínimo de f: los valores óptimos de sus variables, en orden; relaciones como x + y >= 2 lo restringen y x to m declara una unidad");
+    let optimizeError = "";
+    try {
+        Numeric.evaluate(MathAst.parse("minimize(x^2, [])"), { digits: 10 });
+    } catch (error) {
+        optimizeError = error.message;
+    }
+    eq("an optimization diagnostic is translated", optimizeError,
+       "la lista de variables necesita al menos una variable");
     eq("the unit catalog is translated",
        Catalog.units.find((unit) => unit.symbol === "m").name, "metro");
     eq("a prefixed unit name is translated",

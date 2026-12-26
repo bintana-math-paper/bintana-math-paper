@@ -22,6 +22,7 @@
     "OdeSolver.js",
     "Minerr.js",
     "SolveBlock.js",
+    "Optimize.js",
     "Pdf.js",
     "PdfText.js",
     "TextFlow.js",

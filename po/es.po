@@ -9236,3 +9236,144 @@ msgstr "Máximo"
 
 msgid "Step"
 msgstr "Paso"
+
+msgid "unknown unit {0}"
+msgstr "unidad desconocida {0}"
+
+msgid "the variables list needs at least one variable"
+msgstr "la lista de variables necesita al menos una variable"
+
+msgid "the variables must be a name or a vector of names, like [x, y]"
+msgstr "las variables deben ser un nombre o un vector de nombres, como [x, y]"
+
+msgid "a variable is a name, optionally with its unit: x to m"
+msgstr "una variable es un nombre, opcionalmente con su unidad: x to m"
+
+msgid "the variable {0} is repeated"
+msgstr "la variable {0} está repetida"
+
+msgid "{0} needs a unit that is not an affine temperature"
+msgstr "{0} necesita una unidad que no sea una temperatura afín"
+
+msgid "constraint {0} does not read: {1}"
+msgstr "la restricción {0} no se puede leer: {1}"
+
+msgid "the objective does not read: {0}"
+msgstr "el objetivo no se puede leer: {0}"
+
+msgid "constraint {0} compares a temperature; use a difference in K"
+msgstr "la restricción {0} compara una temperatura; use una diferencia en K"
+
+msgid "the objective cannot be a temperature"
+msgstr "el objetivo no puede ser una temperatura"
+
+msgid "a constraint list mixes relations and other values"
+msgstr "una lista de restricciones mezcla relaciones con otros valores"
+
+msgid "only one guess vector is allowed"
+msgstr "solo se permite un vector de estimación inicial"
+
+msgid "the guess for {0} cannot use the variables"
+msgstr "la estimación inicial de {0} no puede usar las variables"
+
+msgid "the guess could not be evaluated: {0}"
+msgstr "no se pudo evaluar la estimación inicial: {0}"
+
+msgid "the guess for {0} must be a real number"
+msgstr "la estimación inicial de {0} debe ser un número real"
+
+msgid "the guess for {0} has different units"
+msgstr "la estimación inicial de {0} tiene otras unidades"
+
+msgid "the guess needs one value per variable"
+msgstr "la estimación inicial necesita un valor por variable"
+
+msgid "the objective has no real value at the starting points"
+msgstr "el objetivo no tiene un valor real en los puntos de partida"
+
+msgid "the optimization did not converge"
+msgstr "la optimización no convergió"
+
+msgid "the optimization found no feasible point"
+msgstr "la optimización no encontró ningún punto factible"
+
+msgid "the optimization did not find a stationary point; the objective may be unbounded"
+msgstr "la optimización no encontró un punto estacionario; el objetivo puede no estar acotado"
+
+msgid "maximize needs an objective and its variables"
+msgstr "maximize necesita un objetivo y sus variables"
+
+msgid "minimize needs an objective and its variables"
+msgstr "minimize necesita un objetivo y sus variables"
+
+msgid "a constraint needs <=, >=, <, > or ="
+msgstr "una restricción necesita <=, >=, <, > o ="
+
+msgid "{0} needs a number"
+msgstr "{0} necesita un número"
+
+msgid "{0} needs a real number"
+msgstr "{0} necesita un número real"
+
+msgid "linprog takes plain numbers; use minimize or maximize for units"
+msgstr "linprog toma números sin unidades; use minimize o maximize para unidades"
+
+msgid "{0} is not a rectangular matrix"
+msgstr "{0} no es una matriz rectangular"
+
+msgid "{0} must be a vector"
+msgstr "{0} debe ser un vector"
+
+msgid "linprog needs a cost vector, a matrix and a right-hand side"
+msgstr "linprog necesita un vector de costos, una matriz y un lado derecho"
+
+msgid "linprog needs at least one variable"
+msgstr "linprog necesita al menos una variable"
+
+msgid "linprog expects a matrix with one column per variable"
+msgstr "linprog espera una matriz con una columna por variable"
+
+msgid "linprog needs one right-hand side per row"
+msgstr "linprog necesita un lado derecho por fila"
+
+msgid "linprog needs one equality right-hand side per row"
+msgstr "linprog necesita un lado derecho por fila de igualdad"
+
+msgid "linprog bounds need one value per variable"
+msgstr "las cotas de linprog necesitan un valor por variable"
+
+msgid "linprog bounds have lower greater than upper"
+msgstr "las cotas de linprog tienen el límite inferior mayor que el superior"
+
+msgid "linprog's numbers must be finite"
+msgstr "los números de linprog deben ser finitos"
+
+msgid "the linear program is infeasible: its constraints cannot all be met"
+msgstr "el programa lineal no es factible: sus restricciones no se pueden cumplir todas"
+
+msgid "the linear program did not converge"
+msgstr "el programa lineal no convergió"
+
+msgid "the linear program is unbounded"
+msgstr "el programa lineal no está acotado"
+
+msgid "Optimization"
+msgstr "Optimización"
+
+msgid "Smallest value of f: the optimal values of its variables, in order; relations such as x + y >= 2 constrain it and x to m declares a unit"
+msgstr "Valor mínimo de f: los valores óptimos de sus variables, en orden; relaciones como x + y >= 2 lo restringen y x to m declara una unidad"
+
+msgid "Largest value of f: the optimal values of its variables, in order; relations constrain it and x to m declares a unit"
+msgstr "Valor máximo de f: los valores óptimos de sus variables, en orden; las relaciones lo restringen y x to m declara una unidad"
+
+msgid "Linear program: minimize c·x with A x <= b, Aeq x = beq and lb <= x <= ub; x starts nonnegative"
+msgstr "Programa lineal: minimiza c·x con A x <= b, Aeq x = beq y lb <= x <= ub; x empieza no negativa"
+
+msgid "Minimize an objective"
+msgstr "Minimizar un objetivo"
+
+msgid "Maximize an objective"
+msgstr "Maximizar un objetivo"
+
+msgid "Linear program"
+msgstr "Programa lineal"

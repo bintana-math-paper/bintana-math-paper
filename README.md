@@ -803,6 +803,11 @@ English.
   systems with multiple roots, a line search for Newton/Gauss-Newton, optional
   guess and bounds, scalar definitions, a one-equation units fallback, and a
   `minerr` mode with box bounds and inequality constraints.
+- **Optimization**: `minimize(f, vars, constraints, guess)` and `maximize`
+  return the optimal variable values, with declared units (`x to m`),
+  inequality and equality constraints, chained bounds and a deterministic
+  multi-start augmented Lagrangian with KKT polish; `linprog(c, A, b, Aeq,
+  beq, lb, ub)` is a two-phase simplex for linear programs.
 - **ODE regions**: explicit equations of order 1–6 (`y'' = f(x, y, y')`
   and higher), one or more variables, or an index-1 DAE; fourth-order
   Runge-Kutta, adaptive Dormand-Prince or implicit Euler for stiff equations,
@@ -1070,6 +1075,46 @@ interval from 1.96 standard errors.  A nonlinear solve also reports its
 Newton/Gauss-Newton iteration count and the residual it stopped at.
 A square system has no residual degrees of freedom, and symbolic/unit answers
 omit the diagnostics.
+
+### Optimization
+
+`minimize(f, vars, constraints…, guess)` and `maximize` return the values of
+the variables at a local extremum, in the order they were written: a scalar
+for one variable or a row/column vector matching `vars`.  A variable declares
+its unit with `to`; the objective and every constraint are compiled with those
+units and checked for dimension:
+
+```text
+minimize(0.5*(100 N/m)*x^2, x to m, x >= 1 m) =
+```
+
+answers `1 m`.  The remaining arguments are constraints written as relations
+(`<=`, `<`, `>=`, `>`, `=`), or a vector of relations; chained bounds
+(`0 <= x <= 5`) are read as two constraints.  An optional guess vector may
+appear among them (plain numbers are in the variable's unit, quantities are
+converted to it).  Without a unit declaration a variable is dimensionless:
+
+```text
+minimize(x^2 + y^2, [x, y], x + y >= 2) =
+maximize(x*y, [x, y], x + y <= 4, x >= 0, y >= 0) =
+linprog([-3, -2], [1, 1], [4]) =
+```
+
+answer `[1  1]`, `[2  2]` and `[4  0]`.  The search is deterministic and
+local: a seeded grid plus a Halton spread starts a BFGS solve of the augmented
+Lagrangian, and the best feasible point is polished by a Newton KKT step on
+its active constraints (including redundant ones at a vertex).  A constant
+linear objective with no minimum says the optimization did not find a
+stationary point rather than returning a huge value.  The objective or a
+constraint with units that do not match is a region error, as is an affine
+temperature unit.
+
+`linprog(c, A, b, Aeq, beq, lb, ub)` minimizes `c·x` subject to `A x <= b`,
+`Aeq x = beq` and `lb <= x <= ub`; empty or omitted matrices/bounds skip
+those constraints, `x` starts nonnegative when `lb` is absent, and `-∞`/`∞`
+express unbounded sides.  Its result has the shape of `c`.  It takes plain
+numbers (use `minimize`/`maximize` with units), solves with a two-phase
+simplex and Bland's rule, and reports an infeasible or unbounded program.
 
 ### ODE regions
 
@@ -1854,7 +1899,11 @@ part of `run.sh`; its numbers compare a change on the same machine and build.
   power model needs positive x and y.  `Minerr` starts from several deterministic
   seeds and spreads the best four, then polishes the constraints' active set
   with KKT, but it is still local to those seeds and not a global optimizer.
-  Nonlinear covariance is a local numerical approximation.
+  `minimize`/`maximize` uses the same deterministic multi-start idea with an
+  augmented Lagrangian, BFGS and a KKT Newton polish, so it is local too and
+  can miss a global optimum; variables without `to` are dimensionless and
+  `linprog` takes plain numbers.  Nonlinear covariance is a local numerical
+  approximation.
 - The dependency graph covers definitions and the regions that name them.  A
   duplicate definition falls back to invalidating every region, and a
   definition cycle is still reported per region.

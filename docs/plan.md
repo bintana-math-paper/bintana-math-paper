@@ -18,6 +18,8 @@ The vertical slice is usable end to end:
 - numeric solve blocks with linear, nonlinear and weighted least-squares
   paths, guess/bounds, scalar definitions, units (declared or inferred),
   residual, covariance, condition number and iteration diagnostics;
+- optimization: `minimize`/`maximize` with units, constraints and guesses,
+  and `linprog` for linear programs;
 - ODEs of order 1–6, scalar or several variables, with RK4, adaptive
   Dormand-Prince, fixed/adaptive stiff methods, units, events and records;
 - `dsolve` in closed form: linear with constant coefficients at any order,
@@ -42,7 +44,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (314 tests).
+- a widget-free `lib/mathpaper` with a console test suite (316 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -692,7 +694,7 @@ selected, like an inserted derivation.
   `/` splits at the caret, Backspace selects an operator for replacement, `'`
   wraps in parentheses, `\` in a square root, and a group's parentheses go
   as a pair.  `tests/editing.sh` types these cases and checks the document.
-- Done: a Spanish UI catalogue (`po/es.po`, 3,054 entries and 32
+- Done: a Spanish UI catalogue (`po/es.po`, 3,101 entries and 32
   plurals) translates every declared form, menu, dialog, shortcut, context
   menu, dynamic status, JS-built label, function/unit catalog, palette,
   data/plot/matrix summary, Engine/Numeric/Units diagnostic and the
@@ -831,6 +833,12 @@ selected, like an inserted derivation.
   sign/rate variations -- and keep the lowest sum of squares; an exact fit
   stops at the first seed.  A noisy decreasing logistic table drops from sse
   31.9 to 8.41.
+- Done: `minimize(f, vars, constraints…, guess)` and `maximize` return the
+  optimal variable values with units declared by `x to m` and relations as
+  constraints (`Optimize.js`); a deterministic multi-start augmented
+  Lagrangian with BFGS is polished by a Newton KKT step on an independent
+  active set, and `linprog(c, A, b, Aeq, beq, lb, ub)` is a two-phase
+  simplex with Bland's rule.  `testOptimize` and `testLinprog` cover it.
 
 ### 7. Ranges and indices (done)
 

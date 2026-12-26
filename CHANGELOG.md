@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Optimization: `minimize`, `maximize` and `linprog`.**  `minimize(f,
+  vars, constraints…, guess)` and `maximize` return the variable values at a
+  local extremum, as a scalar or a vector matching `vars`; relations (`<=`,
+  `<`, `>=`, `>`, `=`, chained bounds and relation vectors) constrain it, an
+  optional guess starts the deterministic multi-start augmented Lagrangian
+  (BFGS) and a Newton KKT polish holds active constraints (including a
+  vertex with redundant bounds).  Variables declare units with `x to m`, so
+  the objective and constraints are dimension-checked (`minimize(0.5*(100
+  N/m)*x^2, x to m, x >= 1 m) =` is `1 m`); mismatched units, infeasibility
+  and an unbounded objective are region errors.  `linprog(c, A, b, Aeq, beq,
+  lb, ub)` solves linear programs with a two-phase simplex and Bland's rule
+  (`A x <= b`, `Aeq x = beq`, optional bounds and `-∞`/`∞`; plain numbers
+  only), with a result shaped like `c`.  The catalogue, palette group,
+  Spanish catalogue (`3,101` entries), README and docs cover them;
+  `testOptimize` and `testLinprog` evaluate values, units, errors, document
+  round trips and PDF output.
 - **Controls on the sheet.** **Insert > Control…** or a scalar math
   definition's context menu **Add control…** links a **slider**, **stepper**
   or **check** to a scalar definition (`mass := 2 kg`).  The value stays in

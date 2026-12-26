@@ -32,7 +32,7 @@ PaperForm
 lib/mathpaper
   Document → Engine
       │
-      ├── Numeric ── Formatter, Special (`=` on BigFloat intervals)
+      ├── Numeric ── Formatter, Special (`=` on BigFloat intervals), Optimize
       ├── Units ── UnitCatalog (quantities, conversions, unit systems)
       ├── Worked (worked operations: dispatch, shared helpers, answer checks)
       │     └── WorkedVector, WorkedLinear, WorkedStatistics, WorkedNumerical,
@@ -1376,6 +1376,35 @@ constraint holds to the linear solve's precision.  The region reports the
 equation residual, each constraint and the objective.  It is still
 deterministic and local, not a global optimizer.
 
+### `Optimize.js`
+
+`NumericRun.call` hands `minimize`, `maximize` and `linprog` to `Optimize`
+before their arguments are evaluated, because optimization variables are
+names and constraints are relations rather than values.  `minimize(f, vars,
+constraints…, guess)` / `maximize` parses a variable list (`x` or a vector,
+each optionally `x to m`) and compiles the objective and each relation with
+`Numeric.compile`, so units are checked by dimension and constants come from
+the paper.  Relations are `<=`, `<`, `>=`, `>`, `=`, chained bounds flatten
+to adjacent pairs, and a non-relation vector is the guess (plain numbers in
+the variable's unit, quantities converted from SI).  Simple variable bounds
+seed `SolveBlock.nonlinearSeeds` and `Minerr.spreadSeeds`; the objective and
+constraints are scaled to a unitless merit, and a deterministic handful of
+starts minimizes an augmented Lagrangian with BFGS (central differences and
+an Armijo line search).  The best feasible points get a Newton KKT polish:
+five-point derivatives, the Lagrangian Hessian by finite differences, active
+inequalities/equalities with a linearly independent gradient set, and a
+Newton step on stationarity plus active constraints.  An unbounded objective
+or a point whose KKT system cannot converge is an error, not a candidate.
+The result is a scalar or matrix of `NumericValue`s in the variables' units;
+`NumericError` kind `optimization` is final in `Engine.numericErrors`.
+`linprog(c, A, b, Aeq, beq, lb, ub)` reads plain numeric vectors/matrices
+(units are refused), shifts bounded variables to nonnegative ones, adds
+upper-bound rows, splits free variables into two, builds a two-phase tableau
+with slacks and artificials and runs simplex with Bland's rule; infeasible
+and unbounded programs are errors.  `Catalog.functions` lists all three and
+the palette has an Optimization group; `testOptimize` and `testLinprog`
+cover the contract.
+
 ### `LinearAlgebra.js`
 
 Rows of numbers, for what works in doubles: the fits (`Data`), the worked
@@ -2711,7 +2740,7 @@ directory and chosen from the desktop's language (`g_get_language_names`, so
 `es_AR` finds `es.po`).  It covers the prose declared in every `.form` file
 — the main window, region editors, all settings dialogs and the shortcut
 sheet — plus every code-built title, label, hint, context menu and dynamic
-status line, wrapped in `Locale.Text` or `Locale.Plural` (3,054 entries and 32 plurals).  The
+status line, wrapped in `Locale.Text` or `Locale.Plural` (3,101 entries and 32 plurals).  The
 function catalog's categories/descriptions, the palette's group names and
 tips, `UnitCatalog`'s unit names/quantities (base, prefixed and compound),
 data/plot/matrix summary labels, Engine/Numeric/Units templates, parser and

@@ -2436,6 +2436,158 @@ class MathPaperTest extends Test {
                    "x^2 + y^2 <= 4 (ok)") >= 0, circle.regions[0].residual);
     }
 
+    /* minimize/maximize: a deterministic local optimizer with constraints,
+     * equality or inequality, declared units and a guess; the answer is the
+     * vector of variable values, in order. */
+    testOptimize() {
+        const document = this.doc();
+        const cases = [
+            ["minimize((x - 3)^2 + 2, [x]) =", "[3]"],
+            ["minimize((x - 3)^2, x) =", "3"],
+            ["maximize(4*x - x^2, x) =", "2"],
+            ["minimize(x^2 + y^2, [x, y], x + y >= 2) =", "[1  1]"],
+            ["maximize(x*y, [x, y], x + y <= 4, x >= 0, y >= 0) =", "[2  2]"],
+            ["minimize(x^2 + y^2, [x, y], x + y = 2) =", "[1  1]"],
+            ["minimize(x^2, [x], 0 <= x <= 5) =", "[0]"],
+            ["minimize(x^2, x, 1 <= x <= 4) =", "1"],
+            ["minimize((x - 3)^2 + y^2, [x, y], x^2 + y^2 <= 4) =", "[2  0]"],
+            ["maximize(sin(x), x) =", "1.570796327"],
+            ["minimize(x^2 + y^2 + z^2, [x, y, z], x + y + z >= 3) =", "[1  1  1]"],
+            ["minimize((x - 1)^2 + (y - 2)^2 + (z - 3)^2, [x, y, z], " +
+             "x + y + z = 6, x >= 0, y >= 0, z >= 0) =", "[1  2  3]"],
+            ["minimize(0.5*(100 N/m)*x^2, x to m, x >= 1 m) =", "1 m"],
+            ["minimize(0.5*(100 N/m)*x^2, x to m, x >= 100 cm) =", "1 m"],
+            ["maximize(-0.5*(100 N/m)*x^2 + (20 N)*x, x to m) =", "0.2 m"],
+            ["minimize((x - 2 m)^2, [x to m]) =", "2 m"],
+            ["minimize((x - 2 m)^2, [x to m], [1 m]) =", "2 m"],
+            ["minimize((x - y)^2 + (x - 2 m)^2, [x to cm, y to mm]) =", "2 m"]
+        ];
+        for (const item of cases)
+            this.math(document, item[0]);
+        this.engine.evaluateDocument(document);
+        cases.forEach((item, i) => {
+            const region = document.regions[i];
+            this.Eq(region.error, "", item[0]);
+            this.Check(String(region.result).indexOf(item[1]) >= 0 ||
+                       (item[0].indexOf("[x to cm") >= 0 &&
+                        String(region.result).split("2 m").length - 1 >= 2),
+                       item[0] + ": " + region.result);
+        });
+
+        const bad = this.doc();
+        const errors = [
+            ["minimize(x^2, [x], x != 1) =", "needs <=, >=, <, > or ="],
+            ["minimize(x^2, [x], x >= 1, x <= 0) =", "no feasible point"],
+            ["minimize((x - 2 m)^2, [x]) =", "units do not match"],
+            ["minimize(x^2, [x], x >= 1 s) =", "units do not match"],
+            ["minimize(x + 1 m, [x to m]) =", "stationary point"],
+            ["minimize(x^2, [x to zz]) =", "not a unit"],
+            ["minimize(x^2, [x, x]) =", "repeated"],
+            ["minimize(x^2, []) =", "at least one variable"],
+            ["minimize(x^2) =", "needs an objective"],
+            ["maximize(x^2) =", "needs an objective"],
+            ["minimize(x^2 + y^2, [x, y], 1) =", "needs one value per variable"]
+        ];
+        for (const item of errors)
+            this.math(bad, item[0]);
+        this.engine.evaluateDocument(bad);
+        errors.forEach((item, i) => {
+            const region = bad.regions[i];
+            this.Check(region.error.indexOf(item[1]) >= 0,
+                       item[0] + ": " + region.error);
+        });
+
+        const named = this.doc();
+        this.math(named, "a := 4");
+        this.math(named, "f(x) := (x - 7)^2");
+        this.math(named, "minimize((x - a)^2, x) =");
+        this.math(named, "minimize(f(x), x) =");
+        this.math(named, "best := minimize(x^2 + y^2, [x, y], x + y >= 2)");
+        this.math(named, "best =");
+        this.engine.evaluateDocument(named);
+        this.Eq(named.regions[2].result, "4");
+        this.Eq(named.regions[3].result, "7");
+        this.Eq(named.regions[4].result, "[1  1]");
+        this.Eq(named.regions[5].result, "[1  1]");
+        named.regions[0].source = "a := 6";
+        this.engine.evaluateDocument(named);
+        this.Eq(named.regions[2].result, "6");
+        const reopened = Document.parse(named.toJSON());
+        this.Eq(reopened.regions[3].source, "minimize(f(x), x) =");
+        this.engine.evaluateDocument(reopened);
+        this.Eq(reopened.regions[3].result, "7");
+
+        const path = Path.Join(Application.CacheDirectory, "math-optimize-test.pdf");
+        const pages = Pdf.write(path, named, this.engine);
+        this.Check(pages >= 1, "the optimization PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the optimization PDF was written");
+        File.Delete(path);
+    }
+
+    /* linprog: A x <= b, Aeq x = beq, lb <= x <= ub, a two-phase simplex;
+     * x is nonnegative unless lb says otherwise. */
+    testLinprog() {
+        const document = this.doc();
+        const cases = [
+            ["linprog([-3, -2], [1, 1], [4]) =", "[4  0]"],
+            ["linprog([-1, -2], [1, 1], [6], [1, -1], [0]) =", "[3  3]"],
+            ["linprog([-1, -2], [1, 1], [4], [1, -1], [0], [1, 0]) =", "[2  2]"],
+            ["linprog([-2, -3, -1], [1, 1, 1; 0, 1, 0], [10, 3]) =", "[7  3  0]"],
+            ["linprog([1, 1], [], [], [1, -1], [-2], [0, 0]) =", "[0  2]"],
+            ["linprog([1], [], [], [], [], [-3], [-1]) =", "[−3]"],
+            ["linprog([-1], [], [], [], [], [-∞], [5]) =", "[5]"],
+            ["linprog([1, 0], [0, 1], [3], [1, 1], [2], [-∞, -∞], [∞, ∞]) =",
+             "[−1  3]"],
+            ["linprog([1], [-1], [-2]) =", "[2]"],
+            ["linprog([-1], [1], [-2], [], [], [-5], [0]) =", "[−2]"],
+            ["linprog(1, 1, 2) =", "0"],
+            ["linprog([1; 2], [1, 1], [4]) =", "[0; 0]"],
+            ["linprog([0, 0], [1, 1], [4]) =", "[0  0]"]
+        ];
+        for (const item of cases)
+            this.math(document, item[0]);
+        this.engine.evaluateDocument(document);
+        cases.forEach((item, i) => {
+            const region = document.regions[i];
+            this.Eq(region.error, "", item[0]);
+            this.Eq(region.result, item[1], item[0]);
+        });
+
+        const bad = this.doc();
+        const errors = [
+            ["linprog([1], [1], [-1]) =", "infeasible"],
+            ["linprog([-1], [], []) =", "unbounded"],
+            ["linprog([1 m], [1], [2]) =", "plain numbers"],
+            ["linprog([1, 2], [1], [2]) =", "one column per variable"],
+            ["linprog([1], [1, 2], [2]) =", "one column per variable"],
+            ["linprog([1, 2], [1, 1], [2, 3]) =", "one right-hand side per row"],
+            ["linprog([1], [], [], [], [], [-3], [-4]) =", "lower greater than upper"],
+            ["linprog([], [1], [2]) =", "empty"],
+            ["linprog([1], [1]) =", "needs a cost vector"]
+        ];
+        for (const item of errors)
+            this.math(bad, item[0]);
+        this.engine.evaluateDocument(bad);
+        errors.forEach((item, i) => {
+            const region = bad.regions[i];
+            this.Check(region.error.indexOf(item[1]) >= 0,
+                       item[0] + ": " + region.error);
+        });
+
+        this.Check(Catalog.functions.some((fn) => fn.name === "minimize") &&
+                   Catalog.functions.some((fn) => fn.name === "maximize") &&
+                   Catalog.functions.some((fn) => fn.name === "linprog"),
+                   "the catalog lists the optimization functions");
+        this.Check(Numeric.knows("minimize") && Numeric.knows("maximize") &&
+                   Numeric.knows("linprog"), "Numeric knows optimization");
+
+        const path = Path.Join(Application.CacheDirectory, "math-linprog-test.pdf");
+        const pages = Pdf.write(path, document, this.engine);
+        this.Check(pages >= 1, "the linprog PDF has a page");
+        this.Check(File.Info(path).Size > 0, "the linprog PDF was written");
+        File.Delete(path);
+    }
+
     /* A seed or a step where an equation has no real value is given up,
      * not the block; a root is polished past the convergence threshold;
      * and no real solution says so. */
