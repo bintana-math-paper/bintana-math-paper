@@ -44,7 +44,7 @@ The vertical slice is usable end to end:
 - templates apart from the examples, which open read-only with an Edit copy;
   region groups and a stacking order; and a spreadsheet imported as a data
   region;
-- a widget-free `lib/mathpaper` with a console test suite (323 tests).
+- a widget-free `lib/mathpaper` with a console test suite (326 tests).
 
 The application is still a vertical slice.  It is not a Mathcad replacement:
 the page editor keeps absolute geometry rather than a reflowing print layout,
@@ -860,6 +860,12 @@ selected, like an inserted derivation.
   each with a Show steps iteration table, formula card, Catalog entry,
   palette button and Spanish description; `testExplicitNumericalMethods`,
   `testStudentSteps` and `testWorkedOperations` cover them.
+- Done: edge-case tests lock `minimize`/`maximize` (duplicate constraints, flat
+  and unbounded objectives, strict bounds, affine and mismatched units,
+  guesses and infeasible systems), `linprog` (free variables, negative
+  right-hand sides, zero/duplicate rows, scale, fixed variables and
+  infeasible/unbounded cases) and links (malformed fragments, bad schemes,
+  linked-story slices and unplaced flow target headings).
 - Done: spline boundary choices `lspline` (natural/linear ends),
   `pspline` (constant second derivative over the end intervals) and `cspline`
   (linear extrapolation of the second derivative at both ends, exact for a

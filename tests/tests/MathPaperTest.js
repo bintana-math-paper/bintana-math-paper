@@ -2632,6 +2632,104 @@ class MathPaperTest extends Test {
         File.Delete(path);
     }
 
+    /* Edge cases of minimize/maximize: duplicate constraints, flat and
+     * unbounded objectives, infeasible constraints, affine and mismatched
+     * guesses, and strict inequalities. */
+    testOptimizeEdges() {
+        const document = this.doc();
+        const cases = [
+            ["minimize(x^2 + y^2, [x, y], x + y = 2, x + y = 2) =", "[1  1]"],
+            ["minimize(x^2, x, x >= 1, 2*x >= 2) =", "1"],
+            ["minimize((x - 1)^2, x, x >= 1, x <= 3, [2]) =", "1"],
+            ["minimize(x, [x], x >= 0) =", "[0]"],
+            ["maximize(x, [x], x <= 0) =", "[0]"],
+            ["maximize(0, x) =", "0"],
+            ["minimize(0*x + 1, x) =", "0"],
+            ["minimize(x^2, x, 1 <= x <= 3, [3]) =", "1"],
+            ["minimize(x^2, x, x > 0, x < 5) =", "0"],
+            ["minimize((x - 2 m)^2, [x to m], x >= 100 cm) =", "2 m"],
+            ["maximize(20 N*x - 100 N/m*x^2, x to m, x >= 0 m, x <= 1 m) =",
+             "0.1 m"]
+        ];
+        for (const item of cases)
+            this.math(document, item[0]);
+        this.engine.evaluateDocument(document);
+        cases.forEach((item, i) => {
+            const region = document.regions[i];
+            this.Eq(region.error, "", item[0]);
+            this.Check(String(region.result).indexOf(item[1]) >= 0,
+                       item[0] + ": " + region.result);
+        });
+
+        const bad = this.doc();
+        const errors = [
+            ["maximize(x^2, x) =", "stationary point"],
+            ["minimize(-x^2, x) =", "stationary point"],
+            ["minimize(1, [x], 2 <= 1) =", "no feasible point"],
+            ["minimize((x - 1)^2, x to °C) =", "affine temperature"],
+            ["minimize(x^2, x to m, [1 s]) =", "different units"],
+            ["minimize(x^2, x, [1], [2]) =", "only one guess"],
+            ["minimize(x^2, x, x = 1, x = 2) =", "no feasible point"]
+        ];
+        for (const item of errors)
+            this.math(bad, item[0]);
+        this.engine.evaluateDocument(bad);
+        errors.forEach((item, i) => {
+            const region = bad.regions[i];
+            this.Check(region.error.indexOf(item[1]) >= 0,
+                       item[0] + ": " + region.error);
+        });
+    }
+
+    /* Edge cases of linprog: free variables, equality with a negative
+     * right-hand side, zero/duplicate rows, scale, inconsistent fixed
+     * variables, unbounded free directions and infeasible bounds. */
+    testLinprogEdges() {
+        const document = this.doc();
+        const cases = [
+            ["linprog([-1, 0], [1, 1], [2], [], [], [-∞, 0], [∞, ∞]) =",
+             "[2  0]"],
+            ["linprog([1, 2], [], [], [1, 1], [-2], [-5, -5], [5, 5]) =",
+             "[3  −5]"],
+            ["linprog([1, 2], [0, 0; 1, 1], [0, 4]) =", "[0  0]"],
+            ["linprog([-1, -2], [1e6, 1e6], [4e6]) =", "[0  4]"],
+            ["linprog([-1, -1], [1, 0; 1, 0; 0, 1], [2, 2, 2]) =", "[2  2]"],
+            ["linprog([1, 2], [1, 1], [4], [1, 1], [4], [0, 0], [10, 10]) =",
+             "[4  0]"],
+            ["linprog([1, 1], [1, 0], [2], [0, 1], [3], [0, 0], [10, 10]) =",
+             "[0  3]"],
+            ["linprog([-1, -2], [1e-6, 1e-6], [4e-6]) =", "[0  4]"]
+        ];
+        for (const item of cases)
+            this.math(document, item[0]);
+        this.engine.evaluateDocument(document);
+        cases.forEach((item, i) => {
+            const region = document.regions[i];
+            this.Eq(region.error, "", item[0]);
+            this.Eq(region.result, item[1], item[0]);
+        });
+
+        const bad = this.doc();
+        const errors = [
+            ["linprog([-1, -2], [1, 1], [4], [], [], [-∞, -∞], [∞, ∞]) =",
+             "unbounded"],
+            ["linprog([1, -1], [1, 1], [2], [], [], [-∞, -∞], [∞, ∞]) =",
+             "unbounded"],
+            ["linprog([1, 2], [0, 0], [-1]) =", "infeasible"],
+            ["linprog([1], [1], [2], [], [], [3], [5]) =", "infeasible"],
+            ["linprog([1, 2], [1, 1], [1], [1, 1], [2]) =", "infeasible"],
+            ["linprog(1, [1, -1], [0]) =", "one column per variable"]
+        ];
+        for (const item of errors)
+            this.math(bad, item[0]);
+        this.engine.evaluateDocument(bad);
+        errors.forEach((item, i) => {
+            const region = bad.regions[i];
+            this.Check(region.error.indexOf(item[1]) >= 0,
+                       item[0] + ": " + region.error);
+        });
+    }
+
     /* A seed or a step where an equation has no real value is given up,
      * not the block; a root is polished past the convergence threshold;
      * and no real solution says so. */
@@ -13644,6 +13742,78 @@ class MathPaperTest extends Test {
         }).get(3) || "";
         this.Check(unreadable.indexOf("other.mpaper") >= 0,
                    "an unreadable paper is reported: " + unreadable);
+    }
+
+    /* Malformed fragments, invalid schemes, linked-story slices and a
+     * heading fragment in an unplaced target are checked as link warnings. */
+    testLinkEdgeCases() {
+        this.Eq(Document.paperLink("other.mpaper#page:0"), null);
+        this.Eq(Document.paperLink("other.mpaper#page:abc"), null);
+        this.Eq(Document.paperLink("other.mpaper#"), null);
+        this.Eq(Document.paperLink("other.mpaper#page:2#x"), null);
+        this.Eq(Document.paperLink("/other.mpaper"), null);
+        this.Eq(Document.paperLink("ftp://x/other.mpaper"), null);
+        this.Eq(Document.paperLink("https://x/other.mpaper"), null);
+        const upper = Document.paperLink("Other.MPAPER#page:2");
+        this.Check(upper && upper.path === "Other.MPAPER" && upper.page === 2,
+                   JSON.stringify(upper));
+        const tag = Document.paperLink("other.mpaper#a tag");
+        this.Check(tag && tag.fragment === "#a tag", JSON.stringify(tag));
+
+        const document = this.doc();
+        document.regions.push({
+            type: "text", rich: true, page: 1, x: 48, y: 60, width: 450,
+            height: 80,
+            source: "[zero](#page:0) [abc](#page:abc) [blank](#) " +
+                    "[ftp](ftp://x) [file](file:///tmp/a) [okpage](#page:1)"
+        });
+        const warnings = Document.linkProblems(document).get(0) || "";
+        for (const target of ["#page:0", "#page:abc", "#", "ftp://x",
+                              "file:///tmp/a"])
+            this.Check(warnings.indexOf(target) >= 0,
+                       "malformed target named: " + target + " in " + warnings);
+        this.Check(warnings.indexOf("#page:1") < 0,
+                   "a valid page is not warned: " + warnings);
+
+        /* A link in the continuation frame of a linked story is still
+         * checked through the resolved slice. */
+        const story = this.doc();
+        const long = [];
+        for (let i = 0; i < 12; i++)
+            long.push("Line " + (i + 1) + " of a story that flows.");
+        long.push("A [roto](#no-existe) at the end.");
+        story.regions.push({
+            type: "text", rich: false, page: 1, x: 48, y: 60, width: 160,
+            height: 48, source: long.join("\n")
+        });
+        story.regions.push({
+            type: "text", rich: false, page: 2, x: 48, y: 60, width: 160,
+            height: 40, source: ""
+        });
+        TextFlow.link(story, 0, 1);
+        TextFlow.resolve(story);
+        const linked = Document.linkProblems(story);
+        this.Check(linked.has(1) && linked.get(1).indexOf("#no-existe") >= 0,
+                   JSON.stringify(Array.from(linked.entries())));
+        this.Check(!linked.has(0), "the head frame has no warning of its own");
+
+        /* A heading fragment in an unplaced flow target is not falsely
+         * called broken when the target has a heading. */
+        const target = this.doc();
+        target.regions.push({ type: "text", style: "title", source: "Target" });
+        target.regions.push({ type: "text", style: "heading",
+                              source: "Conclusión" });
+        const cross = this.doc();
+        cross.regions.push({
+            type: "text", rich: true, page: 1, x: 48, y: 60, width: 450,
+            height: 40, source: "[fin](other.mpaper#conclusion)"
+        });
+        const crossWarn = Document.linkProblems(cross, {
+            paperExists: () => true,
+            paperDocument: () => target
+        }).get(0) || "";
+        this.Check(crossWarn.indexOf("#conclusion") < 0,
+                   "an unplaced target's heading is not false warning: " + crossWarn);
     }
 
     /* examples/getting-started.mpaper: a guided tour that evaluates and

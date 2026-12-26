@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Edge cases locked for optimization and links.**  New tests cover
+  duplicate and redundant constraints, flat and unbounded objectives, strict
+  bounds, affine and mismatched units and guesses in `minimize`/`maximize`;
+  free variables, negative right-hand sides, zero and duplicate rows, scaling,
+  fixed variables and infeasible/unbounded programs in `linprog`; and
+  malformed link fragments, invalid schemes, links in linked-story frames and
+  an unplaced flow target's headings in link checking.
 - **Every example checked whole.**  `testExamplesHealth` loads every
   `examples/*.mpaper`, evaluates its formulas, solves, ODEs and charts without
   an error, lays out every 2D plot, resolves every internal and cross-paper
